@@ -32,5 +32,13 @@ export const live = {
   windX: 1,
   windZ: 0,
   fogColor: new Color("#0c1016"),
+  /** the sky's horizon colour as a material before tone mapping sees it (written by SkyBackdrop in the garden; the far-world fade and the haze ring take it, so ground, haze and sky meet without a seam) */
+  skyHorizon: new Color("#0c1016"),
+  /** the same colour as it appears on screen (what the sky is drawn to look like): the fog's and the clear colour's in a view drawn straight to the screen, where tone mapping does not touch them */
+  skyShown: new Color("#0c1016"),
+  /** how far (m) from the site the world stays visible before it has faded into the horizon haze: the garden's lawn, or the real surroundings' radius */
+  worldEdge: 70,
+  /** isometric view only: how far the synthetic sky camera is tipped up (rad). The horizon line stands where the world's far edge is on screen (SkyBackdrop), and the stars (NightSky) follow it. */
+  isoPitch: (18 * Math.PI) / 180,
   rainColor: new Color("#8ea3c4"),
 };

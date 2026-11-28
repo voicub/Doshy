@@ -1,7 +1,7 @@
 "use client";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { Color, Fog, MathUtils, Vector3, type Camera, type Clock, type Scene } from "three";
+import { Color, Fog, MathUtils, Vector3, type Camera, type Clock, type PerspectiveCamera, type Scene } from "three";
 import type { OrbitControls } from "three-stdlib";
 import type { SkyState } from "@/lib/sky";
 import { useStore } from "@/lib/store";
@@ -24,6 +24,7 @@ const DAY_RATE = 2.2; // how fast the lighting follows a sky change (1/s): prese
 const WEATHER_RATE = 0.9; // rain / snow / fog fade in and out
 const DRY_RATE = 0.12; // the ground dries slowly
 const SUN_MIN_EL = 6 * RAD; // lowest light elevation: keeps shadows finite at sunrise
+const WALK_FAR_MAX = 100; // a perspective camera with a far plane this close is the walker's eyes (the isometric flight keeps 340 m)
 const MOON_EL = 38 * RAD;
 const LIGHTNING_PULSE_GAP: [number, number] = [0.07, 0.17];
 const LIGHTNING_WAIT: [number, number] = [15, 45];
@@ -166,24 +167,36 @@ function gradeLook() {
 }
 
 /** Haze: fog proper, plus a little for heavy rain and snow; the fog and the backdrop take its colour. */
-function driveFog(fog: Fog, scene: Scene, base: Color, camera: Camera, target: Vector3 | undefined) {
+function driveFog(fog: Fog, scene: Scene, base: Color, sky: Color | null, camera: Camera, target: Vector3 | undefined) {
   const c = live.cloud;
   const day = live.daylight;
   const haze = Math.max(live.fog, live.rain * 0.22, live.snow * 0.3);
-  live.fogColor.copy(FOG_NIGHT).lerp(FOG_DAY, day * (1 - 0.25 * c)).lerp(BOLT, live.flash * 0.5);
+  // with a drawn sky (SkyBackdrop) the fog IS the sky's horizon colour, so the far lawn, the haze and the sky meet without a seam
+  if (sky) live.fogColor.copy(sky);
+  else live.fogColor.copy(FOG_NIGHT).lerp(FOG_DAY, day * (1 - 0.25 * c));
+  live.fogColor.lerp(BOLT, live.flash * 0.5);
   live.rainColor.copy(RAIN_NIGHT).lerp(RAIN_DAY, day);
   const dist = target ? camera.position.distanceTo(target) : TMP.cam.copy(camera.position).length();
   fog.color.copy(live.fogColor);
   fog.near = dist + MathUtils.lerp(240, -6, haze);
   fog.far = dist + MathUtils.lerp(480, 30, haze);
-  if (scene.background instanceof Color) scene.background.copy(base).lerp(live.fogColor, Math.min(1, live.fog * 0.9 + haze * 0.2));
+  // the walker draws nothing beyond its far plane (WalkRig FAR, 60 m, Eco 32 m): the last stretch fades into the sky's haze, so the world ends in a soft horizon and not a cut line
+  const lens = camera as PerspectiveCamera;
+  if (sky && lens.isPerspectiveCamera && lens.far <= WALK_FAR_MAX) {
+    fog.near = Math.min(fog.near, lens.far * 0.3);
+    fog.far = Math.min(fog.far, lens.far * 0.98);
+  }
+  if (scene.background instanceof Color) {
+    if (sky) scene.background.copy(live.fogColor);
+    else scene.background.copy(base).lerp(live.fogColor, Math.min(1, live.fog * 0.9 + haze * 0.2));
+  }
 }
 
 /**
  * Turns the HA / settings sky into live per-frame lighting and weather values (see skyLive). Renders nothing.
  * Mount before anything that reads `live`.
  */
-export default function SkyDriver({ backdrop }: { backdrop: string }) {
+export default function SkyDriver({ backdrop, sky: skyBackdrop }: { backdrop: string; sky: boolean }) {
   const sky = usePreviewSky(useSky()); // the day-lighting panel's sun while it is open (lib/daylightPreview.ts), else the real sky
   const target = useRef(sky);
   target.current = sky;
@@ -198,7 +211,9 @@ export default function SkyDriver({ backdrop }: { backdrop: string }) {
   const fog = useMemo(() => new Fog("#000000", 100, 400), []);
   const base = useMemo(() => new Color(backdrop), [backdrop]);
   const reduced = useReducedMotion();
-  const lightning = useKnobs().ambient; // flashes (and the frames they need) only from Balanced up: the light tiers keep the dim, grey storm without them
+  const knobs = useKnobs();
+  const lightning = knobs.ambient; // flashes (and the frames they need) only from Balanced up: the light tiers keep the dim, grey storm without them
+  const direct = knobs.fx === "none"; // drawn straight to the screen: the fog colour is not tone mapped there, in the post stack it is
   const bolt = useRef<Bolt>({ wait: rand(LIGHTNING_WAIT), pulses: 0, gap: 0 });
   const first = useRef(true);
 
@@ -218,7 +233,7 @@ export default function SkyDriver({ backdrop }: { backdrop: string }) {
     driveLightning(bolt.current, w, dt, reduced, lightning);
     if (isSettling(s, w, lightning)) keepAlive(false); // the sun's shadow map follows the sun on its own (Scene3D Lighting)
     const L = gradeLook();
-    driveFog(fog, scene, base, camera, controls?.target);
+    driveFog(fog, scene, base, skyBackdrop ? (direct ? live.skyShown : live.skyHorizon) : null, camera, controls?.target);
     scene.environmentIntensity = hdriLive.on ? hdriGain(hdriLive.intensity, hdriLive.studio, live.daylight) : L.env; // a chosen real sky (HdriEnv) sets its own strength
   });
 

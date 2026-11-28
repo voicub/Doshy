@@ -9,12 +9,12 @@ import { bvToRgb, getStars } from "@/lib/stars";
 import { isOrtho } from "./camera";
 import { useReducedMotion } from "./motion";
 import NightSkyIss from "./NightSkyIss";
+import { live } from "./skyLive";
 import { lineLayer, makeSkyUniforms, pointLayer, type SkyUniforms } from "./nightSkyShader";
 
 const DEG = Math.PI / 180;
-/** Isometric view: the sky is drawn as if the camera looked at the horizon from the side it already faces (see docs/night-sky.md), tipped this far up, with this vertical field of view. */
-const ISO_PITCH = 18 * DEG;
-const ISO_FOV = 62 * DEG;
+/** Isometric view: the sky is drawn as if the camera looked at the horizon from the side it already faces (see docs/night-sky.md), tipped up by `live.isoPitch` (SkyBackdrop puts the horizon where the world ends on screen), with this vertical field of view. */
+export const ISO_FOV = 62 * DEG;
 const IDENTITY = new Matrix3();
 const BODY_RGB: Record<string, [number, number, number]> = {
   moon: [0.82, 0.9, 1],
@@ -33,11 +33,12 @@ const moonMark = (illumination: number): number => -1 - 4 * illumination;
 const TMP = { forward: new Vector3(), look: new Matrix4(), view: new Matrix4(), eye: new Vector3(), up: new Vector3(0, 1, 0), origin: new Vector3() };
 
 /** Writes the camera part of the shared uniforms. In the walkthrough the real perspective camera is used, so the sky is exactly what the eyes see through a window. */
-function followCamera(u: SkyUniforms, camera: Camera): void {
+export function followCamera(u: SkyUniforms, camera: Camera): void {
   if (isOrtho(camera)) {
     camera.getWorldDirection(TMP.forward);
     const heading = Math.atan2(TMP.forward.x, -TMP.forward.z);
-    TMP.eye.set(Math.sin(heading) * Math.cos(ISO_PITCH), Math.sin(ISO_PITCH), -Math.cos(heading) * Math.cos(ISO_PITCH));
+    const pitch = live.isoPitch;
+    TMP.eye.set(Math.sin(heading) * Math.cos(pitch), Math.sin(pitch), -Math.cos(heading) * Math.cos(pitch));
     TMP.look.lookAt(TMP.origin, TMP.eye, TMP.up);
     u.uView.value.setFromMatrix4(TMP.look).transpose();
     const aspect = (camera.right - camera.left) / (camera.top - camera.bottom);

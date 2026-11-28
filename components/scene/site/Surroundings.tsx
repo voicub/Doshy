@@ -1,7 +1,6 @@
 "use client";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
-import { Color } from "three";
 import { insideAny, planBuilding, planTrees, areaTrees, selectBuildings, thinTrees, type PlanBuilding, type PlanTree } from "@/lib/siteMesh";
 import { live } from "../skyLive";
 import SiteBuildings from "./SiteBuildings";
@@ -25,15 +24,16 @@ const BUILDING_EDGE = 0.94;
 
 /** Writes the shared uniforms: the layout (where the plan is, where the world fades out) and the sky (horizon colour, snow, rain). Renders nothing. */
 function Driver({ w }: { w: SiteWorld }) {
-  const scene = useThree((s) => s.scene);
   const { center, radius, home } = w;
   useLayoutEffect(() => {
     SITE_U.uCenter.value.set(center[0], center[1]);
     SITE_U.uEdge.value.set(radius * 0.72, radius);
     SITE_U.uRect.value.set(home.x0, home.y0, home.x1, home.y1);
+    live.worldEdge = radius; // the sky's horizon stands where the real surroundings have faded away (SkyBackdrop)
+    return () => void (live.worldEdge = 70);
   }, [center, radius, home]);
   useFrame(() => {
-    if (scene.background instanceof Color) SITE_U.uHorizon.value.copy(scene.background);
+    SITE_U.uHorizon.value.copy(live.skyHorizon); // the sky's horizon colour (SkyBackdrop), so the world melts into the sky it stands under
     SITE_U.uSnow.value = live.snowCover;
     SITE_U.uWet.value = live.wet;
   });

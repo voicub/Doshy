@@ -22,6 +22,7 @@ import { useSkySettings } from "@/lib/sky";
 import CloudShadows from "./scene/CloudShadows";
 import SkyDriver from "./scene/SkyDriver";
 import NightSky from "./scene/NightSky";
+import SkyBackdrop from "./scene/SkyBackdrop";
 import Weather from "./scene/Weather";
 import AmbientLife from "./scene/AmbientLife";
 import { live } from "./scene/skyLive";
@@ -181,7 +182,8 @@ function SceneContents({ frame, extent, pace, direct }: { frame: Frame; extent: 
   return (
     <>
       <color attach="background" args={[backdrop]} />
-      <SkyDriver backdrop={backdrop} />
+      <SkyDriver backdrop={backdrop} sky={garden} />
+      {garden && <SkyBackdrop cx={frame.cx} cz={frame.cz} covered={surroundings} />}
       {k.nightSky !== 0 && <NightSky level={k.nightSky} />}
       <QualityGovernor />
       {pace && <FrameDriver capMs={pace.capMs} ambientMs={pace.ambientMs} shadowMs={pace.shadowMs} />}

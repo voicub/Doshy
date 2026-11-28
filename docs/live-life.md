@@ -15,7 +15,7 @@ Four features make the 3D home react to what is really happening. All read Home 
 |---|---|---|
 | People | A flat disc with the letter, static | 3D figure, walks between rooms, grows in; reduced motion = appears at once |
 | Alerts | Banner and camera flight as usual; the room and device get a static red outline (no animation) | Red emissive pulse until acknowledged |
-| Sky | Follows the real sun and weather; no lightning flashes | Rare, subtle lightning for storms |
+| Sky | Follows the real sun and weather; no lightning flashes. The sky behind the house is a plain gradient on Eco, with glows and stars on Light ([live-sky.md](live-sky.md#sky-backdrop)) | Rare, subtle lightning for storms; the backdrop also has drifting clouds |
 | Ambient | Room tint on the cleaning vacuum without pulse; no smoke or flames | Smoke plumes and flame glow, thin and cheap (instanced) |
 
 ## Frame budget

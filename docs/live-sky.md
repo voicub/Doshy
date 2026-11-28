@@ -42,6 +42,37 @@ Auto picks the entity named like your home (`weather.home`, `weather.forecast_ho
 
 The sky only recalculates when something it reads changes (the sun, the weather entity, the wind, the moon, or a setting), not on every refresh from Home Assistant. Changes glide in over a second or two. Nothing redraws while the sky is calm.
 
+## Sky backdrop
+
+In the Live (garden) 3D view and in the walkthrough the sky behind the house is drawn from the same sky, so you can see it follow the day (the Studio environment keeps its dark photo-studio backdrop, the 2D plan and the embed's Studio view are unchanged):
+
+| Sky | What you see |
+|---|---|
+| Day | A blue gradient: deeper blue overhead, pale haze toward the horizon, a sun disc and halo on the side the sun really is (relative to the plan's compass bearing and the way the camera faces). |
+| Golden hour, sunset, dawn | A warm band along the horizon, strongest on the sun's side, banding into violet and deep blue overhead. |
+| Twilight | Civil, nautical and astronomical twilight each get darker and bluer; stars come out as the sun sinks. |
+| Night | A deep navy gradient with stars, and a glow around the moon when it is up and bright. |
+| Overcast | Flat grey-blue with a soft mass of clouds that drifts slowly with the wind. |
+| Rain, storm | Dark slate. |
+| Snow | Bright and milky. |
+| Fog | The fog's own colour all over. |
+
+The light theme lifts the night a little (a lighter navy) so it never reads as a black hole behind light panels. A real sky you picked in Poly Haven as the Studio background is never covered.
+
+**What it costs**
+
+| Tier | Sky |
+|---|---|
+| Eco | A plain gradient that follows the sun and the weather: one cheap full-screen shader pass, no glows, no stars, no clouds. |
+| Light | Also the horizon band, the sun and moon glows and a few hundred static stars. |
+| Balanced, Detailed, Ultra | Also clouds (and their slow drift, off with reduced motion). The stars are the real night sky ([night-sky.md](night-sky.md)), so there is only one set of stars. |
+
+Nothing here asks for frames: the sky is written in the frame loop when a frame is drawn anyway, and it only requests frames while the sun is still gliding to a new position. Between frames, and on a calm Eco screen, it costs nothing.
+
+**Where you see it.** The sky shows wherever the ground does not: when you tilt the camera down to the horizon, zoom out, or walk outside. At the default zoom the lawn fills the whole isometric picture, so there is no sky to see. The lawn melts into a haze ring that has the sky's own horizon colour, and the isometric camera puts the horizon where the ground ends on screen (so the sky starts exactly where the ground stops, whatever the zoom or angle). In the walkthrough the last stretch before the far plane (60 m, 32 m on Eco) fades into the same haze.
+
+**How it works** (for contributors): `lib/skyGradient.ts` is the pure part (colours, glows, star and cloud strength from the sun's height, daylight, weather, moon and theme; also the inverse of the ACES tone map, because the renderer's tone mapping turns a saturated blue pale and the sky is drawn to look as authored) with `lib/skyNoise.ts` (tileable cloud noise); `components/scene/SkyBackdrop.tsx` is a view-direction shader on a full-screen triangle at the far plane, plus the haze ring; `SkyDriver` makes the fog, the clear colour and the far-world fade (`live.skyHorizon`, `live.skyShown`) take the sky's horizon colour. Quality knob: `skyBackdrop` (0, 1, 2) in `lib/quality.ts`. The isometric camera has no horizon, so the sky is drawn as if the camera looked at it from the side it faces (the same convention as the night sky) with its height spread out, because the strip of sky above the ground is thin.
+
 ## Limits
 
 - The moon is placed opposite the sun at a fixed height; only its light changes with the phase.
