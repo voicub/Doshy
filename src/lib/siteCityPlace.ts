@@ -1,7 +1,7 @@
 // Fitting a prepared city (src/lib/siteCityBuild.ts, site metres) to the plan: each building is lifted onto the ground where it stands, the plan's own building is left
 // out (the plan draws the flat), the Cut-away data is filled in, and the road ribbons are draped. Plan axes come from `env.toPlan` (src/lib/geo.ts siteToPlan); the
 // result is in SITE axes, because the scene turns and moves the whole city with one group transform (rotation = bearing, position = the plan axes of the site's centre).
-// Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// Pure.
 import { polygonBounds, type Rect } from "./siteGeom";
 import type { CityBuilding, CityPrepared } from "./siteCityBuild";
 import { CUT_STRIDE, bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut";

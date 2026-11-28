@@ -1,5 +1,5 @@
 // Compact screens: panels (sheets) and tool bars cover part of the 3D canvas. These helpers work out the part that is still visible ("free area") so the camera can keep the
-// selected piece in it. Pure; the node test runner loads this file directly.
+// selected piece in it. Pure.
 
 export type Insets = { left: number; right: number; top: number; bottom: number };
 export type Box = { x0: number; y0: number; x1: number; y1: number };

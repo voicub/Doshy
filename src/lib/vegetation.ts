@@ -10,7 +10,7 @@ import type { YearLook } from "./seasonYear";
  * Procedural organic vegetation: trees, shrubs, hedges, grasses and flowers built from tapered branch tubes, noise-displaced
  * clumps and alpha-tested leaf cards, with no model files. Each species has a few seeded variants, cached; the geometry is
  * season-agnostic (colour, leaf cover, snow and wind are decided in the shader, see src/components/scene/foliageMaterial.ts).
- * Pure (no DOM): the geometry tests run under `node --test`.
+ * Pure (no DOM).
  */
 export const VARIANTS = 4;
 export { KIND, TILE, tileRect, ATLAS_COLS, ATLAS_ROWS, LEVEL_MULT, levelOfFoliage, type Level } from "./vegBuilder";

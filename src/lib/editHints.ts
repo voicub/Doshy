@@ -1,4 +1,4 @@
-// The one line of help over the canvas on compact screens (no mouse, no keyboard): what a finger does right now. Pure; the node test runner loads this file directly.
+// The one line of help over the canvas on compact screens (no mouse, no keyboard): what a finger does right now. Pure.
 
 type EditView = "plan" | "furniture" | "ha";
 type HintContext = {

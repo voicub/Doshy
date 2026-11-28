@@ -1,7 +1,7 @@
 // OpenStreetMap buildings + Overture Maps buildings -> the one list the scene draws (docs/site-data.md). "Both" keeps every OpenStreetMap footprint, takes the
 // heights and roofs from Overture where OpenStreetMap only has a guess and Overture has a real value, and adds the Overture buildings OpenStreetMap lacks.
 // Footprints are matched by how much they overlap (sampled on a grid: buildings are not convex, and a polygon-clipping library is not worth it for this).
-// Pure; runs in the browser. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// Pure; runs in the browser.
 import { pointInShape, polygonArea, polygonBounds, type Rect } from "./siteGeom";
 import { MAX_BUILDINGS } from "./siteOsm";
 import { MAX_OVERTURE_BUILDINGS } from "./siteOverture";

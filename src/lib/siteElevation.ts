@@ -1,5 +1,5 @@
 // Ground height for the Site: a grid of elevations from Open-Meteo's elevation API (Copernicus 90 m DEM, no key), smoothed into a gentle surface.
-// Pure apart from the injected `fetchFn`; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// Pure apart from the injected `fetchFn`.
 import { siteToLatLon, type LatLon } from "./geo";
 import type { SiteTerrain } from "./siteTypes";
 

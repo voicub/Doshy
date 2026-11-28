@@ -1,5 +1,5 @@
 // History replay, the server side: check the request, build the Home Assistant history queries and shape its answer into the compact wire format of src/lib/timeline.ts.
-// Pure (no fetch, no Next): the node test runner loads this file directly.
+// Pure (no fetch, no Next).
 import { isRecord } from "@/core/utils/guards.utils";
 import { MIN, isNumeric } from "@/lib/stats";
 import { ENTITY_ID, MAX_REPLAY_ENTITIES, REPLAY_HOURS, type ReplayAttrs, type ReplayHours, type ReplayWire, type WireEvent } from "@/lib/timeline";

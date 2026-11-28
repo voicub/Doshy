@@ -1,4 +1,4 @@
-// Bottom-sheet states on compact portrait screens: "peek" leaves the canvas visible, "full" is for long forms. Pure; the node test runner loads this file directly.
+// Bottom-sheet states on compact portrait screens: "peek" leaves the canvas visible, "full" is for long forms. Pure.
 
 export type SheetState = 'peek' | 'full';
 export const TAP_PX = 8; // a press that moves less than this is a tap on the handle

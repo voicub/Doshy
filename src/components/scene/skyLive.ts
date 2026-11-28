@@ -24,7 +24,7 @@ export const live = {
   snowCover: 0,
   flash: 0, // lightning 0..1
   wind: 0, // m/s
-  /** 0..1 slow gust factor (see gustAt in src/lib/wind.ts): strong gusts only when it is windy */
+  /** 0..1 slow gust factor (see gustAt in src/features/weather/domain/wind.utils.ts): strong gusts only when it is windy */
   gust: 0,
   /** advances with the wind speed, so sway speeds up and slows down without ever jumping */
   windPhase: 0,

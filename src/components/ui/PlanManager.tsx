@@ -15,7 +15,7 @@ import PlanCard, { type CardActions } from "./PlanCard";
 import { EditPlanForm, NewPlanForm } from "./PlanForm";
 import { exportPlan } from "./planIO";
 import { copyPlanLink, goToPlan, problemText, say, useShowsErrors, type PlansIntent } from "./planUi";
-import { useMobileConfigUi } from "./mobileConfigUi";
+import { useMobileConfigUi } from "@/features/mobile/application/mobile-config-ui.store";
 import "./dataPanel.css";
 import "./plans.css";
 import "./homes.css";

@@ -1,4 +1,4 @@
-// The pure part of `src/core/hooks/use-vp.ts`: reading the attributes ViewportClass writes on <html> back into a value. Kept apart so the node test runner can load it.
+// The pure part of `src/core/hooks/use-vp.ts`: reading the attributes ViewportClass writes on <html> back into a value. Kept apart so it is testable without a DOM.
 import type { Orientation, Vp } from './viewport.utils';
 
 export type VpInfo = { vp: Vp; orient: Orientation; coarse: boolean; kiosk: boolean };

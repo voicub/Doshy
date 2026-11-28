@@ -2,7 +2,7 @@
 import { CloudFogIcon, CloudIcon, CloudLightningIcon, CloudRainIcon, CloudSnowIcon, FilmSlateIcon, MoonIcon, SunIcon, type Icon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useSkySettings, type WeatherKind } from "@/lib/sky";
-import { WIND_PRESETS, beaufort, compass8 } from "@/lib/wind";
+import { WIND_PRESETS, beaufort, compass8 } from "@/features/weather/domain/wind.utils";
 import { useSky } from "@/lib/useSky";
 import { useStore, type Environment } from "@/lib/store";
 import MonoLabel from "@/core/components/ui/mono-label";

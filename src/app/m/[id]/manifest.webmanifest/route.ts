@@ -1,5 +1,8 @@
-import { api } from "@/core/services/http/http.utils";
-import { findMobile } from "@/lib/db/mobile";
+import { getInjection } from "@/core/di/container.server";
+import type { IHttpService } from "@/core/services/http/http.service.interface";
+import { HTTP_TYPES } from "@/core/services/http/http.types";
+import type { IMobileDashboardsUseCase } from "@/features/mobile/domain/mobile-dashboards.usecase.interface";
+import { MOBILE_TYPES } from "@/features/mobile/domain/mobile.types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,11 +12,13 @@ export const dynamic = "force-dynamic";
  * main manifest starts). Names only: nothing of the dashboard's cards. A dashboard that does not exist (yet) still installs, as "Doshy".
  */
 export function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  return api(req, {}, async (db) => {
+  const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
+  const dashboards = getInjection<IMobileDashboardsUseCase>(MOBILE_TYPES.DashboardsUseCase);
+  return http.handle(req, {}, async (scope) => {
     const raw = (await ctx.params).id;
     const id = /^[1-9]\d{0,9}$/.test(raw) ? Number(raw) : null;
     if (id === null) return Response.json({ error: "Not a dashboard" }, { status: 404 });
-    const name = findMobile(db, id)?.name || "Doshy";
+    const name = dashboards.find(scope, id)?.name || "Doshy";
     const body = {
       id: `/m/${id}`,
       name,

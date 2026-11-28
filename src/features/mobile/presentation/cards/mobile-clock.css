@@ -1,0 +1,144 @@
+/* The Clock card (docs/mobile.md). The face scales with the card (container query on the card itself, not the page). A new digit slides in only where
+   mobileMotion.css allows motion (data-mlevel calm or full); the colon blinks at "full" only. Theme tokens only. */
+
+.mvc {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.mvc-time {
+  margin: 0;
+  color: var(--text);
+}
+.mvc-face {
+  display: inline-flex;
+  align-items: baseline;
+  font: 600 clamp(44px, 25cqi, 132px)/1 var(--sans);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.mvc-pair {
+  display: inline-flex;
+}
+.mvc-d {
+  display: inline-block;
+  min-width: 0.56em;
+  text-align: center;
+}
+.mvc-colon {
+  padding: 0 0.04em;
+  color: var(--mv-a);
+  transform: translateY(-0.06em);
+}
+.mvc-sec {
+  color: var(--muted);
+  font-size: 0.42em;
+  letter-spacing: -0.03em;
+}
+.mvc-colon-s {
+  font-size: 0.42em;
+  color: var(--muted);
+}
+.mvc-period {
+  margin-left: 0.3em;
+  color: var(--muted);
+  font: 600 0.2em/1 var(--sans);
+  letter-spacing: 0.04em;
+}
+.mvc-date {
+  margin: 0;
+  color: var(--muted);
+  font: 500 clamp(14px, 5cqi, 20px)/1.3 var(--sans);
+}
+
+.mvc-zone {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(var(--text-rgb) / 0.05);
+  font: 500 14px/1.2 var(--sans);
+}
+.mvc-zone b {
+  color: var(--muted);
+  font-weight: 600;
+}
+.mvc-zone span {
+  font: 600 22px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.mvc-zone small {
+  margin-left: 4px;
+  color: var(--muted);
+  font: 600 11px/1 var(--sans);
+}
+.mvc-zone em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.mvc-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin: 8px 0 0;
+  color: var(--text);
+  font: 500 14px/1.3 var(--sans);
+}
+.mvc-event svg {
+  flex: none;
+  color: var(--mv-a);
+}
+.mvc-event span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mvc[data-variant='compact'] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.mvc[data-variant='compact'] .mvc-face {
+  font-size: clamp(30px, 14cqi, 52px);
+}
+.mvc[data-variant='compact'] .mvc-zone {
+  margin: 0;
+}
+.mvc[data-variant='compact'] .mvc-event {
+  margin: 0;
+}
+
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvc-d {
+  animation: mvc-in 0.45s var(--mv-spring) backwards;
+}
+@keyframes mvc-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.28em, 0);
+  }
+}
+.mv-card[data-mlevel='full'] .mvc-colon:not(.mvc-colon-s) {
+  animation: mvc-blink 2s ease-in-out infinite;
+}
+@keyframes mvc-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .mvc-face {
+    font-size: clamp(44px, 18cqi, 88px);
+  }
+}

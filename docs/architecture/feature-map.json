@@ -194,7 +194,7 @@
   "newPath": "src/app/api/db/mobile/[id]/duplicate/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 11,
+  "lines": 19,
   "usedBy": []
  },
  "src/app/api/db/mobile/[id]/route.ts": {
@@ -203,7 +203,7 @@
   "newPath": "src/app/api/db/mobile/[id]/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 37,
+  "lines": 53,
   "usedBy": []
  },
  "src/app/api/db/mobile/[id]/undelete/route.ts": {
@@ -212,7 +212,7 @@
   "newPath": "src/app/api/db/mobile/[id]/undelete/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 11,
+  "lines": 19,
   "usedBy": []
  },
  "src/app/api/db/mobile/order/route.ts": {
@@ -221,7 +221,7 @@
   "newPath": "src/app/api/db/mobile/order/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 15,
+  "lines": 21,
   "usedBy": []
  },
  "src/app/api/db/mobile/route.ts": {
@@ -230,7 +230,7 @@
   "newPath": "src/app/api/db/mobile/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 19,
+  "lines": 32,
   "usedBy": []
  },
  "src/app/api/db/resources/[id]/route.ts": {
@@ -428,7 +428,7 @@
   "newPath": "src/app/api/ha/persons/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 12,
+  "lines": 15,
   "usedBy": []
  },
  "src/app/api/ha/routines/route.ts": {
@@ -482,7 +482,7 @@
   "newPath": "src/app/api/ha/weather/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 28,
+  "lines": 24,
   "usedBy": []
  },
  "src/app/api/ha/zones/route.ts": {
@@ -491,7 +491,7 @@
   "newPath": "src/app/api/ha/zones/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 12,
+  "lines": 15,
   "usedBy": []
  },
  "src/app/api/icons/mdi/[name]/route.ts": {
@@ -527,7 +527,7 @@
   "newPath": "src/app/api/index/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 14,
+  "lines": 21,
   "usedBy": []
  },
  "src/app/api/models/auto/route.ts": {
@@ -733,7 +733,7 @@
   "newPath": "src/app/m/[id]/manifest.webmanifest/route.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 37,
+  "lines": 42,
   "usedBy": []
  },
  "src/app/m/[id]/page.tsx": {
@@ -940,7 +940,7 @@
   "reason": "name rule",
   "lines": 50,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/components/EditStrip.tsx": {
@@ -1686,731 +1686,11 @@
    "arrival",
    "automations",
    "catalog",
-   "mobile",
+   "other",
    "plan-editor",
    "polyhaven"
   ],
   "hotspot": true
- },
- "src/components/mobile/CardBody.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/card-body.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 53,
-  "usedBy": []
- },
- "src/components/mobile/CardFrame.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/card-frame.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 43,
-  "usedBy": []
- },
- "src/components/mobile/MobileApp.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-app.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 147,
-  "usedBy": []
- },
- "src/components/mobile/MobileEntry.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-entry.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 10,
-  "usedBy": []
- },
- "src/components/mobile/MobileGrid.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-grid.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 123,
-  "usedBy": []
- },
- "src/components/mobile/MobileHeader.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-header.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 54,
-  "usedBy": []
- },
- "src/components/mobile/MobileHero.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-hero.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 40,
-  "usedBy": []
- },
- "src/components/mobile/MobileKiosk.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-kiosk.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 60,
-  "usedBy": []
- },
- "src/components/mobile/MobileScope.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-scope.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 77,
-  "usedBy": []
- },
- "src/components/mobile/MobileSplit.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-split.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 24,
-  "usedBy": []
- },
- "src/components/mobile/MobileTable.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-table.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 108,
-  "usedBy": []
- },
- "src/components/mobile/MobileTabs.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-tabs.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 94,
-  "usedBy": []
- },
- "src/components/mobile/Reveal.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/reveal.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 36,
-  "usedBy": []
- },
- "src/components/mobile/TabGrid.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/tab-grid.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 22,
-  "usedBy": []
- },
- "src/components/mobile/Tile.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/tile.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 110,
-  "usedBy": []
- },
- "src/components/mobile/WeatherBackdrop.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/weather-backdrop.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 24,
-  "usedBy": []
- },
- "src/components/mobile/cards/CamerasCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/cameras-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/components/mobile/cards/ClimateCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/climate-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 83,
-  "usedBy": []
- },
- "src/components/mobile/cards/ClockCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/clock-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 87,
-  "usedBy": []
- },
- "src/components/mobile/cards/CoversCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/covers-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 50,
-  "usedBy": []
- },
- "src/components/mobile/cards/EmbedCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/embed-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 58,
-  "usedBy": []
- },
- "src/components/mobile/cards/EnergyCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/energy-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 40,
-  "usedBy": []
- },
- "src/components/mobile/cards/EnergyFlowBars.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/energy-flow-bars.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 62,
-  "usedBy": []
- },
- "src/components/mobile/cards/EnergyFlowCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/energy-flow-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 109,
-  "usedBy": []
- },
- "src/components/mobile/cards/EnergyFlowDiagram.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/energy-flow-diagram.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 101,
-  "usedBy": []
- },
- "src/components/mobile/cards/EntitiesCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/entities-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 24,
-  "usedBy": []
- },
- "src/components/mobile/cards/GaugeCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/gauge-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 35,
-  "usedBy": []
- },
- "src/components/mobile/cards/GraphCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/graph-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 105,
-  "usedBy": []
- },
- "src/components/mobile/cards/LightsCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/lights-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 30,
-  "usedBy": []
- },
- "src/components/mobile/cards/MediaCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/media-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/components/mobile/cards/NoteCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/note-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 13,
-  "usedBy": []
- },
- "src/components/mobile/cards/PeopleCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/people-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 55,
-  "usedBy": []
- },
- "src/components/mobile/cards/PresenceCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/presence-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 125,
-  "usedBy": []
- },
- "src/components/mobile/cards/PresenceParts.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/presence-parts.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 65,
-  "usedBy": []
- },
- "src/components/mobile/cards/RoomsCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/rooms-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 47,
-  "usedBy": []
- },
- "src/components/mobile/cards/ScenesCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/scenes-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 31,
-  "usedBy": []
- },
- "src/components/mobile/cards/SensorsCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/sensors-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 85,
-  "usedBy": []
- },
- "src/components/mobile/cards/ShortcutsCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/shortcuts-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 33,
-  "usedBy": []
- },
- "src/components/mobile/cards/StatCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/stat-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 51,
-  "usedBy": []
- },
- "src/components/mobile/cards/TableCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/table-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 25,
-  "usedBy": []
- },
- "src/components/mobile/cards/WeatherCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/weather-card.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 131,
-  "usedBy": []
- },
- "src/components/mobile/cards/mobileClock.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/mobile-clock.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 35,
-  "usedBy": []
- },
- "src/components/mobile/cards/mobileEnergy.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/mobile-energy.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 91,
-  "usedBy": []
- },
- "src/components/mobile/cards/mobilePresence.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/cards/mobile-presence.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 71,
-  "usedBy": []
- },
- "src/components/mobile/charts/Axis.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/axis.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 30,
-  "usedBy": []
- },
- "src/components/mobile/charts/Bars.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/bars.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 11,
-  "usedBy": []
- },
- "src/components/mobile/charts/Chart.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/chart.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 195,
-  "usedBy": []
- },
- "src/components/mobile/charts/Gauge.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/gauge.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 78,
-  "usedBy": []
- },
- "src/components/mobile/charts/Legend.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/legend.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 21,
-  "usedBy": []
- },
- "src/components/mobile/charts/Ring.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/ring.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 40,
-  "usedBy": []
- },
- "src/components/mobile/charts/Scrub.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/scrub.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 14,
-  "usedBy": []
- },
- "src/components/mobile/charts/Sparkline.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/sparkline.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 39,
-  "usedBy": []
- },
- "src/components/mobile/charts/mobileCharts.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/charts/mobile-charts.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 128,
-  "usedBy": []
- },
- "src/components/mobile/charts/useWidth.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-width.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 17,
-  "usedBy": []
- },
- "src/components/mobile/mobile.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 135,
-  "usedBy": []
- },
- "src/components/mobile/mobileActions.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/mobile-actions.store.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 79,
-  "usedBy": []
- },
- "src/components/mobile/mobileCtx.ts": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-ctx.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 28,
-  "usedBy": []
- },
- "src/components/mobile/mobileLayout.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-layout.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 122,
-  "usedBy": []
- },
- "src/components/mobile/mobileLook.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-look.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 119,
-  "usedBy": []
- },
- "src/components/mobile/mobileMotion.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-motion.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 96,
-  "usedBy": []
- },
- "src/components/mobile/mobileNav.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-nav.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 27,
-  "usedBy": []
- },
- "src/components/mobile/mobileTabIcons.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-tab-icons.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 42,
-  "usedBy": []
- },
- "src/components/mobile/mobileTable.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-table.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 50,
-  "usedBy": []
- },
- "src/components/mobile/mobileVariants.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-variants.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 36,
-  "usedBy": []
- },
- "src/components/mobile/mobileWeather.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-weather.css",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 96,
-  "usedBy": []
- },
- "src/components/mobile/motion.ts": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/motion.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 72,
-  "usedBy": []
- },
- "src/components/mobile/openMapAt.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/open-map-at.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 18,
-  "usedBy": []
- },
- "src/components/mobile/tapFor.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/tap-for.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 17,
-  "usedBy": []
- },
- "src/components/mobile/useActiveTab.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-active-tab.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 45,
-  "usedBy": []
- },
- "src/components/mobile/useBoxWidth.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-box-width.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 22,
-  "usedBy": []
- },
- "src/components/mobile/useForecast.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-forecast.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 29,
-  "usedBy": []
- },
- "src/components/mobile/useHistorySeries.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-history-series.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 55,
-  "usedBy": []
- },
- "src/components/mobile/useLinkedPlan.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-linked-plan.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 30,
-  "usedBy": []
- },
- "src/components/mobile/useMobileDashboard.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-mobile-dashboard.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/components/mobile/useMobileList.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-mobile-list.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 32,
-  "usedBy": []
- },
- "src/components/mobile/useMotion.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-motion.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 8,
-  "usedBy": []
- },
- "src/components/mobile/useNowTick.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-now-tick.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 8,
-  "usedBy": []
- },
- "src/components/mobile/usePresenceHistory.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-presence-history.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 60,
-  "usedBy": []
- },
- "src/components/mobile/useSwipe.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/use-swipe.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 92,
-  "usedBy": []
- },
- "src/components/mobile/weatherIcons.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/weather-icons.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 10,
-  "usedBy": []
  },
  "src/components/pieceBuilder.css": {
   "feature": "catalog",
@@ -3435,17 +2715,6 @@
   "lines": 59,
   "usedBy": []
  },
- "src/components/scene/CloudShadows.tsx": {
-  "feature": "weather",
-  "layer": "presentation",
-  "newPath": "src/features/weather/presentation/cloud-shadows.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 84,
-  "usedBy": [
-   "shell"
-  ]
- },
  "src/components/scene/ContactShadows.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
@@ -4101,17 +3370,6 @@
    "devices"
   ]
  },
- "src/components/scene/Weather.tsx": {
-  "feature": "weather",
-  "layer": "presentation",
-  "newPath": "src/features/weather/presentation/weather.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 393,
-  "usedBy": [
-   "shell"
-  ]
- },
  "src/components/scene/WindowStyles.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
@@ -4138,12 +3396,12 @@
   "reason": "name rule",
   "lines": 5,
   "usedBy": [
+   "other",
    "plan-editor",
    "sky",
    "snapshots",
    "vegetation",
-   "walkthrough",
-   "weather"
+   "walkthrough"
   ],
   "hotspot": true
  },
@@ -4879,14 +4137,14 @@
    "energy",
    "garden",
    "live",
+   "other",
    "presence",
    "shell",
    "site",
    "sky",
    "utilities",
    "vegetation",
-   "walkthrough",
-   "weather"
+   "walkthrough"
   ],
   "hotspot": true
  },
@@ -5249,12 +4507,12 @@
    "ambient",
    "daylight",
    "devices",
+   "other",
    "polyhaven",
    "scene3d",
    "shell",
    "site",
-   "vegetation",
-   "weather"
+   "vegetation"
   ],
   "hotspot": true
  },
@@ -5589,7 +4847,7 @@
   "newPath": "src/core/components/ui/brand.css",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 17,
+  "lines": 98,
   "usedBy": []
  },
  "src/components/ui/Brand.tsx": {
@@ -5598,7 +4856,7 @@
   "newPath": "src/core/components/ui/brand.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 32,
+  "lines": 44,
   "usedBy": [
    "energy",
    "shell"
@@ -5664,7 +4922,7 @@
   "reason": "name rule",
   "lines": 151,
   "usedBy": [
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -5787,7 +5045,7 @@
   "newPath": "src/core/components/ui/compass-hud.css",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 24,
+  "lines": 105,
   "usedBy": []
  },
  "src/components/ui/CompassHud.tsx": {
@@ -5796,7 +5054,7 @@
   "newPath": "src/core/components/ui/compass-hud.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 162,
+  "lines": 248,
   "usedBy": [
    "shell"
   ]
@@ -5821,7 +5079,7 @@
   "lines": 62,
   "usedBy": [
    "homes",
-   "mobile",
+   "other",
    "plans"
   ]
  },
@@ -5895,7 +5153,7 @@
   "usedBy": [
    "appliances",
    "live",
-   "mobile",
+   "other",
    "plan-editor",
    "routines",
    "scenes"
@@ -5930,7 +5188,7 @@
   "newPath": "src/core/components/ui/display-panel.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 161,
+  "lines": 253,
   "usedBy": []
  },
  "src/components/ui/DisplaySettings.tsx": {
@@ -6111,7 +5369,7 @@
   "newPath": "src/core/components/ui/graphics-notice.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 26,
+  "lines": 46,
   "usedBy": [
    "shell"
   ]
@@ -6122,7 +5380,7 @@
   "newPath": "src/core/components/ui/graphics-panel.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 111,
+  "lines": 213,
   "usedBy": [
    "shell"
   ]
@@ -6264,38 +5522,6 @@
   "usedBy": [
    "plans"
   ]
- },
- "src/components/ui/HudPanel.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/hud-panel.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 26,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "anomaly",
-   "appliances",
-   "calendar",
-   "catalog",
-   "daylight",
-   "devices",
-   "energy",
-   "floor-photo",
-   "live",
-   "maintenance",
-   "plan-editor",
-   "plans",
-   "presence",
-   "routines",
-   "scenes",
-   "sharing",
-   "site",
-   "sky",
-   "trace"
-  ],
-  "hotspot": true
  },
  "src/components/ui/IconSettings.tsx": {
   "feature": "mdi-icons",
@@ -6511,90 +5737,6 @@
    "plan-editor"
   ]
  },
- "src/components/ui/MapFields.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-fields.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 63,
-  "usedBy": []
- },
- "src/components/ui/MapHost.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-host.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 9,
-  "usedBy": [
-   "mobile",
-   "shell"
-  ]
- },
- "src/components/ui/MapPersonEditor.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-person-editor.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 98,
-  "usedBy": []
- },
- "src/components/ui/MapPersons.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-persons.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 48,
-  "usedBy": []
- },
- "src/components/ui/MapScreen.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-screen.screen.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 128,
-  "usedBy": []
- },
- "src/components/ui/MapSide.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-side.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 115,
-  "usedBy": []
- },
- "src/components/ui/MapView.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-view.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 149,
-  "usedBy": []
- },
- "src/components/ui/MapZoneEditor.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-zone-editor.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 80,
-  "usedBy": []
- },
- "src/components/ui/MapZones.tsx": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-zones.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 89,
-  "usedBy": []
- },
  "src/components/ui/MaterialBrowse.tsx": {
   "feature": "polyhaven",
   "layer": "presentation",
@@ -6639,7 +5781,7 @@
   "reason": "name rule",
   "lines": 187,
   "usedBy": [
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -6653,225 +5795,6 @@
   "usedBy": [
    "shell"
   ]
- },
- "src/components/ui/MobileAddCard.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-add-card.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 37,
-  "usedBy": []
- },
- "src/components/ui/MobileCardList.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-card-list.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 66,
-  "usedBy": []
- },
- "src/components/ui/MobileCardLook.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-card-look.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 49,
-  "usedBy": []
- },
- "src/components/ui/MobileCardSettings.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-card-settings.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 171,
-  "usedBy": []
- },
- "src/components/ui/MobileConfig.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-config.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 48,
-  "usedBy": []
- },
- "src/components/ui/MobileConfigEditor.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-config-editor.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 212,
-  "usedBy": []
- },
- "src/components/ui/MobileConfigHost.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-config-host.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 15,
-  "usedBy": [
-   "shell"
-  ]
- },
- "src/components/ui/MobileConfigList.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-config-list.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 124,
-  "usedBy": []
- },
- "src/components/ui/MobileEmbedPicker.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-embed-picker.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 60,
-  "usedBy": []
- },
- "src/components/ui/MobileEntityMulti.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-entity-multi.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 97,
-  "usedBy": []
- },
- "src/components/ui/MobileIconPicker.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-icon-picker.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 15,
-  "usedBy": []
- },
- "src/components/ui/MobileKindArt.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-kind-art.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 49,
-  "usedBy": []
- },
- "src/components/ui/MobileLink.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-link.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 34,
-  "usedBy": []
- },
- "src/components/ui/MobileNewForm.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-new-form.form.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 74,
-  "usedBy": []
- },
- "src/components/ui/MobilePreview.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-preview.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 57,
-  "usedBy": []
- },
- "src/components/ui/MobileSettings.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-settings.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 92,
-  "usedBy": []
- },
- "src/components/ui/MobileSlider.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-slider.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 31,
-  "usedBy": []
- },
- "src/components/ui/MobileStylePane.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-style-pane.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 66,
-  "usedBy": []
- },
- "src/components/ui/MobileTabBar.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-tab-bar.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 48,
-  "usedBy": []
- },
- "src/components/ui/MobileTabsPane.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-tabs-pane.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 114,
-  "usedBy": []
- },
- "src/components/ui/MobileTemplateSketch.tsx": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-template-sketch.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 35,
-  "usedBy": []
- },
- "src/components/ui/MonoLabel.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/mono-label.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 7,
-  "usedBy": [
-   "ambient",
-   "appliances",
-   "automations",
-   "commands",
-   "devices",
-   "energy",
-   "floor-photo",
-   "homes",
-   "live",
-   "map",
-   "mobile",
-   "plan-editor",
-   "plans",
-   "presence",
-   "replay",
-   "site",
-   "trace"
-  ],
-  "hotspot": true
  },
  "src/components/ui/NewPlanPanel.tsx": {
   "feature": "plans",
@@ -7185,26 +6108,6 @@
    "core"
   ]
  },
- "src/components/ui/RainOverlay.css": {
-  "feature": "weather",
-  "layer": "presentation",
-  "newPath": "src/features/weather/presentation/rain-overlay.css",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 4,
-  "usedBy": []
- },
- "src/components/ui/RainOverlay.tsx": {
-  "feature": "weather",
-  "layer": "presentation",
-  "newPath": "src/features/weather/presentation/rain-overlay.tsx",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 125,
-  "usedBy": [
-   "shell"
-  ]
- },
  "src/components/ui/RealSky.tsx": {
   "feature": "sky",
   "layer": "application",
@@ -7317,7 +6220,7 @@
   "reason": "name rule",
   "lines": 26,
   "usedBy": [
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -7353,27 +6256,6 @@
   "usedBy": [
    "sky"
   ]
- },
- "src/components/ui/Segmented.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/segmented.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 17,
-  "usedBy": [
-   "alerts",
-   "appliances",
-   "live",
-   "map",
-   "mdi-icons",
-   "plan-editor",
-   "presence",
-   "replay",
-   "sky",
-   "wall-display"
-  ],
-  "hotspot": true
  },
  "src/components/ui/ShareHost.tsx": {
   "feature": "sharing",
@@ -7446,18 +6328,9 @@
   "newPath": "src/core/components/ui/sheet.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 86,
-  "usedBy": []
- },
- "src/components/ui/ShortcutsOverlay.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/shortcuts-overlay.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 112,
+  "lines": 101,
   "usedBy": [
-   "shell"
+   "other"
   ]
  },
  "src/components/ui/SiteAlignControls.tsx": {
@@ -7577,12 +6450,12 @@
   "newPath": "src/core/components/ui/sparkline.tsx",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 45,
+  "lines": 69,
   "usedBy": [
    "appliances",
    "devices",
    "live",
-   "mobile"
+   "other"
   ]
  },
  "src/components/ui/StatsPanel.tsx": {
@@ -7642,24 +6515,6 @@
    "wall-display"
   ]
  },
- "src/components/ui/ThemePicker.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/theme-picker.css",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/components/ui/ThemePicker.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/theme-picker.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 104,
-  "usedBy": []
- },
  "src/components/ui/Timeline.tsx": {
   "feature": "replay",
   "layer": "application",
@@ -7679,17 +6534,6 @@
   "reason": "name rule",
   "lines": 75,
   "usedBy": []
- },
- "src/components/ui/TipLayer.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/tip-layer.tsx",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 81,
-  "usedBy": [
-   "shell"
-  ]
  },
  "src/components/ui/UpdateToast.tsx": {
   "feature": "offline",
@@ -7982,7 +6826,7 @@
   "lines": 239,
   "usedBy": [
    "commands",
-   "mobile",
+   "other",
    "shell",
    "wall-display"
   ]
@@ -7995,23 +6839,6 @@
   "reason": "name rule",
   "lines": 22,
   "usedBy": []
- },
- "src/components/ui/chromeUi.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/chrome-ui.store.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 12,
-  "usedBy": [
-   "commands",
-   "devices",
-   "energy",
-   "plans",
-   "shell",
-   "sky"
-  ],
-  "hotspot": true
  },
  "src/components/ui/commandBox.css": {
   "feature": "commands",
@@ -8126,7 +6953,7 @@
   "newPath": "src/core/components/ui/display-panel.css",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 31,
+  "lines": 141,
   "usedBy": []
  },
  "src/components/ui/displayUi.ts": {
@@ -8215,7 +7042,7 @@
   "newPath": "src/core/components/ui/graphics.css",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 42,
+  "lines": 225,
   "usedBy": []
  },
  "src/components/ui/graphicsUi.ts": {
@@ -8224,7 +7051,7 @@
   "newPath": "src/core/components/ui/graphics-ui.store.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 10,
+  "lines": 14,
   "usedBy": [
    "scene3d"
   ]
@@ -8300,17 +7127,6 @@
    "plans"
   ]
  },
- "src/components/ui/hudSlots.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/hud-slots.css",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 48,
-  "usedBy": [
-   "shell"
-  ]
- },
  "src/components/ui/inbox.css": {
   "feature": "alerts",
   "layer": "presentation",
@@ -8333,23 +7149,6 @@
    "assist",
    "commands",
    "maintenance",
-   "shell"
-  ],
-  "hotspot": true
- },
- "src/components/ui/isTypingTarget.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/is-typing-target.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 7,
-  "usedBy": [
-   "calendar",
-   "catalog",
-   "map",
-   "mobile",
-   "plans",
    "shell"
   ],
   "hotspot": true
@@ -8398,46 +7197,6 @@
    "shell"
   ]
  },
- "src/components/ui/map.css": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map.css",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 77,
-  "usedBy": []
- },
- "src/components/ui/mapActions.ts": {
-  "feature": "map",
-  "layer": "domain",
-  "newPath": "src/features/map/domain/map-actions.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 156,
-  "usedBy": []
- },
- "src/components/ui/mapSide.css": {
-  "feature": "map",
-  "layer": "presentation",
-  "newPath": "src/features/map/presentation/map-side.css",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 69,
-  "usedBy": []
- },
- "src/components/ui/mapUi.ts": {
-  "feature": "map",
-  "layer": "application",
-  "newPath": "src/features/map/application/map-ui.store.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 83,
-  "usedBy": [
-   "commands",
-   "devices",
-   "mobile"
-  ]
- },
  "src/components/ui/materialFileIO.ts": {
   "feature": "polyhaven",
   "layer": "domain",
@@ -8467,59 +7226,9 @@
   "lines": 44,
   "usedBy": [
    "energy",
-   "mobile",
+   "other",
    "shell"
   ]
- },
- "src/components/ui/mobileCardIcons.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-card-icons.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 11,
-  "usedBy": []
- },
- "src/components/ui/mobileCommands.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-commands.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 17,
-  "usedBy": [
-   "commands"
-  ]
- },
- "src/components/ui/mobileConfig.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-config.css",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 168,
-  "usedBy": []
- },
- "src/components/ui/mobileConfigUi.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/mobile-config-ui.store.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 22,
-  "usedBy": [
-   "devices",
-   "plans"
-  ]
- },
- "src/components/ui/mobileStudio.css": {
-  "feature": "mobile",
-  "layer": "presentation",
-  "newPath": "src/features/mobile/presentation/mobile-studio.css",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 106,
-  "usedBy": []
  },
  "src/components/ui/newPlan.css": {
   "feature": "plans",
@@ -8565,7 +7274,7 @@
   "reason": "name rule",
   "lines": 28,
   "usedBy": [
-   "core"
+   "other"
   ]
  },
  "src/components/ui/paletteCommands.ts": {
@@ -8576,7 +7285,7 @@
   "reason": "name rule",
   "lines": 192,
   "usedBy": [
-   "mobile",
+   "other",
    "sharing",
    "walkthrough"
   ]
@@ -8643,7 +7352,7 @@
    "core",
    "guests",
    "homes",
-   "mobile",
+   "other",
    "plans",
    "shell"
   ],
@@ -8657,7 +7366,7 @@
   "reason": "name rule",
   "lines": 139,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/components/ui/polyHaven.css": {
@@ -8676,33 +7385,6 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 15,
-  "usedBy": []
- },
- "src/components/ui/rainDraw.ts": {
-  "feature": "weather",
-  "layer": "domain",
-  "newPath": "src/features/weather/domain/rain-draw.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 94,
-  "usedBy": []
- },
- "src/components/ui/rainSim.ts": {
-  "feature": "weather",
-  "layer": "domain",
-  "newPath": "src/features/weather/domain/rain-sim.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 208,
-  "usedBy": []
- },
- "src/components/ui/rainSprites.ts": {
-  "feature": "weather",
-  "layer": "domain",
-  "newPath": "src/features/weather/domain/rain-sprites.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 46,
   "usedBy": []
  },
  "src/components/ui/realSky.css": {
@@ -8781,29 +7463,6 @@
    "shell"
   ]
  },
- "src/components/ui/rowsCtx.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/rows-ctx.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 5,
-  "usedBy": [
-   "commands",
-   "devices"
-  ]
- },
- "src/components/ui/saveBlob.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/save-blob.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 10,
-  "usedBy": [
-   "snapshots"
-  ]
- },
  "src/components/ui/sceneCommands.ts": {
   "feature": "commands",
   "layer": "domain",
@@ -8821,7 +7480,7 @@
   "reason": "name rule",
   "lines": 28,
   "usedBy": [
-   "mobile",
+   "other",
    "routines"
   ]
  },
@@ -8852,7 +7511,7 @@
   "lines": 89,
   "usedBy": [
    "commands",
-   "mobile"
+   "other"
   ]
  },
  "src/components/ui/seasonPreview.css": {
@@ -8874,7 +7533,7 @@
   "usedBy": [
    "alerts",
    "appliances",
-   "mobile",
+   "other",
    "scenes",
    "shell",
    "walkthrough"
@@ -8941,7 +7600,7 @@
   "newPath": "src/core/components/ui/sheet.css",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 52,
+  "lines": 185,
   "usedBy": []
  },
  "src/components/ui/siteAlign.ts": {
@@ -9115,7 +7774,7 @@
   "newPath": "src/core/components/ui/use-colour-drag.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 39,
+  "lines": 43,
   "usedBy": [
    "plan-editor"
   ]
@@ -9135,36 +7794,9 @@
   "newPath": "src/core/components/ui/use-day-result.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 78,
+  "lines": 112,
   "usedBy": [
    "daylight"
-  ]
- },
- "src/components/ui/useDismiss.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-dismiss.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 28,
-  "usedBy": [
-   "appliances",
-   "devices",
-   "live",
-   "mobile",
-   "plans"
-  ],
-  "hotspot": true
- },
- "src/components/ui/useEchoText.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-echo-text.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 17,
-  "usedBy": [
-   "mobile"
   ]
  },
  "src/components/ui/useGuestView.ts": {
@@ -9182,7 +7814,7 @@
   "newPath": "src/core/components/ui/use-hotkeys.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 60,
+  "lines": 82,
   "usedBy": [
    "shell"
   ]
@@ -9193,7 +7825,7 @@
   "newPath": "src/core/components/ui/use-item-icon.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 18,
+  "lines": 21,
   "usedBy": [
    "appliances",
    "devices",
@@ -9205,10 +7837,10 @@
   "layer": "application",
   "newPath": "src/features/plans/application/use-mobile-rooms.ts",
   "confidence": "medium",
-  "reason": "import graph (3/4 neighbours)",
+  "reason": "import graph (3/3 neighbours)",
   "lines": 41,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/components/ui/usePlanEffects.ts": {
@@ -9231,67 +7863,18 @@
   "lines": 38,
   "usedBy": []
  },
- "src/components/ui/usePopupMenu.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-popup-menu.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 34,
-  "usedBy": [
-   "live",
-   "vegetation"
-  ]
- },
  "src/components/ui/useReportInset.ts": {
   "feature": "core",
   "layer": "core",
   "newPath": "src/core/components/ui/use-report-inset.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 26,
+  "lines": 27,
   "usedBy": [
    "commands",
    "live",
    "plans",
    "replay"
-  ]
- },
- "src/components/ui/useRestoreFocus.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-restore-focus.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 11,
-  "usedBy": [
-   "arrival",
-   "automations",
-   "commands",
-   "devices",
-   "floor-photo",
-   "live",
-   "map",
-   "mobile",
-   "plans",
-   "presence",
-   "sharing",
-   "sky",
-   "utilities"
-  ],
-  "hotspot": true
- },
- "src/components/ui/useSwipeClose.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-swipe-close.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 24,
-  "usedBy": [
-   "commands",
-   "live",
-   "plans"
   ]
  },
  "src/components/ui/utilitySafety.css": {
@@ -9402,7 +7985,7 @@
   "reason": "name rule",
   "lines": 155,
   "usedBy": [
-   "mobile",
+   "other",
    "wall-display"
   ]
  },
@@ -9414,7 +7997,7 @@
   "reason": "name rule",
   "lines": 63,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/components/useLeftPanel.ts": {
@@ -9434,25 +8017,6 @@
   "reason": "import graph (2/3 neighbours)",
   "lines": 105,
   "usedBy": []
- },
- "src/components/useNow.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/use-now.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 15,
-  "usedBy": [
-   "calendar",
-   "devices",
-   "live",
-   "map",
-   "mobile",
-   "shell",
-   "vegetation",
-   "wall-display"
-  ],
-  "hotspot": true
  },
  "src/components/usePartsEditor.ts": {
   "feature": "catalog",
@@ -9509,7 +8073,7 @@
    "guests",
    "homes",
    "maintenance",
-   "mobile",
+   "other",
    "plan-editor",
    "routines",
    "shell",
@@ -10006,7 +8570,7 @@
   "usedBy": [
    "commands",
    "core",
-   "mobile",
+   "other",
    "shell",
    "wall-display"
   ],
@@ -10705,26 +9269,15 @@
   "lines": 147,
   "usedBy": []
  },
- "src/lib/chartColors.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/chart-colors.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 28,
-  "usedBy": [
-   "mobile"
-  ]
- },
  "src/lib/charts.ts": {
   "feature": "core",
   "layer": "core",
   "newPath": "src/core/lib/charts.utils.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 250,
+  "lines": 323,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/lib/climate.ts": {
@@ -10736,7 +9289,7 @@
   "lines": 46,
   "usedBy": [
    "live",
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -10804,7 +9357,7 @@
   "newPath": "src/features/appliances/domain/curtain.utils.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 167,
+  "lines": 166,
   "usedBy": [
    "devices",
    "plan-editor",
@@ -10915,49 +9468,6 @@
    "core"
   ]
  },
- "src/lib/db/backup.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/backup.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 93,
-  "usedBy": [
-   "plans"
-  ]
- },
- "src/lib/db/connection.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/connection.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 186,
-  "usedBy": [
-   "appliances",
-   "plans"
-  ]
- },
- "src/lib/db/connections.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/connections.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 226,
-  "usedBy": [
-   "alerts",
-   "appliances",
-   "calendar",
-   "devices",
-   "energy",
-   "guests",
-   "homes",
-   "mobile",
-   "plans"
-  ],
-  "hotspot": true
- },
  "src/lib/db/dashboards.ts": {
   "feature": "plans",
   "layer": "data",
@@ -10969,31 +9479,8 @@
    "appliances",
    "core",
    "guests",
-   "mobile"
+   "other"
   ]
- },
- "src/lib/db/errors.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/errors.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 12,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "assist",
-   "calendar",
-   "devices",
-   "energy",
-   "guests",
-   "map",
-   "mobile",
-   "models",
-   "plans",
-   "weather"
-  ],
-  "hotspot": true
  },
  "src/lib/db/events.ts": {
   "feature": "core",
@@ -11006,61 +9493,15 @@
    "calendar"
   ]
  },
- "src/lib/db/http.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/http.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 125,
-  "usedBy": [
-   "advisor",
-   "appliances",
-   "assist",
-   "automations",
-   "calendar",
-   "guests",
-   "homes",
-   "map",
-   "mobile",
-   "models",
-   "plans",
-   "polyhaven",
-   "scenes",
-   "site",
-   "sky"
-  ],
-  "hotspot": true
- },
  "src/lib/db/info.ts": {
   "feature": "core",
   "layer": "core",
   "newPath": "src/core/services/db/info.service.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 51,
+  "lines": 68,
   "usedBy": [
    "plans"
-  ]
- },
- "src/lib/db/migrations.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/migrations.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 201,
-  "usedBy": []
- },
- "src/lib/db/mobile.ts": {
-  "feature": "mobile",
-  "layer": "data",
-  "newPath": "src/features/mobile/data/mobile.repository.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 343,
-  "usedBy": [
-   "core"
   ]
  },
  "src/lib/db/planDoc.ts": {
@@ -11110,51 +9551,6 @@
    "appliances"
   ]
  },
- "src/lib/db/sql.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/sql.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 31,
-  "usedBy": [
-   "advisor",
-   "appliances",
-   "guests",
-   "mobile",
-   "plans"
-  ],
-  "hotspot": true
- },
- "src/lib/db/text.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/text.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 11,
-  "usedBy": [
-   "guests",
-   "plans"
-  ]
- },
- "src/lib/db/validate.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/validate.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 6,
-  "usedBy": [
-   "calendar",
-   "guests",
-   "homes",
-   "mobile",
-   "models",
-   "plans"
-  ],
-  "hotspot": true
- },
  "src/lib/dbApi.ts": {
   "feature": "core",
   "layer": "core",
@@ -11168,8 +9564,8 @@
    "devices",
    "floor-photo",
    "guests",
-   "mobile",
    "models",
+   "other",
    "plans",
    "polyhaven",
    "scene3d",
@@ -11386,17 +9782,6 @@
    "routines"
   ]
  },
- "src/lib/deviceClass.ts": {
-  "feature": "devices",
-  "layer": "domain",
-  "newPath": "src/features/devices/domain/device-class.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 98,
-  "usedBy": [
-   "core"
-  ]
- },
  "src/lib/deviceIcons.ts": {
   "feature": "devices",
   "layer": "domain",
@@ -11408,48 +9793,6 @@
    "appliances",
    "mdi-icons",
    "plan-editor"
-  ]
- },
- "src/lib/display.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/display.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 77,
-  "usedBy": [
-   "alerts",
-   "scene3d",
-   "shell"
-  ]
- },
- "src/lib/displayStore.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/display.store.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 64,
-  "usedBy": [
-   "appliances",
-   "devices",
-   "scene3d",
-   "shell",
-   "wall-display"
-  ],
-  "hotspot": true
- },
- "src/lib/disposeLater.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/dispose-later.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 18,
-  "usedBy": [
-   "catalog",
-   "floor-photo",
-   "scene3d"
   ]
  },
  "src/lib/editHints.ts": {
@@ -11484,7 +9827,7 @@
   "lines": 31,
   "usedBy": [
    "core",
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -11496,7 +9839,7 @@
   "reason": "name rule",
   "lines": 255,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/lib/energyCar.ts": {
@@ -11508,7 +9851,7 @@
   "lines": 37,
   "usedBy": [
    "cars",
-   "mobile"
+   "other"
   ]
  },
  "src/lib/energyLayout.ts": {
@@ -11520,7 +9863,7 @@
   "lines": 72,
   "usedBy": [
    "cars",
-   "mobile"
+   "other"
   ]
  },
  "src/lib/energyPrefs.ts": {
@@ -11531,7 +9874,7 @@
   "reason": "name rule",
   "lines": 95,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/lib/entitySuggest.ts": {
@@ -11543,7 +9886,7 @@
   "lines": 135,
   "usedBy": [
    "appliances",
-   "mobile",
+   "other",
    "plan-editor"
   ]
  },
@@ -11583,7 +9926,7 @@
    "catalog",
    "daylight",
    "live",
-   "map",
+   "other",
    "plan-editor",
    "plans",
    "polyhaven",
@@ -11661,52 +10004,11 @@
   "usedBy": [
    "cars",
    "energy",
-   "mobile",
+   "other",
    "plan-editor",
    "plans"
   ],
   "hotspot": true
- },
- "src/lib/framePacer.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/frame-pacer.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 124,
-  "usedBy": [
-   "alerts",
-   "ambient",
-   "appliances",
-   "devices",
-   "energy",
-   "garden",
-   "live",
-   "plan-editor",
-   "polyhaven",
-   "presence",
-   "scene3d",
-   "shell",
-   "site",
-   "sky",
-   "snapshots",
-   "utilities",
-   "vegetation",
-   "walkthrough",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/frameWatchdog.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/frame-watchdog.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 21,
-  "usedBy": [
-   "scene3d"
-  ]
  },
  "src/lib/garden/features.ts": {
   "feature": "garden",
@@ -11858,6 +10160,7 @@
    "live",
    "maintenance",
    "measure",
+   "other",
    "plan-editor",
    "plans",
    "scene3d",
@@ -11865,8 +10168,7 @@
    "utilities",
    "vegetation",
    "walkthrough",
-   "wall-display",
-   "weather"
+   "wall-display"
   ],
   "hotspot": true
  },
@@ -11887,7 +10189,8 @@
   "reason": "named by its feature doc",
   "lines": 76,
   "usedBy": [
-   "core"
+   "core",
+   "other"
   ]
  },
  "src/lib/ground.ts": {
@@ -11929,55 +10232,6 @@
    "scene3d",
    "site"
   ]
- },
- "src/lib/guards.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/guards.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 8,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "ambient",
-   "anomaly",
-   "appliances",
-   "arrival",
-   "assist",
-   "automations",
-   "calendar",
-   "cars",
-   "catalog",
-   "devices",
-   "energy",
-   "floor-photo",
-   "guests",
-   "homes",
-   "live",
-   "maintenance",
-   "map",
-   "mdi-icons",
-   "measure",
-   "mobile",
-   "models",
-   "plan-editor",
-   "plans",
-   "polyhaven",
-   "presence",
-   "replay",
-   "routines",
-   "scenes",
-   "sharing",
-   "shell",
-   "site",
-   "sky",
-   "trace",
-   "utilities",
-   "wall-display",
-   "weather"
-  ],
-  "hotspot": true
  },
  "src/lib/guestApi.ts": {
   "feature": "guests",
@@ -12036,10 +10290,9 @@
   "lines": 37,
   "usedBy": [
    "core",
-   "map",
    "mdi-icons",
-   "mobile",
    "models",
+   "other",
    "plans",
    "replay",
    "scene3d",
@@ -12090,8 +10343,7 @@
    "guests",
    "live",
    "maintenance",
-   "map",
-   "mobile",
+   "other",
    "plan-editor",
    "plans",
    "presence",
@@ -12118,7 +10370,7 @@
    "devices",
    "live",
    "maintenance",
-   "mobile",
+   "other",
    "plan-editor",
    "plans",
    "presence",
@@ -12145,14 +10397,12 @@
    "energy",
    "homes",
    "live",
-   "map",
-   "mobile",
+   "other",
    "plans",
    "replay",
    "routines",
    "scenes",
-   "utilities",
-   "weather"
+   "utilities"
   ],
   "hotspot": true
  },
@@ -12168,50 +10418,9 @@
    "assist",
    "calendar",
    "energy",
-   "map",
-   "weather"
+   "other"
   ],
   "hotspot": true
- },
- "src/lib/haServer.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-server.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 96,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "anomaly",
-   "appliances",
-   "assist",
-   "automations",
-   "calendar",
-   "devices",
-   "energy",
-   "guests",
-   "map",
-   "replay",
-   "routines",
-   "scenes",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/haService.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-service.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 260,
-  "usedBy": [
-   "arrival",
-   "automations",
-   "devices",
-   "scenes"
-  ]
  },
  "src/lib/haUpdates.ts": {
   "feature": "core",
@@ -12311,7 +10520,7 @@
   "reason": "name rule",
   "lines": 27,
   "usedBy": [
-   "mobile",
+   "other",
    "shell"
   ]
  },
@@ -12336,7 +10545,7 @@
   "usedBy": [
    "core",
    "energy",
-   "mobile",
+   "other",
    "plans",
    "shell"
   ],
@@ -12350,17 +10559,6 @@
   "reason": "name rule",
   "lines": 44,
   "usedBy": []
- },
- "src/lib/idle.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/idle.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 73,
-  "usedBy": [
-   "shell"
-  ]
  },
  "src/lib/iss.ts": {
   "feature": "sky",
@@ -12389,17 +10587,6 @@
   "lines": 50,
   "usedBy": []
  },
- "src/lib/keyboard.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/keyboard.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 49,
-  "usedBy": [
-   "shell"
-  ]
- },
  "src/lib/levels.ts": {
   "feature": "plans",
   "layer": "domain",
@@ -12424,8 +10611,8 @@
    "guests",
    "live",
    "maintenance",
-   "map",
    "measure",
+   "other",
    "plan-editor",
    "polyhaven",
    "presence",
@@ -12519,7 +10706,7 @@
   "lines": 188,
   "usedBy": [
    "energy",
-   "mobile",
+   "other",
    "plans",
    "presence"
   ]
@@ -12547,8 +10734,8 @@
   "lines": 217,
   "usedBy": [
    "appliances",
-   "sky",
-   "weather"
+   "other",
+   "sky"
   ]
  },
  "src/lib/localCopy.ts": {
@@ -12557,7 +10744,7 @@
   "newPath": "src/core/lib/local-copy.utils.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 38,
+  "lines": 44,
   "usedBy": []
  },
  "src/lib/maintenance.ts": {
@@ -12605,51 +10792,6 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 43,
-  "usedBy": []
- },
- "src/lib/mapClient.ts": {
-  "feature": "map",
-  "layer": "data",
-  "newPath": "src/features/map/data/map-client.repository.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 85,
-  "usedBy": []
- },
- "src/lib/mapPeople.ts": {
-  "feature": "map",
-  "layer": "domain",
-  "newPath": "src/features/map/domain/map-people.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 55,
-  "usedBy": []
- },
- "src/lib/mapView.ts": {
-  "feature": "map",
-  "layer": "domain",
-  "newPath": "src/features/map/domain/map-view.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 161,
-  "usedBy": []
- },
- "src/lib/mapZoneEdit.ts": {
-  "feature": "map",
-  "layer": "domain",
-  "newPath": "src/features/map/domain/map-zone-edit.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 36,
-  "usedBy": []
- },
- "src/lib/mapZones.ts": {
-  "feature": "map",
-  "layer": "domain",
-  "newPath": "src/features/map/domain/map-zones.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 195,
   "usedBy": []
  },
  "src/lib/materialApply.ts": {
@@ -12700,14 +10842,14 @@
    "core",
    "garden",
    "live",
+   "other",
    "plan-editor",
    "plans",
    "presence",
    "scene3d",
    "shell",
    "site",
-   "wall-display",
-   "weather"
+   "wall-display"
   ],
   "hotspot": true
  },
@@ -12723,33 +10865,6 @@
    "plans",
    "scene3d"
   ]
- },
- "src/lib/mathUtil.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/math-util.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 29,
-  "usedBy": [
-   "ambient",
-   "appliances",
-   "cars",
-   "catalog",
-   "devices",
-   "energy",
-   "garden",
-   "live",
-   "plan-editor",
-   "plans",
-   "scene3d",
-   "shell",
-   "site",
-   "vegetation",
-   "walkthrough",
-   "weather"
-  ],
-  "hotspot": true
  },
  "src/lib/mdi.ts": {
   "feature": "mdi-icons",
@@ -12863,181 +10978,8 @@
   "reason": "name rule",
   "lines": 155,
   "usedBy": [
-   "mobile"
+   "other"
   ]
- },
- "src/lib/mobile.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 300,
-  "usedBy": []
- },
- "src/lib/mobileApi.ts": {
-  "feature": "mobile",
-  "layer": "data",
-  "newPath": "src/features/mobile/data/mobile-api.repository.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 49,
-  "usedBy": []
- },
- "src/lib/mobileCards.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-cards.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 96,
-  "usedBy": []
- },
- "src/lib/mobileClock.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-clock.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 113,
-  "usedBy": []
- },
- "src/lib/mobileConfigChoices.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-config-choices.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 33,
-  "usedBy": []
- },
- "src/lib/mobileConfigText.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-config-text.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 37,
-  "usedBy": []
- },
- "src/lib/mobileDial.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-dial.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 19,
-  "usedBy": []
- },
- "src/lib/mobileEnergy.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-energy.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 239,
-  "usedBy": []
- },
- "src/lib/mobileHistory.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-history.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/lib/mobileHistoryData.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-history-data.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 176,
-  "usedBy": []
- },
- "src/lib/mobileLayout.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-layout.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 82,
-  "usedBy": []
- },
- "src/lib/mobileMotion.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-motion.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 53,
-  "usedBy": []
- },
- "src/lib/mobilePresence.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-presence.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 234,
-  "usedBy": []
- },
- "src/lib/mobileSmart.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-smart.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 352,
-  "usedBy": []
- },
- "src/lib/mobileStore.ts": {
-  "feature": "mobile",
-  "layer": "application",
-  "newPath": "src/features/mobile/application/mobile.store.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 263,
-  "usedBy": [
-   "commands"
-  ]
- },
- "src/lib/mobileTable.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-table.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 136,
-  "usedBy": []
- },
- "src/lib/mobileTabs.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-tabs.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 132,
-  "usedBy": []
- },
- "src/lib/mobileTemplates.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-templates.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 171,
-  "usedBy": []
- },
- "src/lib/mobileView.ts": {
-  "feature": "mobile",
-  "layer": "domain",
-  "newPath": "src/features/mobile/domain/mobile-view.utils.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 305,
-  "usedBy": []
  },
  "src/lib/modelLibrary.ts": {
   "feature": "models",
@@ -13178,7 +11120,7 @@
   "lines": 54,
   "usedBy": [
    "core",
-   "map"
+   "other"
   ]
  },
  "src/lib/offlineWorker.ts": {
@@ -13233,7 +11175,7 @@
   "newPath": "src/core/lib/palette.utils.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 8,
+  "lines": 10,
   "usedBy": [
    "cars",
    "catalog",
@@ -13305,17 +11247,6 @@
   "usedBy": [
    "plans",
    "scene3d"
-  ]
- },
- "src/lib/persistStable.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/persist-stable.store.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 21,
-  "usedBy": [
-   "plans"
   ]
  },
  "src/lib/pickMath.ts": {
@@ -13419,7 +11350,7 @@
   "usedBy": [
    "core",
    "guests",
-   "mobile",
+   "other",
    "plan-editor"
   ]
  },
@@ -13434,7 +11365,7 @@
    "commands",
    "guests",
    "homes",
-   "mobile",
+   "other",
    "plan-editor"
   ],
   "hotspot": true
@@ -13711,8 +11642,7 @@
   "lines": 281,
   "usedBy": [
    "live",
-   "map",
-   "mobile"
+   "other"
   ]
  },
  "src/lib/presenceHooks.ts": {
@@ -13733,8 +11663,7 @@
   "lines": 49,
   "usedBy": [
    "live",
-   "map",
-   "mobile"
+   "other"
   ]
  },
  "src/lib/presenceWalk.ts": {
@@ -13756,8 +11685,8 @@
   "usedBy": [
    "advisor",
    "alerts",
-   "core",
    "devices",
+   "other",
    "sky",
    "wall-display"
   ],
@@ -13803,54 +11732,6 @@
    "wall-display"
   ]
  },
- "src/lib/quality.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/quality.store.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 199,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "ambient",
-   "anomaly",
-   "appliances",
-   "catalog",
-   "commands",
-   "daylight",
-   "devices",
-   "energy",
-   "floor-photo",
-   "garden",
-   "live",
-   "mobile",
-   "polyhaven",
-   "presence",
-   "routines",
-   "scene3d",
-   "shell",
-   "site",
-   "sky",
-   "snapshots",
-   "utilities",
-   "vegetation",
-   "walkthrough",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/qualityGovernor.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/quality-governor.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 63,
-  "usedBy": [
-   "scene3d"
-  ]
- },
  "src/lib/recover.ts": {
   "feature": "shell",
   "layer": "shell",
@@ -13892,37 +11773,10 @@
    "arrival",
    "assist",
    "core",
-   "map",
+   "other",
    "plans",
    "scenes",
    "utilities"
-  ],
-  "hotspot": true
- },
- "src/lib/requestTimeout.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/request-timeout.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 16,
-  "usedBy": [
-   "alerts",
-   "anomaly",
-   "appliances",
-   "calendar",
-   "cars",
-   "catalog",
-   "devices",
-   "guests",
-   "homes",
-   "live",
-   "plan-editor",
-   "replay",
-   "routines",
-   "scenes",
-   "site",
-   "weather"
   ],
   "hotspot": true
  },
@@ -14001,7 +11855,7 @@
    "devices",
    "live",
    "maintenance",
-   "mobile",
+   "other",
    "plan-editor",
    "scene3d",
    "scenes",
@@ -14162,17 +12016,6 @@
    "plan-editor"
   ]
  },
- "src/lib/safeMarkdown.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/safe-markdown.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 79,
-  "usedBy": [
-   "alerts"
-  ]
- },
  "src/lib/sceneApi.ts": {
   "feature": "scenes",
   "layer": "data",
@@ -14245,21 +12088,10 @@
    "arrival",
    "automations",
    "commands",
-   "mobile",
+   "other",
    "plans"
   ],
   "hotspot": true
- },
- "src/lib/scrollParent.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/scroll-parent.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 17,
-  "usedBy": [
-   "catalog"
-  ]
  },
  "src/lib/season.ts": {
   "feature": "vegetation",
@@ -14271,9 +12103,9 @@
   "usedBy": [
    "catalog",
    "commands",
+   "other",
    "site",
-   "sky",
-   "weather"
+   "sky"
   ],
   "hotspot": true
  },
@@ -14365,28 +12197,11 @@
   "newPath": "src/core/services/bounded-disk-cache.service.ts",
   "confidence": "high",
   "reason": "core rule",
-  "lines": 71,
+  "lines": 85,
   "usedBy": [
    "models",
    "polyhaven"
   ]
- },
- "src/lib/server/bytesResponse.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/bytes-response.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 13,
-  "usedBy": [
-   "devices",
-   "guests",
-   "models",
-   "plans",
-   "polyhaven",
-   "site"
-  ],
-  "hotspot": true
  },
  "src/lib/server/curtainAutomation.ts": {
   "feature": "appliances",
@@ -14400,22 +12215,6 @@
    "other",
    "plan-editor"
   ]
- },
- "src/lib/server/externalData.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/external-data.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 16,
-  "usedBy": [
-   "advisor",
-   "models",
-   "polyhaven",
-   "site",
-   "sky"
-  ],
-  "hotspot": true
  },
  "src/lib/server/guestHandlers.ts": {
   "feature": "guests",
@@ -14502,64 +12301,6 @@
    "scenes"
   ]
  },
- "src/lib/server/haCall.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-call.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 52,
-  "usedBy": [
-   "advisor",
-   "anomaly",
-   "appliances",
-   "assist",
-   "automations",
-   "calendar",
-   "devices",
-   "routines",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/server/haMapRoute.ts": {
-  "feature": "map",
-  "layer": "data",
-  "newPath": "src/features/map/data/ha-map-route.gateway.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 53,
-  "usedBy": []
- },
- "src/lib/server/haMapShared.ts": {
-  "feature": "map",
-  "layer": "data",
-  "newPath": "src/features/map/data/ha-map-shared.gateway.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 48,
-  "usedBy": []
- },
- "src/lib/server/haPersons.ts": {
-  "feature": "map",
-  "layer": "data",
-  "newPath": "src/features/map/data/ha-persons.gateway.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 56,
-  "usedBy": []
- },
- "src/lib/server/haProbe.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-probe.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 56,
-  "usedBy": [
-   "homes"
-  ]
- },
  "src/lib/server/haStates.ts": {
   "feature": "devices",
   "layer": "data",
@@ -14581,26 +12322,6 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 34,
-  "usedBy": []
- },
- "src/lib/server/haUrl.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-url.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 96,
-  "usedBy": [
-   "homes"
-  ]
- },
- "src/lib/server/haZones.ts": {
-  "feature": "map",
-  "layer": "data",
-  "newPath": "src/features/map/data/ha-zones.gateway.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 51,
   "usedBy": []
  },
  "src/lib/server/iss.ts": {
@@ -14652,25 +12373,6 @@
   "lines": 33,
   "usedBy": []
  },
- "src/lib/server/readCapped.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/read-capped.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 32,
-  "usedBy": [
-   "advisor",
-   "anomaly",
-   "assist",
-   "devices",
-   "models",
-   "polyhaven",
-   "site",
-   "sky"
-  ],
-  "hotspot": true
- },
  "src/lib/server/replayHistory.ts": {
   "feature": "replay",
   "layer": "data",
@@ -14709,72 +12411,6 @@
    "anomaly"
   ]
  },
- "src/lib/server/secretBox.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/secret-box.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 80,
-  "usedBy": [
-   "advisor"
-  ]
- },
- "src/lib/server/ttlCache.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/ttl-cache.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 42,
-  "usedBy": [
-   "advisor",
-   "alerts",
-   "anomaly",
-   "calendar",
-   "devices",
-   "energy",
-   "guests",
-   "models",
-   "polyhaven",
-   "replay",
-   "routines",
-   "site",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/server/weatherForecast.ts": {
-  "feature": "weather",
-  "layer": "data",
-  "newPath": "src/features/weather/data/weather-forecast.service.ts",
-  "confidence": "high",
-  "reason": "name rule",
-  "lines": 63,
-  "usedBy": []
- },
- "src/lib/sha256.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/sha256.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 39,
-  "usedBy": [
-   "plans",
-   "polyhaven",
-   "trace"
-  ]
- },
- "src/lib/sheet.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/sheet.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 16,
-  "usedBy": []
- },
  "src/lib/shellDetail.ts": {
   "feature": "plans",
   "layer": "domain",
@@ -14797,17 +12433,6 @@
   "usedBy": [
    "garden",
    "scene3d"
-  ]
- },
- "src/lib/singleFlight.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/single-flight.service.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 9,
-  "usedBy": [
-   "plans"
   ]
  },
  "src/lib/siteCity.ts": {
@@ -15169,8 +12794,8 @@
   "lines": 111,
   "usedBy": [
    "core",
-   "map",
    "models",
+   "other",
    "polyhaven"
   ]
  },
@@ -15218,10 +12843,10 @@
    "core",
    "daylight",
    "live",
+   "other",
    "routines",
    "shell",
-   "vegetation",
-   "weather"
+   "vegetation"
   ],
   "hotspot": true
  },
@@ -15287,7 +12912,7 @@
   "newPath": "src/features/snapshots/domain/snapshot-size.utils.ts",
   "confidence": "high",
   "reason": "name rule",
-  "lines": 64,
+  "lines": 63,
   "usedBy": []
  },
  "src/lib/snapshotVideo.ts": {
@@ -15377,7 +13002,7 @@
    "core",
    "devices",
    "energy",
-   "mobile",
+   "other",
    "replay"
   ],
   "hotspot": true
@@ -15410,11 +13035,10 @@
    "guests",
    "live",
    "maintenance",
-   "map",
    "mdi-icons",
    "measure",
-   "mobile",
    "offline",
+   "other",
    "plan-editor",
    "polyhaven",
    "presence",
@@ -15430,8 +13054,7 @@
    "utilities",
    "vegetation",
    "walkthrough",
-   "wall-display",
-   "weather"
+   "wall-display"
   ],
   "hotspot": true
  },
@@ -15469,19 +13092,6 @@
    "models"
   ]
  },
- "src/lib/tapSlop.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/tap-slop.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 15,
-  "usedBy": [
-   "devices",
-   "plan-editor",
-   "scene3d"
-  ]
- },
  "src/lib/templates.ts": {
   "feature": "catalog",
   "layer": "domain",
@@ -15512,51 +13122,6 @@
   ],
   "hotspot": true
  },
- "src/lib/theme.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/theme.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 178,
-  "usedBy": [
-   "commands",
-   "scene3d",
-   "shell"
-  ]
- },
- "src/lib/themeApply.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/theme-apply.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 39,
-  "usedBy": [
-   "shell"
-  ]
- },
- "src/lib/themeColor.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/theme-color.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 92,
-  "usedBy": []
- },
- "src/lib/themeStore.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/theme.store.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 33,
-  "usedBy": [
-   "commands",
-   "shell"
-  ]
- },
  "src/lib/timeline.ts": {
   "feature": "replay",
   "layer": "domain",
@@ -15568,15 +13133,6 @@
    "anomaly",
    "routines"
   ]
- },
- "src/lib/tipPlacement.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/tip-placement.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 17,
-  "usedBy": []
  },
  "src/lib/trace.ts": {
   "feature": "trace",
@@ -15664,10 +13220,9 @@
    "guests",
    "live",
    "maintenance",
-   "map",
    "mdi-icons",
    "measure",
-   "mobile",
+   "other",
    "plan-editor",
    "polyhaven",
    "presence",
@@ -15684,28 +13239,6 @@
   ],
   "hotspot": true
  },
- "src/lib/uid.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/uid.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 2,
-  "usedBy": [
-   "arrival",
-   "cars",
-   "catalog",
-   "live",
-   "maintenance",
-   "measure",
-   "models",
-   "plan-editor",
-   "plans",
-   "scenes",
-   "trace"
-  ],
-  "hotspot": true
- },
  "src/lib/useEnergy.ts": {
   "feature": "energy",
   "layer": "application",
@@ -15715,7 +13248,7 @@
   "lines": 52,
   "usedBy": [
    "cars",
-   "mobile"
+   "other"
   ]
  },
  "src/lib/useEnergyDay.ts": {
@@ -15726,7 +13259,7 @@
   "reason": "name rule",
   "lines": 52,
   "usedBy": [
-   "mobile"
+   "other"
   ]
  },
  "src/lib/useHomeId.ts": {
@@ -15738,7 +13271,7 @@
   "lines": 8,
   "usedBy": [
    "live",
-   "mobile",
+   "other",
    "plans"
   ]
  },
@@ -15782,46 +13315,11 @@
    "energy",
    "garden",
    "live",
+   "other",
    "shell",
    "site",
    "vegetation",
-   "wall-display",
-   "weather"
-  ],
-  "hotspot": true
- },
- "src/lib/useThemeColors.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/use-theme-colors.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 45,
-  "usedBy": [
-   "catalog",
-   "scene3d",
-   "shell",
-   "sky"
-  ]
- },
- "src/lib/useVp.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/use-vp.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 28,
-  "usedBy": [
-   "catalog",
-   "devices",
-   "map",
-   "plan-editor",
-   "plans",
-   "replay",
-   "shell",
-   "site",
-   "snapshots",
-   "trace"
+   "wall-display"
   ],
   "hotspot": true
  },
@@ -16004,30 +13502,6 @@
    "site"
   ]
  },
- "src/lib/viewInset.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/view-inset.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 43,
-  "usedBy": [
-   "plan-editor",
-   "plans"
-  ]
- },
- "src/lib/viewport.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/viewport.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 40,
-  "usedBy": [
-   "shell",
-   "snapshots"
-  ]
- },
  "src/lib/voids.ts": {
   "feature": "plans",
   "layer": "domain",
@@ -16040,26 +13514,6 @@
    "replay",
    "scene3d",
    "walkthrough"
-  ]
- },
- "src/lib/vpAttrs.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/vp-attrs.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 22,
-  "usedBy": []
- },
- "src/lib/wakeLock.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/wake-lock.utils.ts",
-  "confidence": "high",
-  "reason": "core rule",
-  "lines": 58,
-  "usedBy": [
-   "shell"
   ]
  },
  "src/lib/walkCollide.ts": {
@@ -16188,6 +13642,2771 @@
   ],
   "hotspot": true
  },
+ "src/components/mobile/CardBody.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/card-body.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 53,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/CardFrame.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/card-frame.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 43,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileApp.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-app.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 147,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileEntry.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-entry.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 10,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileGrid.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-grid.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 123,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileHeader.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-header.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 54,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileHero.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-hero.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 40,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileKiosk.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-kiosk.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 60,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileScope.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-scope.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 77,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileSplit.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-split.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 24,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileTable.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-table.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 108,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/MobileTabs.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-tabs.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 94,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/Reveal.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/reveal.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 36,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/TabGrid.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/tab-grid.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 22,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/Tile.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/tile.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 110,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/WeatherBackdrop.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/weather-backdrop.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 24,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/CamerasCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/cameras-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/ClimateCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/climate-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 83,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/ClockCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/clock-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 87,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/CoversCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/covers-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 50,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EmbedCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/embed-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 58,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EnergyCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/energy-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 40,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EnergyFlowBars.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/energy-flow-bars.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 62,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EnergyFlowCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/energy-flow-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 109,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EnergyFlowDiagram.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/energy-flow-diagram.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 101,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/EntitiesCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/entities-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 24,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/GaugeCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/gauge-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 35,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/GraphCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/graph-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 105,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/LightsCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/lights-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 30,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/MediaCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/media-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/NoteCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/note-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 13,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/PeopleCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/people-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 55,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/PresenceCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/presence-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 125,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/PresenceParts.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/presence-parts.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 65,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/RoomsCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/rooms-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 47,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/ScenesCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/scenes-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 31,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/SensorsCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/sensors-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 85,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/ShortcutsCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/shortcuts-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 33,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/StatCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/stat-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 51,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/TableCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/table-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 25,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/WeatherCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/weather-card.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 131,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/mobileClock.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/mobile-clock.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 35,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/mobileEnergy.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/mobile-energy.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 91,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/cards/mobilePresence.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/cards/mobile-presence.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 71,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Axis.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/axis.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 30,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Bars.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/bars.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 11,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Chart.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/chart.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 195,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Gauge.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/gauge.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 78,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Legend.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/legend.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 21,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Ring.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/ring.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 40,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Scrub.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/scrub.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 14,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/Sparkline.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/sparkline.tsx",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 39,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/mobileCharts.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/charts/mobile-charts.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 128,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/charts/useWidth.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-width.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 17,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobile.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 135,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileActions.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/mobile-actions.store.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 79,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileCtx.ts": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-ctx.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 28,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileLayout.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-layout.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 122,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileLook.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-look.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 119,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileMotion.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-motion.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 96,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileNav.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-nav.utils.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 27,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileTabIcons.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-tab-icons.utils.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 42,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileTable.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-table.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 50,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileVariants.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-variants.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 36,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/mobileWeather.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-weather.css",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 96,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/motion.ts": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/motion.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 72,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/openMapAt.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/open-map-at.utils.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 18,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/tapFor.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/tap-for.utils.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 17,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useActiveTab.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-active-tab.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 45,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useBoxWidth.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-box-width.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 22,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useForecast.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-forecast.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 29,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useHistorySeries.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-history-series.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 55,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useLinkedPlan.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-linked-plan.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 30,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useMobileDashboard.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-mobile-dashboard.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useMobileList.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-mobile-list.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 32,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useMotion.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-motion.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 8,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useNowTick.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-now-tick.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 8,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/usePresenceHistory.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-presence-history.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 60,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/useSwipe.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/use-swipe.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 92,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/mobile/weatherIcons.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/weather-icons.utils.ts",
+  "confidence": "medium",
+  "reason": "name rule",
+  "lines": 10,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/scene/CloudShadows.tsx": {
+  "feature": "weather",
+  "layer": "presentation",
+  "newPath": "src/features/weather/presentation/cloud-shadows.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 84,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/scene/Weather.tsx": {
+  "feature": "weather",
+  "layer": "presentation",
+  "newPath": "src/features/weather/presentation/weather.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 393,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/HudPanel.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/hud-panel.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 26,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "anomaly",
+   "appliances",
+   "calendar",
+   "catalog",
+   "daylight",
+   "devices",
+   "energy",
+   "floor-photo",
+   "live",
+   "maintenance",
+   "plan-editor",
+   "plans",
+   "presence",
+   "routines",
+   "scenes",
+   "sharing",
+   "site",
+   "sky",
+   "trace"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/MapFields.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-fields.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 63,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapHost.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-host.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 9,
+  "usedBy": [
+   "mobile",
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/MapPersonEditor.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-person-editor.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 98,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapPersons.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-persons.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 48,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapScreen.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-screen.screen.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 128,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapSide.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-side.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 115,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapView.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-view.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 149,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapZoneEditor.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-zone-editor.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 80,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MapZones.tsx": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-zones.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 89,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileAddCard.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-add-card.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 37,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileCardList.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-card-list.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 66,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileCardLook.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-card-look.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 49,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileCardSettings.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-card-settings.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 171,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileConfig.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-config.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 48,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileConfigEditor.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-config-editor.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 212,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileConfigHost.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-config-host.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 15,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/MobileConfigList.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-config-list.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 124,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileEmbedPicker.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-embed-picker.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 60,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileEntityMulti.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-entity-multi.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 97,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileIconPicker.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-icon-picker.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 15,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileKindArt.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-kind-art.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 49,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileLink.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-link.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 34,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileNewForm.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-new-form.form.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 74,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobilePreview.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-preview.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 57,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileSettings.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-settings.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 92,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileSlider.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-slider.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 31,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileStylePane.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-style-pane.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 66,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileTabBar.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-tab-bar.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 48,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileTabsPane.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-tabs-pane.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 114,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MobileTemplateSketch.tsx": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-template-sketch.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 35,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/MonoLabel.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/mono-label.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 7,
+  "usedBy": [
+   "ambient",
+   "appliances",
+   "automations",
+   "commands",
+   "devices",
+   "energy",
+   "floor-photo",
+   "homes",
+   "live",
+   "map",
+   "mobile",
+   "plan-editor",
+   "plans",
+   "presence",
+   "replay",
+   "site",
+   "trace"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/RainOverlay.css": {
+  "feature": "weather",
+  "layer": "presentation",
+  "newPath": "src/features/weather/presentation/rain-overlay.css",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 4,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/RainOverlay.tsx": {
+  "feature": "weather",
+  "layer": "presentation",
+  "newPath": "src/features/weather/presentation/rain-overlay.tsx",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 125,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/Segmented.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/segmented.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 17,
+  "usedBy": [
+   "alerts",
+   "appliances",
+   "live",
+   "map",
+   "mdi-icons",
+   "plan-editor",
+   "presence",
+   "replay",
+   "sky",
+   "wall-display"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/ShortcutsOverlay.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/shortcuts-overlay.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 112,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/ThemePicker.css": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/theme-picker.css",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/ThemePicker.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/theme-picker.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 104,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/TipLayer.tsx": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/tip-layer.tsx",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 81,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/chromeUi.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/chrome-ui.store.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 12,
+  "usedBy": [
+   "commands",
+   "devices",
+   "energy",
+   "plans",
+   "shell",
+   "sky"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/hudSlots.css": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/hud-slots.css",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 48,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/isTypingTarget.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/is-typing-target.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 7,
+  "usedBy": [
+   "calendar",
+   "catalog",
+   "map",
+   "mobile",
+   "plans",
+   "shell"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/map.css": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map.css",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 77,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/mapActions.ts": {
+  "feature": "map",
+  "layer": "domain",
+  "newPath": "src/features/map/domain/map-actions.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 156,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/mapSide.css": {
+  "feature": "map",
+  "layer": "presentation",
+  "newPath": "src/features/map/presentation/map-side.css",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 69,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/mapUi.ts": {
+  "feature": "map",
+  "layer": "application",
+  "newPath": "src/features/map/application/map-ui.store.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 83,
+  "usedBy": [
+   "commands",
+   "devices",
+   "mobile"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/mobileCardIcons.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-card-icons.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 11,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/mobileCommands.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-commands.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 17,
+  "usedBy": [
+   "commands"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/mobileConfig.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-config.css",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 168,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/mobileConfigUi.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/mobile-config-ui.store.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 22,
+  "usedBy": [
+   "devices",
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/mobileStudio.css": {
+  "feature": "mobile",
+  "layer": "presentation",
+  "newPath": "src/features/mobile/presentation/mobile-studio.css",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 106,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/rainDraw.ts": {
+  "feature": "weather",
+  "layer": "domain",
+  "newPath": "src/features/weather/domain/rain-draw.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 94,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/rainSim.ts": {
+  "feature": "weather",
+  "layer": "domain",
+  "newPath": "src/features/weather/domain/rain-sim.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 208,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/rainSprites.ts": {
+  "feature": "weather",
+  "layer": "domain",
+  "newPath": "src/features/weather/domain/rain-sprites.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 46,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/components/ui/rowsCtx.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/rows-ctx.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 5,
+  "usedBy": [
+   "commands",
+   "devices"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/saveBlob.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/save-blob.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 10,
+  "usedBy": [
+   "snapshots"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/useDismiss.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/use-dismiss.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 28,
+  "usedBy": [
+   "appliances",
+   "devices",
+   "live",
+   "mobile",
+   "plans"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/useEchoText.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/use-echo-text.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 17,
+  "usedBy": [
+   "mobile"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/usePopupMenu.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/use-popup-menu.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 34,
+  "usedBy": [
+   "live",
+   "vegetation"
+  ],
+  "migrated": true
+ },
+ "src/components/ui/useRestoreFocus.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/use-restore-focus.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 11,
+  "usedBy": [
+   "arrival",
+   "automations",
+   "commands",
+   "devices",
+   "floor-photo",
+   "live",
+   "map",
+   "mobile",
+   "plans",
+   "presence",
+   "sharing",
+   "sky",
+   "utilities"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/components/ui/useSwipeClose.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/use-swipe-close.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 24,
+  "usedBy": [
+   "commands",
+   "live",
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/components/useNow.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/use-now.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 15,
+  "usedBy": [
+   "calendar",
+   "devices",
+   "live",
+   "map",
+   "mobile",
+   "shell",
+   "vegetation",
+   "wall-display"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/chartColors.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/chart-colors.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 28,
+  "usedBy": [
+   "mobile"
+  ],
+  "migrated": true
+ },
+ "src/lib/db/backup.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/backup.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 93,
+  "usedBy": [
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/db/connection.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/connection.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 186,
+  "usedBy": [
+   "appliances",
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/db/connections.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/connections.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 226,
+  "usedBy": [
+   "alerts",
+   "appliances",
+   "calendar",
+   "devices",
+   "energy",
+   "guests",
+   "homes",
+   "mobile",
+   "plans"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/db/errors.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/errors.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 12,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "assist",
+   "calendar",
+   "devices",
+   "energy",
+   "guests",
+   "map",
+   "mobile",
+   "models",
+   "plans",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/db/http.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/http.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 125,
+  "usedBy": [
+   "advisor",
+   "appliances",
+   "assist",
+   "automations",
+   "calendar",
+   "guests",
+   "homes",
+   "map",
+   "mobile",
+   "models",
+   "plans",
+   "polyhaven",
+   "scenes",
+   "site",
+   "sky"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/db/migrations.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/migrations.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 201,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/db/mobile.ts": {
+  "feature": "mobile",
+  "layer": "data",
+  "newPath": "src/features/mobile/data/mobile.repository.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 343,
+  "usedBy": [
+   "core"
+  ],
+  "migrated": true
+ },
+ "src/lib/db/sql.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/sql.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 31,
+  "usedBy": [
+   "advisor",
+   "appliances",
+   "guests",
+   "mobile",
+   "plans"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/db/text.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/text.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 11,
+  "usedBy": [
+   "guests",
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/db/validate.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/db/validate.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 6,
+  "usedBy": [
+   "calendar",
+   "guests",
+   "homes",
+   "mobile",
+   "models",
+   "plans"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/deviceClass.ts": {
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/device-class.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 98,
+  "usedBy": [
+   "core"
+  ],
+  "migrated": true
+ },
+ "src/lib/display.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/display.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 77,
+  "usedBy": [
+   "alerts",
+   "scene3d",
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/displayStore.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/display.store.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 64,
+  "usedBy": [
+   "appliances",
+   "devices",
+   "scene3d",
+   "shell",
+   "wall-display"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/disposeLater.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/dispose-later.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 18,
+  "usedBy": [
+   "catalog",
+   "floor-photo",
+   "scene3d"
+  ],
+  "migrated": true
+ },
+ "src/lib/framePacer.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/frame-pacer.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 124,
+  "usedBy": [
+   "alerts",
+   "ambient",
+   "appliances",
+   "devices",
+   "energy",
+   "garden",
+   "live",
+   "plan-editor",
+   "polyhaven",
+   "presence",
+   "scene3d",
+   "shell",
+   "site",
+   "sky",
+   "snapshots",
+   "utilities",
+   "vegetation",
+   "walkthrough",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/frameWatchdog.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/frame-watchdog.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 21,
+  "usedBy": [
+   "scene3d"
+  ],
+  "migrated": true
+ },
+ "src/lib/guards.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/guards.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 8,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "ambient",
+   "anomaly",
+   "appliances",
+   "arrival",
+   "assist",
+   "automations",
+   "calendar",
+   "cars",
+   "catalog",
+   "devices",
+   "energy",
+   "floor-photo",
+   "guests",
+   "homes",
+   "live",
+   "maintenance",
+   "map",
+   "mdi-icons",
+   "measure",
+   "mobile",
+   "models",
+   "plan-editor",
+   "plans",
+   "polyhaven",
+   "presence",
+   "replay",
+   "routines",
+   "scenes",
+   "sharing",
+   "shell",
+   "site",
+   "sky",
+   "trace",
+   "utilities",
+   "wall-display",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/haServer.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/ha-server.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 96,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "anomaly",
+   "appliances",
+   "assist",
+   "automations",
+   "calendar",
+   "devices",
+   "energy",
+   "guests",
+   "map",
+   "replay",
+   "routines",
+   "scenes",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/haService.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/ha-service.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 260,
+  "usedBy": [
+   "arrival",
+   "automations",
+   "devices",
+   "scenes"
+  ],
+  "migrated": true
+ },
+ "src/lib/idle.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/idle.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 73,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/keyboard.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/keyboard.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 49,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/mapClient.ts": {
+  "feature": "map",
+  "layer": "data",
+  "newPath": "src/features/map/data/map-client.repository.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 85,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mapPeople.ts": {
+  "feature": "map",
+  "layer": "domain",
+  "newPath": "src/features/map/domain/map-people.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 55,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mapView.ts": {
+  "feature": "map",
+  "layer": "domain",
+  "newPath": "src/features/map/domain/map-view.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 161,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mapZoneEdit.ts": {
+  "feature": "map",
+  "layer": "domain",
+  "newPath": "src/features/map/domain/map-zone-edit.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 36,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mapZones.ts": {
+  "feature": "map",
+  "layer": "domain",
+  "newPath": "src/features/map/domain/map-zones.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 195,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mathUtil.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/math-util.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 29,
+  "usedBy": [
+   "ambient",
+   "appliances",
+   "cars",
+   "catalog",
+   "devices",
+   "energy",
+   "garden",
+   "live",
+   "plan-editor",
+   "plans",
+   "scene3d",
+   "shell",
+   "site",
+   "vegetation",
+   "walkthrough",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/mobile.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 300,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileApi.ts": {
+  "feature": "mobile",
+  "layer": "data",
+  "newPath": "src/features/mobile/data/mobile-api.repository.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 49,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileCards.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-cards.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 96,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileClock.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-clock.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 113,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileConfigChoices.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-config-choices.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 33,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileConfigText.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-config-text.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 37,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileDial.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-dial.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 19,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileEnergy.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-energy.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 239,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileHistory.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-history.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileHistoryData.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-history-data.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 176,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileLayout.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-layout.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 82,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileMotion.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-motion.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 53,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobilePresence.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-presence.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 234,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileSmart.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-smart.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 352,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileStore.ts": {
+  "feature": "mobile",
+  "layer": "application",
+  "newPath": "src/features/mobile/application/mobile.store.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 263,
+  "usedBy": [
+   "commands"
+  ],
+  "migrated": true
+ },
+ "src/lib/mobileTable.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-table.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 136,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileTabs.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-tabs.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 132,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileTemplates.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-templates.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 171,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/mobileView.ts": {
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/mobile-view.utils.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 305,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/persistStable.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/persist-stable.store.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 21,
+  "usedBy": [
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/quality.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/quality.store.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 199,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "ambient",
+   "anomaly",
+   "appliances",
+   "catalog",
+   "commands",
+   "daylight",
+   "devices",
+   "energy",
+   "floor-photo",
+   "garden",
+   "live",
+   "mobile",
+   "polyhaven",
+   "presence",
+   "routines",
+   "scene3d",
+   "shell",
+   "site",
+   "sky",
+   "snapshots",
+   "utilities",
+   "vegetation",
+   "walkthrough",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/qualityGovernor.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/quality-governor.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 63,
+  "usedBy": [
+   "scene3d"
+  ],
+  "migrated": true
+ },
+ "src/lib/requestTimeout.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/request-timeout.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 16,
+  "usedBy": [
+   "alerts",
+   "anomaly",
+   "appliances",
+   "calendar",
+   "cars",
+   "catalog",
+   "devices",
+   "guests",
+   "homes",
+   "live",
+   "plan-editor",
+   "replay",
+   "routines",
+   "scenes",
+   "site",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/safeMarkdown.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/safe-markdown.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 79,
+  "usedBy": [
+   "alerts"
+  ],
+  "migrated": true
+ },
+ "src/lib/scrollParent.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/scroll-parent.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 17,
+  "usedBy": [
+   "catalog"
+  ],
+  "migrated": true
+ },
+ "src/lib/server/bytesResponse.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/bytes-response.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 13,
+  "usedBy": [
+   "devices",
+   "guests",
+   "models",
+   "plans",
+   "polyhaven",
+   "site"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/server/externalData.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/external-data.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 16,
+  "usedBy": [
+   "advisor",
+   "models",
+   "polyhaven",
+   "site",
+   "sky"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/server/haCall.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/ha-call.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 52,
+  "usedBy": [
+   "advisor",
+   "anomaly",
+   "appliances",
+   "assist",
+   "automations",
+   "calendar",
+   "devices",
+   "routines",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/server/haMapRoute.ts": {
+  "feature": "map",
+  "layer": "data",
+  "newPath": "src/features/map/data/ha-map-route.gateway.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 53,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/server/haMapShared.ts": {
+  "feature": "map",
+  "layer": "data",
+  "newPath": "src/features/map/data/ha-map-shared.gateway.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 48,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/server/haPersons.ts": {
+  "feature": "map",
+  "layer": "data",
+  "newPath": "src/features/map/data/ha-persons.gateway.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 56,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/server/haProbe.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/ha-probe.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 56,
+  "usedBy": [
+   "homes"
+  ],
+  "migrated": true
+ },
+ "src/lib/server/haUrl.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/ha-url.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 96,
+  "usedBy": [
+   "homes"
+  ],
+  "migrated": true
+ },
+ "src/lib/server/haZones.ts": {
+  "feature": "map",
+  "layer": "data",
+  "newPath": "src/features/map/data/ha-zones.gateway.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 51,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/server/readCapped.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/read-capped.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 32,
+  "usedBy": [
+   "advisor",
+   "anomaly",
+   "assist",
+   "devices",
+   "models",
+   "polyhaven",
+   "site",
+   "sky"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/server/secretBox.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/home-assistant/secret-box.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 80,
+  "usedBy": [
+   "advisor"
+  ],
+  "migrated": true
+ },
+ "src/lib/server/ttlCache.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/ttl-cache.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 42,
+  "usedBy": [
+   "advisor",
+   "alerts",
+   "anomaly",
+   "calendar",
+   "devices",
+   "energy",
+   "guests",
+   "models",
+   "polyhaven",
+   "replay",
+   "routines",
+   "site",
+   "weather"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/server/weatherForecast.ts": {
+  "feature": "weather",
+  "layer": "data",
+  "newPath": "src/features/weather/data/weather-forecast.service.ts",
+  "confidence": "high",
+  "reason": "name rule",
+  "lines": 63,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/sha256.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/sha256.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 39,
+  "usedBy": [
+   "plans",
+   "polyhaven",
+   "trace"
+  ],
+  "migrated": true
+ },
+ "src/lib/sheet.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/sheet.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 16,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/singleFlight.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/services/single-flight.service.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 9,
+  "usedBy": [
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/tapSlop.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/tap-slop.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 15,
+  "usedBy": [
+   "devices",
+   "plan-editor",
+   "scene3d"
+  ],
+  "migrated": true
+ },
+ "src/lib/theme.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/theme.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 178,
+  "usedBy": [
+   "commands",
+   "scene3d",
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/themeApply.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/theme-apply.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 39,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/themeColor.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/theme-color.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 92,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/themeStore.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/theme.store.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 33,
+  "usedBy": [
+   "commands",
+   "shell"
+  ],
+  "migrated": true
+ },
+ "src/lib/tipPlacement.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/tip-placement.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 17,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/uid.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/uid.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 2,
+  "usedBy": [
+   "arrival",
+   "cars",
+   "catalog",
+   "live",
+   "maintenance",
+   "measure",
+   "models",
+   "plan-editor",
+   "plans",
+   "scenes",
+   "trace"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/useThemeColors.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/use-theme-colors.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 45,
+  "usedBy": [
+   "catalog",
+   "scene3d",
+   "shell",
+   "sky"
+  ],
+  "migrated": true
+ },
+ "src/lib/useVp.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/use-vp.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 28,
+  "usedBy": [
+   "catalog",
+   "devices",
+   "map",
+   "plan-editor",
+   "plans",
+   "replay",
+   "shell",
+   "site",
+   "snapshots",
+   "trace"
+  ],
+  "hotspot": true,
+  "migrated": true
+ },
+ "src/lib/viewInset.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/view-inset.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 43,
+  "usedBy": [
+   "plan-editor",
+   "plans"
+  ],
+  "migrated": true
+ },
+ "src/lib/viewport.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/viewport.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 40,
+  "usedBy": [
+   "shell",
+   "snapshots"
+  ],
+  "migrated": true
+ },
+ "src/lib/vpAttrs.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/vp-attrs.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 22,
+  "usedBy": [],
+  "migrated": true
+ },
+ "src/lib/wakeLock.ts": {
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/wake-lock.utils.ts",
+  "confidence": "high",
+  "reason": "core rule",
+  "lines": 58,
+  "usedBy": [
+   "shell"
+  ],
+  "migrated": true
+ },
  "src/lib/weatherClient.ts": {
   "feature": "weather",
   "layer": "data",
@@ -16197,7 +16416,8 @@
   "lines": 35,
   "usedBy": [
    "mobile"
-  ]
+  ],
+  "migrated": true
  },
  "src/lib/weatherForecast.ts": {
   "feature": "weather",
@@ -16206,7 +16426,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 118,
-  "usedBy": []
+  "usedBy": [],
+  "migrated": true
  },
  "src/lib/weekdays.ts": {
   "feature": "core",
@@ -16219,7 +16440,8 @@
    "anomaly",
    "automations",
    "routines"
-  ]
+  ],
+  "migrated": true
  },
  "src/lib/wind.ts": {
   "feature": "weather",
@@ -16233,7 +16455,8 @@
    "live",
    "sky",
    "vegetation"
-  ]
+  ],
+  "migrated": true
  },
  "src/lib/zones.ts": {
   "feature": "map",
@@ -16246,6 +16469,7 @@
    "ambient",
    "devices",
    "plans"
-  ]
+  ],
+  "migrated": true
  }
 }

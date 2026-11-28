@@ -1,6 +1,6 @@
 // Arrival and departure choreographies ("Welcome home": the lights that light your way in, one after another; "Goodbye": what to switch off when everybody has left).
 // They live in the plan (`plan.choreographies`), so they survive export, import and duplicating a plan, and are undoable like any other plan edit. A choreography is only
-// what the person chose; the Home Assistant automation that makes it real is built from it by src/lib/automationsArrival.ts. Pure: no React, no network. The node test runner
+// what the person chose; the Home Assistant automation that makes it real is built from it by src/lib/automationsArrival.ts. Pure: no React, no network.
 // loads this file directly.
 import { isRecord } from "@/core/utils/guards.utils";
 import { NAME_MAX, stepOf, type SceneStep } from "./scenes";

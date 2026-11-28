@@ -11,7 +11,7 @@ import { glowTexture } from "@/lib/textures";
 import type { Item } from "@/lib/types";
 import type { MdiIcon } from "@/lib/mdi";
 import MdiGlyph from "@/components/ui/MdiGlyph";
-import { openZone } from "@/lib/zones";
+import { openZone } from "@/features/map/domain/zones.utils";
 import { Marker as DeviceMarker } from "./DeclutterLayer";
 import { openDevice, type DeviceGesture } from "./itemGesture";
 import { useLevel } from "./levelState";

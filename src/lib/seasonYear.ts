@@ -1,5 +1,5 @@
 /**
- * The garden's year as one continuous curve instead of four steps. Pure: no React, no three.js, so it runs under `node --test`.
+ * The garden's year as one continuous curve instead of four steps. Pure: no React, no three.js.
  *
  * `yearPhase` turns a date into 0..1 (the hemisphere already applied: the southern half of the world is shifted by half a year, so every
  * curve below is written once, for the north). `yearLook` then answers, for that phase, what the garden shows: how full the deciduous canopy

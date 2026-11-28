@@ -8,6 +8,9 @@ const toRepoPath = (context) => {
   return file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file;
 };
 
+/** The plan store is the shared kernel: every feature works on the plan, so every feature may import it (docs/architecture.md, hot spots). */
+const SHARED_KERNEL = new Set(['src/features/plans/application/plans.store']);
+
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;
 
 /** What a file at `from` may not import, as a message or null. */
@@ -34,17 +37,15 @@ function boundaryProblem(from, spec, { relative }) {
   const isModule = from.endsWith('.module.ts');
   if (target.startsWith('src/core/components/') && here.layer !== 'presentation')
     return `${here.layer} never imports UI (src/core/components)`;
-  if (/^src\/(components|app)\//.test(target) && here.layer !== 'presentation')
-    return `${here.layer} never imports legacy UI or routes`;
   if (!there) return null;
   if (there.feature !== here.feature) {
-    return there.layer === 'domain'
+    return there.layer === 'domain' || SHARED_KERNEL.has(target)
       ? null
       : `a feature only imports another feature's domain (its public contract), not its ${there.layer}`;
   }
   // same feature
   if (here.layer === 'domain') {
-    if (there.layer === 'data' && isModule) return null; // the Inversify module binds the data implementations
+    if (['data', 'application'].includes(there.layer) && isModule) return null; // the Inversify module binds the implementations of its own feature
     if (there.layer !== 'domain') return `domain never imports ${there.layer}`;
   }
   if (here.layer === 'data' && (there.layer === 'presentation' || there.layer === 'application'))

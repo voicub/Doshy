@@ -1,4 +1,4 @@
-// Pure helpers for the statistics panel and /api/ha/history. Imports only pure modules (relative, with extension): the node test runner loads this file directly.
+// Pure helpers for the statistics panel and /api/ha/history. Imports only pure modules (relative, with extension).
 import { isRecord } from "@/core/utils/guards.utils";
 import { haFetch } from "./haHome";
 import { within } from "@/core/utils/request-timeout.utils";

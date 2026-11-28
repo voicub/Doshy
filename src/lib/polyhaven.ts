@@ -1,7 +1,7 @@
 // Poly Haven (https://polyhaven.com, CC0 HDRIs, PBR textures and 3D models): everything that is pure about using their public API from Doshy. Validates every id,
 // URL and number that comes back from the network, shrinks the listing to what the browse dialogs show, picks which files to download, and says which size a
 // graphics tier gets. The server side (fetching, disk cache) is src/lib/server/polyhaven*.ts; the material file format is src/lib/polyhavenMaterial.ts.
-// The node test runner loads this file directly: .ts import extensions, no React, no browser globals.
+//
 import { isRecord } from "@/core/utils/guards.utils";
 import type { Tier } from "@/core/lib/quality.store";
 

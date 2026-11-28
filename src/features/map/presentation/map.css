@@ -1,0 +1,385 @@
+/* The Map: a full-screen overlay (MapScreen.tsx) with the picture tiles (MapView.tsx), zones and people drawn over them (MapZones.tsx, MapPersons.tsx).
+   Colours come from the theme tokens only; person colours are data colours set as --person. The side panel and forms are in mapSide.css. */
+
+.map-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fullscreen);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+}
+.map-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 8px 0 14px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: var(--panel-solid);
+  backdrop-filter: none;
+}
+.map-title {
+  color: var(--accent);
+  margin-right: auto;
+}
+.map-bar .seg {
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  padding: 2px;
+  gap: 2px;
+}
+.map-close {
+  width: 36px;
+  height: 36px;
+}
+.map-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.map-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.map-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.map-surface:active {
+  cursor: grabbing;
+}
+.map-view.picking .map-surface,
+.map-view.picking .map-surface:active {
+  cursor: crosshair;
+}
+.map-surface:focus-visible {
+  box-shadow: inset 0 0 0 var(--focus-w, 2px) var(--focus, var(--accent));
+}
+.map-tiles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.map-tile {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.map-tile[data-ready] {
+  opacity: 1;
+}
+.map-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* controls, scale and the credit line (always on screen: the tile providers ask for it) */
+.map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.map-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--panel-solid);
+  color: var(--text);
+}
+.map-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.map-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.map-scale {
+  position: absolute;
+  left: 10px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 6px;
+  border-radius: var(--r);
+  background: rgb(var(--panel-rgb) / 0.82);
+  font: 500 11px/1 var(--mono);
+  pointer-events: none;
+}
+.map-scale i {
+  display: block;
+  height: 5px;
+  border: 1.5px solid var(--text);
+  border-top: 0;
+}
+.map-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: var(--r) 0 0 0;
+  background: rgb(var(--panel-rgb) / 0.88);
+  color: var(--text);
+  font: 400 11px/1.3 var(--sans);
+}
+.map-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+.map-banner {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 120px);
+  margin: 0;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: var(--panel-solid);
+  backdrop-filter: none;
+}
+.map-banner.pick {
+  border-color: var(--accent);
+}
+
+/* zones: circles of their true size. mine = editable, fixed = set in Home Assistant's own files, home = the Home zone */
+.map-zones {
+  pointer-events: none;
+}
+.map-zone-area {
+  fill: rgb(var(--accent-rgb) / 0.14);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+.map-zone.sel .map-zone-area {
+  fill: rgb(var(--accent-rgb) / 0.26);
+  stroke-width: 3.5;
+}
+.map-zone.fixed .map-zone-area {
+  fill: rgb(var(--info-rgb) / 0.14);
+  stroke: var(--info);
+}
+.map-zone.home .map-zone-area {
+  fill: rgb(var(--ok-rgb) / 0.2);
+  stroke: var(--ok);
+  stroke-width: 3.5;
+}
+.map-zone.passive .map-zone-area {
+  stroke-dasharray: 7 5;
+}
+.map-zone-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.map-zone-dot {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.map-zone-hit {
+  r: 12px;
+  fill: transparent;
+  stroke: none;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+.map-zone.fixed .map-zone-dot {
+  fill: var(--info);
+}
+.map-zone.home .map-zone-dot {
+  fill: var(--ok);
+}
+.map-zone-hit:focus-visible {
+  stroke: var(--focus, var(--accent));
+  stroke-width: 3;
+}
+.map-zone-name {
+  fill: var(--text);
+  font: 600 12px var(--sans);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.map-zone-spoke {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+.map-zone-grip {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}
+.map-zone-grip.edge {
+  cursor: ew-resize;
+  fill: var(--panel-solid);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+/* people */
+.map-persons {
+  pointer-events: none;
+}
+.map-accuracy {
+  fill: color-mix(in srgb, var(--person) 16%, transparent);
+  stroke: var(--person);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.map-person {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.map-person-dot {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--person, var(--accent));
+  background: var(--panel-solid);
+  color: var(--text);
+  font: 600 12px/1 var(--mono);
+}
+.map-person-dot.sm {
+  width: 28px;
+  height: 28px;
+  border-width: 2.5px;
+  font-size: 11px;
+  flex: none;
+}
+.map-person.sel .map-person-dot {
+  box-shadow:
+    0 0 0 3px var(--panel-solid),
+    0 0 0 5px var(--person);
+}
+.map-person:focus-visible .map-person-dot {
+  outline: var(--focus-w, 2px) solid var(--focus, var(--accent));
+  outline-offset: 3px;
+}
+.map-person-name {
+  position: absolute;
+  top: 100%;
+  margin-top: 2px;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(var(--panel-rgb) / 0.88);
+  font: 500 12px/1.3 var(--sans);
+}
+
+/* Eco and reduced motion: tiles appear without a fade */
+html[data-lite] .map-tile {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-tile {
+    transition: none;
+  }
+}
+
+/* fingers and small screens: every control and grip a finger wide (44 px), text 12 px or more */
+html:not([data-vp='regular']) .map-zone-grip,
+html[data-coarse='1'] .map-zone-grip {
+  r: 22px;
+}
+html:not([data-vp='regular']) .map-zone-hit,
+html[data-coarse='1'] .map-zone-hit {
+  r: 22px;
+}
+html:not([data-vp='regular']) .map-zone-ring,
+html[data-coarse='1'] .map-zone-ring {
+  stroke-width: 30px;
+}
+html:not([data-vp='regular']) .map-person-dot:not(.sm),
+html[data-coarse='1'] .map-person-dot:not(.sm) {
+  width: 44px;
+  height: 44px;
+}
+html:not([data-vp='regular']) .map-btn,
+html:not([data-vp='regular']) .map-close,
+html[data-coarse='1'] .map-btn,
+html[data-coarse='1'] .map-close {
+  width: 44px;
+  height: 44px;
+}
+html:not([data-vp='regular']) .map-bar {
+  min-height: 52px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+html:not([data-vp='regular']) .map-bar .seg button,
+html[data-coarse='1'] .map-bar .seg button {
+  min-height: 44px;
+  font-size: 12px;
+}
+html:not([data-vp='regular']) .map-banner {
+  font-size: 14px;
+  max-width: calc(100% - 80px);
+}
+html:not([data-vp='regular']) .map-banner .btn {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .map-credit,
+html:not([data-vp='regular']) .map-scale {
+  font-size: 12px;
+}

@@ -1,4 +1,4 @@
-// Pure: no React, no store (the node test runner loads this file directly).
+// Pure: no React, no store .
 import type { HAState } from "./ha";
 import { isRecord } from "@/core/utils/guards.utils";
 

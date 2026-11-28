@@ -1,4 +1,4 @@
-// Display settings for small and always-on screens (Raspberry Pi wall display, phone): interface size, wake lock, screensaver. Pure; the node test runner loads this file directly.
+// Display settings for small and always-on screens (Raspberry Pi wall display, phone): interface size, wake lock, screensaver. Pure.
 // The layout choice (auto / compact / regular) lives in src/core/lib/viewport.utils.ts; the store that persists the rest is src/core/lib/display.store.ts.
 import { isRecord } from '@/core/utils/guards.utils';
 import { isPressurePref, type PressurePref } from '@/lib/pressure';

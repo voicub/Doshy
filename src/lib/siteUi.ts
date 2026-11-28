@@ -1,5 +1,5 @@
 // Pure helpers behind the Surroundings panel and the Plan-mode map underlay: reading coordinates people paste, nudging and dragging the
-// alignment, turning the plan, and keeping `plan.site` valid. No DOM. The node test runner loads this file directly: .ts import extensions.
+// alignment, turning the plan, and keeping `plan.site` valid. No DOM.
 import { planToSite, validLatLon, type LatLon } from "./geo";
 import { commitPlan, type HistoryState } from "./history";
 import type { SiteCity } from "./siteCityTypes";

@@ -1,6 +1,6 @@
 // The automatic rule for the heavy (blackout) curtain layer: close at dawn, optionally open again at a set time. Pure: given the sun, the cover,
 // the owner's settings and what happened before, it says what to do now (nothing, close, open) and what to remember. The server loop that
-// asks it every minute is src/lib/server/curtainAutomation.ts. The node test runner loads this file directly: no browser or path-alias imports.
+// asks it every minute is src/lib/server/curtainAutomation.ts.
 
 /** What `sun.sun` says: its state (`above_horizon` / `below_horizon`), `elevation` in degrees, `rising`. */
 export type SunReading = { state: string; elevation?: number; rising?: boolean };

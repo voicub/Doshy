@@ -1,6 +1,6 @@
 // A room floor made from a photo of the real floor (`room.floorPhoto`): the plan field, reading it safely out of a saved plan and the maths that turns
 // "this patch is about 40 cm wide" into tile sizes. The pixel work (crop, lighting, seamless edges) is src/lib/floorPhotoPixels.ts. Pure.
-// The node test runner loads this file directly: .ts import extensions.
+//
 import { isRecord } from "@/core/utils/guards.utils";
 import { turnOf } from "./trace";
 import type { Plan, Room } from "./types";

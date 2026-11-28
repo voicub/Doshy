@@ -1,6 +1,6 @@
 // The Pipes model: lines of water, gas, drain and heating pipes drawn on the plan (`plan.utilities`), and the valves and meters (catalog kinds `ut_*`) that sit on them.
 // A drawn model, not an engineered plan: it only has to be good enough to say where a leak or gas alarm is likely fed from and which valve stops it. This file is the data
-// (kinds, reading a saved plan safely, the edits); the graph and the trace are src/lib/utilitiesGraph.ts. Pure: the node test runner loads this file directly.
+// (kinds, reading a saved plan safely, the edits); the graph and the trace are src/lib/utilitiesGraph.ts. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 import type { Pt } from "./types";
 

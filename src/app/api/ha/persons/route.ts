@@ -1,11 +1,14 @@
-import { mapRoute } from "@/lib/server/haMapRoute";
-import { createPerson, deletePerson, listPersons, updatePerson } from "@/lib/server/haPersons";
+import { getInjection } from '@/core/di/container.server';
+import type { IMapUseCase } from '@/features/map/domain/map.usecase.interface';
+import { MAP_TYPES } from '@/features/map/domain/map.types';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const map = () => getInjection<IMapUseCase>(MAP_TYPES.MapUseCase);
 
 /** Home Assistant persons for the Map (docs/map.md): GET lists, POST creates, PUT changes the given fields, DELETE needs `confirm: true`. Admin token needed to edit. */
-export const GET = (req: Request) => mapRoute(req, false, (deps) => listPersons(deps));
-export const POST = (req: Request) => mapRoute(req, true, createPerson);
-export const PUT = (req: Request) => mapRoute(req, true, updatePerson);
-export const DELETE = (req: Request) => mapRoute(req, true, deletePerson);
+export const GET = (req: Request) => map().persons(req, 'list');
+export const POST = (req: Request) => map().persons(req, 'create');
+export const PUT = (req: Request) => map().persons(req, 'update');
+export const DELETE = (req: Request) => map().persons(req, 'delete');

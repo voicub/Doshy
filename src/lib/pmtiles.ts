@@ -1,6 +1,6 @@
 // A small PMTiles v3 reader (https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md): the 127-byte header, the varint-packed directories (a root
 // directory and optional leaf directories) and the Hilbert-curve tile ids, reading only the byte ranges it needs through an injected `range` function, so a
-// 180 GB archive costs a few kilobytes per tile. Node only (zlib for the gzip the archive uses). No dependency. The node test runner loads this file directly.
+// 180 GB archive costs a few kilobytes per tile. Node only (zlib for the gzip the archive uses). No dependency.
 import { gunzipSync } from "node:zlib";
 
 export class PmtilesError extends Error {}

@@ -1,0 +1,312 @@
+/* The Presence card (docs/mobile.md, "Presence"). Person colours are data colours (src/lib/presence PALETTE); everything else is a theme token. Motion (the breathing ring,
+   the timeline draw-in) only at the levels components/mobile/mobileMotion.css allows; the 44 px rows are for touch. */
+
+.mvp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mvp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mvp-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font: 500 13px/1.2 var(--sans);
+}
+.mvp-count b {
+  color: var(--text);
+  font: 600 clamp(34px, 11cqi, 52px)/1 var(--sans);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.mvp-faces {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+.mvp-faces .mvp-av {
+  margin-left: -10px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+/* ---------- a face ---------- */
+.mvp-av {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--s, 44px);
+  height: var(--s, 44px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pc, var(--mv-a)) 32%, rgb(var(--panel-rgb)));
+  color: var(--text);
+  font: 600 calc(var(--s, 44px) * 0.34)/1 var(--sans);
+}
+.mvp-av[data-place='home'] {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--pc) 75%, transparent),
+    0 0 18px -2px color-mix(in srgb, var(--pc) 55%, transparent);
+}
+.mvp-av[data-place='zone'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--info) 70%, transparent);
+}
+.mvp-av[data-place='away'] {
+  opacity: 0.6;
+  filter: saturate(0.5);
+}
+.mvp-av[data-place='unknown'] {
+  background: transparent;
+  outline: 2px dashed var(--border-strong);
+  outline-offset: -2px;
+  color: var(--muted);
+}
+.mvp-faces .mvp-av[data-place='home'] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px color-mix(in srgb, var(--pc) 75%, transparent);
+}
+.mvp-letter {
+  position: relative;
+}
+.mvp-av > .mv-pulse {
+  border-color: var(--pc);
+}
+.mvp-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.mvp-arc {
+  fill: none;
+  stroke: rgb(var(--text-rgb) / 0.18);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.mvp-arc[data-on] {
+  stroke: var(--pc);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvp-arc {
+  transition: stroke 0.4s;
+}
+
+/* ---------- sections and rows ---------- */
+.mvp-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mvp-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 2px 0;
+  color: var(--muted);
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mvp-h span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgb(var(--text-rgb) / 0.08);
+  font-variant-numeric: tabular-nums;
+}
+.mvp-h[data-room] {
+  color: var(--mv-a);
+}
+.mvp-list,
+.mvp-chips,
+.mvp-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mvp-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 6px;
+}
+.mvp-row {
+  padding: 6px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgb(var(--text-rgb) / 0.04);
+}
+.mvp-row[data-place='home'] {
+  border-color: color-mix(in srgb, var(--mv-a) 35%, var(--border));
+}
+.mvp-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 2px;
+  border-radius: 12px;
+  color: var(--text);
+  text-align: left;
+}
+.mvp-who:disabled {
+  cursor: default;
+}
+.mvp-who:active:not(:disabled) {
+  background: rgb(var(--mv-a-rgb) / 0.14);
+}
+.mvp-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mvp-txt b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 15px/1.2 var(--sans);
+}
+.mvp-txt small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 400 12px/1.25 var(--sans);
+}
+
+/* the faces-only variant */
+.mvp-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 10px;
+}
+.mvp-chips .mvp-who {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: center;
+}
+.mvp-chips .mvp-txt {
+  align-items: center;
+  max-width: 100%;
+}
+
+/* ---------- the 24 hour timeline ---------- */
+.mvp-tl {
+  position: relative;
+  margin: 6px 4px 0;
+  padding-bottom: 16px;
+}
+.mvp-tl-bar {
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgb(var(--text-rgb) / 0.08);
+}
+.mvp-tl-in {
+  position: relative;
+  height: 100%;
+  transform-origin: left center;
+}
+.mvp-tl-in i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(var(--text-rgb) / 0.16);
+}
+.mvp-tl-in i[data-place='home'] {
+  background: var(--pc);
+}
+.mvp-tl-in i[data-place='zone'] {
+  background: var(--info);
+}
+.mvp-tl-in i[data-place='unknown'] {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    rgb(var(--text-rgb) / 0.12) 4px 8px
+  );
+}
+.mvp-tl-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  color: var(--muted);
+  font: 500 11px/14px var(--mono);
+}
+.mvp-tl-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvp-tl-in {
+  animation: mvp-draw 0.7s var(--mv-ease) backwards;
+  animation-delay: 0.15s;
+}
+@keyframes mvp-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- the feed ---------- */
+.mvp-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.mvp-feed li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font: 500 13px/1.25 var(--sans);
+}
+.mvp-feed li > svg {
+  flex: none;
+  color: var(--mv-a);
+}
+.mvp-feed li[data-kind='left'] > svg,
+.mvp-feed li[data-kind='zone-out'] > svg {
+  color: var(--muted);
+}
+.mvp-feed li > span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvp-feed time {
+  flex: none;
+  color: var(--muted);
+  font: 400 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.mvp-feed li:first-child:not(:only-child) > span {
+  font-weight: 600;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvp-feed li:first-child {
+  animation: mvm-pop 0.5s var(--mv-spring) backwards;
+}
+
+/* ---------- the kiosk (800x480): a tighter top ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mvp-top {
+    gap: 8px;
+  }
+  .mvp-count b {
+    font-size: 34px;
+  }
+}

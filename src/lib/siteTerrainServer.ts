@@ -1,5 +1,5 @@
 // Server side of GET /api/site/terrain: validates the query, fetches AWS Terrain Tiles (Terrarium PNGs) one by one, keeps them on disk, decodes them and
-// resamples them into the ground grid. Node only (fs), but free of Next.js so the node test runner can load it: imports carry a .ts extension or are type-only.
+// resamples them into the ground grid. Node only (fs), but free of Next.js.
 // SSRF: the only host ever contacted is the dataset's own, and only integers that passed `parseTerrainTile` are put into its fixed URL template.
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";

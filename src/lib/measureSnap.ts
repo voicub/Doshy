@@ -1,5 +1,5 @@
 // Where a measuring click lands: on a wall corner, a wall end or a room corner when one is close, else on the grid, and exactly under the pointer with Alt.
-// Pure: the node test runner loads this file directly.
+// Pure.
 import { wallFaces } from "./measureWalls";
 import type { Pt, Room, Wall } from "./types";
 

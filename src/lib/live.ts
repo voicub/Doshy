@@ -1,4 +1,4 @@
-// Pure live-statistics helpers (no React, no store): the node test runner loads this file directly. Hooks live in useLive.ts.
+// Pure live-statistics helpers (no React, no store). Hooks live in useLive.ts.
 import type { HAState } from "./ha";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { HaArea } from "./haAreas";

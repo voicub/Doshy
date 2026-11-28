@@ -26,9 +26,9 @@ The mobile weather card shows a forecast read from a Home Assistant `weather.*` 
 
 ## Caching
 
-Server: per (home, entity, type), 10 minutes (hourly 5), browsers asking together share one Home Assistant call, a failed read is never kept, at most 64 keys per type. Browser (`src/lib/weatherClient.ts`, `fetchForecast(entity, type, signal?)`): 5 minutes per home, entity and type, at most 24 entries; it never polls by itself.
+Server: per (home, entity, type), 10 minutes (hourly 5), browsers asking together share one Home Assistant call, a failed read is never kept, at most 64 keys per type. Browser (`src/features/weather/data/weather.http.repository.ts`, `fetchForecast(entity, type, signal?)`): 5 minutes per home, entity and type, at most 24 entries; it never polls by itself.
 
-Code: `src/lib/weatherForecast.ts` (validation and shaping), `src/lib/server/weatherForecast.ts` (the Home Assistant call and cache), `src/app/api/ha/weather/route.ts`.
+Code: `src/features/weather/domain/weather-forecast.model.ts` (validation and shaping), `src/features/weather/data/weather-forecast.gateway.ts` (the Home Assistant call and cache), `src/app/api/ha/weather/route.ts`.
 
 ## Verified and not verified
 

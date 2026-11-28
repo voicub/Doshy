@@ -1,6 +1,6 @@
 // Overture Maps buildings (docs/site-data.md) as the Surroundings' `SiteBuilding`s: which z14 vector tiles cover a site, and how a decoded `building` /
 // `building_part` feature (height, num_floors, roof_shape, roof_height, facade_color, has_parts, class ...) becomes a building. Pure: the server reads the tiles.
-// The node test runner loads this file directly: imports carry a .ts extension or are type-only.
+//
 import { latLonToSite, tileCorner, tileOf, type LatLon } from "./geo";
 import type { MvtFeature, MvtLayer, MvtValue, Ring } from "./mvt";
 import { dedupeRing, polygonArea, polygonBounds } from "./siteGeom";

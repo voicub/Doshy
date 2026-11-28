@@ -1,11 +1,14 @@
-import { mapRoute } from "@/lib/server/haMapRoute";
-import { createZone, deleteZone, listZones, updateZone } from "@/lib/server/haZones";
+import { getInjection } from '@/core/di/container.server';
+import type { IMapUseCase } from '@/features/map/domain/map.usecase.interface';
+import { MAP_TYPES } from '@/features/map/domain/map.types';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const map = () => getInjection<IMapUseCase>(MAP_TYPES.MapUseCase);
 
 /** Home Assistant zones for the Map (docs/map.md): GET lists, POST creates, PUT changes the given fields, DELETE needs `confirm: true`. Admin token needed to edit. */
-export const GET = (req: Request) => mapRoute(req, false, (deps) => listZones(deps));
-export const POST = (req: Request) => mapRoute(req, true, createZone);
-export const PUT = (req: Request) => mapRoute(req, true, updateZone);
-export const DELETE = (req: Request) => mapRoute(req, true, deleteZone);
+export const GET = (req: Request) => map().zones(req, 'list');
+export const POST = (req: Request) => map().zones(req, 'create');
+export const PUT = (req: Request) => map().zones(req, 'update');
+export const DELETE = (req: Request) => map().zones(req, 'delete');

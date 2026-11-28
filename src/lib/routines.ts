@@ -1,6 +1,6 @@
 // The routine finder's detector: from a few weeks of state changes it finds what the household does at about the same time again and again (turns the Hall light off at
 // 23:10, opens the curtains at 07:30 on weekdays, closes them with the sunset) and what is left running for no reason, and turns that into suggestions in plain words.
-// Deterministic and local: no model, no network, no randomness (the same changes always give the same suggestions with the same ids). Pure; the node test runner loads it.
+// Deterministic and local: no model, no network, no randomness (the same changes always give the same suggestions with the same ids). Pure.
 import { MAX_SUN_OFFSET, type SunEvent } from "./automationsDevice";
 import { domainOf, type DeviceAction } from "./deviceAction";
 import { densest, type Pt } from "./routinesCluster";

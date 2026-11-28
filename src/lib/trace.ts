@@ -1,5 +1,5 @@
 // The floor plan image under the plan (`plan.trace`): reading it safely out of a saved plan and the edits the editor and the store use. Pure.
-// The node test runner loads this file directly: .ts import extensions.
+//
 import type { Trace } from "./designTypes";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { Plan } from "./types";

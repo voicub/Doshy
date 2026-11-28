@@ -1,4 +1,4 @@
-// Where a hover label goes. Pure; the node test runner loads this file directly.
+// Where a hover label goes. Pure.
 
 export type Box = { left: number; top: number; width: number; height: number };
 export type Size = { width: number; height: number };

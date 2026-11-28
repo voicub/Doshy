@@ -1,14 +1,27 @@
-import { api, readJson, reply } from "@/core/services/http/http.utils";
-import { MAX_MOBILE_BODY, getMobile, parseMobileId, parseMobilePatch, putMobile, requireConfirm, softDeleteMobile } from "@/lib/db/mobile";
+import { getInjection } from '@/core/di/container.server';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import { MAX_CONFIRM_BODY, MAX_MOBILE_BODY } from '@/features/mobile/domain/mobile-dashboards.constants';
+import { parseMobileId } from '@/features/mobile/domain/mobile-dashboard-input.utils';
+import type { IMobileDashboardsUseCase } from '@/features/mobile/domain/mobile-dashboards.usecase.interface';
+import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 type Ctx = { params: Promise<{ id: string }> };
 
+const services = () => ({
+  http: getInjection<IHttpService>(HTTP_TYPES.HttpService),
+  dashboards: getInjection<IMobileDashboardsUseCase>(MOBILE_TYPES.DashboardsUseCase),
+});
+
 /** `{ dashboard }` with its cards; 404 when it does not exist (any more). */
 export function GET(req: Request, ctx: Ctx) {
-  return api(req, {}, async (db) => reply({ dashboard: getMobile(db, parseMobileId((await ctx.params).id)) }));
+  const { http, dashboards } = services();
+  return http.handle(req, {}, async (scope) =>
+    http.reply({ dashboard: dashboards.get(scope, parseMobileId((await ctx.params).id)) }),
+  );
 }
 
 /**
@@ -16,21 +29,24 @@ export function GET(req: Request, ctx: Ctx) {
  * moves when something changed); 409 `{ error, code: "conflict", server: dashboard }` when someone saved in between (nothing is written).
  */
 export function PUT(req: Request, ctx: Ctx) {
-  return api(req, { write: true }, async (db) => {
+  const { http, dashboards } = services();
+  return http.handle(req, { write: true }, async (scope) => {
     const id = parseMobileId((await ctx.params).id);
-    const { baseRev, patch } = parseMobilePatch(await readJson(req, MAX_MOBILE_BODY));
-    const r = putMobile(db, id, baseRev, patch);
-    if (r.ok) return reply({ dashboard: r.dashboard });
-    return reply({ error: "Someone saved a newer version of this dashboard first.", code: "conflict", server: r.server }, 409);
+    const r = dashboards.save(scope, id, await http.readJson(req, MAX_MOBILE_BODY));
+    if (r.ok) return http.reply({ dashboard: r.dashboard });
+    return http.reply(
+      { error: 'Someone saved a newer version of this dashboard first.', code: 'conflict', server: r.server },
+      409,
+    );
   });
 }
 
 /** Body `{ confirm: true }`. Deleted for 7 days (`POST .../undelete` brings it back): `{ ok: true, undoId }`. */
 export function DELETE(req: Request, ctx: Ctx) {
-  return api(req, { write: true }, async (db) => {
+  const { http, dashboards } = services();
+  return http.handle(req, { write: true }, async (scope) => {
     const id = parseMobileId((await ctx.params).id);
-    requireConfirm(await readJson(req, 1024));
-    softDeleteMobile(db, id);
-    return reply({ ok: true, undoId: id });
+    const undoId = dashboards.remove(scope, id, await http.readJson(req, MAX_CONFIRM_BODY));
+    return http.reply({ ok: true, undoId });
   });
 }

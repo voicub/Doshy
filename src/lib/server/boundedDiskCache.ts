@@ -1,6 +1,6 @@
 // A folder of downloaded files kept under a byte cap, least recently used first out. Writes are atomic (temp file, then rename) so a reader never sees half a
 // file, and every read of a file touches its modification time, which is what "recently used" means here. The folder only ever holds things that can be
-// fetched again, so deleting any of it is always safe. Node's type stripping loads this file in tests: .ts imports.
+// fetched again, so deleting any of it is always safe.
 import {
   mkdir,
   readdir,

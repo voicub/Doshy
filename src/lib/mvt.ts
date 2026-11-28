@@ -1,7 +1,7 @@
 // A Mapbox Vector Tile decoder for polygon layers (https://github.com/mapbox/vector-tile-spec/tree/master/2.1): protobuf varints, the tag/value tables and the
 // zigzag-encoded MoveTo / LineTo / ClosePath geometry commands. Only polygons are decoded (that is all the building layers hold); other geometry types come out
 // without geometry. Every length is checked against the bytes that are left, so a damaged or hostile tile throws `MvtError` instead of looping or allocating.
-// No dependency. The node test runner loads this file directly.
+// No dependency.
 
 export class MvtError extends Error {}
 

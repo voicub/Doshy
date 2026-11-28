@@ -1,4 +1,4 @@
-// Distances, polygon area and perimeter, and the numbers a room label carries. Pure: the node test runner loads this file directly.
+// Distances, polygon area and perimeter, and the numbers a room label carries. Pure.
 // Everything is metric (the app has no units setting): the three `format*` helpers are the one place a future setting would plug in.
 import type { Plan, Pt, Room } from "./types";
 

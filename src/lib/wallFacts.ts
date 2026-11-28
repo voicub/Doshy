@@ -1,7 +1,7 @@
 import type { PressurePref, PressureReading, Tendency } from "./pressure";
 import { pressureSentence } from "./pressureText";
 
-// Plain-English sentences for the wall display's "House now" and room slides. Pure; the node test runner loads this file directly.
+// Plain-English sentences for the wall display's "House now" and room slides. Pure.
 
 /** "Anna is home", "Anna and Ben are home", "Nobody is home", "Anna is home, Ben is away". `null` when no person is tracked at all. */
 export function homeText(people: readonly { name: string; home: boolean }[]): string | null {

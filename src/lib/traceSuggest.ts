@@ -1,5 +1,5 @@
 // From walls found in the picture (image pixels) to walls on the plan (metres): through the image's place and scale, onto the 0.05 m grid, plus the
-// points a wall being drawn locks onto. Pure. The node test runner loads this file directly: .ts import extensions.
+// points a wall being drawn locks onto.
 import type { Seg } from "./traceDetect";
 import { imageToPlan, type Placed } from "./traceGeom";
 import type { Pt } from "./types";

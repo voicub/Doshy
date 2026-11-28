@@ -1,5 +1,5 @@
 // Atmospheric (barometric) pressure: units, which Home Assistant entity carries it, the 3 hour tendency, the sea-level correction and the Zambretti "what is the weather
-// about to do" indication. Pure: the node test runner loads this file directly (relative .ts imports, type-only otherwise). Sources and the maths are in docs/pressure.md.
+// about to do" indication. Pure. Sources and the maths are in docs/pressure.md.
 /** What this module reads of a Home Assistant state: any `HAState` fits, and so does a bare `{ entity_id, state, attributes }` from a test or the history route. */
 export type PressureEntity = { entity_id: string; state: string; attributes: Readonly<Record<string, unknown>> };
 type Ent = PressureEntity;

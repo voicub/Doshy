@@ -1,4 +1,4 @@
-// Pure: file names and the caption of a picture. The node test runner loads this file directly.
+// Pure: file names and the caption of a picture.
 
 const MAX_SLUG = 40;
 

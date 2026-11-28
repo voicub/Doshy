@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo } from "react";
 import { foliageLook, foliageLookAt, levelOfFoliage } from "@/lib/vegetation";
 import { useKnobs } from "@/core/lib/quality.store";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
-import { windBend } from "@/lib/wind";
+import { windBend } from "@/features/weather/domain/wind.utils";
 import { useStore } from "@/lib/store";
 import { useSky } from "@/lib/useSky";
 import { FOLIAGE } from "./foliageMaterial";

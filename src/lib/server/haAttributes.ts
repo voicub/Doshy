@@ -1,6 +1,6 @@
 // Home Assistant forwards whatever an integration put in an attribute: a thermostat that reports its temperature as the text "unavailable", a position as a string,
 // a list that holds numbers. The dashboard trusts the types of `HAState` (a number is a number), so every attribute is checked here, once, on its way in; one that is
-// not what the dashboard expects is dropped, like a missing one, which every reader already handles. Imports only a type and a pure module: the node test runner loads it.
+// not what the dashboard expects is dropped, like a missing one, which every reader already handles. Imports only a type and a pure module.
 import { isRecord } from "@/core/utils/guards.utils";
 import { mdiName } from "@/lib/mdi";
 import type { HAState } from "@/lib/ha";

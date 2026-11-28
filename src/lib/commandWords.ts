@@ -1,5 +1,5 @@
 // The word-level helpers of the typed-command parser: cleaning the text, words for each kind of device, fuzzy name matching and number reading.
-// Deterministic and offline (no model, no network). Pure; the node test runner loads this file directly.
+// Deterministic and offline (no model, no network). Pure.
 import type { DeviceKind } from "./sceneDevices";
 
 /** Lower case, accents dropped, punctuation gone, `%` and `°` spelled out, numbers like 22.5 kept. */

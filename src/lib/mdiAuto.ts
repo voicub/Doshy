@@ -1,6 +1,6 @@
 // "Device icons: From Home Assistant": which Material Design icon a linked entity gets when the owner has not picked one. Home Assistant's own dashboard takes the entity's
 // `icon` attribute when there is one and otherwise a default by domain and device class (some change with the state: a door open or closed); this is the same idea as a plain table.
-// Pure; the node test runner loads this file directly. Names are Material Design Icons names without the `mdi:` prefix.
+// Pure. Names are Material Design Icons names without the `mdi:` prefix.
 import { iconOf, mdiOf } from "./deviceIcons";
 import { mdiName } from "./mdi";
 

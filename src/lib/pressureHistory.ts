@@ -1,5 +1,5 @@
 // Pressure samples out of what /api/ha/history returns: a numeric sensor comes back as a bucketed series, a weather entity as a change series of its `pressure` attribute
-// (ask for it with attrs=pressure). Pure; the node test runner loads this file directly.
+// (ask for it with attrs=pressure). Pure.
 import { samplesFromSeries, type Sample } from "./pressure";
 import { isNumeric, type Series } from "./stats";
 

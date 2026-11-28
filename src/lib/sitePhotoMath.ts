@@ -1,4 +1,4 @@
-// The numbers behind the satellite photo: which tiles cover the site, how big the picture is, and a small concurrency helper. Pure: `node --test` runs it.
+// The numbers behind the satellite photo: which tiles cover the site, how big the picture is, and a small concurrency helper. Pure.
 import { siteToLatLon, tileBoundsSite, tileOf } from "./geo";
 import type { LatLon } from "./geo";
 

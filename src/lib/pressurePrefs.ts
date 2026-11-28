@@ -1,5 +1,5 @@
 // What the owner chose about pressure for this home: which sensor is the barometer, whether it reads at the home's own altitude, and whether a falling barometer may raise an
-// alert. The unit is a display choice of the device and lives with the other display settings (src/core/lib/display.utils.ts). Pure; the node test runner loads this file directly.
+// alert. The unit is a display choice of the device and lives with the other display settings (src/core/lib/display.utils.ts). Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 
 export type PressurePrefs = {

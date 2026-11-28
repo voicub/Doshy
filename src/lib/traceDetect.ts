@@ -1,7 +1,7 @@
 // "Look for walls" in a picture of a floor plan. Modest and predictable on purpose, not a CAD import: dark strokes on a light page, straight
 // horizontal and vertical lines only (no diagonal or curved walls), found by scanning rows and columns for long dark runs. Pure: pixels in
 // (RGBA, as canvas getImageData gives them), segments out in image pixels. The work comes in small `step()`s so the browser can keep drawing.
-// The node test runner loads this file directly: .ts import extensions.
+//
 
 /** A straight stroke in image pixels (x right, y down): horizontal (y1 = y2) or vertical (x1 = x2), `t` pixels thick. */
 export type Seg = { x1: number; y1: number; x2: number; y2: number; t: number };

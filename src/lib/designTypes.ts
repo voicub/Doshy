@@ -1,5 +1,5 @@
 // Plan fields added by the design tools (measure and annotate, floor plan from an image). Both are optional: plans saved before them have neither.
-// Pure types, shared by src/lib/annotations.ts, src/lib/trace.ts and the editors. The node test runner loads this file directly.
+// Pure types, shared by src/lib/annotations.ts, src/lib/trace.ts and the editors.
 import type { Pt } from "./types";
 
 /**

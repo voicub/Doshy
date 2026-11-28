@@ -1,5 +1,5 @@
 // Material Design Icons (the icon set Home Assistant itself uses: `mdi:lightbulb`) for the device markers. Pure: names, the strict SVG check every body goes through,
-// reading the Iconify API's answers, and the small bounded lists the browser keeps. The node test runner loads this file directly (.ts imports).
+// reading the Iconify API's answers, and the small bounded lists the browser keeps.
 // Why a strict check: an icon body comes from a third-party service, is kept in localStorage and travels inside plan files and guest pages, so it is re-checked wherever it
 // is read, and only the few shapes an icon needs (path, circle, rect, g with numeric or fixed-word attributes) can pass; the text that is drawn is rebuilt from the parts.
 import { isRecord } from "@/core/utils/guards.utils";

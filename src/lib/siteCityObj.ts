@@ -1,6 +1,6 @@
 // A small Wavefront OBJ reader for city models: vertices, triangles and the `o` objects (Vectiler's `--splitMeshes 1` writes one object per building / road).
 // Reads bytes directly (a 3 x 3 tile export is tens of MB: decoding it to a string first would double the memory) and hands the main thread back every few
-// milliseconds, so the 3D view keeps moving while a model loads. Pure; the node test runner loads this file directly.
+// milliseconds, so the 3D view keeps moving while a model loads. Pure.
 
 /** `start` / `end` index `ObjModel.tris` (corner indices, three per triangle). */
 export type ObjMesh = { name: string; start: number; end: number };

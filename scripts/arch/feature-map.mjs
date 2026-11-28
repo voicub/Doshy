@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates a DRAFT docs/architecture/feature-map.json for every file under src/lib, src/components and src/app/api:
-//   { "src/lib/mobileCards.ts": { feature, layer, newPath, confidence, usedBy, reason } }
+//   { "src/features/mobile/domain/mobile-cards.utils.ts": { feature, layer, newPath, confidence, usedBy, reason } }
 // Signals, in order: the filename rules (scripts/arch/features.mjs), the docs (a file a feature's doc names in
 // backticks), then the import graph (a file nobody names belongs to the feature that uses it). `confidence` is
 // high (precise rule), medium (directory rule, doc or graph with a clear majority) or low (guess).
@@ -244,6 +244,10 @@ for (const f of files.sort()) {
   };
   if (usedBy.length >= 5) row.hotspot = true;
   rows[f] = previous[f]?.reviewed ? previous[f] : row;
+}
+// rows of files that already moved (old path gone) stay as the record of what migrated; newPath may have been renamed since
+for (const [old, row] of Object.entries(previous)) {
+  if (!rows[old] && !fileSet.has(old)) rows[old] = { ...row, migrated: true };
 }
 // uniqueness: two files must never share a new path
 const seen = new Map();

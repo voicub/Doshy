@@ -1,5 +1,5 @@
 // Where a floor plan image (`plan.trace`) sits on the plan: image pixels <-> plan metres, setting its scale from one known distance, straightening it,
-// fitting it to the view. Pure. The node test runner loads this file directly: .ts import extensions.
+// fitting it to the view.
 import type { Trace } from "./designTypes";
 import { SCALE_RANGE, turnOf } from "./trace";
 import type { Pt } from "./types";

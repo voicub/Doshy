@@ -1,4 +1,4 @@
-// How far a press may wander and still count as a tap (or a long press). Pure; the node test runner loads this file directly.
+// How far a press may wander and still count as a tap (or a long press). Pure.
 
 /**
  * Chromium itself turns a touch that stays within about 15 px into a click, and a finger on a cheap touch panel jitters well beyond the 6 px that suited a mouse. A custom handler stricter

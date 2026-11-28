@@ -1,6 +1,6 @@
 // "Make it do something": a few safe recipes that become a Home Assistant automation. The browser sends a recipe (a few plain choices), never raw automation
 // code: this module checks every field against what Home Assistant really has, builds the automation itself and describes it in words. The same code runs in
-// the browser (the preview) and on the server (what is actually created), so the preview is what gets made. Pure. The node test runner loads this file directly.
+// the browser (the preview) and on the server (what is actually created), so the preview is what gets made.
 import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
 import { movableCover } from "./sceneDevices";

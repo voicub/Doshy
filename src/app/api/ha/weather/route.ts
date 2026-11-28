@@ -1,27 +1,23 @@
-import { wsCommand } from "@/lib/haNotify";
-import { HaWebSocket, allowHome, haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
-import { forecastCache, readForecast } from "@/lib/server/weatherForecast";
-import { parseForecastQuery } from "@/lib/weatherForecast";
+import { getInjection } from '@/core/di/container.server';
+import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
+import type { IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { WEATHER_TYPES } from '@/features/weather/domain/weather.types';
+import type { IWeatherUseCase } from '@/features/weather/domain/weather.usecase.interface';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const cache = forecastCache();
-const FAILURE = "Home Assistant could not read the forecast";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /** `?entity=weather.home&type=daily|hourly|twice_daily` (default daily): that entity's forecast, read-only, cached 10 min (hourly 5). Shape and limits: docs/weather.md. */
 export async function GET(req: Request) {
+  const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
+  const weather = getInjection<IWeatherUseCase>(WEATHER_TYPES.WeatherUseCase);
   const q = new URL(req.url).searchParams;
-  const query = parseForecastQuery(q.get("entity"), q.get("type"));
-  if (!query.ok) return Response.json({ error: query.error }, { status: 400 });
   try {
-    const home = resolveHa(req);
-    const ask = async (command: Record<string, unknown>) => {
-      await allowHome(home);
-      return wsCommand(home.baseUrl, home.token, HaWebSocket, command, FAILURE, 10_000);
-    };
-    return Response.json(await cache.get(home.id, query.entity, query.type, () => readForecast(haFor(home), ask, query.entity, query.type)));
+    const answer = await weather.forecast(req, q.get('entity'), q.get('type'));
+    return answer.ok ? http.reply(answer.forecast) : http.reply({ error: answer.error }, 400);
   } catch (e) {
-    return haFailure(e);
+    return getInjection<IHomeAssistantService>(HA_TYPES.HomeAssistantService).failure(e);
   }
 }

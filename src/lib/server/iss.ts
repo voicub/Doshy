@@ -1,7 +1,7 @@
 // The ISS position for /api/sky/iss, from the free wheretheiss.at API (https://wheretheiss.at/w/developer): HTTPS, no key, about one request per second per client.
 // ONE request per 10 seconds leaves this server, however many browsers ask: the answer (and a failure) is kept in memory, and callers that ask while it is being fetched
 // share that fetch. Nothing about the user or the home is sent: only a fixed URL with two timestamps. Switched off with DOSHY_EXTERNAL_DATA=0 (src/core/utils/external-data.utils.ts).
-// Node's type stripping loads this file in tests: .ts import extensions.
+//
 import { parseIssFix, type IssFix } from "@/lib/iss";
 import { externalDataEnabled } from "@/core/utils/external-data.utils";
 import { readCapped } from "@/core/utils/read-capped.utils";

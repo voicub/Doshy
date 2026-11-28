@@ -1,0 +1,454 @@
+/* The weather card (docs/mobile.md): a sky drawn with CSS, big numerals, measured details, the next hours and days. Sky colours are atmosphere (physical), the text on them is
+   always the theme's --text over a translucent sky, so contrast follows the theme. Animation only when .mv[data-motion] (Balanced and up) and not prefers-reduced-motion. */
+
+.mv-card[data-kind='weather'] {
+  position: relative;
+  overflow: hidden;
+}
+.mv-card[data-kind='weather'] > .mv-card-h {
+  position: relative;
+  z-index: 1;
+}
+.mvw {
+  position: relative;
+}
+.mvw-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- the sky ---------- */
+.mvw-sky {
+  position: absolute;
+  inset: calc(var(--mv-pad) * -1);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+}
+.mv-card[data-kind='weather'] .mvw-sky {
+  inset: -60px 0 0 0;
+}
+.mvw-sky i {
+  position: absolute;
+  display: block;
+}
+.mvw-sky[data-mood='clear'] {
+  background: linear-gradient(
+    160deg,
+    rgb(255 190 60 / 0.28),
+    rgb(70 150 255 / 0.2) 60%,
+    transparent
+  );
+}
+.mvw-sky[data-mood='night'] {
+  background: linear-gradient(170deg, rgb(40 50 140 / 0.45), rgb(10 14 50 / 0.3) 70%, transparent);
+}
+.mvw-sky[data-mood='cloud'] {
+  background: linear-gradient(
+    170deg,
+    rgb(120 150 190 / 0.3),
+    rgb(90 110 140 / 0.12) 70%,
+    transparent
+  );
+}
+.mvw-sky[data-mood='rain'] {
+  background: linear-gradient(
+    170deg,
+    rgb(60 100 170 / 0.38),
+    rgb(40 60 100 / 0.2) 70%,
+    transparent
+  );
+}
+.mvw-sky[data-mood='storm'] {
+  background: linear-gradient(170deg, rgb(70 50 130 / 0.45), rgb(30 30 70 / 0.25) 70%, transparent);
+}
+.mvw-sky[data-mood='snow'] {
+  background: linear-gradient(
+    170deg,
+    rgb(190 215 245 / 0.34),
+    rgb(140 170 210 / 0.12) 70%,
+    transparent
+  );
+}
+.mvw-sky[data-mood='fog'] {
+  background: linear-gradient(
+    170deg,
+    rgb(170 180 190 / 0.3),
+    rgb(140 150 160 / 0.1) 70%,
+    transparent
+  );
+}
+.mvw-sky[data-mood='wind'] {
+  background: linear-gradient(
+    170deg,
+    rgb(90 170 190 / 0.3),
+    rgb(60 100 130 / 0.1) 70%,
+    transparent
+  );
+}
+
+.mvw-sun {
+  right: -30px;
+  top: 20px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 215 100 / 0.6),
+    rgb(255 170 40 / 0.22) 45%,
+    transparent 70%
+  );
+}
+.mvw-stars {
+  inset: 0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgb(255 255 255 / 0.85), transparent),
+    radial-gradient(1px 1px at 38% 12%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1.6px 1.6px at 62% 30%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(1px 1px at 82% 14%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 92% 40%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 25% 48%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1.3px 1.3px at 70% 55%, rgb(255 255 255 / 0.6), transparent);
+}
+.mvw-cloud {
+  height: 70px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(235 242 252 / 0.34), transparent);
+}
+.mvw-cloud.c1 {
+  left: -10%;
+  top: 40px;
+  width: 70%;
+}
+.mvw-cloud.c2 {
+  left: 40%;
+  top: 90px;
+  width: 80%;
+  height: 90px;
+  opacity: 0.8;
+}
+.mvw-cloud.c3 {
+  left: 5%;
+  top: 150px;
+  width: 60%;
+  opacity: 0.6;
+}
+.mvw-rain {
+  inset: -40px 0 0 0;
+  background-image: repeating-linear-gradient(
+    105deg,
+    transparent 0 14px,
+    rgb(190 215 255 / 0.5) 14px 15px,
+    transparent 15px 26px
+  );
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+}
+.mvw-snow {
+  inset: 0;
+  background-image:
+    radial-gradient(2.5px 2.5px at 10% 20%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(2px 2px at 30% 60%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(3px 3px at 55% 30%, rgb(255 255 255 / 0.9), transparent),
+    radial-gradient(2px 2px at 75% 70%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(2.5px 2.5px at 90% 40%, rgb(255 255 255 / 0.9), transparent);
+  background-size: 160px 160px;
+}
+.mvw-flash {
+  inset: 0;
+  background: rgb(255 255 255 / 0.5);
+  opacity: 0;
+}
+.mvw-fog {
+  inset: 30% 0 0 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgb(220 228 235 / 0.22) 0 26px,
+    transparent 26px 60px
+  );
+}
+.mvw-wind {
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    8deg,
+    transparent 0 40px,
+    rgb(220 240 250 / 0.22) 40px 41px,
+    transparent 41px 70px
+  );
+}
+
+.mv[data-motion] .mvw-sun {
+  animation: mvw-glow 6s ease-in-out infinite alternate;
+}
+.mv[data-motion] .mvw-stars {
+  animation: mvw-twinkle 4s ease-in-out infinite alternate;
+}
+.mv[data-motion] .mvw-cloud.c1 {
+  animation: mvw-drift 38s linear infinite alternate;
+}
+.mv[data-motion] .mvw-cloud.c2 {
+  animation: mvw-drift 52s linear infinite alternate-reverse;
+}
+.mv[data-motion] .mvw-cloud.c3 {
+  animation: mvw-drift 66s linear infinite alternate;
+}
+.mv[data-motion] .mvw-rain {
+  animation: mvw-fall 0.7s linear infinite;
+}
+.mv[data-motion] .mvw-snow {
+  animation: mvw-snow 9s linear infinite;
+}
+.mv[data-motion] .mvw-flash {
+  animation: mvw-lightning 7s ease-out infinite;
+}
+.mv[data-motion] .mvw-fog {
+  animation: mvw-drift 30s ease-in-out infinite alternate;
+}
+.mv[data-motion] .mvw-wind {
+  animation: mvw-gust 2.2s linear infinite;
+}
+@keyframes mvw-glow {
+  to {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
+}
+@keyframes mvw-twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mvw-drift {
+  to {
+    transform: translate3d(22%, 0, 0);
+  }
+}
+@keyframes mvw-fall {
+  to {
+    transform: translate3d(-10px, 26px, 0);
+  }
+}
+@keyframes mvw-snow {
+  to {
+    background-position: 40px 160px;
+  }
+}
+@keyframes mvw-lightning {
+  0%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+  94% {
+    opacity: 0.7;
+  }
+  95% {
+    opacity: 0.1;
+  }
+  96% {
+    opacity: 0.55;
+  }
+}
+@keyframes mvw-gust {
+  to {
+    transform: translate3d(-70px, 0, 0);
+  }
+}
+
+/* ---------- now ---------- */
+.mvw-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mvw-glyph {
+  flex: none;
+  color: var(--mv-a);
+  filter: drop-shadow(0 0 14px rgb(var(--mv-a-rgb) / 0.45));
+}
+.mvw-temp {
+  margin: 0;
+  font: 600 clamp(52px, 16cqi, 84px)/0.95 var(--sans);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.mvw-cond {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font: 500 15px/1.3 var(--sans);
+}
+.mvw-cond span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ---------- details ---------- */
+.mvw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mvw-tiles li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(var(--panel-rgb) / 0.55);
+}
+.mvw-tiles li svg {
+  color: var(--mv-a);
+}
+.mvw-tiles span {
+  color: var(--muted);
+  font: 500 12px/1.2 var(--sans);
+}
+.mvw-tiles b {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font: 600 20px/1.1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.mvw-tiles small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font: 400 12px/1.2 var(--sans);
+}
+
+/* ---------- hours ---------- */
+.mvw-hours {
+  display: flex;
+  gap: 6px;
+  margin: 0 calc(var(--mv-pad) * -1);
+  padding: 2px var(--mv-pad) 4px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.mvw-hours li {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 52px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(var(--panel-rgb) / 0.5);
+  scroll-snap-align: start;
+  font: 500 12px/1 var(--sans);
+  color: var(--muted);
+}
+.mvw-hours b {
+  color: var(--text);
+  font: 600 16px/1 var(--sans);
+}
+.mvw-hours small {
+  min-height: 12px;
+  color: var(--info-text);
+  font: 500 12px/1 var(--sans);
+}
+.mvw-hours li svg {
+  color: var(--mv-a);
+}
+.mvw-hours .mvw-unit {
+  display: none;
+}
+
+/* ---------- days ---------- */
+.mvw-days {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mvw-days li {
+  display: grid;
+  grid-template-columns: 4.6em 26px 2.6em 2.2em minmax(40px, 1fr) 2.2em;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+  font: 500 14px/1 var(--sans);
+}
+.mvw-days li:first-child {
+  border-top: 0;
+}
+.mvw-day {
+  font-weight: 600;
+}
+.mvw-days svg {
+  color: var(--mv-a);
+}
+.mvw-pop {
+  color: var(--info-text);
+  font: 500 12px/1 var(--sans);
+}
+.mvw-lo {
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mvw-hi {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mvw-range {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(var(--text-rgb) / 0.12);
+}
+.mvw-range i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--info), var(--warn));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvw-sky i {
+    animation: none !important;
+  }
+}
+html[data-lite] .mvw-sky i {
+  animation: none !important;
+}
+html[data-lite] .mvw-glyph {
+  filter: none;
+}
+
+/* the sky fills the whole card (the card, not the content box, is the positioned parent) */
+.mv-card[data-kind='weather'] .mvw {
+  position: static;
+}
+.mv-card[data-kind='weather'] .mvw-sky {
+  inset: 0;
+}
+.mvw-tiles b em {
+  margin-left: 3px;
+  color: var(--muted);
+  font: 500 12px/1 var(--sans);
+}
+.mvw-days li {
+  grid-template-columns: 5.6em 26px 2.6em 2.2em minmax(36px, 1fr) 2.2em;
+}

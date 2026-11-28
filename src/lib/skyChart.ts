@@ -1,5 +1,5 @@
 // The geometry of the "Tonight's sky" chart: a round map of the whole sky with the point straight overhead (the zenith) in the middle and the horizon on the rim.
-// Pure: the node test runner loads this file directly.
+// Pure.
 
 /** A chart is the view from underneath the sky, so east is on the LEFT when north is at the top (the way a planisphere is drawn). */
 export type ChartPoint = { x: number; y: number };

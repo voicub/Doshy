@@ -1,6 +1,6 @@
 // "Export everything": ONE file (.housey) holding the server database backup (plan, versions, settings, custom pieces, 3D models, calendar events, automation memory)
 // and this device's own settings (display, graphics, calendar view...). Layout: 10 bytes magic, 4 bytes big-endian header length, the JSON header, then the raw database bytes.
-// No base64 and no dependency: the browser concatenates Blobs. Pure; the node test runner loads this file directly.
+// No base64 and no dependency: the browser concatenates Blobs. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 
 export const MAGIC = "HOUSEYALL1";

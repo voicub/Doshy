@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
-import { useMobile } from "@/lib/mobileStore";
-import { mobileCommands } from "./mobileCommands";
+import { useMobile } from "@/features/mobile/application/mobile-dashboards.store";
+import { mobileCommands } from "@/features/mobile/application/mobile-commands.utils";
 import { CATALOG } from "@/lib/catalog";
 import { ALERT_MODE_LABEL, ALERT_MODES } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
@@ -31,7 +31,7 @@ import { shareCommands } from "./shareCommands";
 import { themeCommands } from "./themeCommands";
 import { walkCommands } from "./walkCommands";
 import { useSkyChartUi } from "./skyChartUi";
-import { useMapUi } from "./mapUi";
+import { useMapUi } from "@/features/map/application/map.store";
 import { openMaintenance } from "./maintenanceUi";
 import { useHealthUi } from "./healthUi";
 import { useAdvisorUi } from "./advisorUi";
@@ -186,6 +186,6 @@ function useBaseCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode: P
 export function useCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode: PaletteMode) => void): Cmd[] {
   const base = useBaseCommands(handlers, mode, narrow);
   const mobile = useMobile((s) => s.list);
-  useEffect(() => void useMobile.getState().loadList(), []); // the palette is mounted only while open: the rows are fresh each time
+  useEffect(() => void useMobile.getState().actions.init(), []); // the palette is mounted only while open: the rows are fresh each time
   return useMemo(() => (mode === "all" ? [...base, ...mobileCommands(mobile)] : base), [base, mobile, mode]);
 }

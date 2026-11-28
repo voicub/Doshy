@@ -1,5 +1,5 @@
 // Read-only questions of the command box ("is the bathroom window open?", "which lights are on?", "how warm is the bedroom?"), answered from the states Doshy already has.
-// Nothing is sent anywhere. Pure; the node test runner loads this file directly.
+// Nothing is sent anywhere. Pure.
 import { isOpenState, type HAState } from "./ha";
 import { KIND_NOUN, KIND_WORDS, pluralise } from "./commandWords";
 import type { Contact, DeviceKind, SceneDevice } from "./sceneDevices";

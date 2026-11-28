@@ -1,6 +1,6 @@
 // Server side of GET /api/site/overture: finds the current Overture Maps release (STAC catalogue), reads the z14 building vector tiles out of Overture's
 // PMTiles archive with HTTP range requests (a few hundred KB per tile out of 180 GB), keeps each tile on disk, and maps the buildings of a site.
-// Node only (fs, zlib), but free of Next.js so the node test runner can load it: imports carry a .ts extension or are type-only.
+// Node only (fs, zlib), but free of Next.js.
 // SSRF: only three fixed hosts are ever contacted; URLs come from the catalogue only after the host, path shape and release name were checked.
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";

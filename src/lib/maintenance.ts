@@ -1,6 +1,6 @@
 // The maintenance board's own data: recurring tasks the owner keeps ("Replace the HVAC filter, every 90 days"), what they snoozed or hid among the automatic items, and the
 // battery threshold. It lives in the plan (`plan.maintenance`), so it is exported, imported and duplicated with the plan and every change is one undo step. A guest link
-// never carries it (src/lib/guestPlan.ts lists the parts a guest gets). Pure: reading it safely out of a saved plan, and the edits. The node test runner loads this file directly.
+// never carries it (src/lib/guestPlan.ts lists the parts a guest gets). Pure: reading it safely out of a saved plan, and the edits.
 import { isRecord } from "@/core/utils/guards.utils";
 import { addDays, addInterval, daysBetween, isDay, laterDay, type Day, type IntervalUnit } from "./maintenanceDates";
 import type { Plan } from "./types";

@@ -299,3 +299,191 @@ export const CORE_RULES = [
   { kind: 'lib', rx: /^(components\/use-now|lib\/sync-status)/ },
   { kind: 'components/ui', rx: /^components\/ui\/sync-status/ },
 ];
+
+/**
+ * The migration plan. Wave 0 is the pilot. A wave's agents work on disjoint feature sets in parallel; a feature moves after the
+ * features it depends on have published their domain contract (see "depends on" in the inventory table).
+ */
+export const WAVES = [
+  { wave: 0, name: 'Pilot (done)', agents: [['mobile'], ['map'], ['weather']] },
+  {
+    wave: 1,
+    name: 'Kernel and providers: what everything else imports',
+    agents: [
+      ['plans'],
+      ['homes', 'offline', 'mdi-icons'],
+      ['devices'],
+      ['catalog'],
+      ['sky', 'polyhaven'],
+      ['site'],
+      ['models'],
+    ],
+  },
+  {
+    wave: 2,
+    name: 'Editing and the scene',
+    agents: [
+      ['plan-editor (2D tools, inspector panels, lib edit helpers)'],
+      ['plan-editor (3D edit overlay: components/scene/edit)'],
+      ['scene3d'],
+      ['cars'],
+      ['vegetation'],
+      ['garden'],
+      ['measure', 'trace', 'floor-photo'],
+    ],
+  },
+  {
+    wave: 3,
+    name: 'Live data and home logic',
+    agents: [
+      ['live', 'replay'],
+      ['energy', 'advisor'],
+      ['appliances'],
+      ['alerts', 'anomaly', 'maintenance'],
+      ['routines', 'scenes', 'automations', 'assist'],
+      ['presence', 'ambient'],
+      ['walkthrough', 'daylight', 'utilities'],
+    ],
+  },
+  {
+    wave: 4,
+    name: 'Surfaces and shells',
+    agents: [
+      ['commands', 'arrival'],
+      ['guests', 'sharing', 'snapshots'],
+      ['wall-display', 'calendar'],
+      ['shell: Dashboard, Scene3D, AppRoot, panels'],
+      ['core leftovers: panels that compose features, theme and display settings UI'],
+      ['routes sweep: every src/app/api route thin, remove http.api'],
+    ],
+  },
+  {
+    wave: 5,
+    name: 'Close-out',
+    agents: [
+      [
+        'delete src/lib and src/components, legacy-imports to error, ratchet coverage, docs, then Cypress',
+      ],
+    ],
+  },
+];
+
+/** The shared files several features touch, with who decides. File is a legacy path; the owner moves it in the wave of its feature. */
+export const HOTSPOTS = {
+  'src/lib/store.ts': [
+    'plans',
+    'W1',
+    'The one zustand store of the plan document and the editor. Moves to plans/application/plans.store.ts and is the only application file other features may import (shared kernel, allowlisted in arch/imports). Split slices only inside plans; consumers use selectors, never reach for fields another feature owns.',
+  ],
+  'src/lib/types.ts': [
+    'plans',
+    'W1',
+    'Plan, Room, Item, Wall types: becomes plans/domain/plan.model.ts. Other features import it freely (domain contract). A type only one feature uses moves to that feature; never add feature fields here, add them next to the feature and read them with a default (saved plans must keep loading).',
+  ],
+  'src/lib/levels.ts': ['plans', 'W1', 'Level maths: plans/domain.'],
+  'src/lib/geometry.ts': [
+    'plans',
+    'W1',
+    'Wall and room geometry: plans/domain (the site feature keeps its own geo helpers).',
+  ],
+  'src/lib/ha.ts': [
+    'devices',
+    'W1',
+    'Browser side Home Assistant types and calls (HAState, fetchStates, toggle, callService). HAState becomes devices/domain/ha-state.model.ts; the calls become devices/data/ha-states.http.repository.ts behind an interface.',
+  ],
+  'src/lib/haHome.ts': [
+    'homes',
+    'W1',
+    'The home the browser is looking at, and haFetch which adds its header. core defines the port (IHomeScope + haFetch in src/core/services/home-assistant), homes binds the adapter; features keep calling haFetch.',
+  ],
+  'src/lib/dbClient.ts': [
+    'plans',
+    'W1',
+    'The plan sync engine (764 lines): split into plans/data/plans.http.repository.ts (calls), plans/application/plan-sync.store.ts (state machine) and domain merge utils (dbMerge). The other dbApi/dbStash helpers go with it.',
+  ],
+  'src/lib/catalog.ts': [
+    'catalog',
+    'W1',
+    'The catalog registry and kind ids: kind ids and sizes never change (golden test).',
+  ],
+  'src/lib/materials.ts': [
+    'polyhaven',
+    'W1',
+    'Floor and wall material definitions used by plans, scene and inspectors: polyhaven/domain.',
+  ],
+  'src/lib/sky.ts': [
+    'sky',
+    'W1',
+    'Sun position and sky colours: sky/domain, imported by scene, vegetation, daylight.',
+  ],
+  'src/components/Dashboard.tsx': [
+    'shell',
+    'W4',
+    'Composes every HUD panel. Lives in src/app/_shell; each feature exports ONE presentation entry (a Panel or Host component) and the shell places it in a slot of components/ui/hudSlots.css. A feature never edits Dashboard.tsx beyond its own slot line, and never imports another feature to fill a slot.',
+  ],
+  'src/components/Scene3D.tsx': [
+    'shell',
+    'W4',
+    'Composes the 3D scene children of ten features (scene3d owns the canvas, camera and quality, each feature exports its scene part). Same rule as Dashboard.tsx.',
+  ],
+  'src/components/scene/DeclutterLayer.tsx': [
+    'scene3d',
+    'W2',
+    '598 lines used by ten features: split in W2 by the scene3d agent into one layer per concern.',
+  ],
+  'src/components/scene/motion.ts': [
+    'scene3d',
+    'W2',
+    'Easing helpers for the scene: scene3d presentation utils.',
+  ],
+  'src/components/lazyPanels.ts': [
+    'shell',
+    'W4',
+    'Lazy imports of every panel: stays in the shell.',
+  ],
+  'src/lib/replay.ts': [
+    'replay',
+    'W3',
+    'History replay state: other features read the replay mode through IReplayState in replay/domain (replayGate).',
+  ],
+};
+
+/**
+ * Candidates for src/core that stayed in the legacy folders because they import a feature or legacy code today. The wave 4 core
+ * agent moves them once the thing they depend on has published a contract (or moves the piece they need into core).
+ */
+export const CORE_LEFTOVERS = [
+  [
+    'src/components/ui/Sheet.tsx (+sheet.css)',
+    'bottom sheet primitive; reads the safe-area insets store of the 3D edit overlay (plan-editor)',
+  ],
+  ['src/components/ui/Sparkline.tsx', 'tiny chart; fetches history through live/stats'],
+  [
+    'src/components/ui/useColourDrag.ts, useReportInset.ts',
+    'hooks bound to the plan store and the insets store',
+  ],
+  [
+    'src/lib/charts.ts, palette.ts, localCopy.ts',
+    'chart helpers re-export live/stats; palette needs the floor materials (polyhaven); localCopy parses the embed query (wall-display)',
+  ],
+  [
+    'src/lib/server/boundedDiskCache.ts',
+    'disk cache generic in spirit, imports the eviction plan of the site tiles',
+  ],
+  [
+    'src/lib/db/info.ts',
+    'the Data panel numbers: counts plans, resources: moves with plans and models behind a contributor interface',
+  ],
+  [
+    'src/components/ui/DisplayPanel.tsx, DisplaySettings.tsx, DisplayHost.tsx, DisplayHint.tsx, GraphicsPanel.tsx, GraphicsNotice.tsx (+css)',
+    'settings panels that compose the settings of many features: shell (wave 4)',
+  ],
+  [
+    'src/components/ui/CompassHud.tsx, Brand.tsx, useHotkeys.ts, useDayResult.ts, useItemIcon.ts',
+    'compose or read several features: shell or the feature that owns the data',
+  ],
+  [
+    'src/core/lib/quality.store.ts, display.store.ts, display.utils.ts, services/home-assistant/ha-server.utils.ts',
+    'already in core but still import legacy modules (god rays knobs, pressure preference, the notify socket type): warnings until those features move',
+  ],
+];

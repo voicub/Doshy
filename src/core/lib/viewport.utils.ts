@@ -1,6 +1,6 @@
 // Screen class for the compact layout. The app is used mostly on a 7 inch Raspberry Pi display (800x480 or 1024x600, touch, kiosk browser) and sometimes on a phone,
 // so every region of the interface has a compact form. One place decides which: `classify`. `src/components/ViewportClass.tsx` writes the result as attributes on <html>
-// and stylesheets/components read those (`html[data-vp="tiny"] .x { ... }`) instead of scattering media queries. Pure; the node test runner loads this file directly.
+// and stylesheets/components read those (`html[data-vp="tiny"] .x { ... }`) instead of scattering media queries. Pure.
 
 /** tiny: 800x480-class displays and phones (shorter side <= 520 css px). small: 1024x600-class (shorter side <= 700, or width <= 1100). regular: everything bigger. */
 export type Vp = 'tiny' | 'small' | 'regular';

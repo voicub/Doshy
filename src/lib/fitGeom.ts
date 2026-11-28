@@ -1,5 +1,5 @@
 // Convex polygons in plan metres for the "Does it fit here?" check: overlap, the nearest gap between two of them, and the sector a door sweeps.
-// Pure: the node test runner loads this file directly.
+// Pure.
 import type { Pt } from "./types";
 
 export type Poly = Pt[];

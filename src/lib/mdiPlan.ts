@@ -1,6 +1,6 @@
 // The Material Design icons a plan was given by hand (`item.params.icon` = `mdi:lamp`), kept IN the plan (`plan.icons`: name -> drawing) so the plan shows them offline, in a guest
 // link, after an export and import and on another machine, without asking the icon service again. Only the icons some item actually names are kept, at most MAX_PLAN_ICONS.
-// Automatic icons (taken from Home Assistant) are not here: they follow the live states and live in the browser's cache. Pure; the node test runner loads this file directly.
+// Automatic icons (taken from Home Assistant) are not here: they follow the live states and live in the browser's cache. Pure.
 import { mdiOf, withIcon } from "./deviceIcons";
 import { isRecord } from "@/core/utils/guards.utils";
 import { cleanMdiIcon, MAX_PLAN_ICONS, type MdiIcon } from "./mdi";

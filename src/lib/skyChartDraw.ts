@@ -1,6 +1,6 @@
 // The stars and constellation lines of the "Tonight's sky" chart as a handful of SVG path strings, not thousands of elements: stars are grouped by brightness and colour,
 // each group is one path of zero-length round-capped strokes (a dot per star), so a chart with every naked-eye star is about twenty DOM nodes and redraws instantly even on
-// a Raspberry Pi. Pure: the node test runner loads this file directly.
+// a Raspberry Pi. Pure.
 import { applyToRaDec, type Mat3 } from "./nightskyFrame";
 import type { StarCatalog } from "./stars";
 

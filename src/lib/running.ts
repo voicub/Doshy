@@ -1,4 +1,4 @@
-// Pure "is this appliance running?" logic for appliances on a smart plug (no React, no store; the node test runner loads this file directly).
+// Pure "is this appliance running?" logic for appliances on a smart plug (no React, no store).
 // A basic washer / kettle / TV has no smart state of its own, but its plug reports watts: running = drawing real power for a while.
 
 type RunState = "off" | "standby" | "running" | "finished";

@@ -1,6 +1,6 @@
 // "City model" source of the Surroundings: buildings and roads from Vectiler (https://github.com/karimnaaji/vectiler), which turns Nextzen vector tiles into a Wavefront OBJ.
 // Types and limits shared by the server (src/lib/siteCity.ts, src/lib/siteCityServer.ts, src/app/api/site/city), the client store and the scene.
-// The node test runner loads this file directly: imports carry a .ts extension or are type-only.
+//
 import { isRecord } from "@/core/utils/guards.utils";
 
 /** Zoom of the vector tiles asked for. Vectiler exports terrain only from zoom 15, and 16 is the finest zoom with building heights worth drawing (a tile is about 430 m wide at 45 degrees north). */

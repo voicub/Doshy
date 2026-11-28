@@ -1,6 +1,6 @@
 // The two faces of every wall as they really are where walls meet: an L corner shortens the inner face and lengthens the outer one, a T joint stops
 // the stem's faces at the through wall and splits the through wall's face on that side, a free end is squared off a half thickness past its end point
-// (as the wall is drawn). Pure: the node test runner loads this file directly.
+// (as the wall is drawn). Pure.
 import { WALL_T } from "./geometry";
 import type { Pt, Wall } from "./types";
 

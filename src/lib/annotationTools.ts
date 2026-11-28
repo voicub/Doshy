@@ -1,5 +1,5 @@
 // What the Notes tool needs on top of src/lib/annotations.ts: building a new annotation from what was drawn, finding the one under a click, moving it, its words and colours.
-// Pure: the node test runner loads this file directly.
+// Pure.
 import type { Annotation, AnnotationKind } from "./designTypes";
 import { annotationOf } from "./annotations";
 import { levelIdOf } from "./levels";

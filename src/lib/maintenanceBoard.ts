@@ -1,5 +1,5 @@
 // The maintenance board: the owner's tasks and the automatic items brought together, sorted into "Due now", "Soon" (14 days), "Later" and "Healthy", with the words for each
-// card, the spots for the wrench dots on the model, and the once-a-day reminder rule. Pure: the node test runner loads this file directly.
+// card, the spots for the wrench dots on the model, and the once-a-day reminder rule. Pure.
 import { deriveAutoItems, type AutoItem, type AutoKind } from "./maintenanceAuto";
 import { effectiveDue, type MaintenanceTask, type TaskIcon } from "./maintenance";
 import { daysBetween, type Day } from "./maintenanceDates";

@@ -6,7 +6,7 @@
 // Steps: (1) per pixel, "vegetation" = green-dominant (excess green) and not a bright smooth lawn (lawns are light and even, crowns darker and speckled);
 // (2) smooth the mask; (3) distance from each canopy pixel to the nearest non-canopy pixel; (4) crown tops = local maxima of the lit brightness (crowns are lit
 // on top, dark between neighbours) plus that distance; (5) crown width from the distance to the canopy edge and to the next crown top. Deterministic.
-// Pure (no DOM): `node --test` runs it on synthetic images. Imports carry a .ts extension or are type-only.
+// Pure (no DOM).
 import type { SiteTree, XY } from "./siteTypes";
 
 export type Rgba = { data: Uint8ClampedArray | Uint8Array; width: number; height: number };

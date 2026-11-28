@@ -1,6 +1,6 @@
 // One switch for every third-party fetch Doshy's SERVER makes for optional features (Poly Haven assets, terrain and building data...): set
 // DOSHY_EXTERNAL_DATA=0 and none of them leaves the machine. Also the one place that says where such downloads are cached on disk.
-// Node's type stripping loads this file in tests: .ts import extensions.
+//
 import { join, resolve } from 'node:path';
 
 /** What the routes say when the switch is off (a 403, with this plain sentence). */

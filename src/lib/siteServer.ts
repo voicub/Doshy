@@ -1,5 +1,5 @@
 // Server side of GET /api/site/data: validating the query, fetching OpenStreetMap + elevation, the disk cache and the rate limit.
-// Node only (fs), but free of Next.js so the node test runner can load it: imports carry a .ts extension or are type-only.
+// Node only (fs), but free of Next.js.
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";

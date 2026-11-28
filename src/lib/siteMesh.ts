@@ -1,7 +1,7 @@
 // Pure geometry for the surroundings ("Site"): ground height, ground grid, neighbour buildings (walls with window rows, roofs by shape), roads, water, trees.
 // Everything here works in PLAN axes (x east, z south = plan y, y up, metres): the caller moves site data there with src/lib/geo.ts `siteToPlan` first.
 // No DOM and no rendering: arrays in, arrays out, so the node tests cover it. This is the one entry module; the code lives in the siteMesh* modules beside it.
-// The node test runner loads these files directly: imports carry a .ts extension or are type-only.
+//
 export { hashStr, rngOf as rng } from "@/core/utils/math-util.utils";
 export { parseCssColor, type RGB } from "./siteMeshBase";
 export { HOME_BLEND_M, HOME_FLAT_M, demAt, groundFn, homeRect, insideAny, rectDistance, terrainBlend, terrainGrid, type GroundFn } from "./siteMeshGround";

@@ -1,5 +1,5 @@
 // Ask Home Assistant (Assist) from the command box (docs/assist.md): the checks on what is sent, the reading of what comes back, when the box offers the hand-off, the short
-// conversation that makes "and the kitchen too" work, and which devices changed afterwards. Pure; the node test runner loads this file directly (.ts imports).
+// conversation that makes "and the kitchen too" work, and which devices changed afterwards. Pure.
 // Home Assistant's REST API (https://developers.home-assistant.io/docs/intent_conversation_api/): POST /api/conversation/process with `text`, `language`, `agent_id`,
 // `conversation_id`; the answer is `{ response: { response_type, language, data, speech: { plain: { speech } } }, conversation_id, continue_conversation }`.
 import { isRecord } from "@/core/utils/guards.utils";

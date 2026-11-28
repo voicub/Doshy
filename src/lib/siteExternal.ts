@@ -1,6 +1,6 @@
 // How the two newer data sources (AWS Terrain Tiles for the ground, Overture Maps for buildings) join the OpenStreetMap + Open-Meteo `SiteData` in the browser:
 // when each is wanted, what a server answer must look like to be believed, and the one function that puts everything together with the credits, the sentences
-// for the owner and the numbers the panel shows. Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// for the owner and the numbers the panel shows. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE } from "./siteElevation";
 import { mergeBuildings, type MergeStats } from "./siteOvertureMerge";

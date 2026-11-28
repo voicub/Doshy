@@ -3,7 +3,7 @@ import { lerp, type Rng, type V3 } from "@/core/utils/math-util.utils";
 
 /**
  * Helpers shared by the houseplant builders (src/lib/vegPlantFamilies.ts, src/lib/vegPlants.ts). Everything is KIND.house: the colour comes from the vertex tone,
- * indoor plants never follow the seasons, the snow or the wind. Pure: no DOM, runs under `node --test`.
+ * indoor plants never follow the seasons, the snow or the wind. Pure.
  */
 export type Ctx = { m: Mesh; rng: Rng; q: number; level: Level };
 export const UP: V3 = [0, 1, 0];

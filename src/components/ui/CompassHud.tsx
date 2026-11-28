@@ -5,7 +5,7 @@ import { useStore } from '@/lib/store';
 import type { SkyState } from '@/lib/sky';
 import { useSky } from '@/lib/useSky';
 import { useClickAway } from '@/core/hooks/use-dismiss';
-import { beaufort, compass8 } from '@/lib/wind';
+import { beaufort, compass8 } from '@/features/weather/domain/wind.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 import './CompassHud.css';
 

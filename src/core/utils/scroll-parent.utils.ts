@@ -1,4 +1,4 @@
-// The element a finger actually scrolls. Pure apart from the default style reader; the node test runner loads this file directly.
+// The element a finger actually scrolls. Pure apart from the default style reader.
 
 type Node = { parentElement: Node | null };
 

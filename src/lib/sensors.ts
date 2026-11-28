@@ -1,5 +1,5 @@
 // Pure sensor classifier (no React, no store): turns a Home Assistant entity into a kind, label, icon, state colour, formatted value
-// and animation. Pure helpers keep this usable by the node test runner. Rendering: src/components/scene/SensorFx.tsx.
+// and animation. Rendering: src/components/scene/SensorFx.tsx.
 import type { HAState } from "./ha";
 import { isPressureEntity, toHpa } from "./pressure";
 

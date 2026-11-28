@@ -1,5 +1,5 @@
 /**
- * Seasons, holidays and the garden palettes that follow them. Pure: no React, no three.js, so it runs under `node --test`.
+ * Seasons, holidays and the garden palettes that follow them. Pure: no React, no three.js.
  * Dates are read in the machine's local time zone (the dashboard runs in the flat); Bucharest is the default home.
  */
 export type Season = "spring" | "summer" | "autumn" | "winter";

@@ -1,5 +1,5 @@
 // What the browser does with the ground height the server resampled (src/lib/siteTerrainServer.ts): how big a grid each graphics tier asks for, the owner's
-// smoothing and vertical exaggeration, and how finely the ground mesh is cut. Pure and free of Node APIs: the node test runner loads this file directly.
+// smoothing and vertical exaggeration, and how finely the ground mesh is cut. Pure and free of Node APIs.
 import { clamp } from "@/core/utils/math-util.utils";
 import type { Tier } from "@/core/lib/quality.store";
 import type { SiteTerrain } from "./siteTypes";

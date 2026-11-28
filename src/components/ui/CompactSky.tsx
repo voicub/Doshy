@@ -8,7 +8,7 @@ import { HOLIDAY_IDS, HOLIDAY_LABEL, SEASONS } from "@/lib/season";
 import { useSkySettings } from "@/lib/sky";
 import { useSky } from "@/lib/useSky";
 import { useStore, type Environment } from "@/lib/store";
-import { WIND_PRESETS, compass8 } from "@/lib/wind";
+import { WIND_PRESETS, compass8 } from "@/features/weather/domain/wind.utils";
 import { useDeclutter } from "@/components/scene/declutterState";
 import LevelViewToggle from "./LevelViewToggle";
 import LiveLayerSwitch from "./LiveLayerSwitch";

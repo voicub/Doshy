@@ -1,5 +1,5 @@
 // Heat map layers, pure part 1: what can be mapped (metrics), which sensors feed a map, the colour range and the number formats.
-// Part 2 (the interpolated grid) is src/lib/heatmapField.ts, the colour ramps src/lib/heatmapPalette.ts. No React, no store: the node test runner loads these files directly.
+// Part 2 (the interpolated grid) is src/lib/heatmapField.ts, the colour ramps src/lib/heatmapPalette.ts. No React, no store.
 import type { HAState } from "./ha";
 import { onLevel } from "./levels";
 import { DEVICE_INTERNAL, type Reading } from "./live";

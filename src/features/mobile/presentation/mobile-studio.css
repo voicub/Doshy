@@ -1,0 +1,445 @@
+/*
+ * The configurator's tab editor, style controls, card gallery, template sketches and device-size preview (MobileTabBar, MobileTabsPane, MobileStylePane, MobileAddCard,
+ * MobileTemplateSketch, MobilePreview). Theme tokens only; the only motion is a 0.15 s colour fade (off under reduced motion). Finger targets are 44 px on the compact layouts
+ * (`html:not([data-vp="regular"])`: a Pi may not report a coarse pointer) and under a coarse pointer, as in mobileConfig.css.
+ */
+
+/* the side tabs are five now: let them scroll sideways instead of squeezing */
+.mc-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mc-tabs button {
+  flex: 1 0 auto;
+  padding: 0 10px;
+}
+
+/* the dashboard's own tabs, above the card list */
+.mc-tabbar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: thin;
+}
+.mc-tabbar button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--shade-30);
+  color: var(--text);
+  font: 500 12px/1 var(--sans);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.mc-tabbar button small {
+  min-width: 16px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgb(var(--line-rgb) / 0.12);
+  font: 500 10px/1 var(--mono);
+  color: var(--muted);
+  text-align: center;
+}
+.mc-tabbar button[aria-selected='true'] {
+  border-color: var(--accent);
+  background: linear-gradient(145deg, rgb(var(--accent-rgb) / 0.26), rgb(var(--accent-rgb) / 0.08));
+  color: var(--text);
+}
+.mc-tabbar button[data-over='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.5);
+}
+.mc-tabbar .mc-tabadd {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  color: var(--accent);
+  border-style: dashed;
+}
+.mc-tabbar .mc-tabadd:disabled {
+  opacity: 0.35;
+}
+
+/* the tab manager */
+.mc-tablist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-tabrow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--mc-r, 12px);
+  background: var(--shade-30);
+}
+.mc-tabrow[data-dragging='true'] {
+  opacity: 0.5;
+}
+.mc-tabrow[data-over='before'] {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+.mc-tabrow[data-over='after'] {
+  box-shadow: 0 2px 0 var(--accent);
+}
+.mc-tabrow-main {
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+.mc-tabrow-main > .mc-grip {
+  align-self: center;
+}
+.mc-tabicon {
+  border-radius: 10px;
+  cursor: pointer;
+}
+.mc-tabicon[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+.mc-tabname {
+  gap: 2px;
+}
+.mc-tabrow .mc-actions {
+  padding-top: 0;
+}
+.mc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mc-look {
+  padding-top: 6px;
+  border-top: 1px solid var(--accent-line);
+}
+
+/* sliders */
+.mc-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+}
+.mc-slider > label {
+  grid-column: 1 / -1;
+}
+.mc-slider > input[type='range'] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent);
+}
+.mc-slider-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mc-slider-num input {
+  width: 64px;
+  min-height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 9px;
+  background: var(--shade-35);
+  color: var(--text);
+  font: 500 13px/1 var(--mono);
+  text-align: right;
+}
+.mc-slider-num small {
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+}
+
+/* style presets and the sample that follows the sliders (the same custom properties the viewer reads, scaled down) */
+.mc-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mc-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  text-align: left;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--mc-r, 12px);
+  background: var(--shade-30);
+  color: var(--text);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.mc-preset:hover {
+  border-color: var(--accent);
+}
+.mc-preset[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mc-preset b {
+  font: 600 13px/1.2 var(--sans);
+}
+.mc-preset small {
+  font: 400 11px/1.35 var(--sans);
+  color: var(--muted);
+}
+.mc-sample {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--mv-gap) * 0.4);
+  padding: calc(var(--mv-page) * 0.4);
+  border-radius: 8px;
+  background: var(--sunken);
+}
+.mc-sample-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: calc(var(--mv-pad) * 0.4 + 1px);
+  border: 1px solid rgb(var(--line-rgb) / 0.22);
+  border-radius: calc(var(--mv-radius) * 0.4);
+  background: var(--shade-30);
+}
+.mc-sample[data-glass='true'] .mc-sample-card {
+  background: rgb(var(--line-rgb) / 0.1);
+  border-color: rgb(var(--line-rgb) / 0.35);
+}
+.mc-sample[data-glow='1'] .mc-sample-card {
+  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.35);
+}
+.mc-sample[data-glow='2'] .mc-sample-card {
+  box-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.7);
+  border-color: rgb(var(--accent-rgb) / 0.6);
+}
+.mc-sample-card b {
+  height: 5px;
+  width: 60%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.mc-sample-card i {
+  height: 4px;
+  width: 85%;
+  border-radius: 3px;
+  background: rgb(var(--line-rgb) / 0.3);
+}
+
+/* the card gallery */
+.mc-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mc-gallery section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mc-gallery .mc-kinds {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.mc-gallery .mc-kind {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  height: 100%;
+  padding: 8px;
+}
+.mc-art {
+  width: 100%;
+  height: 64px;
+  padding: 4px;
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 120% at 20% 0, rgb(var(--accent-rgb) / 0.14), transparent 70%),
+    var(--shade-25);
+}
+.mc-kind-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.mc-kind-text b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px/1.25 var(--sans);
+  color: var(--text);
+}
+.mc-kind-text b svg {
+  color: var(--accent);
+  flex: none;
+}
+.mc-kind-text small {
+  font: 400 11px/1.35 var(--sans);
+  color: var(--muted);
+}
+
+/* what a template makes, drawn small */
+.mc-tile:has(> .mc-sketch) {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+.mc-tile > .mc-sketch {
+  grid-row: 1 / 3;
+}
+.mc-tile:has(> .mc-sketch) > :is(b, small) {
+  grid-column: 2;
+}
+.mc-sketch {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mv-gap) * 0.4);
+  width: 76px;
+  height: 100px;
+  border: 2px solid var(--accent-line);
+  border-radius: 12px;
+  padding: calc(var(--mv-page) * 0.4 + 3px);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 100% at 20% 0, rgb(var(--accent-rgb) / 0.14), transparent 70%),
+    var(--sunken);
+}
+.mc-sketch-tabs {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.mc-sketch-tabs span {
+  display: grid;
+  place-items: center;
+  width: 11px;
+  height: 10px;
+  border-radius: 6px;
+  background: rgb(var(--line-rgb) / 0.14);
+  color: var(--muted);
+}
+.mc-sketch-tabs span[data-on='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.mc-sketch-grid {
+  display: grid;
+  gap: calc(var(--mv-gap) * 0.4);
+  align-content: start;
+}
+.mc-sketch-card {
+  display: grid;
+  place-items: center;
+  height: 16px;
+  border: 1px solid rgb(var(--line-rgb) / 0.22);
+  border-radius: calc(var(--mv-radius) * 0.35);
+  background: var(--shade-30);
+  color: var(--accent);
+}
+.mc-sketch-card[data-tall='true'] {
+  height: 24px;
+}
+.mc-sketch[data-glass='true'] .mc-sketch-card {
+  background: rgb(var(--line-rgb) / 0.1);
+}
+.mc-sketch-empty {
+  grid-column: 1 / -1;
+  height: 16px;
+  border: 1px dashed rgb(var(--line-rgb) / 0.3);
+  border-radius: 5px;
+}
+
+/* the device-size preview */
+.mc-screens {
+  align-self: center;
+}
+.mc-screens button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mc-frame {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 34px;
+}
+.mc-frame[data-screen='wide'],
+.mc-frame[data-screen='tablet'] {
+  border-radius: 14px;
+}
+.mc-frame > .mc-screen {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.mc-frame[data-screen='wide'] > .mc-screen,
+.mc-frame[data-screen='tablet'] > .mc-screen {
+  border-radius: 14px;
+}
+@media (max-width: 1100px) {
+  .mc-screens button span {
+    display: none;
+  }
+}
+
+html:not([data-vp='regular']) .mc :is(.mc-tabbar button, .mc-preset, .mc-tabicon) {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .mc .mc-tabbar .mc-tabadd {
+  min-width: 44px;
+}
+html:not([data-vp='regular']) .mc .mc-slider > input[type='range'] {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .mc .mc-slider-num input {
+  min-height: 44px;
+  font-size: 14px;
+}
+html:not([data-vp='regular']) .mc .mc-tabicon {
+  width: 44px;
+  height: 44px;
+}
+html:not([data-vp='regular']) .mc .mc-tabrow .field input {
+  min-height: 44px;
+}
+@media (pointer: coarse) {
+  .mc :is(.mc-tabbar button, .mc-preset, .mc-tabicon) {
+    min-height: 44px;
+  }
+  .mc .mc-tabbar .mc-tabadd {
+    min-width: 44px;
+  }
+  .mc .mc-slider > input[type='range'] {
+    min-height: 44px;
+  }
+  .mc .mc-slider-num input {
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) {
+  .mc-gallery .mc-kinds {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-tabbar button,
+  .mc-preset {
+    transition: none;
+  }
+}

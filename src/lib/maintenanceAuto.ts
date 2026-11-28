@@ -1,6 +1,6 @@
 // The maintenance items Doshy finds by itself in the Home Assistant states: low batteries, filters and brushes running out, washers that ask for a service, devices that
 // have been offline for a day and updates waiting. Nothing is stored here: an item simply stops being listed when the problem goes away. Each has a stable id made from
-// the entity (or the washer's name), so snoozing or switching one off stays with the right thing. Pure: the node test runner loads this file directly.
+// the entity (or the washer's name), so snoozing or switching one off stays with the right thing. Pure.
 import { domainOf, type HAState } from "./ha";
 import { roomAtLevel } from "./geometry";
 import { listUpdates } from "./haUpdates";

@@ -5,7 +5,7 @@
 // How the pieces are told apart (the file has no names, only `o` objects): we always run Vectiler with `--terrain 1 --splitMeshes 1 --roadsHeight 0`
 // (src/lib/siteCity.ts), so the file holds, per tile, one terrain mesh (a 2 x 2 unit grid), then one object per building (it has vertical walls) and one per road
 // (a flat ribbon, no walls). A model made some other way is read the same way; flat land-use polygons in it would show as roads (docs/site.md says how to export).
-// Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// Pure.
 import type { CityFrame } from "./siteCityFrame";
 import type { ObjMesh, ObjModel } from "./siteCityObj";
 import { cityTerrain } from "./siteCityTerrain";

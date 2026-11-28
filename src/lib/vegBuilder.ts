@@ -7,7 +7,7 @@ const SOLID_UV: [number, number] = [0.0625, 0.9375]; // = [0.5 / ATLAS_COLS, 1 -
 const BARK_GAIN = 1.9;
 
 /**
- * Mesh construction kit for the procedural vegetation (src/lib/vegetation.ts). Pure: no DOM, so it runs under `node --test`.
+ * Mesh construction kit for the procedural vegetation (src/lib/vegetation.ts). Pure: no DOM.
  * Everything ends up in ONE indexed geometry per species variant with these attributes:
  *   position, normal, uv (atlas tile), color (tone: AO and hue variation, linear),
  *   aPart   (kind, rand 0..1 for seasonal thinning, wind sway weight, colour slot / bark style),

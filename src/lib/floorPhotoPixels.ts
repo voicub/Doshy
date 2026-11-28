@@ -1,6 +1,6 @@
 // Turning a photo of a floor into a texture a 3D floor can repeat: crop a square patch, even out the lighting, blend the edges so the repeat shows no seams, and
 // read off the average colour, a rough roughness and a normal map. Plain RGBA bytes in and out (what a canvas gives and takes), no browser objects. Pure.
-// The node test runner loads this file directly: .ts import extensions.
+//
 
 /** RGBA bytes, row by row from the top. `ImageData.data` is one of these. */
 export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; w: number; h: number };

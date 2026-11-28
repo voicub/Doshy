@@ -1,5 +1,5 @@
 // The pure decisions behind the client's site store (src/lib/siteStore.ts): where the site is, when anything needs fetching, and how the pieces merge.
-// The node test runner loads this file directly: imports carry a .ts extension or are type-only.
+//
 import { siteCenter, type LatLon } from "./geo";
 import { pointInShape, polygonBounds } from "./siteGeom";
 import { MAX_TREES } from "./siteOsm";

@@ -1,6 +1,6 @@
 // Decoder for the elevation tiles of the AWS Terrain Tiles dataset ("Terrarium" encoding): a 256 x 256 PNG whose colour carries the height,
 // metres = R * 256 + G + B / 256 - 32768. Node only (zlib): the server decodes, the browser receives plain numbers. No dependency: a PNG is a few
-// chunks around one zlib stream of filtered rows. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
+// chunks around one zlib stream of filtered rows.
 import { inflateSync } from "node:zlib";
 
 export const TILE_PX = 256;

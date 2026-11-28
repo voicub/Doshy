@@ -1,0 +1,306 @@
+/* The shared motion system of mobile dashboards (docs/mobile.md, "Motion"). Everything here hangs on `data-mlevel`, which CardFrame and Reveal put on what they draw
+   (components/mobile/motion.ts: the lowest of the dashboard's ceiling, the graphics tier and prefers-reduced-motion):
+     off   nothing moves; no rule below matches, so the final picture is simply there
+     calm  one-shot motion: entrances, state changes (bloom, pop), progress, fades, presses
+     full  calm plus gentle endless loops (.mv-float, .mv-pulse, .mv-shimmer, .mv-live) and tile entrances
+   Only transform, opacity and SVG stroke offsets move. Eco (html[data-lite]) and reduced motion are also stripped by mobile.css. Utility classes for other cards:
+   .mv-pop (springs in), .mv-float, .mv-pulse (a ring that breathes out), .mv-shimmer (waiting for data), .mv-live (a live dot). */
+
+.mv {
+  --mv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --mv-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mv-step: 45ms;
+}
+
+/* ---------- the stagger: the n-th card of a grid arrives n steps after the first (12 get their own step, see STAGGER_CAP) ---------- */
+.mv-grid > .mv-card:nth-child(2) {
+  --mv-i: 1;
+}
+.mv-grid > .mv-card:nth-child(3) {
+  --mv-i: 2;
+}
+.mv-grid > .mv-card:nth-child(4) {
+  --mv-i: 3;
+}
+.mv-grid > .mv-card:nth-child(5) {
+  --mv-i: 4;
+}
+.mv-grid > .mv-card:nth-child(6) {
+  --mv-i: 5;
+}
+.mv-grid > .mv-card:nth-child(7) {
+  --mv-i: 6;
+}
+.mv-grid > .mv-card:nth-child(8) {
+  --mv-i: 7;
+}
+.mv-grid > .mv-card:nth-child(9) {
+  --mv-i: 8;
+}
+.mv-grid > .mv-card:nth-child(10) {
+  --mv-i: 9;
+}
+.mv-grid > .mv-card:nth-child(11) {
+  --mv-i: 10;
+}
+.mv-grid > .mv-card:nth-child(n + 12) {
+  --mv-i: 11;
+}
+
+/* ---------- entrance: no fill-forwards, so no transform is left on the card afterwards ---------- */
+:is(.mv-card, .mv-reveal)[data-mlevel='calm'] {
+  --mv-rise: 8px;
+  --mv-dur: 0.35s;
+}
+:is(.mv-card, .mv-reveal)[data-mlevel='full'] {
+  --mv-rise: 18px;
+  --mv-dur: 0.6s;
+}
+:is(.mv-card, .mv-reveal):is([data-mlevel='calm'], [data-mlevel='full']) {
+  animation: mvm-rise var(--mv-dur) var(--mv-ease) backwards;
+  animation-delay: calc(var(--mv-i, 0) * var(--mv-step));
+}
+@keyframes mvm-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--mv-rise, 14px), 0);
+  }
+}
+
+/* tiles inside a card arrive just after it (full only; the first eight) */
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(-n + 8) {
+  animation: mvm-tile 0.5s var(--mv-spring) backwards;
+  animation-delay: calc(var(--mv-i, 0) * var(--mv-step) + 120ms + var(--mv-t, 0) * 35ms);
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(2) {
+  --mv-t: 1;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(3) {
+  --mv-t: 2;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(4) {
+  --mv-t: 3;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(5) {
+  --mv-t: 4;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(6) {
+  --mv-t: 5;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(7) {
+  --mv-t: 6;
+}
+.mv-card[data-mlevel='full'] .mv-tiles > :nth-child(8) {
+  --mv-t: 7;
+}
+@keyframes mvm-tile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+}
+
+/* ---------- state changes: a light coming on blooms; its icon springs ---------- */
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mv-tile[data-on]::before {
+  animation: mvm-bloom 0.8s var(--mv-ease) backwards;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mv-tile[data-on] .mv-ico {
+  animation: mvm-pop 0.5s var(--mv-spring) backwards;
+}
+@keyframes mvm-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes mvm-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+:is([data-mlevel='calm'], [data-mlevel='full']) .mv-pop {
+  animation: mvm-pop 0.45s var(--mv-spring) backwards;
+}
+
+/* ---------- presses and hover (the pointer lifts a tile; a press wins over the lift) ---------- */
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full'])
+  :is(.mv-btn, .mv-pill, .mv-all, .mv-chip):active {
+  transform: scale(0.93);
+}
+@media (hover: hover) {
+  .mv-card[data-mlevel='full'] .mv-tile:hover:not(:has(.mv-main:active)) {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* ---------- covers: the bar is a full-width bar scaled to the position (no layout work); it glides through useTween ---------- */
+.mv-prog i {
+  width: 100%;
+  transform-origin: left center;
+}
+.mv-card[data-mlevel='calm'] .mv-prog[data-moving] i {
+  animation: none;
+  background: var(--mv-a);
+}
+
+/* ---------- cameras: the picture fades in when it has arrived ---------- */
+.mv-cam img {
+  opacity: 0;
+}
+.mv-cam img[data-loaded],
+.mv-card[data-mlevel='off'] .mv-cam img {
+  opacity: 1;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mv-cam img {
+  transition: opacity 0.6s ease-out;
+}
+
+/* ---------- thermostat dial: the target as an arc (stroke offset), the room's temperature as a dot ---------- */
+.mv-dial {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+}
+.mv-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mv-dial-track {
+  fill: none;
+  stroke: rgb(var(--text-rgb) / 0.14);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.mv-dial-fill {
+  fill: none;
+  stroke: var(--mv-dial, var(--mv-a));
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.mv-dial-dot {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 2;
+  transform-box: view-box;
+  transform-origin: 40px 40px;
+}
+.mv-dial[data-action='heating'] {
+  --mv-dial: var(--warn);
+}
+.mv-dial[data-action='cooling'] {
+  --mv-dial: var(--info);
+}
+.mv-dial .mv-target {
+  position: relative;
+  font-size: 22px;
+}
+/* the arc and the dot glide through useTween (src/features/mobile/presentation/motion.context.tsx), so only the colour has a CSS transition */
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mv-dial-fill {
+  transition: stroke 0.4s;
+}
+.mv-card[data-mlevel='full']
+  .mv-dial:is([data-action='heating'], [data-action='cooling'])
+  .mv-dial-fill {
+  animation: mvm-breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes mvm-breathe {
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- endless loops (full only) ---------- */
+.mv-card[data-mlevel='full'] .mv-float {
+  animation: mvm-float 6s ease-in-out infinite alternate;
+}
+@keyframes mvm-float {
+  to {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+.mv-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--mv-a);
+  opacity: 0;
+  pointer-events: none;
+}
+.mv-card[data-mlevel='full'] .mv-pulse {
+  animation: mvm-pulse 2.4s ease-out infinite;
+}
+@keyframes mvm-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.mv-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--text-rgb) / 0.06);
+}
+.mv-card[data-mlevel='full'] .mv-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgb(var(--text-rgb) / 0.12) 50%,
+    transparent 70%
+  );
+  animation: mvm-shimmer 1.6s linear infinite;
+}
+@keyframes mvm-shimmer {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+.mv-live {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.mv-card[data-mlevel='full'] .mv-live {
+  animation: mvm-live 1.8s ease-in-out infinite;
+}
+@keyframes mvm-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- the weather sky: its endless drifting is "full" only (a calm dashboard draws it still) ---------- */
+.mv-card[data-mlevel='calm'] .mvw-sky i {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.mv-card, .mv-reveal),
+  .mv-card *,
+  .mv-card ::before,
+  .mv-card ::after {
+    animation: none !important;
+  }
+}

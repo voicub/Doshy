@@ -2,8 +2,9 @@
 
 | doc | what it covers |
 |---|---|
+| [architecture.md](architecture.md) | The code architecture: feature folders (domain, data, application, presentation), `src/core`, Inversify dependency injection (browser and server containers), naming and import rules enforced by lint, the testing recipe, how to migrate a feature, the migration waves and the status table. |
 | [database.md](database.md) | The SQLite database: connection, forward-only migrations, tables, `/api/db/*` routes, sync and backup rules. |
-| [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator, tabs and layout, charts, energy flow, and the motion levels, presence and clock cards, smart fill (`src/lib/mobileSmart.ts`) and the Command Center flagship. |
+| [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator, tabs and layout, charts, energy flow, and the motion levels, presence and clock cards, smart fill (`src/features/mobile/domain/mobile-smart.utils.ts`) and the Command Center flagship. |
 | [plans.md](plans.md) | Using several plans: create, switch, default plan, delete and undo, export and import, pinning a wall display with `?plan=`, what is global and what belongs to a plan. Design: [multi-plan-design.md](multi-plan-design.md). |
 | [server.md](server.md) | How the server talks to Home Assistant: routes, caches, timeouts, background work, deployment notes; how the page stays responsive (deadlines, crash recovery). |
 | [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, one sidebar entry per Doshy dashboard (mobile dashboards and 3D homes) and its configurator, Docker/Portainer, mixed content, what is verified. |

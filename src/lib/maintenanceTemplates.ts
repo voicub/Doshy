@@ -1,4 +1,4 @@
-// Ready-made tasks for "Add a task": one tap fills the name, the picture and how often. Pure: the node test runner loads this file directly.
+// Ready-made tasks for "Add a task": one tap fills the name, the picture and how often. Pure.
 import { addInterval, nextMonthStart, type Day, type IntervalUnit } from "./maintenanceDates";
 import type { MaintenanceTask, TaskIcon } from "./maintenance";
 

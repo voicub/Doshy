@@ -1,4 +1,4 @@
-// Finding a piece to try in "Does it fit here?": a few catalogue entries whose label matches what was typed. Pure: the node test runner loads this file directly.
+// Finding a piece to try in "Does it fit here?": a few catalogue entries whose label matches what was typed. Pure.
 // The catalogue is passed in (the caller has src/lib/catalog.ts), so the search needs nothing but the fields it reads.
 
 /** The fields of a catalogue entry the search reads (src/lib/catalog.ts `Def`). */

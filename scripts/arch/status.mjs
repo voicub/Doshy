@@ -2,7 +2,8 @@
 // Migration progress per feature: files still in the legacy folders versus files already under src/features (or src/core).
 //   node scripts/arch/status.mjs            prints the table
 //   node scripts/arch/status.mjs --write    also rewrites the table between the STATUS markers of docs/architecture.md
-// A row of docs/architecture/feature-map.json counts as migrated when its old path is gone and its newPath exists.
+// Remaining = rows of docs/architecture/feature-map.json whose old path still exists. Migrated = files under src/features/<feature>
+// (src/core for core), counted from the file system, so renames after the move do not matter.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { FEATURES } from './features.mjs';
 import { listFiles } from './lib/repo.mjs';
@@ -16,13 +17,12 @@ const slot = (f) => (stats[f] ??= { remaining: 0, migrated: 0, lines: 0 });
 for (const [old, row] of Object.entries(map)) {
   const s = slot(row.feature);
   s.lines += row.lines;
-  if (files.has(old)) s.remaining++;
-  else if (files.has(row.newPath)) s.migrated++;
-  else s.remaining++; // moved somewhere else than planned: the row needs a review
+  if (files.has(old) && row.newPath !== old) s.remaining++; // routes and shell files keep their path
 }
 for (const f of files) {
-  const m = /^src\/features\/([^/]+)\//.exec(f);
-  if (m && !f.endsWith('.css')) slot(m[1]);
+  const m =
+    /^src\/features\/([^/]+)\//.exec(f) ?? (f.startsWith('src/core/') ? [null, 'core'] : null);
+  if (m) slot(m[1]).migrated++;
 }
 const rows = Object.entries(stats).sort((a, b) => a[0].localeCompare(b[0]));
 const state = (s) =>

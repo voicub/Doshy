@@ -1,5 +1,5 @@
 // Notes, arrows, dimension lines and "zones to remember" stored in `plan.annotations`. Pure: reading them safely out of a saved plan, and the three edits
-// (add, change, remove) the editor and the store use. The node test runner loads this file directly: .ts import extensions.
+// (add, change, remove) the editor and the store use.
 import type { Annotation, AnnotationKind } from "./designTypes";
 import { isRecord } from "@/core/utils/guards.utils";
 import { COLOR_RE } from "./planIdentity";

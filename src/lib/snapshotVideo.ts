@@ -1,5 +1,5 @@
 // Pure: the turntable video. When the camera is where (a full turn about the building, loop-seamless), which container the browser can record, how long, how many bits. The
-// recording itself is src/components/ui/turntableRecord.ts. The node test runner loads this file directly.
+// recording itself is src/components/ui/turntableRecord.ts.
 
 export const VIDEO_FPS = 30;
 export const VIDEO_SECONDS = { min: 6, max: 20, default: 10 } as const;

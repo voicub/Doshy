@@ -1,4 +1,4 @@
-// Pure WashData support (no React, no store; the node test runner loads this file directly).
+// Pure WashData support (no React, no store).
 // WashData (the Home Assistant integration `ha_washdata`) watches a washing machine, dryer or dishwasher through its smart plug, detects cycles,
 // recognises the program and estimates the time left. One appliance = one HA device whose entities are `<domain>.<name>_<suffix>`.
 // Everything here only READS states; the only things the dashboard ever sends are explicit button presses and a program choice (src/components/ui/WashCard.tsx).

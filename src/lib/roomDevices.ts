@@ -1,5 +1,5 @@
 // Pure: the Home Assistant devices linked to a room, as plain-word rows grouped by type (src/components/ui/RoomDevices.tsx).
-// The node test runner loads this file directly, so imports carry a .ts extension or are type-only.
+//
 import { CATALOG } from "./catalog";
 import { curtainRig, isWindowCurtain, LAYER_ROW, type CurtainLayer } from "./curtain";
 import { domainOf, isActive, TOGGLEABLE, type HAState } from "./ha";

@@ -1,6 +1,6 @@
 // From an alert (a water leak, smoke, gas or carbon monoxide) to a plain suggestion: where the supply to that spot comes from, the valve that stops it, the words to ask the
 // owner in, and the Home Assistant call that closes (or reopens) it. Nothing here sends anything: the dialog asks, and only an explicit confirm makes the call, through the
-// same validated service route as every other service (src/core/services/home-assistant/ha-service-call.utils.ts). Pure: the node test runner loads this file directly.
+// same validated service route as every other service (src/core/services/home-assistant/ha-service-call.utils.ts). Pure.
 import type { AlertKind } from "./alerts";
 import { domainOf, type HAState, type ServiceCall } from "./ha";
 import { levelIdOf } from "./levels";

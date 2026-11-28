@@ -1,7 +1,7 @@
 // Turns the drawn pipes into a graph and traces a leak or gas alarm back to the valves that stop it. The pipes are polylines, so the graph has to find where they meet:
 // the end of one pipe on another (a branch), two pipes of the same kind that cross, and the ends of pipes at the same spot (also from one level to the next, which is how
 // a riser between floors is drawn). A pipe that merely passes over another of a different kind (cold over hot, gas over water) does not connect. Valves become nodes on the pipe
-// they sit on. Water (cold and hot) and gas are separate networks and never mix. Pure: the node test runner loads this file directly.
+// they sit on. Water (cold and hot) and gas are separate networks and never mix. Pure.
 import { levelIdOf } from "./levels";
 import { mediumOf, valveInfo, type Medium, type UtilityKind, type UtilityLine, type ValveRole } from "./utilities";
 import type { Item, Level } from "./types";

@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import { Container } from 'inversify';
 import { LoggerModule } from '@/core/services/logger/logger.module';
+import { MapModule } from '@/features/map/domain/map.module';
+import { MobileModule } from '@/features/mobile/domain/mobile.module';
+import { WeatherModule } from '@/features/weather/domain/weather.module';
 
 /**
  * The composition root. One container, singleton scope. This file is what the BROWSER gets: only modules that are safe to bundle
@@ -12,6 +15,9 @@ const ApplicationContainer = new Container({ defaultScope: 'Singleton' });
 
 const initializeContainer = () => {
   ApplicationContainer.load(LoggerModule);
+  ApplicationContainer.load(WeatherModule);
+  ApplicationContainer.load(MapModule);
+  ApplicationContainer.load(MobileModule);
   // Feature modules (browser side) are loaded here, one line each, when a feature is migrated.
 };
 initializeContainer();

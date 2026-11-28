@@ -1,5 +1,5 @@
 // Which room(s) a typed command means: whole names ("living room", "livingroom", "lounge"), partial names ("bedroom" for "Master bedroom"), small spelling slips.
-// A partial name that fits several rooms is reported as a choice, never guessed. Pure; the node test runner loads this file directly.
+// A partial name that fits several rooms is reported as a choice, never guessed. Pure.
 import { normalise, ROOM_SYNONYMS, sameWord, stem, wordsOf } from "./commandWords";
 
 export type RoomRef = { id: string; name: string };

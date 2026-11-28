@@ -1,5 +1,5 @@
 // A Poly Haven 3D model as a "My pieces" piece: the words shown next to it, the credit that stays with it and the pack header that carries the credit when
-// pieces are shared. Pure (the node test runner loads it): the browser side is src/components/PolyHavenModelImport.tsx and ModelImport.tsx.
+// pieces are shared. Pure: the browser side is src/components/PolyHavenModelImport.tsx and ModelImport.tsx.
 import { cleanName, cleanText, MAX_PACK_TEXT, type CustomPiece, type PiecePack, type PieceSource } from "./customCatalog";
 import { HEAVY_TRIANGLES, PH_SITE, type PhItem } from "./polyhaven";
 

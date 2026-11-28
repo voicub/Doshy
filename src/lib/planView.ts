@@ -1,4 +1,4 @@
-// The 2D plan editor's camera: a centre and a width in metres (the height follows from the canvas aspect). Pure; the node test runner loads this file directly.
+// The 2D plan editor's camera: a centre and a width in metres (the height follows from the canvas aspect). Pure.
 import { areaCorners } from "./ground";
 import type { Bounds } from "./geometry";
 import type { Plan, Pt, Sel } from "./types";

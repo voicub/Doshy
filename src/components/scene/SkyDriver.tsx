@@ -13,7 +13,7 @@ import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { live } from "./skyLive";
 import { hdriLive } from "./hdriLive";
 import { hdriGain } from "@/lib/polyhavenEnv";
-import { gustAt, gustiness } from "@/lib/wind";
+import { gustAt, gustiness } from "@/features/weather/domain/wind.utils";
 import { moonGain } from "@/lib/moon";
 import { useKnobs } from "@/core/lib/quality.store";
 

@@ -1,5 +1,5 @@
 // The icon picker's ready-made groups (shown before anything is typed): plain names for the rooms and kinds of device a home has. Material Design Icons names without `mdi:`.
-// Pure; the node test runner loads this file directly.
+// Pure.
 export type MdiCategory = { id: string; label: string; names: readonly string[] };
 
 export const MDI_CATEGORIES: readonly MdiCategory[] = [

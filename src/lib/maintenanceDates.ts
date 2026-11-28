@@ -1,6 +1,6 @@
 // Calendar days for the maintenance board. A day is the text "YYYY-MM-DD" (the owner's local calendar date), never a time: a task due "in 90 days" must stay
 // 90 calendar days when a clock change makes one of them 23 or 25 hours long, and adding a month must land on a real date. Everything here counts days with
-// UTC arithmetic on the year / month / day numbers, so no local time zone or daylight saving rule can move a result. Pure: the node test runner loads this file directly.
+// UTC arithmetic on the year / month / day numbers, so no local time zone or daylight saving rule can move a result. Pure.
 
 export type Day = string;
 export type IntervalUnit = "day" | "week" | "month" | "year";

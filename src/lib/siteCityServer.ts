@@ -1,5 +1,5 @@
 // Server side of GET /api/site/city: runs Vectiler (a native CLI, Nextzen vector tiles in, OBJ out) safely and caches the gzipped OBJ on disk.
-// Node only (fs, child_process), but free of Next.js so the node test runner can load it: imports carry a .ts extension or are type-only.
+// Node only (fs, child_process), but free of Next.js.
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";

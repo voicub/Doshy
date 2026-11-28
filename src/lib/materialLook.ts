@@ -1,5 +1,5 @@
 // The pure side of drawing a PBR texture (src/lib/materialRef.ts) in the 3D scene: which maps a graphics tier loads and at what size, the key a loaded set is shared
-// under, and how its uvs are turned. The browser side is src/components/scene/materialTextures.ts. Pure; the node test runner loads it directly (.ts imports).
+// under, and how its uvs are turned. The browser side is src/components/scene/materialTextures.ts. Pure.
 
 /** Poly Haven's textures are shipped at 1k: loading more pixels than that would only blur them. */
 export const MATERIAL_MAX_PX = 1024;

@@ -1,4 +1,4 @@
-import type { Rect } from "./zones";
+import type { Rect } from "@/features/map/domain/zones.utils";
 import { findPath, makeRoute, type Route, type World } from "./vacuumPath";
 import type { Pt } from "./types";
 

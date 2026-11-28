@@ -1,7 +1,7 @@
 // The ground height a Vectiler model carries, as the `SiteTerrain` grid the rest of the Surroundings already uses (src/lib/siteMeshGround.ts `groundFn`).
 // Vectiler writes each tile's terrain as a regular grid of `sub x sub` quads over [-1, 1] x [-1, 1] about the tile's centre, four unshared vertices per quad, the
 // neighbouring tiles `2` units apart (src/lib/siteCityFrame.ts). So a vertex at OBJ position (u, v) is grid node (round((u + 1) * sub / 2), round((1 - v) * sub / 2)) of
-// ONE grid shared by all tiles (columns grow east, rows grow south): no tile bookkeeping needed. Pure; the node test runner loads this file directly.
+// ONE grid shared by all tiles (columns grow east, rows grow south): no tile bookkeeping needed. Pure.
 import type { CityFrame } from "./siteCityFrame";
 import type { ObjMesh, ObjModel } from "./siteCityObj";
 import type { SiteTerrain } from "./siteTypes";

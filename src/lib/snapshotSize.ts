@@ -1,6 +1,5 @@
 // Pure: how big a picture of the 3D view may be. The view is drawn again at a higher pixel ratio for the picture (src/components/ui/snapshotCapture.ts); too big a drawing buffer
-// makes the browser lose the graphics context or refuse the canvas, so the size is clamped to what the graphics chip reports and to a total-pixel budget. The node test runner
-// loads this file directly, so imports carry a .ts extension.
+// makes the browser lose the graphics context or refuse the canvas, so the size is clamped to what the graphics chip reports and to a total-pixel budget.
 import type { Knobs, Tier } from "@/core/lib/quality.store";
 import type { Vp } from "@/core/lib/viewport.utils";
 

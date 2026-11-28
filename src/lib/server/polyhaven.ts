@@ -1,7 +1,7 @@
 // The Doshy server's polite client for Poly Haven (docs/polyhaven.md): the listing (kept in memory for 6 hours), thumbnails and the asset files (kept on disk, bounded),
 // each fetched at most once per many uses. Nothing about the user, the plan or the home is ever sent: only an asset id in a fixed URL template, with a User-Agent
 // that names this app as Poly Haven's terms ask. Every host is checked against a fixed list, redirects are refused, every body has a size cap and a timeout.
-// A factory with injected `fetch` and folder, so the node tests run it without a network. Node's type stripping loads this file: .ts imports.
+// A factory with injected `fetch` and folder, so the node tests run it without a network.
 import { errorMessage } from "@/core/utils/guards.utils";
 import { gltfZipToGlb, validateGlb } from "@/lib/modelLibrary";
 import { apiAssetsUrl, apiFilesUrl, isAssetId, isFileUrl, isRadiance, parseAssets, PH_HOSTS, PH_LIMITS, pickHdri, pickMaterial, pickModel, thumbUrl, type HdriRes, type PhFile, type PhItem, type PhType } from "@/lib/polyhaven";

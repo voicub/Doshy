@@ -1,7 +1,7 @@
 // One Poly Haven PBR texture as ONE file (a resource of kind "material"): the colour, roughness and normal pictures (1k JPEGs, taken as they are, never re-encoded)
 // behind a small JSON header. One file means one resource id in the plan, one row in the database, one entry in a plan export and one cache entry on the
 // server, instead of three loose pictures that could get separated. Layout: "DMAT", the header's byte length (u32 little endian), the header (UTF-8 JSON),
-// then the pictures back to back. Pure; the node test runner loads it directly (.ts imports).
+// then the pictures back to back. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 import { sniffImage } from "./siteTiles";
 

@@ -2,7 +2,7 @@
 // Only an icon name or a search word in a fixed URL template leaves the machine (never anything about the home), with a User-Agent that names this app. The host is fixed,
 // redirects are refused, every answer has a byte cap and a timeout and is re-checked (src/lib/mdi.ts) before it is kept or returned. Found icons are kept in memory and on disk
 // (bounded), so each is fetched once; an icon Iconify does not have is remembered for a while so a wrong name cannot make a request every time.
-// A factory with injected `fetch` and folder, so the node tests run it without a network. Node's type stripping loads this file: .ts imports.
+// A factory with injected `fetch` and folder, so the node tests run it without a network.
 import { errorMessage } from "@/core/utils/guards.utils";
 import { cleanMdiIcon, isMdiName, mdiFromData, mdiSearchNames, searchTerm, type MdiIcon } from "@/lib/mdi";
 import { boundedCache } from "./boundedDiskCache";
