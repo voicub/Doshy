@@ -1,7 +1,7 @@
 /*
  * Doshy offline shell: a service worker that keeps the app files and the last known states and plan, so a screen still boots and shows its
- * last state when Wi-Fi or Home Assistant drops. Classic script, imports nothing. Registered only by production builds (lib/offlineWorker.ts).
- * The rules below are mirrored in lib/swRules.ts; lib/swRules.test.ts runs this very file in a sandbox against the same cases. See docs/offline.md.
+ * last state when Wi-Fi or Home Assistant drops. Classic script, imports nothing. Registered only by production builds (src/lib/offlineWorker.ts).
+ * The rules below are mirrored in src/lib/swRules.ts; src/lib/swRules.test.ts runs this very file in a sandbox against the same cases. See docs/offline.md.
  * Writes are never cached or queued: only GET requests that `decide` names are touched, everything else goes straight to the network.
  */
 "use strict";
@@ -25,7 +25,7 @@ const cacheName = (kind, version) => PREFIX + kind + "-v" + version;
 const VERSION = safeVersion(new URL(self.location.href).searchParams.get("v"));
 const absolute = (key) => new URL(key, self.location.origin).href;
 
-/** One decision per request; anything not named is network-only (the worker does not touch it). Same table as lib/swRules.ts. */
+/** One decision per request; anything not named is network-only (the worker does not touch it). Same table as src/lib/swRules.ts. */
 function decide(req) {
   const none = { strategy: "network-only" };
   if (req.method !== "GET") return none;
@@ -142,7 +142,7 @@ async function precache() {
 
 self.addEventListener("install", (event) => event.waitUntil(precache()));
 
-// An update waits for the page to ask (the "Reload" button): lib/offlineWorker.ts posts this, then reloads once the new worker takes over.
+// An update waits for the page to ask (the "Reload" button): src/lib/offlineWorker.ts posts this, then reloads once the new worker takes over.
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
@@ -157,7 +157,7 @@ self.addEventListener("activate", (event) =>
   ),
 );
 
-// Test hook (lib/swRules.test.ts sets this flag before loading the file): the pieces that decide and store, without a browser.
+// Test hook (src/lib/swRules.test.ts sets this flag before loading the file): the pieces that decide and store, without a browser.
 if (self.__doshySwTest === true) {
   self.__doshySwRules = {
     decide, safeVersion, cacheName, trim, markStale, store, VERSION,

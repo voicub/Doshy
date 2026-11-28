@@ -43,10 +43,10 @@ The ISS marker is its geometric position: it does not claim the station is sunli
 
 ## For contributors
 
-- Pure maths: `lib/nightsky.ts` (time, precession, alt/az, limiting magnitude), `lib/planets.ts`, `lib/nightskyTimes.ts` (rise, set, twilights, `tonight`), `lib/nightskyFrame.ts` (J2000 to scene matrix), `lib/stars.ts` (decodes generated `lib/starData.ts`), `lib/iss.ts`, `lib/issFeed.ts` (validates the server reply; rejects fixes older than 2 minutes), `lib/skyChart.ts` and `lib/skyChartDraw.ts` (chart geometry and paths). All have `*.test.ts` and no React.
-- Wiring: `lib/nightskyUse.ts` (`useNightSky`, `useHomePlace`, `DAY_LIMIT`), `lib/issUse.ts` (shared polling), `lib/nightskySettings.ts` (device-local), `lib/server/iss.ts` and `app/api/sky/iss/route.ts` (single-flight cache, 5 s timeout, 16 KB cap, `redirect: "error"`).
-- Scene: `components/scene/NightSky.tsx`, `NightSkyIss.tsx`, `nightSkyShader.ts`; mounted from `Scene3D.tsx` by `k.nightSky` (`lib/quality.ts`: 0, 0, 1, 2, 3).
-- UI: `components/ui/SkyChart.tsx` (`SkyMap`, `SkyTonight`), `SkyChartHost.tsx` (lazy), `skyChartUi.ts`, slide in `components/WallDisplay.tsx`.
+- Pure maths: `src/lib/nightsky.ts` (time, precession, alt/az, limiting magnitude), `src/lib/planets.ts`, `src/lib/nightskyTimes.ts` (rise, set, twilights, `tonight`), `src/lib/nightskyFrame.ts` (J2000 to scene matrix), `src/lib/stars.ts` (decodes generated `src/lib/starData.ts`), `src/lib/iss.ts`, `src/lib/issFeed.ts` (validates the server reply; rejects fixes older than 2 minutes), `src/lib/skyChart.ts` and `src/lib/skyChartDraw.ts` (chart geometry and paths). All have `*.test.ts` and no React.
+- Wiring: `src/lib/nightskyUse.ts` (`useNightSky`, `useHomePlace`, `DAY_LIMIT`), `src/lib/issUse.ts` (shared polling), `src/lib/nightskySettings.ts` (device-local), `src/lib/server/iss.ts` and `src/app/api/sky/iss/route.ts` (single-flight cache, 5 s timeout, 16 KB cap, `redirect: "error"`).
+- Scene: `src/components/scene/NightSky.tsx`, `NightSkyIss.tsx`, `nightSkyShader.ts`; mounted from `Scene3D.tsx` by `k.nightSky` (`src/lib/quality.ts`: 0, 0, 1, 2, 3).
+- UI: `src/components/ui/SkyChart.tsx` (`SkyMap`, `SkyTonight`), `SkyChartHost.tsx` (lazy), `skyChartUi.ts`, slide in `src/components/WallDisplay.tsx`.
 - Invariants: angles in degrees, azimuth clockwise from north; catalogue stars are J2000 and must be precessed before `raDecToAltAz`; the chart and the dome use the same catalogue and transform; no request is made when ISS is off.
 
 ## Not verified

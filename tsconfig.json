@@ -26,14 +26,19 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
+      ],
+      "@test/*": [
+        "./test/*"
       ]
     },
     "plugins": [
       {
         "name": "next"
       }
-    ]
+    ],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "include": [
     "next-env.d.ts",
@@ -43,6 +48,7 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "offline-cache"
   ]
 }

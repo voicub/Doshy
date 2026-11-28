@@ -2,7 +2,7 @@
 
 Doshy installs a small **service worker** (`public/sw.js`) in production builds. It lets a screen start and show its **last known state** when the Wi-Fi or the Doshy server is down, and keeps the app files on the device so a reload is quick.
 
-> **What was and was not tested.** The decision rules and the worker's own functions (what it caches, what it never caches, stale marking, trimming, install, update and clean-up) are tested in `lib/swRules.test.ts`, which runs the real `public/sw.js` in a Node sandbox with a fake cache and a fake network. **A real service worker has not been run in a browser yet**: the dev server (`next dev`) cannot register it by design, so registration, the offline chip, the update toast and "Clear offline cache" are **unverified until a production build or Docker run** (see [Manual verification](#manual-verification)).
+> **What was and was not tested.** The decision rules and the worker's own functions (what it caches, what it never caches, stale marking, trimming, install, update and clean-up) are tested in `src/lib/swRules.test.ts`, which runs the real `public/sw.js` in a Node sandbox with a fake cache and a fake network. **A real service worker has not been run in a browser yet**: the dev server (`next dev`) cannot register it by design, so registration, the offline chip, the update toast and "Clear offline cache" are **unverified until a production build or Docker run** (see [Manual verification](#manual-verification)).
 
 ## Read this first: it needs https or localhost
 
@@ -50,7 +50,7 @@ Edits made while offline are **not queued by the worker**, on purpose. A second 
 ### Why a stored plan can never overwrite a newer one
 
 - The worker only stores and serves **reads**. A write (`PUT`/`POST`/`DELETE`) is never answered by it.
-- Every answer the worker serves from its cache carries `X-Doshy-Cache: stale` and `X-Doshy-Cached-At: <time>`. `lib/dbApi.ts` treats such an answer **exactly like "server unreachable"** (the same path as being offline: the browser's own copy stays, edits wait). Without that, a stored plan older than this device's last save would have looked like "the server moved on" at start-up and replaced the newer local copy. The stale states answer, on the other hand, is accepted by `lib/ha.ts` and shown with the chip.
+- Every answer the worker serves from its cache carries `X-Doshy-Cache: stale` and `X-Doshy-Cached-At: <time>`. `src/lib/dbApi.ts` treats such an answer **exactly like "server unreachable"** (the same path as being offline: the browser's own copy stays, edits wait). Without that, a stored plan older than this device's last save would have looked like "the server moved on" at start-up and replaced the newer local copy. The stale states answer, on the other hand, is accepted by `src/lib/ha.ts` and shown with the chip.
 - A save still carries the revision it is based on (`baseRev`); the server refuses it if another save came first, and the existing conflict choice appears. A stale copy cannot change that number.
 
 In practice the stored plan is a safety net: the app starts from the browser's own copy and does not use the worker's copy of the plan.
@@ -75,9 +75,9 @@ The worker's address carries the app version (`/sw.js?v=<package.json version>`;
 
 ## For developers
 
-- `public/sw.js` is a classic script that imports nothing. `lib/swRules.ts` holds the same decision table and constants for tests and for the page. **Change a rule in both**; `lib/swRules.test.ts` runs both on the same cases (and a wide matrix) and fails if they disagree.
-- `lib/offlineWorker.ts` registers the worker (**only when `process.env.NODE_ENV === 'production'`**), watches for a waiting update, applies it and clears the cache. `components/OfflineClient.tsx` starts it and draws `components/ui/OfflineChip.tsx` and `components/ui/UpdateToast.tsx`; `components/ui/ClearOfflineCache.tsx` is the Display row. `lib/offlineStatus.ts` has the chip's text and time-ago helper.
-- The worker only reads headers the page also reads (`X-Doshy-Cache`, `X-Doshy-Cached-At`): the names are constants in `lib/swRules.ts`.
+- `public/sw.js` is a classic script that imports nothing. `src/lib/swRules.ts` holds the same decision table and constants for tests and for the page. **Change a rule in both**; `src/lib/swRules.test.ts` runs both on the same cases (and a wide matrix) and fails if they disagree.
+- `src/lib/offlineWorker.ts` registers the worker (**only when `process.env.NODE_ENV === 'production'`**), watches for a waiting update, applies it and clears the cache. `src/components/OfflineClient.tsx` starts it and draws `src/components/ui/OfflineChip.tsx` and `src/components/ui/UpdateToast.tsx`; `src/components/ui/ClearOfflineCache.tsx` is the Display row. `src/lib/offlineStatus.ts` has the chip's text and time-ago helper.
+- The worker only reads headers the page also reads (`X-Doshy-Cache`, `X-Doshy-Cached-At`): the names are constants in `src/lib/swRules.ts`.
 
 ## Manual verification
 

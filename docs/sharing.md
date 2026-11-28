@@ -9,11 +9,11 @@ The **Share** button in the dock (also `Share...` in the command palette, `Share
 | Share a read-only link | a web address that lets someone look around the home, optionally behind a PIN |
 | My pieces | a `.doshypack` file with your own furniture, and importing one |
 
-Nothing here changes your plan. Each page loads the first time it is opened (`components/ui/sharePages.tsx`), so the wall display never downloads any of it.
+Nothing here changes your plan. Each page loads the first time it is opened (`src/components/ui/sharePages.tsx`), so the wall display never downloads any of it.
 
 ## Furniture packs
 
-`lib/pieceShare.ts` (parse, validate, build), `lib/pieceShareMerge.ts` (conflicts, the "Imported pack" grouping), `components/ui/SharePack*.tsx` (screens).
+`src/lib/pieceShare.ts` (parse, validate, build), `src/lib/pieceShareMerge.ts` (conflicts, the "Imported pack" grouping), `src/components/ui/SharePack*.tsx` (screens).
 
 - **Export my pieces...** choose all or some of your pieces, a pack name, an optional author and licence note. One `.doshypack` file is a single JSON document: a header (`format`, `version`, `name`, `author`, `licence`, `created`, `app`), the pieces and, for pieces that are imported 3D models, the model files as base64 (only the models the chosen pieces use).
 - **Import a pack...** shows what is in the file (name, author, licence note, a picture of every piece) before anything is added. A piece that is already there (same id or same name) is handled in plain words: **Keep both** (the new one gets `(2)`), **Replace mine**, **Skip**, or choose for each piece.
@@ -22,13 +22,13 @@ Nothing here changes your plan. Each page loads the first time it is opened (`co
 
 ## Snapshots and turntable video
 
-`lib/snapshotSize.ts`, `lib/snapshotName.ts`, `lib/snapshotVideo.ts`, `lib/snapshotBridge.ts`, `components/scene/SnapshotBridge.tsx`, `components/ui/snapshotCapture.ts`, `turntableRecord.ts`, `SnapshotPage.tsx`, `VideoPage.tsx`, `SnapshotProgress.tsx`.
+`src/lib/snapshotSize.ts`, `src/lib/snapshotName.ts`, `src/lib/snapshotVideo.ts`, `src/lib/snapshotBridge.ts`, `src/components/scene/SnapshotBridge.tsx`, `src/components/ui/snapshotCapture.ts`, `turntableRecord.ts`, `SnapshotPage.tsx`, `VideoPage.tsx`, `SnapshotProgress.tsx`.
 
 - **Picture**: 1x, 2x (default) or 4x of the view, clamped to what the graphics chip reports (`MAX_TEXTURE_SIZE`, `MAX_RENDERBUFFER_SIZE`, `MAX_VIEWPORT_DIMS`) and to a total-pixel budget (6.5 MP on a small or Eco device, 12 MP with the full effects, 16 MP otherwise); the screen says when a size was reduced. The canvas only is saved, so no button or label is ever in the picture. The view is drawn once more at the larger pixel ratio in the same task, copied out, then put back (pixel ratio, background, clear colour, tone mapping are restored in `finally`); the frame loop is not touched.
   - **Transparent background** hides the ground plates and the backdrop and draws the picture straight with the renderer, without the finishing passes (the post stack writes a solid alpha over the whole picture). It looks plainer than the screen; the dialog says so.
   - **Caption** adds `Doshy: <plan name>` on a small plate, lower left. Off unless chosen.
 - **Turntable video**: 6 to 20 s (6 s on a weak device), 30 fps, one full turn driven frame by frame through the camera rig, recorded from `canvas.captureStream` with `MediaRecorder` (MP4 when the browser can, else WebM; the screen says which). Where MediaRecorder is missing the page says so in words. The buttons are hidden while it records and only a progress bar with Cancel (or Esc) stays; the camera, the frame pacing and the HUD are restored afterwards, also after Cancel or an error. Keep the tab in front: browsers pause drawing in a background tab and the recording stops.
-- File names: `doshy-<plan>-<date>-<size>[-clear].png`, `doshy-<plan>-<date>-<seconds>s.mp4|webm` (`lib/snapshotName.ts`).
+- File names: `doshy-<plan>-<date>-<size>[-clear].png`, `doshy-<plan>-<date>-<seconds>s.mp4|webm` (`src/lib/snapshotName.ts`).
 
 ## Read-only guest links
 
@@ -42,7 +42,7 @@ Name (only you see it), an optional **PIN** (4 to 8 digits), **how long it works
 
 Doshy has no login. **Anyone who can reach the Doshy address can open the owner screen, change your plan and (when Home Assistant is linked) switch your devices.** A guest link only limits what someone *with the link* can do; it does not hide the rest of the server. So guest links are only safe to send outside your home network when the public address reaches **only** the guest part. Two ways:
 
-1. **A second Doshy for the public, `DOSHY_GUEST_ONLY=1`.** Start another copy of Doshy on the same database with `DOSHY_GUEST_ONLY=1` in its environment and expose only that one. It answers `404` to everything except `/view/*`, `/api/guest/*`, `/_next/*` (Next's own files), the icons (`/icon.svg`, `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/apple-touch-icon.png`, `/favicon.ico`) and `/manifest.webmanifest`. It starts no backups and no background jobs of its own (`instrumentation.ts`, `lib/db/connection.ts`). The gate is `proxy.ts` (Next 16's request gate, formerly "middleware") deciding with the tested `lib/guestOnly.ts`; paths that two programs could read two ways (`%2e`, `%2f`, `%5c`, `\`, `..`, `//`) are refused.
+1. **A second Doshy for the public, `DOSHY_GUEST_ONLY=1`.** Start another copy of Doshy on the same database with `DOSHY_GUEST_ONLY=1` in its environment and expose only that one. It answers `404` to everything except `/view/*`, `/api/guest/*`, `/_next/*` (Next's own files), the icons (`/icon.svg`, `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/apple-touch-icon.png`, `/favicon.ico`) and `/manifest.webmanifest`. It starts no backups and no background jobs of its own (`src/instrumentation.ts`, `src/lib/db/connection.ts`). The gate is `src/proxy.ts` (Next 16's request gate, formerly "middleware") deciding with the tested `src/lib/guestOnly.ts`; paths that two programs could read two ways (`%2e`, `%2f`, `%5c`, `\`, `..`, `//`) are refused.
 2. **A reverse proxy or tunnel in front of the ordinary Doshy** that lets through exactly the same list and nothing else. Whatever you use, the allow-list is:
 
    | path | why |
@@ -76,7 +76,7 @@ Doshy has no login. **Anyone who can reach the Doshy address can open the owner 
 
 ### What the visitor's browser does
 
-The page keeps the shared plan **in this tab's memory only** (`lib/guestMode.ts`): it never reads or writes the Doshy copy of the plan, pieces or settings in that browser's storage (the same browser may be yours, trying the link), never starts the database sync, never calls Home Assistant. The only things stored are the device's own display and graphics settings (interface size, graphics quality, which graphics chip), which every Doshy page keeps. A guard on `window.fetch` (`lib/guestFetch.ts`) refuses, in the browser and with a console note naming the path, any request but `/api/guest/<its token>/...` and Next's files; device controls are switched off in the store and in `lib/ha.ts` (`assertLive`). These are belts for the page's own honesty; the server does not rely on them.
+The page keeps the shared plan **in this tab's memory only** (`src/lib/guestMode.ts`): it never reads or writes the Doshy copy of the plan, pieces or settings in that browser's storage (the same browser may be yours, trying the link), never starts the database sync, never calls Home Assistant. The only things stored are the device's own display and graphics settings (interface size, graphics quality, which graphics chip), which every Doshy page keeps. A guard on `window.fetch` (`src/lib/guestFetch.ts`) refuses, in the browser and with a console note naming the path, any request but `/api/guest/<its token>/...` and Next's files; device controls are switched off in the store and in `src/lib/ha.ts` (`assertLive`). These are belts for the page's own honesty; the server does not rely on them.
 
 ### Threat model
 
@@ -87,11 +87,11 @@ The page keeps the shared plan **in this tab's memory only** (`lib/guestMode.ts`
 | **Enumeration** | One `404` for all failures; list and revoke exist only on the owner routes (`/api/db/guest-links`), which a guest-only copy does not serve. |
 | **Session cookie confusion** | After a right PIN: `doshy_guest`, `HttpOnly`, `SameSite=Strict`, `Path=/api/guest/<token>`, `Secure` over https, valid 8 hours or until the link expires. Its value is an HMAC keyed with that link's own PIN hash, so it works for that link only and dies with it. It is never sent to `/api/db`, `/api/ha` or another link. |
 | **CSRF on create / revoke** | `POST /api/db/guest-links` and `DELETE /api/db/guest-links/<id>` go through the same checks as every `/api/db` write: `Sec-Fetch-Site` must be `same-origin` and the `Origin` host must equal the `Host` (or `X-Forwarded-Host`); counted by the write rate limit; JSON only, 4 KB. Verified: a cross-origin `Origin` and `Sec-Fetch-Site: cross-site` both get `403`. The PIN entry (`POST .../session`) is same-origin checked too. |
-| **XSS in plan names** | Names are plain text twice: the server strips markup characters, control characters and line breaks and cuts them to 80 (`lib/guestPlan.ts`, `plainText`), and React shows them as text, never as HTML. The page title is set as text. |
+| **XSS in plan names** | Names are plain text twice: the server strips markup characters, control characters and line breaks and cuts them to 80 (`src/lib/guestPlan.ts`, `plainText`), and React shows them as text, never as HTML. The page title is set as text. |
 | **Path traversal in resource ids** | `/api/guest/<token>/resource/<id>`: the id must match the resource id pattern **and** be a model file used by a custom piece of *this link's* plan, or a Poly Haven `material` texture worn by a floor, wall face, ground area or path of it; anything else (another plan's model, a photo, a backup, `..%2f..`) is the same `404`. Files are sent with `nosniff` and `Content-Security-Policy: sandbox; default-src 'none'`. |
-| **Leaking private data** | The plan is built from an allow-list (`lib/guestPlan.ts`): walls, openings, rooms, furniture, levels, roof, ground, paths and nothing else. Never included: scenes, notes, measurements, power flows, the floor photo, device names. Home Assistant ids are removed, or with live states replaced by made-up ids (`light.g3`) whose real ids stay on the server; live states pass a word list or a number and a few numeric attributes. Coordinates, bearing and surroundings only when the owner ticked the box. Checked against a real plan: no real entity id, no `scenes`, `site`, `annotations`, `trace`, `added` in the answer. |
+| **Leaking private data** | The plan is built from an allow-list (`src/lib/guestPlan.ts`): walls, openings, rooms, furniture, levels, roof, ground, paths and nothing else. Never included: scenes, notes, measurements, power flows, the floor photo, device names. Home Assistant ids are removed, or with live states replaced by made-up ids (`light.g3`) whose real ids stay on the server; live states pass a word list or a number and a few numeric attributes. Coordinates, bearing and surroundings only when the owner ticked the box. Checked against a real plan: no real entity id, no `scenes`, `site`, `annotations`, `trace`, `added` in the answer. |
 | **DoS by huge plans or floods** | A plan is up to 5 MB: the cleaned answer is kept for 10 s per link and revision (32 entries), so polling guests do not each cause a parse. Per address: 240 requests a minute, 60 model downloads a minute. PIN bodies are read with a 256 byte cap. At most 10 links per plan; expired links are dropped 7 days after they expire. |
-| **Caching by proxies and the browser** | Every guest page and answer: `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` (`proxy.ts` and the handlers). The offline service worker never caches `/view/*` or `/api/guest/*` (`lib/swRules.ts`). |
+| **Caching by proxies and the browser** | Every guest page and answer: `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` (`src/proxy.ts` and the handlers). The offline service worker never caches `/view/*` or `/api/guest/*` (`src/lib/swRules.ts`). |
 | **Secrets in logs** | The handlers log nothing but "unexpected error" without detail (it could hold the address); nothing is put in a URL but the token itself; the token is never sent to the owner routes. |
 | **Link kept after the plan is deleted** | A link to a deleted (soft-deleted) plan answers `404`; it works again if the plan is restored. |
 | **An old link read by someone else** | Turn it off. It is a row delete: the next request is `404`, also for browsers holding a session cookie. A viewer already on the page notices at its next check (30 s). |
@@ -99,13 +99,13 @@ The page keeps the shared plan **in this tab's memory only** (`lib/guestMode.ts`
 
 ### Technical notes
 
-- Table `guest_links(id, dashboard_id, token_hash, pin_hash, pin_salt, created_at, expires_at, last_used_at, label, live, location)` is migration 5 (forward only, safety copy first, like every migration; `docs/database.md`). Routes: owner `GET/POST /api/db/guest-links`, `DELETE /api/db/guest-links/<id>`; guest `GET/POST /api/guest/<token>/session`, `GET .../plan`, `GET .../states`, `GET .../resource/<id>`. Code: `lib/server/guest*.ts`, `lib/guestPlan.ts`, `lib/guestApi.ts`, `components/ui/Guest*.tsx`, `app/view/[token]/page.tsx`.
+- Table `guest_links(id, dashboard_id, token_hash, pin_hash, pin_salt, created_at, expires_at, last_used_at, label, live, location)` is migration 5 (forward only, safety copy first, like every migration; `docs/database.md`). Routes: owner `GET/POST /api/db/guest-links`, `DELETE /api/db/guest-links/<id>`; guest `GET/POST /api/guest/<token>/session`, `GET .../plan`, `GET .../states`, `GET .../resource/<id>`. Code: `src/lib/server/guest*.ts`, `src/lib/guestPlan.ts`, `src/lib/guestApi.ts`, `src/components/ui/Guest*.tsx`, `src/app/view/[token]/page.tsx`.
 - The viewer polls the plan every 30 s (only redraws when its revision changed) and, with live states, the states every 5 s, only while the page is visible.
-- `DOSHY_GUEST_ONLY=1` is read at request time by `proxy.ts`; restart the second Doshy after changing it.
+- `DOSHY_GUEST_ONLY=1` is read at request time by `src/proxy.ts`; restart the second Doshy after changing it.
 
 ## Checks
 
-`npm run check` covers the pure parts and the server: pack parse and merge including hostile files (`lib/pieceShare.test.ts`), sizes, names and the turntable schedule (`lib/snapshot*.test.ts`), token and PIN hashing, lockout, expiry, revoke, the plan sanitiser, the route handlers on a temporary database, cookies and the guest-only gate (`lib/server/guest*.test.ts`, `lib/guestPlan.test.ts`, `lib/guestOnly.test.ts`), the page's request guard and API client (`lib/guestFetch.test.ts`, `lib/guestApi.test.ts`, `lib/guestMode.test.ts`).
+`npm run check` covers the pure parts and the server: pack parse and merge including hostile files (`src/lib/pieceShare.test.ts`), sizes, names and the turntable schedule (`src/lib/snapshot*.test.ts`), token and PIN hashing, lockout, expiry, revoke, the plan sanitiser, the route handlers on a temporary database, cookies and the guest-only gate (`src/lib/server/guest*.test.ts`, `src/lib/guestPlan.test.ts`, `src/lib/guestOnly.test.ts`), the page's request guard and API client (`src/lib/guestFetch.test.ts`, `src/lib/guestApi.test.ts`, `src/lib/guestMode.test.ts`).
 
 Browser checks run in development against a throwaway database (`X-Housey-Test`, through a local proxy that forces the header), with the guest in a second, separate browser context:
 

@@ -49,9 +49,9 @@ An icon body comes from a third party and is stored in localStorage, in plans an
 
 ## For contributors
 
-- `lib/mdi.ts` pure rules (name regex, `cleanMdiBody`, `cleanMdiIcon`, Iconify answer readers, cache helpers). `lib/mdiAuto.ts` automatic icon table. `lib/mdiPlan.ts` `plan.icons` (`iconsFor`, `withMdiIcons`, `withItemIcon`). `lib/mdiClient.ts` browser transport. `lib/mdiStore.ts` settings, cache, batching loader.
-- `lib/server/mdiIcons.ts` the Iconify client (injected fetch, fixed host). `lib/server/mdiService.ts` shared gate (guest-only, same origin, `DOSHY_EXTERNAL_DATA`, rate limit) for `app/api/icons/**`.
-- UI: `components/inspector/IconPicker.tsx`, `MdiPicker.tsx`, `components/ui/IconSettings.tsx`, `MdiGlyph.tsx`.
+- `src/lib/mdi.ts` pure rules (name regex, `cleanMdiBody`, `cleanMdiIcon`, Iconify answer readers, cache helpers). `src/lib/mdiAuto.ts` automatic icon table. `src/lib/mdiPlan.ts` `plan.icons` (`iconsFor`, `withMdiIcons`, `withItemIcon`). `src/lib/mdiClient.ts` browser transport. `src/lib/mdiStore.ts` settings, cache, batching loader.
+- `src/lib/server/mdiIcons.ts` the Iconify client (injected fetch, fixed host). `src/lib/server/mdiService.ts` shared gate (guest-only, same origin, `DOSHY_EXTERNAL_DATA`, rate limit) for `src/app/api/icons/**`.
+- UI: `src/components/inspector/IconPicker.tsx`, `MdiPicker.tsx`, `src/components/ui/IconSettings.tsx`, `MdiGlyph.tsx`.
 - Invariants: every body goes through `cleanMdiIcon`; plans keep only icons some item names; the guest page makes no icon requests.
 
 ## Not verified

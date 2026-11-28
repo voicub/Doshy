@@ -9,7 +9,7 @@ The **Cut-away** button (top bar, `X`, the command palette and the Live menu on 
 
 There is no longer a state with every wall at full height (and so no roof over the Live view on the storey being looked into: see **Roof** below). The setting keeps its name and storage (`cutaway`, a boolean per plan, in the saved plan settings and in the guest reply), so saved plans and the guest page work unchanged.
 
-## The rule (`lib/wallFacing.ts`, pure, tested in `lib/wallFacing.test.ts`)
+## The rule (`src/lib/wallFacing.ts`, pure, tested in `src/lib/wallFacing.test.ts`)
 
 For a camera at azimuth *a* (degrees round y from +z; the default isometric camera is 45) let *c* be how much of the camera's direction a wall face carries: its unit normal dotted with the horizontal vector toward the camera.
 
@@ -24,7 +24,7 @@ For a camera at azimuth *a* (degrees round y from +z; the default isometric came
 
 What lies along each wall (inside, outside, free) does not depend on the camera, so it is worked out once per plan and storey; per camera angle only dot products are left.
 
-## Live behaviour (`components/scene/facingState.ts`)
+## Live behaviour (`src/components/scene/facingState.ts`)
 
 - `FacingDriver` (mounted beside the Rig) reads the camera's horizontal direction every frame, whoever moves it (mouse, touch, keys, presets, Room mode's animated goals), and publishes it in steps of 2 degrees. The answers are memoised by plan, storey and azimuth, and the very same Map comes back while nothing changes.
 - Each wall (`WallMesh`), pillar (`ItemMesh`) and wall piece subscribes to **its own** answer, so turning the camera re-renders only the walls that flip, not all of them. The label layer (`DeclutterLayer`) reads the whole Map, so a label is hidden behind a wall only while that wall stands.
@@ -34,7 +34,7 @@ What lies along each wall (inside, outside, free) does not depend on the camera,
 
 ## Neighbours (Surroundings)
 
-With Auto only the neighbouring buildings and trees that stand between the camera and the plan are lowered; those behind or beside it keep their real height. Each building vertex carries its bearing from the plan's centre (`CUT_STRIDE` is 4 now), the shader compares it with the camera azimuth (`uAz`) through the same smoothstep as `facingShare` in `lib/siteMeshCut.ts`, and `uAuto` eases between All and Auto. Trees are static instances: they are re-placed once per 10 degrees of turn. See `docs/site.md`.
+With Auto only the neighbouring buildings and trees that stand between the camera and the plan are lowered; those behind or beside it keep their real height. Each building vertex carries its bearing from the plan's centre (`CUT_STRIDE` is 4 now), the shader compares it with the camera azimuth (`uAz`) through the same smoothstep as `facingShare` in `src/lib/siteMeshCut.ts`, and `uAuto` eases between All and Auto. Trees are static instances: they are re-placed once per 10 degrees of turn. See `docs/site.md`.
 
 ## Roof
 

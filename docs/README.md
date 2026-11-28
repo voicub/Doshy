@@ -3,7 +3,7 @@
 | doc | what it covers |
 |---|---|
 | [database.md](database.md) | The SQLite database: connection, forward-only migrations, tables, `/api/db/*` routes, sync and backup rules. |
-| [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator, tabs and layout, charts, energy flow, and the motion levels, presence and clock cards, smart fill (`lib/mobileSmart.ts`) and the Command Center flagship. |
+| [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator, tabs and layout, charts, energy flow, and the motion levels, presence and clock cards, smart fill (`src/lib/mobileSmart.ts`) and the Command Center flagship. |
 | [plans.md](plans.md) | Using several plans: create, switch, default plan, delete and undo, export and import, pinning a wall display with `?plan=`, what is global and what belongs to a plan. Design: [multi-plan-design.md](multi-plan-design.md). |
 | [server.md](server.md) | How the server talks to Home Assistant: routes, caches, timeouts, background work, deployment notes; how the page stays responsive (deadlines, crash recovery). |
 | [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, one sidebar entry per Doshy dashboard (mobile dashboards and 3D homes) and its configurator, Docker/Portainer, mixed content, what is verified. |
@@ -22,7 +22,7 @@
 | [seasons.md](seasons.md) | The garden through the year: real-date season and growth (canopy, blossom, leaf drop, lawn), the "Preview a date" slider, hemisphere, and the cost per tier. |
 | [floor-photo.md](floor-photo.md) | Making a room floor from a photo of the real floor: crop, seamless tile, real-world scale, and how it is stored and exported. |
 | [polyhaven.md](polyhaven.md) | Poly Haven integration: real-sky HDRI lighting, PBR materials for floors, walls and ground, 3D models; what is sent where, the disk cache, offline behaviour, limits and the `DOSHY_EXTERNAL_DATA` opt-out. |
-| [cars-design.md](cars-design.md) | The per-model car design data in `lib/cars.design*.ts` and how to add a car. |
+| [cars-design.md](cars-design.md) | The per-model car design data in `src/lib/cars.design*.ts` and how to add a car. |
 | [scenes.md](scenes.md) | Scenes on the model, automations created from a device (needs an admin token), the typed command box, the `/api/ha/scene` and `/api/ha/automation` routes. |
 | [routines.md](routines.md) | The routine finder: habits found in the last weeks of history (same time every night, weekdays, sun-relative, a light left on), how they are detected, the read-only `/api/ha/routines` route, the stored choices and the two automation recipes they create. |
 | [live-life.md](live-life.md) | Overview of the "live life" features and their costs per graphics tier: [presence.md](presence.md) (people as avatars), [alerts.md](alerts.md) (alarm focus), [live-sky.md](live-sky.md) (real sky and weather), [ambient-life.md](ambient-life.md) (vacuum map, pets, smoke). |

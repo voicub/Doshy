@@ -66,13 +66,13 @@ For gas, the dialog always shows: "If you suspect gas, smoke or carbon monoxide,
 
 ## For contributors
 
-- `lib/utilities.ts`: kinds, limits (`MAX_LINES` 100, `MAX_POINTS` 40, 1500 points total), `sanitizeUtilities`/`withUtilities` for untrusted plans, pure edits (`addLine`, `patchLine`, `splitSegment`...), `VALVE_KINDS`, `VALVE_LABEL`, `utilityDomains`. Invalid edits return the plan unchanged.
-- `lib/utilitiesGraph.ts`: `buildGraph` (join tolerance `JOIN_TOL`, `VALVE_TOL`, `REACH`) and `traceFrom` (cutters, closeAll, blockedBy, pieces).
-- `lib/utilitiesShutoff.ts`: `valveState`, `valveCall`, `closedValves`, `shutoffTarget`, `suggestShutoff`, all pure and the single place for wording and calls. Unknown stays unknown.
-- `lib/utilitiesEditor.ts`: snapping and hit-testing for the plan editor; `components/plan/UtilityLayer.tsx`, `UtilityBar.tsx`, `UtilityUi.ts` are the tool.
-- `components/ui/UtilityShutoffDialog.tsx`, `utilitySafetyUi.ts` (request store, `housey:shutoff` event: it only opens a review), `UtilityAlertStep.tsx`; `components/scene/PipesLayer.tsx` draws the highlight.
+- `src/lib/utilities.ts`: kinds, limits (`MAX_LINES` 100, `MAX_POINTS` 40, 1500 points total), `sanitizeUtilities`/`withUtilities` for untrusted plans, pure edits (`addLine`, `patchLine`, `splitSegment`...), `VALVE_KINDS`, `VALVE_LABEL`, `utilityDomains`. Invalid edits return the plan unchanged.
+- `src/lib/utilitiesGraph.ts`: `buildGraph` (join tolerance `JOIN_TOL`, `VALVE_TOL`, `REACH`) and `traceFrom` (cutters, closeAll, blockedBy, pieces).
+- `src/lib/utilitiesShutoff.ts`: `valveState`, `valveCall`, `closedValves`, `shutoffTarget`, `suggestShutoff`, all pure and the single place for wording and calls. Unknown stays unknown.
+- `src/lib/utilitiesEditor.ts`: snapping and hit-testing for the plan editor; `src/components/plan/UtilityLayer.tsx`, `UtilityBar.tsx`, `UtilityUi.ts` are the tool.
+- `src/components/ui/UtilityShutoffDialog.tsx`, `utilitySafetyUi.ts` (request store, `housey:shutoff` event: it only opens a review), `UtilityAlertStep.tsx`; `src/components/scene/PipesLayer.tsx` draws the highlight.
 - Invariants: no valve call without the confirm click; recheck plan, home and link right before each call; `assertLive()` blocks replay; external requests resolve only to a placed sensor or room, never an arbitrary valve.
-- Tests: `lib/utilities.test.ts`, `utilitiesSafety.test.ts`, `utilitiesEditor.test.ts`.
+- Tests: `src/lib/utilities.test.ts`, `utilitiesSafety.test.ts`, `utilitiesEditor.test.ts`.
 
 ## Not verified
 

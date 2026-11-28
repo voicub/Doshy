@@ -20,7 +20,7 @@ Only the Doshy **server** talks to Poly Haven, never the browser (and never a gu
 
 Poly Haven therefore sees an asset id, the address of the machine that runs Doshy and the User-Agent `Doshy/1.0 (+https://github.com/voicub/Doshy; Poly Haven browser)`. Nothing about the plan, the home, Home Assistant, your coordinates or your entities is sent. Nothing is requested until you open a browse dialog.
 
-**Switch it all off:** `DOSHY_EXTERNAL_DATA=0` (also `off`, `false`, `no`) in the server's environment (`.env.local`, the Docker environment, the add-on option) and the routes answer 403 with "Downloads from the internet are switched off on this server". Things you already picked keep working: they are in your own database. The same switch covers the other optional downloads (Surroundings data), see `lib/server/externalData.ts`.
+**Switch it all off:** `DOSHY_EXTERNAL_DATA=0` (also `off`, `false`, `no`) in the server's environment (`.env.local`, the Docker environment, the add-on option) and the routes answer 403 with "Downloads from the internet are switched off on this server". Things you already picked keep working: they are in your own database. The same switch covers the other optional downloads (Surroundings data), see `src/lib/server/externalData.ts`.
 
 ## Keeping it working without Poly Haven
 
@@ -29,18 +29,18 @@ Choosing an asset **copies it into your own database** as a resource; from then 
 | kind | resource id | contents | size limit |
 |---|---|---|---|
 | `hdri` | `hdri-<24 hex of SHA-256>` | the Radiance `.hdr` picture (1k, about 1.5 MB; 2k, about 6 MB on Ultra) | 25 MB |
-| `material` | `mat-<24 hex of SHA-256>` | ONE file (`lib/polyhavenMaterial.ts`): the 1k colour, roughness and normal pictures (JPEG, as they are) behind a small header with the asset name, authors and real size | 15 MB |
+| `material` | `mat-<24 hex of SHA-256>` | ONE file (`src/lib/polyhavenMaterial.ts`): the 1k colour, roughness and normal pictures (JPEG, as they are) behind a small header with the asset name, authors and real size | 15 MB |
 | `model` (existing) | `m_<id>` | one `.glb` with its pictures packed in (1k textures) | 25 MB |
 
 The id is the content hash, so the same download is stored once. The author of every asset is kept with it (resource details; the piece's credit). The Data and backups panel lists them: a texture as "Poly Haven texture", a sky as "Poly Haven sky picture", with name, size and Delete.
 
-- **Plan export / import**: textures travel in a `materials` block of the plan file next to the floor photos (`lib/planMaterialsFile.ts`): base64 of each `material` resource the plan uses, at most 15 MB each; importing puts them back (never overwriting) after checking the file opens and its SHA-256 matches the id the plan names. A texture that cannot be brought along makes those surfaces open with their plain look and a plain note. Model pieces travel with the plan's custom pieces as before. The lighting setting is a device setting, not part of a plan.
+- **Plan export / import**: textures travel in a `materials` block of the plan file next to the floor photos (`src/lib/planMaterialsFile.ts`): base64 of each `material` resource the plan uses, at most 15 MB each; importing puts them back (never overwriting) after checking the file opens and its SHA-256 matches the id the plan names. A texture that cannot be brought along makes those surfaces open with their plain look and a plain note. Model pieces travel with the plan's custom pieces as before. The lighting setting is a device setting, not part of a plan.
 - **Guest links**: `GET /api/guest/<token>/resource/<id>` also serves a `material` resource, but only one the shared plan wears (floor, either wall face, ground area, path); anything else is a 404. The guest page never contacts Poly Haven.
 - **Offline**: with the Poly Haven routes blocked (503), a reload still loads the stored sky and every texture from `/api/db/resources/<id>`, and the browse dialogs say "Poly Haven cannot be reached right now. Assets you already used still work; try again when the internet is back." with a Try again button.
 
 ## The server side
 
-Code: `app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `lib/server/polyhavenService.ts` (the gate and the one shared client), `lib/server/polyhaven.ts` (the client: listing, downloads, packing), `lib/server/boundedDiskCache.ts` (the disk cache), `lib/polyhaven.ts` (pure: validation, parsing, search, which file to take), `lib/polyhavenClient.ts` and `components/ui/PolyHavenBrowser.tsx` (browser).
+Code: `src/app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `src/lib/server/polyhavenService.ts` (the gate and the one shared client), `src/lib/server/polyhaven.ts` (the client: listing, downloads, packing), `src/lib/server/boundedDiskCache.ts` (the disk cache), `src/lib/polyhaven.ts` (pure: validation, parsing, search, which file to take), `src/lib/polyhavenClient.ts` and `src/components/ui/PolyHavenBrowser.tsx` (browser).
 
 - `GET /api/polyhaven/assets?t=hdris|textures|models&q=&f=<chip id>&page=0&limit=48` answers `{ items, total, page, limit }` (page 0-based, limit at most 96). The full listing (about 1 MB a kind) is fetched at most every **6 hours** and searched here: every search word must appear in the name, a tag or a category, most downloaded first.
 - `GET /api/polyhaven/info?t=&id=` one asset's details and credit line; `GET /api/polyhaven/thumb?id=&w=128|256&v=` a preview picture (kept for a year by the browser when `v` is given); `GET /api/polyhaven/download?kind=hdri|material|model&id=&res=1k|2k` the file (`hdri`: the `.hdr`; `material`: the one-file texture; `model`: the `.glb`). There is no public `files` route: the server reads Poly Haven's `/files/<id>` itself and never shows the browser a Poly Haven address.
@@ -52,7 +52,7 @@ Code: `app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `lib/ser
 
 ## Real sky lighting
 
-`lib/polyhavenEnv.ts` (pure: the setting, the resolution per tier, rotation, sun finding, the daylight scale; tests `lib/polyhavenEnv.test.ts`), `lib/lightingStore.ts` (the device setting), `components/scene/HdriEnv.tsx` + `hdriBuild.ts` + `hdriLive.ts` (the scene), `components/ui/HdriPicker.tsx` (the Graphics section).
+`src/lib/polyhavenEnv.ts` (pure: the setting, the resolution per tier, rotation, sun finding, the daylight scale; tests `src/lib/polyhavenEnv.test.ts`), `src/lib/lightingStore.ts` (the device setting), `src/components/scene/HdriEnv.tsx` + `hdriBuild.ts` + `hdriLive.ts` (the scene), `src/components/ui/HdriPicker.tsx` (the Graphics section).
 
 - **Setting**: the settings row `housey-lighting` (global per device, not per plan): `{ state: { hdri: null | { resourceId, assetId, name, authors, credit, res: "1k"|"2k", intensity 0.2 to 2 (1), rotation -180 to 180, background, matchSun, alsoLive, sun? } } }`, scrubbed on load.
 - **Tiers**: Eco and Light never fetch, decode or draw it and keep the painted environment (their knobs say `ibl: false`). Balanced and Detailed use the 1k picture, Ultra the 2k; a stored 1k picture keeps being used on Ultra. The stored resource is read first; Poly Haven is asked only when it is missing.
@@ -62,7 +62,7 @@ Code: `app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `lib/ser
 
 ## Materials
 
-`lib/materialRef.ts` (`MaterialRef = { resourceId, scaleM, rotation, avg }`, the same shape as a floor photo), `lib/planMaterials.ts` (scrub, `setFloorMaterial`, `setWallMaterial`, ground, `materialIds`, `withoutMaterials`), `lib/materialApply.ts` + `components/ui/MaterialBrowse.tsx` (the apply flow), `components/inspector/MaterialLook.tsx` (the controls), rendering `components/scene/materialTextures.ts`, `useMaterialLook.ts` and `lib/materialLook.ts`.
+`src/lib/materialRef.ts` (`MaterialRef = { resourceId, scaleM, rotation, avg }`, the same shape as a floor photo), `src/lib/planMaterials.ts` (scrub, `setFloorMaterial`, `setWallMaterial`, ground, `materialIds`, `withoutMaterials`), `src/lib/materialApply.ts` + `src/components/ui/MaterialBrowse.tsx` (the apply flow), `src/components/inspector/MaterialLook.tsx` (the controls), rendering `src/components/scene/materialTextures.ts`, `useMaterialLook.ts` and `src/lib/materialLook.ts`.
 
 - **Plan fields** (all optional, scrubbed on load, kept by the database, the plan file, duplicates and the guest sanitiser): `room.floorMaterial`, `wall.material` (face A) and `wall.materialB` (face B), `GroundArea.material` and the same on garden paths. A floor wears a photo **or** a material (setting one takes the other off; plain floor paint removes both). Painting a wall face or ground with a style or colour takes that face's material off, so the paint is not hidden; applying a material never touches the style or colour, so **Remove material** restores the old look. Every apply, turn, size change and remove is one undo step.
 - **Apply flow**: choose, the server packs the texture, the browser keeps it as a `material` resource, the average colour is computed once from the colour picture (in linear light, like floor photos) and stored in the plan (`avg`), and the size is the asset's real size when Poly Haven gives one (else 1 m; the field takes 5 cm to 30 m).
@@ -78,7 +78,7 @@ Code: `app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `lib/ser
 
 ## 3D models
 
-`lib/polyhavenPiece.ts` (pure: credit, source, name and heavy check; tests `lib/polyhavenPiece.test.ts`), `components/PolyHavenModelPick.tsx`, `components/ModelImport.tsx` (an optional `source`), `components/CarCredits.tsx`.
+`src/lib/polyhavenPiece.ts` (pure: credit, source, name and heavy check; tests `src/lib/polyhavenPiece.test.ts`), `src/components/PolyHavenModelPick.tsx`, `src/components/ModelImport.tsx` (an optional `source`), `src/components/CarCredits.tsx`.
 
 - Choosing a model downloads one `.glb` at 1k textures and feeds the **same import form** as "Import a 3D model": preview, name, size fields from the model's own bounding box (Poly Haven models are in metres), proportion lock, size and polygon budgets. A model above **150,000 polygons** gets a warning before and after the download. Eco draws model pieces the way it always did (nothing heavier).
 - The piece gets `source: { type: "polyhaven", id, name, authors }`, a `pack` ("Poly Haven: <name>", the authors, licence "CC0 (Poly Haven)") so it appears under Share > My pieces > imported packs, and `tags` from the asset's categories and tags for catalogue search.

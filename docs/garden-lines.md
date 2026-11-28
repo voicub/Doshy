@@ -6,15 +6,15 @@ What a line becomes depends on its family. Nothing new is stored beyond optional
 
 | family | becomes | where it lives |
 |---|---|---|
-| Roads, Walkways | a ground path (`plan.paths`) with optional road fields | `lib/ground.ts`, `lib/lineGeometry.ts`, `lib/roadGeo.ts`, `components/scene/RoadDetails.tsx` |
-| Fences | one garden wall per segment (`plan.walls`, a fence style) | `lib/fences.ts`, `lib/lineDraw.ts`, `components/scene/FenceMesh.tsx` |
-| Lights | ordinary catalog lamps spaced evenly along the line (`plan.items`) | `lib/lineLights.ts`, `lib/garden/lights.street.ts` |
+| Roads, Walkways | a ground path (`plan.paths`) with optional road fields | `src/lib/ground.ts`, `src/lib/lineGeometry.ts`, `src/lib/roadGeo.ts`, `src/components/scene/RoadDetails.tsx` |
+| Fences | one garden wall per segment (`plan.walls`, a fence style) | `src/lib/fences.ts`, `src/lib/lineDraw.ts`, `src/components/scene/FenceMesh.tsx` |
+| Lights | ordinary catalog lamps spaced evenly along the line (`plan.items`) | `src/lib/lineLights.ts`, `src/lib/garden/lights.street.ts` |
 
-The menu of kinds (names, widths, spacing) is `lib/lineKinds.ts`; the tool's remembered choices are `components/plan/linesUi.ts`.
+The menu of kinds (names, widths, spacing) is `src/lib/lineKinds.ts`; the tool's remembered choices are `src/components/plan/linesUi.ts`.
 
 ## Roads and walkways
 
-A path gained optional fields (`lib/types.ts` `GroundPath`): `ends` (`round` or `flat`), `smooth` (the points are control points of a centripetal Catmull-Rom curve), `marks` (none, dashed, solid, edges, double yellow), `pavement` (`left`, `right`, `both`, seen walking from the first to the last point) with `pavementWidth`, and `stones` (stepping stones instead of a continuous surface). Widths go up to 12 m. A path without these fields draws exactly as before. The road surface is the usual ground surface (asphalt, gravel, cobble, soil ...), so the existing paint colours and the kerb/edge options apply.
+A path gained optional fields (`src/lib/types.ts` `GroundPath`): `ends` (`round` or `flat`), `smooth` (the points are control points of a centripetal Catmull-Rom curve), `marks` (none, dashed, solid, edges, double yellow), `pavement` (`left`, `right`, `both`, seen walking from the first to the last point) with `pavementWidth`, and `stones` (stepping stones instead of a continuous surface). Widths go up to 12 m. A path without these fields draws exactly as before. The road surface is the usual ground surface (asphalt, gravel, cobble, soil ...), so the existing paint colours and the kerb/edge options apply.
 
 3D cost per road: surface, soft fringe and rim as before, plus at most one merged mesh for markings (vertex colours), one for the pavement top and one for its kerb face; stepping stones are one merged geometry. Eco uses flat colours and no fringe; shadows from the pavements and stones start at Balanced. Nothing runs per frame. Surroundings roads from OpenStreetMap stay lower than drawn roads and are separate.
 
@@ -24,11 +24,11 @@ The inspector of a selected road has the width, markings and pavements first, th
 
 Fences are garden walls, so they keep the wall tools: select, move, drag the ends, delete, gates. Fourteen styles (picket, privacy, slat, wire / chain-link, metal bar, wrought iron, glass panel, stone wall, low brick wall, concrete block wall, hedge, post and rail, electric, bamboo) are built from posts and panels with `fenceParts` (evenly spaced, the remainder shared, never a short last gap), merged into at most three instanced draw calls per wall. Eco uses a coarser infill. Select a fence and use **Add a gate** (a garden gate or a driveway gate) in its inspector.
 
-A fence, wall or hedge entirely outside the building on the lowest level of a raised building stands on the ground (`lib/levels.ts` `groundedWall`), like a free-standing item, instead of floating at the raised floor height.
+A fence, wall or hedge entirely outside the building on the lowest level of a raised building stands on the ground (`src/lib/levels.ts` `groundedWall`), like a free-standing item, instead of floating at the raised floor height.
 
 ## Lights
 
-A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in HA mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`components/plan/LampMarks.tsx`).
+A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in HA mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`src/components/plan/LampMarks.tsx`).
 
 ## Not included
 

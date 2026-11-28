@@ -2,7 +2,7 @@
 
 ## Embedded stars
 
-`lib/starData.ts` contains **2,887 real stars**, not procedurally generated points: the Yale Bright Star Catalogue, fifth revised edition (Hoffleit & Warren, 1991), CDS/VizieR **V/50/catalog**, visual magnitude **V <= 5.5**. Credit Yale University Observatory, the catalogue authors and CDS, Strasbourg. Catalogue: <https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50>.
+`src/lib/starData.ts` contains **2,887 real stars**, not procedurally generated points: the Yale Bright Star Catalogue, fifth revised edition (Hoffleit & Warren, 1991), CDS/VizieR **V/50/catalog**, visual magnitude **V <= 5.5**. Credit Yale University Observatory, the catalogue authors and CDS, Strasbourg. Catalogue: <https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50>.
 
 The source was retrieved through the Harvard VizieR mirror on 2026-11-27. The response identifies FK5 J2000 coordinates at epoch J2000 (proper motion already applied to that epoch), the catalogue identifier and the following query:
 
@@ -18,7 +18,7 @@ The source response points to **CDS's catalogue-use/licensing terms**, <https://
 
 ## Coordinates and astronomy
 
-Public angles are **degrees**, longitude east-positive, azimuth clockwise from true north (north 0, east 90). Time arguments are real UTC `Date` instants, not wall-clock strings. `lib/nightsky.ts` is the canonical import for **`bodiesAt` and `SkyBody`**, along with Julian day, sidereal time, precession, horizontal transforms and visibility. `lib/planets.ts` supplies raw equatorial positions and magnitudes. A body has exactly `{ id, name, alt, az, mag }`; the Sun, Moon and five naked-eye planets are returned.
+Public angles are **degrees**, longitude east-positive, azimuth clockwise from true north (north 0, east 90). Time arguments are real UTC `Date` instants, not wall-clock strings. `src/lib/nightsky.ts` is the canonical import for **`bodiesAt` and `SkyBody`**, along with Julian day, sidereal time, precession, horizontal transforms and visibility. `src/lib/planets.ts` supplies raw equatorial positions and magnitudes. A body has exactly `{ id, name, alt, az, mag }`; the Sun, Moon and five naked-eye planets are returned.
 
 - Julian day uses UTC Unix time. Leap seconds and UT1−UTC are ignored.
 - GMST uses the conventional IAU-1982/Meeus polynomial, with local sidereal time = GMST + longitude. `nightsky.test.ts` references J2000's 18.697374558 hours and Meeus, *Astronomical Algorithms*, chapter 12, example 12.a (1987-04-10 00:00 UTC, 13h 10m 46.3668s; tolerance 0.01s).
@@ -30,7 +30,7 @@ Public angles are **degrees**, longitude east-positive, azimuth clockwise from t
 
 ## Tonight and event times
 
-`lib/nightskyTimes.ts` samples solar altitude every 10 minutes over 36 hours and bisects crossings to approximately one second. Rise/set uses −0.833° solar altitude; civil, nautical and astronomical twilight use −6°, −12° and −18°. Body events search 24 hours from the supplied date at five-minute intervals (Moon −0.833° after parallax, planets −0.567°). Transit is refined near the highest sample; null means no interior maximum/crossing in the window. Real atmospheric refraction, terrain and lunar limb geometry dominate the numerical crossing precision; allow minutes rather than seconds observationally.
+`src/lib/nightskyTimes.ts` samples solar altitude every 10 minutes over 36 hours and bisects crossings to approximately one second. Rise/set uses −0.833° solar altitude; civil, nautical and astronomical twilight use −6°, −12° and −18°. Body events search 24 hours from the supplied date at five-minute intervals (Moon −0.833° after parallax, planets −0.567°). Transit is refined near the highest sample; null means no interior maximum/crossing in the window. Real atmospheric refraction, terrain and lunar limb geometry dominate the numerical crossing precision; allow minutes rather than seconds observationally.
 
 Without a timezone argument, the calendar night is defined by **local mean solar time** (longitude/15 hours). From 06:00 solar time it selects the coming night; earlier hours retain the previous evening. This is not an IANA civil-time/DST calculation. Polar day/night and missing twilight crossings return null; the summary uses a zero-length polar-day night or a 24-hour polar-night interval. Planet visibility windows are sampled five-minute spans above 8° and brighter than the heuristic naked-eye limit. Tests cover crossing thresholds and order, approximate Greenwich equinox times, polar cases, longitude/date-line anchors and finite body events.
 
@@ -42,13 +42,13 @@ Optional live fixes come from **Where the ISS at?**, <https://wheretheiss.at/>; 
 
 A process-local single-flight cache shares concurrent requests, caches success 10 seconds and failures 5 seconds. Thus one process requests at most six successful updates a minute (twelve failed attempts a minute), below the provider's published limit. Multiple server processes have independent caches. The fetch has a five-second abort deadline; actual streamed bytes are capped at 16 KiB. Invalid JSON, HTTP failure, missing/invalid fixes and timestamps more than five seconds from requested values produce unavailable, never a fabricated position. Latitude, longitude, altitude, speed, timestamp, footprint and kilometre units are validated. All provider tests inject fetch; none call the real service.
 
-`lib/iss.ts` uses a spherical Earth for look angles and a **circular orbit**, ISS inclination 51.64°, Earth rotation and J2 nodal regression for `issAt`, `issLookAt`, `predictIssPasses` and `trail`. The previous fix resolves northbound/southbound travel; without it the model assumes northbound, which can mirror the wrong branch. This is **not SGP4/TLE**. Expect approximate timing for the next few hours and increasing drift after a day; no measured pass-accuracy guarantee is made. Refresh predictions when a fresh fix arrives. Prediction windows are capped at 48 hours; returned passes include the complete end of a pass already underway or starting before the window ends. Pure geometry tests cover overhead/opposite-side visibility, orbit anchoring, shared trail coordinates, ordered pass crossings and boundary-spanning passes. A geometric pass does not imply visible sunlight: illumination, darkness, weather and obstructions still matter.
+`src/lib/iss.ts` uses a spherical Earth for look angles and a **circular orbit**, ISS inclination 51.64°, Earth rotation and J2 nodal regression for `issAt`, `issLookAt`, `predictIssPasses` and `trail`. The previous fix resolves northbound/southbound travel; without it the model assumes northbound, which can mirror the wrong branch. This is **not SGP4/TLE**. Expect approximate timing for the next few hours and increasing drift after a day; no measured pass-accuracy guarantee is made. Refresh predictions when a fresh fix arrives. Prediction windows are capped at 48 hours; returned passes include the complete end of a pass already underway or starting before the window ends. Pure geometry tests cover overhead/opposite-side visibility, orbit anchoring, shared trail coordinates, ordered pass crossings and boundary-spanning passes. A geometric pass does not imply visible sunlight: illumination, darkness, weather and obstructions still matter.
 
 ## Offline checks
 
 No tests were executed during this implementation. Run:
 
 ```sh
-node --experimental-strip-types --test lib/nightsky.test.ts lib/planets.test.ts lib/nightskyTimes.test.ts lib/stars.test.ts lib/iss.test.ts lib/server/iss.test.ts
+node --experimental-strip-types --test src/lib/nightsky.test.ts src/lib/planets.test.ts src/lib/nightskyTimes.test.ts src/lib/stars.test.ts src/lib/iss.test.ts src/lib/server/iss.test.ts
 npm run typecheck
 ```

@@ -51,7 +51,7 @@ With **reduced motion** on, nobody walks, grows in, bobs or sways at any tier. S
 
 ## For developers
 
-- Pure logic with tests: `lib/presence.ts` (settings validation, name and area matching, sensor discovery, the home/away and room answer, last known room), `lib/presenceWalk.ts` (standing spots and walks on the vacuum floor grid, `lib/vacuumPath.ts`). Tests: `lib/presence.test.ts`, `lib/presenceWalk.test.ts`.
-- `lib/presenceStore.ts` (persisted zustand store), `lib/presenceHooks.ts` (`usePresenceView`: the answer for everybody, a new array only when something changed).
-- 3D: `components/scene/PresenceAvatars.tsx` (placement, one floor grid per storey), `PresenceAvatar.tsx` (one person; moves its group from `useFrame` and calls `keepAlive` only during a walk or grow-in), `presenceFigure.ts` (shared geometry). The letter is a declutter marker (`kind="badge"`).
-- UI: `components/ui/PeopleSheet.tsx` (lazy, opened through `peopleUi.ts`), `PeopleSwitch.tsx` (the Display row), the chips in `LiveBarParts.tsx`; styles in `people.css` and `components/scene/presence.css`.
+- Pure logic with tests: `src/lib/presence.ts` (settings validation, name and area matching, sensor discovery, the home/away and room answer, last known room), `src/lib/presenceWalk.ts` (standing spots and walks on the vacuum floor grid, `src/lib/vacuumPath.ts`). Tests: `src/lib/presence.test.ts`, `src/lib/presenceWalk.test.ts`.
+- `src/lib/presenceStore.ts` (persisted zustand store), `src/lib/presenceHooks.ts` (`usePresenceView`: the answer for everybody, a new array only when something changed).
+- 3D: `src/components/scene/PresenceAvatars.tsx` (placement, one floor grid per storey), `PresenceAvatar.tsx` (one person; moves its group from `useFrame` and calls `keepAlive` only during a walk or grow-in), `presenceFigure.ts` (shared geometry). The letter is a declutter marker (`kind="badge"`).
+- UI: `src/components/ui/PeopleSheet.tsx` (lazy, opened through `peopleUi.ts`), `PeopleSwitch.tsx` (the Display row), the chips in `LiveBarParts.tsx`; styles in `people.css` and `src/components/scene/presence.css`.

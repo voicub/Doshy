@@ -54,6 +54,6 @@ Plain `http` pages cannot always use the clipboard; then Doshy shows the link so
 
 ## Pictures
 
-Each plan has a small top-down picture (`lib/planThumb.ts`, drawn without WebGL). The plan on screen uploads its picture about 30 seconds after the last edit, only if the picture changed, never during a drag, while the tab is hidden or the screensaver is up. Plans never opened on a screen are drawn from their data when the manager shows them. A browser that cannot encode WebP draws the pictures itself instead of uploading.
+Each plan has a small top-down picture (`src/lib/planThumb.ts`, drawn without WebGL). The plan on screen uploads its picture about 30 seconds after the last edit, only if the picture changed, never during a drag, while the tab is hidden or the screensaver is up. Plans never opened on a screen are drawn from their data when the manager shows them. A browser that cannot encode WebP draws the pictures itself instead of uploading.
 
-For developers: the code word is "dashboard" (`/api/db/dashboards`, `lib/activePlan.ts`), the design is in [multi-plan-design.md](multi-plan-design.md).
+For developers: the code word is "dashboard" (`/api/db/dashboards`, `src/lib/activePlan.ts`), the design is in [multi-plan-design.md](multi-plan-design.md).

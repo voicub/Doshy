@@ -99,7 +99,7 @@ class Icons(unittest.TestCase):
         for doshy, mdi in d.MDI_BY_DOSHY_ICON.items():
             with self.subTest(doshy=doshy):
                 self.assertTrue(d.is_icon(mdi), mdi)
-                self.assertRegex(doshy, r"^[a-z0-9-]{1,32}$")  # Doshy's own icon rule (lib/planIdentity.ts)
+                self.assertRegex(doshy, r"^[a-z0-9-]{1,32}$")  # Doshy's own icon rule (src/lib/planIdentity.ts)
 
     def test_plan_icons_of_doshy_are_all_mapped(self):
         for plan_icon in ("house", "building", "garden", "office", "cabin", "garage", "studio", "shop"):

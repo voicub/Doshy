@@ -25,7 +25,7 @@ Saved plans keep loading: all the settings are optional entries in the piece's `
 
 ## Automatic dawn rule
 
-A window curtain has a **sheer** layer (the light net) and a **sun-blocking** layer (the heavy velvet). The sun-blocking layer can close by itself at dawn, even when no browser is open: the dashboard *server* does it (`lib/server/curtainAutomation.ts`, started from `instrumentation.ts`). Pure decisions live in `lib/curtainAuto.ts`; the tests (`lib/curtainAuto.test.ts`, `lib/server/curtainAutomation.test.ts`) use a fake Home Assistant and a fake clock, never the real one.
+A window curtain has a **sheer** layer (the light net) and a **sun-blocking** layer (the heavy velvet). The sun-blocking layer can close by itself at dawn, even when no browser is open: the dashboard *server* does it (`src/lib/server/curtainAutomation.ts`, started from `src/instrumentation.ts`). Pure decisions live in `src/lib/curtainAuto.ts`; the tests (`src/lib/curtainAuto.test.ts`, `src/lib/server/curtainAutomation.test.ts`) use a fake Home Assistant and a fake clock, never the real one.
 
 ### How it works
 
@@ -39,7 +39,7 @@ A window curtain has a **sheer** layer (the light net) and a **sun-blocking** la
 ### What it never does
 
 - Touch any entity other than the sun-blocking layer's own cover. It never touches the sheer layer or anything else.
-- Call any service except `cover.close_cover` and `cover.open_cover`. Both go through the same validated allowlist as the buttons (`lib/haService.ts`, `lib/server/haCall.ts`).
+- Call any service except `cover.close_cover` and `cover.open_cover`. Both go through the same validated allowlist as the buttons (`src/lib/haService.ts`, `src/lib/server/haCall.ts`).
 - Use the *Reverse* switch of the layer: it only changes how the 3D curtain is drawn. "Close" means what Home Assistant calls closed.
 - Act without `HA_URL` / `HA_TOKEN`, with the rule switched off, or on a plan with no such curtains (then it does not even ask Home Assistant).
 
@@ -50,7 +50,7 @@ A window curtain has a **sheer** layer (the light net) and a **sun-blocking** la
 
 ### After installing or changing the setup
 
-`instrumentation.ts` is read once when the server starts: **restart `npm run dev` / `npm start`** after updating, and after changing `.env.local`. Until then the inspector says "The automatic part starts when the dashboard server is restarted." Changes to curtains in the plan are picked up within a minute, no restart needed. In development the server log shows `curtain automation: running ...` once at start and one line per action or problem (no tokens in it).
+`src/instrumentation.ts` is read once when the server starts: **restart `npm run dev` / `npm start`** after updating, and after changing `.env.local`. Until then the inspector says "The automatic part starts when the dashboard server is restarted." Changes to curtains in the plan are picked up within a minute, no restart needed. In development the server log shows `curtain automation: running ...` once at start and one line per action or problem (no tokens in it).
 
 ### Privacy
 

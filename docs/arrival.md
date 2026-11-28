@@ -18,7 +18,7 @@ Two small choreographies for your front door. **Welcome home** switches on the l
 
 ## What Home Assistant gets
 
-The server builds the automation itself from the checked recipe (`lib/automations.ts`), with an id starting `doshy_` (`doshy_arrival_sequence_...`, `doshy_departure_scene_...`) and an alias starting `Doshy: `. Doshy only ever lists, switches or deletes automations whose id starts `doshy_`; yours are never touched.
+The server builds the automation itself from the checked recipe (`src/lib/automations.ts`), with an id starting `doshy_` (`doshy_arrival_sequence_...`, `doshy_departure_scene_...`) and an alias starting `Doshy: `. Doshy only ever lists, switches or deletes automations whose id starts `doshy_`; yours are never touched.
 
 - **Welcome trigger**: a state change of the chosen people to `home`, held for the "stay home" seconds so a GPS flicker at the door does not start it; or a zone `enter` event, with no wait. Conditions are added only if chosen: `sun.sun` below the horizon, and the `zone.home` count below 2 (arrival counted) or below 1 for another zone.
 - **Welcome actions**: each step's wait, then its call. With a turn-off time the run is `restart` (the timer counts from the last arrival), a delay, the optional motion sensor must be `off`, then `turn_off` for what the sequence switched on. Without one, a second arrival during a run is skipped (`single`).
@@ -28,7 +28,7 @@ The server builds the automation itself from the checked recipe (`lib/automation
 
 ## Limits and safety
 
-- **Locks, alarms, garage doors and gates are never touched.** Steps may only name lights, switches, fans, input booleans, covers, media players, climate, scenes and scripts (`lib/scenes.ts`), and a cover that is a garage door, gate or door is refused, as for scenes (`lib/sceneRun.ts`). Goodbye only turns lights off, closes curtains and sets temperatures.
+- **Locks, alarms, garage doors and gates are never touched.** Steps may only name lights, switches, fans, input booleans, covers, media players, climate, scenes and scripts (`src/lib/scenes.ts`), and a cover that is a garage door, gate or door is refused, as for scenes (`src/lib/sceneRun.ts`). Goodbye only turns lights off, closes curtains and sets temperatures.
 - Everything is re-validated on the server against what Home Assistant has: entities exist, numbers inside device limits, `sun.sun` and `zone.home` exist when used, the notification service is one Home Assistant offers, the contact is a door, window or opening sensor, the motion sensor a motion, occupancy or presence sensor. Creating needs `confirm: true` like every recipe.
 - "Only if nobody else is home" cannot mix your home with other zones. Needs `zone.home`.
 - The motion check looks only at the moment the timer ends; earlier movement is not remembered, and an unknown reading leaves the lights on.
@@ -40,16 +40,16 @@ The server builds the automation itself from the checked recipe (`lib/automation
 
 ## For contributors
 
-- `lib/arrival.ts`: types and untrusted-JSON readers (`choreographyOf`, `choreographiesOf`), limits (`MAX_*`, `MIN_AWAY_MINUTES`), plan edits. Choreographies live in `plan.choreographies`, so they export, import, duplicate and undo with the plan.
-- `lib/arrivalOrder.ts`: entrances, `orderArrivalSteps`, grid walk from `lib/vacuumPath.ts`. `lib/arrivalPlay.ts`: pure preview states and times. `lib/arrivalPreview.ts`: the zustand overlay and timers.
-- `lib/automationsArrival.ts`: `validateArrivalRecipe`, `describeArrivalRecipe`, `arrivalAutomationParts`, `choreographyRecipe`; wired through `lib/automations.ts`.
-- `components/ui/ArrivalSheet.tsx`, `ArrivalFields.tsx`, `ArrivalHost.tsx`, `arrivalUi.ts`; entries in `ScenesPanel.tsx` and `sceneCommands.ts`.
+- `src/lib/arrival.ts`: types and untrusted-JSON readers (`choreographyOf`, `choreographiesOf`), limits (`MAX_*`, `MIN_AWAY_MINUTES`), plan edits. Choreographies live in `plan.choreographies`, so they export, import, duplicate and undo with the plan.
+- `src/lib/arrivalOrder.ts`: entrances, `orderArrivalSteps`, grid walk from `src/lib/vacuumPath.ts`. `src/lib/arrivalPlay.ts`: pure preview states and times. `src/lib/arrivalPreview.ts`: the zustand overlay and timers.
+- `src/lib/automationsArrival.ts`: `validateArrivalRecipe`, `describeArrivalRecipe`, `arrivalAutomationParts`, `choreographyRecipe`; wired through `src/lib/automations.ts`.
+- `src/components/ui/ArrivalSheet.tsx`, `ArrivalFields.tsx`, `ArrivalHost.tsx`, `arrivalUi.ts`; entries in `ScenesPanel.tsx` and `sceneCommands.ts`.
 - Invariants: the browser sends a recipe, never raw YAML; the departure check must keep treating `unknown` and `unavailable` as not away; no lock domain in `STEP_DOMAINS`; the preview must stay behind `setReplaying`.
-- Tests: `lib/arrival.test.ts`, `arrivalOrder.test.ts`, `automationsArrival.test.ts` (`arrivalFixture.ts` builds plans).
+- Tests: `src/lib/arrival.test.ts`, `arrivalOrder.test.ts`, `automationsArrival.test.ts` (`arrivalFixture.ts` builds plans).
 
 ## Not verified
 
 - Nothing here was run in this pass: no tests, no live Home Assistant, no browser. Everything above is read from the code.
 - How Home Assistant behaves with the generated triggers (zone `enter` with several people, `for` on a `numeric_state`, `restart` mode) is inferred from its documented behaviour, not observed.
-- The server-side `doshy_` id and alias were confirmed in `lib/automations.ts` and `lib/server/haAutomation.ts`; the exact `describeRecipe` wording was not read.
+- The server-side `doshy_` id and alias were confirmed in `src/lib/automations.ts` and `src/lib/server/haAutomation.ts`; the exact `describeRecipe` wording was not read.
 - Light ordering quality on real plans (stairs are not measured; another storey simply counts later) was not tried.
