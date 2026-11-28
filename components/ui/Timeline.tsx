@@ -22,7 +22,7 @@ function ReplayStrip() {
   const at = useReplay((s) => s.at);
   const playing = useReplay((s) => s.playing);
   const goLive = useReplay((s) => s.goLive);
-  // a portal into the chrome layer: the bar itself sits inside the layer switch's slot on desktop, and the strip must stay positioned against the whole screen
+  // a portal into the top HUD slot (the chrome layer on a compact screen, where the slot has no box): the bar itself sits in the bottom slot, and the strip belongs to the messages under the top row
   return createPortal(
     // not announced on every tick while playing: a screen reader hears it when it appears and whenever the replay is paused or moved by hand
     <div className="rp-strip hud" role="status" aria-live={playing ? "off" : "polite"}>
@@ -30,7 +30,7 @@ function ReplayStrip() {
       <span className="rp-text">Replay mode: controls are off. Showing <b>{fmtWhen(at)}</b></span>
       <button type="button" className="btn primary rp-live" onClick={goLive}>Live</button>
     </div>,
-    document.querySelector(".chrome") ?? document.body,
+    document.querySelector(".hud-top") ?? document.querySelector(".chrome") ?? document.body,
   );
 }
 

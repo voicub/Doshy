@@ -1,0 +1,50 @@
+/*
+ * Stacking ladder and HUD slots: the one place the layer numbers and the reserved screen edges are defined.
+ * New HUD CSS uses these variables instead of a literal z-index or a pixel offset from the screen edge; docs/small-screens.md ("Layers and slots") explains the model.
+ *
+ * Two stacking contexts matter. `.app` holds the scene, `.chrome` (the HUD) and the full-screen layers; `.chrome` is one context of its own, so a number inside it only ranks
+ * against its siblings. A hover label that must clear every HUD card therefore lives in `.tip-layer`, a sibling of `.chrome` ranked at --z-tooltip, not inside a card.
+ */
+:root {
+  /* inside .app */
+  --z-scene: 0;          /* .stage: the 3D canvas or the plan editor */
+  --z-atmosphere: 20;    /* weather and time-of-day tint over the scene */
+  --z-chrome: 50;        /* .chrome: every HUD piece below is inside it */
+  --z-rain: 55;          /* rain over the whole screen */
+  --z-tooltip: 56;       /* .tip-layer: hover labels and scene hover tips, above every HUD card and the media player */
+  --z-fullscreen: 70;    /* Map, mobile editor, cinema bars */
+  --z-modal: 80;         /* the command palette; dialogs and scrims are above (see their sheets) */
+
+  /* inside .chrome */
+  --z-hud: 40;           /* resting widgets: compass, live bar, calendar card, level chips, rail, layer switch, mini player */
+  --z-hud-host: 44;      /* a resting widget that opens its own popover (compass, mini player volume): above its neighbours */
+  --z-panel: 46;         /* slide-over panels and drawers */
+  --z-card: 48;          /* device and camera cards */
+  --z-bar: 52;           /* compact top strip and mode bar */
+  --z-sheet: 53;         /* compact menu sheet */
+  --z-toast: 58;         /* alerts, toasts, notices */
+  --z-menu: 60;          /* drop-downs from the top row, plan list */
+
+  /* HUD geometry for the regular layout (the compact layouts use --strip-h and --dock-h from compactChrome.css) */
+  --hud-edge: 20px;                     /* gap between the screen edge and a floating piece */
+  --hud-gap: 12px;                      /* gap between neighbouring pieces */
+  --dock-bottom: 24px;                  /* the dock's distance from the bottom edge */
+  --dock-box: 46px;                     /* the dock's height */
+  --hud-col-l: 196px;                   /* left column: room rail, compass */
+  --hud-col-r: 304px;                   /* right column: calendar card, live bar */
+}
+@media (pointer: coarse) { :root { --dock-box: 58px; } } /* the dock's buttons are 44px there */
+
+/* derived on .app, not :root: they must see the --top of this element (.app.offline and the compact layouts change it) */
+.app {
+  --hud-bottom: calc(var(--dock-bottom) + var(--dock-box) + var(--hud-gap) + env(safe-area-inset-bottom, 0px)); /* lowest y a floating piece may reach: just above the dock */
+  --topbar-h: calc(var(--top) + 32px);  /* bottom edge of the top row (brand and telemetry) */
+  --hud-top: calc(var(--top) + 52px);   /* first y under the top row for side columns */
+  --hud-top-stack: calc(var(--top) + 46px); /* first y for the centred messages under the top row */
+  --hud-side-l: calc(var(--hud-edge) + max(var(--hud-col-l), var(--hud-col-r)) + var(--hud-gap)); /* what the centred stacks keep clear of at the left ... */
+  --hud-side-r: var(--hud-side-l);                                                                  /* ... and at the right: equal, so they stay centred over the dock */
+}
+/* a panel is open at one side: the centred stacks keep clear of the widest panel (400px) on that side only */
+.app.hud-l-panel { --hud-side-l: calc(var(--hud-edge) + 400px + var(--hud-gap)); }
+.app.hud-r-panel { --hud-side-r: calc(var(--hud-edge) + 400px + var(--hud-gap)); }
+.app.hud-r-panel:has(.stats) { --hud-side-r: calc(var(--hud-edge) + 480px + var(--hud-gap)); } /* the statistics panel is 480px wide */

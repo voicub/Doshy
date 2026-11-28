@@ -11,8 +11,9 @@ const tmp = new Vector3();
  * A DOM label pinned to a 3D position. Replaces drei's <Html>, whose cleanup unmounts its React root synchronously
  * and makes React 19 log "Attempted to synchronously unmount a root while React was already rendering".
  * The label lives in its own root inside the canvas wrapper; unmounting is deferred out of the render phase.
+ * `tip`: a hover tip. It is attached to the HUD's tip layer (components/ui/TipLayer.tsx, above every card and the media player) when there is one; the scene's own layer is under the whole HUD.
  */
-export default function SceneHtml({ position, children }: { position: [number, number, number]; children: ReactNode }) {
+export default function SceneHtml({ position, tip, children }: { position: [number, number, number]; tip?: boolean; children: ReactNode }) {
   const anchor = useRef<Object3D>(null);
   const rootRef = useRef<Root | null>(null);
   const gl = useThree((s) => s.gl);
@@ -24,8 +25,15 @@ export default function SceneHtml({ position, children }: { position: [number, n
   }, []);
 
   useEffect(() => {
-    const parent = gl.domElement.parentElement;
+    const layer = tip ? document.querySelector<HTMLElement>(".tip-layer") : null;
+    const parent = layer ?? gl.domElement.parentElement;
     if (!parent) return;
+    if (layer) {
+      const c = gl.domElement.getBoundingClientRect();
+      const l = layer.getBoundingClientRect();
+      host.style.left = `${c.left - l.left}px`; // the layer covers the app, the canvas may start inside it
+      host.style.top = `${c.top - l.top}px`;
+    }
     parent.appendChild(host);
     const root = createRoot(host);
     rootRef.current = root;

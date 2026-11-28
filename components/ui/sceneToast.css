@@ -1,5 +1,5 @@
 /* The toast after a scene ran: bottom centre, above the dock. Colours and radii come from the HUD tokens in globals.css. */
-.scn-toast { position: absolute; z-index: 58; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: min(520px, calc(100% - 24px)); display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 9px 10px 9px 14px; background: rgb(var(--panel-rgb) / 0.96); font-size: 12.5px; line-height: 1.4; pointer-events: auto; --l: 6px; animation: scn-rise 0.2s var(--ease); }
+.scn-toast { position: absolute; z-index: var(--z-toast); left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: min(520px, calc(100% - 24px)); display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 9px 10px 9px 14px; background: rgb(var(--panel-rgb) / 0.96); font-size: 12.5px; line-height: 1.4; pointer-events: auto; --l: 6px; animation: scn-rise 0.2s var(--ease); }
 @keyframes scn-rise { from { opacity: 0; transform: translate(-50%, 8px); } }
 .scn-toast.warn { border-color: rgb(var(--bad-rgb) / 0.5); }
 .scn-toast-text { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 2px; }

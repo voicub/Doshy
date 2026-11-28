@@ -1,5 +1,5 @@
 /* Media panel (MediaPanel.tsx), mini player (MiniPlayer.tsx) and the dock equaliser */
-.hud.mp { position: absolute; z-index: 46; right: calc(20px + env(safe-area-inset-right, 0px)); top: calc(var(--top) + 52px); width: 380px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
+.hud.mp { position: absolute; z-index: var(--z-panel); right: calc(20px + env(safe-area-inset-right, 0px)); top: calc(var(--top) + 52px); width: 380px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
 @media (prefers-reduced-motion: no-preference) { .hud.mp { animation: slide-in-r 0.3s var(--ease); } }
 .app.cinema .hud.mp, .app.cinema .mini { display: none; }
 .mp-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
@@ -55,8 +55,8 @@
 .mp-rowname { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mp-rowsub { font: 400 10.5px/1.2 var(--mono); letter-spacing: 0.04em; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* mini player: above the dock, centred */
-.mini { position: absolute; z-index: 44; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; width: min(420px, calc(100vw - 16px)); padding: 6px 8px; background: var(--panel); --l: 7px; }
+/* mini player: placed by the .hud-bottom slot (hudSlots.css), the closest piece to the dock */
+.mini { position: relative; z-index: var(--z-hud-host); display: flex; align-items: center; gap: 6px; width: min(420px, calc(100vw - 16px)); padding: 6px 8px; background: var(--panel); --l: 7px; }
 .mini-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--text); min-height: 36px; }
 .mini-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mini-title { font: 500 13px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -64,7 +64,6 @@
 .mini-pop { position: absolute; right: 0; bottom: calc(100% + 6px); width: 240px; padding: 8px 10px; background: rgb(var(--panel-rgb) / 0.96); }
 .mini-err { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); padding: 4px 8px; font: 400 11px/1.3 var(--mono); color: var(--err-text); background: var(--panel-solid); border: 1px solid rgb(var(--bad-rgb) / 0.45); border-radius: var(--r); }
 .mini-prog { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); pointer-events: none; }
-@media (max-width: 900px) { .chrome:has(.mini) .livebar { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); } }
 
 /* equaliser glyph: still unless something plays */
 .eq rect { transform-box: fill-box; transform-origin: bottom; }

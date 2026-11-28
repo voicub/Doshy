@@ -6,7 +6,7 @@
 .occ { flex: none; align-self: center; width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgb(var(--dim-rgb) / 0.55); background: transparent; }
 .occ.on { border-color: var(--accent-hi); background: var(--accent-hi); box-shadow: 0 0 6px 1px rgb(var(--accent-hi-rgb) / 0.7); animation: occ-pulse 2.2s ease-in-out infinite; }
 
-.livebar { position: absolute; right: 20px; bottom: 24px; z-index: 30; width: 304px; max-height: calc(100vh - var(--top) - 120px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; --l: 7px; }
+.livebar { position: relative; z-index: var(--z-hud); width: 304px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; --l: 7px; } /* placed by the .hud-right slot (hudSlots.css); the compact "house now" sheet sets its own box */
 .app.cinema .livebar { display: none; }
 .lb-head { display: flex; align-items: center; gap: 10px; min-height: 24px; }
 .lb-head .label:first-child { color: var(--accent); }

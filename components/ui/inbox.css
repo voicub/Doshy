@@ -1,5 +1,5 @@
 /* inbox: notifications + updates from Home Assistant (right-docked panel, bell chip, toast) */
-.hud.inbox { position: absolute; z-index: 46; right: 20px; top: calc(var(--top) + 52px); width: 380px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
+.hud.inbox { position: absolute; z-index: var(--z-panel); right: 20px; top: calc(var(--top) + 52px); width: 380px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
 @media (prefers-reduced-motion: no-preference) { .hud.inbox { animation: slide-in-r 0.3s var(--ease); } }
 .app.cinema .hud.inbox, .app.cinema .inbox-toast { display: none; }
 .inbox-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--accent-line); }
@@ -49,8 +49,8 @@
 @media (prefers-reduced-motion: no-preference) { .t-inbox.new { animation: inbox-pulse 1.6s ease-out 1; } }
 @keyframes inbox-pulse { 0% { box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.9), 0 0 14px rgb(var(--accent-rgb) / 0.5); } 100% { box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0), 0 0 0 rgb(var(--accent-rgb) / 0); } }
 
-/* toast: one at a time, just under the telemetry bar */
-.inbox-toast { position: absolute; z-index: 47; right: 20px; top: calc(var(--top) + 44px); width: 320px; max-width: calc(100vw - 40px); display: flex; align-items: stretch; gap: 4px; padding: 6px 6px 6px 12px; background: var(--panel); }
+/* toast: one at a time. Regular layout: first in the .hud-right slot, above the calendar card (hudSlots.css); compact: just under the strip (alerts.css) */
+.inbox-toast { position: absolute; z-index: var(--z-card); right: 20px; top: calc(var(--top) + 44px); width: 320px; max-width: calc(100vw - 40px); display: flex; align-items: stretch; gap: 4px; padding: 6px 6px 6px 12px; background: var(--panel); }
 @media (prefers-reduced-motion: no-preference) { .inbox-toast { animation: slide-in-r 0.3s var(--ease); } }
 .inbox-toast-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 4px 0; }
 .inbox-toast-main strong { font: 600 11.5px/1.3 var(--mono); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

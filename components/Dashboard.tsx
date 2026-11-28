@@ -22,6 +22,9 @@ import { washdataOf } from "@/lib/washdata";
 import Dock from "./ui/Dock";
 import SyncStatus from "./ui/SyncStatus";
 import OfflineClient from "./OfflineClient";
+import UpdateToast from "./ui/UpdateToast";
+import TipLayer from "./ui/TipLayer";
+import "./ui/hudSlots.css";
 import Letterbox from "./ui/Letterbox";
 import LiveBar from "./ui/LiveBar";
 import LevelSwitcher from "./ui/LevelSwitcher";
@@ -139,10 +142,11 @@ export default function Dashboard() {
   const washDevice = useStore((s) => !!device && !!washdataOf(s.states, device.entity));
   const status: HaStatus = haError ? "offline" : entities === 0 ? "loading" : "online";
   const rightEdgeFree = !stats && !energy && !inbox && !roomSheet && !media && !cal;
+  const rightPanel = !rightEdgeFree || isolated; // a panel owns the right edge: the centred stacks keep clear of it (app/layers.css)
   const toggleCatalog = () => { setLeft(null); setCatalog((c) => !c); };
 
   return (
-    <div className={`app view-${view} ${cinema ? "cinema" : ""} ${multiLevel ? "multi-level" : ""} ${haError ? "offline" : ""}`}>
+    <div className={`app view-${view} ${cinema ? "cinema" : ""} ${multiLevel ? "multi-level" : ""} ${haError ? "offline" : ""} ${left || catalog ? "hud-l-panel" : ""} ${rightPanel ? "hud-r-panel" : ""}`}>
       <section className="stage" key={view === "plan" ? "plan" : "scene"}>{view === "plan" ? <Editor2D /> : <Scene3D />}</section>
       <Atmosphere view={view} />
 
@@ -154,21 +158,31 @@ export default function Dashboard() {
           </div>
         )}
         {!compact && <Brand status={status} entities={entities} onPlans={lp.openPlans} />}
-        <SyncStatus />
         <OfflineClient />
         <LevelSwitcher />
         {compact ? <CompactStrip status={status} lit={litCount} total={linked.length} live={live} /> : <TelemetryBar lit={litCount} total={linked.length} climate={!!climate} onClimate={lp.toggleClimate} />}
         {compact && (menu || plansSheet || (house && live)) && <div className="csheet-scrim" aria-hidden onPointerDown={() => useChromeUi.setState({ menu: false, house: false, plans: false })} />}
-        {live && !left && !(compact && open.size > 0) && <CompassHud />}
-        {(compact ? live && open.size === 0 : view !== "plan" && !left && !catalog) && <RoomRail compact={!live} loading={status === "loading"} />}
-        {live && linked.length === 0 && status !== "loading" && (
-          <p className="dock-hint hud">Link furniture to Home Assistant lights in Home Assistant mode and they will glow here.</p>
-        )}
-        {live && !compact && <div className="layer-slot">{replayOpen && <Timeline />}<LiveLayerSwitch /></div>}
-        {live && !compact && <LevelViewToggle />}
-        {live && !compact && rightEdgeFree && <LiveBar />}
+        <div className="hud-slot hud-left">
+          {live && !left && !(compact && open.size > 0) && <CompassHud />}
+          {(compact ? live && open.size === 0 : view !== "plan" && !left && !catalog) && <RoomRail compact={!live} loading={status === "loading"} />}
+        </div>
+        <div className="hud-slot hud-bottom">
+          <SceneToast />
+          <GraphicsNotice onOpen={openGraphics} />
+          <UpdateToast />
+          {live && !compact && <LevelViewToggle />}
+          {live && !compact && <div className="layer-slot">{replayOpen && <Timeline />}<LiveLayerSwitch /></div>}
+          {live && linked.length === 0 && status !== "loading" && (
+            <p className="dock-hint hud">Link furniture to Home Assistant lights in Home Assistant mode and they will glow here.</p>
+          )}
+          {live && !compact && <MiniPlayer />}
+        </div>
+        <div className="hud-slot hud-right">
+          <InboxToast />
+          {live && !compact && rightEdgeFree && !isolated && <LiveBar />}
+          {live && !compact && rightEdgeFree && !isolated && <CalendarCard />}
+        </div>
         {live && compact && house && <LiveBar sheet={() => useChromeUi.getState().setHouse(false)} />}
-        {live && !compact && rightEdgeFree && !isolated && <CalendarCard />}
         {live && compact && replayOpen && <Timeline />}
         {view === "furniture" && catalog && <CatalogDrawer onClose={() => setCatalog(false)} />}
         <LeftPanels lp={lp} view={view} />
@@ -177,19 +191,18 @@ export default function Dashboard() {
         {inbox && <InboxPanel />}
         {cal && <CalendarPanel />}
         {live && <MediaPanel />}
-        {live && !compact && <MiniPlayer />}
-        {live && !compact && !left && <div className="hh-chip-slot"><HomeHealthChip /><AdvisorToday /></div>}
-        <AlertBanner />
-        <InboxToast />
-        <SceneToast />
+        <div className="hud-slot hud-top">
+          {live && !compact && !left && <div className="hh-chip-slot"><HomeHealthChip /><AdvisorToday /></div>}
+          <AlertBanner />
+          <SyncStatus />
+          <PlanNotices />
+          {live && <RoomIsolate />}
+        </div>
         {people && <PeopleSheet />}
-        <PlanNotices />
         {compact && plansSheet && <PlanSheet onNew={() => lp.openPlans({ do: "new" })} onManage={() => lp.openPlans()} />}
         <WashWatch />
-        <GraphicsNotice onOpen={openGraphics} />
         <DeviceCardPanels cards={cards} isWasher={washDevice} openClimate={openClimate} />
         <RoomDevices />
-        {live && <RoomIsolate />}
         {view === "plan" && (tool === "door" || tool === "window") && <OpeningToolbar />}
         {view === "plan" && tool === "pillar" && <PillarToolbar />}
         {view === "plan" && tool === "wall" && <WallToolbar />}
@@ -202,6 +215,7 @@ export default function Dashboard() {
         <WalkHud />
       </div>
 
+      <TipLayer />
       <RainOverlay />
       <Letterbox />
       {palette && <CommandPalette onClose={() => setPalette(false)} onHelp={() => setHelp(true)} onBrowser={lp.openBrowser} onClimate={() => openClimate()} onDevice={(entity) => cards.openDevice({ entity })} onStats={() => setStats(true)} onPlex={lp.openPlex} onBuilding={lp.openBuilding} onSite={lp.openSite} onDaylight={lp.openDaylight} onTrace={lp.openTrace} onData={lp.openData} onGraphics={openGraphics} onPlans={lp.openPlans} onScenes={lp.openScenes} />}

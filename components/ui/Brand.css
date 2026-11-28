@@ -1,5 +1,5 @@
 /* Brand mark (reactor + wordmark) and the Home Assistant connection status */
-.brand { position: absolute; top: var(--top); left: calc(20px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 7px; }
+.brand { position: absolute; z-index: var(--z-menu); top: var(--top); left: calc(20px + env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 7px; } /* its plan list rises above the cards under the top row */
 .brand-row { display: flex; align-items: center; gap: 11px; }
 .wordmark { margin: 0; font: 600 13px/1 var(--mono); letter-spacing: 0.44em; color: var(--text); }
 .reactor { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--accent); animation: breathe 4.5s ease-in-out infinite; }

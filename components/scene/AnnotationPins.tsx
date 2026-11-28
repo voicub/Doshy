@@ -70,7 +70,7 @@ export default function AnnotationPins() {
     <>
       <instancedMesh key={pins.length} ref={mesh} args={[pin(), material, pins.length]} frustumCulled={false} onPointerMove={on} onPointerOut={() => setShown(null)} onClick={(e) => { e.stopPropagation(); on(e); }} />
       {tip && (
-        <SceneHtml position={[tip.x, tip.floor + LIFT, tip.y]}>
+        <SceneHtml tip position={[tip.x, tip.floor + LIFT, tip.y]}>
           <div className="ann-tip" role="status">{tip.text}</div>
         </SceneHtml>
       )}

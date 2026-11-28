@@ -2,17 +2,11 @@
 import { useEffect } from "react";
 import { startOfflineWorker } from "@/lib/offlineWorker";
 import OfflineChip from "./ui/OfflineChip";
-import UpdateToast from "./ui/UpdateToast";
 
-/** Registers the offline worker (production builds only, see lib/offlineWorker.ts) and draws its two bits of HUD: the offline chip and the new-version toast. */
+/** Registers the offline worker (production builds only, see lib/offlineWorker.ts) and draws the offline chip. The new-version toast (UpdateToast) sits in the bottom HUD slot, see Dashboard. */
 export default function OfflineClient() {
   useEffect(() => {
     void startOfflineWorker();
   }, []);
-  return (
-    <>
-      <OfflineChip />
-      <UpdateToast />
-    </>
-  );
+  return <OfflineChip />;
 }

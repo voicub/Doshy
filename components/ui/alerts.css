@@ -1,7 +1,7 @@
 /* alerts: the strip under the top bar for a leak, smoke, an open door or an alarm. Solid red or amber with dark or white text (AA), no blur, no animation: it must read at once and cost nothing on a Pi. */
 .alert-banner {
   --ab-bg: var(--lg-b3261e); --ab-fg: #fff; --ab-line: var(--lg-ffb4a8); --ab-btn-line: rgb(var(--fg-rgb) / 0.75); --ab-hover: rgb(var(--fg-rgb) / 0.2);
-  position: absolute; z-index: 58; left: 50%; top: calc(var(--top) + 46px); transform: translateX(-50%);
+  position: absolute; z-index: var(--z-toast); left: 50%; top: calc(var(--top) + 46px); transform: translateX(-50%);
   width: min(760px, calc(100% - 32px));
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 8px 8px 14px;
   background: var(--ab-bg); color: var(--ab-fg); border: 1px solid var(--ab-line); border-radius: var(--r);

@@ -1,5 +1,5 @@
 /* calendar: right-docked panel + top-bar chip */
-.hud.cal { position: absolute; z-index: 46; right: 20px; top: calc(var(--top) + 52px); width: 400px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
+.hud.cal { position: absolute; z-index: var(--z-panel); right: 20px; top: calc(var(--top) + 52px); width: 400px; max-width: calc(100vw - 40px); max-height: calc(100vh - var(--top) - 160px); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--panel); }
 @media (prefers-reduced-motion: no-preference) { .hud.cal { animation: slide-in-r 0.3s var(--ease); } }
 .app.cinema .hud.cal { display: none; }
 
@@ -91,7 +91,7 @@
 }
 
 /* the glanceable card on the Live view */
-.hud.cal-card { position: absolute; z-index: 40; right: 20px; top: calc(var(--top) + 52px); width: 260px; max-width: calc(100vw - 40px); display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 10px; background: rgb(var(--panel-rgb) / calc(0.88 * var(--panel-k))); }
+.hud.cal-card { position: relative; z-index: var(--z-hud); width: 260px; max-width: calc(100vw - 40px); display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 10px; background: rgb(var(--panel-rgb) / calc(0.88 * var(--panel-k))); } /* placed by the .hud-right slot (hudSlots.css) */
 @media (prefers-reduced-motion: no-preference) { .hud.cal-card { animation: slide-in-r 0.3s var(--ease); } }
 .app.cinema .hud.cal-card { display: none; }
 .cal-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

@@ -16,7 +16,7 @@
 .t-cond { max-width: 11ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 400; letter-spacing: 0.1em; }
 .t-forced { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 5px var(--accent); }
 .t-sun .t-val { color: var(--muted); }
-.t-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 168px; display: flex; flex-direction: column; padding: 4px; background: var(--panel); animation: rise 0.15s var(--ease); }
+.t-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-menu); min-width: 168px; display: flex; flex-direction: column; padding: 4px; background: var(--panel); animation: rise 0.15s var(--ease); }
 .t-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 28px; padding: 0 9px; border-radius: var(--r); font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .t-item small { font-size: 9px; letter-spacing: 0.08em; text-transform: lowercase; opacity: 0.8; }
 .t-item:hover, .t-item:focus-visible { color: var(--text); background: var(--accent-soft); }
@@ -48,7 +48,11 @@
 .t-sect { padding: 9px 9px 5px; font: 500 9.5px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
 .t-sect:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--accent-line); }
 @media (max-width: 1500px) { .t-season .t-name { display: none; } }
-.app .telemetry { right: calc(20px + env(safe-area-inset-right, 0px)); }
+/* the row must end before the brand (a 260px column at the left: wordmark, plan chip, status): tighter cells at 1920, then the least needed cells give way as the screen narrows */
+@media (max-width: 1960px) { .telemetry > *:not(.t-weather), .t-wx, .t-climate, .t-open { padding-inline: 6px; } .telemetry .seg { padding: 0 2px; } }
+@media (max-width: 1360px) { .t-pressure { display: none; } }
+@media (max-width: 1240px) { .t-real, .t-season { display: none; } }
+.app .telemetry { right: calc(20px + env(safe-area-inset-right, 0px)); z-index: var(--z-menu); } /* its drop-down menus rise above the cards under the top row */
 @media (pointer: coarse) {
   .telemetry { height: var(--touch); }
   .telemetry .t-btn, .telemetry .seg button, .telemetry .t-cell { height: var(--touch); }

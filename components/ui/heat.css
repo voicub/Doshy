@@ -9,8 +9,6 @@
 .hl-scale .label { flex: none; margin-right: 4px; color: var(--accent); }
 .hl-bar { flex: 1; min-width: 60px; height: 10px; border: 1px solid var(--accent-line); border-radius: var(--r); }
 .hl-end { flex: none; font: 500 11px/1 var(--mono); letter-spacing: 0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
-/* the mini player sits at the same spot as this stack: lift the stack above it while music plays */
-.app:has(.mini) .layer-slot { bottom: calc(82px + 58px + env(safe-area-inset-bottom, 0px)); }
 .hl-hint { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--accent-line); }
 .hl-text { margin: 0; font: 400 11px/1.45 var(--mono); letter-spacing: 0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
 .hl-key { display: flex; align-items: flex-start; gap: 8px; margin: 0; font: 400 10.5px/1.45 var(--mono); letter-spacing: 0.03em; color: var(--muted); }
