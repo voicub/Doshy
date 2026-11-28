@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { MAX_MOBILE, allCards, cleanMobileDashboard } from "@/lib/mobile";
 import { createDashboard, parseCreateBody, softDeleteDashboard } from "@/lib/db/dashboards";
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import {
   MOBILE_UNDO_WINDOW_MS,
   createMobile,
@@ -21,7 +21,7 @@ import {
   undeleteMobile,
 } from "@/lib/db/mobile";
 import { putPlan } from "@/lib/db/plans";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number, code?: string) => (e: unknown) => e instanceof HttpError && e.status === status && (code === undefined || e.code === code);
 const make = (db: Parameters<typeof createMobile>[0], body: unknown = {}, now = 1000) => createMobile(db, parseMobileCreate(body), now);

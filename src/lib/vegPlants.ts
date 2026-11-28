@@ -1,5 +1,5 @@
 import { TILE, type Level, type Mesh, type SpeciesDef } from "./vegBuilder";
-import type { Rng, V3 } from "./mathUtil";
+import type { Rng, V3 } from "@/core/utils/math-util.utils";
 import { ball, blades, fronds, petioled, tree, vines } from "./vegPlantFamilies";
 import { bush, columnar, nodes, pads, spikes } from "./vegPlantFamilies2";
 import { barrel, bonsai, canes, dried, eucalyptus, hangingBasket, orchid, pampas, panel, succulents, terrarium, topiary } from "./vegPlantFamilies3";

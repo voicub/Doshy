@@ -14,11 +14,15 @@ const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;
 function boundaryProblem(from, spec, { relative }) {
   const here = featureOf(from);
   const { kind, target } = resolveSpecifier(from, spec);
-  if (from.startsWith('src/core/') && kind === 'repo') {
-    if (target.startsWith('src/features/'))
-      return 'core never imports a feature: move the shared piece into core or behind a domain interface';
-    if (/^src\/(lib|components|app)\//.test(target))
-      return 'core never imports legacy code (src/lib, src/components, src/app): migrate the piece into core first';
+  // the composition root wires every feature and core service on purpose
+  if (from.startsWith('src/core/di/')) return null;
+  if (from.startsWith('src/core/') && kind === 'repo' && target.startsWith('src/features/'))
+    return 'core never imports a feature: move the shared piece into core or behind a domain interface';
+  if (kind === 'repo' && /^src\/core\/di\/container\.server$|\.server\.module$/.test(target)) {
+    const browser =
+      /^src\/(core\/(components|hooks)|components)\//.test(from) ||
+      ['application', 'presentation'].includes(here?.layer);
+    if (browser) return 'browser code never imports the server container or a server module';
   }
   if (from.startsWith('src/lib/') && kind === 'repo' && /^src\/(components|app)\//.test(target))
     return 'src/lib never imports src/components or src/app';
@@ -97,6 +101,31 @@ const imports = {
   },
 };
 
+const legacyImports = {
+  meta: { type: 'suggestion', schema: [], messages: { m: '{{ text }}' } },
+  create(context) {
+    const from = toRepoPath(context);
+    if (!/^src\/(features|core)\//.test(from) || from.startsWith('src/core/di/')) return {};
+    const check = (node, spec) => {
+      if (typeof spec !== 'string') return;
+      const { kind, target } = resolveSpecifier(from, spec);
+      if (kind === 'repo' && /^src\/(lib|components|app)\//.test(target))
+        context.report({
+          node,
+          messageId: 'm',
+          data: {
+            text: `depends on legacy code "${spec}": migrate it (docs/architecture/feature-map.json) or invert the dependency`,
+          },
+        });
+    };
+    return {
+      ImportDeclaration: (n) => check(n, n.source.value),
+      ExportNamedDeclaration: (n) => n.source && check(n, n.source.value),
+      ExportAllDeclaration: (n) => check(n, n.source.value),
+    };
+  },
+};
+
 const filename = {
   meta: { type: 'problem', schema: [], messages: { m: '{{ text }}' } },
   create(context) {
@@ -117,4 +146,4 @@ const filename = {
   },
 };
 
-export default { rules: { imports, filename } };
+export default { rules: { imports, filename, 'legacy-imports': legacyImports } };

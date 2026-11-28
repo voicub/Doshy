@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { Trace } from "@/lib/designTypes";
 import { useStore } from "@/lib/store";
 import { OPACITY_RANGE } from "@/lib/trace";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { Block, Switch } from "@/components/ui/SiteBits";
 import { putTrace } from "./traceEdit";
 import { useTraceUi } from "./traceUi";

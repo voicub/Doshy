@@ -1,4 +1,4 @@
-import { bytesResponse } from "@/lib/server/bytesResponse";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 import { failure, gate, polyHaven } from "@/lib/server/polyhavenService";
 import { isAssetId } from "@/lib/polyhaven";
 import { sniffImage } from "@/lib/siteTiles";

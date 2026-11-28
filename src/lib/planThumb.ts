@@ -1,4 +1,4 @@
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { firstLevelId, levelIdOf } from "./levels";
 import type { Plan, Pt } from "./types";
 

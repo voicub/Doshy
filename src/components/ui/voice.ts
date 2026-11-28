@@ -1,5 +1,5 @@
 "use client";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 /** The slice of the browser's speech recognizer that the command box uses. */
 type Recognizer = {

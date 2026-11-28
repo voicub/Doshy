@@ -1,7 +1,7 @@
 "use client";
 import { createContext, createElement, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motionLevel, tweenAt, tweenMs, type MotionCeiling, type MotionLevel } from "@/lib/mobileMotion";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 
 /**
  * The shared motion system of mobile dashboards (docs/mobile.md, "Motion"). One number decides how much moves: the lowest of the dashboard's own ceiling

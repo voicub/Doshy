@@ -1,7 +1,7 @@
 "use client";
 import { LightbulbFilamentIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { pendingCount } from "@/lib/routinesPrefs";
 import { useRoutines } from "@/lib/routinesStore";
 import { useStore } from "@/lib/store";

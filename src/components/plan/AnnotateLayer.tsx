@@ -7,7 +7,7 @@ import { dist, formatLength } from "@/lib/measure";
 import type { Snapped } from "@/lib/measureSnap";
 import { useStore } from "@/lib/store";
 import type { Plan, Pt } from "@/lib/types";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import AnnotateMarks from "./AnnotateMarks";
 import { Catcher, SnapMarker, Tag } from "./MeasureMarks";
 import { useFinishKeys, useLayerPointer, useSnap } from "./MeasurePointer";

@@ -4,9 +4,9 @@ import { MAX_FLOOR_PHOTO_BYTES } from "@/lib/floorPhoto";
 import { isRadiance, PH_LIMITS } from "@/lib/polyhaven";
 import { readMaterial } from "@/lib/polyhavenMaterial";
 import { sniffImage } from "@/lib/siteTiles";
-import { HttpError } from "./errors";
-import { all, one, run, tx, type Row } from "./sql";
-import { cleanText } from "./text";
+import { HttpError } from "@/core/services/http/http.errors";
+import { all, one, run, tx, type Row } from "@/core/services/db/sql.utils";
+import { cleanText } from "@/core/services/db/text.utils";
 
 export const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 export const MAX_RESOURCE_BYTES = 25 * 1024 * 1024;

@@ -1,8 +1,8 @@
-import { allowHome, HaWebSocket, haFailure, haFor, resolveHa } from "@/lib/haServer";
+import { allowHome, HaWebSocket, haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 import { parseAgents } from "@/lib/assist";
 import { wsCommand } from "@/lib/haNotify";
-import { refuse } from "@/lib/db/http";
-import { isRecord } from "@/lib/guards";
+import { refuse } from "@/core/services/http/http.utils";
+import { isRecord } from "@/core/utils/guards.utils";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {

@@ -1,11 +1,11 @@
 import { isCalendarEntity } from "@/lib/calendar";
-import { MAX_HOMES } from "@/lib/db/connections";
-import { HttpError } from "@/lib/db/errors";
-import { refuse } from "@/lib/db/http";
-import { errorMessage, isRecord } from "@/lib/guards";
-import { haFailure, haFetchFor, HOME_HEADER } from "@/lib/haServer";
-import type { HaFetch } from "@/lib/server/haCall";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { MAX_HOMES } from "@/core/services/home-assistant/ha-connections.utils";
+import { HttpError } from "@/core/services/http/http.errors";
+import { refuse } from "@/core/services/http/http.utils";
+import { errorMessage, isRecord } from "@/core/utils/guards.utils";
+import { haFailure, haFetchFor, HOME_HEADER } from "@/core/services/home-assistant/ha-server.utils";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

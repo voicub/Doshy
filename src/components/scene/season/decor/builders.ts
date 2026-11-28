@@ -1,6 +1,6 @@
 import type { HolidayId } from "@/lib/season";
 import { RAIL_TOP, decorSpots, type Anchors, type Mount } from "@/components/scene/season/anchors";
-import { rngOf, type V3 } from "@/lib/mathUtil";
+import { rngOf, type V3 } from "@/core/utils/math-util.utils";
 import { emptyBatch, strand, type Batch } from "./batch";
 
 type DecorCtx = { a: Anchors; /** the garden environment is shown */ garden: boolean; /** it is snowing */ snowing: boolean };

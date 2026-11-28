@@ -2,7 +2,7 @@
 import { CheckIcon, PauseIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
 import { ago } from "@/lib/running";
 import { durationWords, programLabel, readyAbout, remainingWords, type WashView } from "@/lib/washdata";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 const fmtNum = (n: number, digits = 2) => String(Math.round(n * 10 ** digits) / 10 ** digits);
 const fmtW = (w: number) => `${w >= 100 ? Math.round(w) : Math.round(w * 10) / 10} W`;

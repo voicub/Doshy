@@ -2,7 +2,7 @@
 import { pointInShape, polygonCentroid } from "./siteGeom";
 import { hexOr, type RGB } from "./siteMeshBase";
 import { NO_UV, UP, newBuf, push, clean, triangulate, type Buf } from "./siteMeshBuf";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { insideAny, type GroundFn } from "./siteMeshGround";
 import type { RoadKind, SiteArea, SiteRoad, XY } from "./siteTypes";
 

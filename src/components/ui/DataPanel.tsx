@@ -1,9 +1,9 @@
 "use client";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { BackupSection, FilesSection, KeptSection, VersionsSection } from "./DataSections";
 import { SyncLine, When, size } from "./DataBits";
 import EverythingSection from "./EverythingSection";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import useDataPanel from "./useDataPanel";
 import "./dataPanel.css";
 

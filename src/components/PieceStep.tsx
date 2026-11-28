@@ -1,6 +1,6 @@
 "use client";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import NumField from "./ui/NumField";
 
 export const toCm = (m: number) => Math.round(m * 1000) / 10;

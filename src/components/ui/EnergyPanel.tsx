@@ -6,8 +6,8 @@ import { useStore } from "@/lib/store";
 import { useEnergySources } from "@/lib/useEnergy";
 import EnergyInsights from "./EnergyInsights";
 import EnergySourcesSection from "./EnergySources";
-import HudPanel from "./HudPanel";
-import MonoLabel from "./MonoLabel";
+import HudPanel from "@/core/components/ui/hud-panel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./energy.css";
 
 const NODE_LABEL: Record<SankeyNode["id"], string> = { solar: "Solar", battery: "Battery", grid: "Grid", home: "Home", ev: "EV", charge: "Charging", export: "To grid" };

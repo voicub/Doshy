@@ -2,7 +2,7 @@
 // conversation that makes "and the kitchen too" work, and which devices changed afterwards. Pure; the node test runner loads this file directly (.ts imports).
 // Home Assistant's REST API (https://developers.home-assistant.io/docs/intent_conversation_api/): POST /api/conversation/process with `text`, `language`, `agent_id`,
 // `conversation_id`; the answer is `{ response: { response_type, language, data, speech: { plain: { speech } } }, conversation_id, continue_conversation }`.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { HAState } from "./ha";
 
 export const MAX_TEXT = 500;

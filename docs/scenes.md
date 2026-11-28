@@ -15,7 +15,7 @@ A scene is a named set of device targets over the devices linked in the **active
 
 ### `POST /api/ha/scene`
 
-Body `{ actions: [{ domain, service, entity_id, data? }] }`, at most 40 (longer scenes are sent in several batches). Every action passes the same strict validation as `/api/ha/service` (`src/lib/haService.ts`, bounded by the entity's own limits). `scene.turn_on` and `script.turn_on` are only accepted here, without arguments. One invalid action refuses the whole batch (400, nothing sent). Otherwise the reply is `{ ok, results: [{ ok, error? }] }`, one entry per action, so a lamp that is offline is reported without stopping the curtains; an entity Home Assistant does not know is reported and not called. Same-origin check, 30 runs a minute. Code: `src/lib/sceneRun.ts` (validation), `src/lib/server/haBatch.ts` (run).
+Body `{ actions: [{ domain, service, entity_id, data? }] }`, at most 40 (longer scenes are sent in several batches). Every action passes the same strict validation as `/api/ha/service` (`src/core/services/home-assistant/ha-service-call.utils.ts`, bounded by the entity's own limits). `scene.turn_on` and `script.turn_on` are only accepted here, without arguments. One invalid action refuses the whole batch (400, nothing sent). Otherwise the reply is `{ ok, results: [{ ok, error? }] }`, one entry per action, so a lamp that is offline is reported without stopping the curtains; an entity Home Assistant does not know is reported and not called. Same-origin check, 30 runs a minute. Code: `src/lib/sceneRun.ts` (validation), `src/lib/server/haBatch.ts` (run).
 
 ## Automation from the model ("Make it do something...")
 

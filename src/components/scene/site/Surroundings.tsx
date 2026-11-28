@@ -13,7 +13,7 @@ import { SITE_U } from "./siteShader";
 import { useSiteWorld, type SiteWorld } from "./siteWorld";
 import { useSurroundings, type SurroundingsInput } from "./useSurroundings";
 import { useCityPrepared } from "./useCityPrepared";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useCityState } from "@/lib/siteCityStore";
 
 const MAX_BUILDINGS = 1200;

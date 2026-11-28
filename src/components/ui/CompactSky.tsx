@@ -2,7 +2,7 @@
 import { FilmSlateIcon } from "@phosphor-icons/react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import { toggleReplay, useReplay } from "@/lib/replay";
-import { useChromeUi } from "./chromeUi";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import type { ReactNode } from "react";
 import { HOLIDAY_IDS, HOLIDAY_LABEL, SEASONS } from "@/lib/season";
 import { useSkySettings } from "@/lib/sky";
@@ -12,7 +12,7 @@ import { WIND_PRESETS, compass8 } from "@/lib/wind";
 import { useDeclutter } from "@/components/scene/declutterState";
 import LevelViewToggle from "./LevelViewToggle";
 import LiveLayerSwitch from "./LiveLayerSwitch";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 import { TIME_CHOICES, WEATHER_CHOICES, setTimeChoice, type TimeChoice } from "./skyControls";
 import { RealSkyRow, WeatherSourceChoices, moonText } from "./RealSky";
 import SeasonPreview from "./SeasonPreview";

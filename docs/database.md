@@ -9,11 +9,11 @@ The routes have no sign-in, like `/api/ha/*`: run the dashboard on a trusted net
 ## Connection
 
 - One module-level connection, cached on `globalThis` (Next dev re-evaluates modules on hot reload).
-- WAL, `synchronous = NORMAL`, `busy_timeout = 5000`, `foreign_keys = ON`; prepared statements are cached per connection (`src/lib/db/sql.ts`); writes use `BEGIN IMMEDIATE`.
+- WAL, `synchronous = NORMAL`, `busy_timeout = 5000`, `foreign_keys = ON`; prepared statements are cached per connection (`src/core/services/db/sql.utils.ts`); writes use `BEGIN IMMEDIATE`.
 - Start-up runs `PRAGMA quick_check(1)` (walks every b-tree page and stops at the first problem; about 22 ms for a 50 MB file, so it is not deferred). A file that is not a database, or fails the check, is moved to `housey.db.corrupt-<time>` (with its `-wal` / `-shm`) and a new one starts. Other failures (busy, read-only disk, a schema from a newer build) leave the file alone and the routes answer 503; the dashboard keeps working from the browser's copy.
 - A daily backup (`VACUUM INTO`, once per UTC day, only when the server has been idle for 10 s) goes to `backups/housey-YYYY-MM-DD.db` next to the database; the newest 7 are kept. Right after it, plans deleted more than 7 days ago are purged (`purgeDashboards`). A safety copy `housey-before-import-<ms>.db` (newest 3 kept) is made before a backup import, and **`housey-before-v<N>-<ms>.db` (newest 3 kept) right before a schema migration changes an existing database** (also for a connection that was opened before a hot reload added the migration; if the copy cannot be made the database is not migrated). `VACUUM INTO` is synchronous: it holds the server's event loop for about 150 ms per 27 MB of data (every other request waits), which is why the daily one waits for a quiet moment. The timers are `unref`'d and live on the connection's `globalThis` slot, so a hot reload never starts a second set.
 
-## Schema (`PRAGMA user_version`, forward-only migrations in `src/lib/db/migrations.ts`)
+## Schema (`PRAGMA user_version`, forward-only migrations in `src/core/services/db/migrations.registry.ts`)
 
 Each migration runs in its own transaction together with its version bump. Never edit a shipped migration: add one.
 

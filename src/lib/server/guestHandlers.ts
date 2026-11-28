@@ -5,22 +5,22 @@
 // belongs to a deleted plan answers the same 404, so an address cannot be probed for which of those it is. Nothing here reads or changes anything but its own link.
 import type { DatabaseSync } from "node:sqlite";
 import { cleanPiece, type CustomPiece } from "@/lib/customCatalog";
-import { homeOfPlan } from "@/lib/db/connections";
-import { HttpError } from "@/lib/db/errors";
-import { checkSameOrigin, dbFor, readJson } from "@/lib/db/http";
+import { homeOfPlan } from "@/core/services/home-assistant/ha-connections.utils";
+import { HttpError } from "@/core/services/http/http.errors";
+import { checkSameOrigin, dbFor, readJson } from "@/core/services/http/http.utils";
 import { getPlan, getPlanRev } from "@/lib/db/plans";
 import { ID_RE, getResource, getResourceInfo, listResources } from "@/lib/db/resources";
-import { one } from "@/lib/db/sql";
-import { cleanText } from "@/lib/db/text";
+import { one } from "@/core/services/db/sql.utils";
+import { cleanText } from "@/core/services/db/text.utils";
 import { guestPlan, guestStates } from "@/lib/guestPlan";
 import { materialIds } from "@/lib/planMaterials";
 import { planSettingsKey } from "@/lib/planIdentity";
-import { isRecord } from "@/lib/guards";
-import { bytesResponse } from "./bytesResponse";
+import { isRecord } from "@/core/utils/guards.utils";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 import { guestLimits, clientAddress, type GuestLimits } from "./guestLimits";
 import { isExpired, touchLink, findLink, type GuestLink } from "./guestLinks";
 import { SESSION_COOKIE, SESSION_TTL_MS, cookieValue, sessionCookie, signSession, verifySession, verifyPin } from "./guestSecrets";
-import { ttlCache, type TtlCache } from "./ttlCache";
+import { ttlCache, type TtlCache } from "@/core/utils/ttl-cache.utils";
 
 export type GuestEnv = {
   db: DatabaseSync;

@@ -2,11 +2,11 @@
 // floors, walls and ground on another. Same idea and shape as src/lib/planFloorPhotoFile.ts. This is the checking; reading and writing the bytes is src/components/ui/materialFileIO.ts.
 // A block is only trusted after it is opened as a texture file (src/lib/polyhavenMaterial.ts) AND its bytes hash to the id the plan names: a file cannot make one id stand for other
 // pictures. Pure; the node test runner loads this file directly (.ts imports).
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { materialIds } from "./planMaterials";
 import { PH_LIMITS } from "./polyhaven";
 import { readMaterial } from "./polyhavenMaterial";
-import { sha256Hex } from "./sha256";
+import { sha256Hex } from "@/core/utils/sha256.utils";
 import type { Plan } from "./types";
 
 /** The server refuses a texture file over its cap; as base64 that is a third longer. */

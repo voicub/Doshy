@@ -1,13 +1,13 @@
 "use client";
 import { XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { deleteAutomation, loadAutomations, setAutomationEnabled, type AutomationList, type DoshyAutomation } from "@/lib/sceneApi";
 import AutomationBuilder from "./AutomationBuilder";
 import { useAutomationUi } from "./automationUi";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import RoutinesChip from "./RoutinesChip";
-import useRestoreFocus from "./useRestoreFocus";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./automation.css";
 
 /** "3 h ago" for a timestamp, or "never". */

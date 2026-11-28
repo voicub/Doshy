@@ -1,7 +1,7 @@
 "use client";
 import { useStore } from "@/lib/store";
 import { levelsOf } from "@/lib/levels";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./LevelViewToggle.css";
 
 const OPTIONS = [["all", "All"], ["upTo", "Up to here"], ["only", "Only here"]] as const;

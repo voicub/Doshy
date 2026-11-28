@@ -10,7 +10,7 @@ Sunbeams made visible in the air where the sun comes through windows, doors and 
 - **Shadow map type**: the scene uses three's `PCFShadowMap` (R3F `shadows="percentage"`). In the installed three 0.187 `PCFSoftShadowMap` is gone (it logs a warning and becomes `PCFShadowMap`), and the library's own table says `PCFShadowMap` is the one that needs a depth copy: it blits the sun's 4096 px depth map once a frame (`needsDepthCopy: true` in the measurement below). Basic or VSM shadows would skip the copy but change the look of every shadow; not worth it for this feature.
 - **What casts**: walls, roofs' edges, slabs, furniture, window frames and door leaves cast into the sun's shadow map as before; window glass and the big ground planes do not (the glass would block the beams, the ground would shade everything). Nothing was changed for this: the rays read what the scene already draws.
 - **Shafts**: the older faked sunbeams under the windows (`Shafts.tsx`) stop drawing the sun's share while real rays are on; the lamps' glow beams stay.
-- **Governor**: with an automatic tier, slow frames (median over 45 ms in two 2.5 s windows in a row) turn God rays off first, then lower the tier (`src/lib/qualityGovernor.ts`); the choice is saved as Off and a notice says so.
+- **Governor**: with an automatic tier, slow frames (median over 45 ms in two 2.5 s windows in a row) turn God rays off first, then lower the tier (`src/core/lib/quality-governor.utils.ts`); the choice is saved as Off and a notice says so.
 
 ## Not built: rays from lamps at night
 

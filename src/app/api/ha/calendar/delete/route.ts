@@ -1,8 +1,8 @@
 import { validateDelete } from "@/lib/calendar";
-import { refuse } from "@/lib/db/http";
-import { errorMessage } from "@/lib/guards";
-import { HttpError } from "@/lib/db/errors";
-import { HaWebSocket, allowHome, haFailure, resolveHa } from "@/lib/haServer";
+import { refuse } from "@/core/services/http/http.utils";
+import { errorMessage } from "@/core/utils/guards.utils";
+import { HttpError } from "@/core/services/http/http.errors";
+import { HaWebSocket, allowHome, haFailure, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 import { wsCommand } from "@/lib/haNotify";
 
 export const runtime = "nodejs";

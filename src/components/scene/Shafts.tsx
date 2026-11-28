@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, type MeshBasicMaterial } from "three";
 import { glowTexture } from "@/lib/textures";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { live } from "./skyLive";
 
 const ELEVATION = 32 * (Math.PI / 180); // slant of the beams below horizontal

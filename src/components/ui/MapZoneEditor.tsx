@@ -4,7 +4,7 @@ import { fieldsOf, radiusToSlider, readOnlyReason, sliderToRadius } from "@/lib/
 import { parseZoneInput, NAME_MAX, type ZoneFields, type ZoneRow } from "@/lib/mapZones";
 import { formatDistance } from "@/lib/mapView";
 import { MapCheck, MapConfirm, MapNotice, MapNumber } from "./MapFields";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { cancelZone, patchZone, removeZone, saveZone } from "./mapActions";
 import { isDirty, useMapUi } from "./mapUi";
 

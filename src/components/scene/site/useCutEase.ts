@@ -1,7 +1,7 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils } from "three";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useStore } from "@/lib/store";
 import { cameraAzimuth } from "@/components/scene/facingState";
 import { SITE_U } from "./siteShader";

@@ -1,8 +1,8 @@
-import { api, reply } from "@/lib/db/http";
-import { haFetchFor } from "@/lib/haServer";
+import { api, reply } from "@/core/services/http/http.utils";
+import { haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
 import { advisorQueryPlace, createAdvisorDataService } from "@/lib/server/advisorData";
 import { advisorSettings, advisorToken } from "@/lib/server/advisorSettings";
-import { externalDataEnabled } from "@/lib/server/externalData";
+import { externalDataEnabled } from "@/core/utils/external-data.utils";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const load = createAdvisorDataService(fetch);

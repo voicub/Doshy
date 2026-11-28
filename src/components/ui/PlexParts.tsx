@@ -3,7 +3,7 @@ import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon, HouseIcon, P
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { HAState } from "@/lib/ha";
 import { clock } from "@/lib/plex";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { patchState, type ServiceData } from "./serviceActions";
 
 export type RemoteKey = "DPAD_UP" | "DPAD_DOWN" | "DPAD_LEFT" | "DPAD_RIGHT" | "DPAD_CENTER" | "BACK" | "HOME" | "MENU";

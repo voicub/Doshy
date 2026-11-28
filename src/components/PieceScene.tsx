@@ -2,7 +2,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/core/hooks/use-theme-colors";
 import { BoxGeometry, EdgesGeometry, Plane, Vector2, Vector3 } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { Part } from "@/lib/catalog";

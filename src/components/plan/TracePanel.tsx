@@ -1,8 +1,8 @@
 "use client";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
-import HudPanel from "@/components/ui/HudPanel";
+import { useVp } from "@/core/hooks/use-vp";
+import HudPanel from "@/core/components/ui/hud-panel";
 import "@/components/ui/sitePanel.css";
 import "@/components/ui/compactPanels.css";
 import { PictureBlock, PickBlock, useTraceImport } from "./TracePick";

@@ -2,7 +2,7 @@
 import { pressureOptions, stateText } from "@/lib/entitySuggest";
 import type { HAState } from "@/lib/ha";
 import { useStore } from "@/lib/store";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 export default function PressureLinkGroup({ value, domains, filter, onPick }: { value?: string; domains: readonly string[]; filter?: (st: HAState) => boolean; onPick: (id: string) => void }) {
   const states = useStore((s) => s.states);

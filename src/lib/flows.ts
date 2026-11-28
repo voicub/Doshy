@@ -3,8 +3,8 @@
 import { CATALOG } from "./catalog";
 import { itemExtent } from "./editMath";
 import { floorY, levelIdOf } from "./levels";
-import { lerp, type V3 } from "./mathUtil";
-import { uid } from "./uid";
+import { lerp, type V3 } from "@/core/utils/math-util.utils";
+import { uid } from "@/core/utils/uid.utils";
 import type { Flow, FlowKind, Item, Plan, Wall } from "./types";
 
 type P2 = [number, number];

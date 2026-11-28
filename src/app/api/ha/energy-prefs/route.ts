@@ -1,9 +1,9 @@
-import { MAX_HOMES } from "@/lib/db/connections";
-import { errorMessage } from "@/lib/guards";
-import { HaWebSocket, allowHome, haFailure, resolveHa, type HaHome } from "@/lib/haServer";
-import { HttpError } from "@/lib/db/errors";
+import { MAX_HOMES } from "@/core/services/home-assistant/ha-connections.utils";
+import { errorMessage } from "@/core/utils/guards.utils";
+import { HaWebSocket, allowHome, haFailure, resolveHa, type HaHome } from "@/core/services/home-assistant/ha-server.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 import { readEnergyPrefs, type EnergyGuess } from "@/lib/energyPrefs";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

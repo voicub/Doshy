@@ -4,11 +4,11 @@ import { effectivePalette, formatEnd, formatHeat, METRICS, type HeatMetric } fro
 import { analyseHeat, roomExtremes, type RoomStat } from "@/lib/heatmapField";
 import { PALETTES, PALETTE_LABEL, paletteGradient } from "@/lib/heatmapPalette";
 import { useHeatMap, useShownHeat } from "@/lib/heatmapStore";
-import { isLite, useQuality } from "@/lib/quality";
+import { isLite, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { useLiveRooms } from "@/lib/useLive";
-import MonoLabel from "./MonoLabel";
-import Segmented from "./Segmented";
+import MonoLabel from "@/core/components/ui/mono-label";
+import Segmented from "@/core/components/ui/segmented";
 import "./heat.css";
 
 const QUESTION: Record<HeatMetric, string> = {

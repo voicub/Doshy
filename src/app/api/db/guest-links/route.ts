@@ -1,4 +1,4 @@
-import { api, readJson, reply } from "@/lib/db/http";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 import { parseDashboardId } from "@/lib/db/dashboards";
 import { createLink, listLinks, parseNewLink } from "@/lib/server/guestLinks";
 

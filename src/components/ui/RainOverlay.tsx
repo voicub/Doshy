@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, type MutableRefObject } from "react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { useSky } from "@/lib/useSky";
-import { isLite, useQuality } from "@/lib/quality";
+import { isLite, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { useReducedMotion } from "@/components/scene/motion";
 import { drawScene, type RainSprites } from "./rainDraw";

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { domainLabel, stateText } from "@/lib/entitySuggest";
 import { useAreas } from "@/lib/haAreas";
 import { useStore } from "@/lib/store";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 const MAX_LISTED = 30;
 

@@ -1,4 +1,4 @@
-/* Charts of the mobile dashboards (docs/mobile.md, "Charts"): graph, gauge, stat and sparkline. Colours are theme tokens (src/lib/chartColors.ts names them); the
+/* Charts of the mobile dashboards (docs/mobile.md, "Charts"): graph, gauge, stat and sparkline. Colours are theme tokens (src/core/utils/chart-colors.utils.ts names them); the
    data colour of a series is set inline from there. Motion hangs on data-mlevel (off: nothing; calm and full: one-shot draw-in, fades, glides) and only moves
    stroke offsets, transforms and opacity. Targets are 44 px on touch screens. */
 

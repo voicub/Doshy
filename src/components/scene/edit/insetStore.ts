@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { mergeInsets, NO_INSETS, type Box, type Insets } from "@/lib/viewInset";
+import { mergeInsets, NO_INSETS, type Box, type Insets } from "@/core/lib/view-inset.utils";
 
 /** The parts of the canvas that panels (sheets) cover on compact screens: each open panel reports its own, `ViewInset` keeps the scene in what is left. Not part of the plan, never saved. */
 type InsetStore = {

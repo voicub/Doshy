@@ -1,10 +1,10 @@
 // What POST/GET /api/ha/automation do against Home Assistant: create an automation from a validated recipe, list, switch on or off and delete the ones Doshy made.
 // Home Assistant's own config API is used (`/api/config/automation/config/<id>`, which needs an administrator's token). Only ids starting `doshy_` are ever read,
-// changed or deleted. `fetchHa` is `ha` from src/lib/haServer.ts in production and a fake in tests, so a test can never reach a real Home Assistant.
+// changed or deleted. `fetchHa` is `ha` from src/core/services/home-assistant/ha-server.utils.ts in production and a fake in tests, so a test can never reach a real Home Assistant.
 import { ALIAS_PREFIX, AUTOMATION_ID, automationId, buildAutomation, validateRecipe, type World } from "@/lib/automations";
-import { errorMessage, isRecord } from "@/lib/guards";
+import { errorMessage, isRecord } from "@/core/utils/guards.utils";
 import { shapeStates } from "./haStates";
-import type { HaFetch } from "./haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import type { KnownStates } from "@/lib/sceneRun";
 
 export type AutomationReply = { status: number; body: Record<string, unknown> };

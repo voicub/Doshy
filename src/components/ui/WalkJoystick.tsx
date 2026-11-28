@@ -1,7 +1,7 @@
 "use client";
 import { useRef, type PointerEvent } from "react";
 import { walkInput } from "@/components/scene/walk/walkInput";
-import { WAKE_EVENT } from "@/lib/framePacer";
+import { WAKE_EVENT } from "@/core/lib/frame-pacer.utils";
 import { joystickIntent } from "@/lib/walkMove";
 
 /** The thumb may travel this far past the ring (as a share of its radius): out there it is a run. */

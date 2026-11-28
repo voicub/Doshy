@@ -1,7 +1,7 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
-import { useKnobs } from "@/lib/quality";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial } from "three";
 import { buildRoads, buildWater, rectDistance, terrainBlend, type Buf } from "@/lib/siteMesh";

@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { devicePlacements, useAreas } from "@/lib/haAreas";
 import { useStore } from "@/lib/store";
-import HudPanel from "./HudPanel";
-import useRestoreFocus from "./useRestoreFocus";
+import HudPanel from "@/core/components/ui/hud-panel";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import { buildGroups, flatten, mapAllDevices, placeMarker, rowHeight, visibleRows, type Row } from "./entityBrowserModel";
 import { BrowserToolbar, EntityRow, GroupHead, MapSheet } from "./EntityBrowserRows";
 import "./EntityBrowser.css";

@@ -1,6 +1,6 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { MathUtils, type Object3D } from "three";
 import { create } from "zustand";

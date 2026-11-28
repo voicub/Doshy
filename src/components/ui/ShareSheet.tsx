@@ -1,10 +1,10 @@
 "use client";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { SHARE_PAGES } from "./sharePages";
 import { useShareUi } from "./shareUi";
-import useRestoreFocus from "./useRestoreFocus";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./share.css";
 
 /** The Share dialog: a list of things to share (a picture, a turntable video, a read-only link, your own pieces) and the page of the one chosen. */

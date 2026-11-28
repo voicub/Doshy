@@ -1,4 +1,4 @@
-import { api, reply } from "@/lib/db/http";
+import { api, reply } from "@/core/services/http/http.utils";
 import { automationOff, haConfigured, isRunning, lastActions } from "@/lib/server/curtainAutomation";
 
 export const runtime = "nodejs";

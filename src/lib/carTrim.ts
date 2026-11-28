@@ -1,5 +1,5 @@
 import { Mesh, roundPolyline } from "./carBuilder";
-import { clamp, lerp, type V3 } from "./mathUtil";
+import { clamp, lerp, type V3 } from "@/core/utils/math-util.utils";
 import type { Frame } from "./carFrame";
 import { type Ctx, type Pt, mirrored, oneSide, patch, rod, strip } from "./carSurf";
 

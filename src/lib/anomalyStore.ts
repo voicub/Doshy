@@ -4,7 +4,7 @@ import { dbStorage } from "./dbClient";
 import { useStore } from "./store";
 import { useActivePlan } from "./activePlan";
 import { currentHome } from "./haHome";
-import { errorMessage, isRecord } from "./guards";
+import { errorMessage, isRecord } from "@/core/utils/guards.utils";
 import { analyse, finish, LEARNED } from "./anomaly";
 import { subjectsOf } from "./anomalyPlan";
 import { EMPTY_PREFS, parsePrefs, markNormal, snooze, restoreAll, visible, withScan, type AnomalyPrefs, type AnomalyAlertMode } from "./anomalyPrefs";

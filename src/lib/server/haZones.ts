@@ -1,5 +1,5 @@
 // Home Assistant zones for the Map: list (states + storage), create, update, delete. Only the four zone/* commands leave; every field was validated by src/lib/mapZones.ts.
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { buildZoneRows, parseDelete, parseZoneInput, zoneCreateCommand, zoneDeleteCommand, zoneListCommand, zoneUpdateCommand, type ZoneRow, type ZonesReply } from "@/lib/mapZones";
 import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared";
 

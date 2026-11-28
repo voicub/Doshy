@@ -1,7 +1,7 @@
 "use client";
 import type { IconSource } from "@/lib/mdi";
 import { useIconSettings } from "@/lib/mdiStore";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 
 const LABEL: Record<IconSource, string> = { ha: "From Home Assistant", doshy: "Doshy's own" };
 const HINT: Record<IconSource, string> = {

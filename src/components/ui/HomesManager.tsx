@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { loadHomes, useHomes } from "@/lib/homes";
 import HomeForm from "./HomeForm";
 import HomeRow, { type HomeJob } from "./HomeRow";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./homes.css";
 
 /** The dots stay true while the view is open (a holiday house switched on, a token that stopped working). A plain request, no animation. */

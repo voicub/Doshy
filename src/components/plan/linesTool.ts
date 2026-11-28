@@ -6,7 +6,7 @@ import { lightKindOf, pathKindOf } from "@/lib/lineKinds";
 import { addLampsAlong } from "@/lib/lineLights";
 import { activeLevelId, useStore } from "@/lib/store";
 import type { Pt } from "@/lib/types";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import { useLinesUi } from "./linesUi";
 import type { PlanPoint } from "./usePlanPoint";
 

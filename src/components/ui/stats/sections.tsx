@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import {
   dutyPct, energyDelta, fmtDuration, fmtNum, fmtStamp, kwhFactor, minMaxAvg, numericSteps, onIntervals, totalMs, type Interval, type Series,
 } from "@/lib/stats";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { Gantt, Legend, TimeChart, holdTo, type GanttRow, type Line, type Pt } from "./charts";
 import type { Ent, StatsSpec } from "./spec";
 import type { StatsData } from "./useStatsData";

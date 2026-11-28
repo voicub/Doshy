@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { MAX_NAME, freeName } from "@/lib/planIdentity";
 import {
   MAX_MOBILE,
@@ -21,11 +21,11 @@ import {
 } from "@/lib/mobile";
 import { withoutEmbed } from "@/lib/mobileTabs";
 import { MOBILE_TEMPLATES, buildTemplate, isTemplateId, type MobileTemplateId, type TemplateRoom } from "@/lib/mobileTemplates";
-import { isHomeId, requireHome } from "./connections";
+import { isHomeId, requireHome } from "@/core/services/home-assistant/ha-connections.utils";
 import { listDashboards, requireDashboard } from "./dashboards";
-import { HttpError } from "./errors";
-import { all, one, run, tx, type Row } from "./sql";
-import { badRequest, isCount } from "./validate";
+import { HttpError } from "@/core/services/http/http.errors";
+import { all, one, run, tx, type Row } from "@/core/services/db/sql.utils";
+import { badRequest, isCount } from "@/core/services/db/validate.utils";
 
 /**
  * Mobile dashboards (docs/mobile.md): rows of `mobile_dashboards`. Saving is optimistic like a plan's working copy: `PUT` carries the `rev` the caller last saw and

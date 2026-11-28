@@ -1,5 +1,5 @@
-import { api, readJson, reply } from "@/lib/db/http";
-import { HttpError } from "@/lib/db/errors";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 import { getSettings, setSettings } from "@/lib/db/settings";
 
 export const runtime = "nodejs";

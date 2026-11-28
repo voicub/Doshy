@@ -3,7 +3,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { test } from 'vitest';
 import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
 import { getPlan, listVersions, putPlan } from "@/lib/db/plans";
-import { tempDb } from "./db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { installBrowser, markerOf, persistedPlan } from "@/lib/dbClientHarness";
 
 // A kiosk opened with ?plan=2 whose browser still holds a copy of plan 1 with edits that never reached the server.

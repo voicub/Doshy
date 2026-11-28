@@ -2,7 +2,7 @@ import { keepPlantable } from "@/lib/ground";
 import type { Plan } from "@/lib/types";
 import { speciesDef, type Placement, type Species } from "@/lib/vegetation";
 import { decorZone, findAnchors, type Anchors } from "./anchors";
-import { rngOf } from "@/lib/mathUtil";
+import { rngOf } from "@/core/utils/math-util.utils";
 
 /**
  * Where the garden vegetation stands, as species placements (what to plant, which variant, where, how big). Pure and deterministic

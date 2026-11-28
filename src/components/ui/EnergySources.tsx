@@ -9,7 +9,7 @@ import { useStore } from "@/lib/store";
 import { useEnergy, useEnergySources } from "@/lib/useEnergy";
 import EntityPicker from "./EntityPicker";
 import { useEnergyUi } from "./energyUi";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./energyInsights.css";
 
 type Row = { key: EntityKey; label: string; help: string; filter: (st: StateLike) => boolean; flip?: "gridInvert" | "batteryInvert" };

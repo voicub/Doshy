@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry } from "three";
 import { PATH_LIFT } from "@/lib/ground";
 import { onLevel, sortedLevels } from "@/lib/levels";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { buildingRects } from "@/lib/stairs";
 import { useStore } from "@/lib/store";
 import { STUDIO_FLOOR } from "@/lib/studioLook";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/core/hooks/use-theme-colors";
 import { haloMaterial } from "./ContactShadows";
 
 const LIFT = PATH_LIFT + 0.002; // above the garden's paths and patios, so the shadow also falls on them

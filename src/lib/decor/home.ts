@@ -1,5 +1,5 @@
 import type { Def, Part } from "@/lib/catalog";
-import type { V3 } from "@/lib/mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { BLACK, BOOKC, BRASS, CREAM, DARKWOOD, DGREY, GLASS, LEAF2, METAL, OAK, PI, TERRA, WALNUT, WHITE, WOOD, b, books, cy, dims, discZ, piece, sp, strut } from "./kit";
 import * as K from "@/lib/partsKit";
 

@@ -1,4 +1,4 @@
-import { rngOf } from "@/lib/mathUtil";
+import { rngOf } from "@/core/utils/math-util.utils";
 import { ATLAS_COLS, ATLAS_ROWS } from "@/lib/vegBuilder";
 
 /**

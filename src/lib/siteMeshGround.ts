@@ -1,5 +1,5 @@
 // Ground height (flat near the plan, the real DEM far out) and the ground grid the terrain mesh is built from. Plan axes, metres.
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { pointInShape, polygonBounds, type Rect } from "./siteGeom";
 import { smooth } from "./siteMeshBase";
 import type { SiteTerrain, XY } from "./siteTypes";

@@ -1,13 +1,13 @@
 "use client";
 import { WrenchIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import { hudScale, hudViewport } from "@/lib/displayStore";
+import { hudScale, hudViewport } from "@/core/lib/display.store";
 import { useStore } from "@/lib/store";
 import { badgeOf, KIND_LABEL, washColor, washdataOf, washView, wordsOf } from "@/lib/washdata";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import type { DeviceTarget } from "./serviceActions";
 import { washCall } from "./washUi";
-import { useDismiss } from "./useDismiss";
+import { useDismiss } from "@/core/hooks/use-dismiss";
 import { WASH_ICON } from "./washIcons";
 import { ProgramSelect, timing, WashControls, WashFacts } from "./WashParts";
 import "./washData.css";

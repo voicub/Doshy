@@ -1,6 +1,6 @@
 import { CanvasTexture, LinearMipmapLinearFilter, NearestFilter, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
 import { FLOORS, WALLS } from "./materials";
-import { rngOf } from "./mathUtil";
+import { rngOf } from "@/core/utils/math-util.utils";
 import type { FloorKind, WallStyle } from "./types";
 
 // Procedural low-res "voxel" textures. Drawn in light neutral tones so they can be tinted per room/wall.

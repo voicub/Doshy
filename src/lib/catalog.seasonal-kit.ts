@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { b, cx, cy, sp, rod } from "./partKit";
 
 // Shared helpers for the Seasonal catalog files (same conventions as src/lib/catalog.home-office.ts: local coords centred on the footprint,

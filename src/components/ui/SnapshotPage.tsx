@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useActivePlan } from "@/lib/activePlan";
-import { useKnobs, useQuality } from "@/lib/quality";
+import { useKnobs, useQuality } from "@/core/lib/quality.store";
 import { sceneBridge } from "@/lib/snapshotBridge";
 import { defaultCaption, fileName } from "@/lib/snapshotName";
 import { DEFAULT_SNAPSHOT_SCALE, isConstrained, maxSide, pixelBudget, planSnapshotSize, SNAPSHOT_SCALES, type SnapshotScale } from "@/lib/snapshotSize";
-import { useVp } from "@/lib/useVp";
-import { saveBlob } from "./saveBlob";
+import { useVp } from "@/core/hooks/use-vp";
+import { saveBlob } from "@/core/components/ui/save-blob.utils";
 import { captureSnapshot, liveScene, readGlLimits, viewSize } from "./snapshotCapture";
 import "./snapshot.css";
 

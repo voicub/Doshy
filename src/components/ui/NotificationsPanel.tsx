@@ -1,8 +1,8 @@
 "use client";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { attentionItems, relativeTime, type Notification } from "@/lib/haNotify";
-import type { Block, Inline } from "@/lib/safeMarkdown";
-import { parseMarkdown } from "@/lib/safeMarkdown";
+import type { Block, Inline } from "@/core/utils/safe-markdown.utils";
+import { parseMarkdown } from "@/core/utils/safe-markdown.utils";
 import { useStore } from "@/lib/store";
 import { useInbox } from "./inboxStore";
 
@@ -16,7 +16,7 @@ function inline(nodes: Inline[]): ReactNode {
   });
 }
 
-/** Notification text as safe React elements (see src/lib/safeMarkdown.ts: no HTML is ever injected). */
+/** Notification text as safe React elements (see src/core/utils/safe-markdown.utils.ts: no HTML is ever injected). */
 function Message({ text }: { text: string }) {
   const blocks = useMemo<Block[]>(() => parseMarkdown(text), [text]);
   return (

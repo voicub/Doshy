@@ -5,7 +5,7 @@ import { fenceParts } from "@/lib/fences";
 import type { Box } from "@/lib/geometry";
 import type { WallStyle } from "@/lib/types";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 
 /** How a style's three draw calls are finished. Posts follow the wall colour unless `post` is set; `extra` is the second colour (finials, bindings). */
 type Look = { rough: number; metal: number; post?: string; postRough?: number; postMetal?: number; extra?: string; opacity?: number };

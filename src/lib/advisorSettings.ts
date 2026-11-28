@@ -1,6 +1,6 @@
 // What the person chose in the Advisor settings sheet. Stored in the settings row `housey-advisor` (shared by every screen of this home) and checked field by field whenever it
 // is read: a value from another device or an older version that is not valid falls back to its default. No secrets here: the ENTSO-E token lives on the server only. Pure.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { DEFAULT_ENTSOE_ZONE, isEntsoeZone } from "./advisorFeeds";
 import { DEFAULT_TARIFF, type Tariff, type UnitChoice } from "./advisorPrices";
 import { DEFAULT_PV, type PvSetup } from "./advisorForecast";

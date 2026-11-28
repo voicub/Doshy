@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { fetchForecast, type ForecastRow, type ForecastType } from "@/lib/weatherClient";
 
 const REFRESH_MS = 600_000;

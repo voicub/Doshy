@@ -1,6 +1,6 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from "react";
 import {
   AdditiveBlending,
@@ -29,7 +29,7 @@ import { roomGroup } from "@/lib/planOps";
 import { useStore } from "@/lib/store";
 import type { Plan, Room } from "@/lib/types";
 import { useReducedMotion } from "./motion";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import SceneHtml from "./SceneHtml";
 import Stream, { type StreamDrive, type StreamShape } from "./Stream";
 

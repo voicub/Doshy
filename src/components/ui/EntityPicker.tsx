@@ -5,10 +5,10 @@ import { isActive, type HAState } from "@/lib/ha";
 import { stateText, type Candidate } from "@/lib/entitySuggest";
 import { useAreas } from "@/lib/haAreas";
 import { useStore } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import type { Family } from "@/lib/running";
 import EntityPickerFull from "./EntityPickerFull";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import WashLinkGroup from "./WashLinkGroup";
 import PressureLinkGroup from "./PressureLinkGroup";
 

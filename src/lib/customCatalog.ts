@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
 import { isAssetId } from "./polyhaven";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Item } from "./types";
 
 /**

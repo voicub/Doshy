@@ -4,7 +4,7 @@ import { test } from 'vitest';
 import { createDashboard, parseCreateBody, softDeleteDashboard } from "@/lib/db/dashboards";
 import { getPlan, listVersions, putPlan } from "@/lib/db/plans";
 import { getSettings, setSettings } from "@/lib/db/settings";
-import { tempDb } from "./db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { installBrowser, markerOf, persistedPlan } from "@/lib/dbClientHarness";
 
 // One scenario, in order, against one fake browser and the real data layer: the plan engine of src/lib/dbClient (one process per test file).

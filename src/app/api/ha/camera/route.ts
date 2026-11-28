@@ -1,8 +1,8 @@
 import { CAMERA_ENTITY, IMAGE_TYPE, MAX_BYTES, TIMEOUT_MS, etagOf, makeLimiter } from "@/lib/cameraProxy";
-import { readCapped } from "@/lib/server/readCapped";
-import { bytesResponse } from "@/lib/server/bytesResponse";
-import { HOME_HEADER, haFor, resolveHa } from "@/lib/haServer";
-import { HttpError } from "@/lib/db/errors";
+import { readCapped } from "@/core/utils/read-capped.utils";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
+import { HOME_HEADER, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -5,11 +5,11 @@ import { usePresenceView } from "@/lib/presenceHooks";
 import { usePresence } from "@/lib/presenceStore";
 import { useStore } from "@/lib/store";
 import EntityPicker from "./EntityPicker";
-import HudPanel from "./HudPanel";
-import MonoLabel from "./MonoLabel";
+import HudPanel from "@/core/components/ui/hud-panel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { usePeopleUi } from "./peopleUi";
-import Segmented from "./Segmented";
-import useRestoreFocus from "./useRestoreFocus";
+import Segmented from "@/core/components/ui/segmented";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./people.css";
 
 const ON_OFF = ["on", "off"] as const;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { DatabaseSync } from "node:sqlite";
 import { test } from 'vitest';
-import { tempDb } from "@test/lib/db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { putPlan } from "@/lib/db/plans";
 import { putResource } from "@/lib/db/resources";
 import { isAllowedGuestRequest } from "@/lib/guestFetch";

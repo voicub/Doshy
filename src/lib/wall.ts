@@ -1,6 +1,6 @@
 // Wall display: settings and the small pure rules around them (night dimming, burn-in pixel shift). The slide scheduler is src/lib/rotation.ts; the store that
 // persists the settings is src/lib/wallStore.ts. Pure; the node test runner loads this file directly.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 /** Window events: the wall display started or stopped (`detail: { running: boolean }`, for the 3D view to pause drawing on the opaque slides); asking to try it now. */
 export const WALL_EVENT = "housey:wall";

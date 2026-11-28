@@ -1,5 +1,5 @@
 import { Color, DoubleSide, MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, ShaderChunk, Vector2, Vector4, type DataTexture, type WebGLProgramParametersWithUniforms } from "three";
-import { knobsOf, useQuality, type Tier } from "@/lib/quality";
+import { knobsOf, useQuality, type Tier } from "@/core/lib/quality.store";
 import { foliageAtlas, repaintAtlas } from "./foliageAtlas";
 
 /**

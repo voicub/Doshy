@@ -11,7 +11,7 @@ import { activeLevelId, useStore } from "@/lib/store";
 import type { Plan, Room } from "@/lib/types";
 import { DateBlock, TimeBlock } from "./DaylightControls";
 import DaylightSunPath from "./DaylightSunPath";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { useDayResult } from "./useDayResult";
 import "./daylight.css";
 

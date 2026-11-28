@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import { parseSettings } from "@/lib/advisorSettings";
-import { isRecord } from "@/lib/guards";
-import { HttpError } from "@/lib/db/errors";
+import { isRecord } from "@/core/utils/guards.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 import { getSettings } from "@/lib/db/settings";
-import { one, run } from "@/lib/db/sql";
-import { keyFileFor, loadKey, open, seal } from "./secretBox";
+import { one, run } from "@/core/services/db/sql.utils";
+import { keyFileFor, loadKey, open, seal } from "@/core/services/home-assistant/secret-box.utils";
 
 const TOKEN_KEY = "advisor-entsoe-token";
 export function advisorToken(db: DatabaseSync): string | null {

@@ -6,8 +6,8 @@ import { LAYOUT_CHOICES } from "@/lib/mobileConfigChoices";
 import { addTab, canAddTab, duplicateTab, editTab, moveTab, newTab, removeTab } from "@/lib/mobileTabs";
 import { tabIcon } from "@/components/mobile/mobileTabIcons";
 import MobileIconPicker from "./MobileIconPicker";
-import MonoLabel from "./MonoLabel";
-import { useEchoText } from "./useEchoText";
+import MonoLabel from "@/core/components/ui/mono-label";
+import { useEchoText } from "@/core/hooks/use-echo-text";
 
 const TAB_DRAG = "application/x-doshy-tab";
 type Patch = Partial<Pick<MobileDashboard, "tabs" | "layout">>;

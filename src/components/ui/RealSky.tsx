@@ -7,7 +7,7 @@ import { useSky } from "@/lib/useSky";
 import { useStore } from "@/lib/store";
 import { usePressure } from "@/lib/usePressure";
 import { tendencyArrow } from "@/lib/pressure";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 import { setRealSky, useFollowsReality } from "./skyControls";
 import "./realSky.css";
 

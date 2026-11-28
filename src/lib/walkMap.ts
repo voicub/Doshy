@@ -3,7 +3,7 @@ import { planBounds, roomAtLevel } from "./geometry";
 import { onLevel } from "./levels";
 import { solidSpans } from "./walkCollide";
 import { CATALOG } from "./catalog";
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { Plan, Pt } from "./types";
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };

@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { STATES } from "@test/lib/scene.fixture";
 import { createAutomation } from "@/lib/server/haAutomation";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import { coversOfConfig } from "@/lib/server/routineCoverage";
 import { DEFAULT_DAYS, MAX_EVENTS_PER_ENTITY, historyPaths, parseRoutinesQuery, shapeChanges, spanFor } from "@/lib/server/routineHistory";
 import { loadRoutines } from "@/lib/server/routineLoad";

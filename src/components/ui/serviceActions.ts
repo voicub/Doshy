@@ -1,5 +1,5 @@
 import { callService, type HAState, type ServiceCall } from "@/lib/ha";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { useStore } from "@/lib/store";
 
 /** Event Scene3D dispatches when a linked device is clicked: `detail: { entity, x?, y? }` (x / y are client pixels). */

@@ -7,13 +7,13 @@ import { openOpenings } from "@/lib/openings";
 import { roomSummary } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
 import { useHouseDay, useHouseLive, useLiveRooms } from "@/lib/useLive";
-import { useDisplay } from "@/lib/displayStore";
+import { useDisplay } from "@/core/lib/display.store";
 import { usePressure } from "@/lib/usePressure";
 import { useSky } from "@/lib/useSky";
 import { homeText, openText, powerText, pressureLine, weatherText } from "@/lib/wallFacts";
 import { useCalendar } from "@/components/ui/calendarStore";
 import { WEATHER_ICON } from "@/components/ui/TelemetryBar";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 
 const CLOCK_TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second
 

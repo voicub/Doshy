@@ -1,7 +1,7 @@
-import { haFailure, haFor, resolveHa } from "@/lib/haServer";
+import { haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 import { parseRoutinesQuery } from "@/lib/server/routineHistory";
 import { loadRoutines } from "@/lib/server/routineLoad";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 import type { RoutinesWire } from "@/lib/routinesWire";
 
 export const runtime = "nodejs";

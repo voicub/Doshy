@@ -1,9 +1,9 @@
 // The browser side of Poly Haven (docs/polyhaven.md): ask this app's own /api/polyhaven routes (never Poly Haven directly) and keep what was downloaded as a
 // resource in the database, so the plan keeps working without Poly Haven, offline, and travels in exports. Browser module (fetch, crypto); not unit tested.
 import { putResource } from "./dbApi";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { isAssetId, isPhItem, type HdriRes, type PhItem, type PhPage, type PhType } from "./polyhaven";
-import { sha256Hex } from "./sha256";
+import { sha256Hex } from "@/core/utils/sha256.utils";
 
 /** A refusal with the server's plain sentence (or one of ours when the server could not be reached). `offline` is true when Poly Haven or the network is down. */
 export class PhRequestError extends Error {

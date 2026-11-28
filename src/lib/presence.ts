@@ -2,7 +2,7 @@
 // the room comes from a sensor that names it (a room-presence sensor such as Bermuda / ESPresense / mqtt_room), from a motion sensor linked to a room,
 // or from the owner's fixed choice. The node test runner loads this file directly, so imports carry a .ts extension and nothing touches React or the browser.
 // Scene side: src/components/scene/PresenceAvatars.tsx. Settings store: presenceStore.ts. Walking: presenceWalk.ts.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { HAState } from "./ha";
 import { roomAreaIds, type HaArea } from "./haAreas";
 import { levelIdOf, sortedLevels } from "./levels";

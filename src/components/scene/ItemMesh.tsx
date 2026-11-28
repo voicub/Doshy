@@ -12,7 +12,7 @@ import { lightInfo } from "@/lib/light";
 import { plateOf } from "@/lib/plate";
 import { usePlateEdit } from "@/lib/plateEditState";
 import { itemPlateFits } from "@/lib/plateFit";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { isVacuumKind } from "@/lib/vacuumPath";

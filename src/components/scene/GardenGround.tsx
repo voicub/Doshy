@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { PlaneGeometry, type MeshStandardMaterial } from "three";
 import { groundGain, groundSurface, macroOf, scaleColor } from "@/lib/groundLook";
 import { yearPalette } from "@/lib/seasonYear";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { mottleTexture, tiledTexture } from "@/lib/textures";
 import { useSky } from "@/lib/useSky";

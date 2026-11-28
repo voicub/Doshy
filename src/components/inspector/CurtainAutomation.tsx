@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { curtainLayers } from "@/lib/curtain";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { domainOf } from "@/lib/ha";
-import { REQUEST_TIMEOUT_MS, within } from "@/lib/requestTimeout";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import type { Last } from "@/lib/server/curtainAutomation";

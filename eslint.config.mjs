@@ -67,6 +67,7 @@ export default tseslint.config(
       ],
       'arch/imports': 'error',
       'arch/filename': 'error',
+      'arch/legacy-imports': 'warn',
     },
   },
   {

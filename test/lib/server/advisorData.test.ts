@@ -8,7 +8,7 @@ import { advisorQueryPlace, createAdvisorDataService } from "@/lib/server/adviso
 import { advisorSettings, advisorToken, saveAdvisorSettings } from "@/lib/server/advisorSettings";
 import { parseSettings } from "@/lib/advisorSettings";
 import { getSettings } from "@/lib/db/settings";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 const stamp = Date.parse("2026-11-20T12:00:00Z");
 const ha: HaFetch = async (path, init) => {
   assert.equal(init?.method, undefined);

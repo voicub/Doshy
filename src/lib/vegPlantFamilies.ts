@@ -1,6 +1,6 @@
 import { KIND, add, blob, card, cross, dot, frame, mul, norm, sphereDirs, sub, tileRect } from "./vegBuilder";
 import { GOLDEN, along, cnt, curve, dirOf, fresh, init, leafAt, lt, outOf, range, solid, stem, vary, type Ctx } from "./vegPlantKit";
-import { lerp, type V3 } from "./mathUtil";
+import { lerp, type V3 } from "@/core/utils/math-util.utils";
 
 /**
  * The plant families the houseplant species are made from (src/lib/vegPlants.ts only picks parameters): a trunk with leaves along it, a clump of blades, leaves on

@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { IDLE_EVENT, saverMs, SLEEP_EVENT, WAKE_EVENT, wakeWanted } from "@/lib/display";
-import { useDisplay } from "@/lib/displayStore";
-import { createIdle, type Idle } from "@/lib/idle";
-import { fieldHints, keyboardOpen, nextBaseline, wantsKeyboard } from "@/lib/keyboard";
-import { useVp } from "@/lib/useVp";
+import { IDLE_EVENT, saverMs, SLEEP_EVENT, WAKE_EVENT, wakeWanted } from "@/core/lib/display.utils";
+import { useDisplay } from "@/core/lib/display.store";
+import { createIdle, type Idle } from "@/core/utils/idle.utils";
+import { fieldHints, keyboardOpen, nextBaseline, wantsKeyboard } from "@/core/utils/keyboard.utils";
+import { useVp } from "@/core/hooks/use-vp";
 import { useWall } from "@/lib/wallStore";
-import { createWakeLock, type WakeLock } from "@/lib/wakeLock";
+import { createWakeLock, type WakeLock } from "@/core/lib/wake-lock.utils";
 
 const KEYBOARD_SETTLE_MS = 350; // the on-screen keyboard slides up; scroll the field into view once it has
 

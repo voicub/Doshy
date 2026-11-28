@@ -1,6 +1,6 @@
 // The anomaly watch's history, the server side: check the request, build the Home Assistant history queries and shape its answer into one number per hour per sensor (the
 // time-weighted mean, so a sensor that reports every second and one that reports on change weigh the same). Pure (no fetch, no Next): the node test runner loads this file directly.
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { DEFAULT_DAYS, HOUR_MS, MAX_DAYS, MAX_ENTITIES, MAX_HOURS, MIN_DAYS, type Series } from "@/lib/anomalyWire";
 import { ENTITY_ID } from "@/lib/timeline";
 

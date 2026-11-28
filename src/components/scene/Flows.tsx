@@ -1,12 +1,12 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { BoxGeometry, Color, Curve, InstancedMesh, Matrix4, Quaternion, TubeGeometry, Vector3, type MeshBasicMaterial } from "three";
 import {
   effectiveRoles, flowColor, flowsOf, flowWatts, formatPower, isIdle, itemById, itemLabel, makePath, pointAt, pulseOf, roleOf, routeFlow, smoothTo, socOf, toneOf, type Path, type Pulse,
 } from "@/lib/flows";
-import type { V3 } from "@/lib/mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { useStore } from "@/lib/store";
 import { levelIdOf } from "@/lib/levels";
 import type { Flow, Item, Plan } from "@/lib/types";

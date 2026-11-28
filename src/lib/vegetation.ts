@@ -1,6 +1,6 @@
 import type { BufferGeometry } from "three";
 import { KIND, LEVELS, Mesh, TILE, fit, type Level, type SpeciesDef } from "./vegBuilder";
-import { hashStr, rngOf } from "./mathUtil";
+import { hashStr, rngOf } from "@/core/utils/math-util.utils";
 import { BUILDERS, type Broad, type Shrub, type Spruce } from "./vegSpecies";
 import { PLANT_SPECIES } from "./vegPlants";
 import { mixHex, nextSeason, seasonPalette, type Season } from "./season";
@@ -83,7 +83,7 @@ const SPRIG: Partial<Record<Species, number>> = {
   shrub: TILE.boxwood, hydrangea: TILE.linden, rose: TILE.cherry, bush_pink: TILE.cherry, bush_yellow: TILE.birch,
 };
 
-/** How many times today's lawn detail (blade tufts, flowers, clover, litter) the grass knob (src/lib/quality.ts) asks for: 0.4 at Eco, 1 at Light, up to 7 at Ultra. */
+/** How many times today's lawn detail (blade tufts, flowers, clover, litter) the grass knob (src/core/lib/quality.store.ts) asks for: 0.4 at Eco, 1 at Light, up to 7 at Ultra. */
 export const lawnDensity = (grass: number) => Math.min(7, grass <= 0.5 ? Math.max(0.25, grass * 2) : 1 + (grass - 0.5) * 3.5);
 
 const cache = new Map<string, BufferGeometry>();

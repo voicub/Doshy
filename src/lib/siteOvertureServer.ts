@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { decodeMvt } from "./mvt";
 import { HEADER_BYTES, inflateTile, locateTile, parseHeader, readRootDirectory, type DirEntry, type PmHeader, type RangeFn } from "./pmtiles";
-import { readCapped } from "./server/readCapped";
+import { readCapped } from "@/core/utils/read-capped.utils";
 import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer";
 import { assembleBuildings, buildingsOfTile, overtureTiles, type TileBuildings, type TileId } from "./siteOverture";
 import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles";

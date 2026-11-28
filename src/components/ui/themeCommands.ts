@@ -1,6 +1,6 @@
 "use client";
-import { STATUS_LABEL, STATUS_PALETTES, THEME_CHOICES, THEME_LABEL } from "@/lib/theme";
-import { useTheme } from "@/lib/themeStore";
+import { STATUS_LABEL, STATUS_PALETTES, THEME_CHOICES, THEME_LABEL } from "@/core/lib/theme.utils";
+import { useTheme } from "@/core/lib/theme.store";
 import type { Cmd } from "./paletteCommands";
 
 /** "Theme: Daylight", "Status colours: Red-green safe", ...: the same choices as Display settings, one keystroke away. Reads the stored choice when the palette builds its list (the palette closes on run). */

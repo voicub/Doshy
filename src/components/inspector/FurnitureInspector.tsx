@@ -8,7 +8,7 @@ import { collisionWalls } from "@/lib/placement";
 import { typedItemPatch } from "@/lib/planOps";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import HudPanel from "@/components/ui/HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import NumField from "@/components/ui/NumField";
 import { Group } from "./shared";
 import CarPaint from "./CarPaint";
@@ -19,7 +19,7 @@ import { isCarKind } from "@/lib/cars";
 import { ColourField } from "./PaintPanel";
 import RoomItems from "./RoomItems";
 import { toggleLock } from "@/components/scene/edit/itemOps";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { closeInspector } from "./closeInspector";
 import "./lock.css";
 

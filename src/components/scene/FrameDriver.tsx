@@ -1,7 +1,7 @@
 "use client";
 import { addAfterEffect, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { WAKE_EVENT, createPacer, frameFlags, takeKept, type FramePolicy } from "@/lib/framePacer";
+import { WAKE_EVENT, createPacer, frameFlags, takeKept, type FramePolicy } from "@/core/lib/frame-pacer.utils";
 import { isOrtho } from "./camera";
 import { probe } from "./devProbe";
 
@@ -12,7 +12,7 @@ const VSYNC_SLACK_MS = 8;
 const HUD = ".chrome, .scrim, [role='dialog']";
 
 /**
- * Paces a Canvas running `frameloop="demand"` (src/lib/framePacer.ts): after every frame it asks the pacer when the next one is due and requests it with a timer,
+ * Paces a Canvas running `frameloop="demand"` (src/core/lib/frame-pacer.utils.ts): after every frame it asks the pacer when the next one is due and requests it with a timer,
  * so the scene draws at `capMs` while the owner touches it or anything moves (`keepAlive()`), once per idle heartbeat when still, and never while paused (the Canvas
  * switches to frameloop "never"). Frames somebody else asked for (a React change, the camera controls, a resize) start a short settle burst so easings finish.
  * Renders nothing; mounted only for tiers that pace (not in the plain always-drawing loop).

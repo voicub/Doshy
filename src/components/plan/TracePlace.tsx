@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Trace } from "@/lib/designTypes";
 import { SCALE_RANGE, turnOf } from "@/lib/trace";
 import { fitToView, imageWidthM, turnedBy, withImageWidth } from "@/lib/traceGeom";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "@/components/ui/NumField";
 import { Block } from "@/components/ui/SiteBits";
 import { putTrace } from "./traceEdit";

@@ -1,5 +1,5 @@
 import { parseDashboardId, parsePatchBody, patchDashboard, softDeleteDashboard } from "@/lib/db/dashboards";
-import { api, readJson, reply } from "@/lib/db/http";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

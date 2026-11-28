@@ -1,7 +1,7 @@
 // The owner's calls to /api/db/guest-links (make, list and turn off a plan's read-only links). Same-origin only on the server, like every /api/db write.
 import { ApiError, NetError } from "./dbApi";
 import type { Expiry, GuestLinkInfo } from "./server/guestLinks";
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 export type { Expiry, GuestLinkInfo };
 

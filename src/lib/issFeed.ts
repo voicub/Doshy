@@ -1,4 +1,4 @@
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { parseIssFix, type IssFix } from "./iss";
 
 export type IssReading = { fix: IssFix | null; prevFix: IssFix | null; status: "off" | "loading" | "ready" | "disabled" | "unavailable" };

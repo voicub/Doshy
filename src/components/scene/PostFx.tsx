@@ -4,11 +4,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Bloom, ChromaticAberration, DepthOfField, EffectComposer, N8AO, Noise, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { BlendFunction, SMAAPreset, ToneMappingMode, type BloomEffect, type DepthOfFieldEffect } from "postprocessing";
 import { useRef } from "react";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { BackSide, MathUtils, type DirectionalLight, type Vector2Tuple } from "three";
 import type { OrbitControls } from "three-stdlib";
 import { useStore } from "@/lib/store";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { Grade, type GradeEffectImpl } from "./GradeEffect";
 import Godrays from "./Godrays";
 import { probe } from "./devProbe";
@@ -53,7 +53,7 @@ export function Studio() {
   );
 }
 
-/** The finishing passes of the tier (src/lib/quality.ts `fx`): film = AO, god rays, depth of field, bloom, lens fringing, tone map, colour grade, vignette, anti-aliasing, grain;
+/** The finishing passes of the tier (src/core/lib/quality.store.ts `fx`): film = AO, god rays, depth of field, bloom, lens fringing, tone map, colour grade, vignette, anti-aliasing, grain;
  *  lite = tone map, grade and vignette in one pass over a multisampled picture. (Eco draws straight to the screen: Scene3D mounts no PostFx.)
  *  `sun`: the sun's light, whose shadow map the god rays read (null until it has mounted). */
 export default function PostFx({ sun }: { sun: DirectionalLight | null }) {

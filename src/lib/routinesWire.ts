@@ -2,7 +2,7 @@
 // and what Home Assistant's existing automations already do. Pure; the server code (src/lib/server/routineHistory.ts, routineCoverage.ts) shares these types.
 import type { SunEvent } from "./automationsDevice";
 import { VERBS, type Verb } from "./deviceAction";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID } from "./timeline";
 
 /** One change: [time in ms, state, number]. The number is a cover's position or a thermostat's set temperature when the entity has one. */

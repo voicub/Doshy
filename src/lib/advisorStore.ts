@@ -7,7 +7,7 @@ import { makeFmt } from "./advisorFormat";
 import { parseSettings, DEFAULT_SETTINGS, type AdvisorSettings } from "./advisorSettings";
 import { analyseSun, sunRooms } from "./advisorSun";
 import { validZone } from "./advisorTime";
-import { errorMessage, isRecord } from "./guards";
+import { errorMessage, isRecord } from "@/core/utils/guards.utils";
 import { haFetch, onHomeChange } from "./haHome";
 import { sceneDevices } from "./sceneDevices";
 import { siteOf } from "./siteTypes";

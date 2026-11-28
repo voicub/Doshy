@@ -4,7 +4,7 @@ import { CYCLE_MS } from "@/lib/pickMath";
 import { useStore } from "@/lib/store";
 import { useEditUi, type Anchor, type Cand } from "./editStore";
 import { describePick } from "./pickInfo";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import "./pick.css";
 
 const EDGE = 8; // px kept clear at the canvas edge

@@ -20,7 +20,7 @@ Only the Doshy **server** talks to Poly Haven, never the browser (and never a gu
 
 Poly Haven therefore sees an asset id, the address of the machine that runs Doshy and the User-Agent `Doshy/1.0 (+https://github.com/voicub/Doshy; Poly Haven browser)`. Nothing about the plan, the home, Home Assistant, your coordinates or your entities is sent. Nothing is requested until you open a browse dialog.
 
-**Switch it all off:** `DOSHY_EXTERNAL_DATA=0` (also `off`, `false`, `no`) in the server's environment (`.env.local`, the Docker environment, the add-on option) and the routes answer 403 with "Downloads from the internet are switched off on this server". Things you already picked keep working: they are in your own database. The same switch covers the other optional downloads (Surroundings data), see `src/lib/server/externalData.ts`.
+**Switch it all off:** `DOSHY_EXTERNAL_DATA=0` (also `off`, `false`, `no`) in the server's environment (`.env.local`, the Docker environment, the add-on option) and the routes answer 403 with "Downloads from the internet are switched off on this server". Things you already picked keep working: they are in your own database. The same switch covers the other optional downloads (Surroundings data), see `src/core/utils/external-data.utils.ts`.
 
 ## Keeping it working without Poly Haven
 

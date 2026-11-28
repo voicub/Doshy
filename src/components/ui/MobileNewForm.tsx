@@ -10,7 +10,7 @@ import { MOBILE_TEMPLATES, type MobileTemplateId } from "@/lib/mobileTemplates";
 import { useMobile } from "@/lib/mobileStore";
 import { useHomeId } from "@/lib/useHomeId";
 import MobileTemplateSketch from "./MobileTemplateSketch";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /** Start a new mobile dashboard: pick a template (a blank one is the first), name it, say which plan's rooms it may use. Creating opens it in the editor. */
 export default function MobileNewForm({ onCreated, onCancel }: { onCreated: (id: number) => void; onCancel: () => void }) {

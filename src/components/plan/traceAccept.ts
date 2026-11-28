@@ -2,7 +2,7 @@ import { fenceDefaults, isFence } from "@/lib/fences";
 import { planOfLevel } from "@/lib/levels";
 import { activeLevelId, useStore } from "@/lib/store";
 import { freshWalls, toPlanSeg } from "@/lib/traceSuggest";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import { useTraceUi } from "./traceUi";
 import { useWallUi } from "./wallUi";
 

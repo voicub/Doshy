@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { MathUtils, type Group } from "three";
 import { WALL_CUT_H, WALL_H, WALL_T, roomAtLevel, wallBoxes, wallLen, type Box } from "@/lib/geometry";
 import { WALLS, faceTint, isGlassWall, isOutdoorFloor, wallFaces, type Face } from "@/lib/materials";
@@ -9,7 +9,7 @@ import { tiledTexture } from "@/lib/textures";
 import { isFence, isSolidFence, wallHeight } from "@/lib/fences";
 import { useStore } from "@/lib/store";
 import { isOn } from "@/lib/light";
-import { useKnobs, type Knobs } from "@/lib/quality";
+import { useKnobs, type Knobs } from "@/core/lib/quality.store";
 import { WALL_SURFACE, type Surface } from "@/lib/shellLook";
 import { buttEnds, trimFaces } from "@/lib/shellDetail";
 import { groundedWall, levelIdOf } from "@/lib/levels";

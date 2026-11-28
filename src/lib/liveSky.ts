@@ -1,4 +1,4 @@
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { TimeOfDay } from "./store";
 import type { SkyState, Weather, WeatherKind } from "./sky";
 import { moonFromName, type MoonName } from "./moon";

@@ -1,6 +1,6 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, SRGBColorSpace, UnsignedByteType, type Texture } from "three";
 import { fetchResourceFile } from "@/lib/dbApi";
-import { disposeLater } from "@/lib/disposeLater";
+import { disposeLater } from "@/core/utils/dispose-later.utils";
 import { createNormalJob, estimateRoughness, type Pixels } from "@/lib/floorPhotoPixels";
 
 // The textures of the floor photos (src/lib/floorPhoto.ts), one set per stored picture and tier size, shared by every room that wears it. Loading is lazy and in small steps:

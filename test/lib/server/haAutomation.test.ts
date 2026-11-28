@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { STATES } from "@test/lib/scene.fixture";
 import { createAutomation, deleteAutomation, listAutomations, setEnabled } from "@/lib/server/haAutomation";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 type Sent = { method: string; path: string; body: unknown };
 

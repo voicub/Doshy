@@ -2,7 +2,7 @@
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { washdataOf, washProvides, washView, wordsOf } from "@/lib/washdata";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "@/components/ui/washData.css";
 
 /** "WashData: Washing Machine", its state now, what linking it gives (little chips), and whether to say so when a cycle finishes (item.params.washNotify, on unless switched off). */

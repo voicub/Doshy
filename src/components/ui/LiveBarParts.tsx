@@ -5,7 +5,7 @@ import { colorOf, prefsOf } from "@/lib/presence";
 import { usePresence } from "@/lib/presenceStore";
 import type { Room } from "@/lib/types";
 import LiveNumber from "./LiveNumber";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { usePeopleUi } from "./peopleUi";
 import Sparkline from "./Sparkline";
 import "./people.css";

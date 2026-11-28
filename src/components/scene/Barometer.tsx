@@ -2,9 +2,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from "three";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { DIAL, dialAngle, entityHpa, type PressureEntity } from "@/lib/pressure";
-import { useKnobs, useQuality } from "@/lib/quality";
+import { useKnobs, useQuality } from "@/core/lib/quality.store";
 import { useReducedMotion } from "./motion";
 
 const INK = "#302d26";

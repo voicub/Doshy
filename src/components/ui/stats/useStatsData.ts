@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { fetchHistory, type Series } from "@/lib/stats";
 import type { StatsSpec } from "./spec";
 

@@ -1,5 +1,5 @@
 import { NetError, ApiError, fetchResourceFile, putResource } from "@/lib/dbApi";
-import { sha256Hex } from "@/lib/sha256";
+import { sha256Hex } from "@/core/utils/sha256.utils";
 import type { Trace } from "@/lib/designTypes";
 import { MAX_SIDE, MAX_STORED_BYTES, checkFile, fitSize, traceIdOf } from "@/lib/traceUpload";
 import { fitToView, type Rect } from "@/lib/traceGeom";

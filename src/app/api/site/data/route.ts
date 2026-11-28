@@ -1,4 +1,4 @@
-import { refuse } from "@/lib/db/http";
+import { refuse } from "@/core/services/http/http.utils";
 import { SiteError, parseSiteQuery, siteData } from "@/lib/siteServer";
 
 export const runtime = "nodejs";

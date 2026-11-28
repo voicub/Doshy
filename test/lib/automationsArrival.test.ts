@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ARRIVAL_STATES } from "./arrival.fixture";
 import { choreographyRecipe } from "@/lib/automationsArrival";
 import { AUTOMATION_ID, automationId, buildAutomation, describeRecipe, toYaml, validateRecipe, type Recipe, type World } from "@/lib/automations";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Choreography } from "@/lib/arrival";
 
 const world: World = { states: ARRIVAL_STATES, notify: ["notify.mobile_app_phone"] };

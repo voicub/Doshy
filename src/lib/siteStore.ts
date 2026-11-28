@@ -6,7 +6,7 @@ import { detectPhotoTrees, loadSitePhoto, type SitePhoto } from "./sitePhoto";
 import { NO_HOME_MESSAGE, composeSiteData, fetchPlan, siteTarget, targetKey, type Have } from "./siteState";
 import { isSiteData, siteOf, type SiteData, type SiteTree } from "./siteTypes";
 import { useStore } from "./store";
-import { useQuality } from "./quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { composeExternal, type BuildingStatus, type TerrainStatus } from "./siteExternal";
 import { cancelExternal, externalOutcomes, startExternal } from "./siteExternalStore";
 

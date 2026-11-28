@@ -3,7 +3,7 @@ import { ArrowCounterClockwiseIcon, FolderOpenIcon } from "@phosphor-icons/react
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import type { CustomPiece } from "@/lib/customCatalog";
 import { useCustom } from "@/lib/customStore";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import type { PackResult } from "@/lib/pieceShare";
 import { findConflicts, packTag, planImport, type Choice, type ModelState } from "@/lib/pieceShareMerge";
 import { applyImport, modelStates, readPackFile, type Added } from "./packApply";

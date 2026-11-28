@@ -1,7 +1,7 @@
 // The plan's PBR textures (src/lib/materialRef.ts): where the references live (`room.floorMaterial`, `wall.material` / `wall.materialB`, a ground area's and a path's
 // `material`), scrubbing them when a plan is loaded, listing the stored textures a plan needs, and the edits the inspectors make. Same job and same rules as
 // src/lib/floorPhoto.ts: every setter gives back the SAME plan when nothing changes (so no empty undo step). Pure; the node test runner loads it directly (.ts imports).
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { MATERIAL_SCALE_M, sanitizeMaterialRef, type MaterialRef } from "./materialRef";
 import type { PhItem } from "./polyhaven";
 import { turnOf } from "./trace";

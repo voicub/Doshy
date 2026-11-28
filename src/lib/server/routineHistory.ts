@@ -1,7 +1,7 @@
 // The routine finder's history, the server side: check the request, build the Home Assistant history queries and shape its answer into state-change lists (times, not
 // readings: the finder needs the exact moment a light went off, not a sample a minute). Pure (no fetch, no Next): the node test runner loads this file directly.
 import { DOMAIN_VERBS, domainOf } from "@/lib/deviceAction";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { MAX_DAYS, MIN_DAYS, type ChangeEvent } from "@/lib/routinesWire";
 import { ENTITY_ID } from "@/lib/timeline";
 

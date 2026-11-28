@@ -6,7 +6,7 @@ import { isFence } from "./fences";
 import { findLevel, levelIdOf, onLevel } from "./levels";
 import { openingRooms } from "./openings";
 import { roomGroup } from "./planOps";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import type { Item, Opening, Plan, Room, Wall } from "./types";
 import { openZone, type Rect } from "./zones";
 

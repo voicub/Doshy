@@ -3,7 +3,7 @@
 // Pure and dependency-light (src/lib/planState.ts only): src/lib/ha.ts, the store and every Home Assistant fetch use it, so it must never import them.
 import { onPlanState, type PlanSnapshot } from "./planState";
 
-/** The header the server reads (src/lib/haServer.ts `HOME_HEADER`; written out here because that file is server-only). */
+/** The header the server reads (src/core/services/home-assistant/ha-server.utils.ts `HOME_HEADER`; written out here because that file is server-only). */
 export const HOME_HEADER = "X-Doshy-Home";
 /** What the server calls the built-in home. */
 export const MAIN_HOME = "main";

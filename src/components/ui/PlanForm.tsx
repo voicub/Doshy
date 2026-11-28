@@ -16,7 +16,7 @@ import PlanLook from "./PlanLook";
 import PlanThumb from "./PlanThumb";
 import { readPlanImport } from "./planIO";
 import { problemText, say } from "./planUi";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 type Start = "blank" | "starter" | "duplicate" | "import";
 type Imported = { plan: Plan; identity: PlanIdentity | null; file: string; name: string };

@@ -1,7 +1,7 @@
 "use client";
 import { LightbulbIcon, UsersIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import { kioskIdle } from "@/lib/mobileLayout";
 import { isHome, shortNumber, weatherWords } from "@/lib/mobileView";
 import { useStore } from "@/lib/store";

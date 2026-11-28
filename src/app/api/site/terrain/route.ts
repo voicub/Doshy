@@ -1,5 +1,5 @@
-import { refuse } from "@/lib/db/http";
-import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "@/lib/server/externalData";
+import { refuse } from "@/core/services/http/http.utils";
+import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "@/core/utils/external-data.utils";
 import { SiteError } from "@/lib/siteServer";
 import { parseTerrainQuery, terrainFromTiles } from "@/lib/siteTerrainServer";
 import { windowLimiter } from "@/lib/siteTiles";

@@ -1,6 +1,6 @@
 # Studio floor and garden ground
 
-How the Studio environment and the garden's ground are drawn, per Graphics tier (`src/lib/quality.ts`).
+How the Studio environment and the garden's ground are drawn, per Graphics tier (`src/core/lib/quality.store.ts`).
 
 ## Studio
 

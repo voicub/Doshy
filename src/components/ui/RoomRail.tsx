@@ -10,7 +10,7 @@ import { lightInfo, rgbCss } from "@/lib/light";
 import { roomSummary, type RoomSummary } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
 import { useLiveRooms } from "@/lib/useLive";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { useRoomSheet } from "./roomSheetStore";
 import "./RoomRail.css";
 import "./live.css";

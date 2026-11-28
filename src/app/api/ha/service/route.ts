@@ -1,5 +1,5 @@
-import { haFailure, haFetchFor } from "@/lib/haServer";
-import { callHaService } from "@/lib/server/haCall";
+import { haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
+import { callHaService } from "@/core/services/home-assistant/ha-call.utils";
 import { forgetStates } from "@/lib/server/haStates";
 
 export const runtime = "nodejs";

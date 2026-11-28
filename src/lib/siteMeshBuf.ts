@@ -1,7 +1,7 @@
 // Triangle buffers and polygon triangulation: what every mesh builder (buildings, roads, water) writes into.
 import { ShapeUtils, Vector2 } from "three";
 import { dedupeRing } from "./siteGeom";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import type { RGB } from "./siteMeshBase";
 import type { XY } from "./siteTypes";
 

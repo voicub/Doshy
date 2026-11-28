@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { ApiError, NetError } from "@/lib/dbApi";
 import { buildEverything, download, importEverything, openEverything, type Opened } from "@/lib/everythingClient";
 import { FILE_EXT } from "@/lib/everything";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 type Ready = Extract<Opened, { ok: true }>;
 

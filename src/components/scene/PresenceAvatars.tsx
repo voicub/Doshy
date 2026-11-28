@@ -5,7 +5,7 @@ import { colorOf, letterOf, prefsOf, type PersonPrefs, type Resolution } from "@
 import { usePresenceView } from "@/lib/presenceHooks";
 import { usePresence } from "@/lib/presenceStore";
 import { spotsIn } from "@/lib/presenceWalk";
-import { TIER_ORDER, useQuality } from "@/lib/quality";
+import { TIER_ORDER, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import type { Plan } from "@/lib/types";
 import { buildGrid, type Grid } from "@/lib/vacuumPath";

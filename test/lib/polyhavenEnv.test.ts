@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { DataUtils, Euler, Vector3 } from "three";
 import { hdriResFor } from "@/lib/polyhaven";
 import { INTENSITY_RANGE, ROTATION_RANGE, SUN_MIN_ELEVATION, azimuthOf, findSun, hdriGain, hdriMode, hdriRotation, lightingCredit, sanitizeHdri, sunDirection, sunMatchRotation, wrapRad, type HdriSetting } from "@/lib/polyhavenEnv";
-import { TIER_ORDER, knobsOf } from "@/lib/quality";
+import { TIER_ORDER, knobsOf } from "@/core/lib/quality.store";
 
 const RES_ID = `hdri-${"ab12".repeat(6)}`;
 const base = { resourceId: RES_ID, assetId: "kloppenheim_06", name: "Kloppenheim 06" };

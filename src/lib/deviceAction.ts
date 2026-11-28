@@ -1,6 +1,6 @@
 // What a routine does to one device: switch it on or off, open or close a cover, put a cover at a position, set a thermostat. The same description is used by the
 // routine finder (what it saw), the automation recipes (what to make) and the words in between. Pure.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 export const VERBS = ["turn_on", "turn_off", "open", "close", "set_position", "set_temperature"] as const;
 export type Verb = (typeof VERBS)[number];

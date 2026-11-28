@@ -2,10 +2,10 @@
 import { useRef } from "react";
 import type { FormEvent } from "react";
 import { BACKUP_URL } from "@/lib/dbApi";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { StashEntry } from "@/lib/planStash";
 import { Confirm, Section, size } from "./DataBits";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import type { DataSnapshot } from "./useDataPanel";
 
 const KIND_NAMES: Record<string, string> = { model: "3D model", piece: "Custom piece", image: "Image", city: "City model", material: "Poly Haven texture", hdri: "Poly Haven sky picture" };

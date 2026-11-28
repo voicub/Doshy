@@ -2,7 +2,7 @@
 import { useMemo, useRef } from "react";
 import { Color } from "three";
 import { yearPalette } from "@/lib/seasonYear";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { foliageLookAt, levelOfFoliage } from "@/lib/vegetation";
 import { useStore } from "@/lib/store";
 import { useSky } from "@/lib/useSky";
@@ -14,7 +14,7 @@ import { live } from "@/components/scene/skyLive";
 import { gardenLayout } from "./layout";
 import FallingLeaves from "./FallingLeaves";
 import Sparks, { type SparkStep } from "./Sparks";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 
 
 const FALL = 56; // spring petals

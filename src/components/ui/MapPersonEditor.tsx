@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { changedText, whereWord, type MapPerson } from "@/lib/mapPeople";
 import { NAME_MAX, parsePersonInput, type PersonRow, type TrackerRow } from "@/lib/mapZones";
 import { MapConfirm, MapNotice } from "./MapFields";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { addPerson, removePerson, savePerson } from "./mapActions";
 import { useMapUi } from "./mapUi";
 

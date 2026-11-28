@@ -4,7 +4,7 @@ import { isCarKind } from "./cars";
 import type { Anchors } from "./energy";
 import { planBounds, type Bounds } from "./geometry";
 import { elevationOf, floorY, levelIdOf, sortedLevels } from "./levels";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import type { Item, Plan } from "./types";
 
 type P2 = [number, number];

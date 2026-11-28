@@ -1,7 +1,7 @@
 // Units and words for the anomaly watch: the engine works in °C, W, % and litres whatever the sensor reports; these convert in and out, and say a length of time or a start
 // ("since Tuesday") the way a person would. Pure.
 import { localOf, usableZone } from "./routinesTime";
-import { weekdayName } from "./weekdays";
+import { weekdayName } from "@/core/utils/weekdays.utils";
 import type { Kind, Subject } from "./anomalyTypes";
 
 const LITRES: Record<string, number> = { l: 1, "m³": 1000, m3: 1000, gal: 3.78541, "ft³": 28.3168, ft3: 28.3168 };

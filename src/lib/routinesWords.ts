@@ -3,7 +3,7 @@
 import { sunWords } from "./automationsDevice";
 import { actionWords, type DeviceAction } from "./deviceAction";
 import type { IdleSuggestion, RoutineSuggestion, Suggestion, When } from "./routines";
-import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, daysWords } from "./weekdays";
+import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, daysWords } from "@/core/utils/weekdays.utils";
 
 export type Namer = (entity: string) => string;
 export type Words = { habit: string; seen: string; question: string };

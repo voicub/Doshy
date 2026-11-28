@@ -13,7 +13,7 @@ import { showHeat } from "@/lib/heatmapStore";
 import { sortedLevels } from "@/lib/levels";
 import { HOLIDAY_IDS, SEASONS } from "@/lib/season";
 import { useSkySettings } from "@/lib/sky";
-import { TIER_LABEL, TIER_ORDER, useQuality, type QualityChoice } from "@/lib/quality";
+import { TIER_LABEL, TIER_ORDER, useQuality, type QualityChoice } from "@/core/lib/quality.store";
 import { useReplay } from "@/lib/replay";
 import { useStore, type View } from "@/lib/store";
 import type { Plan } from "@/lib/types";

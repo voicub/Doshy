@@ -2,8 +2,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, NormalBlending, ShaderMaterial, type Points } from "three";
-import { keepAlive } from "@/lib/framePacer";
-import { useKnobs } from "@/lib/quality";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
+import { useKnobs } from "@/core/lib/quality.store";
 import { isOrtho } from "@/components/scene/camera";
 
 /** Per-particle buffers a `step` fills each frame: world position, rgba (a <= 0 hides the particle) and size in metres. */

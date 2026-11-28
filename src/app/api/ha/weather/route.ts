@@ -1,5 +1,5 @@
 import { wsCommand } from "@/lib/haNotify";
-import { HaWebSocket, allowHome, haFailure, haFor, resolveHa } from "@/lib/haServer";
+import { HaWebSocket, allowHome, haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 import { forecastCache, readForecast } from "@/lib/server/weatherForecast";
 import { parseForecastQuery } from "@/lib/weatherForecast";
 

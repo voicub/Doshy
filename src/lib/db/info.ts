@@ -1,11 +1,11 @@
-import type { DatabaseSync } from "node:sqlite";
-import { backupDir, dbBytes } from "./connection";
-import { lastBackupAt } from "./backup";
-import { defaultDashboardId, listDashboards } from "./dashboards";
-import { userVersion } from "./migrations";
-import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from "./plans";
-import { resourceTotals } from "./resources";
-import { all, one } from "./sql";
+import type { DatabaseSync } from 'node:sqlite';
+import { backupDir, dbBytes } from '@/core/services/db/connection.utils';
+import { lastBackupAt } from '@/core/services/db/backup.utils';
+import { defaultDashboardId, listDashboards } from './dashboards';
+import { userVersion } from '@/core/services/db/migrations.registry';
+import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from './plans';
+import { resourceTotals } from './resources';
+import { all, one } from '@/core/services/db/sql.utils';
 
 export type DbInfo = {
   /** database file plus write-ahead log, bytes */
@@ -28,9 +28,18 @@ export type DbInfo = {
 
 /** Numbers for the Data panel: all small indexed reads. */
 export function dbInfo(db: DatabaseSync): DbInfo {
-  const home = one(db, "SELECT version, updated_at, bytes FROM plans WHERE dashboard_id = ? AND active = 1", defaultDashboardId(db));
-  const settings = one(db, "SELECT COUNT(*) AS n, MAX(updated_at) AS at FROM settings");
-  const versionsOf = new Map(all(db, "SELECT dashboard_id, COUNT(*) AS n FROM plans WHERE active = 0 GROUP BY dashboard_id").map((r) => [Number(r.dashboard_id), Number(r.n)]));
+  const home = one(
+    db,
+    'SELECT version, updated_at, bytes FROM plans WHERE dashboard_id = ? AND active = 1',
+    defaultDashboardId(db),
+  );
+  const settings = one(db, 'SELECT COUNT(*) AS n, MAX(updated_at) AS at FROM settings');
+  const versionsOf = new Map(
+    all(
+      db,
+      'SELECT dashboard_id, COUNT(*) AS n FROM plans WHERE active = 0 GROUP BY dashboard_id',
+    ).map((r) => [Number(r.dashboard_id), Number(r.n)]),
+  );
   const dashboards = listDashboards(db).dashboards;
   const planAt = Math.max(0, ...dashboards.map((d) => d.updatedAt)) || null;
   const settingsAt = settings?.at == null ? null : Number(settings.at);
@@ -38,13 +47,21 @@ export function dbInfo(db: DatabaseSync): DbInfo {
     bytes: dbBytes(),
     schema: userVersion(db),
     settings: Number(settings?.n ?? 0),
-    plan: home ? { rev: Number(home.version), updatedAt: Number(home.updated_at), bytes: Number(home.bytes) } : null,
+    plan: home
+      ? { rev: Number(home.version), updatedAt: Number(home.updated_at), bytes: Number(home.bytes) }
+      : null,
     versions: dashboards.reduce((n, d) => n + (versionsOf.get(d.id) ?? 0), 0),
     keepVersions: KEEP_VERSIONS,
     snapshotEveryMs: SNAPSHOT_EVERY_MS,
-    dashboards: dashboards.map((d) => ({ id: d.id, name: d.name, bytes: d.bytes, versions: versionsOf.get(d.id) ?? 0 })),
+    dashboards: dashboards.map((d) => ({
+      id: d.id,
+      name: d.name,
+      bytes: d.bytes,
+      versions: versionsOf.get(d.id) ?? 0,
+    })),
     resources: resourceTotals(db),
     lastBackupAt: lastBackupAt(backupDir()),
-    lastSavedAt: planAt === null ? settingsAt : settingsAt === null ? planAt : Math.max(planAt, settingsAt),
+    lastSavedAt:
+      planAt === null ? settingsAt : settingsAt === null ? planAt : Math.max(planAt, settingsAt),
   };
 }

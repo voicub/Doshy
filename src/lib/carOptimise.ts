@@ -3,7 +3,7 @@ import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 // @ts-expect-error @types/three has no declaration for this module
 import { MeshoptSimplifier as MeshoptModule } from "three/examples/jsm/libs/meshopt_simplifier.module.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 /** The parts of three's bundled meshoptimizer simplifier used here. */
 const MeshoptSimplifier: {

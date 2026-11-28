@@ -1,6 +1,6 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import {
   AppWindowIcon, CellSignalHighIcon, CloudIcon, CloudRainIcon, DoorOpenIcon, DropIcon, DropHalfIcon, EyeIcon, FireIcon, FlameIcon, GaugeIcon, LightbulbFilamentIcon,
   LightningIcon, LockIcon, MicrophoneIcon, PersonSimpleWalkIcon, PlantIcon, PlayIcon, PlugIcon, RulerIcon, SirenIcon, SnowflakeIcon, SunIcon, ThermometerHotIcon, ThermometerSimpleIcon,
@@ -17,7 +17,7 @@ import { glowTexture } from "@/lib/textures";
 import type { Item } from "@/lib/types";
 import { useReducedMotion } from "./motion";
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import { Marker } from "./DeclutterLayer";
 import Stream, { type StreamDrive, type StreamShape } from "./Stream";
 import { useItemLive, type RunLive } from "./useItemLive";

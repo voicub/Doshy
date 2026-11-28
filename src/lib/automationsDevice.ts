@@ -2,10 +2,10 @@
 // same rules as every other recipe and as a scene (the action goes through src/lib/sceneRun.ts: only offered services, garage doors and gates refused, numbers inside the device's
 // own limits). Pure; src/lib/automations.ts wires these into validateRecipe, describeRecipe and buildAutomation.
 import { actionCall, actionOf, actionWords, DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction";
-import { isRecord } from "./guards";
-import { ENTITY_ID } from "./haService";
+import { isRecord } from "@/core/utils/guards.utils";
+import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
 import { checkBatch, type KnownStates } from "./sceneRun";
-import { daysWords, normaliseDays, WEEKDAY_IDS, type Weekday } from "./weekdays";
+import { daysWords, normaliseDays, WEEKDAY_IDS, type Weekday } from "@/core/utils/weekdays.utils";
 
 export type SunEvent = "sunrise" | "sunset";
 export type DeviceRecipe =

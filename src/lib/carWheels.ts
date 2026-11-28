@@ -1,5 +1,5 @@
 import { Mesh } from "./carBuilder";
-import { clamp, type V3 } from "./mathUtil";
+import { clamp, type V3 } from "@/core/utils/math-util.utils";
 import { type Frame } from "./carFrame";
 
 // Wheels and wheel-arch liners. Built for the left side (+x) and mirrored by the caller. `h` offsets run along the axle, outward positive.

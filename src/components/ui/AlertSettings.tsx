@@ -2,7 +2,7 @@
 import { ALERT_MODE_LABEL, ALERT_MODES, type AlertMode } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
 import { playBeep } from "./alertBeep";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 import "./alerts.css";
 
 const MODE_HINT: Record<AlertMode, string> = {

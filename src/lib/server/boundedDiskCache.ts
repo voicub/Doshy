@@ -1,9 +1,18 @@
 // A folder of downloaded files kept under a byte cap, least recently used first out. Writes are atomic (temp file, then rename) so a reader never sees half a
 // file, and every read of a file touches its modification time, which is what "recently used" means here. The folder only ever holds things that can be
 // fetched again, so deleting any of it is always safe. Node's type stripping loads this file in tests: .ts imports.
-import { mkdir, readdir, readFile, rename, stat, unlink, utimes, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { evictionPlan, type CacheFile } from "@/lib/siteTiles";
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  stat,
+  unlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
+import { join } from 'node:path';
+import { evictionPlan, type CacheFile } from '@/lib/siteTiles';
 
 /** File names that are safe to join onto the folder: no separators, no dot-only names. */
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/;
@@ -15,7 +24,12 @@ export type BoundedCache = {
   put(sub: string, name: string, bytes: Uint8Array): Promise<void>;
 };
 
-export function boundedCache(dir: string, capBytes: number, subs: readonly string[], log: (m: string) => void = () => {}): BoundedCache {
+export function boundedCache(
+  dir: string,
+  capBytes: number,
+  subs: readonly string[],
+  log: (m: string) => void = () => {},
+): BoundedCache {
   const ok = (sub: string, name: string) => subs.includes(sub) && NAME_RE.test(name);
   let total: number | undefined; // counted once from the disk, then kept by hand: listing the folder on every write would be slow on a Pi
 

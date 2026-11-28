@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useVp } from "@/lib/useVp";
-import { freeArea, mergeInsets, NO_INSETS, type Box, type Insets } from "@/lib/viewInset";
+import { useVp } from "@/core/hooks/use-vp";
+import { freeArea, mergeInsets, NO_INSETS, type Box, type Insets } from "@/core/lib/view-inset.utils";
 import { panelInsets, useInsets } from "./insetStore";
 
 /** The height (px) a CSS length resolves to inside `.app` (var(), calc() and env() included). */

@@ -1,5 +1,5 @@
 // Home Assistant persons for the Map: list (states + storage), create, update, delete. Only the four person/* commands leave, and never `user_id` or `picture`.
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { buildPersonRows, buildTrackers, parseDelete, parsePersonInput, personCreateCommand, personDeleteCommand, personListCommand, personUpdateCommand, type PersonRow, type PersonsReply } from "@/lib/mapZones";
 import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared";
 

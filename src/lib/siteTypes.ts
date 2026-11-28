@@ -1,7 +1,7 @@
 // "Site": the plan's place on Earth, and the real surroundings (neighbouring buildings, trees, roads, water, ground height, satellite photo) drawn around it.
 // Pure types and defaults, shared by the server routes (src/app/api/site/*), the data layer (src/lib/geo.ts, src/lib/siteStore.ts), the 3D scene and the Site panel.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { CITY_TILES, DEFAULT_CITY, type CityFile, type SiteCity } from "./siteCityTypes";
 import type { Species } from "./vegetation";
 

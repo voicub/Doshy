@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useAdvisor } from "@/lib/advisorStore";
 import { dueReminders } from "@/lib/advisorReminders";
 import { currentHome } from "@/lib/haHome";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { useAdvisorReminders } from "./advisorReminderStore";
 import { useInbox } from "./inboxStore";
 

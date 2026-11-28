@@ -5,7 +5,7 @@ import { byline, headline, isPlaying, leadPlayer, listPlayers, positionAt } from
 import { useStore } from "@/lib/store";
 import { Art, Volume } from "./MediaBits";
 import { PROGRESS_TICK_MS, mediaCall, useMediaUi } from "./mediaUi";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import "./media.css";
 
 /** Slim now-playing bar above the dock. Shown only while something is playing or paused and the panel is closed. */

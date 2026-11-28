@@ -1,4 +1,4 @@
-import { haFailure, haFor, resolveHa } from "@/lib/haServer";
+import { haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

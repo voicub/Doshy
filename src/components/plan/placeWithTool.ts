@@ -1,7 +1,7 @@
 import type { PointerEvent as RPE } from "react";
 import { addPillar } from "@/lib/pillars";
 import { useStore } from "@/lib/store";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import { groundDown } from "./groundTool";
 import { linesDown, linesPoint } from "./linesTool";
 import { lvPlan } from "./levelPlan";

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createDashboard, listDashboards, parseCreateBody } from "@/lib/db/dashboards";
-import { api, readJson, reply } from "@/lib/db/http";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 import { MAX_PLAN_BYTES } from "@/lib/db/planDoc";
 
 export const runtime = "nodejs";

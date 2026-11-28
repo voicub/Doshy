@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useActivePlan } from "@/lib/activePlan";
 import { toggleReplay, useReplay } from "@/lib/replay";
 import { useStore } from "@/lib/store";
-import { isTypingTarget } from "./ui/isTypingTarget";
+import { isTypingTarget } from "@/core/components/ui/is-typing-target.utils";
 
 const closeIfOpen = () => {
   if (useReplay.getState().open) useReplay.getState().close();

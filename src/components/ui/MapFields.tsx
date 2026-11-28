@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState, type ReactNode } from "react";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { useMapUi } from "./mapUi";
 
 /** A number box that keeps what is being typed ("48." or "-") until it is a number, so typing never fights the value. */

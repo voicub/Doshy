@@ -1,7 +1,7 @@
 "use client";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 
 const SWEEP = 270; // degrees of dial travel, gap at the bottom
 const R = 84;

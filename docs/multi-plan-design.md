@@ -61,7 +61,7 @@ Observed: the owner's plan is at rev 414, format 15 (GET /api/db/plan).
 | Admin UI to inspect/edit data | Real value for debugging. But the data is mostly opaque JSON blobs (plan up to 5 MB); the UI would show one giant JSON cell. A tiny dev-only read-only 'data inspector' route or any SQLite browser gives 80% of it | Nice, not decisive |
 | Realtime between wall tablet and phone | Real UX gain (15 s poll today). BUT it can be done without PocketBase: an SSE route `/api/db/stream` fed by an in-process `EventEmitter` on every `putPlan` (about 60 lines; single Node process). With PocketBase the browser must not talk to it directly (auth, port, CORS), so Next would still proxy or re-broadcast the events | Achievable cheaper |
 | Auth / users | The app deliberately has no sign-in (README: trusted network or reverse proxy). Next would be the only PocketBase client using a superuser token; PocketBase's user system would sit unused | Not used |
-| File storage + thumbnails | Blobs already dedupe by SHA-256 (PocketBase does not dedupe). Thumbs do not apply to glTF/GLB. Default max file 5 MB vs the app's 25 MB (must be raised). Served through Next (loopback) so the 'one-chunk to socket' optimisation in `src/lib/server/bytesResponse.ts` partly goes. S3 option is irrelevant for a home install | Marginal / slightly worse |
+| File storage + thumbnails | Blobs already dedupe by SHA-256 (PocketBase does not dedupe). Thumbs do not apply to glTF/GLB. Default max file 5 MB vs the app's 25 MB (must be raised). Served through Next (loopback) so the 'one-chunk to socket' optimisation in `src/core/services/http/bytes-response.utils.ts` partly goes. S3 option is irrelevant for a home install | Marginal / slightly worse |
 | REST filtering/sorting | The access patterns are: KV by key, plan by id, events by time range. All trivial SQL with indexes | Not needed |
 | Built-in backups | Zip of `pb_data` (cron, S3, restore API). But the app already has daily `VACUUM INTO`, safety copy, import/export and the `.housey` container; the container embeds raw SQLite bytes and would have to be redesigned around a zip with several DBs + `storage/` | Replaces working code with different code |
 | Mature migrations | Our list is 3 migrations, forward-only, each in a transaction with the version bump. PocketBase migrations are mature, but PocketBase itself is pre-1.0 and its upgrades are the thing that can need 'manual migration steps' | Neutral |
@@ -222,19 +222,19 @@ UPDATE settings SET key = 'housey-plan.1' WHERE key = 'housey-plan';
 
 Notes: `dashboard_id` stays nullable for SQLite reasons; the code treats NULL as corrupt. `REQUIRED_TABLES` gains `dashboards`. `checkBackupFile` already accepts older `user_version`s and `replaceDatabase` migrates forward, so old backups import as 'Home'.
 
-**Safety copy before migrating** (`src/lib/db/connection.ts` `openDb`): when the existing file's `user_version` < target, `VACUUM INTO backups/housey-before-v<N>-<ts>.db` first (newest 3 kept, same pattern as `backupBeforeImport`). This protects the owner's real data in all future migrations. An older build opening the v4 file refuses it ('database from a NEWER build', existing behaviour), which is the safe failure.
+**Safety copy before migrating** (`src/core/services/db/connection.utils.ts` `openDb`): when the existing file's `user_version` < target, `VACUUM INTO backups/housey-before-v<N>-<ts>.db` first (newest 3 kept, same pattern as `backupBeforeImport`). This protects the owner's real data in all future migrations. An older build opening the v4 file refuses it ('database from a NEWER build', existing behaviour), which is the safe failure.
 
 ### 4.2 Server modules
 
 | File | Change |
 |---|---|
-| `src/lib/db/migrations.ts` | migration 4; `REQUIRED_TABLES` |
+| `src/core/services/db/migrations.registry.ts` | migration 4; `REQUIRED_TABLES` |
 | `src/lib/db/dashboards.ts` (new) | `listDashboards`, `createDashboard`, `duplicateDashboard`, `patchDashboard`, `softDelete`, `undelete`, `purge(olderThan)`, `setDefault`, `setOrder`, `setThumb`/`getThumb`; limits (24, name rules, icon/colour regexes) |
 | `src/lib/db/plans.ts` | every function takes `dashboardId` (`getPlan`, `getPlanRev`, `putPlan`, `listVersions`, `saveVersion(Of)`, `restoreVersion`, `prune`, `snapshot`); the 5-min throttle and 30+30 pruning apply per plan |
 | `src/lib/db/settings.ts` | allow key pattern `housey-plan.<id>` (still `^[a-z0-9._-]{1,64}$`); `deleteSettingsFor(id)` on purge |
 | `src/lib/db/info.ts` | per-plan counts/bytes |
 | `src/lib/server/curtainAutomation.ts` | `tick` reads `getPlan(db, defaultDashboardId(db))`; cache keyed by `{id, rev}` so changing the default invalidates it |
-| `src/lib/db/connection.ts` | pre-migration safety copy; daily tick also calls `purge` |
+| `src/core/services/db/connection.utils.ts` | pre-migration safety copy; daily tick also calls `purge` |
 
 ### 4.3 Routes (clean cutover; `/api/db/plan*` deleted)
 
@@ -251,7 +251,7 @@ Notes: `dashboard_id` stays nullable for SQLite reasons; the code treats NULL as
 | `GET` / `POST /api/db/dashboards/[id]/versions`, `POST .../restore` | today's contract, per plan |
 | `GET` / `PUT /api/db/dashboards/[id]/thumb` | WebP, `Cache-Control: private, max-age=31536000, immutable` with `?v=<thumbRev>` |
 
-All keep `src/lib/db/http.ts` guards (same-origin, content type, body caps, write rate limit, `X-Housey-Test`). `src/app/api/db/backup`, `resources`, `events`, `info`, `settings` unchanged apart from `info` content.
+All keep `src/core/services/http/http.utils.ts` guards (same-origin, content type, body caps, write rate limit, `X-Housey-Test`). `src/app/api/db/backup`, `resources`, `events`, `info`, `settings` unchanged apart from `info` content.
 
 ### 4.4 Client
 
@@ -270,7 +270,7 @@ All keep `src/lib/db/http.ts` guards (same-origin, content type, body caps, writ
 
 ### 4.5 Tests (all node tests on temp DB files; no network)
 
-- `test/lib/db/migrations.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
+- `test/core/services/db/migrations.registry.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
 - `test/lib/db/dashboards.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
 - `test/lib/db/plans.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
 - `test/lib/server/curtainAutomation.test.ts`: reads default plan only; changing default invalidates the cache.
@@ -320,7 +320,7 @@ browser --(same-origin /api/db/*)--> Next route handlers --(loopback HTTP, super
                                           '-- src/lib/server/pocketbase.ts: spawn, health, restart, token
 ```
 
-- Browsers never talk to PocketBase. Same guards as today stay in `src/lib/db/http.ts`. PocketBase rules are left at 'null' (superuser only) on every collection, so even a leaked port yields 403 to anonymous users.
+- Browsers never talk to PocketBase. Same guards as today stay in `src/core/services/http/http.utils.ts`. PocketBase rules are left at 'null' (superuser only) on every collection, so even a leaked port yields 403 to anonymous users.
 - Library vs process: prebuilt binary (JS VM included). No Go code, no Go toolchain in CI.
 - Plain `fetch` against the REST API; no `pocketbase` npm dependency (rung: stdlib).
 

@@ -4,7 +4,7 @@ import { ListBulletsIcon } from "@phosphor-icons/react";
 import { useRoomSheet } from "@/components/ui/roomSheetStore";
 import { useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import type { MeshStandardMaterial } from "three";
 import { isOn } from "@/lib/light";
 import { roomItems, roomLightEntities } from "@/lib/rooms";
@@ -12,7 +12,7 @@ import { useStore } from "@/lib/store";
 import { useLiveRooms } from "@/lib/useLive";
 import { tiledTexture } from "@/lib/textures";
 import { FLOORS, floorOf } from "@/lib/materials";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { FLOOR_SURFACE } from "@/lib/shellLook";
 import { levelIdOf } from "@/lib/levels";
 import { activeVoids, holesIn } from "@/lib/voids";
@@ -27,7 +27,7 @@ import { useWetSurface } from "./useWet";
 import { macroVariation } from "./groundMacro";
 import { macroOf, roomGain, scaleColor } from "@/lib/groundLook";
 import { useReducedMotion } from "./motion";
-import { withinTapSlop } from "@/lib/tapSlop";
+import { withinTapSlop } from "@/core/utils/tap-slop.utils";
 
 const FLOOR_T = 0.06;
 

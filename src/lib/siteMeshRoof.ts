@@ -1,5 +1,5 @@
 // Roof shapes: the oriented box round an outline, the roof height over it, and the triangle/edge splitting that keeps every roof piece planar.
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { RoofShape, XY } from "./siteTypes";
 
 /** Smallest rectangle round the ring (any turn): its centre, its two unit axes (u along the longer side) and half-lengths. */

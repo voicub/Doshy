@@ -1,8 +1,8 @@
 import { parseDashboardId } from "@/lib/db/dashboards";
-import { api, readJson, replyRaw } from "@/lib/db/http";
+import { api, readJson, replyRaw } from "@/core/services/http/http.utils";
 import { planText, restoreVersion } from "@/lib/db/plans";
-import { badRequest, isCount } from "@/lib/db/validate";
-import { isRecord } from "@/lib/guards";
+import { badRequest, isCount } from "@/core/services/db/validate.utils";
+import { isRecord } from "@/core/utils/guards.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

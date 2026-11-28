@@ -1,5 +1,5 @@
 "use client";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 
 const MINUTE_MS = 60_000;
 

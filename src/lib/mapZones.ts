@@ -1,6 +1,6 @@
 // Home Assistant zones and persons for the Map: row shapes, the one set of validation rules (server AND client use it), and the exact WebSocket commands.
 // Pure: the server modules (src/lib/server/haZones.ts, haPersons.ts) do the I/O. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 export type ZoneRow = { entityId: string; zoneId: string | null; name: string; latitude: number; longitude: number; radius: number; passive: boolean; icon: string; editable: boolean };
 export type PersonRow = { entityId: string; personId: string | null; name: string; deviceTrackers: string[]; editable: boolean };

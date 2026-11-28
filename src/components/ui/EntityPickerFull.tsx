@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { domainOf, isActive, type HAState } from "@/lib/ha";
 import { domainChips, domainLabel, loadRecent, rankEntities, rememberEntity, stateText, type Candidate } from "@/lib/entitySuggest";
-import useRestoreFocus from "./useRestoreFocus";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./compactLink.css";
 
 const ICONS: Record<string, Icon> = {

@@ -2,7 +2,7 @@
 // link, after an export and import and on another machine, without asking the icon service again. Only the icons some item actually names are kept, at most MAX_PLAN_ICONS.
 // Automatic icons (taken from Home Assistant) are not here: they follow the live states and live in the browser's cache. Pure; the node test runner loads this file directly.
 import { mdiOf, withIcon } from "./deviceIcons";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { cleanMdiIcon, MAX_PLAN_ICONS, type MdiIcon } from "./mdi";
 import type { Item, Plan } from "./types";
 

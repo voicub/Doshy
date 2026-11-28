@@ -1,5 +1,5 @@
-import { refuse } from "@/lib/db/http";
-import { haFailure, haFetchFor } from "@/lib/haServer";
+import { refuse } from "@/core/services/http/http.utils";
+import { haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
 import { tokenBucket } from "@/lib/modelLibrary";
 import { runBatch } from "@/lib/server/haBatch";
 import { forgetStates } from "@/lib/server/haStates";

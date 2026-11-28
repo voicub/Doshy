@@ -1,4 +1,4 @@
-import { haFetchFor, haFailure } from "@/lib/haServer";
+import { haFetchFor, haFailure } from "@/core/services/home-assistant/ha-server.utils";
 import { assistHandler } from "@/lib/server/haAssist";
 import { forgetStates } from "@/lib/server/haStates";
 export const runtime = "nodejs";

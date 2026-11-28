@@ -5,7 +5,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
 import { energyNow, parseSources, type EnergyNow, type EnergySources } from "./energy";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { stabilize } from "./live";
 import { useStore } from "./store";
 

@@ -9,13 +9,13 @@ import { useSky } from "@/lib/useSky";
 import { usePreviewSky } from "@/lib/daylightPreview";
 import { blendLook } from "./Look";
 import { useReducedMotion } from "./motion";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { live } from "./skyLive";
 import { hdriLive } from "./hdriLive";
 import { hdriGain } from "@/lib/polyhavenEnv";
 import { gustAt, gustiness } from "@/lib/wind";
 import { moonGain } from "@/lib/moon";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 
 const { damp, clamp } = MathUtils;
 const RAD = Math.PI / 180;

@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { iconComponent, type IconComponent } from "@/components/ui/deviceIcons";
 import MdiGlyph from "@/components/ui/MdiGlyph";
-import Segmented from "@/components/ui/Segmented";
+import Segmented from "@/core/components/ui/segmented";
 import { useItemIcon } from "@/components/ui/useItemIcon";
 import MdiPicker from "./MdiPicker";
 import { Group } from "./shared";

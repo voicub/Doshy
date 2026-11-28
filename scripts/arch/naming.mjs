@@ -94,6 +94,7 @@ export function featureOf(path) {
 export function namingProblem(path) {
   if (!/\.(ts|tsx)$/.test(path)) return null;
   if (path.endsWith('.d.ts')) return null;
+  if (path === 'src/core/di/container.ts' || path === 'src/core/di/container.server.ts') return null; // the composition roots
   const parts = path.split('/');
   const file = parts[parts.length - 1];
   const dirs = parts.slice(0, -1);

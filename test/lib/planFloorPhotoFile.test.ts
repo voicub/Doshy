@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { getResource, putResource } from "@/lib/db/resources";
-import { tempDb } from "./db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { withoutFloorPhotos } from "@/lib/floorPhoto";
 import { MAX_FLOOR_PHOTO_B64, floorPhotoMimeOf, readFloorPhotoBlock, readFloorPhotos, type FloorPhotoBlocks } from "@/lib/planFloorPhotoFile";
 import { splitPlanFile } from "@/lib/planFile";

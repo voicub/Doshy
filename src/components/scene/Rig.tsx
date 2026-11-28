@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, type ComponentRef, type MutableRefObject, t
 import { MathUtils, Vector3, type OrthographicCamera as OrthoCam } from "three";
 import { planBounds, roomBounds, type Bounds } from "@/lib/geometry";
 import { setCameraYaw } from "@/lib/cameraYaw";
-import { useDisplay } from "@/lib/displayStore";
+import { useDisplay } from "@/core/lib/display.store";
 import { findLevel } from "@/lib/levels";
 import { useStore } from "@/lib/store";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { solveRoomView, turnBetween } from "@/lib/roomView";
 import { useLevelVisibility } from "./levelState";
 import { boxOf } from "./edit/Outlines";

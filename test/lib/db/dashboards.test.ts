@@ -21,11 +21,11 @@ import {
   type Dashboard,
 } from "@/lib/db/dashboards";
 import { dbInfo } from "@/lib/db/info";
-import { HttpError } from "@/lib/db/errors";
-import { MIGRATIONS } from "@/lib/db/migrations";
+import { HttpError } from "@/core/services/http/http.errors";
+import { MIGRATIONS } from "@/core/services/db/migrations.registry";
 import { getPlan, listVersions, putPlan, saveVersion } from "@/lib/db/plans";
 import { getSettings, setSettings } from "@/lib/db/settings";
-import { planJson, tempDb } from "./test-db.harness";
+import { planJson, tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number, code?: string) => (e: unknown) => e instanceof HttpError && e.status === status && (code === undefined || e.code === code);
 const create = (db: Parameters<typeof createDashboard>[0], name: string, now = 1000) => createDashboard(db, parseCreateBody({ name }), now);

@@ -7,7 +7,7 @@ import { elevationOf, levelIdOf } from "@/lib/levels";
 import { roomIdAt } from "@/lib/rooms";
 import { TEMPLATES, taskFromTemplate } from "@/lib/maintenanceTemplates";
 import { useStore } from "@/lib/store";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import MaintenanceIcon from "./MaintenanceIcon";
 
 export default function MaintenanceEditor({ task, onSaved, onCancel }: { task?: MaintenanceTask; onSaved: () => void; onCancel: () => void }) {

@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from 'vitest';
-import { ACCENT_PRESETS, NEON_COLORS, deriveAccent, schemeOf, STATUS_PALETTES, THEME_IDS, type ThemeId } from "@/lib/theme";
-import { blend, contrast, deltaE, parseChannels, parseHex, simulate, type Deficiency, type Rgb } from "@/lib/themeColor";
+import { ACCENT_PRESETS, NEON_COLORS, deriveAccent, schemeOf, STATUS_PALETTES, THEME_IDS, type ThemeId } from "@/core/lib/theme.utils";
+import { blend, contrast, deltaE, parseChannels, parseHex, simulate, type Deficiency, type Rgb } from "@/core/lib/theme-color.utils";
 
 const CSS = readFileSync(new URL("../../src/app/theme-tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 

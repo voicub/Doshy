@@ -6,9 +6,9 @@ import {
   type CalEvent, type CalView, type DeleteScope, type EventInput, type Range,
 } from "@/lib/calendar";
 import { callService } from "@/lib/ha";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { haFetch, onHomeChange } from "@/lib/haHome";
-import { REQUEST_TIMEOUT_MS, within } from "@/lib/requestTimeout";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 export type HaCalendar = { entity_id: string; name: string };
 

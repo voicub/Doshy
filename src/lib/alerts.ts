@@ -1,7 +1,7 @@
 // Pure: which things in the home need attention right now, worked out from the plan's linked entities and the Home Assistant states. Nothing is remembered here:
 // a problem that clears simply stops being listed. Acknowledging, snoozing and the camera are in src/lib/alertsQueue.ts / src/lib/alertsStore.ts. The node test runner loads this file directly.
 import { domainOf, type HAState } from "./ha";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { roomAtLevel } from "./geometry";
 import { levelIdOf } from "./levels";
 import { openingRooms } from "./openings";

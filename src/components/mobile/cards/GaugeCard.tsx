@@ -1,6 +1,6 @@
 "use client";
 import { cardOption } from "@/lib/mobileCards";
-import { isZoneSet } from "@/lib/chartColors";
+import { isZoneSet } from "@/core/utils/chart-colors.utils";
 import { unitOf } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, isGone, nameOf, readNumber } from "@/lib/mobileView";
 import Gauge, { type GaugeStyle } from "@/components/mobile/charts/Gauge";

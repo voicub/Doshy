@@ -1,9 +1,9 @@
 // Neighbour buildings into wall and roof buffers: palette by kind, wall rows with window texture coordinates, roofs by shape.
-import { clamp, hashStr, rngOf } from "./mathUtil";
+import { clamp, hashStr, rngOf } from "@/core/utils/math-util.utils";
 import { polygonBounds, polygonCentroid, type Rect } from "./siteGeom";
 import { hexOr, parseCssColor, type RGB } from "./siteMeshBase";
 import { NO_UV, UP, newBuf, push, triangulate, type Buf } from "./siteMeshBuf";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut";
 import type { GroundFn } from "./siteMeshGround";
 import { eaves, type PlanBuilding } from "./siteMeshPlan";

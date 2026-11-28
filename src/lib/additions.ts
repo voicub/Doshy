@@ -1,6 +1,6 @@
 import { CATALOG } from "./catalog";
 import type { Item, Plan } from "./types";
-import { uid } from "./uid";
+import { uid } from "@/core/utils/uid.utils";
 
 const DEG = Math.PI / 180;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

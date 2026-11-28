@@ -7,7 +7,7 @@ import LinkInspector from "./inspector/LinkInspector";
 import PaintPanel from "./inspector/PaintPanel";
 import PillarPanel from "./inspector/PillarPanel";
 import PlanInspector from "./inspector/PlanInspector";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { useEditUi } from "./scene/edit/editStore";
 
 /** Routes the selection to the inspector of the current editing mode. The store only lets a view select what belongs to it. */

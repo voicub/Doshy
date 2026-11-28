@@ -7,13 +7,13 @@ import {
 } from "three";
 import { usePreviewSky } from "@/lib/daylightPreview";
 import { useNightSky } from "@/lib/nightskyUse";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { inverseAces, makeSkyLook, skyLook, type Rgb } from "@/lib/skyGradient";
 import { cloudNoiseTexels } from "@/lib/skyNoise";
 import { useStore } from "@/lib/store";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/core/hooks/use-theme-colors";
 import { useSky } from "@/lib/useSky";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { isOrtho } from "./camera";
 import { useReducedMotion } from "./motion";
 import { followCamera, ISO_FOV } from "./NightSky";

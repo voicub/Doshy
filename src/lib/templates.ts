@@ -5,7 +5,7 @@ import { FLOOR_COLORS } from "./palette";
 import { H, boxWalls, mergeSegs, openingOn, r3, room, settle, door, win, type Door, type Rect, type Seg, type Spec } from "./starterPlan";
 import { isOpenAir } from "./stairs";
 import type { BuildingType, FloorKind, Level, Plan } from "./types";
-import { uid } from "./uid";
+import { uid } from "@/core/utils/uid.utils";
 
 /** Starting points for the "New plan" panel. Every `build` returns a fresh plan (new ids), so a template is never shared between plans. */
 export type Template = { id: string; name: string; summary: string; build: () => Plan };

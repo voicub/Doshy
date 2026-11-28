@@ -1,7 +1,7 @@
 // Electricity prices as the advisor reads them: one list of time slots, each with a price per kWh, whatever the source looked like. Home Assistant price entities (Nord Pool,
 // Energi Data Service, ENTSO-E, Tibber and Octopus add-ons ... each names its forecast attributes its own way), a fixed peak / off-peak tariff, and the helpers the engine uses.
 // Everything that arrives from outside is checked here and bad entries are dropped, never guessed at. Pure.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { addDays, dayStart, minutesOf, parseTime, partsOf } from "./advisorTime";
 
 /** One stretch of time with one price: `start` and `end` are epoch ms, `price` is currency per kWh (may be zero or negative). */

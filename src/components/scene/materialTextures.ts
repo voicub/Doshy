@@ -2,7 +2,7 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, Repeat
 import { fetchResourceFile } from "@/lib/dbApi";
 import { fetchGuestModel } from "@/lib/guestApi";
 import { guestTokenOf, onGuestPage } from "@/lib/guestMode";
-import { disposeLater } from "@/lib/disposeLater";
+import { disposeLater } from "@/core/utils/dispose-later.utils";
 import { materialKey } from "@/lib/materialLook";
 import { readMaterial } from "@/lib/polyhavenMaterial";
 import { dropSharedMaterial } from "./shellMaterials";

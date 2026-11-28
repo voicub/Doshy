@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { HeartbeatIcon } from "@phosphor-icons/react";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { useAnomaly, startAnomalyWatch } from "@/lib/anomalyStore";
 import { visible } from "@/lib/anomalyPrefs";
 import { useHealthUi } from "./healthUi";

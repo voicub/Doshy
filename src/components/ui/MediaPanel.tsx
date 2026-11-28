@@ -4,11 +4,11 @@ import { useMemo } from "react";
 import { useAreas } from "@/lib/haAreas";
 import { byline, groupByRoom, headline, isActive, isDead, isPlaying, listPlayers, positionAt, sortPlayers, type Player, type Repeat } from "@/lib/media";
 import { useStore } from "@/lib/store";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { Art, Progress, Volume } from "./MediaBits";
 import { PROGRESS_TICK_MS, mediaCall, useMediaUi } from "./mediaUi";
-import { useNow } from "@/components/useNow";
-import MonoLabel from "./MonoLabel";
+import { useNow } from "@/core/hooks/use-now";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: "all", all: "one", one: "off" };
 const REPEAT_LABEL: Record<Repeat, string> = { off: "Repeat off", all: "Repeat all", one: "Repeat one" };

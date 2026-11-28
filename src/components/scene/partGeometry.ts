@@ -2,7 +2,7 @@ import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, 
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Part } from "@/lib/catalog";
 import { GRAIN_SEEDS, bevelRadius, cylinderPoints, geometryKey, lathePoints } from "@/lib/materialsPbr";
-import { disposeLater } from "@/lib/disposeLater";
+import { disposeLater } from "@/core/utils/dispose-later.utils";
 
 // One cached geometry per distinct shape (not per part): a table's four legs, the chairs of a set and every copy of a piece share it. Rounded boxes and cylinders
 // follow the tier's bevelSegments; at 0 the geometries are exactly the plain ones the scene always used. Textured geometries carry `pbrP`, which world-space
@@ -69,7 +69,7 @@ export function partGeometry(p: Part, bevelSegments: number, textured: boolean, 
   return g;
 }
 
-/** Retire every cached geometry (a tier changed its rounding): freed after the meshes that still hold them are gone, see src/lib/disposeLater.ts. */
+/** Retire every cached geometry (a tier changed its rounding): freed after the meshes that still hold them are gone, see src/core/utils/dispose-later.utils.ts. */
 export function disposePartGeometries() {
   disposeLater(cache.values());
   cache.clear();

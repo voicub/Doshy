@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME, MAX_PLANS, freeName, planSettingsKey } from "@/lib/planIdentity";
-import { isHomeId, requireHome } from "./connections";
-import { HttpError } from "./errors";
+import { isHomeId, requireHome } from "@/core/services/home-assistant/ha-connections.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 import { checkPlan, parseSummary, tooBigPlan, MAX_PLAN_BYTES, type Summary } from "./planDoc";
-import { all, one, run, tx, type Row } from "./sql";
-import { cleanText } from "./text";
-import { badRequest, isCount } from "./validate";
+import { all, one, run, tx, type Row } from "@/core/services/db/sql.utils";
+import { cleanText } from "@/core/services/db/text.utils";
+import { badRequest, isCount } from "@/core/services/db/validate.utils";
 
 /**
  * A dashboard (the UI calls it a "plan") is one complete home design: its working plan and saved versions (rows of `plans` that carry its id),
@@ -38,7 +38,7 @@ export type Dashboard = {
   format: number;
   bytes: number;
   summary: Summary | null;
-  /** the Home Assistant this plan shows: a connection id (src/lib/db/connections.ts), or null for the main home (the server's own HA_URL / HA_TOKEN) */
+  /** the Home Assistant this plan shows: a connection id (src/core/services/home-assistant/ha-connections.utils.ts), or null for the main home (the server's own HA_URL / HA_TOKEN) */
   haConnection: string | null;
 };
 

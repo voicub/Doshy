@@ -3,7 +3,7 @@ import { showHeat } from "@/lib/heatmapStore";
 import { LIVE_LAYERS, useLiveLayer } from "@/lib/liveLayer";
 import HeatLegend from "./HeatLegend";
 import HeatPicker from "./HeatPicker";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./live.css";
 
 /**

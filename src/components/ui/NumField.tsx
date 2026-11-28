@@ -2,7 +2,7 @@
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useStore } from "@/lib/store";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./numField.css";
 
 type Props = {

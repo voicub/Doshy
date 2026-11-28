@@ -1,6 +1,6 @@
 // OpenStreetMap (Overpass) -> the Site's buildings, trees, areas and roads. Pure: no network here (the route fetches), no DOM.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { latLonToSite, metresPerDegree, type LatLon } from "./geo";
 import { dedupeRing, polygonArea, polygonCentroid, polygonOverlapsRect, polylineOverlapsRect, pointInPolygon, ringSpan, type Rect } from "./siteGeom";
 import type { AreaKind, RoadKind, RoofShape, SiteArea, SiteBuilding, SiteData, SiteRoad, SiteTree, XY } from "./siteTypes";

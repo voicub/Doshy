@@ -2,7 +2,7 @@
 // those and plain name guesses fill the gaps in the user's energy sources. Pure apart from the one websocket read.
 import { ENTITY_ID, isPriceSensor, type EnergySources } from "./energy";
 import { guessPowerEntity, guessSocEntity, type States } from "./flows";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { wsCommand, type SocketFactory } from "./haNotify";
 
 /** What the Energy dashboard setup revealed: the same fields as the sources (never the currency). */

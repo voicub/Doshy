@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { IDLE_EVENT } from "@/lib/display";
+import { IDLE_EVENT } from "@/core/lib/display.utils";
 import { WALL_EVENT } from "@/lib/wall";
 
 function subscribe(onChange: () => void): () => void {

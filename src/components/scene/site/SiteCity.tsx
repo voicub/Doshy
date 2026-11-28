@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { BufferAttribute, BufferGeometry, MeshDepthMaterial, MeshDistanceMaterial, MeshStandardMaterial, RGBADepthPacking } from "three";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import type { CityPrepared } from "@/lib/siteCityBuild";
 import { placeBuildings, placeRoads, type PlaceEnv } from "@/lib/siteCityPlace";
 import { useCityState } from "@/lib/siteCityStore";

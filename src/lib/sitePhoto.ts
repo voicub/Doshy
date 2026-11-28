@@ -3,7 +3,7 @@
 import type { LatLon } from "./geo";
 import { detectTrees } from "./canopy";
 import { TILE_PX, mapLimit, planTiles, pow2Size } from "./sitePhotoMath";
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 import { SITE_TILE_MAX_ZOOM, SITE_TILE_ROUTE } from "./siteTypes";
 import type { SiteTree } from "./siteTypes";
 

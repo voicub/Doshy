@@ -1,10 +1,10 @@
 "use client";
 import { create } from "zustand";
 import { callService } from "@/lib/ha";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { haFetch, onHomeChange } from "@/lib/haHome";
 import { diffNotifications, type Notification } from "@/lib/haNotify";
-import { REQUEST_TIMEOUT_MS, within } from "@/lib/requestTimeout";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 export type InboxTab = "notifications" | "updates";
 

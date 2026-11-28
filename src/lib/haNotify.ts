@@ -1,5 +1,5 @@
 // Home Assistant persistent notifications: shaping, "what is new", wording, and the one WebSocket read the server route makes.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 export type Notification = { id: string; title: string; message: string; created_at: string };
 
 const MAX = 50;

@@ -2,7 +2,7 @@
 import { ArrowDownIcon, ArrowUpIcon, MagnifyingGlassIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import { agoWords, filterRows, groupByRoom, roomIndex, sortRows, tableRows, type SortKey, type TableRow } from "@/lib/mobileTable";
 import { useMobile } from "./mobileCtx";
 import { tapFor } from "./tapFor";

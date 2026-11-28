@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { isLite, useQuality } from "@/lib/quality";
+import { isLite, useQuality } from "@/core/lib/quality.store";
 import "./ui/lite.css";
 
 /** Writes `data-lite="1"` on <html> while the graphics tier is Eco, so src/components/ui/lite.css can drop the HUD's blur, glows and endless pulses. Renders nothing. */

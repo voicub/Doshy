@@ -2,7 +2,7 @@
 import { HouseLineIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { homeName, MAIN_NAME, useHomes } from "@/lib/homes";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./homes.css";
 
 /**

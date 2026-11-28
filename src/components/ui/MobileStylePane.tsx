@@ -5,7 +5,7 @@ import { DEFAULT_STYLE, STYLE_LIMITS, cssVarsOf, type MobileDashboard, type Mobi
 import { GLOW_CHOICES, MOTION_CHOICES } from "@/lib/mobileConfigChoices";
 import { STYLE_PRESETS, presetOf } from "@/lib/mobileTabs";
 import MobileSlider from "./MobileSlider";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 type Patch = Partial<Pick<MobileDashboard, "style" | "motion">>;
 

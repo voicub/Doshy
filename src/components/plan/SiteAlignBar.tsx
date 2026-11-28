@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import { NUDGE_M, normBearing, nudgeSite } from "@/lib/siteUi";
 import { siteOf } from "@/lib/siteTypes";
 import { useStore } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { ARROWS, TURN_DEG } from "@/components/ui/SiteAlignControls";
 import { useSiteAlign } from "@/components/ui/siteAlign";
 import "@/components/ui/sitePanel.css";

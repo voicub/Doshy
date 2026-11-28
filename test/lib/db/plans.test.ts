@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { Worker } from "node:worker_threads";
 import { createDashboard, parseCreateBody, softDeleteDashboard } from "@/lib/db/dashboards";
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { MAX_PLAN_BYTES } from "@/lib/db/planDoc";
 import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS, getPlan, listVersions, parsePlanBody, putPlan, restoreVersion, saveVersion } from "@/lib/db/plans";
-import { openDb } from "@/lib/db/connection";
-import { planJson, tempDb } from "./test-db.harness";
-import { workerBundle } from "./worker-bundle.harness";
+import { openDb } from "@/core/services/db/connection.utils";
+import { planJson, tempDb } from "@test/core/services/db/test-db.harness";
+import { workerBundle } from "@test/core/services/db/worker-bundle.harness";
 
 const MIN = 60_000;
 /** The plan every database starts with (migration 4 creates it). */

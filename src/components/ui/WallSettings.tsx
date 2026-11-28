@@ -1,7 +1,7 @@
 "use client";
 import { SECONDS_CHOICES, SLIDE_KINDS, SLIDE_LABEL, START_CHOICES, WALL_TRY_EVENT, type SlideKind } from "@/lib/wall";
 import { useWall } from "@/lib/wallStore";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 import "./wallSettings.css";
 
 const ON_OFF = ["off", "on"] as const;

@@ -5,7 +5,7 @@ import { calendarStateKey, chipText, nextUp } from "@/lib/calendar";
 import { useStore } from "@/lib/store";
 import { selectStates } from "@/lib/statesMerge";
 import { CLOCK_TICK_MS, useCalendar } from "./calendarStore";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import "./calendar.css";
 
 const POLL_MS = 5 * 60_000;

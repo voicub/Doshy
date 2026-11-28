@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { GODRAYS_COST, GODRAYS_MODES, STRENGTH_STEPS, godraysParams, godraysStrength, godraysVolume, isGodraysChoice, quantizeStrength, resolveGodrays } from "@/lib/godrays";
-import { TIER_ORDER, TIERS, knobsFor, restoredGodrays, type Tier } from "@/lib/quality";
-import { classifyDevice } from "@/lib/deviceClass";
+import { TIER_ORDER, TIERS, knobsFor, restoredGodrays, type Tier } from "@/core/lib/quality.store";
+import { classifyDevice } from "@/core/lib/device-class.utils";
 
 const DEVICE = { tier: "high" as Tier, reasons: [] };
 const SOFTWARE = { tier: "eco" as Tier, reasons: [], software: true };

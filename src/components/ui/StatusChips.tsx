@@ -6,8 +6,8 @@ import { openOpenings } from "@/lib/openings";
 import { useStore } from "@/lib/store";
 import { selectStates } from "@/lib/statesMerge";
 import { useSky } from "@/lib/useSky";
-import { useClickAway } from "./useDismiss";
-import MonoLabel from "./MonoLabel";
+import { useClickAway } from "@/core/hooks/use-dismiss";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 const f1 = (n: number) => n.toFixed(1);
 /** The thermostat the chip shows (the first climate entity with a reading): the chip re-renders only when that one entity changes. */

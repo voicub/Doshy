@@ -1,7 +1,7 @@
-import { MAIN_NAME, assertHomesEditable, createHome, homesLockedReason, listHomes, parseNewHome } from "@/lib/db/connections";
-import { api, readJson, reply } from "@/lib/db/http";
+import { MAIN_NAME, assertHomesEditable, createHome, homesLockedReason, listHomes, parseNewHome } from "@/core/services/home-assistant/ha-connections.utils";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 import { haConfigured } from "@/lib/server/curtainAutomation";
-import { assertHostAllowed } from "@/lib/server/haUrl";
+import { assertHostAllowed } from "@/core/services/home-assistant/ha-url.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

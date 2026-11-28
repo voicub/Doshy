@@ -2,8 +2,8 @@
 // what the house uses, self-consumption, the price now, each room's share and the lines drawn between sources, the hub and the rooms.
 // Pure: no React, no three.js. Where things sit in the 3D scene is src/lib/energyLayout.ts; saved settings are src/lib/useEnergy.ts.
 import { isIdle, readWatts, type StateLike } from "./flows";
-import { isRecord } from "./guards";
-import type { V3 } from "./mathUtil";
+import { isRecord } from "@/core/utils/guards.utils";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { energyDelta, kwhFactor, sampleAt, type Series } from "./stats";
 
 type NumSeries = Extract<Series, { kind: "num" }>;

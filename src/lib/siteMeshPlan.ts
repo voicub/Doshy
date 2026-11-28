@@ -1,6 +1,6 @@
 // Buildings in plan axes: moved, cleaned, and chosen (which neighbours are drawn).
 import { planBounds } from "./geometry";
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { pointInShape, polygonArea, polygonBounds, polygonCentroid, polygonOverlapsRect, signedArea, type Rect } from "./siteGeom";
 import { clean } from "./siteMeshBuf";
 import type { RoofShape, SiteBuilding, XY } from "./siteTypes";

@@ -3,7 +3,7 @@ import type { HAState } from "@/lib/ha";
 import type { RoomTemp } from "@/lib/climate";
 import { useStore } from "@/lib/store";
 import { fmt } from "./ClimateDial";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import Sparkline, { type Line } from "./Sparkline";
 
 type Trends = Record<string, Line>;

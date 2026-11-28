@@ -8,7 +8,7 @@ import type { Snapped } from "@/lib/measureSnap";
 import type { Frame } from "@/lib/planView";
 import { useStore } from "@/lib/store";
 import type { Plan, Pt } from "@/lib/types";
-import { uid } from "@/lib/uid";
+import { uid } from "@/core/utils/uid.utils";
 import { DimLine } from "./Dimensions";
 import { useFinishKeys, useLayerPointer, useSnap } from "./MeasurePointer";
 import { Catcher, ChipButton, SnapMarker, Tag, pointsOf } from "./MeasureMarks";

@@ -39,7 +39,7 @@ A window curtain has a **sheer** layer (the light net) and a **sun-blocking** la
 ### What it never does
 
 - Touch any entity other than the sun-blocking layer's own cover. It never touches the sheer layer or anything else.
-- Call any service except `cover.close_cover` and `cover.open_cover`. Both go through the same validated allowlist as the buttons (`src/lib/haService.ts`, `src/lib/server/haCall.ts`).
+- Call any service except `cover.close_cover` and `cover.open_cover`. Both go through the same validated allowlist as the buttons (`src/core/services/home-assistant/ha-service-call.utils.ts`, `src/core/services/home-assistant/ha-call.utils.ts`).
 - Use the *Reverse* switch of the layer: it only changes how the 3D curtain is drawn. "Close" means what Home Assistant calls closed.
 - Act without `HA_URL` / `HA_TOKEN`, with the rule switched off, or on a plan with no such curtains (then it does not even ask Home Assistant).
 

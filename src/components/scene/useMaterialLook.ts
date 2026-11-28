@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MeshStandardMaterial, Vector2 } from "three";
 import { MATERIAL_ROUGHNESS, materialKey, materialPlan } from "@/lib/materialLook";
 import type { MaterialRef } from "@/lib/materialRef";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { acquireMaterial, setMaterialKey, type MaterialTextures } from "./materialTextures";
 import { flatMaterial, sharedMaterial, type SurfaceProps } from "./shellMaterials";
 import type { FloorLook } from "./useFloorPhoto";

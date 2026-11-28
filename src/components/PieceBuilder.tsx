@@ -8,7 +8,7 @@ import { useCustom } from "@/lib/customStore";
 import PartPanel from "./PartPanel";
 import PieceDialog from "./PieceDialog";
 import PieceScene from "./PieceScene";
-import { isTypingTarget } from "./ui/isTypingTarget";
+import { isTypingTarget } from "@/core/components/ui/is-typing-target.utils";
 import { SHAPE_NAME, shapeOf, usePartsEditor, type PartsEditor } from "./usePartsEditor";
 
 export type Draft = { name: string; parts: Part[]; light?: Def["light"]; wall?: true };

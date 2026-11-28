@@ -1,5 +1,5 @@
 // Trees in plan axes: species choice, thinning, and scattering trees inside woods and scrub that have none mapped.
-import { hashStr, rngOf } from "./mathUtil";
+import { hashStr, rngOf } from "@/core/utils/math-util.utils";
 import { pointInShape, polygonBounds } from "./siteGeom";
 import { clean } from "./siteMeshBuf";
 import type { SiteArea, SiteTree, XY } from "./siteTypes";

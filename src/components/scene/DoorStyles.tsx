@@ -6,7 +6,7 @@ import { WALL_CUT_H } from "@/lib/geometry";
 import { frameColor, styleOf } from "@/lib/openings";
 import { AJAR, ArchRing, BAR, Bar, DOOR_OPEN, Leaf, Slide, Spandrels, STONE, WOOD, archRise, useGlass, type StyleProps } from "./openingParts";
 import DoorLeafDetail from "./DoorLeafDetail";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 
 const GOLD = "#c9a95a";
 const STEEL = "#b8bcc2";

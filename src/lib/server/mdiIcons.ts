@@ -3,11 +3,11 @@
 // redirects are refused, every answer has a byte cap and a timeout and is re-checked (src/lib/mdi.ts) before it is kept or returned. Found icons are kept in memory and on disk
 // (bounded), so each is fetched once; an icon Iconify does not have is remembered for a while so a wrong name cannot make a request every time.
 // A factory with injected `fetch` and folder, so the node tests run it without a network. Node's type stripping loads this file: .ts imports.
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { cleanMdiIcon, isMdiName, mdiFromData, mdiSearchNames, searchTerm, type MdiIcon } from "@/lib/mdi";
 import { boundedCache } from "./boundedDiskCache";
-import { readCapped } from "./readCapped";
-import { ttlCache } from "./ttlCache";
+import { readCapped } from "@/core/utils/read-capped.utils";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 export const USER_AGENT = "Doshy/1.0 (+https://github.com/voicub/Doshy; Material Design Icons)";
 export const ICONIFY_HOST = "api.iconify.design";

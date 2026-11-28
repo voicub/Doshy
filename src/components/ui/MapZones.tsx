@@ -1,6 +1,6 @@
 "use client";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { clampRadius } from "@/lib/mapZoneEdit";
 import type { ZoneRow } from "@/lib/mapZones";
 import { distanceM, project, radiusPx } from "@/lib/mapView";

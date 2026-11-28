@@ -3,7 +3,7 @@ import { ArrowClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
 import { levelBelow, turnVoid } from "@/lib/voids";
 import { levelIdOf } from "@/lib/levels";
 import { useStore } from "@/lib/store";
-import HudPanel from "@/components/ui/HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import NumField from "@/components/ui/NumField";
 import { LevelTag } from "./shared";
 import { closeInspector } from "./closeInspector";

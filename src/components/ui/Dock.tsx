@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { errorMessage } from "@/lib/guards";
-import { useVp } from "@/lib/useVp";
+import { errorMessage } from "@/core/utils/guards.utils";
+import { useVp } from "@/core/hooks/use-vp";
 import { useStore, type View } from "@/lib/store";
-import { useChromeUi } from "./chromeUi";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import CompactMenu from "./CompactMenu";
 import { FurnitureActions, HaActions, LiveActions, PlanActions, SettingsActions, type DockPanels } from "./DockActions";
 import { CompactBar, ModeSwitch, MODES, Sep, TOOLS } from "./DockParts";

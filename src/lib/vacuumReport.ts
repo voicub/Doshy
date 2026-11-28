@@ -1,4 +1,4 @@
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 // What a robot vacuum says about its job, read from the attributes of its Home Assistant entity. Integrations differ (Dreame, Roborock, Valetudo, Xiaomi, Roomba ...),
 // so several spellings are tolerated; a value that is not clearly what it should be is dropped, never guessed (no unit conversion, no id without a name).

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect } from "react";
-import { appliedScale, effectiveSize } from "@/lib/display";
-import { useDisplay } from "@/lib/displayStore";
-import { attrsOf, isLayoutChoice, LAYOUT_KEY, type LayoutChoice } from "@/lib/viewport";
+import { appliedScale, effectiveSize } from "@/core/lib/display.utils";
+import { useDisplay } from "@/core/lib/display.store";
+import { attrsOf, isLayoutChoice, LAYOUT_KEY, type LayoutChoice } from "@/core/lib/viewport.utils";
 
 /** The owner's layout choice (display settings), read from localStorage; "auto" when unset or invalid. */
 export function readLayoutChoice(): LayoutChoice {
@@ -15,7 +15,7 @@ export function readLayoutChoice(): LayoutChoice {
 }
 
 /**
- * Writes `data-vp`, `data-orient`, `data-coarse` and `data-kiosk` on <html> (see src/lib/viewport.ts) and refreshes them on resize, rotation, layout-choice (`housey:layout`) and interface-size changes.
+ * Writes `data-vp`, `data-orient`, `data-coarse` and `data-kiosk` on <html> (see src/core/lib/viewport.utils.ts) and refreshes them on resize, rotation, layout-choice (`housey:layout`) and interface-size changes.
  * The interface size (display settings) is the CSS variable `--ui-scale`, which zooms the HUD (`.chrome`, src/components/ui/displayScale.css); the layout class is picked from the screen as the zoomed HUD sees it. Renders nothing.
  */
 export default function ViewportClass() {

@@ -2,7 +2,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { BufferGeometry, Color, Euler, InstancedBufferAttribute, Matrix4, Quaternion, Vector3, type InstancedMesh } from "three";
 import { buildVegetation, levelOfFoliage, speciesDef, type Placement } from "@/lib/vegetation";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { gardenMaterials } from "./foliageMaterial";
 
 /** Only plants at least this tall cast a shadow: tufts, flowers and litter would only cost shadow-pass triangles. */

@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState } from "react";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /**
  * A number on a slider with its own number box, so a thumb is quick and an exact value is possible. The box applies when you leave it or press Enter

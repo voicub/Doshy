@@ -2,7 +2,7 @@
 import { ArrowsClockwiseIcon, CheckIcon, HouseIcon, MapPinAreaIcon, PencilSimpleIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { PlanGlyph } from "@/components/ui/planUi";
-import { useClickAway } from "@/components/ui/useDismiss";
+import { useClickAway } from "@/core/hooks/use-dismiss";
 import { homeHref } from "@/lib/homeLink";
 import type { MobileDashboard } from "@/lib/mobile";
 import { useMobileList } from "./useMobileList";

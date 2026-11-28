@@ -1,5 +1,5 @@
 import { Color } from "three";
-import { lerp } from "@/lib/mathUtil";
+import { lerp } from "@/core/utils/math-util.utils";
 
 /** One lighting stop of the daylight cycle. The scene blends night -> dusk -> day continuously from `sky.daylight`. */
 type Stop = {

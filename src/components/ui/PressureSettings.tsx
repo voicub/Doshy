@@ -1,11 +1,11 @@
 "use client";
 import { useStore } from "@/lib/store";
-import { useDisplay } from "@/lib/displayStore";
+import { useDisplay } from "@/core/lib/display.store";
 import { PRESSURE_PREFS, isPressureEntity, isPressurePref } from "@/lib/pressure";
 import { ALTITUDE_RANGE, homeAltitude } from "@/lib/pressurePrefs";
 import { usePressurePrefs } from "@/lib/pressureStore";
 import { useSiteState } from "@/lib/siteStore";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 
 export default function PressureSettings() {
   const unit = useDisplay((s) => s.pressureUnit);

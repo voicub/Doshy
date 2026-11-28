@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from "react";
 import type { MobileCard, MobileDashboard, MobileSummary } from "@/lib/mobile";
 import { fetchMobile } from "@/lib/mobileApi";
 import { canEmbed, embedIdsOf, embedOf } from "@/lib/mobileTabs";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /** The other dashboards, read once each so the picker can tell which choices would loop or go too deep (`canEmbed`). null while loading, undefined = could not be read. */
 function useOthers(ids: readonly number[]): ReadonlyMap<number, MobileDashboard | undefined> | null {

@@ -1,14 +1,14 @@
 "use client";
 import { CopyIcon, TrashIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
-import { useEchoText } from "./useEchoText";
+import { useEchoText } from "@/core/hooks/use-echo-text";
 import { MAX_ENTITIES, MAX_ROOMS, MAX_TITLE, type MobileCard, type MobileOption, type MobileSummary, type MobileTab } from "@/lib/mobile";
 import { MOBILE_CARDS, cardOption, type CardOption } from "@/lib/mobileCards";
 import { shortcutTargets, toggled } from "@/lib/mobileConfigText";
 import MobileCardLook from "./MobileCardLook";
 import MobileEmbedPicker from "./MobileEmbedPicker";
 import MobileEntityMulti from "./MobileEntityMulti";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { useMobileRooms } from "./useMobileRooms";
 
 export type CardSettingsProps = {

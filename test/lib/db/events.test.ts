@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { MAX_EVENTS, addEvent, deleteEvent, listEvents } from "@/lib/db/events";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number) => (e: unknown) => e instanceof HttpError && e.status === status;
 const timed = (title: string, start: string, end: string, extra = {}) => ({ title, allDay: false, start, end, description: "", location: "", ...extra });

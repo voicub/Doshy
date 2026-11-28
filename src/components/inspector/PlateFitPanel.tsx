@@ -9,8 +9,8 @@ import { FIT_RANGE, PLATE_FIT_KEY, defaultFit, encodePlateFit, fitsOfModel, item
 import { usePlateFits } from "@/lib/plateFitStore";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import MonoLabel from "@/components/ui/MonoLabel";
-import Segmented from "@/components/ui/Segmented";
+import MonoLabel from "@/core/components/ui/mono-label";
+import Segmented from "@/core/components/ui/segmented";
 import { withParams } from "./itemParams";
 import "./plateFit.css";
 

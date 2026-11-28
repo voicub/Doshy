@@ -2,14 +2,14 @@
 import { CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type Ref } from "react";
 import { useActivePlan } from "@/lib/activePlan";
-import { useChromeUi } from "./chromeUi";
-import MonoLabel from "./MonoLabel";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
+import MonoLabel from "@/core/components/ui/mono-label";
 import PlanPicker from "./PlanPicker";
 import { PlanGlyph } from "./planUi";
-import useRestoreFocus from "./useRestoreFocus";
-import { useClickAway } from "./useDismiss";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
+import { useClickAway } from "@/core/hooks/use-dismiss";
 import useReportInset from "./useReportInset";
-import useSwipeClose from "./useSwipeClose";
+import useSwipeClose from "@/core/hooks/use-swipe-close";
 import "./plans.css";
 
 /** What the corner shows: the plan on screen (icon in its colour, name) and a caret. While another plan loads it says so. */

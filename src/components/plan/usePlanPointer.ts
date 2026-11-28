@@ -12,11 +12,11 @@ import { placeWithTool } from "./placeWithTool";
 import { planGrid } from "./planPoint";
 import { groundCtx, type PointerEnv } from "./pointerEnv";
 import { linesPoint } from "./linesTool";
-import { withinTapSlop } from "@/lib/tapSlop";
+import { withinTapSlop } from "@/core/utils/tap-slop.utils";
 
 const MIN_ROOM_DRAW = 0.5; // smallest room a drag can draw (m)
 const MIN_VOID_DRAW = 0.4; // smallest stairs opening a drag can draw (m)
-const PAN_PICK_SLOP = 8; // px a mouse may wander on a room's floor and still count as a tap (a finger: src/lib/tapSlop.ts)
+const PAN_PICK_SLOP = 8; // px a mouse may wander on a room's floor and still count as a tap (a finger: src/core/utils/tap-slop.utils.ts)
 
 /** The handlers of the plan canvas, and the grab helpers that handles inside it call. */
 export type PlanPointer = Grabs & {

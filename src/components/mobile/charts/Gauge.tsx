@@ -1,7 +1,7 @@
 "use client";
 import type { CSSProperties } from "react";
 import { ARC_SWEEP, arcPath, fraction, zoneOf } from "@/lib/charts";
-import { ZONE_COLORS, type ZoneSet } from "@/lib/chartColors";
+import { ZONE_COLORS, type ZoneSet } from "@/core/utils/chart-colors.utils";
 import { decimalsOf } from "@/lib/mobileMotion";
 import { shortNumber, withUnit } from "@/lib/mobileView";
 import { Tween } from "@/components/mobile/Reveal";

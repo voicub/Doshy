@@ -3,10 +3,10 @@ import { test } from 'vitest';
 import { PH_LIMITS } from "@/lib/polyhaven";
 import { packMaterial } from "@/lib/polyhavenMaterial";
 import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { getPlan, parsePlanBody, putPlan } from "@/lib/db/plans";
 import { getResource, listResources, putResource } from "@/lib/db/resources";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const jpeg = (extra: number, fill = 5) => Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...new Uint8Array(extra).fill(fill)]);
 const dmat = (extra = 32, cap: number = PH_LIMITS.materialBytes) => packMaterial({ asset: "oak_veneer_01", name: "Oak veneer", authors: ["Rob Tuytel"], scaleM: 0.5 }, { diff: jpeg(extra) }, cap);

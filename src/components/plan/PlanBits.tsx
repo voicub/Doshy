@@ -1,9 +1,9 @@
 import { RulerIcon } from "@phosphor-icons/react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { Def } from "@/lib/catalog";
 import type { Item, Pt } from "@/lib/types";
 import { PillarShape } from "./Pillars";
-import type { Box } from "@/lib/viewInset";
+import type { Box } from "@/core/lib/view-inset.utils";
 import MeasureToggles from "./MeasureToggles";
 import { ACCENT, HALO, MONO } from "./planStyle";
 

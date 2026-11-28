@@ -3,7 +3,7 @@ import { CheckIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { MAX_CARD_PAD, MOBILE_ACCENTS, STYLE_LIMITS, type MobileCard, type MobileTab } from "@/lib/mobile";
 import MobileSlider from "./MobileSlider";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { PLAN_COLORS } from "./planUi";
 
 const SWATCH: Record<string, string | undefined> = Object.fromEntries(PLAN_COLORS.map((c) => [c.label.toLowerCase(), c.value]));

@@ -1,6 +1,6 @@
 // Mobile dashboard motion: how much may move, and the maths of a count-up. Pure (no React, no DOM): src/components/mobile/motion.ts feeds it the tier and the
 // reduced-motion flag. Levels are documented in docs/mobile.md ("Motion").
-import type { Tier } from "./quality";
+import type { Tier } from "@/core/lib/quality.store";
 
 /** off: nothing moves (the final picture is drawn at once). calm: one-shot motion only (entrances, state changes, count-ups, presses). full: also gentle endless loops (float, pulse, flow). */
 export type MotionLevel = "off" | "calm" | "full";

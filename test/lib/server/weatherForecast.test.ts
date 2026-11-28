@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { forecastCache, readForecast, type AskHa } from "@/lib/server/weatherForecast";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import type { Forecast } from "@/lib/weatherForecast";
 
 const ENTITY = "weather.home";

@@ -1,5 +1,5 @@
 /*
- * The Eco look. `html[data-lite]` is written by src/components/LiteClass.tsx while the graphics tier is Eco (src/lib/quality.ts `isLite`): a Raspberry Pi class GPU pays for every
+ * The Eco look. `html[data-lite]` is written by src/components/LiteClass.tsx while the graphics tier is Eco (src/core/lib/quality.store.ts `isLite`): a Raspberry Pi class GPU pays for every
  * blurred, glowing, animated or translucent full-screen layer on every frame, and Eco exists to spend nothing on looks. The HUD keeps its shapes, borders and colours; it
  * loses what only decorates: backdrop blur, glow shadows, endless pulses and the full-screen scanline/vignette layer. Light and up keep the full look.
  * Everything here is `!important` so the load order of the component sheets does not matter. Contrast: the glass panels get a more opaque fill instead of the blur.

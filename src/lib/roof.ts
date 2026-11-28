@@ -1,7 +1,7 @@
 import { WALL_T, planBounds } from "./geometry";
 import { onLevel, sortedLevels } from "./levels";
 import { expandRect, exposedEdges, isOpenAir, type Edge, type Rect } from "./stairs";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import type { Building, Plan, Roof, RoofType } from "./types";
 
 /**

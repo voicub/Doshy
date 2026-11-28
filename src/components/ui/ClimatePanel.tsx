@@ -7,7 +7,7 @@ import { findWeather, useSkySettings } from "@/lib/sky";
 import { useStore } from "@/lib/store";
 import ClimateDial from "./ClimateDial";
 import { ChipSection, OutsideSection, RoomsSection } from "./ClimateSections";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { patchState, runService } from "./serviceActions";
 import { useSeries } from "./Sparkline";
 import "./ClimatePanel.css";

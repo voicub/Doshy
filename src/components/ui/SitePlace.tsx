@@ -5,7 +5,7 @@ import { homeOf } from "@/lib/geo";
 import type { Site } from "@/lib/siteTypes";
 import { parseCoords, parseNumber } from "@/lib/siteUi";
 import { useStore } from "@/lib/store";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { Block, Switch } from "./SiteBits";
 
 const show = (v: number | undefined) => (v === undefined ? "" : String(v));

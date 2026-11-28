@@ -1,7 +1,7 @@
 import type { CarSpec } from "./cars";
 import type { ModelAttribution } from "./modelLibrary";
-import { isRecord } from "./guards";
-import { clamp } from "./mathUtil";
+import { isRecord } from "@/core/utils/guards.utils";
+import { clamp } from "@/core/utils/math-util.utils";
 
 /**
  * Real 3D models for catalogue cars. A mapping says "every car of this catalogue id is drawn with that imported model"; the plan itself

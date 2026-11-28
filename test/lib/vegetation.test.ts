@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { ATLAS_COLS, ATLAS_ROWS, LEVELS, LEVEL_MULT, SPECIES_IDS, TILE, VARIANTS, buildVegetation, foliageLook, lawnDensity, levelOfFoliage, speciesDef, tileRect, triangleCount, type Level, type Species } from "@/lib/vegetation";
 import { SEASONS, seasonPalette } from "@/lib/season";
-import { TIERS } from "@/lib/quality";
+import { TIERS } from "@/core/lib/quality.store";
 
 const arr = (s: Species, v = 0, lod: 0 | 1 = 0, name = "position") => buildVegetation(s, v, lod).getAttribute(name).array as Float32Array;
 

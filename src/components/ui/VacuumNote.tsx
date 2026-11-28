@@ -4,7 +4,7 @@ import { matchRoomName } from "@/lib/ambientNames";
 import { useStore } from "@/lib/store";
 import { livePosition } from "@/lib/vacuumDrive";
 import { readVacuumReport } from "@/lib/vacuumReport";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /** Device card line for a vacuum: is the robot in the 3D scene following the vacuum's own position, or a made-up route? And does it say which room it is in? */
 export default function VacuumNote({ entity }: { entity: string }) {

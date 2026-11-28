@@ -2,12 +2,12 @@
 import { useEffect, useMemo } from "react";
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshBasicMaterial, RGBAFormat, RepeatWrapping, UnsignedByteType, Vector2, Vector3, type WebGLProgramParametersWithUniforms } from "three";
 import { useThree } from "@react-three/fiber";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { fbm } from "@/lib/pbrNoise";
 import { useStore } from "@/lib/store";
 import { STUDIO_FLOOR as F } from "@/lib/studioLook";
-import { useThemeColors } from "@/lib/useThemeColors";
-import type { ThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@/core/hooks/use-theme-colors";
+import type { ThemeColors } from "@/core/lib/theme.utils";
 
 const SPAN = 140; // metres covered by the plane: far beyond where the floor has faded into the backdrop
 const GRAIN_PX = 128;

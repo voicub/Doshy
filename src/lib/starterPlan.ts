@@ -2,7 +2,7 @@ import { CATALOG } from "./catalog";
 import { WALL_T } from "./geometry";
 import { clearWalls, classify, mountOnWall, snapToWalls } from "./placement";
 import type { FloorKind, Item, Opening, Plan, Room, Wall } from "./types";
-import { uid } from "./uid";
+import { uid } from "@/core/utils/uid.utils";
 import { applyAdditions } from "./additions";
 
 /** Bump when the starter flat changes: the store migration replaces plans saved from an older starter. */

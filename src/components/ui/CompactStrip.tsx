@@ -7,7 +7,7 @@ import { useHouseLive } from "@/lib/useLive";
 import { useSky } from "@/lib/useSky";
 import type { HaStatus } from "./Brand";
 import CalendarChip from "./CalendarChip";
-import { useChromeUi } from "./chromeUi";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import InboxChip from "./InboxChip";
 import LaundryChip from "./LaundryChip";
 import { Equaliser } from "./MediaBits";

@@ -7,7 +7,7 @@ import { HOLIDAY_IDS, SEASONS, holidayOn, nextSeason, seasonBlend, type EasterRi
 import { forcedYear, yearAt, type YearLook } from "./seasonYear";
 import { moonFromName, moonPhase, type Moon } from "./moon";
 import { findWeatherId, parsePins, readInputs, weatherFromInputs, type RawStates, type SkyInputs, type SkyPins } from "./liveSky";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 /**
  * Sun position, daylight phase, moon and weather for the scene and the HUD.

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { type Alert } from "@/lib/alerts";
 import { focusTarget } from "@/lib/alertsQueue";
 import { startAlertEngine, useAlerts } from "@/lib/alertsStore";
-import { WAKE_EVENT } from "@/lib/display";
+import { WAKE_EVENT } from "@/core/lib/display.utils";
 import { useStore } from "@/lib/store";
 import { playBeep, watchForGesture } from "./alertBeep";
 import { useInbox } from "./inboxStore";

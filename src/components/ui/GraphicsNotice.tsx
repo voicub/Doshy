@@ -1,9 +1,9 @@
-"use client";
-import { XIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
-import { TIER_LABEL } from "@/lib/quality";
-import { useGraphicsNotice } from "./graphicsUi";
-import "./graphics.css";
+'use client';
+import { XIcon } from '@phosphor-icons/react';
+import { useEffect } from 'react';
+import { TIER_LABEL } from '@/core/lib/quality.store';
+import { useGraphicsNotice } from './graphicsUi';
+import './graphics.css';
 
 const NOTICE_MS = 14000;
 
@@ -18,8 +18,28 @@ export default function GraphicsNotice({ onOpen }: { onOpen: () => void }) {
   if (!lowered) return null;
   return (
     <div className="hud brackets gp-notice" role="status">
-      <p>{lowered === "godrays" ? "God rays turned off" : `Graphics set to ${TIER_LABEL[lowered]}`} to keep things smooth. Change it in <button type="button" className="gp-link" onClick={() => { useGraphicsNotice.getState().clear(); onOpen(); }}>Graphics</button>.</p>
-      <button className="icon-btn" aria-label="Hide this message" onClick={() => useGraphicsNotice.getState().clear()}><XIcon size={14} /></button>
+      <p>
+        {lowered === 'godrays' ? 'God rays turned off' : `Graphics set to ${TIER_LABEL[lowered]}`}{' '}
+        to keep things smooth. Change it in{' '}
+        <button
+          type="button"
+          className="gp-link"
+          onClick={() => {
+            useGraphicsNotice.getState().clear();
+            onOpen();
+          }}
+        >
+          Graphics
+        </button>
+        .
+      </p>
+      <button
+        className="icon-btn"
+        aria-label="Hide this message"
+        onClick={() => useGraphicsNotice.getState().clear()}
+      >
+        <XIcon size={14} />
+      </button>
     </div>
   );
 }

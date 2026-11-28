@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATALOG, KINDS } from "@/lib/catalog";
 import { searchKinds, sizeClass, type SizeClass } from "@/lib/catalogSearch";
-import { scrollParent } from "@/lib/scrollParent";
-import { useVp } from "@/lib/useVp";
+import { scrollParent } from "@/core/utils/scroll-parent.utils";
+import { useVp } from "@/core/hooks/use-vp";
 import type { CatalogGroups, CatalogMode } from "./CatalogChips";
 
 const PAGE = 36; // cards mounted at first, and added each time the end of the list comes within a screen: 1100 cards at once cost ~0.4 s of main-thread time to open the drawer

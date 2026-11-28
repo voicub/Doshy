@@ -9,7 +9,7 @@ import { roomItems } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
 import { useItemFocus } from "@/components/scene/itemFocus";
 import { describePick } from "@/components/scene/edit/pickInfo";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./RoomItems.css";
 import "./lock.css";
 

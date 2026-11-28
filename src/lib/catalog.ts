@@ -53,7 +53,7 @@ export type Part = {
   metal?: number;
   /** shape "lathe": a solid of revolution about the part's vertical axis (lamp shades, vases, bowls, bottles, pots, table legs): [radius, height] pairs in metres from the base (y = 0) upwards; `s` = [diameter of the widest point, height, same diameter] only sets the footprint, the profile is used as given and scaled to `s`. */
   lathe?: [number, number][];
-  /** Detail level this part belongs to: 1 = trims and mouldings, 2 = small details (stitching, handles, buttons, knobs). Shown only when the quality tier's `detail` knob (src/lib/quality.ts) is at least this; absent = always shown. Keep every part that defines the silhouette and footprint WITHOUT this flag. */
+  /** Detail level this part belongs to: 1 = trims and mouldings, 2 = small details (stitching, handles, buttons, knobs). Shown only when the quality tier's `detail` knob (src/core/lib/quality.store.ts) is at least this; absent = always shown. Keep every part that defines the silhouette and footprint WITHOUT this flag. */
   detail?: 1 | 2;
   /** Window curtains only: which cloth layer this part is. "sheer" = the light see-through curtain (net, voile), "blackout" = the heavy sun-blocking one (velvet, dark pleats). Each layer opens and closes by its own Home Assistant entity (src/lib/curtain.ts). A curtain part without it is hardware (rod, rings, tie-backs) and never moves. */
   layer?: "sheer" | "blackout";

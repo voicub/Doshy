@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { MATERIAL_MAX_PX, materialKey, materialPlan, turnUvs, wallSide } from "@/lib/materialLook";
-import { TIERS } from "@/lib/quality";
+import { TIERS } from "@/core/lib/quality.store";
 
 test("Eco and Light never load a texture, Balanced loads colour and roughness, Detailed and Ultra add the normal map", () => {
   const plan = (t: keyof typeof TIERS) => materialPlan(TIERS[t].textures, TIERS[t].textureSize);

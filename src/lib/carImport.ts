@@ -1,14 +1,14 @@
 import { Vector3 } from "three";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { autoCalibration, type CarModelEntry } from "./carModels";
 import { CURATED_MODELS, applyCurated } from "./carCurated";
 import { DEFAULT_BUDGET, exportGlb, optimiseCar } from "./carOptimise";
 import type { ApiError, ImportReport, ModelAttribution, SearchPage } from "./modelLibrary";
 import { disposeTemplate, parseModel } from "./modelLoad";
-import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "./requestTimeout";
+import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 import { putModel } from "./modelStore";
 import { measureTemplate } from "./carTemplate";
-import { uid as makeId } from "./uid";
+import { uid as makeId } from "@/core/utils/uid.utils";
 
 /**
  * "Use this model": download (through our server, which holds the token), read, optimise and keep a real car model, ready to be fitted.

@@ -1,10 +1,10 @@
 "use client";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useId } from "react";
-import { useEchoText } from "./useEchoText";
+import { useEchoText } from "@/core/hooks/use-echo-text";
 import { useActivePlan } from "@/lib/activePlan";
 import { MAX_NAME, MOBILE_ACCENTS, type MobileAccent, type MobileDashboard, type MobileDensity, type MobileView } from "@/lib/mobile";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { PLAN_COLORS, PLAN_ICONS, PlanGlyph } from "./planUi";
 
 type Settings = Pick<MobileDashboard, "name" | "icon" | "columns" | "planId" | "accent" | "density" | "view">;

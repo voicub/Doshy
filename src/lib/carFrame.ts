@@ -1,7 +1,7 @@
 import type { BodyStyle, CarSpec, Roofline, WheelStyle } from "./cars";
 import type { Resolved } from "./carDesign";
 import { roundPolyline, smooth } from "./carBuilder";
-import { clamp, lerp } from "./mathUtil";
+import { clamp, lerp } from "@/core/utils/math-util.utils";
 import { profileFor } from "./carProfiles";
 
 // The side-view and plan-view skeleton of one car: key heights and lengths from the spec plus the body-style defaults, the roofline as a

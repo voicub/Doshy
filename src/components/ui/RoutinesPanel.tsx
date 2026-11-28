@@ -6,7 +6,7 @@ import { routinePlan } from "@/lib/routinesPlan";
 import { scanKeyOf, useRoutines } from "@/lib/routinesStore";
 import { agoWords } from "@/lib/routinesWords";
 import { useStore } from "@/lib/store";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import RoutineCard from "./RoutineCard";
 import "./automation.css";
 import "./routines.css";

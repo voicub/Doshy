@@ -1,9 +1,9 @@
 // GET /api/ha/anomalies against Home Assistant: weeks of hourly means for the asked-for sensors, when each was last heard from, and the home's time zone. Read-only. `fetchHa` is
 // `haFor(home)` in production and a fake in tests, so a test can never reach a real Home Assistant.
 import type { AnomalyWire } from "@/lib/anomalyWire";
-import type { HaFetch } from "./haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import { CHUNK, gridFor, historyPath, seenOf, shapeSeries } from "./anomalyHistory";
-import { readCapped } from "./readCapped";
+import { readCapped } from "@/core/utils/read-capped.utils";
 import { homePlace } from "./routineLoad";
 import { HOUR_MS } from "@/lib/anomalyWire";
 

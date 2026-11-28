@@ -1,7 +1,7 @@
-"use client";
-import { MonitorIcon } from "@phosphor-icons/react";
-import { openDisplaySettings } from "./displayUi";
-import "./displayPanel.css";
+'use client';
+import { MonitorIcon } from '@phosphor-icons/react';
+import { openDisplaySettings } from './displayUi';
+import './displayPanel.css';
 
 /** A menu row that opens the Display settings (layout, interface size, full screen, keep screen on, screensaver). The sheet is mounted by `DisplayHost`. */
 export default function DisplaySettings() {

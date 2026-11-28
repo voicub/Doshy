@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } 
 import { useStore } from "@/lib/store";
 import { useRoutinesUi } from "./ui/routinesUi";
 import { MAINTENANCE_EVENT, useMaintenanceUi } from "./ui/maintenanceUi";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { PlansIntent } from "./ui/planUi";
 import { useHealthUi } from "./ui/healthUi";
 import { useAdvisorUi } from "./ui/advisorUi";

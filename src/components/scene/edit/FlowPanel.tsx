@@ -6,11 +6,11 @@ import {
   autoInvert, flowsOf, flowWatts, formatPower, guessSocEntity, isPowerSensor, itemById, itemLabel, proposeFlows, rankPowerEntities, readWatts, roleOf, wordsFor, type Proposal, type States,
 } from "@/lib/flows";
 import { useStore } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import type { Item, Plan } from "@/lib/types";
 import EntityPicker from "@/components/ui/EntityPicker";
-import HudPanel from "@/components/ui/HudPanel";
-import MonoLabel from "@/components/ui/MonoLabel";
+import HudPanel from "@/core/components/ui/hud-panel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { useFlowUi } from "./flowUi";
 import "./flowPanel.css";
 

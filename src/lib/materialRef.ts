@@ -2,7 +2,7 @@
 // one repeat is in real life, its turn, and its average colour (what Eco and Light draw instead of the picture). The same shape as a floor photo
 // (src/lib/floorPhoto.ts) on purpose, so the plan, the plan file and the renderers treat them alike. Used by `room.floorMaterial`, `wall.material` / `wall.materialB`,
 // `ground area.material` and `path.material`. Pure; the node test runner loads it directly (.ts imports).
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 export type MaterialRef = { resourceId: string; scaleM: number; rotation: number; avg: string };
 

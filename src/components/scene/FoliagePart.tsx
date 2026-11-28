@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { buildVegetation, levelOfFoliage, speciesDef, VARIANTS, type Species } from "@/lib/vegetation";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { makeFoliageMaterials } from "./foliageMaterial";
 
 /**

@@ -8,22 +8,22 @@ import { currentHome, homeKnown, onHomeChange } from "./haHome";
 import { mergeStates } from "./statesMerge";
 import { isReplaying, rememberPoll } from "./replayGate";
 import { onGuestPage } from "./guestMode";
-import { singleFlight } from "./singleFlight";
-import { createChangeOnlyStorage } from "./persistStable";
+import { singleFlight } from "@/core/utils/single-flight.utils";
+import { createChangeOnlyStorage } from "@/core/lib/persist-stable.store";
 import { FLOOR_COLORS } from "./palette";
 import { beginEdit, commitPlan, endEdit, keepSel, redoStep, undoStep } from "./history";
 import { addLevelTo, createRoomWalls, moveRoomWithContents, removeLevelFrom, resizeRoom, resizeWall, setBuildingTypeIn, setEntryIn, setRoofIn, updateLevelIn, withDefaultLevels, type NewLevel } from "./planOps";
 import { addFlowTo, dropOrphanFlows, patchFlowIn, removeFlowFrom } from "./flows";
 import { applyAdditions } from "./additions";
 import { STARTER_VERSION, starterPlan } from "./starterPlan";
-import { errorMessage } from "./guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { dbStorage } from "./dbClient";
 import { findLevel, GROUND_ID, levelIdOf, levelsOf, onLevel } from "./levels";
 import { viewPicksItem } from "./pillars";
 import { ROOF_DEFAULTS, normalizeRoof, roofOf } from "./roof";
 import type { BuildingEntry, BuildingType, Flow, GlassTint, GroundArea, GroundPath, Item, Level, Opening, OpeningStyle, OpeningType, Plan, Roof, Room, Sel, SelType, SlabVoid, Wall, WallStyle } from "./types";
 import { addGroundTo, addPathTo, type NewArea, type NewPath } from "./ground";
-import { uid } from "./uid";
+import { uid } from "@/core/utils/uid.utils";
 import { setSiteIn, withSite, type SitePatch } from "./siteUi";
 import { withScenes } from "./scenes";
 import { withChoreographies } from "./arrival";
@@ -54,7 +54,7 @@ export type Environment = "studio" | "garden";
 /** What the next door / window placed looks like: size plus optional style, frame colour and glass tint (all copied onto the new opening). */
 export type OpeningSize = { width: number; height: number; sill: number; style?: OpeningStyle; color?: string; tint?: GlassTint };
 export { FLOOR_COLORS } from "./palette";
-export { uid } from "./uid";
+export { uid } from "@/core/utils/uid.utils";
 export { starterPlan } from "./starterPlan";
 
 type State = {

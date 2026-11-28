@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { MAX_RESOURCE_BYTES, deleteResource, getResource, getResourceInfo, listResources, putResource, resourceTotals } from "@/lib/db/resources";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number, code?: string) => (e: unknown) => e instanceof HttpError && e.status === status && (!code || e.code === code);
 const glb = (...bytes: number[]) => new Uint8Array([0x67, 0x6c, 0x54, 0x46, ...bytes]);

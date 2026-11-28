@@ -1,7 +1,7 @@
 // What GET /api/ha/anomalies sends and the browser checks: for each sensor one number per hour (the time-weighted mean of what it read in that hour, null when it read
 // nothing usable), the moment Home Assistant last heard from each sensor, and the home's time zone. Hours, not raw readings, so a month of a hundred sensors stays under
 // a megabyte and the detector's cost does not depend on how chatty a sensor is. Pure; the server code (src/lib/server/anomalyHistory.ts) shares these types.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID } from "./timeline";
 
 export const HOUR_MS = 3_600_000;

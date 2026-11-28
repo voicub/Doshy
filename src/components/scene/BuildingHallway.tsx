@@ -8,7 +8,7 @@ import { SLAB_T } from "@/lib/levels";
 import { WALLS, faceTint, wallFaces, wallStyleOf } from "@/lib/materials";
 import { useStore } from "@/lib/store";
 import { tiledTexture } from "@/lib/textures";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { FLOOR_SURFACE, WALL_SURFACE, type Surface } from "@/lib/shellLook";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
 import { WALL_EDGE, shellBox } from "./shellGeometry";

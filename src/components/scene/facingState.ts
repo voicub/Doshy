@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { MathUtils, Vector3, type Camera, type Object3D } from "three";
 import { create } from "zustand";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { DEFAULT_AZIMUTH } from "@/lib/roomIsolate";
 import { useStore } from "@/lib/store";
 import type { Item, Plan } from "@/lib/types";

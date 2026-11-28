@@ -1,5 +1,5 @@
 import { MIN_OPENING, WALL_H, roomAt } from "./geometry";
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { isOpenState, type HAState } from "./ha";
 import type { GlassTint, Opening, OpeningStyle, OpeningType, Plan, Room, Wall } from "./types";
 

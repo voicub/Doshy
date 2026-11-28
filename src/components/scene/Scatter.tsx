@@ -6,8 +6,8 @@ import { shellWalls } from "@/lib/fences";
 import { keepPlantable } from "@/lib/ground";
 import FoliageInstances from "./FoliageInstances";
 import { lawnDensity } from "@/lib/vegetation";
-import { useKnobs } from "@/lib/quality";
-import { rngOf } from "@/lib/mathUtil";
+import { useKnobs } from "@/core/lib/quality.store";
+import { rngOf } from "@/core/utils/math-util.utils";
 
 const MARGIN = 14;
 const MAX_RADIUS = 25;

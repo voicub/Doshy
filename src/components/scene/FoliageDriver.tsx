@@ -2,8 +2,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo } from "react";
 import { foliageLook, foliageLookAt, levelOfFoliage } from "@/lib/vegetation";
-import { useKnobs } from "@/lib/quality";
-import { keepAlive } from "@/lib/framePacer";
+import { useKnobs } from "@/core/lib/quality.store";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { windBend } from "@/lib/wind";
 import { useStore } from "@/lib/store";
 import { useSky } from "@/lib/useSky";

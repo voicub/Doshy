@@ -5,11 +5,11 @@ import { entityPrices, tariffSlots, type PriceSlot } from "@/lib/advisorPrices";
 import { parseOpenMeteo, parseWeatherForecast, pvFromForecast, pvFromPeriods, pvFromDailyTotal, type HourPoint, type PvSlot } from "@/lib/advisorForecast";
 import { dayStart, validZone } from "@/lib/advisorTime";
 import type { WeatherChange } from "@/lib/advisor";
-import { isRecord } from "@/lib/guards";
-import type { HaFetch } from "./haCall";
-import { ttlCache, type TtlCache } from "./ttlCache";
-import { readCapped } from "./readCapped";
-import { HttpError } from "@/lib/db/errors";
+import { isRecord } from "@/core/utils/guards.utils";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
+import { ttlCache, type TtlCache } from "@/core/utils/ttl-cache.utils";
+import { readCapped } from "@/core/utils/read-capped.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 
 export function advisorQueryPlace(query: URLSearchParams): { lat: number; lon: number } | undefined {
   const latText = query.get("lat");

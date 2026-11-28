@@ -11,7 +11,7 @@ import "@/components/ui/TelemetryBar.css";
 import "@/components/ui/deviceCard.css";
 import "./kiosk.css";
 import "./embed.css";
-import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { THEME_BOOT_SCRIPT } from "@/core/lib/theme.utils";
 import EmbedClass from "@/components/EmbedClass";
 import KioskTouch from "@/components/KioskTouch";
 import LiteClass from "@/components/LiteClass";
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 // interactiveWidget: the on-screen keyboard shrinks the page (instead of covering it), so a focused field is never hidden behind it.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#05070a", interactiveWidget: "resizes-content" };
 
-// The inline script applies this device's theme (src/lib/theme.ts) before the first paint, so a reload never flashes the wrong colours; `suppressHydrationWarning` because it changes <html> before React looks.
+// The inline script applies this device's theme (src/core/lib/theme.utils.ts) before the first paint, so a reload never flashes the wrong colours; `suppressHydrationWarning` because it changes <html> before React looks.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>

@@ -1,9 +1,9 @@
 import { checkRange, isCalendarEntity } from "@/lib/calendar";
-import { refuse } from "@/lib/db/http";
-import { errorMessage, isRecord } from "@/lib/guards";
-import { HOME_HEADER, haFailure, haFetchFor } from "@/lib/haServer";
-import type { HaFetch } from "@/lib/server/haCall";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { refuse } from "@/core/services/http/http.utils";
+import { errorMessage, isRecord } from "@/core/utils/guards.utils";
+import { HOME_HEADER, haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

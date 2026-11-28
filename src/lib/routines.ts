@@ -10,7 +10,7 @@ import { occurrencesOf, type Occ } from "./routinesActions";
 import { sunEventNear } from "./routinesSun";
 import { MIN_MS, circularGap, clockText, dayBefore, localOf, median, usableZone } from "./routinesTime";
 import type { ChangeEvent, Covered } from "./routinesWire";
-import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, type Weekday } from "./weekdays";
+import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, type Weekday } from "@/core/utils/weekdays.utils";
 
 /** How far from the middle a time may be and still be "the same time" (minutes). */
 export const TOLERANCE_MIN = 12;

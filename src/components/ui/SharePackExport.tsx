@@ -2,7 +2,7 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { useCustom } from "@/lib/customStore";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { estimatePackBytes, exportProblem, sizeLabel } from "@/lib/pieceShare";
 import { packCredit } from "@/lib/polyhavenPiece";
 import { downloadPack, makePack } from "./packApply";

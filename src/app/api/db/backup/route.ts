@@ -4,10 +4,10 @@ import { dirname, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeWebStream } from "node:stream/web";
-import { checkBackupFile, snapshotTo } from "@/lib/db/backup";
-import { dbFile, getDb, replaceDatabase } from "@/lib/db/connection";
-import { HttpError } from "@/lib/db/errors";
-import { api, contentType, reply } from "@/lib/db/http";
+import { checkBackupFile, snapshotTo } from "@/core/services/db/backup.utils";
+import { dbFile, getDb, replaceDatabase } from "@/core/services/db/connection.utils";
+import { HttpError } from "@/core/services/http/http.errors";
+import { api, contentType, reply } from "@/core/services/http/http.utils";
 import { dbInfo } from "@/lib/db/info";
 import { MAX_TOTAL_BYTES } from "@/lib/db/resources";
 

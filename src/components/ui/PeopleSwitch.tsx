@@ -1,7 +1,7 @@
 "use client";
 import { usePresence } from "@/lib/presenceStore";
 import { usePeopleUi } from "./peopleUi";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 
 const ON_OFF = ["off", "on"] as const;
 

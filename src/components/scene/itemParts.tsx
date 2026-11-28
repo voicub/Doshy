@@ -2,7 +2,7 @@ import { Fragment, useMemo } from "react";
 import type { BufferGeometry, Material } from "three";
 import type { Def } from "@/lib/catalog";
 import { placementOf } from "@/lib/partBake";
-import type { Knobs } from "@/lib/quality";
+import type { Knobs } from "@/core/lib/quality.store";
 import type { Item } from "@/lib/types";
 import FoliagePart from "./FoliagePart";
 import type { Fx } from "./itemMotion";

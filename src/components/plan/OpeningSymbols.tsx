@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { styleOf } from "@/lib/openings";
 import type { OpeningStyle } from "@/lib/types";
 import { makeKit, type Kit, type Q, type SymbolProps } from "./openingKit";

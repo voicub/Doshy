@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import PieceDialog from "@/components/PieceDialog";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { PH_CREDIT, PH_FILTERS, PH_PATREON, PH_SITE, type PhItem, type PhType } from "@/lib/polyhaven";
 import { browse, PhRequestError, thumbSrc } from "@/lib/polyhavenClient";
 import "./polyHaven.css";

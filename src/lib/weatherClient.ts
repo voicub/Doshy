@@ -1,7 +1,7 @@
 // The browser side of GET /api/ha/weather (the weather card's forecast). It never polls: a card asks when it is shown and when the user asks again.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { currentHome, haFetch } from "./haHome";
-import { within } from "./requestTimeout";
+import { within } from "@/core/utils/request-timeout.utils";
 import { parseForecastWire, type Forecast, type ForecastType } from "./weatherForecast";
 
 export type { Forecast, ForecastRow, ForecastType, WeatherCondition } from "./weatherForecast";

@@ -1,5 +1,5 @@
 import { parseDashboardId, undeleteDashboard } from "@/lib/db/dashboards";
-import { api, reply } from "@/lib/db/http";
+import { api, reply } from "@/core/services/http/http.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

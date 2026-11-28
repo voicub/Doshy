@@ -2,7 +2,7 @@
 // on another. Same idea as the floor plan picture (src/lib/planTraceFile.ts). This is the checking; reading and writing the bytes is src/components/ui/floorPhotoFileIO.ts. Pure.
 // The node test runner loads this file directly: .ts import extensions.
 import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIds } from "./floorPhoto";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Plan } from "./types";
 
 /** What the resource store accepts for a floor texture (src/lib/db/resources.ts). */

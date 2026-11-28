@@ -1,4 +1,4 @@
-import { api } from "@/lib/db/http";
+import { api } from "@/core/services/http/http.utils";
 import { findMobile } from "@/lib/db/mobile";
 
 export const runtime = "nodejs";

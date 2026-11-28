@@ -1,6 +1,6 @@
 # Surroundings: detailed ground (AWS Terrain Tiles) and Overture Maps buildings
 
-Two optional data sources for the [Surroundings](site.md), both free, both on by default, both with OpenStreetMap + Open-Meteo as the fallback. `DOSHY_EXTERNAL_DATA=0` (see [polyhaven.md](polyhaven.md), `src/lib/server/externalData.ts`) stops this server asking either of them; the panel then simply keeps OpenStreetMap and the standard ground, without a warning.
+Two optional data sources for the [Surroundings](site.md), both free, both on by default, both with OpenStreetMap + Open-Meteo as the fallback. `DOSHY_EXTERNAL_DATA=0` (see [polyhaven.md](polyhaven.md), `src/core/utils/external-data.utils.ts`) stops this server asking either of them; the panel then simply keeps OpenStreetMap and the standard ground, without a warning.
 
 ## In the panel (Plan mode > Surroundings)
 

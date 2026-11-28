@@ -1,5 +1,5 @@
 import { parseDashboardId, requireDashboard } from "@/lib/db/dashboards";
-import { api, readJson, reply } from "@/lib/db/http";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 import { MAX_PLAN_BYTES } from "@/lib/db/planDoc";
 import { listVersions, parseVersionBody, saveVersion, saveVersionOf } from "@/lib/db/plans";
 

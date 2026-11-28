@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { gzip } from "node:zlib";
-import { errorMessage } from "./guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { CITY_FAILURES, childEnv, cityKey, cityMeta, cityTileRange, explainRun, redact, vectilerArgs, type CityFailure, type CityQuery, type RunResult } from "./siteCity";
 import type { CityMeta } from "./siteCityTypes";
 import { SiteError } from "./siteServer";
 import { evictionPlan, windowLimiter, CACHE_CAP_BYTES, type CacheFile } from "./siteTiles";
-import { ttlCache } from "./server/ttlCache";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 const gzipAsync = promisify(gzip);
 

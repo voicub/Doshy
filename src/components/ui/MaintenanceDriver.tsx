@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useActivePlan } from "@/lib/activePlan";
 import { useAreas } from "@/lib/haAreas";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { buildBoard, reminder, type Reminded } from "@/lib/maintenanceBoard";
 import { dayOf, isDay } from "@/lib/maintenanceDates";
 import { useStore } from "@/lib/store";

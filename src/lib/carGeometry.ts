@@ -2,7 +2,7 @@ import { Mesh, roundPolyline, type MeshData } from "./carBuilder";
 import { frontEnd, rearEnd } from "./carEnds";
 import { designFor } from "./carDesign";
 import { makeFrame, type Frame } from "./carFrame";
-import type { V3 } from "./mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { LAYERS, Surf, mirrored, type Ctx, type Layer, type PlateMount } from "./carSurf";
 import { glasshouse, mirrorsAndWipers, openBody, roofFittings, sideTrim } from "./carTrim";
 import { archLiner, spokeCount, wheel } from "./carWheels";

@@ -1,4 +1,4 @@
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { WeatherKind } from "@/lib/sky";
 
 /** What the weather asks of the glass. Levels are targets 0..1; the simulation damps toward them. */

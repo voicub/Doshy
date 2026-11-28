@@ -5,10 +5,10 @@ import { useLiveLayer } from "@/lib/liveLayer";
 import { useStore } from "@/lib/store";
 import { useRoomSheet } from "./ui/roomSheetStore";
 import { useCalendar } from "./ui/calendarStore";
-import { useChromeUi } from "./ui/chromeUi";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import { useEnergyUi } from "./ui/energyUi";
 import { useInbox } from "./ui/inboxStore";
-import { isTypingTarget } from "./ui/isTypingTarget";
+import { isTypingTarget } from "@/core/components/ui/is-typing-target.utils";
 import { useMediaUi } from "./ui/mediaUi";
 
 const POLL_MS = 3000;

@@ -8,7 +8,7 @@ import { CITY_TILES, DEFAULT_CITY } from "@/lib/siteCityTypes";
 import type { Site } from "@/lib/siteTypes";
 import { parseNumber } from "@/lib/siteUi";
 import { useStore } from "@/lib/store";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { Block, Switch } from "./SiteBits";
 
 const KM = { 3: "about 1.3 km across", 5: "about 2.2 km across" } as const;

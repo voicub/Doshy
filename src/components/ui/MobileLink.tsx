@@ -2,7 +2,7 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import { copyText } from "./planUi";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /** The address that opens a mobile dashboard full screen (`/m/<id>`) on this server, with how to keep it on a phone's home screen. */
 export const mobileLink = (id: number): string => `${location.origin}/m/${id}`;

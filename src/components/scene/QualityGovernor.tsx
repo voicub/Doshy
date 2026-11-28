@@ -1,12 +1,12 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { createGovernor } from "@/lib/qualityGovernor";
-import { knobsFor, useQuality } from "@/lib/quality";
+import { createGovernor } from "@/core/lib/quality-governor.utils";
+import { knobsFor, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { useGraphicsNotice } from "@/components/ui/graphicsUi";
 
-/** Watches frame times and steps the graphics tier down one notch when the machine cannot keep up (decision logic: src/lib/qualityGovernor.ts). Renders nothing. */
+/** Watches frame times and steps the graphics tier down one notch when the machine cannot keep up (decision logic: src/core/lib/quality-governor.utils.ts). Renders nothing. */
 export default function QualityGovernor() {
   const governor = useMemo(() => createGovernor(), []);
   const environment = useStore((s) => s.environment);

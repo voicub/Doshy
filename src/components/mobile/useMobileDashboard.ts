@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "@/lib/dbApi";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { fetchMobile } from "@/lib/mobileApi";
 import type { MobileDashboard } from "@/lib/mobile";
 

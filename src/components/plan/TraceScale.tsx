@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import type { Trace } from "@/lib/designTypes";
 import { calibrate, imageWidthM, straighten } from "@/lib/traceGeom";
 import { lenText, parseDistance } from "@/lib/traceDistance";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { Block } from "@/components/ui/SiteBits";
 import { putTrace } from "./traceEdit";
 import { calibHint, useTraceUi } from "./traceUi";

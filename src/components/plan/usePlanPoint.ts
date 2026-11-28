@@ -1,6 +1,6 @@
 import type { PointerEvent as RPE, RefObject } from "react";
 import { snapPillar } from "@/lib/pillars";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { View } from "@/lib/planView";
 import type { Pt } from "@/lib/types";
 import { lvPlan } from "./levelPlan";

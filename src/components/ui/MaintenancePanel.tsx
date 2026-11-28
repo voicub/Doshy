@@ -8,7 +8,7 @@ import { elevationOf, levelIdOf } from "@/lib/levels";
 import { roomIdAt } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
 import type { Plan } from "@/lib/types";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import MaintenanceEditor from "./MaintenanceEditor";
 import MaintenanceIcon from "./MaintenanceIcon";
 import { useMaintenanceUi } from "./maintenanceUi";

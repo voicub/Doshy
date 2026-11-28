@@ -2,7 +2,7 @@
  * HUD theme tokens. EVERY colour in the HUD comes from a variable below, so a theme is one block of values and nothing else.
  * Docs: docs/themes.md. The contrast of every pair listed there is checked per theme by test/lib/themeContrast.test.ts (it reads this file).
  *
- * Which theme is active is the `data-theme` attribute on <html> (written before first paint by the inline script in src/app/layout.tsx, see src/lib/theme.ts):
+ * Which theme is active is the `data-theme` attribute on <html> (written before first paint by the inline script in src/app/layout.tsx, see src/core/lib/theme.utils.ts):
  * "neon" (also what you get with no attribute), "blueprint", "daylight", "amber", "graphite", "contrast".
  * `data-scheme="dark|light"` says whether the theme is a light one; `data-status="redgreen|blueyellow"` swaps the status colours for colour-blind-safe ones.
  * The blocks match any element, not only <html>: a swatch or preview tile with its own data-theme shows that theme whatever the page is using (src/components/ui/ThemePicker).
@@ -18,7 +18,7 @@
  *   overlays   var(--scrim) page dimmer behind modals · var(--shade-35) (20,25,30,35,40,45,50,55,60,80,90) recess and shadow shades that stay subtle on light themes
  *              rgb(var(--fg-rgb) / .1) light-on-dark (dark-on-light) highlight
  *   focus      var(--focus) colour and var(--focus-w) width of the keyboard focus ring
- *   scene      var(--scene-backdrop) · var(--studio-centre|mid|line): read once per theme change by src/lib/useThemeColors.ts; the Studio ground follows them
+ *   scene      var(--scene-backdrop) · var(--studio-centre|mid|line): read once per theme change by src/core/hooks/use-theme-colors.ts; the Studio ground follows them
  * Colours stay literal only where they are physical: lamp light, weather, plan photos, the 3D materials, heat-map palettes (already colour-blind safe), car paint.
  * Old names kept as aliases so existing rules do not change: --muted, --accent-line, --err, --err-text, --bg-2.
  * A theme MUST define every token in its block (the test fails otherwise): nothing is inherited from Neon.

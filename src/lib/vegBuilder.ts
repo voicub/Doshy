@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry } from "three";
-import { type Rng, type V3 } from "./mathUtil";
+import { type Rng, type V3 } from "@/core/utils/math-util.utils";
 
 /** uv of solid-colour surfaces (bark, cores, rocks): the centre of atlas tile 0 (top-left of the 8 x 8 atlas), which is opaque white. Builders pass [0.5, 0.5] for it. */
 const SOLID_UV: [number, number] = [0.0625, 0.9375]; // = [0.5 / ATLAS_COLS, 1 - 0.5 / ATLAS_ROWS]
@@ -71,7 +71,7 @@ export const tileRect = (t: number): [number, number, number, number] => {
 /** What a vertex is: decides its colour source and how the season treats it (see src/components/scene/foliageMaterial.ts). */
 export const KIND = { bark: 0, broad: 1, conifer: 2, blossom: 3, fruit: 4, grass: 5, bush: 6, flower: 7, rock: 8, litter: 9, hedge: 10, stem: 11, mushroom: 12, patch: 13, bloom: 14, house: 15 } as const;
 
-/** The foliage density levels of the quality tiers (src/lib/quality.ts `foliage` knob): 0 = the original look (Light), 1..3 = denser, finer leaves (Balanced, Detailed, Ultra). */
+/** The foliage density levels of the quality tiers (src/core/lib/quality.store.ts `foliage` knob): 0 = the original look (Light), 1..3 = denser, finer leaves (Balanced, Detailed, Ultra). */
 export type Level = 0 | 1 | 2 | 3;
 export const LEVELS: readonly Level[] = [0, 1, 2, 3];
 /** Leaf-card count multiplier per level, relative to the original card counts. */

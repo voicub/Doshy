@@ -1,4 +1,4 @@
-import type { V3 } from "@/lib/mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 
 /** One decoration part: centre, size (box edge, sphere / cone / torus scale), Euler XYZ rotation, colour and, for glow parts, brightness. */
 export type Piece = { p: V3; s: V3; r?: V3; c: string; /** glow brightness (>1 blooms) */ e?: number; /** twinkle phase in radians */ ph?: number; /** twinkle depth 0..1 */ tw?: number };

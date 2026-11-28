@@ -1,9 +1,9 @@
-import { assertHomesEditable, homeSecret, isHomeId, noteHomeResult, parseToken } from "@/lib/db/connections";
-import { badRequest } from "@/lib/db/validate";
-import { api, readJson, reply } from "@/lib/db/http";
-import { isRecord } from "@/lib/guards";
-import { probeHome } from "@/lib/server/haProbe";
-import { parseHaUrl } from "@/lib/server/haUrl";
+import { assertHomesEditable, homeSecret, isHomeId, noteHomeResult, parseToken } from "@/core/services/home-assistant/ha-connections.utils";
+import { badRequest } from "@/core/services/db/validate.utils";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
+import { isRecord } from "@/core/utils/guards.utils";
+import { probeHome } from "@/core/services/home-assistant/ha-probe.utils";
+import { parseHaUrl } from "@/core/services/home-assistant/ha-url.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -2,11 +2,11 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { automationId, buildAutomation, DAYS_WORDS, describeRecipe, toYaml, validateRecipe, type Days, type Recipe, type RecipeType } from "@/lib/automations";
 import { automationChoices, recipesFor, type Option } from "@/lib/automationChoices";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { createAutomation } from "@/lib/sceneApi";
 import { useStore } from "@/lib/store";
 import type { RoutineSeed } from "@/lib/advisor";
-import { WEEKDAY_IDS } from "@/lib/weekdays";
+import { WEEKDAY_IDS } from "@/core/utils/weekdays.utils";
 
 /** Forecast advice is a proposed device schedule, edited and confirmed here just like the other builder recipes. It never runs on opening. */
 export function SeededAutomationBuilder({ seed, onCreated }: { seed: RoutineSeed; onCreated: () => void }) {

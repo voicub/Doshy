@@ -3,7 +3,7 @@ import { useEffect, useMemo } from "react";
 import { BoxGeometry, CylinderGeometry, MeshStandardMaterial, type BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { barMat } from "./openingParts";
 import { sharedMaterial } from "./shellMaterials";
 

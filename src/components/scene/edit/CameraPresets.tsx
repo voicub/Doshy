@@ -6,7 +6,7 @@ import type { OrbitControls } from "three-stdlib";
 import { fitIso } from "@/lib/editMath";
 import { planBounds } from "@/lib/geometry";
 import { useStore } from "@/lib/store";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useEditUi, type Preset } from "./editStore";
 import { isOrtho } from "@/components/scene/camera";
 

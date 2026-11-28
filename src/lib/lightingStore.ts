@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { sanitizeHdri, type HdriSetting } from "./polyhavenEnv";
 
 /** What the 3D view is doing with the chosen picture (not saved): shown by the picker so a slow or failed load is explained. */

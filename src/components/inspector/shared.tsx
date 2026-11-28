@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { findLevel, levelIdOf } from "@/lib/levels";
 import type { Swatch } from "@/lib/palette";
 import type { Plan } from "@/lib/types";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./compactInspector.css";
 
 export function Group({ label, className, children }: { label: string; className?: string; children: ReactNode }) {

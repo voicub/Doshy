@@ -1,7 +1,7 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import type { PlateMount } from "./carSurf";
-import { isRecord } from "./guards";
-import { clamp } from "./mathUtil";
+import { isRecord } from "@/core/utils/guards.utils";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { PlateEnd } from "./plate";
 
 // Where the owner wants a car's number plate, as a small nudge away from the automatic place (the bumper or tailgate the car's own geometry or the

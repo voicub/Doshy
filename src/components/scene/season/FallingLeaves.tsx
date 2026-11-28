@@ -2,10 +2,10 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Color, DoubleSide, InstancedMesh, MeshLambertMaterial, Object3D, PlaneGeometry, SRGBColorSpace } from "three";
-import { keepAlive } from "@/lib/framePacer";
-import { useKnobs } from "@/lib/quality";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
+import { useKnobs } from "@/core/lib/quality.store";
 import { live } from "@/components/scene/skyLive";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 
 const KINDS = 4; // maple, oak, birch, elm: one instanced mesh each
 const PER_KIND = 16;

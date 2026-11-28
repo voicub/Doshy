@@ -1,5 +1,5 @@
 // Browser-side client for our own /api/ha/* routes (the HA token never leaves the server).
-import { REQUEST_TIMEOUT_MS, timedOut, within } from "./requestTimeout";
+import { REQUEST_TIMEOUT_MS, timedOut, within } from "@/core/utils/request-timeout.utils";
 import { noteStaleAnswer } from "./offlineStatus";
 import { cachedAtOf } from "./swRules";
 import { assertLive } from "./replayGate";
@@ -153,7 +153,7 @@ export async function toggleEntity(entityId: string) {
 
 export type ServiceCall = { domain: string; service: string; entity_id?: string; data?: Record<string, unknown> };
 
-/** Call an allowlisted Home Assistant service through our server (see src/lib/haService.ts for what is accepted). */
+/** Call an allowlisted Home Assistant service through our server (see src/core/services/home-assistant/ha-service-call.utils.ts for what is accepted). */
 export async function callService(call: ServiceCall) {
   assertLive();
   const res = await haFetch("/api/ha/service", {

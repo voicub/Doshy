@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { mediaImageUrl } from "@/lib/ha";
 import { episodeLabel, isDead, pickTv, playbackEntity, positionAt, tvIsOn } from "@/lib/plex";
 import { useStore } from "@/lib/store";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import { NowPlaying, RemoteSection, SeekBar, SourceSection, TransportRow, VolumeRow } from "./PlexParts";
 import { patchState } from "./serviceActions";
 import usePlexCommands from "./usePlexCommands";
 import { PROGRESS_TICK_MS } from "./mediaUi";
-import { useNow } from "@/components/useNow";
+import { useNow } from "@/core/hooks/use-now";
 import "./PlexCard.css";
 import DeviceGlyph from "./DeviceGlyph";
 

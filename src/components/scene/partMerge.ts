@@ -1,6 +1,6 @@
 import type { BufferGeometry, Material } from "three";
 import { bakeParts, sharedGroups, type Placement } from "@/lib/partBake";
-import { disposeLater } from "@/lib/disposeLater";
+import { disposeLater } from "@/core/utils/dispose-later.utils";
 
 // Static parts of one piece that share a material are baked into one geometry (src/lib/partBake.ts), so the piece costs a draw call per material instead of one per part.
 // The baked geometry depends only on the piece's definition and the tier's rounding and texture level, so every copy of a piece shares it. Cached by the definition's

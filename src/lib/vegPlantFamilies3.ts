@@ -2,7 +2,7 @@ import { KIND, TILE, add, card, frame, mul } from "./vegBuilder";
 import { ball, blades, fronds, petioled, vines, type BladeO } from "./vegPlantFamilies";
 import { ribbed, spikes, twigs } from "./vegPlantFamilies2";
 import { GOLDEN, UP, along, cnt, curve, fresh, init, leafAt, lt, outOf, range, solid, sprig, stem, vary, type Ctx } from "./vegPlantKit";
-import { lerp, type V3 } from "./mathUtil";
+import { lerp, type V3 } from "@/core/utils/math-util.utils";
 import { PLANT_TILE as P } from "./vegPlantTiles";
 
 /** The one-off plants of src/lib/vegPlants.ts: cane heads, succulents, orchid, bonsai, dried and cut stems, wall panels, baskets, terrarium, topiary. */

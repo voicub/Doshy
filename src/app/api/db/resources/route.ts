@@ -1,6 +1,6 @@
-import { api, contentType, readBody, reply } from "@/lib/db/http";
+import { api, contentType, readBody, reply } from "@/core/services/http/http.utils";
 import { listResources, MAX_FLOOR_PHOTO_BYTES, MAX_META_BYTES, MAX_RESOURCE_BYTES, putResource, resourceTotals } from "@/lib/db/resources";
-import { badRequest } from "@/lib/db/validate";
+import { badRequest } from "@/core/services/db/validate.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

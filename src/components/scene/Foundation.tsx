@@ -10,7 +10,7 @@ import { entrySteps, hallwayOf, hallwayPlinth } from "@/lib/hallway";
 import { useStore } from "@/lib/store";
 import { tiledTexture } from "@/lib/textures";
 import { isBrickWall, sectionStyle } from "@/lib/materials";
-import { useKnobs, type Knobs } from "@/lib/quality";
+import { useKnobs, type Knobs } from "@/core/lib/quality.store";
 import { WALL_SURFACE, type Surface } from "@/lib/shellLook";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
 import { shellBox } from "./shellGeometry";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from 'vitest';
 import { deleteResource, getResource, getResourceInfo, putResource } from "@/lib/db/resources";
-import { tempDb } from "./db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { materialIds, withoutMaterials } from "@/lib/planMaterials";
 import { splitPlanFile } from "@/lib/planFile";
 import { MAX_MATERIAL_B64, materialBlock, readMaterialBlock, readMaterials } from "@/lib/planMaterialsFile";

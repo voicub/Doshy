@@ -1,5 +1,5 @@
 // Pending Home Assistant updates (update.* entities): what is available, grouped in plain words. Read-only.
-import { httpUrl } from "./safeMarkdown";
+import { httpUrl } from "@/core/utils/safe-markdown.utils";
 import { selectStates } from "./statesMerge";
 
 type UpdateKind = "core" | "os" | "addon" | "integration" | "device" | "card" | "other";

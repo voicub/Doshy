@@ -9,7 +9,7 @@ import type { Item } from "@/lib/types";
 import { useRecentWatts } from "@/components/scene/useItemLive";
 import EntityPicker from "@/components/ui/EntityPicker";
 import { withParams } from "./itemParams";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./PlugLink.css";
 
 const MAX_W = 3000; // right end of the slider; the scale is logarithmic so 5 W and 2 kW are both easy to set

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from 'vitest';
 import type { HAState } from "@/lib/ha";
 import { guestPlan } from "@/lib/guestPlan";
-import { callHaService, type HaFetch } from "@/lib/server/haCall";
+import { callHaService, type HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import {
   MAX_LINES, MAX_POINTS, addLine, dropLevelLines, duplicateLine, lineOf, moveLine, movePoint, patchLine, removeLine, reverseLine, sanitizeUtilities, splitSegment, utilityDomains,
   widthOf, withUtilities, type UtilityKind, type UtilityLine,

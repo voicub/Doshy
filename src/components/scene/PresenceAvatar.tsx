@@ -2,7 +2,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Color, MathUtils, MeshBasicMaterial, MeshStandardMaterial, type Group } from "three";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { advance, startWalk, type Walk } from "@/lib/presenceWalk";
 import { isolationOf, within } from "@/lib/roomIsolate";
 import { useStore } from "@/lib/store";

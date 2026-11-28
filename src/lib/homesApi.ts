@@ -1,7 +1,7 @@
 // Typed calls to /api/db/connections (the Homes manager, docs/multi-home.md). There is never a token in an answer: `hint` is the last 4 characters.
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
-import { isRecord } from "./guards";
-import type { Home } from "./db/connections";
+import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
+import { isRecord } from "@/core/utils/guards.utils";
+import type { Home } from "@/core/services/home-assistant/ha-connections.utils";
 
 export type { Home };
 
@@ -29,7 +29,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) throw new HomesError(res.status, isRecord(body) && typeof body.code === "string" ? body.code : "error", isRecord(body) && typeof body.error === "string" ? body.error : `The server answered ${res.status}.`);
-  return body as T; // our own route, typed by src/lib/db/connections.ts
+  return body as T; // our own route, typed by src/core/services/home-assistant/ha-connections.utils.ts
 }
 
 const send = (method: string, body: unknown): RequestInit => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

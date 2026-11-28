@@ -1,5 +1,5 @@
 import { failureResponse, fail, importModel, tokenBucket } from "@/lib/modelLibrary";
-import { bytesResponse } from "@/lib/server/bytesResponse";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

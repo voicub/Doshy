@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { MIN_OPENING, WALL_H } from "@/lib/geometry";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { OPENING_STYLES, styleOf } from "@/lib/openings";
 import { useStore, type OpeningSize } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
-import MonoLabel from "./MonoLabel";
+import { useVp } from "@/core/hooks/use-vp";
+import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "./NumField";
 import OpeningGallery, { OpeningLook, OpeningStyleBar } from "./OpeningGallery";
 import "./OpeningToolbar.css";

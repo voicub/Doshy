@@ -9,7 +9,7 @@ import { groundTexture, type SitePhoto } from "@/lib/sitePhoto";
 import { mottleTexture, tileM, tiledTexture } from "@/lib/textures";
 import { useSky } from "@/lib/useSky";
 import { PAINT_PX, paintAreas } from "./groundPaint";
-import { useKnobs, useQuality } from "@/lib/quality";
+import { useKnobs, useQuality } from "@/core/lib/quality.store";
 import { groundGain, groundSurface } from "@/lib/groundLook";
 import { macroTexture } from "@/components/scene/groundMacro";
 import { pbrTexture } from "@/components/scene/pbr";

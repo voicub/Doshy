@@ -1,6 +1,6 @@
 // What the guest page reads from its link's API (src/app/api/guest/**), checked before it is used. Pure: src/lib/guestApi.ts does the fetching.
 import { cleanPiece, type CustomPiece } from "./customCatalog";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { HAState } from "./ha";
 import type { Plan } from "./types";
 

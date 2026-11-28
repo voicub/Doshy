@@ -2,8 +2,8 @@
 // with plain words and the server's status, never as an exception: the page decides what each one means (no such link, PIN needed, too many tries, offline).
 import { parseGuestReply, parseGuestStates, type GuestReply } from "./guestData";
 import type { HAState } from "./ha";
-import { isRecord } from "./guards";
-import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "./requestTimeout";
+import { isRecord } from "@/core/utils/guards.utils";
+import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 export type GuestFail = {
   ok: false;

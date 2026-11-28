@@ -1,7 +1,7 @@
 "use client";
 import { updatesAvailable } from "@/lib/haUpdates";
 import { useStore } from "@/lib/store";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import NotificationsPanel from "./NotificationsPanel";
 import UpdatesPanel from "./UpdatesPanel";
 import { useInbox, type InboxTab } from "./inboxStore";

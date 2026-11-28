@@ -2,12 +2,12 @@
 import { useEffect } from "react";
 import { hm, chipText, fmtDay, nextUp } from "@/lib/calendar";
 import { climateIds, climateInfo, roomTemps } from "@/lib/climate";
-import { WAKE_EVENT } from "@/lib/display";
-import { useDisplay } from "@/lib/displayStore";
+import { WAKE_EVENT } from "@/core/lib/display.utils";
+import { useDisplay } from "@/core/lib/display.store";
 import { useAreas } from "@/lib/haAreas";
 import { useStore } from "@/lib/store";
 import { useCalendar } from "./ui/calendarStore";
-import { useNow } from "./useNow";
+import { useNow } from "@/core/hooks/use-now";
 import "./screensaver.css";
 
 const TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second

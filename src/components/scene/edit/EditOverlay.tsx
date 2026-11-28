@@ -2,7 +2,7 @@
 import { ArrowsClockwiseIcon, BrowserIcon, CubeIcon, SquaresFourIcon, type Icon } from "@phosphor-icons/react";
 import { CATALOG } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { useEditUi, type Preset } from "./editStore";
 import FlowPanel from "./FlowPanel";
 import PickOverlay from "./PickOverlay";

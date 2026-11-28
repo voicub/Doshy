@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { TIER_ORDER, type Tier } from "@/lib/quality";
+import { TIER_ORDER, type Tier } from "@/core/lib/quality.store";
 import { MESH_CELL_FLOOR_M, SCALE_RANGE, TERRAIN_GRID, meshCell, shapeTerrain } from "@/lib/siteTerrainShape";
 import { GRID_MAX, GRID_MIN } from "@/lib/siteTerrainServer";
 import type { SiteTerrain } from "@/lib/siteTypes";

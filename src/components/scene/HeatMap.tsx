@@ -6,7 +6,7 @@ import { effectivePalette, type HeatMetric } from "@/lib/heatmap";
 import { analyseHeat, type Field } from "@/lib/heatmapField";
 import { paletteStops } from "@/lib/heatmapPalette";
 import { useHeatMap, useShownHeat } from "@/lib/heatmapStore";
-import { isLite, useQuality } from "@/lib/quality";
+import { isLite, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { useLiveRooms } from "@/lib/useLive";
 

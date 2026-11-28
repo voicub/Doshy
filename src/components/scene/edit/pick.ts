@@ -1,5 +1,5 @@
 import { Raycaster, Vector2, type Camera, type Group } from "three";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { SelType } from "@/lib/types";
 
 /** What a pick box stands for: carried in the proxy mesh's userData. */

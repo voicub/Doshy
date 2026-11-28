@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { PLAN_SETTINGS_KEY, requireDashboard } from "./dashboards";
-import { HttpError } from "./errors";
-import { all, run, tx } from "./sql";
+import { HttpError } from "@/core/services/http/http.errors";
+import { all, run, tx } from "@/core/services/db/sql.utils";
 
 const KEY_RE = /^[a-z0-9._-]{1,64}$/;
 export const MAX_VALUE_BYTES = 256 * 1024;

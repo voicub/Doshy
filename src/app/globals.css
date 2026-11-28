@@ -38,7 +38,7 @@ html.idle, html.idle * { cursor: none !important; }
     linear-gradient(var(--b), var(--b)) bottom right / var(--l) 1px no-repeat, linear-gradient(var(--b), var(--b)) bottom right / 1px var(--l) no-repeat;
 }
 
-/* hover labels: `[data-tip]` controls (src/components/ui/TipLayer.tsx) and scene hover tips (SceneHtml `tip`) are drawn here, above the whole HUD, see src/app/layers.css */
+/* hover labels: `[data-tip]` controls (src/core/components/ui/tip-layer.tsx) and scene hover tips (SceneHtml `tip`) are drawn here, above the whole HUD, see src/app/layers.css */
 .tip-layer { position: absolute; inset: 0; z-index: var(--z-tooltip); pointer-events: none; overflow: hidden; }
 .tip-pop { position: absolute; max-width: calc(100% - 16px); padding: 5px 8px; background: var(--bg); border: 1px solid var(--accent-line); border-radius: var(--r); font: 500 calc(10px * var(--ui-scale, 1))/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); white-space: nowrap; animation: tip-in 0.15s ease-out; }
 @keyframes tip-in { from { opacity: 0; } }
@@ -223,7 +223,7 @@ html.idle, html.idle * { cursor: none !important; }
 .app :where(button, [role="button"], .seg, .dock, .rail, .hud-head, .eb-head, .level-chip) { -webkit-user-select: none; user-select: none; }
 .stage canvas { touch-action: none; } /* OrbitControls / the editors own one- and two-finger gestures */
 
-/* floating chrome clears notches and the home indicator (viewport-fit=cover); the live bar and the layer switch sit in the HUD slots (src/components/ui/hudSlots.css), which do it themselves */
+/* floating chrome clears notches and the home indicator (viewport-fit=cover); the live bar and the layer switch sit in the HUD slots (src/core/components/ui/hud-slots.css), which do it themselves */
 .app .inspector, .app .stats { right: calc(20px + env(safe-area-inset-right, 0px)); }
 
 /* a finger is not a mouse: no hover-only behaviour, 44 px targets (Apple HIG / WCAG 2.5.5), 16 px inputs so iOS does not zoom on focus */
@@ -245,7 +245,7 @@ html.idle, html.idle * { cursor: none !important; }
   .ring, .chip { position: relative; }
   .ring::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
   .chip::after { content: ""; position: absolute; inset: -11px -6px; }
-  /* keyboard hints mean nothing without a keyboard; tapping a dock icon shows its label (src/components/ui/TipLayer.tsx) */
+  /* keyboard hints mean nothing without a keyboard; tapping a dock icon shows its label (src/core/components/ui/tip-layer.tsx) */
   .kbd[aria-hidden="true"], .kbd[aria-hidden] { display: none; }
 }
 

@@ -1,9 +1,9 @@
 import { ASSIST_TIMEOUT_MS, parseAssistRequest, parseConversation, processBody, type AssistReply, type AssistRequest } from "@/lib/assist";
-import { checkSameOrigin, readJson, reply } from "@/lib/db/http";
-import { HttpError } from "@/lib/db/errors";
+import { checkSameOrigin, readJson, reply } from "@/core/services/http/http.utils";
+import { HttpError } from "@/core/services/http/http.errors";
 import { tokenBucket } from "@/lib/modelLibrary";
-import { readCapped } from "./readCapped";
-import type { HaFetch } from "./haCall";
+import { readCapped } from "@/core/utils/read-capped.utils";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 /** Conversation intents execute immediately. Never log the sentence, token or upstream body. */
 export async function processAssist(value: AssistRequest, fetchHa: HaFetch, signal?: AbortSignal): Promise<AssistReply> {

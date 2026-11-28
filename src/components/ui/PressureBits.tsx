@@ -2,9 +2,9 @@
 import { GaugeIcon } from "@phosphor-icons/react";
 import { displayUnit, formatPressure, fromHpa, tendencyArrow } from "@/lib/pressure";
 import { pressureChip, pressureSentence, pressureTip } from "@/lib/pressureText";
-import { useDisplay } from "@/lib/displayStore";
+import { useDisplay } from "@/core/lib/display.store";
 import { usePressure } from "@/lib/usePressure";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./pressure.css";
 
 /** What every pressure spot needs: the reading and the pieces of text, or null when the home has no barometer (then nothing about pressure is drawn at all). */

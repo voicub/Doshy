@@ -4,7 +4,7 @@
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { decodeTerrarium, MAX_TILE_PNG_BYTES } from "./pngTerrarium";
-import { readCapped } from "./server/readCapped";
+import { readCapped } from "@/core/utils/read-capped.utils";
 import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer";
 import { TERRAIN_MAX_ZOOM, TERRAIN_MIN_ZOOM, sampleTerrainGrid, terrainZoom, tileKey, tilesCovering, type TerrainTileId, type TileHeights } from "./siteTerrainTiles";
 import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles";

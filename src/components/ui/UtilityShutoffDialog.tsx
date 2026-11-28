@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { useActivePlan } from "@/lib/activePlan";
-import { isRecord, errorMessage } from "@/lib/guards";
+import { isRecord, errorMessage } from "@/core/utils/guards.utils";
 import { onGuestPage } from "@/lib/guestMode";
 import { callService } from "@/lib/ha";
 import { currentHome, onHomeChange } from "@/lib/haHome";
@@ -13,7 +13,7 @@ import { VALVE_LABEL } from "@/lib/utilities";
 import type { ValveHit } from "@/lib/utilitiesGraph";
 import { shutoffTarget, suggestShutoff, valveCall, valveState } from "@/lib/utilitiesShutoff";
 import { closeShutoff, openShutoff, SHUTOFF_EVENT, useUtilitySafety, type ShutoffRequest } from "./utilitySafetyUi";
-import useRestoreFocus from "./useRestoreFocus";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./utilitySafety.css";
 
 type Confirmation = { action: "close" | "open"; valves: ValveHit[] };

@@ -1,13 +1,13 @@
 "use client";
 import { addAfterEffect } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import { CHECK_MS, STALL_QUIET_MS, stallWaitMs, verdict } from "@/lib/frameWatchdog";
+import { CHECK_MS, STALL_QUIET_MS, stallWaitMs, verdict } from "@/core/lib/frame-watchdog.utils";
 import { nextStreak, type Streak } from "@/lib/recover";
 
 /**
  * Calls `onStall` when no frame has been drawn for a long while although the scene should be drawing (`watching`: the tab is visible and the view is not paused).
  * A frame counts when the render loop finished its pass. Two things stop that for good: a throw inside a frame callback (the loop skips its draw on every refresh), and
- * graphics that were lost and never came back. The caller builds the view again; while that does not help, the next call comes later each time (src/lib/frameWatchdog.ts).
+ * graphics that were lost and never came back. The caller builds the view again; while that does not help, the next call comes later each time (src/core/lib/frame-watchdog.utils.ts).
  */
 export function useFrameWatchdog(watching: boolean, onStall: () => void) {
   const stall = useRef(onStall);

@@ -1,5 +1,5 @@
-import { haFailure, haFor, resolveHa, type HaHome } from "@/lib/haServer";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { haFailure, haFor, resolveHa, type HaHome } from "@/core/services/home-assistant/ha-server.utils";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 import { parseHistory, type Series } from "@/lib/stats";
 
 export const runtime = "nodejs";

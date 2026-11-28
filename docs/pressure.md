@@ -38,7 +38,7 @@ Automatic pick order: a sensor that says it is at sea level, then a weather enti
 
 - `src/lib/pressure.ts`: all rules, pure and tested (`pressure.test.ts`, `pressureIntegration.test.ts`, `barometer.test.ts`). Units, entity detection, correction, `trend3h`, `zambretti`, dial maths.
 - `src/lib/pressureHistory.ts` (history series to samples; weather entities use the `entity|pressure` attribute series), `src/lib/pressurePrefs.ts` (validated prefs: entity, correct, altitude -450 to 6000 m, alerts), `src/lib/pressureStore.ts` (persisted per home through `dbStorage`), `src/lib/pressureText.ts` (all sentences, so chip, tooltip and wall agree).
-- `src/lib/usePressure.ts`: one shared store for the page. It rescans entities at most every 2 s and keeps one history request per barometer. The unit is not here: `pressureUnit` lives in `src/lib/display.ts`.
+- `src/lib/usePressure.ts`: one shared store for the page. It rescans entities at most every 2 s and keeps one history request per barometer. The unit is not here: `pressureUnit` lives in `src/core/lib/display.utils.ts`.
 - UI: `src/components/ui/PressureBits.tsx` (chip, strip item, row), `PressureCard.tsx`, `PressureSettings.tsx`, `PressureLinkGroup.tsx` (the "Pressure sensors" group in the link picker), `src/components/scene/Barometer.tsx` (dial painted once per texture size; snaps in Eco, with reduced motion and in edit mode).
 - Invariants: values are hPa internally; one correction applied to every sample so the tendency is the sea-level change; no barometer means no UI and no requests.
 

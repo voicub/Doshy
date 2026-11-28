@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useEnergyDay } from "@/lib/useEnergyDay";
 import { useLiveRooms } from "@/lib/useLive";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import "./energyInsights.css";
 
 /** How many rooms the "where it goes" list names. */

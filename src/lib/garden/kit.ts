@@ -1,5 +1,5 @@
 import type { Def, Part } from "@/lib/catalog";
-import type { V3 } from "@/lib/mathUtil";
+import type { V3 } from "@/core/utils/math-util.utils";
 import { vegPart } from "@/lib/catalog.vegetation";
 import type { Species } from "@/lib/vegetation";
 import { b, cy, sp } from "@/lib/partKit";

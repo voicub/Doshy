@@ -1,7 +1,7 @@
-import { api, reply } from "@/lib/db/http";
+import { api, reply } from "@/core/services/http/http.utils";
 import { deleteResource, getResource, getResourceInfo } from "@/lib/db/resources";
-import { HttpError } from "@/lib/db/errors";
-import { bytesResponse } from "@/lib/server/bytesResponse";
+import { HttpError } from "@/core/services/http/http.errors";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

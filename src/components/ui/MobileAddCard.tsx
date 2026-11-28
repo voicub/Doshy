@@ -3,7 +3,7 @@ import { MOBILE_CARDS } from "@/lib/mobileCards";
 import { cardGroups } from "@/lib/mobileConfigChoices";
 import type { MobileCardKind } from "@/lib/mobile";
 import MobileKindArt from "./MobileKindArt";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { cardIcon } from "./mobileCardIcons";
 
 const GROUPS = cardGroups();

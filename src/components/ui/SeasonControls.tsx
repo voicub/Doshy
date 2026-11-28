@@ -5,7 +5,7 @@ import { useSkySettings } from "@/lib/sky";
 import { useSeasonPreview } from "@/lib/seasonPreview";
 import { useSky } from "@/lib/useSky";
 import SeasonPreview from "./SeasonPreview";
-import usePopupMenu from "./usePopupMenu";
+import usePopupMenu from "@/core/hooks/use-popup-menu";
 
 const SEASON_ICON: Record<Season, Icon> = { spring: FlowerTulipIcon, summer: SunIcon, autumn: LeafIcon, winter: SnowflakeIcon };
 const HOLIDAY_ICON: Record<HolidayId, Icon> = { NEW_YEAR: SparkleIcon, VALENTINE: HeartIcon, MARTISOR: GiftIcon, EASTER: EggIcon, HALLOWEEN: GhostIcon, NATIONAL_DAY: FlagIcon, CHRISTMAS: TreeEvergreenIcon };

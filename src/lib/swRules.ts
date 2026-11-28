@@ -14,7 +14,7 @@ export const CACHE_KINDS: readonly CacheKind[] = ["static", "shell", "data"];
 export const STALE_HEADER = "x-doshy-cache";
 export const CACHED_AT_HEADER = "x-doshy-cached-at";
 
-/** A page load waits this long for the server before the cached shell is shown; data requests (states, plan) a little longer. Both stay under the page's own 15 s deadline (src/lib/requestTimeout.ts). */
+/** A page load waits this long for the server before the cached shell is shown; data requests (states, plan) a little longer. Both stay under the page's own 15 s deadline (src/core/utils/request-timeout.utils.ts). */
 export const NAV_TIMEOUT_MS = 3000;
 export const DATA_TIMEOUT_MS = 6000;
 /** The states poll runs every 3 s: a copy is rewritten at most this often (a Pi's SD card does not need 250 KB every poll). */

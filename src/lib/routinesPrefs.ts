@@ -1,6 +1,6 @@
 // What the person told the routine finder: ideas never to show again, ideas to leave alone for a while, and what the last scan found (so "3 routine ideas" can show without
 // scanning again). Tiny, and checked field by field whenever it is read (it is stored in the settings row `housey-routines`). Pure.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 export const SNOOZE_MS = 30 * 86_400_000;
 const MAX_IDS = 400;

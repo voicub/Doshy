@@ -1,5 +1,5 @@
 // Colours and easing the site meshes share. Clamping, hashing and seeded randomness live in ./mathUtil.ts.
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 
 export type RGB = [number, number, number];
 

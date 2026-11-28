@@ -1,8 +1,8 @@
 // GET /api/ha/routines against Home Assistant: the history of the asked-for devices, the home's time zone and place, and what its automations already do. Read-only. `fetchHa`
 // is `haFor(home)` in production and a fake in tests, so a test can never reach a real Home Assistant.
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { ChangeEvent, Covered, RoutinesWire } from "@/lib/routinesWire";
-import type { HaFetch } from "./haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import { coversOfConfig } from "./routineCoverage";
 import { historyPaths, shapeChanges, spanFor } from "./routineHistory";
 

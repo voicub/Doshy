@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import type { HAState } from "@/lib/ha";
-import { validateService } from "@/lib/haService";
+import { validateService } from "@/core/services/home-assistant/ha-service-call.utils";
 import { FEATURE, featuresOf, groupByRoom, leadPlayer, listPlayers, normalise, positionAt, pctToVolume, seekTarget, sortPlayers, volumeToPct, byline, headline } from "@/lib/media";
 
 const st = (id: string, state: string, attributes: HAState["attributes"] = {}): HAState => ({ entity_id: id, state, attributes });

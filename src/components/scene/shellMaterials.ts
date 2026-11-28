@@ -1,6 +1,6 @@
 import { LinearFilter, MeshStandardMaterial, Vector2, type Texture } from "three";
 import { tiledTexture } from "@/lib/textures";
-import type { Knobs } from "@/lib/quality";
+import type { Knobs } from "@/core/lib/quality.store";
 import type { Surface } from "@/lib/shellLook";
 import { pbrTexture } from "./pbr";
 

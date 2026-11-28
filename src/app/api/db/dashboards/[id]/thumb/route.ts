@@ -1,7 +1,7 @@
 import { getThumb, MAX_THUMB_BYTES, parseDashboardId, setThumb } from "@/lib/db/dashboards";
-import { HttpError } from "@/lib/db/errors";
-import { api, contentType, readBody, reply } from "@/lib/db/http";
-import { bytesResponse } from "@/lib/server/bytesResponse";
+import { HttpError } from "@/core/services/http/http.errors";
+import { api, contentType, readBody, reply } from "@/core/services/http/http.utils";
+import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -5,8 +5,8 @@ import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, MathUtils, Sh
 import { isOn } from "@/lib/light";
 import { roomLightEntities } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
-import { useKnobs } from "@/lib/quality";
-import { keepAlive } from "@/lib/framePacer";
+import { useKnobs } from "@/core/lib/quality.store";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import type { Room } from "@/lib/types";
 import { live } from "./skyLive";
 

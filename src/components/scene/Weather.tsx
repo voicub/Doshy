@@ -15,8 +15,8 @@ import {
 import { isOutdoorFloor } from "@/lib/materials";
 import { WALL_H } from "@/lib/geometry";
 import { useStore } from "@/lib/store";
-import { useKnobs } from "@/lib/quality";
-import { keepAlive } from "@/lib/framePacer";
+import { useKnobs } from "@/core/lib/quality.store";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { live } from "./skyLive";
 import { isOrtho } from "./camera";
 

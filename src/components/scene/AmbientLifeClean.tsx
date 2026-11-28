@@ -1,8 +1,8 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { MeshBasicMaterial } from "three";
-import { keepAlive } from "@/lib/framePacer";
-import { useKnobs } from "@/lib/quality";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
+import { useKnobs } from "@/core/lib/quality.store";
 import type { Room } from "@/lib/types";
 import { Marker } from "./DeclutterLayer";
 import { useIsoZone } from "./isoState";

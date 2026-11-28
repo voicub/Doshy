@@ -3,11 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAdvisor } from "@/lib/advisorStore";
 import { isConfigured, parseSettings, PRICE_SOURCES, SOLAR_SOURCES, UNIT_CHOICES, WEATHER_SOURCES, fromDisplayTemp, toDisplayTemp, type AdvisorSettings } from "@/lib/advisorSettings";
 import { ENTSOE_ZONES } from "@/lib/advisorFeeds";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { useStore } from "@/lib/store";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import AdvisorCard from "./AdvisorCard";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import "./advisor.css";
 
 const PRICE_LABEL: Record<(typeof PRICE_SOURCES)[number], string> = { none: "No prices", entity: "A Home Assistant price sensor", "awattar-de": "aWATTar Germany (no key)", "awattar-at": "aWATTar Austria (no key)", entsoe: "ENTSO-E day-ahead (free token)", tariff: "My own tariff (peak / off-peak)" };

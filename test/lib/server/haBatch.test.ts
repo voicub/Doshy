@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { STATES } from "@test/lib/scene.fixture";
 import { MAX_ACTIONS } from "@/lib/sceneRun";
 import { runBatch } from "@/lib/server/haBatch";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 type Sent = { path: string; body: unknown };
 

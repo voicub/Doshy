@@ -1,6 +1,6 @@
 // The Map's reads and writes. A write is shown at once and rolled back with a sentence when Home Assistant says no; afterwards the states are refreshed.
 // Every write goes through src/lib/mapClient.ts, which starts with assertLive and sends only what src/lib/mapZones.ts allows.
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { createPerson, createZone, deletePerson, deleteZone, readPersons, readZones, updatePerson, updateZone } from "@/lib/mapClient";
 import { draftAt, fieldsOf, zoneChanges } from "@/lib/mapZoneEdit";
 import type { PersonRow, ZoneFields, ZoneRow } from "@/lib/mapZones";

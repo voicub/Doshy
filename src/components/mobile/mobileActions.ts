@@ -6,7 +6,7 @@ import type { ServiceCall } from "@/lib/ha";
 import { useStore } from "@/lib/store";
 import { domainOf } from "@/lib/mobileView";
 
-// Every write of a mobile card goes through here, so each one starts with assertLive (callService / toggleEntity) and only uses the services src/lib/haService.ts allows.
+// Every write of a mobile card goes through here, so each one starts with assertLive (callService / toggleEntity) and only uses the services src/core/services/home-assistant/ha-service-call.utils.ts allows.
 
 /** The last thing that did not work, in plain words: the shell shows it for a few seconds. */
 export const useMobileNote = create<{ error: string | null }>(() => ({ error: null }));

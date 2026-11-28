@@ -1,4 +1,4 @@
-import { api, readJson, reply } from "@/lib/db/http";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
 import { advisorSettings, saveAdvisorSettings } from "@/lib/server/advisorSettings";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

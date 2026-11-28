@@ -1,11 +1,11 @@
 "use client";
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { Object3D, Vector3, type DirectionalLight, type HemisphereLight } from "three";
-import { useKnobs, useQuality, reportRenderer, isLite } from "@/lib/quality";
-import { framePolicy, frameFlags, type FramePolicy } from "@/lib/framePacer";
-import { useVp } from "@/lib/useVp";
+import { useKnobs, useQuality, reportRenderer, isLite } from "@/core/lib/quality.store";
+import { framePolicy, frameFlags, type FramePolicy } from "@/core/lib/frame-pacer.utils";
+import { useVp } from "@/core/hooks/use-vp";
 import { probe } from "./scene/devProbe";
 import { planBounds } from "@/lib/geometry";
 import { useStore, type Environment } from "@/lib/store";
@@ -53,7 +53,7 @@ import SunHeat from "./scene/SunHeat";
 import FootprintHalo from "./scene/FootprintHalo";
 import AnnotationPins from "./scene/AnnotationPins";
 import MaintenanceMarkers from "./scene/MaintenanceMarkers";
-import { useThemeColors } from "@/lib/useThemeColors";
+import { useThemeColors } from "@/core/hooks/use-theme-colors";
 import { STUDIO_BACKDROP } from "@/lib/studioLook";
 import { useWalkActive } from "@/lib/walkStore";
 

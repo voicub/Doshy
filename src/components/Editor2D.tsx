@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { REF_W, rectOf } from "@/lib/planView";
 import { findLevel, planOfLevel, sortedLevels } from "@/lib/levels";
 import { sectionStyle } from "@/lib/materials";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { activeLevelId, useStore } from "@/lib/store";
 import BlueprintPaper, { PAPER } from "./plan/BlueprintPaper";
 import { OPENING_SNAP_DIST } from "./plan/planPoint";

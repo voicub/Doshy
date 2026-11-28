@@ -1,9 +1,9 @@
 // The shared body of src/app/api/ha/zones and src/app/api/ha/persons: same-origin + rate limit, bounded JSON body, the home's socket and states, plain-sentence errors.
-import { HttpError } from "@/lib/db/errors";
-import { refuse } from "@/lib/db/http";
-import { errorMessage } from "@/lib/guards";
+import { HttpError } from "@/core/services/http/http.errors";
+import { refuse } from "@/core/services/http/http.utils";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { wsCommand } from "@/lib/haNotify";
-import { HaWebSocket, allowHome, haFailure, haFor, resolveHa, type HaHome } from "@/lib/haServer";
+import { HaWebSocket, allowHome, haFailure, haFor, resolveHa, type HaHome } from "@/core/services/home-assistant/ha-server.utils";
 import type { HaState } from "@/lib/mapZones";
 import { MapError, UNREACHABLE, type MapDeps } from "./haMapShared";
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { commitPlan, undoStep, redoStep, type HistoryState } from "@/lib/history";
 import { checkPlan } from "@/lib/db/planDoc";
 import { getPlan, putPlan } from "@/lib/db/plans";
-import { tempDb } from "./db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import type { Item, Plan } from "@/lib/types";
 
 const item = (extra: Partial<Item> = {}): Item => ({ id: "rug", kind: "rug", x: 1, y: 2, rot: 0, w: 2, d: 1.4, h: 0.02, ...extra });

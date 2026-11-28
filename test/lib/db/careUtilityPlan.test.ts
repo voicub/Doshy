@@ -6,7 +6,7 @@ import { splitPlanFile } from "@/lib/planFile";
 import type { Plan } from "@/lib/types";
 import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
 import { getPlan, parsePlanBody, putPlan } from "@/lib/db/plans";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 test("maintenance history and pipes survive saving, duplication, file import and guest scrubbing", () => {
   const t = tempDb();

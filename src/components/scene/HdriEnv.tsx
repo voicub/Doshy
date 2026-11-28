@@ -2,8 +2,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchResourceFile } from "@/lib/dbApi";
-import { keepAlive } from "@/lib/framePacer";
-import { errorMessage } from "@/lib/guards";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { useLighting } from "@/lib/lightingStore";
 import { hdriGain, hdriMode, hdriRotation, wrapRad, type HdriSetting } from "@/lib/polyhavenEnv";
 import { downloadAsset, keepAsResource, PhRequestError } from "@/lib/polyhavenClient";

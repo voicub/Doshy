@@ -2,8 +2,8 @@
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import DisplayHint from "./DisplayHint";
-import MonoLabel from "./MonoLabel";
-import useRestoreFocus from "./useRestoreFocus";
+import MonoLabel from "@/core/components/ui/mono-label";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import { score, useCommands, type Cmd, type Handlers, type PaletteMode } from "./paletteCommands";
 import { AskResult, Mic, useAsk } from "./CommandBox";
 import "./palette.css";

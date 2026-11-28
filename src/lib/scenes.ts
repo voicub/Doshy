@@ -1,7 +1,7 @@
 // Scenes: a named set of device targets ("Movie night": lights dim, curtains closed, TV on). They live in the plan (`plan.scenes`), so they survive export,
 // import and duplicating a plan, and they are undoable like any other plan edit. Pure: no React, no network. The node test runner loads this file directly.
-import { isRecord } from "./guards";
-import { ENTITY_ID } from "./haService";
+import { isRecord } from "@/core/utils/guards.utils";
+import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
 import type { Plan } from "./types";
 
 /** What a scene step can drive. Anything else (locks, alarms, garage doors, buttons) is deliberately not here. */

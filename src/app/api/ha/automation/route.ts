@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { refuse } from "@/lib/db/http";
-import { isRecord } from "@/lib/guards";
-import { haFailure, haFetchFor } from "@/lib/haServer";
+import { refuse } from "@/core/services/http/http.utils";
+import { isRecord } from "@/core/utils/guards.utils";
+import { haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
 import { tokenBucket } from "@/lib/modelLibrary";
 import { createAutomation, deleteAutomation, listAutomations, setEnabled, type AutomationReply } from "@/lib/server/haAutomation";
 

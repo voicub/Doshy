@@ -1,13 +1,13 @@
 process.env.TZ = "Europe/Bucharest";
 import assert from "node:assert/strict";
 import { afterEach, test } from 'vitest';
-import { createHome, parseNewHome } from "@/lib/db/connections";
+import { createHome, parseNewHome } from "@/core/services/home-assistant/ha-connections.utils";
 import { createDashboard, parseCreateBody, patchDashboard, setDefaultDashboard } from "@/lib/db/dashboards";
 import { putPlan } from "@/lib/db/plans";
-import { tempDb } from "@test/lib/db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { MAX_TRIES } from "@/lib/curtainAuto";
 import { KEY, MAX_BACKOFF_MS, TICK_MS, curtainsOf, type Curtain, isRunning, lastActions, loadStore, nextDelay, startCurtainAutomation, stopCurtainAutomation, tick, type Deps } from "@/lib/server/curtainAutomation";
-import type { HaFetch } from "@/lib/server/haCall";
+import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 const HOME = 1; // the plan every database starts with: also the default (home) plan
 const freshCache = () => ({ id: null as number | null, rev: null as number | null, curtains: [] as Curtain[] });

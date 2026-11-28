@@ -6,7 +6,7 @@ import { deviceRows, filterRows, groupRows, TYPE_TITLE, DEVICE_TYPES, zoneDevice
 import { useStore } from "@/lib/store";
 import type { Room } from "@/lib/types";
 import { isolationOf, type Zone } from "@/lib/roomIsolate";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import PinnedScenes from "./PinnedScenes";
 import { useRoomSheet } from "./roomSheetStore";
 import { DEVICE_EVENT } from "./serviceActions";

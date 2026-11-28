@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { AUTOMATION_ID, automationId, buildAutomation, describeRecipe, toYaml, validateRecipe, type Recipe, type World } from "@/lib/automations";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { STATES } from "./scene.fixture";
 
 const world: World = { states: STATES, notify: ["notify.mobile_app_phone"] };

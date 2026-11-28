@@ -22,7 +22,7 @@ import { useShareUi } from "./shareUi";
 import { DeviceMobileIcon } from "@phosphor-icons/react";
 import { useMobileConfigUi } from "./mobileConfigUi";
 import { toggleReplay, useReplay } from "@/lib/replay";
-import { RowsCtx } from "./rowsCtx";
+import { RowsCtx } from "@/core/components/ui/rows-ctx.utils";
 import { useContext } from "react";
 import { starterPlan, useStore } from "@/lib/store";
 import { selectStates } from "@/lib/statesMerge";

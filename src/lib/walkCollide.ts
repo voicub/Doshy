@@ -7,7 +7,7 @@
 // ponytail: a turning staircase (L, U, winder, spiral) is climbed in a straight line over its footprint, so the eye's height does not follow its treads exactly.
 import { CATALOG, type Def } from "./catalog";
 import { WALL_T, planBounds, wallLen } from "./geometry";
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { findLevel, levelIdOf, onLevel, sortedLevels } from "./levels";
 import { hallwayOf, hallwayToPlan, entrySteps, type Hallway } from "./hallway";
 import { levelAbove, levelBelow } from "./voids";

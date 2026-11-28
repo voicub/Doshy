@@ -4,13 +4,13 @@
 import { Vector3, type EventDispatcher, type OrthographicCamera } from "three";
 import type { OrbitControls } from "three-stdlib";
 import { isOrtho } from "@/components/scene/camera";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { sceneBridge } from "@/lib/snapshotBridge";
 import { planSnapshotSize } from "@/lib/snapshotSize";
 import { frameCount, orbitAngle, videoBitrate, VIDEO_FPS, VIDEO_PIXEL_BUDGET, type VideoFormat } from "@/lib/snapshotVideo";
 import { liveScene, readGlLimits, viewSize } from "./snapshotCapture";
 import { useRecordingUi } from "./recordingUi";
-import { saveBlob } from "./saveBlob";
+import { saveBlob } from "@/core/components/ui/save-blob.utils";
 
 /** No frame for this long (ms) while recording: the view has stopped drawing (a screensaver, a lost graphics context). */
 const STALL_MS = 3000;

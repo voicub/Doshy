@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 
 /** A labelled on/off switch (a button, so Space and Enter work and a screen reader says "on" or "off"). */
 export function Switch({ on, onChange, label, big, disabled }: { on: boolean; onChange: (on: boolean) => void; label: ReactNode; big?: boolean; disabled?: boolean }) {

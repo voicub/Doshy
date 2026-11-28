@@ -1,5 +1,5 @@
 import { Mesh } from "./carBuilder";
-import { clamp, lerp, type V3 } from "./mathUtil";
+import { clamp, lerp, type V3 } from "@/core/utils/math-util.utils";
 import { type Ctx, type Pt, type YFn, contour, mirrored, oneSide, patch } from "./carSurf";
 import { AMBER, BLACK, CHROME, GREY } from "./carTrim";
 import { PLATE_HOLDER, PLATE_LIFT, plateRotation } from "./plate";

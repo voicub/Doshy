@@ -5,7 +5,7 @@ import { DEFAULT_LEVEL_HEIGHT, GROUND_ID, RAISED_FLOOR, findLevel, levelIdOf, le
 import { swings } from "./openings";
 import { classify, clearWalls, doorSwing, settleItem, swingHitsFootprint } from "./placement";
 import type { Building, BuildingEntry, BuildingType, Item, Level, Opening, Plan, Pt, Roof, Room, Wall } from "./types";
-import { uid } from "./uid";
+import { uid } from "@/core/utils/uid.utils";
 import { withAutoVoids } from "./voids";
 import { dropOrphanFlows } from "./flows";
 

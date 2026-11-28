@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import type { DatabaseSync } from "node:sqlite";
 import { test } from 'vitest';
-import { createHome, parseNewHome } from "@/lib/db/connections";
+import { createHome, parseNewHome } from "@/core/services/home-assistant/ha-connections.utils";
 import { patchDashboard } from "@/lib/db/dashboards";
-import { tempDb } from "@test/lib/db/test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 import { putPlan } from "@/lib/db/plans";
 import { putResource } from "@/lib/db/resources";
 import { guestEnterPin, guestPlanReply, guestResourceReply, guestSessionStatus, guestStatesReply, type GuestEnv } from "@/lib/server/guestHandlers";

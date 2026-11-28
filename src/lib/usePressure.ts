@@ -12,7 +12,7 @@ import { usePressurePrefs } from "./pressureStore";
 import { useSiteState } from "./siteStore";
 import { fetchHistory } from "./stats";
 import { useStore } from "./store";
-import { useQuality } from "./quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { isReplaying } from "./replayGate";
 
 type View = {

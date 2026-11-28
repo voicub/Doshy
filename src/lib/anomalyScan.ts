@@ -3,8 +3,8 @@ import { prepare, inspect, finish, type Watch } from "./anomaly";
 import { DEFAULT_DAYS, parseAnomalyWire, type AnomalyWire } from "./anomalyWire";
 import { historyEntities } from "./anomalyPlan";
 import { haFetch } from "./haHome";
-import { within } from "./requestTimeout";
-import { isRecord } from "./guards";
+import { within } from "@/core/utils/request-timeout.utils";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Anomaly } from "./anomalyTypes";
 
 export const ANOMALY_CACHE_MS = 15 * 60_000;

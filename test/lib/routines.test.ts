@@ -5,7 +5,7 @@ import { MAX_SUGGESTIONS, detectRoutines, hashId, judge, type DetectInput, type 
 import { dayBefore, minutesOf } from "@/lib/routinesTime";
 import { sunEventNear } from "@/lib/routinesSun";
 import type { ChangeEvent, Covered } from "@/lib/routinesWire";
-import { WEEKDAYS, WEEKEND } from "@/lib/weekdays";
+import { WEEKDAYS, WEEKEND } from "@/core/utils/weekdays.utils";
 
 const TODAY = "2026-11-20"; // a Friday
 const NOW = noon(TODAY);

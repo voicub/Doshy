@@ -2,7 +2,7 @@
 import { areaCorners } from "./ground";
 import type { Bounds } from "./geometry";
 import type { Plan, Pt, Sel } from "./types";
-import type { Box } from "./viewInset";
+import type { Box } from "@/core/lib/view-inset.utils";
 
 export const REF_W = 32; // an empty plan is framed this many metres wide
 export const FRAME_PAD = 3.4; // room around the plan for the overall dimensions and axis bubbles

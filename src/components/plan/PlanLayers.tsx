@@ -7,7 +7,7 @@ import type { Frame } from "@/lib/planView";
 import { useStore, type Tool } from "@/lib/store";
 import type { Level, Opening, Plan, Sel, SelType, SlabVoid, Wall } from "@/lib/types";
 import { levelAbove, turnVoid } from "@/lib/voids";
-import type { Box } from "@/lib/viewInset";
+import type { Box } from "@/core/lib/view-inset.utils";
 import { AxisGrid, OpeningTags, OverallDimensions, RoomDimensions, WallDimensions, WallThickness } from "./Dimensions";
 import { CutWalls, DragRoomOutline, LevelBelow, RectDraft, RoomChips, RoomFloors, WallDraft, WallEndHandles, WallPicks, isSelected } from "./EditorLayers";
 import { GroundDraft, GroundHandles, GroundLayer } from "./GroundMark";

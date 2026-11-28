@@ -1,5 +1,5 @@
 // Browser-safe transport only: no server imports, React, storage or ambient I/O at import time.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { cleanMdiIcon, isMdiName, namesOf, searchTerm, type MdiIcon } from "./mdi";
 
 export type MdiBatch = { icons: Record<string, MdiIcon>; off: boolean };

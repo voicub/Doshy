@@ -1,6 +1,6 @@
 // The Map's calls to our own /api/ha/zones and /api/ha/persons routes (the Home Assistant token never leaves the server). Every write starts with assertLive,
 // goes through haFetch (so it reaches the home on screen) and fails with one plain sentence. The rules a body must meet are src/lib/mapZones.ts, the same ones the server applies.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { haFetch } from "./haHome";
 import { parseDelete, parsePersonInput, parseZoneInput, type PersonRow, type PersonsReply, type TrackerRow, type ZoneRow, type ZonesReply } from "./mapZones";
 import { assertLive } from "./replayGate";

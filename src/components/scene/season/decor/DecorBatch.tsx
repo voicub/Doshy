@@ -1,5 +1,5 @@
 "use client";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { AdditiveBlending, BufferGeometry, Color, Euler, Float32BufferAttribute, Matrix4, PlaneGeometry, Quaternion, Vector3, type InstancedMesh } from "three";

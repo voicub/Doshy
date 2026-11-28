@@ -1,7 +1,7 @@
 import { Box3, DirectionalLight, Group, HemisphereLight, LoadingManager, Mesh, PerspectiveCamera, Scene, Texture, Vector3, WebGLRenderer, type Object3D } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneWithSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { errorMessage } from "./guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { getModel } from "./modelStore";
 
 /**

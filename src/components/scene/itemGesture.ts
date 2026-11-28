@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { withinTapSlop } from "@/lib/tapSlop";
+import { withinTapSlop } from "@/core/utils/tap-slop.utils";
 
 const LONG_PRESS_MS = 500;
 

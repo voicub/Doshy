@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { isHeatMetric, type HeatMetric } from "./heatmap";
 import { PALETTES, type PaletteName } from "./heatmapPalette";
 import { useLiveLayer } from "./liveLayer";

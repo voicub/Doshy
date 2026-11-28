@@ -1,6 +1,6 @@
 import { deleteEvent } from "@/lib/db/events";
-import { HttpError } from "@/lib/db/errors";
-import { api, reply } from "@/lib/db/http";
+import { HttpError } from "@/core/services/http/http.errors";
+import { api, reply } from "@/core/services/http/http.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

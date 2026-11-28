@@ -1,19 +1,19 @@
 // The dawn rule for the sun-blocking curtains, running on the dashboard server so it works with no browser open. Every minute it reads the
 // home plan (the server's default plan; other plans are ignored, because copies would share cover entities and double-command), and for each window curtain with a linked sun-blocking cover (and the rule on) asks src/lib/curtainAuto.ts what to do. It only ever
-// calls `cover.close_cover` / `cover.open_cover` on that cover, through the same validated path as POST /api/ha/service (src/lib/server/haCall.ts).
+// calls `cover.close_cover` / `cover.open_cover` on that cover, through the same validated path as POST /api/ha/service (src/core/services/home-assistant/ha-call.utils.ts).
 // Started once from src/instrumentation.ts. What it remembers, and the last thing it did per curtain, lives in the settings table (key below).
 import type { DatabaseSync } from "node:sqlite";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { curtainLayers } from "@/lib/curtain";
 import { decide, type CoverReading, type Memory, type Rule, type SunReading } from "@/lib/curtainAuto";
-import { homeOfPlan, homesExist } from "@/lib/db/connections";
-import { getDb } from "@/lib/db/connection";
+import { homeOfPlan, homesExist } from "@/core/services/home-assistant/ha-connections.utils";
+import { getDb } from "@/core/services/db/connection.utils";
 import { defaultDashboardId } from "@/lib/db/dashboards";
 import { getPlan, getPlanRev } from "@/lib/db/plans";
 import { setSettings } from "@/lib/db/settings";
-import { one } from "@/lib/db/sql";
-import { haFor, resolveHaIn } from "@/lib/haServer";
-import { callHaService, type HaFetch } from "./haCall";
+import { one } from "@/core/services/db/sql.utils";
+import { haFor, resolveHaIn } from "@/core/services/home-assistant/ha-server.utils";
+import { callHaService, type HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 export const KEY = "curtain-automation";
 export const TICK_MS = 60_000;

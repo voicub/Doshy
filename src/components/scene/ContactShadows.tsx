@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry, ShaderMaterial } from "three";
 import { CATALOG } from "@/lib/catalog";
 import { elevationOf, floorY } from "@/lib/levels";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 

@@ -1,11 +1,11 @@
 import { Color, MeshPhysicalMaterial, MeshStandardMaterial, type Material } from "three";
 import type { Part } from "@/lib/catalog";
 import { PBR_TILE_M, ROUGH_MEAN, resolveMat } from "@/lib/materialsPbr";
-import { useQuality, knobsOf, type Knobs } from "@/lib/quality";
+import { useQuality, knobsOf, type Knobs } from "@/core/lib/quality.store";
 import { applyWorldUV, pbrTexture } from "./pbr";
 import { disposePartGeometries } from "./partGeometry";
 import { disposeBaked } from "./partMerge";
-import { disposeLater } from "@/lib/disposeLater";
+import { disposeLater } from "@/core/utils/dispose-later.utils";
 
 export const AWAY_OPACITY = 0.22; // a car whose device_tracker says not_home stands as a ghost
 export const GLASS_OPACITY = 0.3; // glass parts (railings, windows of garden pieces): see-through with a reflective sheen

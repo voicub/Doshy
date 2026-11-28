@@ -1,6 +1,6 @@
 import type { BundleModel, CustomPiece } from "@/lib/customCatalog";
 import { useCustom } from "@/lib/customStore";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { deleteModel, fromBase64, getModel, putModel, toBase64 } from "@/lib/modelStore";
 import { buildPack, base64Bytes, packFileName, packFileProblem, parsePack, type BuiltPack, type PackMeta, type PackResult } from "@/lib/pieceShare";
 import type { ImportPlan, ModelState, PackGroup } from "@/lib/pieceShareMerge";

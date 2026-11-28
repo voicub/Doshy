@@ -5,9 +5,9 @@ import { SCALE_RANGE_M, cropBox, scaleFromPatchCm, uvRepeat, type FloorPhoto } f
 import { buildFloorTexture, cropSquare, type Built, type Pixels } from "@/lib/floorPhotoPixels";
 import FloorPhotoCrop, { type CropState } from "./FloorPhotoCrop";
 import { canvasOf, keepTexture, openPicture, pixelsOf, type Picture } from "./floorPhotoImage";
-import HudPanel from "./HudPanel";
-import MonoLabel from "./MonoLabel";
-import useRestoreFocus from "./useRestoreFocus";
+import HudPanel from "@/core/components/ui/hud-panel";
+import MonoLabel from "@/core/components/ui/mono-label";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./FloorPhotoMaker.css";
 
 type Step = "pick" | "crop" | "look";

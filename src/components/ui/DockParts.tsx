@@ -2,8 +2,8 @@
 import { ArmchairIcon, BlueprintIcon, BrowserIcon, ColumnsIcon, CubeIcon, CursorIcon, DoorIcon, DotsThreeIcon, FlowerIcon, LineSegmentIcon, MagnifyingGlassIcon, NotePencilIcon, PaintBucketIcon, PlugsConnectedIcon, RoadHorizonIcon, RulerIcon, SquareIcon, StairsIcon } from "@phosphor-icons/react";
 import { useContext, type ReactNode } from "react";
 import { useStore, VIEWS, type Tool, type View } from "@/lib/store";
-import { useChromeUi } from "./chromeUi";
-import { RowsCtx } from "./rowsCtx";
+import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
+import { RowsCtx } from "@/core/components/ui/rows-ctx.utils";
 
 export const TOOLS: { tool: Tool; label: string; icon: ReactNode; hint: string }[] = [
   { tool: "select", label: "Select", icon: <CursorIcon size={18} />, hint: "Drag to move. R rotates, Delete removes." },

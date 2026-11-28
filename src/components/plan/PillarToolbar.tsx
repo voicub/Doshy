@@ -1,7 +1,7 @@
 "use client";
 import { CATALOG } from "@/lib/catalog";
 import { PILLAR_PRESETS, isRoundPillar, type PillarPreset } from "@/lib/pillars";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { usePillarUi } from "./pillarUi";
 import "./pillar.css";
 

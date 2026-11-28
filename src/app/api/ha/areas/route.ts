@@ -1,8 +1,8 @@
-import { MAX_HOMES } from "@/lib/db/connections";
-import { isRecord } from "@/lib/guards";
-import { haFailure, haFor, resolveHa, type HaHome } from "@/lib/haServer";
+import { MAX_HOMES } from "@/core/services/home-assistant/ha-connections.utils";
+import { isRecord } from "@/core/utils/guards.utils";
+import { haFailure, haFor, resolveHa, type HaHome } from "@/core/services/home-assistant/ha-server.utils";
 import type { HaArea } from "@/lib/haAreas";
-import { ttlCache } from "@/lib/server/ttlCache";
+import { ttlCache } from "@/core/utils/ttl-cache.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

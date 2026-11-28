@@ -4,7 +4,7 @@ import { Color, MathUtils, type Group, type MeshBasicMaterial, type MeshStandard
 import type { Def } from "@/lib/catalog";
 import { twinkleLevel } from "@/lib/catalog.seasonal";
 import { drapeAt } from "@/lib/curtain";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import type { RGB } from "@/lib/light";
 import type { Look as GlowLook } from "@/lib/securityLook";
 import type { Item } from "@/lib/types";

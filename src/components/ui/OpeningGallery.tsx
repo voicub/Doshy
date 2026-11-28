@@ -3,7 +3,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { FRAME_COLORS, GLASS_TINTS, OPENING_STYLES, SIZE_CHIPS, STYLES_OF, chipOf, frameColor, restyle, styleDef, styleOf, styleSize } from "@/lib/openings";
 import type { OpeningSize } from "@/lib/store";
 import type { GlassTint, OpeningType } from "@/lib/types";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import OpeningThumb from "./OpeningThumb";
 import { useColourDrag } from "./useColourDrag";
 import "./OpeningGallery.css";

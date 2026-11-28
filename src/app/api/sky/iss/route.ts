@@ -1,4 +1,4 @@
-import { refuse } from "@/lib/db/http";
+import { refuse } from "@/core/services/http/http.utils";
 import { fetchIss } from "@/lib/server/iss";
 
 export const runtime = "nodejs";

@@ -1,8 +1,8 @@
 // What the /api/icons/* routes share: the one server-wide client, the request gate (same origin, switch, rate limit) and the error reply. Routes stay thin.
-import { refuse } from "@/lib/db/http";
-import { errorMessage } from "@/lib/guards";
+import { refuse } from "@/core/services/http/http.utils";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { createMdiIcons, MdiError } from "./mdiIcons";
-import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "./externalData";
+import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "@/core/utils/external-data.utils";
 import { windowLimiter } from "@/lib/siteTiles";
 
 // A plan names a dozen kinds of icon and the picker asks for a grid at once, but the answers are kept: the rate of requests the browser may make is wide, and the one that

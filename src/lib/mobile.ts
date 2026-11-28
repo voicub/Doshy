@@ -1,4 +1,4 @@
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { MOBILE_CARDS, isMobileKind, type CardOption } from "./mobileCards";
 import { ICON_RE, MAX_NAME } from "./planIdentity";
 
@@ -50,7 +50,7 @@ export type MobileDashboard = {
   columns: 1 | 2 | 3 | 4;
   /** the plan whose rooms and scenes the cards may use; null = Home Assistant areas only */
   planId: number | null;
-  /** a connection id (src/lib/db/connections.ts); null = the main home */
+  /** a connection id (src/core/services/home-assistant/ha-connections.utils.ts); null = the main home */
   haConnection: string | null;
   /** '' = the theme's own accent */
   accent: MobileAccent;

@@ -5,7 +5,7 @@ import { useLighting } from "@/lib/lightingStore";
 import { hdriResFor, PH_SITE, type PhItem } from "@/lib/polyhaven";
 import { INTENSITY_RANGE, lightingCredit, ROTATION_RANGE, sanitizeHdri } from "@/lib/polyhavenEnv";
 import { downloadAsset, keepAsResource, thumbSrc } from "@/lib/polyhavenClient";
-import { knobsOf, TIER_LABEL, useQuality } from "@/lib/quality";
+import { knobsOf, TIER_LABEL, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import "./hdriPicker.css";
 

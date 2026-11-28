@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import type { HAState } from "@/lib/ha";
 import { postScene } from "@/lib/sceneApi";
 import { restoreSteps, snapshotFor } from "@/lib/sceneRestore";

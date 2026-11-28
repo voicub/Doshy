@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createDashboard, listDashboards, parseCreateBody, parseDashboardId, requireDashboard, softDeleteDashboard } from "./db/dashboards";
-import { HttpError } from "./db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { getPlan, getPlanRev, listVersions, parsePlanBody, parseVersionBody, planText, putPlan, restoreVersion, saveVersion, saveVersionOf } from "./db/plans";
 import { getSettings, setSettings } from "./db/settings";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 
 /**
  * Test support for src/lib/dbClient: a stand-in browser (localStorage, window, document, location, timers) and a stand-in server that answers /api/db/* with

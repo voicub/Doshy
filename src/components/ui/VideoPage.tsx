@@ -1,12 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useActivePlan } from "@/lib/activePlan";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { sceneBridge } from "@/lib/snapshotBridge";
 import { fileName } from "@/lib/snapshotName";
 import { isConstrained, planSnapshotSize } from "@/lib/snapshotSize";
 import { clampSeconds, pickVideoFormat, VIDEO_FPS, VIDEO_PIXEL_BUDGET, VIDEO_SECONDS, VIDEO_SECONDS_WEAK } from "@/lib/snapshotVideo";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import type { SharePageProps } from "./sharePages";
 import { readGlLimits, viewSize } from "./snapshotCapture";
 import { canRecord, runTurntable } from "./turntableRecord";

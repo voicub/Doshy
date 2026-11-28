@@ -5,7 +5,7 @@ import { marksOf, pavementOf, pavementWidthOf } from "@/lib/ground";
 import type { Tris } from "@/lib/groundGeo";
 import { groundGain, groundSurface, scaleColor } from "@/lib/groundLook";
 import { FLOORS } from "@/lib/materials";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { kerbTris, markTris, pavementTris } from "@/lib/roadGeo";
 import type { GroundPath } from "@/lib/types";
 import { surfaceProps } from "./shellMaterials";

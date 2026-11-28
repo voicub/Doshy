@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { cleanName, MAX_MODEL_BYTES, startSize, type CustomPiece } from "@/lib/customCatalog";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import { acquireModel, disposeTemplate, parseModel, releaseModel, renderThumb, type Template } from "@/lib/modelLoad";
 
 export type Dims = { w: number; d: number; h: number };

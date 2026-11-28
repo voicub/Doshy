@@ -1,7 +1,7 @@
 import { BACKUP_URL, ApiError, NetError, importBackup } from "./dbApi";
 import { flushNow, discardLocalAndReload } from "./dbClient";
 import { DEVICE_KEYS, MAX_HEADER, MAGIC, encodeHead, fileName, parseHead, type Header } from "./everything";
-import { TRANSFER_TIMEOUT_MS, within } from "./requestTimeout";
+import { TRANSFER_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 const read = (k: string): string | null => {
   try {

@@ -1,7 +1,7 @@
 // Made-up weeks of state changes for the routine finder's tests (and for trying the panel against a fake Home Assistant). Not used by the app itself.
 import { dayBefore, localOf, MIN_MS } from "@/lib/routinesTime";
 import type { ChangeEvent } from "@/lib/routinesWire";
-import type { Weekday } from "@/lib/weekdays";
+import type { Weekday } from "@/core/utils/weekdays.utils";
 
 export const ZONE = "Europe/Bucharest";
 export const DAY_MS = 86_400_000;

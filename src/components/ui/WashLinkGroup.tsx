@@ -4,7 +4,7 @@ import { washdataOptions } from "@/lib/entitySuggest";
 import type { Family } from "@/lib/running";
 import { useStore } from "@/lib/store";
 import { washdataOf } from "@/lib/washdata";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { WASH_ICON } from "./washIcons";
 import "./washData.css";
 

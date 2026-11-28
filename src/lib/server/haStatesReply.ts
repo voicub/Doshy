@@ -1,5 +1,5 @@
 // GET /api/ha/states as a plain Request -> Response function, so tests can call it without Next. src/app/api/ha/states/route.ts only forwards.
-import { haFailure, haFor, noteHome, resolveHa } from "@/lib/haServer";
+import { haFailure, haFor, noteHome, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
 import { etagMatches, statesSnapshot } from "./haStates";
 
 /**

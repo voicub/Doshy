@@ -1,5 +1,5 @@
 import { add, cross, mul, norm, ribbon, TILE, KIND, type Mesh } from "./vegBuilder";
-import type { Rng, V3 } from "./mathUtil";
+import type { Rng, V3 } from "@/core/utils/math-util.utils";
 
 /**
  * A clump of grass for the denser foliage levels (lawn tufts, ornamental grass, reeds): many thin curved blades fanning out of one crown,

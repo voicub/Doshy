@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { minMaxAvg } from "@/lib/charts";
-import { seriesColor } from "@/lib/chartColors";
+import { seriesColor } from "@/core/utils/chart-colors.utils";
 import { cardOption } from "@/lib/mobileCards";
 import { RANGES, RANGE_IDS, describeChart, describeSeries, historyStart, isRange, unitOf, type RangeId } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, nameOf, shortNumber, withUnit } from "@/lib/mobileView";

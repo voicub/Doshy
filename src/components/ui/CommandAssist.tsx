@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ASSIST_TIMEOUT_MS, changedEntities, changedSentence, conversationFor, errorWords, nextConversation, parseAgents, readAssistReply, withTurn, type AssistAgent, type Conversation, type Turn } from "@/lib/assist";
 import { useAssistSettings } from "@/lib/assistStore";
 import { currentHome, haFetch, onHomeChange } from "@/lib/haHome";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { assertLive } from "@/lib/replayGate";
 import { useStore } from "@/lib/store";
 import { useItemFocus } from "@/components/scene/itemFocus";

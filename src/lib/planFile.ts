@@ -1,10 +1,10 @@
 import type { Dashboard } from "./dbApi";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME } from "./planIdentity";
 import type { Plan } from "./types";
 import { withMdiIcons } from "./mdiPlan";
 
-/** Longest home name (src/lib/db/connections.ts `MAX_HOME_NAME`; the file reader cannot import the server module). */
+/** Longest home name (src/core/services/home-assistant/ha-connections.utils.ts `MAX_HOME_NAME`; the file reader cannot import the server module). */
 const MAX_HOME_NAME = 40;
 
 /**

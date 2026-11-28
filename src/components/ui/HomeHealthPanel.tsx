@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import { useAnomaly } from "@/lib/anomalyStore";
 import { ALERT_MODES, ALERT_MODE_LABEL, visible } from "@/lib/anomalyPrefs";
-import { useQuality } from "@/lib/quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { levelIdOf } from "@/lib/levels";
 import type { Anomaly, SparkLine } from "@/lib/anomalyTypes";
 import { useItemFocus } from "@/components/scene/itemFocus";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import "./homeHealth.css";
 
 function Spark({ data }: { data: SparkLine }) {

@@ -21,8 +21,8 @@
 - `src/app/theme-tokens.css` holds every colour as a CSS variable. A theme is one block (`[data-theme="daylight"] { ... }`) that **must define every token** (nothing is inherited from Neon). The blocks match any element, so the picker tiles preview each theme by carrying their own `data-theme`.
 - `src/app/theme-legacy.css`: about fifty one-off tints (`--lg-*`) that predate the tokens. Neon keeps their exact old values; every other theme maps each onto a semantic token. New CSS must not add to it.
 - `src/app/theme-light.css`: the few rules a light theme needs because the HUD was drawn for a dark scene (a halo behind text that floats on the 3D view).
-- **No flash**: an inline script in `<head>` (`THEME_BOOT_SCRIPT` in `src/lib/theme.ts`, tested against fake browsers) writes `data-theme`, `data-scheme` (`light`/`dark`), `data-status` and the cached accent on `<html>` before first paint. `src/components/ThemeClass.tsx` keeps them in step afterwards (and with other tabs and the system). Changing theme is attributes and variables only: no per-element JS, no extra frame cost on Eco.
-- Code that cannot use CSS variables (3D, canvases): `useThemeColors()` (`src/lib/useThemeColors.ts`) returns the colours as strings, read from the computed variables once per theme change. It drives the Studio clear colour, the Studio floor uniforms (recoloured in place, no shader recompile), the footprint halo strength and the Piece builder canvas. The garden's day/night sky logic is untouched.
+- **No flash**: an inline script in `<head>` (`THEME_BOOT_SCRIPT` in `src/core/lib/theme.utils.ts`, tested against fake browsers) writes `data-theme`, `data-scheme` (`light`/`dark`), `data-status` and the cached accent on `<html>` before first paint. `src/components/ThemeClass.tsx` keeps them in step afterwards (and with other tabs and the system). Changing theme is attributes and variables only: no per-element JS, no extra frame cost on Eco.
+- Code that cannot use CSS variables (3D, canvases): `useThemeColors()` (`src/core/hooks/use-theme-colors.ts`) returns the colours as strings, read from the computed variables once per theme change. It drives the Studio clear colour, the Studio floor uniforms (recoloured in place, no shader recompile), the footprint halo strength and the Piece builder canvas. The garden's day/night sky logic is untouched.
 - The guest page (`/view/<token>`) uses the same root layout, so it follows the visitor's own device choice.
 
 ## Tokens
@@ -46,7 +46,7 @@ Stays literal on purpose: 3D materials, lamp and weather colours, plan photos, c
 
 ## Add a theme
 
-1. Add the id to `THEME_IDS` (and `LIGHT_THEMES` if light) and its label and note in `src/lib/theme.ts`.
+1. Add the id to `THEME_IDS` (and `LIGHT_THEMES` if light) and its label and note in `src/core/lib/theme.utils.ts`.
 2. Copy a block in `src/app/theme-tokens.css`, set every token.
 3. `npm test`: `test/lib/themeContrast.test.ts` checks each theme (and each status palette on it): text 4.5:1 on every surface (page, raised, sunken, translucent panel and glass), placeholders 3:1, status fills, focus and the strong border 3:1, text on accent/warn/bad fills 4.5:1, plan sheet lines, every accent preset, and that the colour-blind palettes stay distinguishable under simulated colour blindness (Machado 2009, CIE76 difference at least 30).
 

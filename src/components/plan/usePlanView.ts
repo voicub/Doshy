@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
 import { FRAME_PAD, FRAME_PAD_TINY, fitViewFree, growTo, rectOf, selBounds, type View } from "@/lib/planView";
 import type { Sel } from "@/lib/types";
-import { freeArea, panToFree, type Box } from "@/lib/viewInset";
+import { freeArea, panToFree, type Box } from "@/core/lib/view-inset.utils";
 import { useBarInsets, useFreeArea } from "@/components/scene/edit/useFreeArea";
 import { levelBounds, lvPlan } from "./levelPlan";
 import type { PlanActions } from "./usePlanKeys";

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "@/lib/dbClient";
 import { DEFAULT_WALKWAY, WALKWAYS } from "@/lib/fit";
-import { isRecord } from "@/lib/guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Measure } from "@/lib/measure";
 import type { Pt } from "@/lib/types";
 

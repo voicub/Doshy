@@ -2,9 +2,9 @@
 // The client imports only types, attributionLine and LICENSE_LABELS from here.
 import { inflateRawSync } from "node:zlib";
 import { CARS } from "./catalog.cars";
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { bestFirst, CURATED, MIN_HEAVY, pickAuto, queriesFor, rankCandidates, type Ranked } from "./modelRank";
-import { readCapped } from "./server/readCapped";
+import { readCapped } from "@/core/utils/read-capped.utils";
 
 type LicenseSlug = "cc0" | "by" | "by-sa";
 export type SearchHit = { uid: string; name: string; author: string; authorUrl: string; license: { slug: LicenseSlug; label: string }; faces: number; glbBytes: number | null; thumb: string; url: string; tags: string[]; likes: number; views: number; published: string; textures: number | null; textureMax: number | null };

@@ -3,7 +3,7 @@ import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { HomesError, addHome, patchHome, testHome, type Home } from "@/lib/homesApi";
 import { homesChanged } from "@/lib/homes";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { say } from "./planUi";
 import "./homes.css";
 

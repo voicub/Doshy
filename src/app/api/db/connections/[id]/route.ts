@@ -1,6 +1,6 @@
-import { assertHomesEditable, deleteHome, parseHomePatch, updateHome } from "@/lib/db/connections";
-import { api, readJson, reply } from "@/lib/db/http";
-import { assertHostAllowed } from "@/lib/server/haUrl";
+import { assertHomesEditable, deleteHome, parseHomePatch, updateHome } from "@/core/services/home-assistant/ha-connections.utils";
+import { api, readJson, reply } from "@/core/services/http/http.utils";
+import { assertHostAllowed } from "@/core/services/home-assistant/ha-url.utils";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

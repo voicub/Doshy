@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useAlerts } from "@/lib/alertsStore";
-import { createIdle, type Idle } from "@/lib/idle";
+import { createIdle, type Idle } from "@/core/utils/idle.utils";
 import { dueAt, showsScene, slideKey, start, step, tourRooms, type Cursor, type RotationInput, type Slide } from "@/lib/rotation";
 import { useStore } from "@/lib/store";
 import { nightDim, pixelShift, startMs, WALL_EVENT, WALL_TRY_EVENT } from "@/lib/wall";

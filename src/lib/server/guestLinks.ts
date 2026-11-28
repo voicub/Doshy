@@ -1,12 +1,12 @@
 // The guest links of the database (table `guest_links`, migration 5): make one, list a plan's links, revoke one, find one by the token in its address.
 // The token is returned to the owner ONCE, when the link is made; the database keeps only its SHA-256, and the PIN only as a salted scrypt hash.
 import type { DatabaseSync } from "node:sqlite";
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { requireDashboard } from "@/lib/db/dashboards";
-import { all, one, run, tx, type Row } from "@/lib/db/sql";
-import { cleanText } from "@/lib/db/text";
-import { badRequest } from "@/lib/db/validate";
-import { isRecord } from "@/lib/guards";
+import { all, one, run, tx, type Row } from "@/core/services/db/sql.utils";
+import { cleanText } from "@/core/services/db/text.utils";
+import { badRequest } from "@/core/services/db/validate.utils";
+import { isRecord } from "@/core/utils/guards.utils";
 import { PIN_RE, TOKEN_RE, hashPin, hashToken, newLinkId, newToken } from "./guestSecrets";
 
 export const MAX_LINKS_PER_PLAN = 10;

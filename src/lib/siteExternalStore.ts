@@ -1,7 +1,7 @@
 // The browser-side state of the two newer data sources (detailed ground, Overture buildings): what was asked for which place, what came back, and the jobs that
 // ask. Kept apart from src/lib/siteStore.ts, which calls `startExternal` / `externalOutcomes` / `cancelExternal` and re-publishes when a job finishes.
 // A failed answer is kept (and not asked again by itself) until the place changes or the owner presses Refresh, like the OpenStreetMap data.
-import { useQuality } from "./quality";
+import { useQuality } from "@/core/lib/quality.store";
 import { radiusBucket, wantsOverture, wantsTerrain, type Outcome, type OvertureAnswer, type TerrainAnswer } from "./siteExternal";
 import { fetchOverture, fetchTerrain } from "./siteExternalFetch";
 import { TERRAIN_GRID } from "./siteTerrainShape";

@@ -1,6 +1,6 @@
 // The two public day-ahead price feeds the advisor can read, as plain parsers (the server fetches, these check what came back): aWATTar's JSON (Germany and Austria, no key) and
 // ENTSO-E Transparency Platform's XML (most of Europe, a free security token). Both answer prices per MWh; the slots here are per kWh. Pure: nothing here touches the network.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import { cleanSlots, type PriceSlot } from "./advisorPrices";
 
 export const AWATTAR_HOSTS = { de: "https://api.awattar.de", at: "https://api.awattar.at" } as const;

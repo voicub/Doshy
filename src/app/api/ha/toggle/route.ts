@@ -1,6 +1,6 @@
-import { isRecord } from "@/lib/guards";
-import { haFailure, haFor, resolveHa } from "@/lib/haServer";
-import { ENTITY_ID } from "@/lib/haService";
+import { isRecord } from "@/core/utils/guards.utils";
+import { haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
+import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
 import { TOGGLEABLE, domainOf } from "@/lib/ha";
 import { forgetStates } from "@/lib/server/haStates";
 

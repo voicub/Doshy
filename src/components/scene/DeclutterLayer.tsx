@@ -17,7 +17,7 @@ import { useDeclutter } from "./declutterState";
 import { useReducedMotion } from "./motion";
 import { useLevelVisibility } from "./levelState";
 import { useAutoCuts } from "./facingState";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import "./declutter.css";
 
 /** The plan's walls as slabs for the behind-a-wall test: full height, or the cut-away height on the storey being worked on (every wall with Cut-away on, the cut ones with it off: `auto`); glass lets you see through; hidden storeys draw none. */

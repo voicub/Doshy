@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } fro
 import { useFrame } from "@react-three/fiber";
 import { ExtrudeGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Path, Shape, type Group } from "three";
 import { FRAME_DARK, FRAME_LIGHT, GLASS_TINTS } from "@/lib/openings";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { GlassTint, Opening } from "@/lib/types";
 import { live } from "./skyLive";

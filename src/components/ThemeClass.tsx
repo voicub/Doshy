@@ -1,12 +1,12 @@
 "use client";
 import { useEffect } from "react";
-import { applyTheme } from "@/lib/themeApply";
-import { loadTheme, useTheme } from "@/lib/themeStore";
-import { THEME_STORAGE_KEY } from "@/lib/theme";
+import { applyTheme } from "@/core/lib/theme-apply.utils";
+import { loadTheme, useTheme } from "@/core/lib/theme.store";
+import { THEME_STORAGE_KEY } from "@/core/lib/theme.utils";
 
 /**
  * Keeps <html data-theme / data-scheme / data-status> and the accent in step with this device's choice (Display settings), follows the system while the choice is Auto,
- * and picks up a change made in another tab of the same device. The first paint is already right: an inline script in <head> (src/lib/theme.ts) applies the stored choice before anything is drawn.
+ * and picks up a change made in another tab of the same device. The first paint is already right: an inline script in <head> (src/core/lib/theme.utils.ts) applies the stored choice before anything is drawn.
  * Renders nothing.
  */
 export default function ThemeClass() {

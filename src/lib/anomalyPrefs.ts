@@ -1,6 +1,6 @@
 // What the person told the anomaly watch: how loudly it may speak, what to leave alone for a week, what is normal for this home, and when a banner was last raised (so one oddity
 // does not shout again after every reload). Tiny, and checked field by field whenever it is read (it is stored in the settings row `housey-anomaly`). Pure.
-import { isRecord } from "./guards";
+import { isRecord } from "@/core/utils/guards.utils";
 import type { Anomaly } from "./anomalyTypes";
 import { ENTITY_ID } from "./timeline";
 

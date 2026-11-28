@@ -6,11 +6,11 @@ import { BoxGeometry, CatmullRomCurve3, Color, InstancedMesh, Matrix4, Quaternio
 import { ENERGY_COLORS, flowLines, hasLiveSources, sourceStatus, type EnergyNow, type FlowSegment, type SourceKey } from "@/lib/energy";
 import { arcPoints, energyLayout } from "@/lib/energyLayout";
 import { intensity, formatPower, isIdle, makePath, pointAt, pulseOf, smoothTo, type Path, type Pulse } from "@/lib/flows";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { levelIdOf } from "@/lib/levels";
 import { useLiveLayer } from "@/lib/liveLayer";
-import type { V3 } from "@/lib/mathUtil";
-import { useKnobs } from "@/lib/quality";
+import type { V3 } from "@/core/utils/math-util.utils";
+import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/lib/store";
 import { useEnergy, useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useLiveRooms } from "@/lib/useLive";

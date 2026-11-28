@@ -1,5 +1,5 @@
 import { levelIdOf, onLevel } from "./levels";
-import { clamp } from "./mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import type { Item, Plan, Pt } from "./types";
 
 /** Friendly views of a camera: how wide it sees and how far. Item.params `fov` (degrees) and `range` (metres) hold the numbers. */

@@ -1,10 +1,10 @@
 "use client";
 import { CATALOG } from "@/lib/catalog";
 import { BEHAVIOUR, ROAM_MAX, SCALE_MAX, SCALE_MIN, coatSwatches, critterParams, type Pose } from "@/lib/critters";
-import { clamp } from "@/lib/mathUtil";
+import { clamp } from "@/core/utils/math-util.utils";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import MonoLabel from "@/components/ui/MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { withParams } from "./itemParams";
 import { ColorPicker, Group } from "./shared";
 import "./critterOptions.css";

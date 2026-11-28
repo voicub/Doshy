@@ -1,6 +1,6 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { memo, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Line, LineDashedMaterial, MeshStandardMaterial, SphereGeometry, type Group } from "three";
 import { CATALOG, type Def, type Part } from "@/lib/catalog";
@@ -11,7 +11,7 @@ import { buildWorld } from "@/lib/critterWorld";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { useReducedMotion } from "./motion";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { live } from "./skyLive";
 
 // A living animal: the catalog parts of a Def with `critter`, grouped into bones that move (src/lib/critters.ts). Per-frame work is imperative (refs), nothing re-renders.

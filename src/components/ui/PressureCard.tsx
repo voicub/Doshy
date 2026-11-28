@@ -6,10 +6,10 @@ import { pressureSamples } from "@/lib/pressureHistory";
 import { usePressurePrefs } from "@/lib/pressureStore";
 import { homeAltitude } from "@/lib/pressurePrefs";
 import { useSiteState } from "@/lib/siteStore";
-import { useDisplay } from "@/lib/displayStore";
+import { useDisplay } from "@/core/lib/display.store";
 import { fetchHistory } from "@/lib/stats";
 import Sparkline from "./Sparkline";
-import Segmented from "./Segmented";
+import Segmented from "@/core/components/ui/segmented";
 
 export default function PressureCard({ st }: { st: HAState }) {
   const [samples, setSamples] = useState<Sample[]>([]);

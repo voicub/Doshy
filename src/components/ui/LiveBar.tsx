@@ -2,12 +2,12 @@
 import { CaretDownIcon, CaretUpIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import useReportInset from "./useReportInset";
-import useSwipeClose from "./useSwipeClose";
+import useSwipeClose from "@/core/hooks/use-swipe-close";
 import { useStore } from "@/lib/store";
 import { useHouseDay, useHouseLive, useLiveHistory, useLiveRooms } from "@/lib/useLive";
 import { LaundryRow } from "./LaundryChip";
 import { ClimatePair, CollapsedSummary, PeopleRow, PowerBlock, RoomTiles } from "./LiveBarParts";
-import MonoLabel from "./MonoLabel";
+import MonoLabel from "@/core/components/ui/mono-label";
 import { PressureRow } from "./PressureBits";
 import "./live.css";
 

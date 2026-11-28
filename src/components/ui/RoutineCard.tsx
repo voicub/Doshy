@@ -3,7 +3,7 @@ import { CheckIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { automationId, buildAutomation, describeRecipe, toYaml, validateRecipe } from "@/lib/automations";
 import { startsSomething } from "@/lib/deviceAction";
-import { errorMessage } from "@/lib/guards";
+import { errorMessage } from "@/core/utils/guards.utils";
 import type { HAState } from "@/lib/ha";
 import type { Suggestion } from "@/lib/routines";
 import { recipeOf } from "@/lib/routinesRecipe";

@@ -5,9 +5,9 @@ import { AdditiveBlending, Color, DynamicDrawUsage, Frustum, InstancedBufferAttr
 import { MAX_SOURCES, PER_SOURCE, PLUMES, bendOf, burningItems, flicker, heatKindOf, heatPoint, newPuff, plumeAt, puffAge, type PlumeStyle, type V3 } from "@/lib/ambient";
 import { useAmbient } from "@/lib/ambientSettings";
 import { CATALOG } from "@/lib/catalog";
-import { keepAlive } from "@/lib/framePacer";
+import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { floorY, levelIdOf } from "@/lib/levels";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { stayingItems } from "@/lib/roomIsolate";
 import { useStore } from "@/lib/store";
 import { glowTexture } from "@/lib/textures";

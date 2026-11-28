@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { createDashboard, parseCreateBody, softDeleteDashboard } from "@/lib/db/dashboards";
-import { HttpError } from "@/lib/db/errors";
+import { HttpError } from "@/core/services/http/http.errors";
 import { MAX_KEYS_PER_WRITE, MAX_VALUE_BYTES, getSettings, setSettings } from "@/lib/db/settings";
-import { tempDb } from "./test-db.harness";
+import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number) => (e: unknown) => e instanceof HttpError && e.status === status;
 

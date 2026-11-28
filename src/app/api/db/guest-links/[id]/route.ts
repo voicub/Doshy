@@ -1,5 +1,5 @@
-import { HttpError } from "@/lib/db/errors";
-import { api, reply } from "@/lib/db/http";
+import { HttpError } from "@/core/services/http/http.errors";
+import { api, reply } from "@/core/services/http/http.utils";
 import { revokeLink } from "@/lib/server/guestLinks";
 
 export const runtime = "nodejs";

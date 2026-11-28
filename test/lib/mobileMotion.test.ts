@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { decimalsOf, motionLevel, STAGGER_CAP, staggerMs, tweenAt, tweenMs, TIER_MOTION } from "@/lib/mobileMotion";
-import { TIER_ORDER } from "@/lib/quality";
+import { TIER_ORDER } from "@/core/lib/quality.store";
 
 test("reduced motion always wins", () => {
   for (const tier of TIER_ORDER) assert.equal(motionLevel("full", tier, true), "off");

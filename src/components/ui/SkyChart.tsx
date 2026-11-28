@@ -12,9 +12,9 @@ import { chartPoint, compassPoints, directionWord, heightWord, southUp } from "@
 import { constellationLabels, linesPath, starLabels, starPaths } from "@/lib/skyChartDraw";
 import { getStars } from "@/lib/stars";
 import { useSky } from "@/lib/useSky";
-import HudPanel from "./HudPanel";
+import HudPanel from "@/core/components/ui/hud-panel";
 import SeasonPreview from "./SeasonPreview";
-import useRestoreFocus from "./useRestoreFocus";
+import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import "./skyChart.css";
 
 const time = (date: Date | null) => date ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "-";

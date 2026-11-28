@@ -1,6 +1,6 @@
 /*
  * The compact HUD: one slim strip on top, a four-mode bar at the bottom, the menu sheet, a room strip, and every other card sized for a 7 inch touch screen or a phone.
- * Applies to html[data-vp="tiny"] (800x480, phones) and html[data-vp="small"] (1024x600); the regular desktop layout is untouched. See src/lib/viewport.ts for the attributes.
+ * Applies to html[data-vp="tiny"] (800x480, phones) and html[data-vp="small"] (1024x600); the regular desktop layout is untouched. See src/core/lib/viewport.utils.ts for the attributes.
  * Sizing rules: finger targets 44px or more, text 12px or more, nothing positioned by the pointer, no blur behind the HUD (a Raspberry Pi GPU pays for it on every frame).
  * Do not use raw vh/vw here: the interface-scale zoom multiplies them. Use % of the .chrome box.
  */

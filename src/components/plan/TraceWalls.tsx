@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Trace } from "@/lib/designTypes";
 import { useStore } from "@/lib/store";
 import type { Sensitivity } from "@/lib/traceDetect";
-import { useVp } from "@/lib/useVp";
+import { useVp } from "@/core/hooks/use-vp";
 import { Block } from "@/components/ui/SiteBits";
 import { acceptSuggestions } from "./traceAccept";
 import { detectInPicture } from "./traceDetectRun";

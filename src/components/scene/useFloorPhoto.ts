@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Vector2 } from "three";
 import type { FloorPhoto } from "@/lib/floorPhoto";
-import { useKnobs } from "@/lib/quality";
+import { useKnobs } from "@/core/lib/quality.store";
 import { acquireFloorPhoto, type PhotoMaps } from "./floorPhotoTextures";
 import type { SurfaceProps } from "./shellMaterials";
 
