@@ -55,6 +55,13 @@ export function setHome(id: string | null): boolean {
   return changed;
 }
 
+let pinned = false;
+/** A page that names its own home (a mobile dashboard: `MobileDashboard.haConnection`) says so here; from then on the plan on screen no longer decides which home is asked. */
+export function pinHome(id: string | null): void {
+  pinned = true;
+  setHome(id);
+}
+
 /** Resolves once the plan on screen has said which home it shows, so the first poll asks the right one (not the main home for a plan that lives elsewhere). */
 export function homeKnown(): Promise<void> {
   if (!known) fallback ??= setTimeout(release, KNOWN_FALLBACK_MS);
@@ -68,6 +75,6 @@ export function homeOfSnapshot(s: Pick<PlanSnapshot, "id" | "list">): string | n
 
 // Follow the plan on screen. Not while the first sync is still deciding which plan that is, and not mid-switch: the old home stays until the new plan is there.
 onPlanState((s) => {
-  if (s.status === "booting" || s.status === "switching") return;
+  if (pinned || s.status === "booting" || s.status === "switching") return;
   setHome(homeOfSnapshot(s));
 });

@@ -3,10 +3,11 @@
 | doc | what it covers |
 |---|---|
 | [database.md](database.md) | The SQLite database: connection, forward-only migrations, tables, `/api/db/*` routes, sync and backup rules. |
+| [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator. |
 | [plans.md](plans.md) | Using several plans: create, switch, default plan, delete and undo, export and import, pinning a wall display with `?plan=`, what is global and what belongs to a plan. Design: [multi-plan-design.md](multi-plan-design.md). |
 | [server.md](server.md) | How the server talks to Home Assistant: routes, caches, timeouts, background work, deployment notes; how the page stays responsive (deadlines, crash recovery). |
-| [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, Docker/Portainer, mixed content, what is verified. |
-| [lovelace-card.md](lovelace-card.md) | The `doshy-card` Lovelace card and the `?embed=1` mode: options, YAML, embed parameters, https limit, what is verified. |
+| [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, one sidebar entry per Doshy dashboard (mobile dashboards and 3D homes) and its configurator, Docker/Portainer, mixed content, what is verified. |
+| [lovelace-card.md](lovelace-card.md) | The `doshy-card` Lovelace card (3D home or a mobile dashboard) and the `?embed=1` mode: options, YAML, embed parameters, https limit, what is verified. |
 | [site.md](site.md) | Surroundings: real buildings, trees, roads, ground height and satellite photo around the home; data sources and alignment. |
 | [map.md](map.md) | Map: Home Assistant zones and people on a street or satellite map; the zone and person API, safety rules and limits. |
 | [site-data.md](site-data.md) | Surroundings data sources: detailed ground from AWS Terrain Tiles (zoom, tier budgets, resampling, continuity at the home) and Overture Maps buildings (PMTiles reader, mapping, merge with OpenStreetMap); what is sent where, caches, limits. |
@@ -39,5 +40,6 @@
 | [arrival.md](arrival.md) | Welcome home and Goodbye choreographies: Light my way ordering, the `doshy_` Home Assistant automations, the five-minute away minimum, unknown or unavailable people not counted as away, no locks or garage doors, the preview that refuses writes, `plan.choreographies` and limits. |
 | [pressure.md](pressure.md) | Air pressure from a Home Assistant barometer: chip and wall line, units (Auto, hPa, kPa, inHg, mmHg), 3-hour tendency, sea-level correction, Zambretti indication, the analog wall barometer, optional falling-pressure alert, limits. |
 | [night-sky.md](night-sky.md) | The real night sky: stars, planets, Moon and the optional ISS in the 3D view, the Tonight's sky chart and wall slide, quality tiers, the `DOSHY_EXTERNAL_DATA` opt-out; data provenance in [night-sky-data.md](night-sky-data.md). |
+| [weather.md](weather.md) | The weather card's forecast: the read-only `/api/ha/weather` route (`weather.get_forecasts`, REST then WebSocket), the answer shape and condition words, row limits, server and browser caches, what is unverified. |
 
 Contributor guide: [../CONTRIBUTING.md](../CONTRIBUTING.md). Third-party data: [../CREDITS.md](../CREDITS.md).

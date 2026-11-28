@@ -26,6 +26,8 @@ const KIND_OF = {
   position: "position",
   pressure_unit: "text", pressure: "number",
   temperature_unit: "text",
+  apparent_temperature: "number", dew_point: "number", uv_index: "number", visibility: "number", wind_gust_speed: "number",
+  visibility_unit: "text", wind_speed_unit: "text", precipitation_unit: "text",
   icon: "mdi",
 } satisfies Record<keyof HAState["attributes"], Kind>;
 

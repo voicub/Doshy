@@ -33,7 +33,7 @@ function since(iso?: string): string {
  * Live snapshot of a camera: refreshed every few seconds through /api/ha/camera while the card is open and the page visible, and only then.
  * Read-only (a picture, nothing else): closing the card or hiding the tab stops every request.
  */
-function useSnapshot(entity: string, every: number) {
+export function useSnapshot(entity: string, every: number) {
   const [src, setSrc] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [at, setAt] = useState<number | null>(null);

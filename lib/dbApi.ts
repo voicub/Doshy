@@ -35,7 +35,7 @@ export class ConflictError extends ApiError {
 
 type ErrorBody = { error?: unknown; code?: unknown; server?: ServerPlan | null };
 
-async function request(path: string, init: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
+export async function request(path: string, init: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
   let res: Response;
   try {
     res = await fetch(path, { cache: "no-store", ...init, signal: within(timeoutMs, init.signal) });
@@ -52,8 +52,8 @@ async function request(path: string, init: RequestInit = {}, timeoutMs = REQUEST
   throw new ApiError(res.status, typeof body.code === "string" ? body.code : "error", message);
 }
 
-const sendJson = (method: string, body: unknown, keepalive?: boolean): RequestInit => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive });
-const asJson = async <T>(path: string, init?: RequestInit, timeoutMs?: number): Promise<T> => {
+export const sendJson = (method: string, body: unknown, keepalive?: boolean): RequestInit => ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive });
+export const asJson = async <T>(path: string, init?: RequestInit, timeoutMs?: number): Promise<T> => {
   const res = await request(path, init, timeoutMs);
   try {
     return await res.json();

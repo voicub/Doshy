@@ -15,6 +15,7 @@ import PlanCard, { type CardActions } from "./PlanCard";
 import { EditPlanForm, NewPlanForm } from "./PlanForm";
 import { exportPlan } from "./planIO";
 import { copyPlanLink, goToPlan, problemText, say, useShowsErrors, type PlansIntent } from "./planUi";
+import { useMobileConfigUi } from "./mobileConfigUi";
 import "./dataPanel.css";
 import "./plans.css";
 import "./homes.css";
@@ -153,6 +154,10 @@ export default function PlanManager({ onClose, intent }: { onClose: () => void; 
         <section className="hm-link" aria-label="Homes">
           <p><b>Homes:</b> {extraHomes === 0 ? "Main home" : `Main home + ${extraHomes} more`}</p>
           <button type="button" className="btn" onClick={() => setView({ v: "homes" })}>Manage homes</button>
+        </section>
+        <section className="hm-link" aria-label="Mobile dashboards">
+          <p><b>Mobile dashboards:</b> card dashboards for phones, no 3D</p>
+          <button type="button" className="btn" onClick={() => { useMobileConfigUi.getState().show(); onClose(); }}>Mobile dashboards</button>
         </section>
         <section className="pm-notes" aria-label="How plans work">
           <p><b>Default for new devices.</b> A phone or tablet that has never picked a plan shows the default plan. The curtain automation reads only the default plan.</p>

@@ -146,6 +146,26 @@ export const MIGRATIONS: Migration[] = [
       CREATE UNIQUE INDEX ha_connections_name ON ha_connections (lower(name));
       ALTER TABLE dashboards ADD COLUMN ha_connection TEXT REFERENCES ha_connections (id) ON DELETE SET NULL;
     `),
+  // 7: mobile dashboards (docs/mobile.md): phone-first card dashboards, no 3D. Strictly additive: one new table, nothing existing is touched. `config` is the JSON of the cards (and the
+  // look: accent, density), `rev` the optimistic-save counter (starts at 1), deletes are soft for a week like plans. The plan and home links clear themselves when those go for good.
+  (db) =>
+    db.exec(`
+      CREATE TABLE mobile_dashboards (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        icon TEXT NOT NULL DEFAULT 'house',
+        columns INTEGER NOT NULL DEFAULT 2 CHECK (columns BETWEEN 1 AND 4),
+        plan_id INTEGER REFERENCES dashboards (id) ON DELETE SET NULL,
+        ha_connection TEXT REFERENCES ha_connections (id) ON DELETE SET NULL,
+        config TEXT NOT NULL DEFAULT '{}',
+        rev INTEGER NOT NULL DEFAULT 1,
+        sort INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+      CREATE INDEX mobile_dashboards_order ON mobile_dashboards (sort, id) WHERE deleted_at IS NULL;
+    `),
 ];
 
 /** Tables a Doshy database must have (used to recognise a backup file). */

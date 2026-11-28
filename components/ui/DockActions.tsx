@@ -19,6 +19,8 @@ import { ShareNetworkIcon } from "@phosphor-icons/react";
 import { PersonSimpleWalkIcon } from "@phosphor-icons/react";
 import { walkHere } from "@/lib/walkStore";
 import { useShareUi } from "./shareUi";
+import { DeviceMobileIcon } from "@phosphor-icons/react";
+import { useMobileConfigUi } from "./mobileConfigUi";
 import { toggleReplay, useReplay } from "@/lib/replay";
 import { RowsCtx } from "./rowsCtx";
 import { useContext } from "react";
@@ -165,11 +167,18 @@ export function HaActions({ browser, onBrowser, onAreas }: Pick<DockPanels, "bro
   );
 }
 
+/** Opens the mobile-dashboard configurator (phone-first card dashboards, no 3D). */
+function MobileDashboardsButton() {
+  const open = useMobileConfigUi((s) => s.intent !== null);
+  return <DockButton label="Mobile dashboards: card dashboards for phones" text="Mobile" active={open} onClick={() => useMobileConfigUi.getState().show()}><DeviceMobileIcon size={18} /></DockButton>;
+}
+
 /** Plans, data, graphics and the palette: the settings end of the dock (its own group in the compact menu). */
 export function SettingsActions({ mod, plans, onPlans, data, onData, graphics, onGraphics, onPalette }: Pick<DockPanels, "plans" | "onPlans" | "data" | "onData" | "graphics" | "onGraphics"> & { mod: string; onPalette: () => void }) {
   return (
     <>
       <DockButton label="Your plans" text="Plans" active={plans} onClick={onPlans}><StackIcon size={18} /></DockButton>
+      <MobileDashboardsButton />
       <MaintenanceButton />
       <DockButton label="Data and backups" text="Data" active={data} onClick={onData}><DatabaseIcon size={18} /></DockButton>
       <DockButton label="Share a picture, a video or a read-only link" text="Share" onClick={() => useShareUi.getState().show()}><ShareNetworkIcon size={18} /></DockButton>

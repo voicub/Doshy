@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { clearTimeout, setInterval, setTimeout } from "node:timers";
 import { backupBeforeImport, backupBeforeMigrate, dailyBackup } from "./backup.ts";
 import { purgeDashboards } from "./dashboards.ts";
+import { purgeMobile } from "./mobile.ts";
 import { MIGRATIONS, migrate, userVersion } from "./migrations.ts";
 
 const SQLITE_CORRUPT = 11;
@@ -90,6 +91,7 @@ function startBackups(slot: Slot) {
     try {
       dailyBackup(slot.db, dir);
       purgeDashboards(slot.db); // plans deleted more than a week ago (after the backup above, which still holds them)
+      purgeMobile(slot.db);
       doneDay = day;
     } catch (e) {
       console.error("housey: daily backup failed", e);

@@ -65,6 +65,7 @@ import ArrivalHost from "./ui/ArrivalHost";
 import SkyChartHost from "./ui/SkyChartHost";
 import MapHost from "./ui/MapHost";
 import ShareHost from "./ui/ShareHost";
+import MobileConfigHost from "./ui/MobileConfigHost";
 import MaintenanceDriver from "./ui/MaintenanceDriver";
 import SceneToast from "./ui/SceneToast";
 import WalkHud from "./ui/WalkHud";
@@ -209,6 +210,7 @@ export default function Dashboard() {
       <SkyChartHost />
       <MapHost />
       <ShareHost />
+      <MobileConfigHost />
       <MaintenanceDriver />
       <HomeHealthDriver />
       <AdvisorDriver />

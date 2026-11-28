@@ -1,0 +1,122 @@
+/* The look of mobile dashboards (docs/mobile.md): a gradient mesh tied to the accent, the weather and the time of day; glass cards in a bento grid; big numerals;
+   neon rims on what is on; springy presses. Colours are theme tokens, except the sky (atmosphere: physical colours). Loaded after mobile.css, so it wins ties.
+   MOTION RULES: transitions, glows that bloom, springs and blur only under [data-motion] (Balanced and up, lib/quality via useMotion); Eco (html[data-lite]) and Light draw
+   everything still; prefers-reduced-motion switches it all off. Only transform and opacity are animated. */
+
+/* ---------- accent presets (page and grid share them) ---------- */
+:is(.mv, .mv-app) { --mv-a: var(--accent); --mv-a-rgb: var(--accent-rgb); }
+:is(.mv, .mv-app)[data-accent="cyan"] { --mv-a: var(--accent-hi); --mv-a-rgb: var(--accent-hi-rgb); }
+:is(.mv, .mv-app)[data-accent="green"] { --mv-a: var(--ok); --mv-a-rgb: var(--ok-rgb); }
+:is(.mv, .mv-app)[data-accent="amber"] { --mv-a: var(--warn); --mv-a-rgb: var(--warn-rgb); }
+:is(.mv, .mv-app)[data-accent="orange"] { --mv-a: color-mix(in srgb, var(--warn) 55%, var(--bad)); --mv-a-rgb: var(--warn-rgb); }
+:is(.mv, .mv-app)[data-accent="pink"] { --mv-a: color-mix(in srgb, var(--bad) 55%, var(--text)); --mv-a-rgb: var(--bad-rgb); }
+:is(.mv, .mv-app)[data-accent="violet"] { --mv-a: color-mix(in srgb, var(--info) 55%, var(--bad)); --mv-a-rgb: var(--info-rgb); }
+
+/* ---------- the page: a gradient mesh (one still layer; nothing repaints it) ---------- */
+.mv-app { --sky-a: 130 160 200; --sky-b: 100 120 160; --sky-c: 120 190 255; --mesh-k: 1; background: var(--bg); }
+.mv-app[data-mood="clear"] { --sky-a: 255 190 70; --sky-b: 90 160 255; }
+.mv-app[data-mood="night"] { --sky-a: 70 80 200; --sky-b: 30 40 120; }
+.mv-app[data-mood="rain"] { --sky-a: 70 120 200; --sky-b: 50 70 130; }
+.mv-app[data-mood="storm"] { --sky-a: 110 70 190; --sky-b: 50 50 120; }
+.mv-app[data-mood="snow"] { --sky-a: 190 215 245; --sky-b: 140 170 210; }
+.mv-app[data-mood="fog"] { --sky-a: 170 180 190; --sky-b: 140 150 160; }
+.mv-app[data-mood="wind"] { --sky-a: 90 180 200; --sky-b: 60 110 140; }
+.mv-app[data-part="morning"] { --sky-c: 255 170 120; }
+.mv-app[data-part="evening"] { --sky-c: 255 110 90; --mesh-k: 1.1; }
+.mv-app[data-part="night"] { --sky-c: 60 70 160; --mesh-k: 0.8; }
+.mv-app::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 42% at 8% -4%, rgb(var(--mv-a-rgb) / calc(0.26 * var(--mesh-k))), transparent 70%),
+    radial-gradient(60% 40% at 104% 14%, rgb(var(--sky-a) / calc(0.2 * var(--mesh-k))), transparent 70%),
+    radial-gradient(80% 45% at 40% 108%, rgb(var(--sky-c) / calc(0.14 * var(--mesh-k))), transparent 70%),
+    radial-gradient(50% 30% at 0% 70%, rgb(var(--sky-b) / calc(0.12 * var(--mesh-k))), transparent 70%);
+}
+.mv-head, .mv-scroll { position: relative; z-index: 1; }
+.mv-head { background: rgb(var(--panel-rgb) / calc(0.9 * var(--panel-k))); }
+.mv-app[data-motion] .mv-head { background: rgb(var(--panel-rgb) / calc(0.6 * var(--panel-k))); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%); }
+
+/* ---------- hero ---------- */
+.mv-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 2px 14px; }
+.mv-hello { margin: 0; font: 600 clamp(28px, 9vw, 40px)/1.05 var(--sans); letter-spacing: -0.03em; }
+.mv-faces { display: flex; align-items: center; margin-top: 10px; }
+.mv-face { display: grid; place-items: center; width: 32px; height: 32px; margin-left: -8px; border: 2px solid var(--bg); border-radius: 50%; background: rgb(var(--mv-a-rgb) / 0.28); color: var(--text); font: 600 12px/1 var(--sans); box-shadow: 0 0 0 1px rgb(var(--mv-a-rgb) / 0.6); }
+.mv-face:first-child { margin-left: 0; }
+.mv-faces-t { margin-left: 10px; color: var(--muted); font: 500 13px/1.2 var(--sans); }
+.mv-hero-r { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 14px 8px 10px; border: 1px solid var(--border); border-radius: 20px; background: rgb(var(--panel-rgb) / calc(0.6 * var(--panel-k))); color: var(--mv-a); }
+.mv-hero-r div { display: flex; flex-direction: column; color: var(--text); }
+.mv-hero-r b { font: 600 26px/1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mv-hero-r small { color: var(--muted); font: 500 12px/1.2 var(--sans); }
+
+/* ---------- bento grid and glass cards ---------- */
+.mv-grid { grid-auto-flow: dense; }
+.mv { --mv-r: 22px; }
+.mv-card {
+  position: relative; border-radius: var(--mv-r); border-color: var(--border);
+  background: linear-gradient(180deg, rgb(var(--text-rgb) / 0.05), transparent 38%), rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k)));
+}
+.mv[data-motion] .mv-card { background: linear-gradient(180deg, rgb(var(--text-rgb) / 0.07), transparent 38%), rgb(var(--panel-rgb) / calc(0.58 * var(--panel-k))); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.mv-card-h { gap: 8px; margin-bottom: 10px; }
+.mv-card-h > svg { box-sizing: content-box; padding: 5px; border-radius: 9px; background: rgb(var(--mv-a-rgb) / 0.16); color: var(--mv-a); }
+.mv-card-h h2 { font: 600 12px/1.2 var(--mono); letter-spacing: 0.08em; }
+.mv-tile { border-radius: 16px; }
+
+/* ---------- tiles: rims, bloom, numerals ---------- */
+.mv-tile { overflow: hidden; background: rgb(var(--text-rgb) / 0.045); }
+.mv-tile[data-on] { border-color: rgb(var(--mv-a-rgb) / 0.65); background: linear-gradient(150deg, rgb(var(--mv-a-rgb) / 0.26), rgb(var(--mv-a-rgb) / 0.08) 70%); box-shadow: 0 0 0 1px rgb(var(--mv-a-rgb) / 0.25), 0 6px 22px -8px rgb(var(--mv-a-rgb) / 0.6); }
+.mv-tile > .mv-main, .mv-tile > .mv-more { position: relative; z-index: 1; }
+.mv-tile > .mv-more { position: absolute; }
+.mv-tile::before { content: ""; position: absolute; left: -10%; top: -30%; width: 70%; height: 90%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--mv-a-rgb) / 0.5), transparent); opacity: 0; pointer-events: none; }
+.mv-tile[data-on]::before { opacity: 0.55; }
+.mv-tile[data-on] .mv-ico { filter: drop-shadow(0 0 8px rgb(var(--mv-a-rgb) / 0.8)); }
+.mv-ico { width: 36px; height: 36px; border-radius: 12px; background: rgb(var(--text-rgb) / 0.07); }
+.mv-tile[data-on] .mv-ico { background: rgb(var(--mv-a-rgb) / 0.2); }
+.mv-txt b { font-weight: 600; letter-spacing: -0.01em; }
+.mv-val { display: block; margin: 2px 0; font: 600 clamp(26px, 8cqi, 40px)/1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mv-tile[data-big] .mv-txt b { color: var(--muted); font: 500 12px/1.2 var(--sans); letter-spacing: 0; }
+.mv-tile[data-big][data-on] .mv-val { color: var(--mv-a); }
+.mv-spark { display: block; margin: 0 10px 10px; width: calc(100% - 20px); height: auto; max-height: 44px; }
+.mv-spark polyline { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mv-big { font: 600 clamp(38px, 12cqi, 64px)/1 var(--sans); letter-spacing: -0.04em; }
+.mv-target { font-family: var(--sans); letter-spacing: -0.03em; }
+.mv-avatar { width: 36px; height: 36px; background: rgb(var(--text-rgb) / 0.06); }
+.mv-tile[data-on] .mv-avatar { background: rgb(var(--mv-a-rgb) / 0.2); }
+
+/* sliders: the fill follows the thumb */
+.mv-slider input { -webkit-appearance: none; appearance: none; background: transparent; }
+.mv-slider input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--mv-a) var(--mv-fill, 50%), rgb(var(--text-rgb) / 0.18) var(--mv-fill, 50%)); }
+.mv-slider input::-moz-range-track { height: 8px; border-radius: 4px; background: rgb(var(--text-rgb) / 0.18); }
+.mv-slider input::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--mv-a); }
+.mv-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 2px solid var(--bg); border-radius: 50%; background: var(--mv-a); box-shadow: 0 0 0 1px rgb(var(--mv-a-rgb) / 0.7); }
+.mv-slider input::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--bg); border-radius: 50%; background: var(--mv-a); }
+
+/* covers: where the blind is */
+.mv-prog { margin: 0 10px 8px; height: 8px; overflow: hidden; border-radius: 4px; background: rgb(var(--text-rgb) / 0.14); }
+.mv-prog i { display: block; height: 100%; border-radius: 4px; background: var(--mv-a); }
+.mv-prog[data-moving] i { background: repeating-linear-gradient(115deg, var(--mv-a) 0 8px, rgb(var(--mv-a-rgb) / 0.55) 8px 16px); }
+
+/* ---------- motion (Balanced and up only) ---------- */
+.mv[data-motion] .mv-tile { transition: background-color 0.35s, border-color 0.35s, box-shadow 0.45s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mv[data-motion] .mv-tile::before { transition: opacity 0.6s; }
+.mv[data-motion] .mv-ico, .mv[data-motion] .mv-val { transition: color 0.3s, background-color 0.3s, filter 0.45s; }
+.mv[data-motion] .mv-tile:has(.mv-main:active) { transform: scale(0.96); }
+.mv[data-motion] :is(.mv-btn, .mv-pill, .mv-all, .mvt-btn):active { transform: scale(0.93); }
+.mv[data-motion] :is(.mv-btn, .mv-pill, .mv-all, .mvt-btn) { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s; }
+.mv[data-motion] .mv-prog i { transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mv[data-motion] .mv-prog[data-moving] i { animation: mv-barber 0.9s linear infinite; background-size: 23px 100%; }
+.mv[data-motion] .mv-card { animation: mv-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.mv[data-motion] .mv-card:nth-child(2) { animation-delay: 0.05s; }
+.mv[data-motion] .mv-card:nth-child(3) { animation-delay: 0.1s; }
+.mv[data-motion] .mv-card:nth-child(n + 4) { animation-delay: 0.15s; }
+@keyframes mv-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+@keyframes mv-barber { to { background-position: 23px 0; } }
+
+html[data-lite] .mv-tile[data-on], html[data-lite] .mv-tile[data-on] .mv-ico { box-shadow: none; filter: none; }
+html[data-lite] .mv-tile::before { display: none; }
+html[data-lite] .mv-card, html[data-lite] .mv-head { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mv-card, .mv-tile, .mv-prog i, .mv-btn, .mv-pill { animation: none !important; transition: none !important; transform: none !important; }
+}
+
+/* a wide screen: the hero lines up with the cards */
+@media (min-width: 900px) { .mv-scroll > .mv-hero { max-width: 1100px; margin: 4px auto 14px; padding: 0 2px; } }

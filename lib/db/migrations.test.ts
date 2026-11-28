@@ -18,7 +18,7 @@ const tables = (db: DatabaseSync) =>
 test("a new database is migrated to the latest schema and marked as ours", () => {
   const t = tempDb();
   assert.equal(userVersion(t.db), MIGRATIONS.length);
-  assert.deepEqual(tables(t.db).filter((n) => !n.startsWith("sqlite_")), ["blobs", "dashboards", "events", "guest_links", "ha_connections", "meta", "plans", "resources", "settings"]);
+  assert.deepEqual(tables(t.db).filter((n) => !n.startsWith("sqlite_")), ["blobs", "dashboards", "events", "guest_links", "ha_connections", "meta", "mobile_dashboards", "plans", "resources", "settings"]);
   assert.equal(t.db.prepare("SELECT value FROM meta WHERE key = 'app'").get()?.value, "housey");
   assert.equal(t.db.prepare("PRAGMA journal_mode").get()?.journal_mode, "wal");
   assert.equal(t.db.prepare("PRAGMA foreign_keys").get()?.foreign_keys, 1);
@@ -248,5 +248,26 @@ test("a file that says schema 4 but has no dashboards table is not accepted as a
   raw.exec("PRAGMA user_version = 4");
   raw.close();
   assert.throws(() => checkBackupFile(fx.file), /not a Doshy backup/);
+  fx.cleanup();
+});
+
+test("migration 7 adds the mobile dashboards table to a real-shaped schema-6 file and touches nothing else", () => {
+  const fx = v3Fixture(414, 5);
+  const raw = new DatabaseSync(fx.file);
+  migrate(raw, MIGRATIONS.slice(0, 6)); // what the previous build left: plans, guest links, homes
+  raw.prepare("INSERT INTO dashboards (name, icon, created_at, updated_at, sort) VALUES ('Garden', 'tree', 5, 5, 1)").run();
+  const before = raw.prepare("SELECT (SELECT COUNT(*) FROM plans) AS plans, (SELECT COUNT(*) FROM settings) AS settings, (SELECT COUNT(*) FROM dashboards) AS dashboards").get();
+  assert.equal(userVersion(raw), 6);
+  raw.close();
+  const db = openDb(fx.file);
+  assert.equal(userVersion(db), MIGRATIONS.length);
+  assert.deepEqual({ ...db.prepare("SELECT (SELECT COUNT(*) FROM plans) AS plans, (SELECT COUNT(*) FROM settings) AS settings, (SELECT COUNT(*) FROM dashboards) AS dashboards").get() }, { ...before });
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM mobile_dashboards").get()?.n, 0);
+  db.prepare("INSERT INTO mobile_dashboards (name, plan_id, created_at, updated_at) VALUES ('m', 2, 1, 1)").run();
+  db.prepare("DELETE FROM dashboards WHERE id = 2").run();
+  assert.equal(db.prepare("SELECT plan_id FROM mobile_dashboards").get()?.plan_id, null, "removing a plan for good only unlinks a mobile dashboard");
+  assert.throws(() => db.prepare("INSERT INTO mobile_dashboards (name, columns, created_at, updated_at) VALUES ('x', 9, 1, 1)").run(), /CHECK/);
+  assert.equal(backupsOf(fx.dir).filter((n) => n.startsWith("housey-before-v7-")).length, 1, "the automatic safety copy was made");
+  db.close();
   fx.cleanup();
 });

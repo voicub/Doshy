@@ -26,6 +26,7 @@ Each migration runs in its own transaction together with its version bump. Never
 | `blobs(hash, size, data)` | file contents, once per SHA-256 |
 | `resources(id, kind, name, mime, hash, meta, created_at)` | `kind` is `model`, `piece`, `image`, `city`, `floor-photo`, `hdri` (a Poly Haven `.hdr` sky) or `material` (a Poly Haven texture as one file); several resources can share one blob. See [polyhaven.md](polyhaven.md) |
 | `ha_connections(id, name, base_url, token_enc, token_hint, created_at, last_ok_at, last_error, sort)` | extra Home Assistants ([multi-home.md](multi-home.md)). `token_enc` is AES-256-GCM ciphertext; the key lives in `doshy.key` beside the database, never in it. `dashboards.ha_connection` (nullable, `ON DELETE SET NULL`) names the home a plan shows; NULL = the main home from the environment. Migration 6 |
+| `mobile_dashboards(id, name, icon, columns, plan_id, ha_connection, config JSON, rev, sort, created_at, updated_at, deleted_at)` | mobile dashboards ([mobile.md](mobile.md)), at most 24. `config` = `{ cards, accent, density, view }`; `rev` starts at 1 and moves with every real change (optimistic saves); `plan_id` / `ha_connection` are nullable and clear themselves (`ON DELETE SET NULL`); `deleted_at` = soft delete for a week. Strictly additive. Migration 7 |
 | `events(id, title, description, location, all_day, start_at, end_at, start_ms, end_ms, created_at)` | the dashboard's own calendar (used when Home Assistant has none); index on `start_ms`; at most 5000 events |
 
 The only departure from "one table with a data column" is `blobs`: model ids are chosen by the browser (`m_<uid>`), so the same file under two ids is stored once by sharing the blob.
@@ -42,6 +43,7 @@ All routes: Node runtime, `dynamic = "force-dynamic"`, JSON replies `Cache-Contr
 | `POST /api/db/dashboards` | `{ name, icon?, color?, description?, plan?, format? }` (blank, template or imported file; `plan` is its first working plan) or `{ fromId, name? }` (copy of another plan's working plan, not its versions). 201 `{ dashboard }`; 409 `name_taken`, `too_many` |
 | `PATCH /api/db/dashboards/<id>` | any of `{ name, icon, color, description }` |
 | `DELETE /api/db/dashboards/<id>` | soft delete; 409 `is_default` for the home plan, `last_plan` for the only plan |
+| `GET/POST /api/db/mobile`, `GET/PUT/DELETE /api/db/mobile/<id>`, `POST .../duplicate`, `POST .../undelete`, `PUT /api/db/mobile/order`, `GET /api/index` | mobile dashboards and the names-only index for Home Assistant: see [mobile.md](mobile.md) |
 | `POST /api/db/dashboards/<id>/undelete` | within 7 days (410 `gone` after) |
 | `PUT /api/db/dashboards/default` / `PUT /api/db/dashboards/order` | `{ id }` makes it the home plan; `{ ids }` the order to list them in |
 | `GET /api/db/dashboards/<id>/plan[?since=rev]` | `{ rev, updatedAt, format, plan }`, `{ rev: 0, plan: null }`, or `{ rev, unchanged: true }`; 404 for a plan that does not exist or is deleted |

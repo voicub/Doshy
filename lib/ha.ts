@@ -26,6 +26,14 @@ export type HAState = {
     wind_speed?: number; // km/h
     wind_bearing?: number;
     cloud_coverage?: number;
+    apparent_temperature?: number; // weather.*: "feels like", in `temperature_unit`
+    dew_point?: number;
+    uv_index?: number;
+    visibility?: number; // in `visibility_unit`
+    visibility_unit?: string;
+    wind_gust_speed?: number;
+    wind_speed_unit?: string;
+    precipitation_unit?: string;
     pressure?: number; // weather.*: air pressure in `pressure_unit` (lib/pressure.ts)
     pressure_unit?: string;
     // light

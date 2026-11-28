@@ -1,5 +1,7 @@
 "use client";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useMobile } from "@/lib/mobileStore";
+import { mobileCommands } from "./mobileCommands";
 import { CATALOG } from "@/lib/catalog";
 import { ALERT_MODE_LABEL, ALERT_MODES } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
@@ -155,7 +157,7 @@ function actionCommands({ plan, view, focusRoom, time, timeMode, weatherMode, qu
 }
 
 /** The palette's command list: rooms, linked devices, plan actions and the rest of the actions (or only the device cards, or only the plans, while the palette is narrowed). */
-export function useCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode: PaletteMode) => void): Cmd[] {
+function useBaseCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode: PaletteMode) => void): Cmd[] {
   const plan = useStore((s) => s.plan);
   const states = useStore((s) => s.states);
   const view = useStore((s) => s.view);
@@ -178,4 +180,12 @@ export function useCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode
     const showPlans = () => narrow("plans");
     return [...roomCommands(plan), ...walkCommands(plan), ...devices, ...planCommands({ list: plans, activeId: activePlanId, onPlans, showPlans }), ...sceneCommands(plan, states, onScenes, () => narrow("ask")), ...shareCommands(), ...themeCommands(), ...actionCommands({ plan, view, focusRoom, time, timeMode, weatherMode, quality, pickCards }, h)];
   }, [plan, states, view, focusRoom, time, timeMode, weatherMode, quality, plans, activePlanId, onHelp, onBrowser, onClimate, onDevice, onStats, onPlex, onBuilding, onSite, onDaylight, onTrace, onData, onGraphics, onPlans, onScenes, mode, narrow]);
+}
+
+/** The palette's full command list: the base list plus the mobile-dashboard rows (only in the full list, not while narrowed to device cards or plans). */
+export function useCommands(handlers: Handlers, mode: PaletteMode, narrow: (mode: PaletteMode) => void): Cmd[] {
+  const base = useBaseCommands(handlers, mode, narrow);
+  const mobile = useMobile((s) => s.list);
+  useEffect(() => void useMobile.getState().loadList(), []); // the palette is mounted only while open: the rows are fresh each time
+  return useMemo(() => (mode === "all" ? [...base, ...mobileCommands(mobile)] : base), [base, mobile, mode]);
 }
