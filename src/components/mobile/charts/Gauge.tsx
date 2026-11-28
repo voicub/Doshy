@@ -22,7 +22,7 @@ const bound = (n: number) => shortNumber(n) ?? String(n);
 
 /** The reading in words and units; counts up to its value when motion is on. */
 function Reading({ value, unit }: { value: number | null; unit?: string }) {
-  if (value === null) return <span className="mvr-num">–</span>;
+  if (value === null) return <span className="mvr-num">-</span>;
   const digits = decimalsOf(Number(shortNumber(value) ?? value));
   return <Tween className="mvr-num" value={value} intro format={(n) => withUnit(n.toFixed(digits), unit)} />;
 }

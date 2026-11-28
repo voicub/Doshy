@@ -1,0 +1,120 @@
+// Local ESLint plugin: the rules that encode the architecture (docs/architecture.md). Severity is set per area in
+// eslint.config.mjs: errors for src/features, src/core and test, warnings for the legacy folders until they migrate.
+import { areaOf, featureOf, namingProblem, resolveSpecifier } from './naming.mjs';
+
+const toRepoPath = (context) => {
+  const file = context.filename.replaceAll('\\', '/');
+  const cwd = context.cwd.replaceAll('\\', '/').replace(/\/$/, '');
+  return file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file;
+};
+
+const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;
+
+/** What a file at `from` may not import, as a message or null. */
+function boundaryProblem(from, spec, { relative }) {
+  const here = featureOf(from);
+  const { kind, target } = resolveSpecifier(from, spec);
+  if (from.startsWith('src/core/') && kind === 'repo') {
+    if (target.startsWith('src/features/'))
+      return 'core never imports a feature: move the shared piece into core or behind a domain interface';
+    if (/^src\/(lib|components|app)\//.test(target))
+      return 'core never imports legacy code (src/lib, src/components, src/app): migrate the piece into core first';
+  }
+  if (from.startsWith('src/lib/') && kind === 'repo' && /^src\/(components|app)\//.test(target))
+    return 'src/lib never imports src/components or src/app';
+  if (!here) return null;
+  if (here.layer === 'domain' && kind === 'package' && REACT_LIKE.test(target))
+    return `domain is framework free: no "${spec}"`;
+  if (kind !== 'repo') return null;
+  const there = featureOf(target);
+  const isModule = from.endsWith('.module.ts');
+  if (target.startsWith('src/core/components/') && here.layer !== 'presentation')
+    return `${here.layer} never imports UI (src/core/components)`;
+  if (/^src\/(components|app)\//.test(target) && here.layer !== 'presentation')
+    return `${here.layer} never imports legacy UI or routes`;
+  if (!there) return null;
+  if (there.feature !== here.feature) {
+    return there.layer === 'domain'
+      ? null
+      : `a feature only imports another feature's domain (its public contract), not its ${there.layer}`;
+  }
+  // same feature
+  if (here.layer === 'domain') {
+    if (there.layer === 'data' && isModule) return null; // the Inversify module binds the data implementations
+    if (there.layer !== 'domain') return `domain never imports ${there.layer}`;
+  }
+  if (here.layer === 'data' && (there.layer === 'presentation' || there.layer === 'application'))
+    return `data never imports ${there.layer}`;
+  if (here.layer === 'application' && (there.layer === 'presentation' || there.layer === 'data'))
+    return `application never imports ${there.layer}: resolve interfaces from domain with getInjection`;
+  if (here.layer === 'presentation' && there.layer === 'data')
+    return 'presentation never imports data: go through the store or hook of application';
+  return null;
+}
+
+const imports = {
+  meta: { type: 'problem', schema: [], messages: { m: '{{ text }}' } },
+  create(context) {
+    const from = toRepoPath(context);
+    const area = areaOf(from);
+    if (area === 'other') return {};
+    const check = (node, spec, relative = true) => {
+      if (typeof spec !== 'string') return;
+      if (/\.(ts|tsx)$/.test(spec) && !spec.endsWith('.d.ts'))
+        return context.report({
+          node,
+          messageId: 'm',
+          data: { text: `import without the file extension: "${spec}"` },
+        });
+      if (spec.startsWith('../'))
+        return context.report({
+          node,
+          messageId: 'm',
+          data: { text: `no relative parent imports: use the "@/" alias instead of "${spec}"` },
+        });
+      const problem = boundaryProblem(from, spec, { relative });
+      if (problem) context.report({ node, messageId: 'm', data: { text: problem } });
+    };
+    return {
+      ImportDeclaration: (n) => check(n, n.source.value),
+      ExportNamedDeclaration: (n) => n.source && check(n, n.source.value),
+      ExportAllDeclaration: (n) => check(n, n.source.value),
+      ImportExpression: (n) => n.source.type === 'Literal' && check(n, n.source.value),
+      TSImportType: (n) => n.argument?.literal && check(n, n.argument.literal.value),
+      CallExpression(n) {
+        const arg = n.arguments[0];
+        if (!arg || arg.type !== 'Literal') return;
+        const c = n.callee;
+        if (c.type === 'Identifier' && c.name === 'require') check(n, arg.value);
+        if (
+          c.type === 'MemberExpression' &&
+          c.object.name === 'vi' &&
+          ['mock', 'doMock', 'importActual'].includes(c.property.name)
+        )
+          check(n, arg.value);
+      },
+    };
+  },
+};
+
+const filename = {
+  meta: { type: 'problem', schema: [], messages: { m: '{{ text }}' } },
+  create(context) {
+    const from = toRepoPath(context);
+    if (areaOf(from) === 'other') return {};
+    return {
+      Program(node) {
+        const problem = namingProblem(from);
+        if (problem)
+          context.report({
+            node,
+            loc: { line: 1, column: 0 },
+            messageId: 'm',
+            data: { text: problem },
+          });
+      },
+    };
+  },
+};
+
+export default { rules: { imports, filename } };

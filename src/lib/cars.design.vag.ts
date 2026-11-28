@@ -327,7 +327,7 @@ export const ROWS: Record<string, DesignRow> = {
 // car_volkswagen_polo: File:2024 Volkswagen Polo Life front.jpg, File:Volkswagen Polo VI (2021) IMG 5322.jpg
 // car_volkswagen_up: File:Volkswagen up! white.jpg, File:Volkswagen up! White (rear quarter).jpg
 // car_volkswagen_passat: File:Volkswagen Passat B8 (2019) IMG 2432.jpg, File:Volkswagen Passat B8 (2019) IMG 2431.jpg
-// car_volkswagen_passat_variant: File:VW Passat Variant (B8, Facelift) – f 25042026.jpg, File:VW Passat Variant (B8, Facelift) – h 25042026.jpg
+// car_volkswagen_passat_variant: File:VW Passat Variant (B8, Facelift) - f 25042026.jpg, File:VW Passat Variant (B8, Facelift) - h 25042026.jpg
 // car_volkswagen_t_roc: File:Volkswagen T-Roc (2021) 1X7A0330.jpg, File:Volkswagen T-Roc (2021) 1X7A0333.jpg
 // car_volkswagen_tiguan: File:Volkswagen Tiguan II 2.0 TDI en Valencia.jpg, File:Volkswagen Tiguan II 03 China 2017-04-06.jpg
 // car_volkswagen_id_3: File:Volkswagen ID.3 (2023) IMG 7973.jpg, File:Volkswagen ID.3 (2023) Automesse Ludwigsburg 2023 1X7A0002.jpg

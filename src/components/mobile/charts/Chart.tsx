@@ -123,7 +123,7 @@ export default function Chart({ lines, kind, smooth, stack, from, to, height = 1
     if (scrub === null) return [];
     return visible.map((l) => {
       const v = valueAt(l.t, l.v, scrub, kind === "steps" || l.binary || kind === "bars" ? "hold" : "linear");
-      return { id: l.id, name: l.name, color: l.color, value: v === undefined ? "–" : l.binary ? (v ? "on" : "off") : withUnit(shortNumber(v) ?? String(v), l.unit) };
+      return { id: l.id, name: l.name, color: l.color, value: v === undefined ? "-" : l.binary ? (v ? "on" : "off") : withUnit(shortNumber(v) ?? String(v), l.unit) };
     });
   }, [scrub, visible, kind]);
 

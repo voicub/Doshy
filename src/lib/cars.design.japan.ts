@@ -363,7 +363,7 @@ export const ROWS: Record<string, DesignRow> = {
 // car_toyota_aygo: 2022 Toyota Aygo X Edge 1.0 VVT-i (Front).jpg | 2022 Toyota Aygo X Edge 1.0 VVT-i (Rear).jpg
 // car_toyota_yaris: 2020-2024 Toyota Yaris Hybrid.jpg | 2020-2024 Toyota Yaris rear.jpg | Toyota Yaris 2020 (XP210, Japan) rear view.jpg
 // car_toyota_corolla: 2019 Toyota Corolla Hybrid Hatchback.jpg | Toyota Corolla Hybrid (E210) Leonberg 2019 IMG 0125.jpg | Toyota Corolla Hatchback Hybrid (rear).jpg | 2019 Toyota Corolla rear.jpg
-// car_toyota_prius: Toyota Prius (IV) – Frontansicht, 19. September 2015, Frankfurt.jpg | Toyota Prius (IV) – Heckansicht, 19. September 2015, Frankfurt.jpg
+// car_toyota_prius: Toyota Prius (IV) - Frontansicht, 19. September 2015, Frankfurt.jpg | Toyota Prius (IV) - Heckansicht, 19. September 2015, Frankfurt.jpg
 // car_toyota_camry: Toyota Camry (XV70) IMG 9081.jpg | TOYOTA CAMRY (XV70) China.jpg
 // car_toyota_c_hr: 2018 Toyota C-HR (NGX10R) 2WD hatchback (2018-07-19) 01.jpg | 2018 Toyota C-HR rear (2) 4.27.18.jpg | 2018 Toyota C-HR (NGX10R) 2WD hatchback (2018-07-19) 02.jpg
 // car_toyota_rav4: Toyota RAV4 2019 (XA50) CUV Quarter Front.jpg | Toyota RAV4 2019 (XA50) CUV Quarter Back.jpg
@@ -375,7 +375,7 @@ export const ROWS: Record<string, DesignRow> = {
 // car_honda_n_box: 2018 Honda N-Box (2nd generation).jpg | 2018 Honda N-Box (2nd generation) back.jpg
 // car_honda_e: Honda e IMG 3732.jpg | Honda e IMG 3750.jpg
 // car_honda_jazz: Honda Jazz eHEV (2021) (52179916696).jpg | Honda Jazz e HEV (2021) (52094779903).jpg
-// car_honda_civic: Honda Civic 1.0 VTEC Turbo Elegance (X) – f 22112020.jpg | Honda Civic 1.0 VTEC Turbo Elegance (X) – h 22112020.jpg
+// car_honda_civic: Honda Civic 1.0 VTEC Turbo Elegance (X) - f 22112020.jpg | Honda Civic 1.0 VTEC Turbo Elegance (X) - h 22112020.jpg
 // car_honda_hr_v: Honda HR-V - przód (MSP16).jpg | Honda HR-V - tył (MSP16).jpg
 // car_honda_cr_v: 2019 Honda CR-V 1.5 Turbo Prestige RW1 (20210821).jpg | Honda CR-V Hybrid Genf 2019 1Y7A5809.jpg
 // car_mazda_2: 2015 Mazda2 (DJ) Genki hatchback (2018-08-27) 01.jpg | 2015 Mazda2 (DJ) Genki hatchback (2018-08-27) 02.jpg
@@ -385,7 +385,7 @@ export const ROWS: Record<string, DesignRow> = {
 // car_mazda_mx_5: Mazda MX-5 (ND) 1X7A2479.jpg | Mazda MX-5 (ND) 1X7A7471.jpg | Mazda MX-5 ND Wien 26 July 2020 JM (1).jpg | Mazda MX-5 Miata (ND, roadster).jpg
 // car_suzuki_ignis: Suzuki Ignis, Frankfurt (1Y7A3572).jpg | Suzuki Ignis 1.2 GLX 2017 (31401651740).jpg | Suzuki Ignis 1.2 GLX 2017 (52790913107).jpg | Suzuki Ignis 1.2 GL 2017 (52561400286).jpg
 // car_suzuki_swift: 2018 Suzuki Swift SZ5 Boosterjet SHVS 1.0 Front.jpg | 2018 Suzuki Swift SZ5 Boosterjet SHVS 1.0 Rear.jpg
-// car_suzuki_vitara: Suzuki Vitara 1.6 Comfort+ (IV) – Frontansicht, 8. August 2015, Düsseldorf.jpg | Suzuki Vitara 1.6 Comfort+ (IV) – Heckansicht, 8. August 2015, Düsseldorf.jpg
+// car_suzuki_vitara: Suzuki Vitara 1.6 Comfort+ (IV) - Frontansicht, 8. August 2015, Düsseldorf.jpg | Suzuki Vitara 1.6 Comfort+ (IV) - Heckansicht, 8. August 2015, Düsseldorf.jpg
 // car_suzuki_s_cross: 2022 Suzuki SX4 S-Cross AllGrip Hybrid 01.jpg | 2022 Suzuki SX4 S-Cross AllGrip Hybrid (rear).jpg
 // car_suzuki_jimny: Suzuki Jimny 2018 (01).jpg | Suzuki Jimny 2018 (02).jpg
 // car_subaru_forester: 2019 Subaru Forester Sport AWD front NYIAS 2019.jpg | 2019 Subaru Forester Sport AWD rear NYIAS 2019.jpg

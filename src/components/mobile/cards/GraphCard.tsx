@@ -36,7 +36,7 @@ function DataTable({ lines, ids }: { lines: ChartLine[]; ids: string[] }) {
         <tbody>
           {lines.map((l) => {
             const m = minMaxAvg(l.v);
-            const w = (n?: number) => (n === undefined ? "–" : l.binary ? `${Math.round(n * 100)}%` : num(n, l.unit));
+            const w = (n?: number) => (n === undefined ? "-" : l.binary ? `${Math.round(n * 100)}%` : num(n, l.unit));
             return <tr key={l.id}><th scope="row">{l.name}</th><td>{l.binary ? (l.v[l.v.length - 1] ? "On" : "Off") : w(l.v[l.v.length - 1])}</td><td>{l.binary ? "" : w(m?.min)}</td><td>{w(m?.avg)}{l.binary ? " on" : ""}</td><td>{l.binary ? "" : w(m?.max)}</td></tr>;
           })}
         </tbody>

@@ -406,7 +406,7 @@ export const ROWS: Record<string, DesignRow> = {
 // photos (Wikimedia Commons file titles viewed for the visual pass; image content is not copied into the repo):
 // photos: car_renault_twingo: Renault Twingo III 1.0 SCe 71 (2018) (53048823622).jpg ; Renault Twingo III 1.0 SCe 71 (2018) (53047819065).jpg
 // photos: car_renault_clio: 2019 Renault Clio Iconic Front.jpg ; Renault Clio V TCe 90 (2021) (52207757759).jpg
-// photos: car_renault_megane: Renault MEGANE GT Line (ABA-BBH5F) front.jpg ; Renault Mégane (IV) – Heckansicht, 19. September 2015, Frankfurt.jpg
+// photos: car_renault_megane: Renault MEGANE GT Line (ABA-BBH5F) front.jpg ; Renault Mégane (IV) - Heckansicht, 19. September 2015, Frankfurt.jpg
 // photos: car_renault_megane_e_tech: Renault Megane E-Tech 1X7A6017.jpg ; Renault Megane E-Tech 1X7A6190.jpg
 // photos: car_renault_captur: Renault Captur II Sindelfingen 2020 IMG 2300.jpg ; Renault Captur II (rear).jpg
 // photos: car_renault_zoe: 2019 Renault ZOE Dynamique Front.jpg ; 2019 Renault ZOE Dynamique Rear.jpg
@@ -419,20 +419,20 @@ export const ROWS: Record<string, DesignRow> = {
 // photos: car_peugeot_e_208: 2020 Peugeot e-208 GT Front.jpg ; 2020 Peugeot e-208 GT Rear.jpg
 // photos: car_peugeot_308: 2021 - Peugeot 308 III (C) - 03.jpg ; 2021 - Peugeot 308 III (C) - 02.jpg
 // photos: car_peugeot_2008: Peugeot 2008 II 001.jpg ; Peugeot 2008 II 002.jpg
-// photos: car_peugeot_3008: Peugeot 3008 BlueHDi 180 EAT8 GT (II) – Frontansicht, 25. November 2018, Düsseldorf.jpg ; Peugeot 3008 BlueHDi 180 EAT8 GT (II) – Heckansicht, 25. November 2018, Düsseldorf.jpg
+// photos: car_peugeot_3008: Peugeot 3008 BlueHDi 180 EAT8 GT (II) - Frontansicht, 25. November 2018, Düsseldorf.jpg ; Peugeot 3008 BlueHDi 180 EAT8 GT (II) - Heckansicht, 25. November 2018, Düsseldorf.jpg
 // photos: car_peugeot_5008: Peugeot 5008 II.jpg ; Peugeot 5008 2020.jpg
 // photos: car_citroen_ami: Citroën Ami, París, Francia, 2022-10-30, DD 03.jpg
-// photos: car_citroen_c3: Citroën C3 BlueHDi 100 Shine (III) – Frontansicht, 24. Juni 2017, Düsseldorf.jpg ; Citroën C3 BlueHDi 100 Shine (III) – Heckansicht, 24. Juni 2017, Düsseldorf.jpg
-// photos: car_citroen_c4: Citroën C4 BlueHDi 130 EAT8 Shine (III) – f 02012021.jpg ; Citroën C4 BlueHDi 130 EAT8 Shine (III) – h 02012021.jpg
+// photos: car_citroen_c3: Citroën C3 BlueHDi 100 Shine (III) - Frontansicht, 24. Juni 2017, Düsseldorf.jpg ; Citroën C3 BlueHDi 100 Shine (III) - Heckansicht, 24. Juni 2017, Düsseldorf.jpg
+// photos: car_citroen_c4: Citroën C4 BlueHDi 130 EAT8 Shine (III) - f 02012021.jpg ; Citroën C4 BlueHDi 130 EAT8 Shine (III) - h 02012021.jpg
 // photos: car_citroen_c5_aircross: Citroen C5 Aircross Plug-in-Hybrid IMG 5338.jpg ; CITROEN C5 AIRCROSS China (2).jpg
 // photos: car_citroen_berlingo: 2019 Citroen Berlingo Feel Puretech 1.2 Front.jpg ; 2019 Citroen Berlingo Feel Puretech 1.2 Rear.jpg
 // photos: car_opel_corsa: 2020 Opel Corsa F.jpg ; Opel Corsa F Sindelfingen 2020 IMG 2464.jpg
-// photos: car_opel_astra: Opel Astra 1.4 EDIT Edition (K) – Frontansicht, 31. Juli 2016, Düsseldorf.jpg ; Opel Astra K 2016 model year 2017 rear three quarters.jpg
+// photos: car_opel_astra: Opel Astra 1.4 EDIT Edition (K) - Frontansicht, 31. Juli 2016, Düsseldorf.jpg ; Opel Astra K 2016 model year 2017 rear three quarters.jpg
 // photos: car_opel_mokka: Opel Mokka B Auto Zuerich 2021 IMG 0480.jpg ; Opel mokka 2021.jpg
 // photos: car_fiat_500: 2017 Fiat 500 Lounge front.jpg ; Fiat 500 (2007)-yellow-front view.jpg
 // photos: car_fiat_500e: Fiat 500e (front).jpg ; Fiat 500e (rear).jpg
 // photos: car_fiat_panda: The frontview of FIAT panda III.JPG ; The rearview of FIAT panda III.JPG
 // photos: car_fiat_tipo: 2016 Fiat Tipo Easy+ T-Jet 1.4 Front.jpg ; 2016 Fiat Tipo Easy+ T-Jet 1.4 Rear.jpg
-// photos: car_fiat_ducato: Fiat Ducato Kastenwagen 130 Multijet (III, Facelift) – Frontansicht, 13. Juli 2014, Düsseldorf.jpg ; Fiat Ducato IMG 6216.jpg
+// photos: car_fiat_ducato: Fiat Ducato Kastenwagen 130 Multijet (III, Facelift) - Frontansicht, 13. Juli 2014, Düsseldorf.jpg ; Fiat Ducato IMG 6216.jpg
 // photos: car_alfa_romeo_giulia: 2016 Alfa Romeo Giulia R.jpg (rear three quarters); front scudetto from model knowledge
 // photos: car_alfa_romeo_stelvio: Alfa Romeo Stelvio - lewy przód (MSP17).jpg ; Alfa Romeo Stelvio - lewy tył (MSP17).jpg

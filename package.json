@@ -8,9 +8,17 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit",
+    "lint": "eslint . --quiet",
+    "lint:all": "eslint .",
+    "lint:fix": "eslint . --fix --quiet",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "node --experimental-strip-types --test \"src/lib/**/*.test.ts\" \"scripts/*.test.mjs\"",
     "test:watch": "node --experimental-strip-types --test --watch \"src/lib/**/*.test.ts\" \"scripts/*.test.mjs\"",
-    "check": "npm run typecheck && npm test",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "arch:status": "node scripts/arch/status.mjs",
     "version": "node scripts/sync-version.mjs && git add doshy/config.yaml custom_components/doshy/manifest.json"
   },
   "dependencies": {

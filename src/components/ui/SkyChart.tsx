@@ -17,7 +17,7 @@ import SeasonPreview from "./SeasonPreview";
 import useRestoreFocus from "./useRestoreFocus";
 import "./skyChart.css";
 
-const time = (date: Date | null) => date ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "—";
+const time = (date: Date | null) => date ? date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "-";
 const at = (flip: boolean) => (alt: number, az: number) => { const p = chartPoint(alt, az, flip); return { x: p.x * 96, y: p.y * 96 }; };
 
 /** The same J2000 catalogue and horizon transform as the dome; chart north is geographic, never the plan's bearing. */
@@ -74,10 +74,10 @@ export function SkyTonight({ compact = false }: { compact?: boolean }) {
     </div>}
     <section className="sky-summary" aria-label="What is up tonight"><h3>What is up tonight</h3>
       <p>{night.moon.name.replaceAll("_", " ")} · {Math.round(night.moon.illumination * 100)}% lit · Moon rise {time(night.moon.rise)}, set {time(night.moon.set)}</p>
-      <ul>{night.planets.filter((p) => p.visible).map((p) => <li key={p.id}><b>{p.name}</b> {time(p.from)}–{time(p.to)} · best {Math.round(p.bestAlt)}° {directionWord(p.bestAz)}</li>)}</ul>
+      <ul>{night.planets.filter((p) => p.visible).map((p) => <li key={p.id}><b>{p.name}</b> {time(p.from)} to {time(p.to)} · best {Math.round(p.bestAlt)}° {directionWord(p.bestAz)}</li>)}</ul>
       <p>Sunset {time(sun.sunset)} · sunrise {time(sun.sunrise)}<br />Civil dusk {time(sun.civilDusk)} · dawn {time(sun.civilDawn)}<br />Astronomical dusk {time(sun.astroDusk)} · dawn {time(sun.astroDawn)}{sun.polar && ` · Polar ${sun.polar}`}</p>
       <ul>{bodies.filter((b) => b.id !== "sun" && b.alt > 0 && (b.id === "moon" || b.mag + extinctionMag(b.alt) < limit)).map((b) => <li key={b.id}>Now: {b.name} {heightWord(b.alt)} in the {directionWord(b.az)}</li>)}</ul>
-      {issEnabled && <><p>{station.status === "disabled" ? "ISS disabled by server external-data setting." : station.status === "unavailable" ? "ISS position unavailable; stars and planets still work offline." : look && look.elevation > 0 ? `ISS overhead for the next minutes · ${Math.round(look.elevation)}° ${directionWord(look.azimuth)}` : station.fix ? "ISS below the horizon at this time." : limit <= -1.5 ? "ISS polling waits for night." : "Finding the ISS…"}</p><ul>{passes.map((p) => <li key={p.start.toISOString()}>ISS approx. {time(p.start)}–{time(p.end)} · maximum {Math.round(p.maxElevation)}°</li>)}</ul><p className="field-note">ISS passes are approximate circular-orbit estimates, not guaranteed sightings; daylight and Earth's shadow can hide it.</p></>}
+      {issEnabled && <><p>{station.status === "disabled" ? "ISS disabled by server external-data setting." : station.status === "unavailable" ? "ISS position unavailable; stars and planets still work offline." : look && look.elevation > 0 ? `ISS overhead for the next minutes · ${Math.round(look.elevation)}° ${directionWord(look.azimuth)}` : station.fix ? "ISS below the horizon at this time." : limit <= -1.5 ? "ISS polling waits for night." : "Finding the ISS…"}</p><ul>{passes.map((p) => <li key={p.start.toISOString()}>ISS approx. {time(p.start)}-{time(p.end)} · maximum {Math.round(p.maxElevation)}°</li>)}</ul><p className="field-note">ISS passes are approximate circular-orbit estimates, not guaranteed sightings; daylight and Earth's shadow can hide it.</p></>}
     </section>
   </div>;
 }

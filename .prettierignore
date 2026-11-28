@@ -1,0 +1,27 @@
+# Prettier formats what is migrated to the clean architecture (src/features, src/core, test, scripts/arch).
+# The legacy folders keep their style until a feature moves out of them; never format a folder you did not move.
+.next
+node_modules
+offline-cache
+coverage
+public
+dist
+data
+custom_components
+doshy
+.github
+package-lock.json
+*.md
+src/lib
+src/components
+src/app
+test/lib
+test/components
+test/app
+scripts/*.mjs
+scripts/doshy-card.test.mjs
+*.yml
+*.yaml
+tsconfig.json
+src/proxy.ts
+src/instrumentation.ts

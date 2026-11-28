@@ -72,8 +72,8 @@ export default function HomeHealthPanel({ onClose }: { onClose: () => void }) {
       <div className="hh-bar"><span role="status">{status === "scanning" ? "Checking…" : scannedAt ? `Last checked ${new Date(scannedAt).toLocaleString()}` : "Not checked yet"}</span><button className="btn" disabled={status === "scanning"} onClick={() => void scan(true)}>Check now</button></div>
       {eco && <p className="field-note">Eco: manual Check now only. No background scans.</p>}
       {error && <p className="field-note warn" role="alert">{error}{scannedAt ? " Showing the last result; it may be out of date." : " Live sensor checks are still available."}</p>}
-      {wire && Object.keys(wire.series).length === 0 && <p className="field-note">No numeric history was available. Recorder needs 14–30 days for useful learned comparisons.</p>}
-      {status === "ready" && list.length === 0 && <p className="hh-normal" role="status">All normal — nothing unusual found in the available history.</p>}
+      {wire && Object.keys(wire.series).length === 0 && <p className="field-note">No numeric history was available. Recorder needs 14 to 30 days for useful learned comparisons.</p>}
+      {status === "ready" && list.length === 0 && <p className="hh-normal" role="status">All normal: nothing unusual found in the available history.</p>}
       <label className="hh-setting">Anomaly alerts<select value={prefs.alerts} onChange={(e) => setMode(ALERT_MODES.find((m) => m === e.target.value) ?? "banner")}>{ALERT_MODES.map((mode) => <option key={mode} value={mode}>{ALERT_MODE_LABEL[mode]}</option>)}</select></label>
       <ul className="hh-list">{list.map((a) => <li key={a.id} className="hh-card" data-severity={a.severity}>
         <header><strong>{a.title}</strong><small>{a.severity}{a.roomName ? ` · ${a.roomName}` : ""}</small></header>

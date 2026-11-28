@@ -36,7 +36,7 @@ export default function StatCard({ card: own }: CardProps) {
       <button type="button" className="mvstat mvgauge-hit" disabled={preview} aria-label={`${name}: ${value === null ? "no reading" : `${shortNumber(value)} ${unit}`}${change !== undefined ? `, ${signed(change)} ${unit} since yesterday` : ""}. Open details`} onClick={() => openDevice(id)}>
         {!card.title && <p className="mvstat-name">{name}</p>}
         <div className="mvstat-num">
-          {value === null ? "–" : <Tween value={value} intro format={(n) => n.toFixed(digits)} />}
+          {value === null ? "-" : <Tween value={value} intro format={(n) => n.toFixed(digits)} />}
           {value !== null && unit && <span className="mvstat-unit">{unit}</span>}
         </div>
         {wantDelta && change !== undefined && (

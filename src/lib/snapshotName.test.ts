@@ -7,7 +7,7 @@ test("a plan name becomes a safe file name part", () => {
   assert.equal(slug("../../etc/passwd"), "etc-passwd");
   assert.equal(slug("a\\b/c:d*e?f\"g<h>i|j"), "a-b-c-d-e-f-g-h-i-j");
   assert.equal(slug("   "), "plan");
-  assert.equal(slug("🏠🏠"), "plan");
+  assert.equal(slug("\u{1F3E0}\u{1F3E0}"), "plan");
   assert.equal(slug("x".repeat(100)).length, 40);
   assert.ok(!slug("word ".repeat(30)).endsWith("-"));
 });

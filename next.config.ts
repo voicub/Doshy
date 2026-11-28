@@ -6,7 +6,10 @@ const config: NextConfig = {
   turbopack: { root: __dirname },
   reactStrictMode: false,
   // `next dev` refuses cross-origin requests from other machines: list the LAN addresses you open it from in DOSHY_DEV_ORIGINS (comma separated, e.g. in .env.local).
-  allowedDevOrigins: (process.env.DOSHY_DEV_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+  allowedDevOrigins: (process.env.DOSHY_DEV_ORIGINS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   // The Docker image sets HOUSEY_STANDALONE=1 to get a small self-contained server; `next dev` is unaffected.
   output: process.env.HOUSEY_STANDALONE ? 'standalone' : undefined,
   // The app version names the offline worker's caches (public/sw.js is a plain file and cannot read package.json): a new version installs a new worker. See docs/offline.md.

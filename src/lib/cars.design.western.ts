@@ -372,14 +372,14 @@ export const ROWS: Record<string, DesignRow> = {
 // car_volvo_xc40: 2019 Volvo XC40 T5 Momentum in Bright Silver Metallic, front left, 2025-09-22.jpg
 // car_volvo_v60: 2018 Volvo V60 Inscription PRO D4 Automatic 2.0.jpg
 // car_volvo_xc60: 2018 Volvo XC60 R-Design D5 P-Pulse 2.0 Front.jpg; 2018 Volvo XC60 R-Design D5 P-Pulse 2.0 Rear.jpg
-// car_volvo_xc90: Volvo XC90 T8 AWD Plug-in Hybrid Plus (II, 2. Facelift) – f 03102025.jpg
-// car_polestar_2: Polestar 2 – f 02042021.jpg
+// car_volvo_xc90: Volvo XC90 T8 AWD Plug-in Hybrid Plus (II, 2. Facelift) - f 03102025.jpg
+// car_polestar_2: Polestar 2 - f 02042021.jpg
 // car_tesla_model_3: Tesla Model 3 (2023) Autofrühling Ulm IMG 9282.jpg
 // car_tesla_model_y: 2024 Tesla Model Y RWD front.jpg; 2024 Tesla Model Y RWD rear.jpg
 // car_tesla_model_s: Tesla Model S (Facelift ab 04-2016) (cropped).jpg
 // car_tesla_model_x: 2017 Tesla Model X 100D Front.jpg; 2017 Tesla Model X 100D Rear.jpg
 // car_tesla_cybertruck: 2024 Tesla Cybertruck Foundation Series, front left (Greenwich).jpg
-// car_jeep_renegade: Jeep Renegade 1.6 MultiJet 2WD Longitude – Frontansicht, 9. November 2014, Düsseldorf.jpg
+// car_jeep_renegade: Jeep Renegade 1.6 MultiJet 2WD Longitude - Frontansicht, 9. November 2014, Düsseldorf.jpg
 // car_jeep_wrangler: Jeep Wrangler Unlimited (JL) PHEV IMG 5808.jpg
 // car_land_rover_defender_90: (no 90 photo; the 110 photo below shows the same face)
 // car_land_rover_defender_110: Land Rover Defender 110 D40 SE L663 Pangea Green (1) (cropped).jpg
