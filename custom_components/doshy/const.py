@@ -11,11 +11,18 @@ PANEL_URL_PATH = "doshy"
 CARD_URL_BASE = "/doshy-card"
 CARD_MODULE = "doshy-card.js"
 WS_CONFIG = "doshy/config"
+WS_INDEX = "doshy/index"  # the Doshy dashboards the card's editor can offer (asked of Doshy by the integration: the browser may not reach it with CORS)
+SERVICE_REFRESH = "refresh_dashboards"
+
+# The extra panels are compared with what Doshy has now this often (new names, icons, deleted dashboards)
+REFRESH_MINUTES = 10
 
 CONF_TITLE = "title"
 CONF_ICON = "icon"
 CONF_SHOW_IN_SIDEBAR = "show_in_sidebar"
 CONF_REQUIRE_ADMIN = "require_admin"
+# The extra sidebar panels: key ("m3" mobile dashboard 3, "p2" 3D plan 2) -> that panel's settings (dashboards.py)
+CONF_DASHBOARDS = "dashboards"
 
 # Doshy's own default port (docker-compose.yml, the add-on). The Home Assistant host name is the usual place it runs.
 DEFAULT_URL = "http://homeassistant.local:3000"

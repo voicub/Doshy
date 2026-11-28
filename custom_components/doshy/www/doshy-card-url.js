@@ -8,15 +8,17 @@ const MIN_PX = 100;
 const MAX_PX = 3000;
 const MAX_RATIO_PART = 1000;
 const DEFAULT_RATIO = "16 / 9";
+const DEFAULT_MOBILE_PX = 560; // a mobile dashboard is a tall column of cards, not a wide picture
+const MOBILE_ID = /^mobile:([1-9]\d{0,8})$/;
 
 const fail = (field, reason) => ({ ok: false, field, reason });
 
 /**
  * The height of the card as `{ kind: "px", px }` or `{ kind: "ratio", ratio }` (a CSS `aspect-ratio` value), or null when it is not a usable height.
- * Accepts 400, "400", "400px", "16/9", "16 / 9" and "1.5/1". Nothing set means 16 / 9.
+ * Accepts 400, "400", "400px", "16/9", "16 / 9" and "1.5/1". Nothing set means 16 / 9 (a mobile dashboard: 560 pixels).
  */
-export function normalizeHeight(value) {
-  if (value === undefined || value === null || value === "") return { kind: "ratio", ratio: DEFAULT_RATIO };
+export function normalizeHeight(value, mobile = false) {
+  if (value === undefined || value === null || value === "") return mobile ? { kind: "px", px: DEFAULT_MOBILE_PX } : { kind: "ratio", ratio: DEFAULT_RATIO };
   const px = (n) => (Number.isFinite(n) && n >= MIN_PX && n <= MAX_PX ? { kind: "px", px: Math.round(n) } : null);
   if (typeof value === "number") return px(value);
   if (typeof value !== "string") return null;
@@ -38,6 +40,13 @@ function parseView(value) {
   if (!/^room:/i.test(text)) return undefined;
   const room = text.slice(5).trim();
   return room && room.length <= MAX_ROOM_NAME && !CONTROL_CHARS.test(room) ? { room } : undefined;
+}
+
+/** What the card's `dashboard` asks for: `{ mobile: <id> }` for `mobile:<id>`, null for the 3D plan (`3d`, nothing set), undefined when the text is neither. */
+function parseDashboard(value) {
+  if (value === undefined || value === null || value === "" || value === "3d") return null;
+  const m = typeof value === "string" ? MOBILE_ID.exec(value.trim()) : null;
+  return m ? { mobile: m[1] } : undefined;
 }
 
 /** Loopback addresses count as safe for a page over https: browsers do not block them as mixed content. */
@@ -69,10 +78,10 @@ function parseAddress(raw) {
 
 /**
  * The address for the iframe, or the reason there is none.
- * `config`: the card's YAML (`url`, `plan`, `view`, `kiosk`, `interactive`, `theme`, `height`; see docs/lovelace-card.md).
+ * `config`: the card's YAML (`url`, `dashboard`, `plan`, `view`, `kiosk`, `interactive`, `theme`, `height`; see docs/lovelace-card.md).
  * `defaultUrl`: the address the integration is set up with. `dark`: whether Home Assistant is in a dark theme (undefined: unknown).
  * `pageProtocol`: `location.protocol` of the page the card is on.
- * Returns `{ ok: true, url, mixed }` or `{ ok: false, field, reason }` (reason in plain English, for the card to show).
+ * Returns `{ ok: true, url, mixed, mobile, interactive }` (`mobile`: it is a mobile dashboard, which taps are meant for: `interactive` is then true unless the card says false) or `{ ok: false, field, reason }` (reason in plain English, for the card to show).
  */
 export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
   const c = config && typeof config === "object" ? config : {};
@@ -81,16 +90,30 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
   const address = parseAddress(rawUrl);
   if (!address) return fail("url", "The Doshy address must start with http:// or https:// and must not contain a user name or password.");
 
+  const dashboard = parseDashboard(c.dashboard);
+  if (dashboard === undefined) return fail("dashboard", "The dashboard must be 3d or mobile:<number>, the number of a mobile dashboard in Doshy (the editor lists them).");
+  const mobile = dashboard !== null;
+
+  if (normalizeHeight(c.height, mobile) === null) return fail("height", `The height must be ${MIN_PX} to ${MAX_PX} pixels (400) or a ratio (16/9).`);
+  const theme = c.theme === undefined || c.theme === "auto" ? null : c.theme;
+  if (theme !== null && theme !== "dark" && theme !== "light") return fail("theme", "The theme must be auto, dark or light.");
+  const wanted = theme ?? (dark === undefined ? null : dark ? "dark" : "light");
+  address.hash = "";
+
+  if (mobile) {
+    // /m/<id> of Doshy; no plan, view or 3D taps here. kiosk:false keeps the dashboard's own header (its switcher and menu).
+    address.pathname = `${address.pathname.replace(/\/+$/, "")}/m/${dashboard.mobile}`;
+    if (c.kiosk !== false) address.searchParams.set("embed", "1");
+    if (wanted !== null) address.searchParams.set("theme", wanted);
+    const url = address.toString();
+    return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: true, interactive: c.interactive !== false };
+  }
+
   const plan = c.plan === undefined || c.plan === null || c.plan === "" ? null : String(c.plan);
   if (plan !== null && !PLAN_ID.test(plan)) return fail("plan", "The plan is the number in the plan's link (?plan=2). Use letters, digits, - and _ only.");
 
   const view = parseView(c.view);
   if (view === undefined) return fail("view", "The view must be 3d, overview or room:<room name>.");
-
-  if (normalizeHeight(c.height) === null) return fail("height", `The height must be ${MIN_PX} to ${MAX_PX} pixels (400) or a ratio (16/9).`);
-
-  const theme = c.theme === undefined || c.theme === "auto" ? null : c.theme;
-  if (theme !== null && theme !== "dark" && theme !== "light") return fail("theme", "The theme must be auto, dark or light.");
 
   const embed = c.kiosk !== false; // no chrome is the point of the card
   if (embed) {
@@ -100,9 +123,7 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
     else if (typeof c.view === "string" && c.view.trim() === "overview") address.searchParams.set("view", "overview");
   }
   if (plan !== null) address.searchParams.set("plan", plan);
-  const wanted = theme ?? (dark === undefined ? null : dark ? "dark" : "light");
   if (wanted !== null) address.searchParams.set("theme", wanted);
-  address.hash = "";
   const url = address.toString();
-  return { ok: true, url, mixed: mixedContent(pageProtocol, url) };
+  return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: false, interactive: c.interactive === true };
 }

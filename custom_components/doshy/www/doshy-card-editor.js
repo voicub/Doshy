@@ -2,14 +2,23 @@
 
 const LABELS = {
   title: "Title (optional)",
+  dashboard: "What to show",
   url: "Doshy address (empty: the one the integration uses)",
   plan: "Plan number (empty: the home plan)",
   view: "View",
-  height: "Height (pixels such as 400, or a ratio such as 16/9)",
+  height: "Height (pixels such as 400, or a ratio such as 16/9; a mobile dashboard: 560 when empty)",
   theme: "Theme",
   kiosk: "Show only the 3D scene (no menus)",
   interactive: "Taps switch devices (the page no longer scrolls by touch over the card)",
 };
+
+/** What the picker offers for `dashboard`: the 3D home, plus the mobile dashboards Doshy has (asked through the integration; none when it cannot be asked). */
+const dashboardField = (mobile) => ({
+  name: "dashboard",
+  selector: { select: { mode: "dropdown", custom_value: true, options: [{ value: "3d", label: "The 3D home" }, ...mobile.map((m) => ({ value: m.value, label: `Mobile dashboard: ${m.label}` }))] } },
+});
+
+const MOBILE_HIDES = ["plan", "view"]; // settings of the 3D home that a mobile dashboard does not use
 
 const SCHEMA = [
   { name: "title", selector: { text: {} } },
@@ -37,7 +46,9 @@ const SCHEMA = [
   { name: "interactive", selector: { boolean: {} } },
 ];
 
-const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto" };
+const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto", dashboard: "3d" };
+
+const isMobile = (config) => typeof config?.dashboard === "string" && config.dashboard.startsWith("mobile:");
 
 /** The settings without the fields left empty or equal to the default: the YAML stays short. */
 function tidy(value) {
@@ -58,6 +69,21 @@ class DoshyCardEditor extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (this._form) this._form.hass = hass;
+    if (!this._asked) this._askDashboards();
+  }
+
+  /** The mobile dashboards, once per editor: the integration asks Doshy (it needs the integration; without it the picker offers the 3D home and a typed value). */
+  _askDashboards() {
+    this._asked = true;
+    this._hass.callWS({ type: "doshy/index" }).then(
+      (r) => (this._mobile = Array.isArray(r?.mobile) ? r.mobile : []),
+      () => (this._mobile = []),
+    ).finally(() => this._render());
+  }
+
+  _schema() {
+    const mobile = isMobile(this._config);
+    return [SCHEMA[0], SCHEMA[1], dashboardField(this._mobile ?? []), ...SCHEMA.slice(2).filter((f) => !(mobile && MOBILE_HIDES.includes(f.name)))];
   }
 
   _render() {
@@ -68,7 +94,6 @@ class DoshyCardEditor extends HTMLElement {
     }
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.schema = SCHEMA;
       this._form.computeLabel = (field) => LABELS[field.name] ?? field.name;
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
@@ -78,6 +103,7 @@ class DoshyCardEditor extends HTMLElement {
       this.replaceChildren(this._form);
     }
     this._form.hass = this._hass;
+    this._form.schema = this._schema();
     this._form.data = { ...DEFAULTS, ...this._config };
   }
 }

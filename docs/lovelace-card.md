@@ -16,6 +16,14 @@ type: custom:doshy-card
 
 That already works: it shows the plan your Doshy calls the home plan, at the address you gave the integration.
 
+A mobile dashboard on a Lovelace view:
+
+```yaml
+type: custom:doshy-card
+dashboard: mobile:3
+height: 640
+```
+
 A fuller example:
 
 ```yaml
@@ -34,6 +42,7 @@ If the card does not appear in the picker, the integration is not loaded (Settin
 | Option | Default | What it does |
 |---|---|---|
 | `url` | the address the integration was set up with | Address of Doshy, `http://` or `https://`, no user name or password in it. Set it when the integration is not installed or the dashboard should use another address (for example an `https://` one, see below). |
+| `dashboard` | `3d` | What to show: `3d` (the 3D home, everything below) or `mobile:<id>` (one of your [mobile dashboards](mobile.md), `mobile:3` for the dashboard with number 3). The editor lists the mobile dashboards by name (Home Assistant asks Doshy for them). For a mobile dashboard, `plan` and `view` are ignored, `interactive` defaults to **true** (it is made for taps; `false` makes it view-only), `kiosk: false` keeps its own header, and the default `height` is 560 pixels. |
 | `plan` | the home plan | Which plan to show: the number in the plan's link (**Copy a link that opens this plan** in Doshy ends in `?plan=2`). Letters, digits, `-` and `_` only. See [plans.md](plans.md). |
 | `view` | `3d` | `3d` or `overview`: the whole plan. `room:<name>`: only that room, found by name, upper or lower case does not matter (`room:Living Room`). A name that matches no room shows the whole plan. |
 | `height` | `16/9` | Pixels (`400`, between 100 and 3000) or a width-to-height ratio (`16/9`, `4/3`). A ratio follows the card's width. |
@@ -83,14 +92,14 @@ What embed mode does and does not do:
 
 ## How it works
 
-The integration serves `custom_components/doshy/www/` at `/doshy-card/` (no login is needed for those files, they hold no data) and adds `doshy-card.js?v=<version>` to every dashboard as a module, the same thing a Lovelace resource does, with no user step. The card asks the integration for its address with the websocket command `doshy/config`, which returns only the address that the sidebar panel already carries. The address-building rules live in `www/doshy-card-url.js`; the editor is `www/doshy-card-editor.js` and loads only when you edit the card.
+The integration serves `custom_components/doshy/www/` at `/doshy-card/` (no login is needed for those files, they hold no data) and adds `doshy-card.js?v=<version>` to every dashboard as a module, the same thing a Lovelace resource does, with no user step. The card asks the integration for its address with the websocket command `doshy/config`, which returns only the address that the sidebar panel already carries. The editor's mobile-dashboard picker uses a second command, `doshy/index` (administrators only): the integration asks Doshy's `/api/index` and returns only `{ mobile: [{ value: "mobile:<id>", label: <name> }] }`, because the browser may not be allowed to ask Doshy itself. Without the integration, or when Doshy does not answer, the picker offers the 3D home and lets you type `mobile:<id>`. The address-building rules live in `www/doshy-card-url.js`; the editor is `www/doshy-card-editor.js` and loads only when you edit the card.
 
 Reloading the integration (changing its options) re-adds the module and does not register the file path twice; Home Assistant cannot unregister a path, so the files stay served until the next restart even if you remove the integration.
 
 ## What is verified
 
-- The address rules (address checks, plan, view, height, theme, mixed content) and the embed address parsing have unit tests (`npm test`).
+- The address rules (address checks, `dashboard` choice, plan, view, height, theme, mixed content) and the embed address parsing have unit tests (`npm test`).
 - The Python files compile (`python3 -m py_compile custom_components/doshy/*.py`).
 - Registration follows the current Home Assistant source (`async_register_static_paths`, `add_extra_js_url`, a websocket command).
 
-Not verified: the card has not been run in a real Home Assistant, and embed mode has not been driven in a browser by the author of this page. The editor's form, the picker entry, the card's behaviour in the masonry and sections layouts, the mixed-content message and the 15-second message are written from the frontend's documented behaviour. If something is off, please report it with your Home Assistant version and dashboard layout.
+Not verified: the card has not been run in a real Home Assistant, and embed mode has not been driven in a browser by the author of this page. The editor's form (including the mobile-dashboard picker and the `doshy/index` command), the picker entry, the card's behaviour in the masonry and sections layouts, the mixed-content message and the 15-second message are written from the frontend's documented behaviour. If something is off, please report it with your Home Assistant version and dashboard layout.

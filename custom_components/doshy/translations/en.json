@@ -34,6 +34,15 @@
   "options": {
     "step": {
       "init": {
+        "title": "Doshy",
+        "description": "Choose what to set up. The main entry shows Doshy as it opens. Each extra dashboard you pick (a mobile dashboard or a 3D home) gets its own entry in the sidebar.",
+        "menu_options": {
+          "main": "The main Doshy entry",
+          "dashboards": "Choose which dashboards get a sidebar entry",
+          "edit": "Change the sidebar entry of one dashboard"
+        }
+      },
+      "main": {
         "title": "Doshy sidebar",
         "data": {
           "title": "Sidebar title",
@@ -47,7 +56,51 @@
           "show_in_sidebar": "Off keeps the panel reachable at /doshy but removes it from the sidebar.",
           "require_admin": "Hide the panel from users who are not administrators."
         }
+      },
+      "dashboards": {
+        "title": "Dashboards in the sidebar",
+        "description": "Tick the Doshy dashboards that should have their own entry in the Home Assistant sidebar. Names and icons come from Doshy and follow it when you rename them there. Unticked ones lose their entry.",
+        "data": {
+          "dashboards": "Dashboards"
+        },
+        "data_description": {
+          "dashboards": "Mobile dashboards are made for phones and tablets. A 3D home opens the 3D view of that plan."
+        }
+      },
+      "edit": {
+        "title": "Change one dashboard",
+        "description": "Which sidebar entry do you want to change?",
+        "data": {
+          "dashboard": "Dashboard"
+        }
+      },
+      "settings": {
+        "title": "{kind}: {name}",
+        "description": "How this dashboard shows in the sidebar.",
+        "data": {
+          "title": "Sidebar title",
+          "icon": "Sidebar icon",
+          "show_in_sidebar": "Show in the sidebar",
+          "require_admin": "Only for administrators"
+        },
+        "data_description": {
+          "title": "Leave empty to use the name from Doshy ({name}), which follows renames there.",
+          "icon": "Leave empty to use the icon from Doshy ({default_icon}). A Material Design icon, for example mdi:home.",
+          "show_in_sidebar": "Off keeps the dashboard reachable by its address but removes it from the sidebar.",
+          "require_admin": "Hide the entry from users who are not administrators."
+        }
       }
+    },
+    "abort": {
+      "cannot_connect": "Doshy did not answer. Check that it is running and that Home Assistant can reach it at {url}.",
+      "no_index": "This Doshy is too old to list its dashboards. Update Doshy, then try again.",
+      "invalid_index": "The address {url} answered, but not with a Doshy dashboard list. Check that it is the Doshy address."
+    }
+  },
+  "services": {
+    "refresh_dashboards": {
+      "name": "Refresh dashboards",
+      "description": "Compare the Doshy entries in the sidebar with what Doshy has now: new names and icons are applied and deleted dashboards lose their entry. This also happens every ten minutes."
     }
   }
 }

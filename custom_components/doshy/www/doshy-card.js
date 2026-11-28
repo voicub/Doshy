@@ -1,4 +1,4 @@
-// doshy-card: the Doshy 3D home as a Lovelace card. Plain JavaScript, no build step. The Doshy integration serves this file and
+// doshy-card: the Doshy 3D home, or one of its mobile dashboards, as a Lovelace card. Plain JavaScript, no build step. The Doshy integration serves this file and
 // adds it to every dashboard, so a card only needs `type: custom:doshy-card` (docs/lovelace-card.md).
 import { buildEmbedUrl, normalizeHeight } from "./doshy-card-url.js";
 
@@ -25,6 +25,9 @@ const STYLE = `
   .note code { word-break: break-all; }
 `;
 
+/** The card shows a mobile dashboard (`dashboard: mobile:<id>`): a tall column of cards that taps are meant for. */
+const isMobile = (config) => typeof config?.dashboard === "string" && config.dashboard.trim().startsWith("mobile:");
+
 class DoshyCard extends HTMLElement {
   static getStubConfig() {
     return { view: "3d" };
@@ -48,7 +51,7 @@ class DoshyCard extends HTMLElement {
   }
 
   getCardSize() {
-    const h = normalizeHeight(this._config?.height);
+    const h = normalizeHeight(this._config?.height, isMobile(this._config));
     if (h?.kind === "px") return Math.max(1, Math.round(h.px / MASONRY_ROW_PX));
     const [w, hh] = h?.ratio.split("/").map(Number) ?? [];
     return this.offsetWidth && w && hh ? Math.max(1, Math.round((this.offsetWidth * hh) / w / MASONRY_ROW_PX)) : FALLBACK_CARD_SIZE;
@@ -72,7 +75,7 @@ class DoshyCard extends HTMLElement {
     if (!this._config || !this._hass || !this.isConnected) return;
     if (!this._config.url && this._defaultUrl === undefined) return this._askAddress();
     const result = buildEmbedUrl(this._config, { defaultUrl: this._defaultUrl, dark: this._hass.themes?.darkMode, pageProtocol: location.protocol });
-    const key = JSON.stringify([result, this._config.title, this._config.height, this._config.interactive]);
+    const key = JSON.stringify([result, this._config.title, this._config.height]);
     if (key === this._key) return; // most hass updates change nothing here: never reload the 3D scene for them
     this._key = key;
     this._render(result);
@@ -98,7 +101,7 @@ class DoshyCard extends HTMLElement {
     if (this._config.title) card.setAttribute("header", String(this._config.title));
     const frame = document.createElement("div");
     frame.className = "frame";
-    const h = normalizeHeight(this._config.height) ?? normalizeHeight(undefined);
+    const h = normalizeHeight(this._config.height, result.mobile) ?? normalizeHeight(undefined);
     if (h.kind === "px") frame.style.height = `${h.px}px`;
     else frame.style.aspectRatio = h.ratio;
     card.append(frame);
@@ -109,9 +112,9 @@ class DoshyCard extends HTMLElement {
     if (!result.ok) return frame.append(this._note("problem", "Doshy card", result.reason));
     if (result.mixed) return frame.append(this._mixedNote(result.url));
 
-    if (this._config.interactive !== true) frame.classList.add("view-only");
+    if (!result.interactive) frame.classList.add("view-only");
     const iframe = document.createElement("iframe");
-    iframe.title = "Doshy 3D home";
+    iframe.title = result.mobile ? "Doshy mobile dashboard" : "Doshy 3D home";
     iframe.referrerPolicy = "no-referrer";
     iframe.allow = "fullscreen";
     const skeleton = document.createElement("div");
@@ -165,7 +168,7 @@ if (!window.customCards.some((c) => c.type === "doshy-card")) {
   window.customCards.push({
     type: "doshy-card",
     name: "Doshy",
-    description: "Your Doshy 3D home as a card: the whole house or one room, view-only or tap to switch devices.",
+    description: "Your Doshy 3D home as a card (the whole house or one room, view-only or tap to switch devices), or one of your Doshy mobile dashboards.",
     preview: false,
     documentationURL: DOCS_URL,
   });

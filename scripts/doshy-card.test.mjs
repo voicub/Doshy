@@ -103,3 +103,45 @@ test("the result says whether the finished address is mixed content", () => {
   assert.equal(buildEmbedUrl({}, { defaultUrl: "http://doshy.local:3000", pageProtocol: "https:" }).mixed, true);
   assert.equal(buildEmbedUrl({ url: "https://doshy.example.com" }, { defaultUrl: "http://doshy.local:3000", pageProtocol: "https:" }).mixed, false);
 });
+
+test("dashboard: mobile:<id> opens Doshy's /m/<id> page, header-less, and ignores the 3D settings", () => {
+  const r = buildEmbedUrl({ dashboard: "mobile:3", plan: "a b", view: "nonsense" }, { ...base, dark: true });
+  assert.equal(r.ok, true);
+  const u = new URL(r.url);
+  assert.equal(u.origin + u.pathname, "http://doshy.local:3000/m/3");
+  assert.deepEqual(params(r.url), { embed: "1", theme: "dark" });
+  assert.equal(r.mobile, true);
+});
+
+test("a mobile dashboard keeps the address's path and query, and drops a trailing slash and the fragment", () => {
+  const r = buildEmbedUrl({ url: "https://doshy.example.com/home/?a=1#x", dashboard: " mobile:12 " }, base);
+  const u = new URL(r.url);
+  assert.equal(u.pathname, "/home/m/12");
+  assert.deepEqual(params(r.url), { a: "1", embed: "1" });
+  assert.equal(u.hash, "");
+});
+
+test("a mobile dashboard takes taps unless the card says interactive: false; kiosk: false keeps its header", () => {
+  assert.equal(buildEmbedUrl({ dashboard: "mobile:1" }, base).interactive, true);
+  assert.equal(buildEmbedUrl({ dashboard: "mobile:1", interactive: false }, base).interactive, false);
+  assert.equal(buildEmbedUrl({}, base).interactive, false);
+  assert.equal(buildEmbedUrl({ interactive: true }, base).interactive, true);
+  assert.equal(params(buildEmbedUrl({ dashboard: "mobile:1", kiosk: false }, base).url).embed, undefined);
+});
+
+test("dashboard: 3d (or nothing) is the 3D home; anything else is refused with a reason", () => {
+  assert.equal(new URL(buildEmbedUrl({ dashboard: "3d" }, base).url).pathname, "/");
+  assert.equal(buildEmbedUrl({ dashboard: "3d" }, base).mobile, false);
+  for (const dashboard of ["mobile:", "mobile:0", "mobile:01", "mobile:1x", "mobile:-1", "mobile:1234567890", "plan:2", "../m/1", "mobile:1/../2", 3, {}]) {
+    const r = buildEmbedUrl({ dashboard }, base);
+    assert.equal(r.ok, false, String(dashboard));
+    assert.equal(r.field, "dashboard");
+  }
+});
+
+test("a mobile dashboard is 560 pixels tall unless the card says otherwise", () => {
+  assert.deepEqual(normalizeHeight(undefined, true), { kind: "px", px: 560 });
+  assert.deepEqual(normalizeHeight(undefined, false), { kind: "ratio", ratio: "16 / 9" });
+  assert.deepEqual(normalizeHeight("4/3", true), { kind: "ratio", ratio: "4 / 3" });
+  assert.equal(buildEmbedUrl({ dashboard: "mobile:1", height: "tall" }, base).ok, false);
+});
