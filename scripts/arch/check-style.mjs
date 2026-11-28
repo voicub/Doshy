@@ -3,7 +3,7 @@
 //   node scripts/arch/check-style.mjs [--fix-dashes] [paths...]
 // Scope: src, test, scripts, docs and the root markdown files (custom_components and doshy are the Home Assistant
 // packaging, public is static). The block between "BEGIN:nextjs-agent-rules" and "END:nextjs-agent-rules" in AGENTS.md
-// is written by `next dev` and is exempt.
+// is written by `next dev` and is exempt, and so is any line that carries `check-style:ignore` (sample text in tests).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -19,6 +19,7 @@ export function problemsIn(file, text) {
   const out = [];
   let skipping = false;
   text.split('\n').forEach((line, i) => {
+    if (line.includes('check-style:ignore')) return;
     if (line.includes('BEGIN:nextjs-agent-rules')) skipping = true;
     if (!skipping) {
       for (const m of line.matchAll(DASH))

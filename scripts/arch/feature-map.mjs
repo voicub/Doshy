@@ -178,7 +178,8 @@ function classify(f, text) {
 function newPathOf(f, a, c) {
   const ext = path.extname(f);
   let base = kebab(path.basename(f, ext));
-  if (c.role === 'store') base = base.replace(/-?store$/, '') || (a.feature === 'core' ? 'app' : a.feature);
+  if (c.role === 'store')
+    base = base.replace(/-?store$/, '') || (a.feature === 'core' ? 'app' : a.feature);
   if (a.feature === 'core') {
     const dirs = f
       .replace(/^src\/(lib|components\/ui|components|app)\//, '')

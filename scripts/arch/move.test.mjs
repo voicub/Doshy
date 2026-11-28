@@ -26,14 +26,14 @@ before(() => {
   git('init', '-q');
   write(
     'src/lib/a.ts',
-    "import { b } from './b';\nimport { c } from '../lib/c.ts';\nimport data from './d.json' with { type: 'json' };\nexport const a = b + c + data.n;\n",
+    "import { b } from './b';\nimport { c } from '../lib/c.ts';\nimport data from './d.json' with { type: 'json' };\nexport const a = b + c + data.n;\n", // check-style:ignore sample source with legacy imports
   );
   write('src/lib/b.ts', 'export const b = 1;\n');
   write('src/lib/c.ts', 'export const c = 2;\n');
   write('src/lib/d.json', '{ "n": 3 }\n');
   write(
     'src/components/Panel.tsx',
-    "import './Panel.css';\nimport { a } from '@/lib/a';\nexport const lazy = () => import('../lib/a.ts');\nexport type T = import('@/lib/a').X;\nexport const P = () => a;\n",
+    "import './Panel.css';\nimport { a } from '@/lib/a';\nexport const lazy = () => import('../lib/a.ts');\nexport type T = import('@/lib/a').X;\nexport const P = () => a;\n", // check-style:ignore sample source with legacy imports
   );
   write('src/components/Panel.css', '.p { color: red }\n@import "./Other.css";\n');
   write('src/components/Other.css', '.o { color: blue }\n');
