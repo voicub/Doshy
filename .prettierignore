@@ -25,3 +25,4 @@ scripts/doshy-card.test.mjs
 tsconfig.json
 src/proxy.ts
 src/instrumentation.ts
+docs/architecture/feature-map.json

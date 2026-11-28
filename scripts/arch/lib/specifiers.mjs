@@ -12,26 +12,53 @@ const MOCK_CALLS = new Set(['mock', 'doMock', 'importActual', 'importMock', 'unm
 
 /** Every module specifier literal in a source text: `{ start, end, spec, kind }` (start/end cover the literal text without quotes). */
 export function scanSpecifiers(file, text) {
-  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : file.endsWith('.mjs') || file.endsWith('.js') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+  const kind = file.endsWith('.tsx')
+    ? ts.ScriptKind.TSX
+    : file.endsWith('.mjs') || file.endsWith('.js')
+      ? ts.ScriptKind.JS
+      : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
   const found = [];
   const add = (node, how) => {
     if (!node || !(ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))) return;
-    found.push({ start: node.getStart(sf) + 1, end: node.getEnd() - 1, spec: node.text, kind: how });
+    found.push({
+      start: node.getStart(sf) + 1,
+      end: node.getEnd() - 1,
+      spec: node.text,
+      kind: how,
+    });
   };
   const visit = (node) => {
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) add(node.moduleSpecifier, 'import');
-    else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) add(node.moduleReference.expression, 'import');
-    else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal, 'import');
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+      add(node.moduleSpecifier, 'import');
+    else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference)
+    )
+      add(node.moduleReference.expression, 'import');
+    else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
+      add(node.argument.literal, 'import');
     else if (ts.isCallExpression(node)) {
       const callee = node.expression;
       const first = node.arguments[0];
       if (callee.kind === ts.SyntaxKind.ImportKeyword) add(first, 'import');
       else if (ts.isIdentifier(callee) && callee.text === 'require') add(first, 'import');
-      else if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && ['vi', 'jest'].includes(callee.expression.text) && MOCK_CALLS.has(callee.name.text)) add(first, 'import');
-    } else if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'URL' && node.arguments?.length === 2) {
+      else if (
+        ts.isPropertyAccessExpression(callee) &&
+        ts.isIdentifier(callee.expression) &&
+        ['vi', 'jest'].includes(callee.expression.text) &&
+        MOCK_CALLS.has(callee.name.text)
+      )
+        add(first, 'import');
+    } else if (
+      ts.isNewExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'URL' &&
+      node.arguments?.length === 2
+    ) {
       const base = node.arguments[1];
-      if (ts.isPropertyAccessExpression(base) && base.getText(sf) === 'import.meta.url') add(node.arguments[0], 'url');
+      if (ts.isPropertyAccessExpression(base) && base.getText(sf) === 'import.meta.url')
+        add(node.arguments[0], 'url');
     }
     ts.forEachChild(node, visit);
   };
@@ -44,7 +71,8 @@ export function resolveSpecifier(importer, spec, files, kind = 'import') {
   let base;
   if (spec.startsWith('@/')) base = `src/${spec.slice(2)}`;
   else if (spec.startsWith('@test/')) base = `test/${spec.slice(6)}`;
-  else if (spec.startsWith('.')) base = path.posix.normalize(path.posix.join(path.posix.dirname(importer), spec));
+  else if (spec.startsWith('.'))
+    base = path.posix.normalize(path.posix.join(path.posix.dirname(importer), spec));
   else return null;
   if (files.has(base)) return base;
   for (const ext of EXTENSIONS) if (files.has(base + ext)) return base + ext;
@@ -63,7 +91,8 @@ export function canonicalSpecifier(importer, target, kind = 'import') {
     return rel.startsWith('.') ? rel : `./${rel}`;
   }
   const rel = path.posix.relative(fromDir, noExt);
-  if (!rel.startsWith('..') && !path.posix.isAbsolute(rel)) return rel.startsWith('.') ? rel : `./${rel}`;
+  if (!rel.startsWith('..') && !path.posix.isAbsolute(rel))
+    return rel.startsWith('.') ? rel : `./${rel}`;
   if (noExt.startsWith('src/')) return `@/${noExt.slice(4)}`;
   if (noExt.startsWith('test/')) return `@test/${noExt.slice(5)}`;
   return rel;
@@ -72,7 +101,8 @@ export function canonicalSpecifier(importer, target, kind = 'import') {
 /** Applies `[{start,end,text}]` replacements to a text (non overlapping). */
 export function applyEdits(text, edits) {
   let out = text;
-  for (const e of [...edits].sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
+  for (const e of [...edits].sort((a, b) => b.start - a.start))
+    out = out.slice(0, e.start) + e.text + out.slice(e.end);
   return out;
 }
 

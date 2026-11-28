@@ -30,7 +30,8 @@ export async function withLock(fn) {
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
       if (stale()) rmSync(LOCK, { recursive: true, force: true });
-      else if (Date.now() - started > WAIT_MS) throw new Error('arch lock: waited 5 minutes for another agent, giving up');
+      else if (Date.now() - started > WAIT_MS)
+        throw new Error('arch lock: waited 5 minutes for another agent, giving up');
       else await sleep(500);
     }
   }
@@ -40,6 +41,7 @@ export async function withLock(fn) {
     release();
     process.exit(130);
   };
+  process.on('exit', release);
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
   try {
