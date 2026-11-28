@@ -1,19 +1,23 @@
 "use client";
 import { ArrowClockwiseIcon, ArrowCounterClockwiseIcon, ArrowLeftIcon, DeviceMobileIcon, PencilSimpleIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { MAX_CARDS, moveCard, newCard, newCardId, cardTitle, type MobileCard, type MobileCardKind } from "@/lib/mobile";
+import { MAX_CARDS, MAX_TOTAL_CARDS, allCards, moveCard, newCard, newCardId, cardTitle, type MobileCard, type MobileCardKind } from "@/lib/mobile";
 import { MOBILE_CARDS } from "@/lib/mobileCards";
 import { useMobile, type SaveStatus } from "@/lib/mobileStore";
+import { addTab, canAddCard, canAddTab, moveCardToTab, newTab, setTabCards, tabById, tabOfCard } from "@/lib/mobileTabs";
 import MobileAddCard from "./MobileAddCard";
 import MobileCardList from "./MobileCardList";
 import MobileCardSettings from "./MobileCardSettings";
 import MobileLink from "./MobileLink";
 import MobilePreview from "./MobilePreview";
 import MobileSettings from "./MobileSettings";
+import MobileStylePane from "./MobileStylePane";
+import MobileTabBar from "./MobileTabBar";
+import MobileTabsPane from "./MobileTabsPane";
 import MonoLabel from "./MonoLabel";
 import { isTypingTarget } from "./isTypingTarget";
 
-type Tab = "cards" | "settings" | "phone";
+type Tab = "cards" | "tabs" | "style" | "settings" | "phone";
 /** What the side column shows: a tab, the kind chooser, or one card's settings. */
 type Side = { v: Tab } | { v: "add" } | { v: "card"; id: string };
 
@@ -24,7 +28,7 @@ function SaveBadge({ status }: { status: SaveStatus }) {
 }
 
 /**
- * Edits one mobile dashboard: dashboard settings, the cards (add, reorder, settings, remove, duplicate), a live phone-sized preview of the draft, undo and redo.
+ * Edits one mobile dashboard: its tabs, the cards of each (add, reorder, settings, move to another tab, remove, duplicate), the style, settings, a live preview of the draft at phone, tablet or wide size, undo and redo.
  * Every change goes through the mobile store, which saves it a moment later; leaving the editor sends what is pending.
  */
 export default function MobileConfigEditor({ id, onBack, onClose }: { id: number; onBack?: () => void; onClose: () => void }) {
@@ -48,25 +52,48 @@ export default function MobileConfigEditor({ id, onBack, onClose }: { id: number
     return () => void useMobile.getState().flush(true); // what is pending is sent; the draft stays in the store for the viewer behind
   }, [id]);
 
-  const cards = useMemo(() => d?.cards ?? [], [d]);
+  const tabs = useMemo(() => d?.tabs ?? [], [d]);
+  const [tabId, setTabId] = useState("");
+  const active = tabs.length ? tabById(tabs, tabId) : undefined;
+  const cards = active?.cards ?? [];
+  const everyCard = useMemo(() => allCards({ tabs }), [tabs]);
+  const [moved, setMoved] = useState<string | null>(null);
+  useEffect(() => {
+    if (!moved) return;
+    const t = setTimeout(() => setMoved(null), 4000);
+    return () => clearTimeout(t);
+  }, [moved]);
   const edit = useMobile.getState().edit;
-  const selected = side.v === "card" ? cards.find((c) => c.id === side.id) : undefined;
+  const selected = side.v === "card" ? everyCard.find((c) => c.id === side.id) : undefined;
+  const selectedTab = selected ? tabOfCard(tabs, selected.id) : undefined;
   const sideNow: Side = side.v === "card" && !selected ? { v: "cards" } : side;
 
-  const setCards = (next: MobileCard[]) => edit({ cards: next });
+  const setCards = (next: MobileCard[]) => active && edit({ tabs: setTabCards(tabs, active.id, next) });
   const addCard = (kind: MobileCardKind) => {
+    if (!active || !canAddCard(tabs, active.id)) return;
     const card = newCard(kind);
     setCards([...cards, card]);
     setSide({ v: "card", id: card.id });
   };
-  const patchCard = (next: MobileCard) => setCards(cards.map((c) => (c.id === next.id ? next : c)));
-  const removeCard = (cardId: string) => { setCards(cards.filter((c) => c.id !== cardId)); setSide({ v: "cards" }); };
+  const patchCard = (next: MobileCard) => { const t = tabOfCard(tabs, next.id); if (t) edit({ tabs: setTabCards(tabs, t.id, t.cards.map((c) => (c.id === next.id ? next : c))) }); };
+  const removeCard = (cardId: string) => { const t = tabOfCard(tabs, cardId); if (t) edit({ tabs: setTabCards(tabs, t.id, t.cards.filter((c) => c.id !== cardId)) }); setSide({ v: "cards" }); };
   const duplicateCard = (card: MobileCard) => {
-    const i = cards.indexOf(card);
+    const t = tabOfCard(tabs, card.id);
+    if (!t || !canAddCard(tabs, t.id)) return;
+    const i = t.cards.indexOf(card);
     const copy: MobileCard = { ...card, id: newCardId(), title: card.title ? `${card.title} copy` : undefined };
-    setCards([...cards.slice(0, i + 1), copy, ...cards.slice(i + 1)]);
+    edit({ tabs: setTabCards(tabs, t.id, [...t.cards.slice(0, i + 1), copy, ...t.cards.slice(i + 1)]) });
     setSide({ v: "card", id: copy.id });
   };
+  const nameOf = (id: string) => tabs.find((t) => t.id === id)?.name ?? "";
+  const sendCard = (cardId: string, toTab: string, follow: boolean) => {
+    const next = moveCardToTab(tabs, cardId, toTab);
+    if (next === tabs) return setMoved("That tab is full: a tab holds up to 40 cards.");
+    edit({ tabs: next });
+    setMoved(`Moved to the tab "${nameOf(toTab)}".`);
+    if (follow) setTabId(toTab);
+  };
+  const showCard = (cardId: string) => { const t = tabOfCard(tabs, cardId); if (t) setTabId(t.id); setSide({ v: "card", id: cardId }); setPane("edit"); };
 
   const key = (e: KeyboardEvent) => {
     if (!e.metaKey && !e.ctrlKey && !e.altKey) e.stopPropagation(); // plain keys belong to this screen, not to the shortcuts of the page behind it
@@ -99,7 +126,8 @@ export default function MobileConfigEditor({ id, onBack, onClose }: { id: number
   }
 
   const others = list ?? [];
-  const full = cards.length >= MAX_CARDS;
+  const full = !active || !canAddCard(tabs, active.id);
+  const fullWhy = cards.length >= MAX_CARDS ? `A tab holds up to ${MAX_CARDS} cards.` : `A dashboard holds up to ${MAX_TOTAL_CARDS} cards in all.`;
   return (
     <div ref={root} tabIndex={-1} className="mc" role="dialog" aria-label={`Edit ${d.name}`} onKeyDown={key} data-pane={pane}>
       <header className="mc-bar">
@@ -124,40 +152,58 @@ export default function MobileConfigEditor({ id, onBack, onClose }: { id: number
       {status === "error" && error && <div className="mc-banner" role="alert"><span>{error}</span><button type="button" className="btn" onClick={() => void useMobile.getState().flush()}>Try again</button></div>}
       <div className="mc-body">
         <section className="mc-side" aria-label="Edit">
-          {(sideNow.v === "cards" || sideNow.v === "settings" || sideNow.v === "phone") && (
+          {(sideNow.v === "cards" || sideNow.v === "tabs" || sideNow.v === "style" || sideNow.v === "settings" || sideNow.v === "phone") && (
             <div className="mc-tabs" role="tablist" aria-label="What to edit">
-              {([["cards", `Cards (${cards.length})`], ["settings", "Settings"], ["phone", "On your phone"]] as const).map(([t, label]) => (
+              {([["cards", `Cards (${everyCard.length})`], ["tabs", `Tabs (${tabs.length})`], ["style", "Style"], ["settings", "Settings"], ["phone", "Phone"]] as const).map(([t, label]) => (
                 <button key={t} type="button" role="tab" aria-selected={sideNow.v === t} onClick={() => setSide({ v: t })}>{label}</button>
               ))}
             </div>
           )}
-          {sideNow.v === "cards" && (
+          {sideNow.v === "cards" && active && (
             <div className="mc-pane">
-              {cards.length === 0 && <p className="mc-empty">No cards yet. Add one and it shows up on the phone on the right.</p>}
+              <MobileTabBar tabs={tabs} activeId={active.id} canAdd={canAddTab(tabs)} onSelect={setTabId} onAdd={() => { const t = newTab(tabs); edit({ tabs: addTab(tabs, t) }); setTabId(t.id); }} onDropCard={(cid, to) => sendCard(cid, to, false)} />
+              {moved && <p className="hint" role="status">{moved}</p>}
+              {cards.length === 0 && <p className="mc-empty">{tabs.length > 1 ? `No cards on "${active.name}" yet.` : "No cards yet."} Add one and it shows up in the preview.</p>}
               <MobileCardList cards={cards} columns={d.columns} onSelect={(cid) => setSide({ v: "card", id: cid })} onMove={(from, to) => setCards(moveCard(cards, from, to))} />
               <button type="button" className="btn primary mc-add" disabled={full} onClick={() => setSide({ v: "add" })}><PlusIcon size={14} aria-hidden />Add a card</button>
-              {full && <p className="hint">{`A dashboard holds up to ${MAX_CARDS} cards.`}</p>}
+              {full && <p className="hint">{fullWhy}</p>}
             </div>
           )}
           {sideNow.v === "add" && (
             <div className="mc-pane">
               <button type="button" className="btn mc-back" onClick={() => setSide({ v: "cards" })}><ArrowLeftIcon size={14} aria-hidden />Back to cards</button>
-              <MonoLabel>What kind of card?</MonoLabel>
+              <MonoLabel>{tabs.length > 1 && active ? `Add to "${active.name}": what kind of card?` : "What kind of card?"}</MonoLabel>
               <MobileAddCard onPick={addCard} />
             </div>
           )}
-          {sideNow.v === "card" && selected && (
+          {sideNow.v === "card" && selected && selectedTab && (
             <div className="mc-pane">
               <button type="button" className="btn mc-back" onClick={() => setSide({ v: "cards" })}><ArrowLeftIcon size={14} aria-hidden />Back to cards</button>
               <h3 className="mc-h">{cardTitle(selected) === MOBILE_CARDS[selected.kind].label ? cardTitle(selected) : `${MOBILE_CARDS[selected.kind].label}: ${cardTitle(selected)}`}</h3>
-              <MobileCardSettings key={selected.id} card={selected} columns={d.columns} planId={d.planId} selfId={d.id} others={others} onChange={patchCard} onDuplicate={() => duplicateCard(selected)} onRemove={() => removeCard(selected.id)} />
+              <MobileCardSettings
+                key={selected.id}
+                card={selected}
+                columns={d.columns}
+                planId={d.planId}
+                selfId={d.id}
+                others={others}
+                tabs={tabs}
+                tabId={selectedTab.id}
+                dashboardPad={d.style.cardPad}
+                onMoveToTab={(to) => sendCard(selected.id, to, true)}
+                onChange={patchCard}
+                onDuplicate={() => duplicateCard(selected)}
+                onRemove={() => removeCard(selected.id)}
+              />
             </div>
           )}
+          {sideNow.v === "tabs" && <div className="mc-pane"><MobileTabsPane tabs={tabs} layout={d.layout} onChange={(patch) => edit(patch)} onUndo={() => useMobile.getState().undo()} onPick={setTabId} /></div>}
+          {sideNow.v === "style" && <div className="mc-pane"><MobileStylePane style={d.style} motion={d.motion} onChange={(patch) => edit(patch)} /></div>}
           {sideNow.v === "settings" && <div className="mc-pane"><MobileSettings d={d} onChange={(patch) => edit(patch)} /></div>}
           {sideNow.v === "phone" && <div className="mc-pane"><MobileLink id={d.id} /></div>}
         </section>
         <section className="mc-preview" aria-label="Preview on a phone">
-          <MobilePreview dashboard={d} onCardTap={(cid) => { setSide({ v: "card", id: cid }); setPane("edit"); }} />
+          <MobilePreview dashboard={d} tabId={active?.id ?? ""} onTab={setTabId} onCardTap={showCard} />
         </section>
       </div>
     </div>

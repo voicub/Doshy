@@ -4,9 +4,12 @@ import { useId, useState } from "react";
 import { useActivePlan } from "@/lib/activePlan";
 import { useHomes } from "@/lib/homes";
 import { MAX_NAME } from "@/lib/mobile";
+import { useStore } from "@/lib/store";
+import { useEnergy } from "@/lib/useEnergy";
 import { MOBILE_TEMPLATES, type MobileTemplateId } from "@/lib/mobileTemplates";
 import { useMobile } from "@/lib/mobileStore";
 import { useHomeId } from "@/lib/useHomeId";
+import MobileTemplateSketch from "./MobileTemplateSketch";
 import MonoLabel from "./MonoLabel";
 
 /** Start a new mobile dashboard: pick a template (a blank one is the first), name it, say which plan's rooms it may use. Creating opens it in the editor. */
@@ -17,7 +20,7 @@ export default function MobileNewForm({ onCreated, onCancel }: { onCreated: (id:
   const activePlan = useActivePlan((s) => s.id);
   const screenHome = useHomeId();
   const homes = useHomes((s) => s.homes);
-  const [template, setTemplate] = useState<MobileTemplateId>("overview");
+  const [template, setTemplate] = useState<MobileTemplateId>("command-center");
   const [name, setName] = useState("");
   const [plan, setPlan] = useState<number | null>(activePlan);
   const [busy, setBusy] = useState(false);
@@ -28,7 +31,9 @@ export default function MobileNewForm({ onCreated, onCancel }: { onCreated: (id:
     setBusy(true);
     setProblem(null);
     // with only the main home nothing is sent about homes (there is no choice to make); otherwise the new dashboard belongs to the home on screen
-    const made = await useMobile.getState().create({ template, name: name.trim() || undefined, planId: plan, ...(homes.length > 0 ? { haConnection: screenHome } : {}) });
+    // the live states and energy sources let a template come filled with this home's own sensors
+    const smart = { states: useStore.getState().states, energy: useEnergy.getState().sources, dashboards: useMobile.getState().list ?? [] };
+    const made = await useMobile.getState().create({ template, name: name.trim() || undefined, planId: plan, ...(homes.length > 0 ? { haConnection: screenHome } : {}) }, smart);
     setBusy(false);
     if (made) onCreated(made.id);
     else setProblem(useMobile.getState().error ?? "The dashboard could not be created.");
@@ -41,6 +46,7 @@ export default function MobileNewForm({ onCreated, onCancel }: { onCreated: (id:
       <div className="mc-tiles" role="radiogroup" aria-label="Start from">
         {MOBILE_TEMPLATES.map((t) => (
           <button key={t.id} type="button" role="radio" aria-checked={template === t.id} className="mc-tile" onClick={() => setTemplate(t.id)}>
+            <MobileTemplateSketch id={t.id} />
             <b>{t.label}</b>
             <small>{t.hint}</small>
           </button>

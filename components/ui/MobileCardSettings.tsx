@@ -2,9 +2,11 @@
 import { CopyIcon, TrashIcon } from "@phosphor-icons/react";
 import { useId, useState } from "react";
 import { useEchoText } from "./useEchoText";
-import { MAX_ENTITIES, MAX_ROOMS, MAX_TITLE, type MobileCard, type MobileOption, type MobileSummary } from "@/lib/mobile";
+import { MAX_ENTITIES, MAX_ROOMS, MAX_TITLE, type MobileCard, type MobileOption, type MobileSummary, type MobileTab } from "@/lib/mobile";
 import { MOBILE_CARDS, cardOption, type CardOption } from "@/lib/mobileCards";
 import { shortcutTargets, toggled } from "@/lib/mobileConfigText";
+import MobileCardLook from "./MobileCardLook";
+import MobileEmbedPicker from "./MobileEmbedPicker";
 import MobileEntityMulti from "./MobileEntityMulti";
 import MonoLabel from "./MonoLabel";
 import { useMobileRooms } from "./useMobileRooms";
@@ -16,6 +18,11 @@ export type CardSettingsProps = {
   /** The dashboard being edited and the others: a Shortcuts card can open any of the others. */
   selfId: number;
   others: readonly MobileSummary[];
+  /** every tab, the one this card is on, and the dashboard's own card padding (for the card's own look) */
+  tabs: readonly MobileTab[];
+  tabId: string;
+  dashboardPad: number;
+  onMoveToTab: (tabId: string) => void;
   onChange: (next: MobileCard) => void;
   onDuplicate: () => void;
   onRemove: () => void;
@@ -109,7 +116,7 @@ function LinkTicks({ card, planId, selfId, others, onChange }: { card: MobileCar
 }
 
 /** Everything one card can be told: title, width, what it shows and its kind's own options. Changes apply at once (the preview and the saving follow). */
-export default function MobileCardSettings({ card, columns, planId, selfId, others, onChange, onDuplicate, onRemove }: CardSettingsProps) {
+export default function MobileCardSettings({ card, columns, planId, selfId, others, tabs, tabId, dashboardPad, onMoveToTab, onChange, onDuplicate, onRemove }: CardSettingsProps) {
   const spec = MOBILE_CARDS[card.kind];
   const titleId = useId();
   const [title, setTitle] = useEchoText(card.title ?? "");
@@ -140,7 +147,7 @@ export default function MobileCardSettings({ card, columns, planId, selfId, othe
       )}
       {spec.needs === "entities" && (
         <>
-          <MobileEntityMulti label={spec.label} value={card.entities ?? []} domains={spec.domains ?? []} max={MAX_ENTITIES} onChange={(entities) => onChange({ ...card, entities })} />
+          <MobileEntityMulti label={spec.label} value={card.entities ?? []} domains={spec.domains ?? []} max={spec.maxEntities ?? MAX_ENTITIES} onChange={(entities) => onChange({ ...card, entities })} />
           {emptyNote && (card.entities?.length ?? 0) === 0 && <p className="hint">{emptyNote}</p>}
         </>
       )}
@@ -151,7 +158,9 @@ export default function MobileCardSettings({ card, columns, planId, selfId, othe
         </>
       )}
       {spec.needs === "links" && <LinkTicks card={card} planId={planId} selfId={selfId} others={others} onChange={(roomIds) => onChange({ ...card, roomIds })} />}
-      {spec.options.map((o) => <OptionField key={o.key} spec={o} card={card} onSet={setOption} />)}
+      {spec.needs === "dashboard" && <MobileEmbedPicker card={card} selfId={selfId} others={others} onChange={(options) => onChange({ ...card, options })} />}
+      {spec.options.filter((o) => !o.hidden && !(card.kind === "gauge" && (o.key === "lo" || o.key === "hi") && cardOption(card, "zones") === "none")).map((o) => <OptionField key={o.key} spec={o} card={card} onSet={setOption} />)}
+      <MobileCardLook card={card} tabs={tabs} tabId={tabId} dashboardPad={dashboardPad} onChange={onChange} onMoveToTab={onMoveToTab} />
       <div className="mc-actions">
         <button type="button" className="btn" onClick={onDuplicate}><CopyIcon size={14} aria-hidden />Duplicate card</button>
         <button type="button" className="btn danger" onClick={onRemove}><TrashIcon size={14} aria-hidden />Remove card</button>

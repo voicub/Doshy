@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
 import type { HAState } from "@/lib/ha";
 import { snapTarget } from "@/lib/climate";
+import { dialAngle, dialFraction, dialOffset } from "@/lib/mobileDial";
+import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, isGone, readingText, shortNumber, stateWords } from "@/lib/mobileView";
 import { sendTarget } from "../mobileActions";
+import { useTween } from "../motion";
 import { useMobile, type CardProps } from "../mobileCtx";
 import { Empty } from "../Tile";
 
@@ -13,8 +16,26 @@ const SEND_MS = 700;
 
 const ACTION_WORDS: Record<string, string> = { heating: "Heating", cooling: "Cooling", idle: "Idle", off: "Off", drying: "Drying", fan: "Fan" };
 
+type Limits = { min: number; max: number };
+
+/** The target as an arc (it glides when the target moves) and the room's temperature as a dot on the same scale. The number inside is the target. */
+function Dial({ target, current, limits, action, unit }: { target: number; current: number | undefined; limits: Limits; action: string | undefined; unit: string }) {
+  const arc = useTween(dialFraction(target, limits.min, limits.max));
+  const dot = useTween(current === undefined ? 0 : dialFraction(current, limits.min, limits.max));
+  return (
+    <div className="mv-dial" data-action={action}>
+      <svg viewBox="0 0 80 80" aria-hidden>
+        <circle className="mv-dial-track" cx="40" cy="40" r="34" pathLength="100" strokeDasharray="75 100" transform="rotate(135 40 40)" />
+        <circle className="mv-dial-fill" cx="40" cy="40" r="34" pathLength="100" strokeDasharray="75 100" strokeDashoffset={dialOffset(arc)} transform="rotate(135 40 40)" />
+        {current !== undefined && <circle className="mv-dial-dot" cx="74" cy="40" r="4" style={{ transform: `rotate(${dialAngle(dot)}deg)` }} />}
+      </svg>
+      <output className="mv-target" aria-live="polite">{shortNumber(target)}{unit.startsWith("°") ? unit : ` ${unit}`}</output>
+    </div>
+  );
+}
+
 /** One thermostat: what it measures, the target with - and +. Presses add up; one request goes out when they stop. */
-function Thermostat({ id, st }: { id: string; st: HAState | undefined }) {
+function Thermostat({ id, st, dial }: { id: string; st: HAState | undefined; dial: boolean }) {
   const { preview, openDevice } = useMobile();
   const [draft, setDraft] = useState<number | null>(null);
   const timer = useRef(0);
@@ -25,9 +46,10 @@ function Thermostat({ id, st }: { id: string; st: HAState | undefined }) {
   const target = draft ?? a?.temperature;
   const step = a?.target_temp_step ?? 0.5;
   const unit = a?.temperature_unit ?? "°C";
+  const limits = { min: a?.min_temp ?? 7, max: a?.max_temp ?? 35 };
   const press = (by: number) => {
     if (preview || typeof target !== "number") return;
-    const next = snapTarget(target + by, step, a?.min_temp ?? 7, a?.max_temp ?? 35);
+    const next = snapTarget(target + by, step, limits.min, limits.max);
     setDraft(next);
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void sendTarget(id, next).then(() => setDraft(null)), SEND_MS);
@@ -42,7 +64,7 @@ function Thermostat({ id, st }: { id: string; st: HAState | undefined }) {
       {!gone && typeof target === "number" && (
         <div className="mv-step" role="group" aria-label={`Target temperature of ${name}`}>
           <button type="button" className="mv-btn" aria-label="Lower the target" disabled={preview} onClick={() => press(-step)}><MinusIcon size={18} weight="bold" /></button>
-          <output className="mv-target" aria-live="polite">{shortNumber(target)}{unit.startsWith("°") ? unit : ` ${unit}`}</output>
+          {dial ? <Dial target={target} current={a?.current_temperature} limits={limits} action={a?.hvac_action} unit={unit} /> : <output className="mv-target" aria-live="polite">{shortNumber(target)}{unit.startsWith("°") ? unit : ` ${unit}`}</output>}
           <button type="button" className="mv-btn" aria-label="Raise the target" disabled={preview} onClick={() => press(step)}><PlusIcon size={18} weight="bold" /></button>
         </div>
       )}
@@ -50,10 +72,11 @@ function Thermostat({ id, st }: { id: string; st: HAState | undefined }) {
   );
 }
 
-/** Thermostats: now and target. Opens the full thermostat (modes, presets) from the name. */
+/** Thermostats: now and target, as a dial or compactly. Opens the full thermostat (modes, presets) from the name. */
 export default function ClimateCard({ card }: CardProps) {
   const { home } = useMobile();
   const ids = cardEntities(card, home);
+  const dial = cardOption(card, "variant") !== "compact";
   if (!ids.length) return <Empty>No thermostat found.</Empty>;
-  return <div className="mv-tiles" data-n="1">{ids.map((id) => <Thermostat key={id} id={id} st={home.states[id]} />)}</div>;
+  return <div className="mv-tiles" data-n="1">{ids.map((id) => <Thermostat key={id} id={id} st={home.states[id]} dial={dial} />)}</div>;
 }

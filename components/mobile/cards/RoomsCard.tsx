@@ -12,6 +12,7 @@ export default function RoomsCard({ card }: CardProps) {
   const tiles = roomTiles(card, home);
   const everyLight = tiles.flatMap((t) => t.lights);
   const anyOn = tiles.some((t) => t.lightsOn > 0);
+  const strip = cardOption(card, "variant") === "strip";
   if (!tiles.length) return <Empty>No rooms found. Link a plan, or add areas in Home Assistant.</Empty>;
   return (
     <>
@@ -20,9 +21,9 @@ export default function RoomsCard({ card }: CardProps) {
           <LightbulbIcon size={18} weight={anyOn ? "fill" : "regular"} aria-hidden />{anyOn ? "All lights off" : "All lights on"}
         </button>
       )}
-      <Tiles>
+      <Tiles list={strip}>
         {tiles.map((t) => (
-          <div key={t.id} className="mv-tile mv-room" data-on={t.lightsOn ? "1" : undefined}>
+          <div key={t.id} className="mv-tile mv-room" data-on={t.lightsOn ? "1" : undefined} data-strip={strip ? "1" : undefined}>
             {planId !== null && home.plan?.rooms.some((r) => r.id === t.id) ? (
               <button type="button" className="mv-main" disabled={preview} aria-label={`${t.name}. Open this room in 3D`} onClick={() => go(`room:${t.id}`)}>
                 <span className="mv-txt"><b>{t.name}</b><small>{[t.temp, t.humidity].filter(Boolean).join(" · ") || "No readings"}</small></span>

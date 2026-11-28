@@ -6,6 +6,7 @@ import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, compass, dayLabel, domainOf, forecastDate, isGone, nameOf, rangeBar, shortNumber, uvWords, weatherMood, weatherWords } from "@/lib/mobileView";
 import type { ForecastRow, ForecastType } from "@/lib/weatherClient";
 import { useMobile, type CardProps } from "../mobileCtx";
+import { Tween } from "../Reveal";
 import { Empty } from "../Tile";
 import { useForecast } from "../useForecast";
 import { useNowTick } from "../useNowTick";
@@ -76,13 +77,16 @@ function Daily({ rows, days, now }: { rows: ForecastRow[]; days: number; now: nu
   );
 }
 
+const degrees = (n: number): string => `${shortNumber(n)}°`;
+
 /** Weather as a hero: the sky behind it, a big temperature, what it feels like, measured details, the next hours and days. Forecasts come from /api/ha/weather. */
 export default function WeatherCard({ card }: CardProps) {
   const { home } = useMobile();
   const now = useNowTick();
   const id = cardEntities(card, home)[0];
   const st = id ? home.states[id] : undefined;
-  const kind = String(cardOption(card, "forecast") ?? "daily");
+  const compact = cardOption(card, "variant") === "compact";
+  const kind = compact ? "none" : String(cardOption(card, "forecast") ?? "daily");
   const wantDaily = kind === "daily" || kind === "both";
   const wantHourly = kind === "hourly" || kind === "both";
   const days = Math.max(3, Math.min(7, Number(cardOption(card, "days")) || 5));
@@ -101,11 +105,11 @@ export default function WeatherCard({ card }: CardProps) {
       <div className="mvw-now">
         <Glyph className="mvw-glyph" size={64} weight="duotone" aria-hidden />
         <div>
-          <p className="mvw-temp" aria-label={a.temperature !== undefined ? `${shortNumber(a.temperature)} ${unit}` : "No temperature"}>{a.temperature !== undefined ? `${shortNumber(a.temperature)}°` : "n/a"}</p>
+          <p className="mvw-temp" aria-label={a.temperature !== undefined ? `${shortNumber(a.temperature)} ${unit}` : "No temperature"}>{a.temperature !== undefined ? <Tween value={a.temperature} format={degrees} /> : "n/a"}</p>
           <p className="mvw-cond">{weatherWords(st.state)}{a.apparent_temperature !== undefined && <span> · feels like {shortNumber(a.apparent_temperature)}°</span>}</p>
         </div>
       </div>
-      {cardOption(card, "detail") !== false && (
+      {!compact && cardOption(card, "detail") !== false && (
         <ul className="mvw-tiles" aria-label="Details">
           {details(st, daily.rows[0]?.precipitationProbability ?? null).map((d) => (
             <li key={d.key}><d.Glyph size={18} aria-hidden /><span>{d.label}</span><b>{d.value}{d.unit && <em>{d.unit}</em>}</b>{d.sub && <small>{d.sub}</small>}</li>
@@ -118,7 +122,7 @@ export default function WeatherCard({ card }: CardProps) {
     </>
   );
   return (
-    <div className="mvw" data-mood={mood}>
+    <div className="mvw" data-mood={mood} data-compact={compact ? "1" : undefined}>
       <WeatherBackdrop mood={mood} />
       <div className="mvw-body">{body}</div>
     </div>

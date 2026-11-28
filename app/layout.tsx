@@ -3,6 +3,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import "./theme-tokens.css";
 import "./theme-legacy.css";
+import "./layers.css";
 import "./globals.css";
 import "./theme-light.css";
 // The telemetry (.t-*) and device-card (.dc*) rules sit at the same specificity as rules in the inbox, laundry, curtain and compact-chrome sheets that restyle them, so these two must load before every component sheet (the .t-btn / .t-inbox gap, .lc, .dc / .wc gap, ...). Importing them from their components would put them after those sheets.

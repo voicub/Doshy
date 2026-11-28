@@ -1,7 +1,7 @@
 /* The Map: a full-screen overlay (MapScreen.tsx) with the picture tiles (MapView.tsx), zones and people drawn over them (MapZones.tsx, MapPersons.tsx).
    Colours come from the theme tokens only; person colours are data colours set as --person. The side panel and forms are in mapSide.css. */
 
-.map-screen { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--bg); color: var(--text); outline: none; }
+.map-screen { position: fixed; inset: 0; z-index: var(--z-fullscreen); display: flex; flex-direction: column; background: var(--bg); color: var(--text); outline: none; }
 .map-bar { flex: none; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 8px 0 14px; border-width: 0 0 1px; border-radius: 0; background: var(--panel-solid); backdrop-filter: none; }
 .map-title { color: var(--accent); margin-right: auto; }
 .map-bar .seg { border: 1px solid var(--accent-line); border-radius: var(--r); padding: 2px; gap: 2px; }

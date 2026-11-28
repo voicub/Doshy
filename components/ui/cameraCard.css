@@ -1,5 +1,5 @@
 /* Camera card: live snapshot popover (CameraCard) */
-.camcard { position: absolute; z-index: 48; width: 340px; animation: rise 0.18s var(--ease); }
+.camcard { position: absolute; z-index: var(--z-card); width: 340px; animation: rise 0.18s var(--ease); }
 .camcard.center { left: 50%; bottom: 92px; transform: translateX(-50%); }
 .camcard.big { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(92vw, 960px); animation: none; }
 .cc { gap: 10px; padding: 12px 14px 14px; background: var(--panel); max-height: calc(100vh - 120px); overflow-y: auto; }

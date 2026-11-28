@@ -31,7 +31,7 @@ html[data-ui-size]:not([data-ui-size="normal"]) :is(.chrome, .hud.disp) { zoom: 
 html[data-saver] .chrome { visibility: hidden; }
 
 /* No hover on a touch screen: a tapped control would stay "hovered" until the next tap elsewhere, which reads as selected. These put the shared controls from globals.css back to their resting look
-   (the values mirror the base rules there; pressed / active / lit states are left alone). The hover-only dock labels already show on press (globals.css, `.tip:active`). Panel-specific hover rules belong to their panels. */
+   (the values mirror the base rules there; pressed / active / lit states are left alone). The hover-only dock labels already show on press (components/ui/TipLayer.tsx). Panel-specific hover rules belong to their panels. */
 @media (hover: none) {
   .seg button:not([aria-pressed="true"]):hover, .tab:not(.active):hover { color: var(--muted); }
   .t-btn:not([aria-pressed="true"]):hover, .icon-btn:hover { color: var(--muted); background: none; }

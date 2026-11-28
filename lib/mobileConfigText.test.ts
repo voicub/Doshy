@@ -12,6 +12,10 @@ test("a card row says what the card shows", () => {
   assert.equal(cardSummary({ kind: "energy" }), "Energy");
   assert.equal(cardSummary({ kind: "note", options: { text: "Wi-Fi: hunter2" } }), "Wi-Fi: hunter2");
   assert.equal(cardSummary({ kind: "note" }), "Empty note");
+  assert.equal(cardSummary({ kind: "embed" }), "Pick a dashboard to show");
+  assert.equal(cardSummary({ kind: "embed", options: { dashboard: 4, tab: "" } }), "Shows another dashboard");
+  assert.equal(cardSummary({ kind: "graph", entities: ["sensor.a", "sensor.b"] }), "2 devices");
+  assert.equal(cardSummary({ kind: "clock" }), "Clock");
 });
 
 test("ticking keeps the order you ticked in", () => {

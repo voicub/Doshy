@@ -18,7 +18,7 @@
 .ps-chip.compact[aria-expanded="true"] { box-shadow: inset 0 -2px 0 var(--accent); }
 
 /* ---------- the list of plans (popover and sheet) ---------- */
-.ps-pop { position: absolute; z-index: 60; top: calc(100% + 10px); left: 0; display: flex; flex-direction: column; width: 340px; max-height: calc(100 * var(--vh, 1vh) - var(--top) - 70px); padding: 6px; background: rgb(var(--panel-rgb) / 0.96); --l: 6px; }
+.ps-pop { position: absolute; z-index: var(--z-menu); top: calc(100% + 10px); left: 0; display: flex; flex-direction: column; width: 340px; max-height: calc(100 * var(--vh, 1vh) - var(--top) - 70px); padding: 6px; background: rgb(var(--panel-rgb) / 0.96); --l: 6px; }
 .ps-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow-y: auto; }
 .ps-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 8px; border: 1px solid transparent; border-radius: var(--r); text-align: left; color: var(--text); transition: background 0.15s, border-color 0.15s; }
 .ps-row:hover:not(:disabled) { background: var(--accent-soft); }
@@ -54,7 +54,7 @@ html:not([data-vp="regular"]) .ps-sheet .ps-foot { position: sticky; bottom: 0; 
 
 /* ---------- the plan manager ---------- */
 .hud.pm { background: var(--panel); }
-.pm { z-index: 46; width: 400px; gap: 12px; }
+.pm { z-index: var(--z-panel); width: 400px; gap: 12px; }
 .pm-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 2px; }
 .pm-top { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .pm-invite { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px dashed var(--accent-line); border-radius: var(--r); background: var(--shade-25); }
@@ -128,7 +128,7 @@ html:not([data-vp="regular"]) .pm :is(.pc-meta, .pc-badge, .pc-why, .pf-tile sma
 html[data-vp="tiny"][data-orient="portrait"] .pc-main { grid-template-columns: 96px minmax(0, 1fr); }
 
 /* ---------- messages over the screen ---------- */
-.pn-stack { position: absolute; z-index: 57; top: calc(var(--top) + 44px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px); pointer-events: none; }
+.pn-stack { position: absolute; z-index: var(--z-toast); top: calc(var(--top) + 44px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px); pointer-events: none; }
 .pn { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; max-width: 100%; padding: 8px 10px 8px 14px; background: rgb(var(--panel-rgb) / 0.96); font-size: 12px; line-height: 1.4; pointer-events: auto; --l: 6px; }
 .pn.warn { border-color: rgb(var(--bad-rgb) / 0.6); }
 .pn span { min-width: 0; overflow-wrap: anywhere; user-select: text; }

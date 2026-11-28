@@ -4,6 +4,7 @@ import { cardOption } from "@/lib/mobileCards";
 import { useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useEnergyDay } from "@/lib/useEnergyDay";
 import { useMobile, type CardProps } from "../mobileCtx";
+import { Tween } from "../Reveal";
 import { Empty } from "../Tile";
 
 /** "850 W", "1.25 kW". */
@@ -28,7 +29,7 @@ export default function EnergyCard({ card }: CardProps) {
   return (
     <div className="mv-energy">
       <p className="mv-big" aria-label={now.houseW === undefined ? "House use unknown" : `The house uses ${watts(now.houseW)}`}>
-        {now.houseW === undefined ? "n/a" : watts(now.houseW)}<small>the house uses now</small>
+        {now.houseW === undefined ? "n/a" : <Tween value={now.houseW} format={watts} intro />}<small>the house uses now</small>
       </p>
       <dl className="mv-facts">
         {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

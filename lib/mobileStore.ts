@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { ApiError, NetError } from "./dbApi.ts";
-import { MAX_NAME, cleanMobileDashboard, type MobileDashboard, type MobileSummary } from "./mobile.ts";
+import { MAX_NAME, allCards, cleanMobileDashboard, type MobileDashboard, type MobileSummary } from "./mobile.ts";
 import {
   MobileConflict,
   createMobile,
@@ -13,6 +13,8 @@ import {
   undeleteMobile,
   type NewMobileBody,
 } from "./mobileApi.ts";
+import type { SmartContext } from "./mobileSmart.ts";
+import { buildTemplate } from "./mobileTemplates.ts";
 import { diffDraft, draftOf, emptyHistory, recordEdit, redoStep, undoStep, type Draft, type History } from "./mobileHistory.ts";
 
 /**
@@ -41,7 +43,8 @@ type MobileState = {
   /** Load dashboard `id` as the draft (clears undo). Resolves false when it cannot be loaded (`error` says why). */
   open: (id: number) => Promise<boolean>;
   close: () => void;
-  create: (input: NewMobileBody) => Promise<MobileDashboard | null>;
+  /** Create from a template. With `smart` (the live states) the new dashboard comes filled with the home's own entities (lib/mobileSmart.ts). */
+  create: (input: NewMobileBody, smart?: SmartContext) => Promise<MobileDashboard | null>;
   edit: (patch: Partial<Draft>) => void;
   undo: () => void;
   redo: () => void;
@@ -108,9 +111,18 @@ export const useMobile = create<MobileState>((set, get) => {
       set({ current: null, status: "idle", error: null, conflict: null, canUndo: false, canRedo: false });
     },
 
-    create: async (input) => {
+    create: async (input, smart) => {
       try {
-        const d = await createMobile(input);
+        let d = await createMobile(input);
+        if (smart && input.template) {
+          // the server made the template without knowing the home: draw it again with the states, keeping the rooms it linked
+          const rooms = (allCards(d).find((c) => c.kind === "rooms")?.roomIds ?? []).map((id) => ({ id, name: "" }));
+          try {
+            d = await saveMobile(d.id, d.rev, { tabs: buildTemplate(input.template, rooms, smart).tabs });
+          } catch {
+            // the dashboard exists and works: its graphs and gauges pick for themselves when drawn (autoFill), so a failed fill is not a failed create
+          }
+        }
         await refreshList();
         return d;
       } catch (e) {

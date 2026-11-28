@@ -1,0 +1,76 @@
+"use client";
+import { createContext, useEffect, useMemo, type ReactNode, type Ref } from "react";
+import { useAreas } from "@/lib/haAreas";
+import { DEFAULT_STYLE, type MobileAccent, type MobileDashboard, type MobileDensity, type MobileLayout, type MobileMotion, type MobileStyle } from "@/lib/mobile";
+import { styleVars } from "@/lib/mobileLayout";
+import type { Home } from "@/lib/mobileView";
+import { useStore } from "@/lib/store";
+import { MobileContext, type MobileCtx } from "./mobileCtx";
+import { goTo, openDeviceCard } from "./mobileNav";
+import { MotionProvider, useMotionLevel } from "./motion";
+import { useLinkedPlan } from "./useLinkedPlan";
+import "./mobile.css";
+import "./mobileLook.css";
+import "./mobileLayout.css";
+
+export type GridDashboard = Pick<MobileDashboard, "columns" | "planId" | "haConnection" | "tabs"> & {
+  /** the dashboard's id: an embedded dashboard may not contain itself, and the viewer remembers the open tab per id */
+  id?: number;
+  layout?: MobileLayout;
+  style?: MobileStyle;
+  motion?: MobileMotion;
+  accent?: MobileAccent;
+  density?: MobileDensity;
+  view?: MobileDashboard["view"];
+};
+
+/** The dashboards the one being drawn sits inside (outermost first), so an Embed card can refuse a loop and too deep a stack (`embedAllowed`). */
+export const EmbedChain = createContext<readonly number[]>([]);
+
+const noop = () => undefined;
+
+type Props = {
+  dashboard: GridDashboard;
+  preview?: boolean;
+  /** drawn inside another dashboard's Embed card: same live home, its own look */
+  embedChain?: readonly number[];
+  rootRef?: Ref<HTMLDivElement>;
+  children: ReactNode;
+};
+
+/**
+ * Everything a dashboard's cards share: the live home (states, areas, linked plan), the motion ceiling, the style as CSS variables and the `.mv` root the
+ * stylesheets key off. The viewer page, the configurator's preview and an Embed card each wrap their cards in one.
+ */
+export default function MobileScope({ dashboard, preview = false, embedChain = [], rootRef, children }: Props) {
+  const states = useStore((s) => s.states);
+  const areas = useAreas((s) => s.areas);
+  const entityArea = useAreas((s) => s.entityArea);
+  const plan = useLinkedPlan(dashboard.planId);
+  useEffect(() => void useAreas.getState().load(), []);
+  const ceiling = dashboard.motion ?? "full";
+  const level = useMotionLevel(ceiling);
+  const style = dashboard.style ?? DEFAULT_STYLE;
+  const density = dashboard.density ?? "comfortable";
+
+  const home = useMemo<Home>(() => ({ states, plan, areas, entityArea }), [states, plan, areas, entityArea]);
+  const { planId } = dashboard;
+  const ctx = useMemo<MobileCtx>(
+    () => ({ preview, home, planId, openDevice: preview ? noop : openDeviceCard, go: preview ? noop : (token) => goTo(token, planId, plan) }),
+    [preview, home, planId, plan],
+  );
+  const chain = useMemo(() => (dashboard.id ? [...embedChain, dashboard.id] : embedChain), [embedChain, dashboard.id]);
+  const vars = useMemo(() => styleVars(style, density), [style, density]);
+
+  return (
+    <MotionProvider ceiling={ceiling}>
+      <EmbedChain value={chain}>
+        <MobileContext value={ctx}>
+          <div ref={rootRef} className="mv" style={vars} data-accent={dashboard.accent || undefined} data-density={density} data-preview={preview ? "1" : undefined} data-motion={level !== "off" ? "1" : undefined} data-glass={style.glass ? "1" : "0"} data-glow={style.glow}>
+            {children}
+          </div>
+        </MobileContext>
+      </EmbedChain>
+    </MotionProvider>
+  );
+}

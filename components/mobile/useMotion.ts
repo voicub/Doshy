@@ -1,7 +1,7 @@
 "use client";
-import { useQuality } from "@/lib/quality";
+import { useMotionLevel } from "./motion";
 
-/** Animation, glow and blur are for Balanced and up; Eco and Light draw the same picture still (and prefers-reduced-motion switches it off in the stylesheet). */
+/** Blur, glow transitions and springs are for any level above "off" (Balanced and up, the dashboard allows it, no reduced-motion): see components/mobile/motion.ts. */
 export function useMotion(): boolean {
-  return useQuality((s) => s.tier === "medium" || s.tier === "high" || s.tier === "ultra");
+  return useMotionLevel() !== "off";
 }

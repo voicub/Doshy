@@ -53,6 +53,12 @@ export function coverDo(id: string, service: "open_cover" | "close_cover" | "sto
   void send(nameOf(id), { domain: "cover", service, entity_id: id });
 }
 
+/** Move a blind or curtain to a position (0 closed .. 100 open), shown at once; the next poll confirms it. */
+export function setCoverPosition(id: string, pct: number) {
+  patchState(id, { current_position: pct });
+  void send(nameOf(id), { domain: "cover", service: "set_cover_position", entity_id: id, data: { position: pct } });
+}
+
 /** Send a thermostat's target (already inside its limits). Resolves to whether Home Assistant took it. */
 export async function sendTarget(id: string, next: number): Promise<boolean> {
   patchState(id, { temperature: next });

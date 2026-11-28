@@ -4,6 +4,7 @@ import { entitiesOfRoom, type HaArea } from "./haAreas.ts";
 import type { HAState } from "./ha.ts";
 import type { MobileCard } from "./mobile.ts";
 import { MOBILE_CARDS } from "./mobileCards.ts";
+import { autoFill } from "./mobileSmart.ts";
 import { roomItems, roomLightEntities } from "./rooms.ts";
 import { scenesOf } from "./scenes.ts";
 import type { Item, Level, Plan, Room } from "./types.ts";
@@ -76,6 +77,16 @@ export function cardEntities(card: MobileCard, home: Home): string[] {
   if (spec.emptyMeans === null) return [];
   const all = Object.keys(home.states).filter(live).sort(sort);
   return card.kind === "weather" ? all.slice(0, 1) : all.slice(0, ALL_CAP);
+}
+
+/**
+ * The card to draw: itself, or for a Graph, Gauge, Stat or Sensors card with nothing picked the best pick the home offers (lib/mobileSmart.ts), so it is never an empty
+ * box. `auto` says so, for the small "Auto: change in the editor" line. What the card sets itself (options) always wins over the pick's defaults.
+ */
+export function autoCard(card: MobileCard, home: Home): { card: MobileCard; auto: boolean } {
+  const fill = autoFill(card, { states: home.states });
+  if (!fill?.entities?.length) return { card, auto: false };
+  return { card: { ...card, entities: fill.entities, options: { ...fill.options, ...card.options } }, auto: true };
 }
 
 // ---- words for a state -----------------------------------------------------------------------------------------------------

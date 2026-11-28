@@ -2,8 +2,11 @@
 import { Component, type ErrorInfo, type KeyboardEvent, type ReactNode } from "react";
 import { cardIcon } from "@/components/ui/mobileCardIcons";
 import type { MobileCard } from "@/lib/mobile";
-import { cardTitle } from "@/lib/mobile";
+import { cardCssVars, cardTitle } from "@/lib/mobile";
 import { MOBILE_CARDS } from "@/lib/mobileCards";
+import { useMotionLevel } from "./motion";
+import "./mobileMotion.css";
+import "./mobileVariants.css";
 
 /** One card that cannot be drawn (a hand-edited or newer saved card) must not blank the whole dashboard. */
 class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -24,13 +27,14 @@ type Props = { card: MobileCard; span: number; /** the configurator's preview: t
 /** The frame of a card: its icon and title, `span` columns wide. In the preview the whole card selects itself instead of working. */
 export default function CardFrame({ card, span, preview, onTap, children }: Props) {
   const title = cardTitle(card);
+  const level = useMotionLevel();
   const Glyph = cardIcon(MOBILE_CARDS[card.kind].icon);
   const select = () => onTap?.(card.id);
   const key = (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); }
   };
   return (
-    <section className="mv-card" data-kind={card.kind} style={{ gridColumn: `span ${span}` }} {...(preview ? { role: "button", tabIndex: 0, "aria-label": `Edit the ${title} card`, onClick: select, onKeyDown: key } : { "aria-label": title })}>
+    <section className="mv-card" data-kind={card.kind} data-accent={card.accent} data-mlevel={level} style={{ gridColumn: `span ${span}`, ...cardCssVars(card) }} {...(preview ? { role: "button", tabIndex: 0, "aria-label": `Edit the ${title} card`, onClick: select, onKeyDown: key } : { "aria-label": title })}>
       <header className="mv-card-h"><Glyph size={16} aria-hidden /><h2>{title}</h2></header>
       <div className="mv-card-b" inert={preview}><Guard>{children}</Guard></div>
     </section>

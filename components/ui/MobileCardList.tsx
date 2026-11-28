@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { cardTitle, type MobileCard } from "@/lib/mobile";
 import { MOBILE_CARDS } from "@/lib/mobileCards";
 import { cardSummary } from "@/lib/mobileConfigText";
+import { CARD_DRAG } from "./MobileTabBar";
 import { cardIcon } from "./mobileCardIcons";
 
 /**
- * The cards of the dashboard, in order. Reorder by dragging the grip (mouse) or with Move up / Move down (keyboard and touch); a row opens that card's settings.
+ * The cards of the dashboard, in order. Reorder by dragging the grip (mouse) or with Move up / Move down (keyboard and touch); a row opens that card's settings. A row dragged onto a tab chip (MobileTabBar) moves to that tab.
  * Native drag and drop does not start from a finger, which is why the two buttons are always there.
  */
 export default function MobileCardList({ cards, columns, onSelect, onMove }: { cards: readonly MobileCard[]; columns: number; onSelect: (id: string) => void; onMove: (from: number, to: number) => void }) {
@@ -40,7 +41,7 @@ export default function MobileCardList({ cards, columns, onSelect, onMove }: { c
             data-dragging={drag === i}
             data-over={over === i && drag !== null && drag !== i ? (drag < i ? "after" : "before") : undefined}
             draggable
-            onDragStart={(e) => { from.current = i; setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", card.id); }}
+            onDragStart={(e) => { from.current = i; setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", card.id); e.dataTransfer.setData(CARD_DRAG, card.id); }}
             onDragOver={(e) => { if (from.current === null) return; e.preventDefault(); setOver(i); }}
             onDrop={(e) => { e.preventDefault(); if (from.current !== null && from.current !== i) onMove(from.current, i); end(); }}
             onDragEnd={end}

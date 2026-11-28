@@ -13,7 +13,8 @@ import { Empty, Slider } from "../Tile";
 export default function MediaCard({ card }: CardProps) {
   const { home, preview, openDevice } = useMobile();
   const ids = cardEntities(card, home);
-  const volume = cardOption(card, "volume") === true;
+  const compact = cardOption(card, "variant") === "compact";
+  const volume = !compact && cardOption(card, "volume") === true;
   if (!ids.length) return <Empty>No players found.</Empty>;
   return (
     <div className="mv-tiles" data-n="1">
@@ -26,10 +27,11 @@ export default function MediaCard({ card }: CardProps) {
         const f = featuresOf(st?.attributes.supported_features);
         const art = !preview && st?.attributes.entity_picture && playing ? mediaImageUrl(id, st.attributes.entity_picture) : null;
         return (
-          <div key={id} className="mv-tile mv-media" data-on={playing ? "1" : undefined} data-gone={gone ? "1" : undefined}>
+          <div key={id} className="mv-tile mv-media" data-on={playing ? "1" : undefined} data-gone={gone ? "1" : undefined} data-compact={compact ? "1" : undefined}>
             <button type="button" className="mv-main" disabled={preview || gone} aria-label={`${name}: ${mediaLine(st)}. Open the player`} onClick={() => openDevice(id)}>
               <span className="mv-ico" aria-hidden>{art ? <img src={art} alt="" className="mv-art" draggable={false} /> : <DeviceGlyph entity={id} size={22} />}</span>
               <span className="mv-txt"><b>{name}</b><small>{mediaLine(st)}</small></span>
+              {playing && <span className="mv-eq" aria-hidden><i /><i /><i /></span>}
             </button>
             {!gone && (
               <div className="mv-btns" role="group" aria-label={`Controls of ${name}`}>
@@ -37,9 +39,9 @@ export default function MediaCard({ card }: CardProps) {
                   <button type="button" className="mv-btn" aria-label={`Turn ${name} on`} disabled={preview} onClick={() => mediaDo(id, "turn_on")}><PowerIcon size={18} weight="bold" /></button>
                 ) : (
                   <>
-                    {f.previous && <button type="button" className="mv-btn" aria-label="Previous" disabled={preview} onClick={() => mediaDo(id, "media_previous_track")}><SkipBackIcon size={18} weight="fill" /></button>}
+                    {f.previous && !compact && <button type="button" className="mv-btn" aria-label="Previous" disabled={preview} onClick={() => mediaDo(id, "media_previous_track")}><SkipBackIcon size={18} weight="fill" /></button>}
                     <button type="button" className="mv-btn" aria-label={playing ? `Pause ${name}` : `Play ${name}`} disabled={preview} onClick={() => mediaDo(id, playing ? "media_pause" : "media_play")}>{playing ? <PauseIcon size={18} weight="fill" /> : <PlayIcon size={18} weight="fill" />}</button>
-                    {f.next && <button type="button" className="mv-btn" aria-label="Next" disabled={preview} onClick={() => mediaDo(id, "media_next_track")}><SkipForwardIcon size={18} weight="fill" /></button>}
+                    {f.next && !compact && <button type="button" className="mv-btn" aria-label="Next" disabled={preview} onClick={() => mediaDo(id, "media_next_track")}><SkipForwardIcon size={18} weight="fill" /></button>}
                   </>
                 )}
               </div>

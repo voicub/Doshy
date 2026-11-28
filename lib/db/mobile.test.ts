@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_MOBILE } from "../mobile.ts";
+import { MAX_MOBILE, allCards, cleanMobileDashboard } from "../mobile.ts";
 import { createDashboard, parseCreateBody, softDeleteDashboard } from "./dashboards.ts";
 import { HttpError } from "./errors.ts";
 import {
@@ -35,8 +35,8 @@ test("a new dashboard starts at revision 1 from a template with a unique name", 
   const a = make(t.db, { template: "overview" });
   const b = make(t.db, { template: "overview" });
   assert.deepEqual([a.name, b.name, a.rev, a.columns, a.icon, a.planId], ["Overview", "Overview 2", 1, 2, "house", null]);
-  assert.ok(a.cards.length > 3 && a.cards.every((c) => c.id));
-  assert.deepEqual(listMobile(t.db).map((d) => [d.id, d.cards]), [[a.id, a.cards.length], [b.id, b.cards.length]]);
+  assert.ok(allCards(a).length > 3 && allCards(a).every((c) => c.id) && a.tabs.length === 1 && a.tabs[0].name === "Overview");
+  assert.deepEqual(listMobile(t.db).map((d) => [d.id, d.cards]), [[a.id, allCards(a).length], [b.id, allCards(b).length]]);
   assert.throws(() => parseMobileCreate({ template: "nope" }), refused(400));
   assert.throws(() => parseMobileCreate({ name: "  " }), refused(400));
   assert.throws(() => make(t.db, { planId: 99 }), refused(404));
@@ -49,7 +49,7 @@ test("a linked plan's rooms fill the Rooms card; deleting the plan unlinks it", 
   const p = createDashboard(t.db, parseCreateBody({ name: "Flat" }), 1000);
   putPlan(t.db, p.id, { json: JSON.stringify({ walls: [], openings: [], rooms: [{ id: "k", name: "Kitchen" }, { nope: 1 }], items: [] }), baseRev: 0, format: 1 }, 1000);
   const d = make(t.db, { template: "rooms", planId: p.id });
-  assert.deepEqual(d.cards[0].roomIds, ["k"]);
+  assert.deepEqual(allCards(d)[0].roomIds, ["k"]);
   assert.equal(d.planId, p.id);
   softDeleteDashboard(t.db, p.id, 2000);
   assert.equal(getMobile(t.db, d.id).planId, null, "a deleted plan no longer counts as linked");
@@ -59,10 +59,12 @@ test("a linked plan's rooms fill the Rooms card; deleting the plan unlinks it", 
 test("saving needs the latest revision; a stale one gets the server's copy and writes nothing", () => {
   const t = tempDb();
   const d = make(t.db, { template: "blank" });
-  const cards = [{ kind: "lights", entities: ["light.a"] }, { kind: "bogus" }];
-  const r = save(t.db, d.id, 1, { name: "  Phone <i>  ", columns: 3, cards, accent: "pink", density: "compact", view: "both" });
+  const tabs = [{ id: "main", name: "Main", icon: "house", cards: [{ kind: "lights", entities: ["light.a"] }, { kind: "bogus" }] }, { id: "e", name: "Energy", icon: "lightning", cards: [{ kind: "energyflow" }] }];
+  const r = save(t.db, d.id, 1, { name: "  Phone <i>  ", columns: 3, tabs, layout: "split", motion: "calm", style: { padding: 20, glass: true, glow: 2 }, accent: "pink", density: "compact", view: "both" });
   assert.ok(r.ok && r.changed && r.dashboard.rev === 2);
-  assert.deepEqual([r.dashboard.name, r.dashboard.columns, r.dashboard.accent, r.dashboard.density, r.dashboard.view, r.dashboard.cards.map((c) => c.kind)], ["Phone i", 3, "pink", "compact", "both", ["lights"]]);
+  assert.deepEqual([r.dashboard.name, r.dashboard.columns, r.dashboard.accent, r.dashboard.density, r.dashboard.view, r.dashboard.tabs.map((x) => x.cards.map((c) => c.kind))], ["Phone i", 3, "pink", "compact", "both", [["lights"], ["energyflow"]]]);
+  assert.deepEqual([r.dashboard.layout, r.dashboard.motion, r.dashboard.style.padding, r.dashboard.style.glow, r.dashboard.style.gap], ["split", "calm", 20, 2, 10]);
+  assert.deepEqual(getMobile(t.db, d.id).tabs, r.dashboard.tabs, "the tabs are stored, not re-made on read");
   const stale = save(t.db, d.id, 1, { name: "Mine" });
   assert.ok(!stale.ok && stale.server.rev === 2 && stale.server.name === "Phone i");
   assert.equal(getMobile(t.db, d.id).name, "Phone i");
@@ -72,7 +74,8 @@ test("saving needs the latest revision; a stale one gets the server's copy and w
 });
 
 test("bad save bodies are refused", () => {
-  for (const bad of [null, {}, { baseRev: -1 }, { baseRev: "1" }, { baseRev: 1, columns: 9 }, { baseRev: 1, icon: "Bad Icon" }, { baseRev: 1, accent: "red" }, { baseRev: 1, view: "grid" }, { baseRev: 1, cards: "x" }, { baseRev: 1, name: "" }, { baseRev: 1, planId: 0 }, { baseRev: 1, haConnection: "x" }]) {
+  const bads = [null, {}, { baseRev: -1 }, { baseRev: "1" }, { baseRev: 1, columns: 9 }, { baseRev: 1, icon: "Bad Icon" }, { baseRev: 1, accent: "red" }, { baseRev: 1, view: "grid" }, { baseRev: 1, tabs: "x" }, { baseRev: 1, tabs: [] }, { baseRev: 1, tabs: [null] }, { baseRev: 1, layout: "grid" }, { baseRev: 1, motion: "wild" }, { baseRev: 1, style: [] }, { baseRev: 1, style: null }, { baseRev: 1, name: "" }, { baseRev: 1, planId: 0 }, { baseRev: 1, haConnection: "x" }];
+  for (const bad of bads) {
     assert.throws(() => parseMobilePatch(bad), refused(400), JSON.stringify(bad));
   }
   assert.throws(() => requireConfirm({}), refused(400));
@@ -106,7 +109,7 @@ test("order, duplicate and the limit", () => {
   const full = make(t.db, { template: "overview", name: "Full" });
   save(t.db, full.id, 1, { accent: "cyan" });
   const copy = duplicateMobile(t.db, full.id, 3000);
-  assert.deepEqual([copy.name, copy.rev, copy.accent, copy.cards.length], ["Full copy", 1, "cyan", full.cards.length]);
+  assert.deepEqual([copy.name, copy.rev, copy.accent, allCards(copy).length, copy.layout, copy.style], ["Full copy", 1, "cyan", allCards(full).length, full.layout, full.style]);
   assert.equal(duplicateMobile(t.db, full.id).name, "Full copy 2");
   assert.equal(listMobile(t.db).at(-1)?.name, "Full copy 2");
   void b;
@@ -116,11 +119,41 @@ test("order, duplicate and the limit", () => {
   t.cleanup();
 });
 
-test("a damaged config still opens, empty", () => {
+test("a damaged config still opens, with one empty tab", () => {
   const t = tempDb();
   const d = make(t.db, { template: "overview" });
   t.db.prepare("UPDATE mobile_dashboards SET config = '{oops' WHERE id = ?").run(d.id);
-  assert.deepEqual(getMobile(t.db, d.id).cards, []);
+  const got = getMobile(t.db, d.id);
+  assert.deepEqual([got.tabs.length, allCards(got).length], [1, 0]);
+  t.cleanup();
+});
+
+test("a row saved before tabs opens as one tab named after the dashboard, and keeps its cards on the next save", () => {
+  const t = tempDb();
+  const d = make(t.db, { name: "Rooms" });
+  const legacy = JSON.stringify({ cards: [{ id: "a1", kind: "lights", size: 2, entities: ["light.a"] }, { id: "b2", kind: "rooms", size: 2 }], accent: "cyan", density: "compact", view: "both" });
+  t.db.prepare("UPDATE mobile_dashboards SET config = ? WHERE id = ?").run(legacy, d.id);
+  const old = getMobile(t.db, d.id);
+  assert.deepEqual([old.tabs.length, old.tabs[0].name, old.tabs[0].cards.map((c) => c.id), old.accent, old.density, old.layout, old.motion], [1, "Rooms", ["a1", "b2"], "cyan", "compact", "tabs", "full"]);
+  assert.deepEqual(listMobile(t.db)[0].cards, 2);
+  const r = save(t.db, d.id, old.rev, { name: "Rooms 2" });
+  assert.ok(r.ok);
+  const stored = JSON.parse(String(t.db.prepare("SELECT config FROM mobile_dashboards WHERE id = ?").get(d.id)?.config));
+  assert.equal(stored.cards, undefined);
+  assert.deepEqual(stored.tabs[0].cards.map((c: { id: string }) => c.id), ["a1", "b2"]);
+  assert.deepEqual(cleanMobileDashboard(r.ok ? r.dashboard : null).tabs, getMobile(t.db, d.id).tabs);
+  t.cleanup();
+});
+
+test("a dashboard can not embed itself", () => {
+  const t = tempDb();
+  const a = make(t.db, { name: "A" });
+  const b = make(t.db, { name: "B" });
+  const embed = (dashboard: number) => [{ id: "m", name: "M", icon: "house", cards: [{ id: "e", kind: "embed", size: 4, options: { dashboard } }] }];
+  const own = save(t.db, a.id, 1, { tabs: embed(a.id) });
+  assert.ok(own.ok && own.dashboard.tabs[0].cards[0].options === undefined);
+  const other = save(t.db, a.id, 2, { tabs: embed(b.id) });
+  assert.ok(other.ok && other.dashboard.tabs[0].cards[0].options?.dashboard === b.id);
   t.cleanup();
 });
 

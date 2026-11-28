@@ -21,7 +21,7 @@ html:not([data-vp="regular"]) .hud { background: rgb(var(--panel-rgb) / 0.9); }
 html:not([data-vp="regular"]) .label { font-size: 12px; }
 
 /* ---------- top strip ---------- */
-.chrome .cstrip { container: cs / inline-size; position: absolute; top: 0; left: 0; right: 0; z-index: 52; height: var(--strip-h); display: flex; align-items: center; gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + var(--banner-h)) calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px)); border-width: 0 0 1px; border-radius: 0; background: var(--panel); }
+.chrome .cstrip { container: cs / inline-size; position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-bar); height: var(--strip-h); display: flex; align-items: center; gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + var(--banner-h)) calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px)); border-width: 0 0 1px; border-radius: 0; background: var(--panel); }
 .cs-ha { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 0 6px; }
 .cs-ha .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
 .cs-ha.online .dot { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
@@ -52,13 +52,13 @@ html:not([data-vp="regular"]) .label { font-size: 12px; }
 .cstrip .cs-media { color: var(--accent); }
 html[data-vp="tiny"] .cstrip .t-cal-text { display: none; }
 /* narrow strip (a phone upright, or the interface scaled up): drop the least useful items first */
-@container cs (max-width: 760px) { .cs-item small { display: none; } }
+@container cs (max-width: 860px) { .cs-item small, .cs-pressure { display: none; } } /* 800x480: without this the Menu button was pushed off the screen */
 @container cs (max-width: 640px) { .cs-lights, .cstrip .t-cal { display: none; } }
 @container cs (max-width: 520px) { .cs-power, .cstrip .t-inbox-up, .cstrip .t-inbox-up + .t-val { display: none; } .cs-house { gap: 10px; padding: 0 6px; } .cs-clock { padding: 0 4px; font-size: 20px; } }
 @container cs (max-width: 440px) { .cstrip .cs-media { display: none; } .cs-ha { padding: 0 4px; } .cs-house { gap: 8px; padding: 0 4px; } .cs-clock { font-size: 19px; } .cstrip .t-btn { padding: 0 6px; } }
 
 /* ---------- bottom mode bar ---------- */
-.chrome .cdock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 52; height: var(--dock-h); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); display: grid; grid-template-columns: repeat(5, 1fr); border-width: 1px 0 0; border-radius: 0; background: var(--panel); }
+.chrome .cdock { position: absolute; left: 0; right: 0; bottom: 0; z-index: var(--z-bar); height: var(--dock-h); padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); display: grid; grid-template-columns: repeat(5, 1fr); border-width: 1px 0 0; border-radius: 0; background: var(--panel); }
 .cd-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 56px; color: var(--muted); font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.15s, background 0.15s; }
 .cd-btn svg { width: 24px; height: 24px; }
 .cd-btn[aria-pressed="true"], .cd-btn[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 2px 0 var(--accent); }
@@ -67,7 +67,7 @@ html[data-kbd-open="1"] :is(.cdock, .rail) { display: none; }
 
 /* ---------- sheets: a side sheet in landscape, a bottom sheet in portrait ---------- */
 .csheet-scrim { position: absolute; z-index: 51; left: 0; right: 0; top: var(--strip-h); bottom: var(--dock-h); background: rgb(var(--scrim-rgb) / 0.28); }
-html:not([data-vp="regular"]) .chrome .csheet { position: absolute; z-index: 53; top: var(--strip-h); bottom: var(--dock-h); right: env(safe-area-inset-right, 0px); left: auto; width: min(380px, 55%); max-height: none; display: flex; flex-direction: column; gap: 0; padding: 0; border-width: 0 0 0 1px; border-radius: 0; background: rgb(var(--panel-rgb) / 0.97); overflow: hidden; animation: slide-in-r 0.2s var(--ease); }
+html:not([data-vp="regular"]) .chrome .csheet { position: absolute; z-index: var(--z-sheet); top: var(--strip-h); bottom: var(--dock-h); right: env(safe-area-inset-right, 0px); left: auto; width: min(380px, 55%); max-height: none; display: flex; flex-direction: column; gap: 0; padding: 0; border-width: 0 0 0 1px; border-radius: 0; background: rgb(var(--panel-rgb) / 0.97); overflow: hidden; animation: slide-in-r 0.2s var(--ease); }
 html[data-vp="small"] .chrome .csheet { width: min(420px, 45%); }
 html[data-orient="portrait"]:not([data-vp="regular"]) .chrome .csheet { top: auto; left: 0; right: 0; bottom: var(--dock-h); width: auto; max-height: calc(100% - var(--strip-h) - var(--dock-h) - 48px); border-width: 1px 0 0; animation-name: rise; }
 .csheet.hud::after { display: none; } /* no corner brackets on an edge-to-edge sheet */

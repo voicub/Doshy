@@ -8,7 +8,7 @@ import { ICON_RE, MAX_NAME } from "./planIdentity.ts";
  * row can never break a screen. Pure; the node test runner loads it directly.
  */
 
-export type MobileCardKind = "rooms" | "lights" | "climate" | "covers" | "scenes" | "people" | "cameras" | "media" | "sensors" | "energy" | "weather" | "entities" | "table" | "shortcuts" | "note";
+export type MobileCardKind = "rooms" | "lights" | "climate" | "covers" | "scenes" | "people" | "cameras" | "media" | "sensors" | "energy" | "weather" | "entities" | "table" | "shortcuts" | "note" | "graph" | "gauge" | "stat" | "energyflow" | "presence" | "clock" | "embed";
 export type MobileOption = string | number | boolean;
 
 export type MobileCard = {
@@ -21,7 +21,20 @@ export type MobileCard = {
   /** room ids (the plan's rooms or Home Assistant area ids); for a Shortcuts card the link tokens (`parseShortcut`) */
   roomIds?: string[];
   options?: Record<string, MobileOption>;
+  /** this card's inner padding in px (0..MAX_CARD_PAD); absent = the dashboard style's `cardPad` */
+  pad?: number;
+  /** this card's own accent; absent = the dashboard's */
+  accent?: Exclude<MobileAccent, "">;
 };
+
+/** One tab of a dashboard: its own list of cards. `embed` cards show a tab (or all tabs) of another dashboard. */
+export type MobileTab = { id: string; name: string; /** a plan icon id */ icon: string; cards: MobileCard[]; embedId?: never };
+/** What the viewer does with several tabs: one at a time with a tab bar, or (wide screens) up to three side by side. */
+export type MobileLayout = "tabs" | "split";
+/** The most motion a person allows; the viewer still lowers it for the quality tier and reduced-motion (never raises). */
+export type MobileMotion = "full" | "calm" | "off";
+/** The look: all px except glow. `glass` = frosted cards; `glow` = soft accent light around cards, 0 off. */
+export type MobileStyle = { padding: number; gap: number; radius: number; cardPad: number; glass: boolean; glow: 0 | 1 | 2 };
 
 export const MOBILE_ACCENTS = ["", "cyan", "green", "amber", "orange", "pink", "violet"] as const;
 export type MobileAccent = (typeof MOBILE_ACCENTS)[number];
@@ -43,7 +56,11 @@ export type MobileDashboard = {
   accent: MobileAccent;
   density: MobileDensity;
   view: MobileView;
-  cards: MobileCard[];
+  /** 1..MAX_TABS; read every card with `allCards(d)` */
+  tabs: MobileTab[];
+  layout: MobileLayout;
+  style: MobileStyle;
+  motion: MobileMotion;
   rev: number;
   sort: number;
   createdAt: number;
@@ -52,7 +69,15 @@ export type MobileDashboard = {
 
 export type MobileSummary = Pick<MobileDashboard, "id" | "name" | "icon" | "sort" | "rev" | "updatedAt"> & { cards: number };
 
+/** cards in ONE tab */
 export const MAX_CARDS = 40;
+/** cards in a whole dashboard (all tabs) */
+export const MAX_TOTAL_CARDS = 120;
+export const MAX_TABS = 12;
+export const MAX_TAB_NAME = 24;
+export const MAX_CARD_PAD = 28;
+/** an embed card may sit at most this deep (dashboard -> embedded -> embedded) */
+export const MAX_EMBED_DEPTH = 2;
 export const MAX_ENTITIES = 60;
 export const MAX_ROOMS = 60;
 export const MAX_TITLE = 60;
@@ -116,9 +141,11 @@ export function cleanMobileCard(raw: unknown): MobileCard | null {
   const spec = MOBILE_CARDS[raw.kind];
   const size = spec.sizes.find((s) => s === raw.size) ?? spec.defaultSize;
   const title = line(raw.title, MAX_TITLE);
-  const entities = spec.needs === "entities" ? stringList(raw.entities, (s) => s.length <= 255 && ENTITY_RE.test(s), MAX_ENTITIES) : undefined;
+  const entities = spec.needs === "entities" ? stringList(raw.entities, (s) => s.length <= 255 && ENTITY_RE.test(s), spec.maxEntities ?? MAX_ENTITIES) : undefined;
   const roomIds = spec.needs === "room" || spec.needs === "links" ? stringList(raw.roomIds, (s) => ROOM_RE.test(s), MAX_ROOMS) : undefined;
   const options = cleanOptions(raw.kind, raw.options);
+  const pad = typeof raw.pad === "number" && Number.isFinite(raw.pad) ? clamp(raw.pad, 0, MAX_CARD_PAD) : undefined;
+  const accent = cleanAccent(raw.accent);
   return {
     id: typeof raw.id === "string" && CARD_ID_RE.test(raw.id) ? raw.id : "",
     kind: raw.kind,
@@ -127,31 +154,85 @@ export function cleanMobileCard(raw: unknown): MobileCard | null {
     ...(entities ? { entities } : {}),
     ...(roomIds ? { roomIds } : {}),
     ...(options ? { options } : {}),
+    ...(pad !== undefined ? { pad } : {}),
+    ...(accent ? { accent } : {}),
   };
 }
 
-/** The cards of a dashboard from anything: unknown kinds dropped, at most MAX_CARDS, every card with its own id. */
-export function cleanMobileCards(raw: unknown): MobileCard[] {
+/** The cards of a list from anything: unknown kinds dropped, at most `max`, every card with an id not in `seen` (shared by all tabs, so ids are unique per dashboard). */
+export function cleanMobileCards(raw: unknown, seen: Set<string> = new Set(), max = MAX_CARDS): MobileCard[] {
   if (!Array.isArray(raw)) return [];
-  const seen = new Set<string>();
   const out: MobileCard[] = [];
   for (const r of raw) {
+    if (out.length >= max) break;
     const card = cleanMobileCard(r);
     if (!card) continue;
     let id = card.id;
     while (!id || seen.has(id)) id = newCardId();
     seen.add(id);
     out.push({ ...card, id });
-    if (out.length >= MAX_CARDS) break;
   }
   return out;
 }
 
-/** What goes in the `config` column next to the plain columns: everything that is not worth its own column. */
-export type MobileConfig = Pick<MobileDashboard, "cards" | "accent" | "density" | "view">;
-export const cleanMobileConfig = (raw: unknown): MobileConfig => {
+export const newTabId = (): string => `t${Math.random().toString(36).slice(2, 10)}`;
+export const cleanTabName = (raw: unknown): string => line(raw, MAX_TAB_NAME);
+
+/** The tabs from anything: at most MAX_TABS and MAX_TOTAL_CARDS cards, unique ids. Empty result = nothing usable (the caller adds the default tab). */
+export function cleanMobileTabs(raw: unknown, fallbackName = "Home"): MobileTab[] {
+  if (!Array.isArray(raw)) return [];
+  const cardIds = new Set<string>();
+  const tabIds = new Set<string>();
+  const out: MobileTab[] = [];
+  let room = MAX_TOTAL_CARDS;
+  for (const r of raw) {
+    if (out.length >= MAX_TABS) break;
+    if (!isRecord(r)) continue;
+    let id = typeof r.id === "string" && CARD_ID_RE.test(r.id) ? r.id : "";
+    while (!id || tabIds.has(id)) id = newTabId();
+    tabIds.add(id);
+    const cards = cleanMobileCards(r.cards, cardIds, Math.min(MAX_CARDS, room));
+    room -= cards.length;
+    out.push({ id, name: cleanTabName(r.name) || (out.length ? `Tab ${out.length + 1}` : fallbackName), icon: cleanMobileIcon(r.icon), cards });
+  }
+  return out;
+}
+
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, Math.round(v)));
+const num = (v: unknown, lo: number, hi: number, dflt: number): number => (typeof v === "number" && Number.isFinite(v) ? clamp(v, lo, hi) : dflt);
+
+export const STYLE_LIMITS = { padding: 32, gap: 28, radius: 32, cardPad: MAX_CARD_PAD } as const;
+/** What every dashboard looked like before there was a style (docs/mobile.md): a new dashboard starts here too. */
+export const DEFAULT_STYLE: MobileStyle = { padding: 12, gap: 10, radius: 16, cardPad: 12, glass: false, glow: 0 };
+
+export function cleanMobileStyle(raw: unknown): MobileStyle {
   const r = isRecord(raw) ? raw : {};
-  return { cards: cleanMobileCards(r.cards), accent: cleanAccent(r.accent), density: cleanDensity(r.density), view: cleanView(r.view) };
+  const d = DEFAULT_STYLE;
+  return {
+    padding: num(r.padding, 0, STYLE_LIMITS.padding, d.padding),
+    gap: num(r.gap, 0, STYLE_LIMITS.gap, d.gap),
+    radius: num(r.radius, 0, STYLE_LIMITS.radius, d.radius),
+    cardPad: num(r.cardPad, 0, STYLE_LIMITS.cardPad, d.cardPad),
+    glass: r.glass === true,
+    glow: r.glow === 1 || r.glow === 2 ? r.glow : 0,
+  };
+}
+
+export const cleanLayout = (raw: unknown): MobileLayout => (raw === "split" ? "split" : "tabs");
+export const cleanMotion = (raw: unknown): MobileMotion => (raw === "calm" || raw === "off" ? raw : "full");
+
+/** What goes in the `config` column next to the plain columns: everything that is not worth its own column. */
+export type MobileConfig = Pick<MobileDashboard, "tabs" | "layout" | "style" | "motion" | "accent" | "density" | "view">;
+
+/**
+ * Config from anything. An old dashboard has `cards` and no `tabs`: it becomes one tab named `fallback.name` (the dashboard's name). Nothing usable at all gives one empty tab.
+ */
+export const cleanMobileConfig = (raw: unknown, fallback: { name: string; icon: string } = { name: "Home", icon: DEFAULT_ICON }): MobileConfig => {
+  const r = isRecord(raw) ? raw : {};
+  const name = cleanTabName(fallback.name) || "Home";
+  let tabs = cleanMobileTabs(r.tabs, name);
+  if (!tabs.length) tabs = [{ id: "main", name, icon: cleanMobileIcon(fallback.icon), cards: cleanMobileCards(r.cards) }];
+  return { tabs, layout: cleanLayout(r.layout), style: cleanMobileStyle(r.style), motion: cleanMotion(r.motion), accent: cleanAccent(r.accent), density: cleanDensity(r.density), view: cleanView(r.view) };
 };
 
 const id = (v: unknown): number | null => (typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null);
@@ -160,11 +241,13 @@ const stamp = (v: unknown): number => (typeof v === "number" && Number.isFinite(
 /** Any value to a valid dashboard (a saved row, a request body, a pasted file): bad parts take their defaults, so the result can always be drawn. */
 export function cleanMobileDashboard(raw: unknown): MobileDashboard {
   const r = isRecord(raw) ? raw : {};
-  const config = cleanMobileConfig(r.config !== undefined && isRecord(r.config) ? r.config : r);
+  const name = cleanMobileName(r.name) || "Mobile";
+  const icon = cleanMobileIcon(r.icon);
+  const config = cleanMobileConfig(r.config !== undefined && isRecord(r.config) ? r.config : r, { name, icon });
   return {
     id: id(r.id) ?? 0,
-    name: cleanMobileName(r.name) || "Mobile",
-    icon: cleanMobileIcon(r.icon),
+    name,
+    icon,
     columns: cleanColumns(r.columns),
     planId: id(r.planId),
     haConnection: typeof r.haConnection === "string" && r.haConnection ? r.haConnection.slice(0, 64) : null,
@@ -175,6 +258,24 @@ export function cleanMobileDashboard(raw: unknown): MobileDashboard {
     updatedAt: stamp(r.updatedAt),
   };
 }
+
+// ---- reading --------------------------------------------------------------------------------------------------------------------------
+
+export const cardsOf = (tab: Pick<MobileTab, "cards">): MobileCard[] => tab.cards;
+/** Every card of every tab in order: what counts cards, finds entities and summaries read. */
+export const allCards = (d: { tabs: readonly Pick<MobileTab, "cards">[] }): MobileCard[] => d.tabs.flatMap((t) => t.cards);
+
+/** The style as CSS custom properties for the viewer root (the existing `--mv-gap` / `--mv-pad` = card padding keep their meaning). `--mv-page` is the page padding. */
+export const cssVarsOf = (s: MobileStyle): Record<string, string> => ({
+  "--mv-page": `${s.padding}px`,
+  "--mv-gap": `${s.gap}px`,
+  "--mv-radius": `${s.radius}px`,
+  "--mv-pad": `${s.cardPad}px`,
+  "--mv-glass": s.glass ? "1" : "0",
+  "--mv-glow": String(s.glow),
+});
+/** The per-card override: only `--mv-pad` when the card sets its own padding. */
+export const cardCssVars = (card: Pick<MobileCard, "pad">): Record<string, string> => (card.pad === undefined ? {} : { "--mv-pad": `${card.pad}px` });
 
 /** A new card of a kind, as the configurator adds it: registry size and title, no choices yet, a fresh id. */
 export function newCard(kind: MobileCardKind): MobileCard {

@@ -1,5 +1,5 @@
 /* Compass: rose, sun marker, bearing readout and its popover */
-.compass { position: absolute; left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; --l: 7px; }
+.compass { position: absolute; z-index: var(--z-hud-host); left: calc(20px + env(safe-area-inset-left, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; --l: 7px; } /* regular layout: placed by the .hud-left slot (hudSlots.css) */
 .compass-btn { display: block; border-radius: 50%; line-height: 0; }
 .compass-btn svg { overflow: visible; }
 .compass .cr { fill: rgb(var(--panel-rgb) / calc(0.35 * var(--panel-k))); stroke: var(--accent-line); stroke-width: 0.6; }

@@ -79,6 +79,11 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="mv-empty">{children}</p>;
 }
 
+/** Under a card that picked its own sensors because none were chosen. */
+export function AutoNote() {
+  return <p className="mv-auto">Auto: change in the editor</p>;
+}
+
 /** A range input that shows the drag at once and sends once the finger rests (so a drag is one request, not fifty). */
 export function Slider({ value, label, min = 1, max = 100, onCommit, unit = "%" }: { value: number; label: string; min?: number; max?: number; onCommit: (v: number) => void; unit?: string }) {
   const { preview } = useMobile();

@@ -1,6 +1,7 @@
 import { ApiError, ConflictError, asJson, request, sendJson } from "./dbApi.ts";
 import type { MobilePatch } from "./db/mobile";
 import { cleanMobileDashboard, cleanMobileIcon, cleanMobileName, type MobileDashboard, type MobileSummary } from "./mobile.ts";
+import type { MobileTemplateId } from "./mobileTemplates.ts";
 
 export type { MobilePatch, MobileDashboard, MobileSummary };
 
@@ -26,7 +27,7 @@ export const fetchMobileList = async (): Promise<MobileSummary[]> =>
 /** One dashboard with its cards; a missing one is an `ApiError` 404. */
 export const fetchMobile = (id: number) => one(`${URL_BASE}/${id}`);
 
-export type NewMobileBody = { name?: string; template?: "blank" | "overview" | "lights" | "rooms" | "climate" | "security" | "sensors-table"; planId?: number | null; haConnection?: string | null };
+export type NewMobileBody = { name?: string; template?: MobileTemplateId; planId?: number | null; haConnection?: string | null };
 
 export const createMobile = (body: NewMobileBody) => one(URL_BASE, sendJson("POST", body));
 

@@ -1,11 +1,13 @@
 import type { MobileCard, MobileSummary } from "./mobile.ts";
 import { MOBILE_CARDS, cardOption, parseShortcut } from "./mobileCards.ts";
+import { embedOf } from "./mobileTabs.ts";
 
 /** What a card shows, in a few plain words, for its row in the configurator. */
 export function cardSummary(card: Pick<MobileCard, "kind" | "entities" | "roomIds" | "options">): string {
   const spec = MOBILE_CARDS[card.kind];
   if (card.kind === "note") return String(cardOption(card, "text") || "Empty note").slice(0, 60);
   if (spec.needs === "none") return spec.label;
+  if (card.kind === "embed") return embedOf(card) ? "Shows another dashboard" : "Pick a dashboard to show";
   const n = spec.needs === "entities" ? (card.entities?.length ?? 0) : (card.roomIds?.length ?? 0);
   if (n === 0) return spec.emptyMeans ? `Shows ${spec.emptyMeans}` : "Nothing picked yet";
   const unit = spec.needs === "entities" ? "device" : spec.needs === "links" ? "button" : "room";

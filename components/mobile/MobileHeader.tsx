@@ -26,7 +26,7 @@ export default function MobileHeader({ dashboard, onEdit, onMap, onRefresh }: Pr
   return (
     <header className="mv-head" ref={root} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" className="mv-title" aria-expanded={open} aria-haspopup="true" aria-controls="mv-menu" onClick={() => setOpen(!open)}>
-        <PlanGlyph icon={dashboard.icon} color="" size={20} />
+        <span className="mv-title-ico"><PlanGlyph icon={dashboard.icon} color="" size={20} /></span>
         <h1>{dashboard.name}</h1>
         <span className="mv-caret" aria-hidden />
       </button>

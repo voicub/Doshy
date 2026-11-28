@@ -21,7 +21,7 @@
 .hh-normal { color:var(--ok-text); }
 .hh-chip { display:flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--border); border-radius:var(--r); background:var(--sunken); color:var(--warn-text); font:11px var(--mono); }
 .hh-chip[data-normal="true"] { color:var(--ok-text); }
-.hh-chip-slot { position:absolute; top:calc(var(--topbar-h, 60px) + var(--alert-h, 0px) + 12px); left:50%; transform:translateX(-50%); pointer-events:auto; }
+.hh-chip-slot { pointer-events:auto; } /* placed by the .hud-top slot (hudSlots.css), under any alert */
 html:not([data-vp="regular"]) .hh :is(button,select,summary),html:not([data-vp="regular"]) .hh-chip { min-height:44px; }
 html:not([data-vp="regular"]) .hh-chip-slot { display:none; }
 @media (pointer:coarse) { .hh :is(button,select,summary),.hh-chip { min-height:44px; } }

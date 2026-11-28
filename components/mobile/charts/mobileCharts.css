@@ -1,0 +1,127 @@
+/* Charts of the mobile dashboards (docs/mobile.md, "Charts"): graph, gauge, stat and sparkline. Colours are theme tokens (lib/chartColors.ts names them); the
+   data colour of a series is set inline from there. Motion hangs on data-mlevel (off: nothing; calm and full: one-shot draw-in, fades, glides) and only moves
+   stroke offsets, transforms and opacity. Targets are 44 px on touch screens. */
+
+.mvc { position: relative; width: 100%; min-width: 0; color: var(--text); }
+.mvc-focus { position: relative; outline: none; border-radius: var(--r); }
+.mvc-focus:focus-visible { outline: var(--focus-w, 2px) solid var(--focus, var(--accent)); outline-offset: 2px; }
+.mvc svg { display: block; overflow: visible; }
+.mvc-tick { fill: var(--muted); font: 500 10px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.mvc-grid { stroke: rgb(var(--text-rgb) / 0.1); stroke-width: 1; shape-rendering: crispEdges; }
+.mvc-line { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.mvc-fill { stroke: none; }
+.mvc-bars { stroke: none; opacity: 0.92; }
+.mvc-rule { stroke: rgb(var(--text-rgb) / 0.4); stroke-width: 1; stroke-dasharray: 3 3; }
+.mvc-dot { stroke: var(--panel-solid); stroke-width: 2; }
+.mvc-hit { cursor: crosshair; touch-action: pan-y; }
+
+/* draw-in: pathLength is 1, so one dash as long as the line slides in; no measuring, no layout */
+.mvc[data-mlevel="calm"] .mvc-draw, .mvc[data-mlevel="full"] .mvc-draw { stroke-dasharray: 1; animation: mvc-draw 0.9s var(--mv-ease, ease-out) backwards; }
+.mvc[data-mlevel="calm"] .mvc-fade, .mvc[data-mlevel="full"] .mvc-fade { animation: mvc-fade 0.7s ease-out 0.25s backwards; }
+.mvc[data-mlevel="calm"] .mvc-grow, .mvc[data-mlevel="full"] .mvc-grow { transform-box: fill-box; transform-origin: 50% 100%; animation: mvc-grow 0.6s var(--mv-ease, ease-out) backwards; }
+@keyframes mvc-draw { from { stroke-dashoffset: 1; } }
+@keyframes mvc-fade { from { opacity: 0; } }
+@keyframes mvc-grow { from { transform: scaleY(0); } }
+
+.mvc-tip { position: absolute; top: 2px; z-index: 2; display: grid; gap: 2px; max-width: calc(100% - 52px); padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--panel-solid); color: var(--text); font: 500 12px/1.3 var(--sans); pointer-events: none; box-shadow: 0 6px 18px var(--shade-40); }
+.mvc-tip[data-side="l"] { left: 44px; }
+.mvc-tip[data-side="r"] { right: 8px; }
+.mvc-tip b { color: var(--muted); font-weight: 600; font-size: 11px; }
+.mvc-tip span { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.mvc-tip em { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.mvc-tip strong { margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.mvc-tip i, .mvc-legend i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+
+/* ---------- the graph card ---------- */
+.mvg { display: grid; gap: 8px; }
+.mvg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.mvg-seg { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: rgb(var(--text-rgb) / 0.05); }
+.mvg-seg button { min-width: 36px; min-height: 28px; padding: 0 10px; border-radius: 999px; color: var(--muted); font: 600 12px/1 var(--sans); }
+.mvg-seg button[aria-checked="true"] { background: rgb(var(--mv-a-rgb, var(--accent-rgb)) / 0.22); color: var(--text); }
+.mvg-seg button:focus-visible, .mvg-link:focus-visible, .mvc-legend button:focus-visible { outline: var(--focus-w, 2px) solid var(--focus, var(--accent)); outline-offset: 1px; }
+.mvg-link { min-height: 28px; padding: 0 8px; border-radius: var(--r); color: var(--muted); font: 500 12px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; }
+.mvg-read { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--muted); font: 500 12px/1.3 var(--sans); }
+.mvg-read b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.mvg-note { margin: 0; color: var(--muted); font: 400 12px/1.35 var(--sans); }
+.mvg-scroll { overflow-x: auto; }
+.mvg-table { width: 100%; border-collapse: collapse; font: 500 12px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.mvg-table th, .mvg-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+.mvg-table th:first-child, .mvg-table td:first-child { text-align: left; }
+.mvg-table tbody th { font-weight: 500; }
+.mvg-table thead th { color: var(--muted); font-weight: 600; }
+
+.mvc-legend { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
+.mvc-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font: 500 12px/1 var(--sans); }
+.mvc-legend button[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+.mvc-legend strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- sparkline ---------- */
+.mvs { display: block; width: 100%; height: var(--mvs-h, 24px); overflow: visible; }
+.mvs path { vector-effect: non-scaling-stroke; }
+.mvs-line { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mvs-fill { stroke: none; }
+/* a wipe from the left: dash offsets cannot be used here, non-scaling strokes measure dashes in screen pixels */
+.mvs[data-mlevel="calm"], .mvs[data-mlevel="full"] { animation: mvs-wipe 0.8s var(--mv-ease, ease-out) backwards; }
+@keyframes mvs-wipe { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px -4px -4px 0); } }
+
+/* ---------- gauge and ring ---------- */
+.mvr { position: relative; display: grid; place-items: center; width: var(--mvr-size, 120px); max-width: 100%; aspect-ratio: 1; margin: 0 auto; }
+.mvr svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mvr-track { fill: none; stroke: rgb(var(--text-rgb) / 0.1); stroke-linecap: round; }
+.mvr-zone { fill: none; stroke-linecap: butt; opacity: 0.32; }
+.mvr-value { fill: none; stroke-linecap: round; stroke-dasharray: 1; }
+.mvr[data-mlevel="calm"] .mvr-value, .mvr[data-mlevel="full"] .mvr-value { transition: stroke-dashoffset 0.9s var(--mv-ease, ease-out); }
+.mvr[data-mlevel="full"] .mvr-glow { filter: drop-shadow(0 0 5px currentColor); }
+.mvr-centre { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; text-align: center; }
+.mvr-num { font: 700 26px/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.mvr-sub { color: var(--muted); font: 500 11px/1.2 var(--sans); }
+.mvgauge { display: grid; gap: 4px; justify-items: center; width: 100%; }
+.mvgauge-arc { margin-top: 0; aspect-ratio: 1.2; }
+.mvgauge-name { margin: 0; color: var(--muted); font: 500 12px/1.2 var(--sans); text-align: center; }
+.mvgauge-ends { display: flex; justify-content: space-between; width: 100%; color: var(--muted); font: 500 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+
+.mvbar { display: grid; gap: 6px; width: 100%; }
+.mvbar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mvbar-rail { position: relative; height: 12px; overflow: hidden; border-radius: 999px; background: rgb(var(--text-rgb) / 0.1); }
+.mvbar-zones { position: absolute; inset: 0; display: flex; opacity: 0.32; }
+.mvbar-fill { position: absolute; inset: 0; border-radius: 999px; background: currentColor; transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.mvbar[data-mlevel="calm"] .mvbar-fill, .mvbar[data-mlevel="full"] .mvbar-fill { transition: transform 0.9s var(--mv-ease, ease-out); }
+
+/* ---------- stat ---------- */
+.mvstat { display: grid; gap: 4px; }
+.mvstat-num { font: 700 34px/1.05 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.mvstat-unit { margin-left: 3px; color: var(--muted); font: 500 14px/1 var(--sans); letter-spacing: 0; }
+.mvstat-delta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; white-space: nowrap; margin: 0; color: var(--muted); font: 600 12px/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.mvstat-delta[data-tone="good"] { color: var(--ok-text); }
+.mvstat-delta[data-tone="bad"] { color: var(--bad-text); }
+.mvstat-name { margin: 0; color: var(--muted); font: 500 12px/1.2 var(--sans); }
+
+/* ---------- sensor tiles with a trend ---------- */
+.mvt-arrow { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--muted); }
+.mvt-arrow[data-dir="up"] { color: var(--warn-text); }
+.mvt-arrow[data-dir="down"] { color: var(--info-text); }
+
+html:not([data-vp="regular"]) .mvg-seg button, html:not([data-vp="regular"]) .mvg-link, html:not([data-vp="regular"]) .mvc-legend button { min-height: 44px; }
+@media (pointer: coarse) { .mvg-seg button, .mvg-link, .mvc-legend button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .mvc *, .mvs *, .mvr *, .mvbar * { animation: none !important; transition: none !important; } }
+html[data-lite] :is(.mvc, .mvs, .mvr, .mvbar) * { animation: none !important; transition: none !important; filter: none !important; }
+
+/* the arc dial: three-quarter circle, the reading in the hollow, the ends under its feet */
+.mvgauge-arc { aspect-ratio: 100 / 72; width: min(100%, var(--mvr-size, 168px)); }
+.mvgauge-arc .mvgauge-centre { position: absolute; inset: auto 0 auto 0; top: 42%; }
+.mvgauge-arc-ends { width: min(100%, 110px); margin-top: -6px; }
+
+/* gauge and stat cards are one big button (tap = the device card) with no button chrome */
+.mvgauge-hit { display: grid; width: 100%; padding: 0; border-radius: var(--r); color: inherit; text-align: left; justify-items: center; }
+.mvstat.mvgauge-hit { justify-items: stretch; }
+.mvgauge-hit:focus-visible { outline: var(--focus-w, 2px) solid var(--focus, var(--accent)); outline-offset: 2px; }
+.mvgauge-hit:disabled { cursor: default; }
+
+/* sensors card: trend under a reading, and the rings variant */
+.mvt-trend { display: flex; align-items: center; gap: 6px; margin: 0 10px 8px; }
+.mvt-trend .mvs { flex: 1; min-width: 0; }
+.mvt-rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--mv-gap, 10px); }
+.mvt-ring { display: grid; justify-items: center; gap: 4px; min-height: 44px; padding: 6px 2px; border-radius: var(--r); color: var(--text); }
+.mvt-ring:focus-visible { outline: var(--focus-w, 2px) solid var(--focus, var(--accent)); outline-offset: 2px; }
+.mvt-ring-v { font: 700 14px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.mvt-ring-n { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; color: var(--muted); font: 500 12px/1.2 var(--sans); }

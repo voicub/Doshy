@@ -1,12 +1,13 @@
 import type { MobileDashboard } from "./mobile.ts";
 
 /**
- * Undo and redo for the configurator: snapshots of what a person can edit. Pure (the store owns the one instance and the clock), so it is tested without a browser.
- * Typing in one field is one step, not one per letter: edits of the same field that follow each other within `COALESCE_MS` share a step.
+ * Undo and redo for the configurator: snapshots of what a person can edit (name, look, layout, and every tab with its cards, so adding, moving, renaming or deleting a
+ * tab or card is one step). Pure (the store owns the one instance and the clock), so it is tested without a browser.
+ * Typing in one field is one step, not one per letter: edits of the same field that follow each other within `COALESCE_MS` share a step. Dragging a slider counts as one field.
  */
 
-export type Draft = Pick<MobileDashboard, "name" | "icon" | "columns" | "planId" | "haConnection" | "accent" | "density" | "view" | "cards">;
-export const DRAFT_KEYS: readonly (keyof Draft)[] = ["name", "icon", "columns", "planId", "haConnection", "accent", "density", "view", "cards"];
+export type Draft = Pick<MobileDashboard, "name" | "icon" | "columns" | "planId" | "haConnection" | "accent" | "density" | "view" | "tabs" | "layout" | "style" | "motion">;
+export const DRAFT_KEYS: readonly (keyof Draft)[] = ["name", "icon", "columns", "planId", "haConnection", "accent", "density", "view", "tabs", "layout", "style", "motion"];
 
 export const MAX_STEPS = 50;
 export const COALESCE_MS = 1000;
@@ -14,7 +15,20 @@ export const COALESCE_MS = 1000;
 export type History = { past: Draft[]; future: Draft[]; /** the field the last step changed, and when */ last: { key: string; at: number } | null };
 export const emptyHistory = (): History => ({ past: [], future: [], last: null });
 
-export const draftOf = (d: MobileDashboard): Draft => ({ name: d.name, icon: d.icon, columns: d.columns, planId: d.planId, haConnection: d.haConnection, accent: d.accent, density: d.density, view: d.view, cards: d.cards });
+export const draftOf = (d: MobileDashboard): Draft => ({
+  name: d.name,
+  icon: d.icon,
+  columns: d.columns,
+  planId: d.planId,
+  haConnection: d.haConnection,
+  accent: d.accent,
+  density: d.density,
+  view: d.view,
+  tabs: d.tabs,
+  layout: d.layout,
+  style: d.style,
+  motion: d.motion,
+});
 
 /** The fields of `b` that differ from `a`: what a save has to send. Empty = nothing to save. */
 export function diffDraft(a: Draft, b: Draft): Partial<Draft> {

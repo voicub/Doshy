@@ -1,0 +1,35 @@
+/* Style variants of the existing cards (docs/mobile.md: the registry's `variant` option): swiped cameras, compact media, slim room strips, compact weather, the equaliser
+   on a playing player. Theme tokens only; loops only at "full" (mobileMotion.css explains the levels). Targets are 44 px on touch screens. */
+
+/* ---------- cameras: swiped one by one ---------- */
+.mv-carousel { position: relative; }
+.mv-slides { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.mv-slides::-webkit-scrollbar { display: none; }
+.mv-slides > .mv-cam { flex: 0 0 100%; scroll-snap-align: start; }
+.mv-dots { display: flex; justify-content: center; margin-top: 2px; }
+.mv-dots button { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 8px; }
+.mv-dots i { display: block; width: 8px; height: 8px; border-radius: 4px; background: rgb(var(--text-rgb) / 0.3); }
+.mv-dots [aria-current] i { width: 20px; background: var(--mv-a); }
+.mv-card:is([data-mlevel="calm"], [data-mlevel="full"]) .mv-dots i { transition: width 0.3s var(--mv-ease), background-color 0.3s; }
+html:not([data-vp="regular"]) .mv-dots button { min-width: 44px; height: 44px; }
+@media (pointer: coarse) { .mv-dots button { min-width: 44px; height: 44px; } }
+
+/* ---------- media: compact is one row; a playing player has an equaliser ---------- */
+.mv-tile[data-compact] { flex-direction: row; align-items: center; }
+.mv-tile[data-compact] > .mv-main { flex: 1; min-height: 52px; }
+.mv-tile[data-compact] > .mv-btns { padding: 0 8px 0 0; }
+.mv-eq { display: inline-flex; flex: none; align-items: flex-end; gap: 2px; height: 14px; margin-left: auto; }
+.mv-eq i { width: 3px; height: 100%; border-radius: 2px; background: var(--mv-a); transform: scaleY(0.55); transform-origin: bottom; }
+.mv-card[data-mlevel="full"] .mv-eq i { animation: mvm-eq 0.9s ease-in-out infinite alternate; }
+.mv-card[data-mlevel="full"] .mv-eq i:nth-child(2) { animation-delay: -0.3s; }
+.mv-card[data-mlevel="full"] .mv-eq i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes mvm-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+
+/* ---------- rooms: a slim strip, one room per row with its lights on the right ---------- */
+.mv-room[data-strip] { flex-direction: row; align-items: center; }
+.mv-room[data-strip] > .mv-main { flex: 1; min-height: 44px; }
+.mv-room[data-strip] > .mv-pill { margin: 0 8px 0 0; }
+
+/* ---------- weather: compact is the temperature and the sky, nothing else ---------- */
+.mvw[data-compact] .mvw-glyph { width: 44px; height: 44px; }
+.mvw[data-compact] .mvw-temp { font-size: clamp(40px, 12cqi, 56px); }

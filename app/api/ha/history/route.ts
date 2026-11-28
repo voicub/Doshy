@@ -11,6 +11,7 @@ const MAX_ENTITIES = 24;
 const MAX_ATTRS = 6;
 const CACHE_MS = 30_000;
 const CACHE_MAX = 60;
+const MAX_HOURS = 720; // a month, for the mobile Graph card; Home Assistant answers with what its recorder still keeps (10 days by default)
 const HA_TIMEOUT_MS = 30_000; // a week of 24 entities can take Home Assistant's recorder a while
 
 type Payload = { from: number; to: number; series: Record<string, Series> };
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
   if (entities.length > MAX_ENTITIES) return bad(`at most ${MAX_ENTITIES} entities`);
   if (!entities.every((e) => ENTITY.test(e))) return bad("invalid entity id");
   if (attrs.length > MAX_ATTRS || !attrs.every((a) => ATTR.test(a))) return bad("invalid attrs");
-  if (!(hours >= 1 && hours <= 168)) return bad("hours must be 1..168");
+  if (!(hours >= 1 && hours <= MAX_HOURS)) return bad(`hours must be 1..${MAX_HOURS}`);
   if (!(points >= 20 && points <= 500)) return bad("points must be 20..500");
 
   try {

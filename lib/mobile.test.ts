@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_CARDS, cleanView, MAX_ENTITIES, cardSpan, cleanMobileCards, cleanMobileDashboard, moveCard, newCard, type MobileCardKind } from "./mobile.ts";
+import { MAX_CARDS, cleanView, MAX_ENTITIES, allCards, cardSpan, cleanMobileCards, cleanMobileDashboard, moveCard, newCard, type MobileCardKind } from "./mobile.ts";
 import { MOBILE_CARDS, MOBILE_KINDS, cardOption, parseShortcut } from "./mobileCards.ts";
 import { COALESCE_MS, diffDraft, draftOf, emptyHistory, recordEdit, redoStep, undoStep } from "./mobileHistory.ts";
 import { MOBILE_TEMPLATES, buildTemplate } from "./mobileTemplates.ts";
@@ -9,7 +9,7 @@ test("anything becomes a valid dashboard (fuzz)", () => {
   const junk: unknown[] = [null, undefined, 0, "x", [], {}, { cards: "no" }, { cards: [null, 1, "a", { kind: "nope" }] }, { columns: 9, icon: "BAD ICON", name: "<b>\u0000</b>", planId: -3, accent: "red", density: 5 }];
   for (const j of junk) {
     const d = cleanMobileDashboard(j);
-    assert.ok([1, 2, 3, 4].includes(d.columns) && d.name.length > 0 && d.cards.length === 0 && d.icon === "house" && d.planId === null);
+    assert.ok([1, 2, 3, 4].includes(d.columns) && d.name.length > 0 && allCards(d).length === 0 && d.tabs.length === 1 && d.icon === "house" && d.planId === null);
   }
 });
 
@@ -51,11 +51,12 @@ test("shortcut tokens, spans and moves", () => {
 test("templates build valid cards; the Rooms card lists the plan's rooms", () => {
   for (const t of MOBILE_TEMPLATES) {
     const b = buildTemplate(t.id, [{ id: "r1", name: "Hall" }]);
-    assert.deepEqual(cleanMobileCards(b.cards), b.cards);
-    assert.equal(b.cards.length === 0, t.id === "blank");
+    assert.deepEqual(b.tabs.map((x) => cleanMobileCards(x.cards)), b.tabs.map((x) => x.cards));
+    assert.equal(allCards(b).length === 0, t.id === "blank");
   }
-  assert.deepEqual(buildTemplate("rooms", [{ id: "r1", name: "Hall" }]).cards[0].roomIds, ["r1"]);
-  assert.equal(buildTemplate("rooms").cards[0].roomIds, undefined);
+  assert.deepEqual(allCards(buildTemplate("rooms", [{ id: "r1", name: "Hall" }]))[0].roomIds, ["r1"]);
+  assert.equal(allCards(buildTemplate("rooms"))[0].roomIds, undefined);
+  assert.deepEqual(allCards(buildTemplate("rooms", [{ id: "r1", name: "Bedroom" }, { id: "r2", name: "Alcove", parent: "r1" }]))[0].roomIds, ["r1"], "an alcove is part of its room");
 });
 
 test("history: steps, coalescing typing, redo cleared by a new edit", () => {
@@ -90,5 +91,5 @@ test("table and weather cards, and the dashboard view", () => {
   assert.deepEqual(["table", "both", "cards", "x", null].map(cleanView), ["table", "both", "cards", "cards", "cards"]);
   assert.equal(cleanMobileDashboard({ view: "both" }).view, "both");
   assert.equal(cleanMobileDashboard({}).view, "cards");
-  assert.deepEqual([buildTemplate("sensors-table").view, buildTemplate("sensors-table").cards.map((c) => c.kind), buildTemplate("overview").view, buildTemplate("blank").view], ["table", ["weather", "table"], "both", "cards"]);
+  assert.deepEqual([buildTemplate("sensors-table").view, allCards(buildTemplate("sensors-table")).map((c) => c.kind), buildTemplate("overview").view, buildTemplate("blank").view], ["table", ["weather", "table"], "both", "cards"]);
 });

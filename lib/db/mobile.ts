@@ -3,18 +3,23 @@ import { isRecord } from "../guards.ts";
 import { MAX_NAME, freeName } from "../planIdentity.ts";
 import {
   MAX_MOBILE,
+  allCards,
   cleanView,
   cleanAccent,
   cleanColumns,
   cleanDensity,
-  cleanMobileCards,
+  cleanLayout,
   cleanMobileConfig,
   cleanMobileIcon,
   cleanMobileName,
+  cleanMobileStyle,
+  cleanMobileTabs,
+  cleanMotion,
   type MobileConfig,
   type MobileDashboard,
   type MobileSummary,
 } from "../mobile.ts";
+import { withoutEmbed } from "../mobileTabs.ts";
 import { MOBILE_TEMPLATES, buildTemplate, isTemplateId, type MobileTemplateId, type TemplateRoom } from "../mobileTemplates.ts";
 import { isHomeId, requireHome } from "./connections.ts";
 import { listDashboards, requireDashboard } from "./dashboards.ts";
@@ -29,8 +34,8 @@ import { badRequest, isCount } from "./validate.ts";
  */
 
 export const MOBILE_UNDO_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-/** The biggest request body (40 cards of 60 entities each fit with room to spare). */
-export const MAX_MOBILE_BODY = 256 * 1024;
+/** The biggest request body (a dashboard of 12 tabs and 120 cards with their entity lists fits with room to spare). */
+export const MAX_MOBILE_BODY = 512 * 1024;
 
 const notHere = () => new HttpError(404, "not_found", "That mobile dashboard does not exist (any more).");
 
@@ -40,27 +45,35 @@ const SELECT_SQL = `
   FROM mobile_dashboards m LEFT JOIN dashboards p ON p.id = m.plan_id AND p.deleted_at IS NULL
   WHERE m.deleted_at IS NULL`;
 
-const parseConfig = (text: unknown): MobileConfig => {
+const parseConfig = (text: unknown, name: string, icon: string): MobileConfig => {
   try {
-    return cleanMobileConfig(JSON.parse(String(text)));
+    return cleanMobileConfig(JSON.parse(String(text)), { name, icon });
   } catch {
-    return cleanMobileConfig(null); // a damaged row still opens (empty) instead of breaking the list
+    return cleanMobileConfig(null, { name, icon }); // a damaged row still opens (one empty tab) instead of breaking the list
   }
 };
 
-const asMobile = (r: Row): MobileDashboard => ({
-  id: Number(r.id),
-  name: String(r.name),
-  icon: cleanMobileIcon(r.icon),
-  columns: cleanColumns(Number(r.columns)),
-  planId: r.plan_id == null ? null : Number(r.plan_id),
-  haConnection: r.ha_connection == null ? null : String(r.ha_connection),
-  ...parseConfig(r.config),
-  rev: Number(r.rev),
-  sort: Number(r.sort),
-  createdAt: Number(r.created_at),
-  updatedAt: Number(r.updated_at),
-});
+/** What the `config` column holds for a dashboard. */
+const configOf = (d: MobileConfig): MobileConfig => ({ tabs: d.tabs, layout: d.layout, style: d.style, motion: d.motion, accent: d.accent, density: d.density, view: d.view });
+
+// A row saved before tabs existed has `cards` in its config: `cleanMobileConfig` turns them into one tab named after the dashboard (the next save writes tabs).
+const asMobile = (r: Row): MobileDashboard => {
+  const name = String(r.name);
+  const icon = cleanMobileIcon(r.icon);
+  return {
+    id: Number(r.id),
+    name,
+    icon,
+    columns: cleanColumns(Number(r.columns)),
+    planId: r.plan_id == null ? null : Number(r.plan_id),
+    haConnection: r.ha_connection == null ? null : String(r.ha_connection),
+    ...parseConfig(r.config, name, icon),
+    rev: Number(r.rev),
+    sort: Number(r.sort),
+    createdAt: Number(r.created_at),
+    updatedAt: Number(r.updated_at),
+  };
+};
 
 /** The dashboard, or null when it does not exist (any more): for pages that answer 404 themselves. */
 export function findMobile(db: DatabaseSync, id: number): MobileDashboard | null {
@@ -74,11 +87,11 @@ export function parseMobileId(raw: string): number {
   return Number(raw);
 }
 
-/** Every mobile dashboard that is not deleted, in the owner's order, without the cards (only how many there are). */
+/** Every mobile dashboard that is not deleted, in the owner's order, without the cards (only how many there are in all tabs). */
 export function listMobile(db: DatabaseSync): MobileSummary[] {
   return all(db, `${SELECT_SQL} ORDER BY m.sort, m.id`).map((r) => {
     const d = asMobile(r);
-    return { id: d.id, name: d.name, icon: d.icon, sort: d.sort, rev: d.rev, updatedAt: d.updatedAt, cards: d.cards.length };
+    return { id: d.id, name: d.name, icon: d.icon, sort: d.sort, rev: d.rev, updatedAt: d.updatedAt, cards: allCards(d).length };
   });
 }
 
@@ -132,9 +145,22 @@ export function parseMobileCreate(body: unknown): NewMobile {
   };
 }
 
-export type MobilePatch = { name?: string; icon?: string; columns?: 1 | 2 | 3 | 4; planId?: number | null; haConnection?: string | null; accent?: MobileConfig["accent"]; view?: MobileConfig["view"]; density?: MobileConfig["density"]; cards?: MobileConfig["cards"] };
+export type MobilePatch = {
+  name?: string;
+  icon?: string;
+  columns?: 1 | 2 | 3 | 4;
+  planId?: number | null;
+  haConnection?: string | null;
+  accent?: MobileConfig["accent"];
+  view?: MobileConfig["view"];
+  density?: MobileConfig["density"];
+  tabs?: MobileConfig["tabs"];
+  layout?: MobileConfig["layout"];
+  style?: MobileConfig["style"];
+  motion?: MobileConfig["motion"];
+};
 
-/** PUT body `{ baseRev, name?, icon?, columns?, planId?, haConnection?, accent?, density?, view?, cards? }`. Wrong shapes are refused; `cards` is cleaned (unknown kinds dropped, lists bounded). */
+/** PUT body `{ baseRev, name?, icon?, columns?, planId?, haConnection?, accent?, density?, view?, tabs?, layout?, style?, motion? }`. Wrong shapes are refused; `tabs` is cleaned (unknown kinds dropped, lists bounded, at least one tab). */
 export function parseMobilePatch(body: unknown): { baseRev: number; patch: MobilePatch } {
   if (!isRecord(body) || !isCount(body.baseRev, Number.MAX_SAFE_INTEGER)) throw badRequest("Send the revision you last saw (baseRev).");
   const patch: MobilePatch = {};
@@ -161,9 +187,23 @@ export function parseMobilePatch(body: unknown): { baseRev: number; patch: Mobil
     if (cleanDensity(body.density) !== body.density) throw badRequest("Density is comfortable or compact.");
     patch.density = cleanDensity(body.density);
   }
-  if (body.cards !== undefined) {
-    if (!Array.isArray(body.cards)) throw badRequest("Cards must be a list.");
-    patch.cards = cleanMobileCards(body.cards);
+  if (body.tabs !== undefined) {
+    if (!Array.isArray(body.tabs)) throw badRequest("Tabs must be a list.");
+    const tabs = cleanMobileTabs(body.tabs);
+    if (!tabs.length) throw badRequest("A dashboard needs at least one tab.");
+    patch.tabs = tabs;
+  }
+  if (body.layout !== undefined) {
+    if (cleanLayout(body.layout) !== body.layout) throw badRequest("Layout is tabs or split.");
+    patch.layout = cleanLayout(body.layout);
+  }
+  if (body.motion !== undefined) {
+    if (cleanMotion(body.motion) !== body.motion) throw badRequest("Motion is full, calm or off.");
+    patch.motion = cleanMotion(body.motion);
+  }
+  if (body.style !== undefined) {
+    if (typeof body.style !== "object" || body.style === null || Array.isArray(body.style)) throw badRequest("Style must be an object.");
+    patch.style = cleanMobileStyle(body.style);
   }
   return { baseRev: body.baseRev, patch };
 }
@@ -218,7 +258,7 @@ export function createMobile(db: DatabaseSync, input: NewMobile, now = Date.now(
     if (input.haConnection) requireHome(db, input.haConnection);
     const start = buildTemplate(input.template, input.planId === null ? [] : roomsOf(db, input.planId));
     const name = input.name ?? freeName(start.name, takenNames(db));
-    const id = insert(db, { name, icon: start.icon, columns: start.columns, planId: input.planId, haConnection: input.haConnection, config: { cards: start.cards, accent: "", density: "comfortable", view: start.view } }, now);
+    const id = insert(db, { name, icon: start.icon, columns: start.columns, planId: input.planId, haConnection: input.haConnection, config: { tabs: start.tabs, layout: start.layout, style: start.style, motion: start.motion, accent: start.accent, density: "comfortable", view: start.view } }, now);
     return getMobile(db, id);
   });
 }
@@ -229,7 +269,7 @@ export function duplicateMobile(db: DatabaseSync, id: number, now = Date.now()):
     assertRoom(db);
     const from = getMobile(db, id);
     const name = freeName(`${from.name.slice(0, MAX_NAME - 5)} copy`, takenNames(db));
-    const copy = insert(db, { name, icon: from.icon, columns: from.columns, planId: from.planId, haConnection: from.haConnection, config: { cards: from.cards, accent: from.accent, density: from.density, view: from.view } }, now);
+    const copy = insert(db, { name, icon: from.icon, columns: from.columns, planId: from.planId, haConnection: from.haConnection, config: configOf(from) }, now);
     return getMobile(db, copy);
   });
 }
@@ -247,7 +287,8 @@ export function putMobile(db: DatabaseSync, id: number, baseRev: number, patch: 
     if (patch.planId) requireDashboard(db, patch.planId);
     if (patch.haConnection) requireHome(db, patch.haConnection);
     const next = { ...cur, ...patch };
-    const fields = (d: MobileDashboard) => JSON.stringify([d.name, d.icon, d.columns, d.planId, d.haConnection, d.accent, d.density, d.view, d.cards]);
+    if (patch.tabs) next.tabs = withoutEmbed(patch.tabs, id); // a dashboard never shows itself
+    const fields = (d: MobileDashboard) => JSON.stringify([d.name, d.icon, d.columns, d.planId, d.haConnection, configOf(d)]);
     if (fields(next) === fields(cur)) return { ok: true, dashboard: cur, changed: false };
     run(
       db,
@@ -257,7 +298,7 @@ export function putMobile(db: DatabaseSync, id: number, baseRev: number, patch: 
       next.columns,
       next.planId,
       next.haConnection,
-      JSON.stringify({ cards: next.cards, accent: next.accent, density: next.density, view: next.view }),
+      JSON.stringify(configOf(next)),
       now,
       id,
     );

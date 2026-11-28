@@ -10,6 +10,7 @@ import type { MobileConfigIntent } from "./mobileConfigUi";
 import MonoLabel from "./MonoLabel";
 import "./plans.css";
 import "./mobileConfig.css";
+import "./mobileStudio.css";
 
 type View = { v: "list" } | { v: "new" } | { v: "edit"; id: number };
 

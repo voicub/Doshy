@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { HAState } from "./ha.ts";
 import { homeHref, roomFromSearch } from "./homeLink.ts";
-import { actionOf, ALL_CAP, skyKey, compass, dayLabel, rangeBar, uvWords, greeting, weatherMood, brightnessPct, cardEntities, coverCan, mediaLine, peopleWords, planViewOf, roomTiles, shortNumber, stateWords, type Home } from "./mobileView.ts";
+import { actionOf, ALL_CAP, autoCard, skyKey, compass, dayLabel, rangeBar, uvWords, greeting, weatherMood, brightnessPct, cardEntities, coverCan, mediaLine, peopleWords, planViewOf, roomTiles, shortNumber, stateWords, type Home } from "./mobileView.ts";
 import type { MobileCard } from "./mobile.ts";
 
 const st = (entity_id: string, state: string, attributes: HAState["attributes"] = {}): HAState => ({ entity_id, state, attributes });
@@ -151,4 +151,15 @@ test("the sky key changes only when the weather or daylight does", () => {
   const a = index(st("weather.home", "rainy"), st("sun.sun", "below_horizon"), st("light.x", "on"));
   assert.equal(skyKey(a), "rainy|1");
   assert.equal(skyKey(index(st("light.x", "on"))), "|0");
+});
+
+test("a chart card with nothing picked draws the best pick; a card with picks is left alone", () => {
+  const h = home();
+  const auto = autoCard(card("graph"), h);
+  assert.equal(auto.auto, true);
+  assert.deepEqual(auto.card.entities, ["sensor.kitchen_temp", "sensor.kitchen_hum"]); // the chip's own temperature is noise
+  const own = card("graph", { entities: ["sensor.kitchen_hum"], options: { range: "7d" } });
+  assert.deepEqual(autoCard(own, h), { card: own, auto: false });
+  assert.equal(autoCard(card("gauge", { options: { max: 40 } }), h).card.options?.max, 40, "the card's own option wins");
+  assert.deepEqual(autoCard(card("graph"), home({ states: {} })), { card: card("graph"), auto: false });
 });
