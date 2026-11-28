@@ -1,6 +1,6 @@
 // Browser-safe transport only: no server imports, React, storage or ambient I/O at import time.
-import { isRecord } from "./guards.ts";
-import { cleanMdiIcon, isMdiName, namesOf, searchTerm, type MdiIcon } from "./mdi.ts";
+import { isRecord } from "./guards";
+import { cleanMdiIcon, isMdiName, namesOf, searchTerm, type MdiIcon } from "./mdi";
 
 export type MdiBatch = { icons: Record<string, MdiIcon>; off: boolean };
 

@@ -1,7 +1,7 @@
 // What the Map says about each person, from the live states (no extra polling: the dashboard already refreshes them every few seconds).
 // Pure; the node test runner loads this file directly.
-import type { HAState } from "./ha.ts";
-import { timeAgo } from "./offlineStatus.ts";
+import type { HAState } from "./ha";
+import { timeAgo } from "./offlineStatus";
 
 export type MapPerson = {
   entityId: string;

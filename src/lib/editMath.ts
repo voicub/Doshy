@@ -1,5 +1,5 @@
-import type { Def, Part } from "./catalog.ts";
-import type { Pt } from "./types.ts";
+import type { Def, Part } from "./catalog";
+import type { Pt } from "./types";
 
 type V3 = { x: number; y: number; z: number };
 

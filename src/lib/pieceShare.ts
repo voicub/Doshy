@@ -1,5 +1,5 @@
-import { cleanPiece, cleanText, isModelId, MAX_MODEL_BYTES, MAX_PACK_TEXT, MAX_PARTS, type BundleModel, type CustomPiece } from "./customCatalog.ts";
-import { isRecord } from "./guards.ts";
+import { cleanPiece, cleanText, isModelId, MAX_MODEL_BYTES, MAX_PACK_TEXT, MAX_PARTS, type BundleModel, type CustomPiece } from "./customCatalog";
+import { isRecord } from "./guards";
 
 /**
  * Furniture packs: a `.doshypack` file is ONE JSON document with a header (who made it, what it is called, a licence note), the pieces and, for

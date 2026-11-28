@@ -8,7 +8,7 @@ import type { TraceImageBlock } from "@/lib/planTraceFile";
 import type { FloorPhotoBlocks } from "@/lib/planFloorPhotoFile";
 import type { MaterialBlocks } from "@/lib/planMaterialsFile";
 import { withMdiIcons } from "@/lib/mdiPlan";
-import { restoreTrace, traceImageFor } from "../plan/traceFileIO";
+import { restoreTrace, traceImageFor } from "@/components/plan/traceFileIO";
 import { floorPhotosFor, restoreFloorPhotos } from "./floorPhotoFileIO";
 import { materialsFor, restoreMaterials } from "./materialFileIO";
 

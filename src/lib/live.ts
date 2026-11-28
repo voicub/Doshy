@@ -1,11 +1,11 @@
 // Pure live-statistics helpers (no React, no store): the node test runner loads this file directly. Hooks live in useLive.ts.
-import type { HAState } from "./ha.ts";
-import { isRecord } from "./guards.ts";
-import type { HaArea } from "./haAreas.ts";
-import { roomAreaIds } from "./haAreas.ts";
-import { roomGroup } from "./planOps.ts";
-import { isNumeric, kwhFactor } from "./stats.ts";
-import type { Plan, Room } from "./types.ts";
+import type { HAState } from "./ha";
+import { isRecord } from "./guards";
+import type { HaArea } from "./haAreas";
+import { roomAreaIds } from "./haAreas";
+import { roomGroup } from "./planOps";
+import { isNumeric, kwhFactor } from "./stats";
+import type { Plan, Room } from "./types";
 
 export type Reading = { value: number; unit: string; entity: string };
 type TempComfort = "cold" | "cool" | "ok" | "warm" | "hot";

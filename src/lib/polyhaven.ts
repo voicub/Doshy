@@ -2,8 +2,8 @@
 // URL and number that comes back from the network, shrinks the listing to what the browse dialogs show, picks which files to download, and says which size a
 // graphics tier gets. The server side (fetching, disk cache) is src/lib/server/polyhaven*.ts; the material file format is src/lib/polyhavenMaterial.ts.
 // The node test runner loads this file directly: .ts import extensions, no React, no browser globals.
-import { isRecord } from "./guards.ts";
-import type { Tier } from "./quality.ts";
+import { isRecord } from "./guards";
+import type { Tier } from "./quality";
 
 export type PhType = "hdris" | "textures" | "models";
 export const PH_TYPES: readonly PhType[] = ["hdris", "textures", "models"];

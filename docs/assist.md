@@ -42,7 +42,7 @@ Errors you may see: Home Assistant refused the token; Assist or that agent is no
 
 ## For contributors
 
-- `src/lib/assist.ts`: pure rules (limits, `parseAssistRequest`, `parseConversation`, `parseAgents`, `offersAssist`, `conversationFor`, `changedEntities`). Node tests in `src/lib/assist.test.ts`.
+- `src/lib/assist.ts`: pure rules (limits, `parseAssistRequest`, `parseConversation`, `parseAgents`, `offersAssist`, `conversationFor`, `changedEntities`). Node tests in `test/lib/assist.test.ts`.
 - `src/lib/server/haAssist.ts`: `processAssist` posts to HA `conversation/process` with a 60 s timeout and a 128 KiB cap; `assistHandler` does same-origin, guest-only, body cap (4096 bytes), token bucket.
 - `src/app/api/ha/assist/route.ts` (POST) uses `haFetchFor(req)` (per-home token) and calls `forgetStates()` after success so the next poll is fresh. `src/app/api/ha/assist/agents/route.ts` (GET) lists agents over the HA WebSocket (`conversation/agent/list`) plus HA's configured language.
 - `src/components/ui/CommandAssist.tsx` (hand-off, consent, conversation, change toast; calls `assertLive()` first), `AssistSettings.tsx`, `src/lib/assistStore.ts`, mounted from `CommandBox.tsx` and `DisplayPanel.tsx`.

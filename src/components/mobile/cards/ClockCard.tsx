@@ -5,7 +5,7 @@ import { useCalendar } from "@/components/ui/calendarStore";
 import { chipText, nextUp } from "@/lib/calendar";
 import { cleanClockZone, clockParts, clockZoneLabel, dayWord, type ClockHours } from "@/lib/mobileClock";
 import { cardOption } from "@/lib/mobileCards";
-import { useMobile, type CardProps } from "../mobileCtx";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
 import "./mobileClock.css";
 
 const CALENDAR_REFRESH_MS = 300_000;

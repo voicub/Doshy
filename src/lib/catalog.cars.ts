@@ -1,6 +1,6 @@
 import type { Def } from "./catalog";
-import { carDef, carSpec } from "./cars.ts";
-import { CAR_TABLE } from "./cars.data.ts";
+import { carDef, carSpec } from "./cars";
+import { CAR_TABLE } from "./cars.data";
 
 // One catalog kind per row of src/lib/cars.data.ts (kind = car_<brand>_<model>); table order is the catalog order.
 export const CARS: Record<string, Def> = Object.fromEntries(

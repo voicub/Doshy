@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog.ts";
-import { BLACK, BRASS, DARKWOOD, LEAF1, LEAF2, LEAF3, PI, PI2, TERRA, WOOD, b, cy, dims, discZ, piece, sp } from "./kit.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BLACK, BRASS, DARKWOOD, LEAF1, LEAF2, LEAF3, PI, PI2, TERRA, WOOD, b, cy, dims, discZ, piece, sp } from "./kit";
+import * as K from "@/lib/partsKit";
 
 const IVORY = "#f4f1e8";
 const BLUE = "#4a9ad9";

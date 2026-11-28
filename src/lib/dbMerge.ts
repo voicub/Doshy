@@ -1,4 +1,4 @@
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 /**
  * The pure decisions behind src/lib/dbClient: how a persisted store value is split between the server's tables, and what to do when the

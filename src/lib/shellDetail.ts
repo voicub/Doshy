@@ -1,11 +1,11 @@
-import { isFence } from "./fences.ts";
-import { wallSides } from "./materials.ts";
-import { styleOf } from "./openings.ts";
-import type { Opening, Plan, Wall } from "./types.ts";
+import { isFence } from "./fences";
+import { wallSides } from "./materials";
+import { styleOf } from "./openings";
+import type { Opening, Plan, Wall } from "./types";
 
 // Pure geometry of the building shell's trims: skirting boards, crown moulding, door and window casings (architraves), sills, plinths.
 // A trim is a small 2D profile swept along a line; mitred ends make casings meet at 45 degrees. No three.js here: plain typed arrays so it runs
-// under node (src/lib/shellDetail.test.ts) and the scene turns the arrays into one BufferGeometry per wall.
+// under node (test/lib/shellDetail.test.ts) and the scene turns the arrays into one BufferGeometry per wall.
 
 /** Polygon of a trim's cross-section: [d, z] pairs, d = across the strip (up a wall for a skirting, outward from an opening for a casing), z = how far it stands proud of the wall. */
 export type Profile = readonly (readonly [number, number])[];

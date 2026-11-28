@@ -4,7 +4,7 @@ import { BEHAVIOUR, ROAM_MAX, SCALE_MAX, SCALE_MIN, coatSwatches, critterParams,
 import { clamp } from "@/lib/mathUtil";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import MonoLabel from "../ui/MonoLabel";
+import MonoLabel from "@/components/ui/MonoLabel";
 import { withParams } from "./itemParams";
 import { ColorPicker, Group } from "./shared";
 import "./critterOptions.css";

@@ -1,7 +1,7 @@
 // Viewer-side layout decisions of a mobile dashboard (docs/mobile.md "Tabs and layout"): which tab is open, which tabs share a wide screen, what a finger
 // drag means, when the kiosk goes idle, and the guard that keeps an Embed card from showing a dashboard inside itself. Pure: no React, no browser.
 
-import { cssVarsOf, type MobileDensity, type MobileStyle } from "./mobile.ts";
+import { cssVarsOf, type MobileDensity, type MobileStyle } from "./mobile";
 
 type HasId = { id: string };
 

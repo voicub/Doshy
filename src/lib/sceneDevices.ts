@@ -1,9 +1,9 @@
 // The plan's linked devices a scene (or a typed command) may drive, grouped by room, with what each one can do. Pure.
-import { deviceRows } from "./roomDevices.ts";
-import { lightOf } from "./rooms.ts";
-import { domainOf, type HAState } from "./ha.ts";
-import { levelIdOf } from "./levels.ts";
-import type { Plan, Room } from "./types.ts";
+import { deviceRows } from "./roomDevices";
+import { lightOf } from "./rooms";
+import { domainOf, type HAState } from "./ha";
+import { levelIdOf } from "./levels";
+import type { Plan, Room } from "./types";
 
 export type DeviceKind = "light" | "cover" | "media" | "climate" | "switch" | "fan";
 export type SceneDevice = {

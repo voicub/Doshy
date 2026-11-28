@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from "react";
 import { levelsOf } from "@/lib/levels";
 import { useStore } from "@/lib/store";
-import Scene3D from "../Scene3D";
+import Scene3D from "@/components/Scene3D";
 import Atmosphere from "./Atmosphere";
 import LevelSwitcher from "./LevelSwitcher";
 import LevelViewToggle from "./LevelViewToggle";

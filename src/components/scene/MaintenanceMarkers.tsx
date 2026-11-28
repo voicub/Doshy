@@ -4,10 +4,10 @@ import { WrenchIcon } from "@phosphor-icons/react";
 import { elevationOf } from "@/lib/levels";
 import { wrenchSpots } from "@/lib/maintenanceBoard";
 import { useStore } from "@/lib/store";
-import { openMaintenance, useMaintenanceUi } from "../ui/maintenanceUi";
+import { openMaintenance, useMaintenanceUi } from "@/components/ui/maintenanceUi";
 import { Marker } from "./DeclutterLayer";
 import { useLevelVisibility } from "./levelState";
-import "../ui/maintenance.css";
+import "@/components/ui/maintenance.css";
 
 /** Static wrench dots in every quality tier. The existing marker layer handles overlap and hidden floors. */
 export default function MaintenanceMarkers() {

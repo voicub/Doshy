@@ -1,8 +1,8 @@
 // A suggestion as the automation recipe that makes it happen (src/lib/automations.ts). Whatever the person edited before saying yes (the time, the minutes) replaces the
 // detected value; the server checks the recipe again from scratch. Pure.
-import { MAX_SUN_OFFSET } from "./automationsDevice.ts";
-import type { Recipe } from "./automations.ts";
-import type { Suggestion } from "./routines.ts";
+import { MAX_SUN_OFFSET } from "./automationsDevice";
+import type { Recipe } from "./automations";
+import type { Suggestion } from "./routines";
 
 export type Edits = {
   /** `HH:MM`, for a suggestion at a clock time */

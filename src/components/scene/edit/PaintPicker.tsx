@@ -13,7 +13,7 @@ import { rankItems } from "@/lib/pickRank";
 import { aim, readPick, type Pick } from "./pick";
 import { pickIndex } from "./pickIndex";
 import { isCoarse } from "./pointerKind";
-import { isOrtho } from "../camera";
+import { isOrtho } from "@/components/scene/camera";
 
 const CLICK_PX = 4; // a press that moves less than this is a click, not an orbit
 const TAP_PX = 12; // a finger always wobbles a little more than a mouse

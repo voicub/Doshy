@@ -1,8 +1,8 @@
 // What the browser does with the ground height the server resampled (src/lib/siteTerrainServer.ts): how big a grid each graphics tier asks for, the owner's
 // smoothing and vertical exaggeration, and how finely the ground mesh is cut. Pure and free of Node APIs: the node test runner loads this file directly.
-import { clamp } from "./mathUtil.ts";
-import type { Tier } from "./quality.ts";
-import type { SiteTerrain } from "./siteTypes.ts";
+import { clamp } from "./mathUtil";
+import type { Tier } from "./quality";
+import type { SiteTerrain } from "./siteTypes";
 
 /**
  * Grid nodes per side asked of the server, by tier. Eco 65 x 65 = 4 225 height values and a ground mesh no finer than before (a Raspberry Pi is not slowed down);

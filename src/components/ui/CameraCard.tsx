@@ -7,7 +7,7 @@ import { REQUEST_TIMEOUT_MS, within } from "@/lib/requestTimeout";
 import { useStore } from "@/lib/store";
 import { hudScale, hudViewport } from "@/lib/displayStore";
 import HudPanel from "./HudPanel";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import MonoLabel from "./MonoLabel";
 import type { DeviceTarget } from "./serviceActions";
 import "./cameraCard.css";

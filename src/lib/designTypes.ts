@@ -1,6 +1,6 @@
 // Plan fields added by the design tools (measure and annotate, floor plan from an image). Both are optional: plans saved before them have neither.
 // Pure types, shared by src/lib/annotations.ts, src/lib/trace.ts and the editors. The node test runner loads this file directly.
-import type { Pt } from "./types.ts";
+import type { Pt } from "./types";
 
 /**
  * A note left on the plan. All lengths are plan metres. `level` is the level it belongs to (absent = the first level), like walls and rooms.

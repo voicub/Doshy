@@ -9,7 +9,7 @@ import { useSkySettings } from "@/lib/sky";
 import { useSky } from "@/lib/useSky";
 import { useStore, type Environment } from "@/lib/store";
 import { WIND_PRESETS, compass8 } from "@/lib/wind";
-import { useDeclutter } from "../scene/declutterState";
+import { useDeclutter } from "@/components/scene/declutterState";
 import LevelViewToggle from "./LevelViewToggle";
 import LiveLayerSwitch from "./LiveLayerSwitch";
 import Segmented from "./Segmented";

@@ -1,9 +1,9 @@
 // History replay, the pure part: the wire format the server sends, the per-entity tracks built from it, and "what did the home look like at time t" as Home Assistant states.
 // Imports only pure modules (relative, with extension): the node test runner loads this file directly, and the server shaping code (src/lib/server/replayHistory.ts) shares its types.
-import { domainOf, isOpenState, TOGGLEABLE, type HAState } from "./ha.ts";
-import { isRecord } from "./guards.ts";
-import { fmtClock, fmtDay } from "./stats.ts";
-import type { Plan } from "./types.ts";
+import { domainOf, isOpenState, TOGGLEABLE, type HAState } from "./ha";
+import { isRecord } from "./guards";
+import { fmtClock, fmtDay } from "./stats";
+import type { Plan } from "./types";
 
 export const ENTITY_ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
 export const REPLAY_HOURS = [24, 168] as const;

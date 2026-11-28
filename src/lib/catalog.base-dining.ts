@@ -1,7 +1,7 @@
 // Kitchen & dining + Bathroom + Office base kinds (moved out of catalog.ts and upgraded with the realism fields: bevel, tex, lathe, detail; see `Part`).
-import type { Def } from "./catalog.ts";
-import { BLACKBROWN, bookRow, CREAM, DARK, finish, LEAF2, METAL, OAK, ORANGE, PI2, SEAM, WHITE } from "./catalog.base-kit.ts";
-import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cy, drawerFront, FAB, GLOSS, handleBar, LACQUER, MATT, PLASTIC, RUBBER, seam, sp, STEEL, STONE, taperedLegs, turned, vaseProfile, WOOD } from "./partsKit.ts";
+import type { Def } from "./catalog";
+import { BLACKBROWN, bookRow, CREAM, DARK, finish, LEAF2, METAL, OAK, ORANGE, PI2, SEAM, WHITE } from "./catalog.base-kit";
+import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cy, drawerFront, FAB, GLOSS, handleBar, LACQUER, MATT, PLASTIC, RUBBER, seam, sp, STEEL, STONE, taperedLegs, turned, vaseProfile, WOOD } from "./partsKit";
 
 const COUNTER = "#c9c3b8";
 const GASKET = "#9aa0a6";

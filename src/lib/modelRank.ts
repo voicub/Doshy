@@ -1,7 +1,7 @@
 // Ranks Sketchfab search hits against a catalogue car so the app can pick a model automatically.
 // Pure: no node imports, safe for the browser. Hits come from shapeSearch (src/lib/modelLibrary.ts).
-import { ALSO_SOLD_AS, GENERATIONS } from "./carModels.ts";
-import type { SearchHit } from "./modelLibrary.ts";
+import { ALSO_SOLD_AS, GENERATIONS } from "./carModels";
+import type { SearchHit } from "./modelLibrary";
 
 export type Target = { id: string; label: string; brand: string; bodyStyle: string };
 export type Ranked = { hit: SearchHit; score: number; heavy: boolean; reasons: string[]; scan: boolean; exact: boolean };

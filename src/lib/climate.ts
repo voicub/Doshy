@@ -1,6 +1,6 @@
-import { domainOf, type HAState } from "./ha.ts";
-import { entitiesOfRoom, type HaArea } from "./haAreas.ts";
-import type { Plan, Room } from "./types.ts";
+import { domainOf, type HAState } from "./ha";
+import { entitiesOfRoom, type HaArea } from "./haAreas";
+import type { Plan, Room } from "./types";
 
 type ClimateInfo = { id: string; name: string; current?: number; target?: number; action?: string; mode: string };
 

@@ -1,14 +1,14 @@
 // When does the sun shine into each room? The "Sunlight in this room" analysis (src/lib/daylight*.ts: floor grid, rays through the windows, past walls, roof and neighbours) run for
 // today and tomorrow over the plan's rooms, with a coarse grid and in short time slices so a Raspberry Pi's screen never freezes. The result is the stretches of direct sun per room, on
 // the real time line, for the advisor's "close the curtains" advice. Pure: the scheduler is passed in, so tests run it by hand.
-import { roomArea } from "./blueprint.ts";
-import { addDays, dayStart, offsetMin, partsOf } from "./advisorTime.ts";
-import { dayOfYear, instantOf, sunSamples, type Place } from "./daylight.ts";
-import { SAMPLE_LIFT, buildScene, type Neighbour, type SunScene } from "./daylightRay.ts";
-import { STEP_MIN, drive, gridOf, roomRects, startRun, sunIntervals, type Scheduler } from "./daylightRun.ts";
-import { elevationOf, levelIdOf } from "./levels.ts";
-import type { Plan, Room } from "./types.ts";
-import type { RoomSun } from "./advisor.ts";
+import { roomArea } from "./blueprint";
+import { addDays, dayStart, offsetMin, partsOf } from "./advisorTime";
+import { dayOfYear, instantOf, sunSamples, type Place } from "./daylight";
+import { SAMPLE_LIFT, buildScene, type Neighbour, type SunScene } from "./daylightRay";
+import { STEP_MIN, drive, gridOf, roomRects, startRun, sunIntervals, type Scheduler } from "./daylightRun";
+import { elevationOf, levelIdOf } from "./levels";
+import type { Plan, Room } from "./types";
+import type { RoomSun } from "./advisor";
 
 /** Most rooms analysed: the biggest ones (a plan with 30 rooms must not cost 30 analyses). */
 export const MAX_ROOMS = 8;

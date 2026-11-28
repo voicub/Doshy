@@ -1,7 +1,7 @@
 "use client";
 import { outOfSeason } from "@/lib/catalog.seasonal";
 import { useSkySettings } from "@/lib/sky";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 
 const RECHECK_MS = 10 * 60_000; // a dashboard left on all night still swaps over when the holiday window ends
 

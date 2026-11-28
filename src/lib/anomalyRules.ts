@@ -1,10 +1,10 @@
 // The rules that learn from history: each takes one sensor's hours (already in °C, W, % or litres) and the baseline learned from the weeks before, and answers with at most one
 // Anomaly in plain words. Everything is deterministic and local; thresholds are per kind with a minimum absolute size, so a wobble of a watt or a tenth of a degree never speaks.
 // `tol` is the sensor's tolerance factor (1 by default, raised by "This is normal"): it widens every band of that sensor. Pure.
-import type { Anomaly, AnomalySeverity, Kind, RuleId, SparkLine, Subject } from "./anomalyTypes.ts";
-import { calendar, dailyMedians, learn, median, theilSen, trailingRun, type Baseline, type Hour, type Run } from "./anomalyStats.ts";
-import { duration, fromSI, fromSIDelta, num, since, subjectName } from "./anomalyText.ts";
-import { HOUR_MS } from "./anomalyWire.ts";
+import type { Anomaly, AnomalySeverity, Kind, RuleId, SparkLine, Subject } from "./anomalyTypes";
+import { calendar, dailyMedians, learn, median, theilSen, trailingRun, type Baseline, type Hour, type Run } from "./anomalyStats";
+import { duration, fromSI, fromSIDelta, num, since, subjectName } from "./anomalyText";
+import { HOUR_MS } from "./anomalyWire";
 
 /** The last four days are what is judged; everything before them is what "normal" is learned from (a shorter history keeps its last two days out instead). */
 const RECENT_HOURS = 96;

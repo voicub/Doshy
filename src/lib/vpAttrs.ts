@@ -1,5 +1,5 @@
 // The pure part of `src/lib/useVp.ts`: reading the attributes ViewportClass writes on <html> back into a value. Kept apart so the node test runner can load it.
-import type { Orientation, Vp } from "./viewport.ts";
+import type { Orientation, Vp } from "./viewport";
 
 export type VpInfo = { vp: Vp; orient: Orientation; coarse: boolean; kiosk: boolean };
 

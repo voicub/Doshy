@@ -7,10 +7,10 @@ import { snapTarget } from "@/lib/climate";
 import { dialAngle, dialFraction, dialOffset } from "@/lib/mobileDial";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, isGone, readingText, shortNumber, stateWords } from "@/lib/mobileView";
-import { sendTarget } from "../mobileActions";
-import { useTween } from "../motion";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty } from "../Tile";
+import { sendTarget } from "@/components/mobile/mobileActions";
+import { useTween } from "@/components/mobile/motion";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty } from "@/components/mobile/Tile";
 
 const SEND_MS = 700;
 

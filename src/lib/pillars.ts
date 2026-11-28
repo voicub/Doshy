@@ -1,7 +1,7 @@
-import { CATALOG, isPillar } from "./catalog.ts";
-import { snapTo } from "./editMath.ts";
-import { findLevel, SLAB_T } from "./levels.ts";
-import type { Item, Plan, Pt, Wall } from "./types.ts";
+import { CATALOG, isPillar } from "./catalog";
+import { snapTo } from "./editMath";
+import { findLevel, SLAB_T } from "./levels";
+import type { Item, Plan, Pt, Wall } from "./types";
 
 /** What the Pillar tool can drop: a kind of the catalog (`Def.pillar`) at a chosen footprint (w and d in metres; absent = the def's own size). */
 export type PillarPreset = { id: string; label: string; kind: string; w?: number; d?: number };

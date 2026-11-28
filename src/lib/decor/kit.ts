@@ -1,9 +1,9 @@
-import type { Category, Def, Part } from "../catalog.ts";
-import { FLOOR_T } from "../partKit.ts";
+import type { Category, Def, Part } from "@/lib/catalog";
+import { FLOOR_T } from "@/lib/partKit";
 
 // Shared helpers for the decor catalog files. Same conventions as src/lib/catalog.home-office.ts:
 // local coords in metres, centred on the footprint, y = part centre height, front = +z.
-import { b, cy, sp, type Opt } from "../partsKit.ts";
+import { b, cy, sp, type Opt } from "@/lib/partsKit";
 export { b, cy, sp };
 export type { Opt };
 /** Cylinder lying along z (axis towards the viewer): a disc seen from the front, a rod running front to back. */

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { formatPower } from "@/lib/flows";
 import { edgeLook, layoutOf, nodeText, pathOfEdge, type EnergyEdge, type EnergyModel, type EnergyNode, type Layout } from "@/lib/mobileEnergy";
 import type { MotionLevel } from "@/lib/mobileMotion";
-import { Tween } from "../Reveal";
+import { Tween } from "@/components/mobile/Reveal";
 
 const RING = 24;
 const HOME_RING = 43;

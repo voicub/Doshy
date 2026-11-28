@@ -1,11 +1,11 @@
 // Where the energy flow sits in the 3D scene: the hub inside the building, each source marker on a side of it, one anchor per room, and the
 // lifted arc between two points. Pure plan maths (world metres: x = plan x, z = plan y, y = up); the drawing is src/components/scene/EnergyFlow.tsx.
-import { isCarKind } from "./cars.ts";
-import type { Anchors } from "./energy.ts";
-import { planBounds, type Bounds } from "./geometry.ts";
-import { elevationOf, floorY, levelIdOf, sortedLevels } from "./levels.ts";
-import type { V3 } from "./mathUtil.ts";
-import type { Item, Plan } from "./types.ts";
+import { isCarKind } from "./cars";
+import type { Anchors } from "./energy";
+import { planBounds, type Bounds } from "./geometry";
+import { elevationOf, floorY, levelIdOf, sortedLevels } from "./levels";
+import type { V3 } from "./mathUtil";
+import type { Item, Plan } from "./types";
 
 type P2 = [number, number];
 

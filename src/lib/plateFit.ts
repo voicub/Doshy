@@ -1,8 +1,8 @@
 import { Euler, Quaternion, Vector3 } from "three";
-import type { PlateMount } from "./carSurf.ts";
-import { isRecord } from "./guards.ts";
-import { clamp } from "./mathUtil.ts";
-import type { PlateEnd } from "./plate.ts";
+import type { PlateMount } from "./carSurf";
+import { isRecord } from "./guards";
+import { clamp } from "./mathUtil";
+import type { PlateEnd } from "./plate";
 
 // Where the owner wants a car's number plate, as a small nudge away from the automatic place (the bumper or tailgate the car's own geometry or the
 // ray-cast of a real model picked, src/lib/carModelPlate.ts). Pure data and maths: the scene applies it with one cheap transform, the inspector edits it.

@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
-import { parseSettings } from "../advisorSettings.ts";
-import { isRecord } from "../guards.ts";
-import { HttpError } from "../db/errors.ts";
-import { getSettings } from "../db/settings.ts";
-import { one, run } from "../db/sql.ts";
-import { keyFileFor, loadKey, open, seal } from "./secretBox.ts";
+import { parseSettings } from "@/lib/advisorSettings";
+import { isRecord } from "@/lib/guards";
+import { HttpError } from "@/lib/db/errors";
+import { getSettings } from "@/lib/db/settings";
+import { one, run } from "@/lib/db/sql";
+import { keyFileFor, loadKey, open, seal } from "./secretBox";
 
 const TOKEN_KEY = "advisor-entsoe-token";
 export function advisorToken(db: DatabaseSync): string | null {

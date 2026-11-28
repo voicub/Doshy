@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { getDb, getTestDb, isTestToken } from "./connection.ts";
-import { HttpError } from "./errors.ts";
-import { readCapped } from "../server/readCapped.ts";
+import { getDb, getTestDb, isTestToken } from "./connection";
+import { HttpError } from "./errors";
+import { readCapped } from "@/lib/server/readCapped";
 
 /**
  * Shared rules for every /api/db route. These endpoints are NOT authenticated, like the rest of this local dashboard: they are meant for a

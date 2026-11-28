@@ -1,10 +1,10 @@
 import type { BufferGeometry } from "three";
-import { KIND, LEVELS, Mesh, TILE, fit, type Level, type SpeciesDef } from "./vegBuilder.ts";
-import { hashStr, rngOf } from "./mathUtil.ts";
-import { BUILDERS, type Broad, type Shrub, type Spruce } from "./vegSpecies.ts";
-import { PLANT_SPECIES } from "./vegPlants.ts";
-import { mixHex, nextSeason, seasonPalette, type Season } from "./season.ts";
-import type { YearLook } from "./seasonYear.ts";
+import { KIND, LEVELS, Mesh, TILE, fit, type Level, type SpeciesDef } from "./vegBuilder";
+import { hashStr, rngOf } from "./mathUtil";
+import { BUILDERS, type Broad, type Shrub, type Spruce } from "./vegSpecies";
+import { PLANT_SPECIES } from "./vegPlants";
+import { mixHex, nextSeason, seasonPalette, type Season } from "./season";
+import type { YearLook } from "./seasonYear";
 
 /**
  * Procedural organic vegetation: trees, shrubs, hedges, grasses and flowers built from tapered branch tubes, noise-displaced
@@ -13,7 +13,7 @@ import type { YearLook } from "./seasonYear.ts";
  * Pure (no DOM): the geometry tests run under `node --test`.
  */
 export const VARIANTS = 4;
-export { KIND, TILE, tileRect, ATLAS_COLS, ATLAS_ROWS, LEVEL_MULT, levelOfFoliage, type Level } from "./vegBuilder.ts";
+export { KIND, TILE, tileRect, ATLAS_COLS, ATLAS_ROWS, LEVEL_MULT, levelOfFoliage, type Level } from "./vegBuilder";
 export { LEVELS };
 export type { SpeciesDef };
 

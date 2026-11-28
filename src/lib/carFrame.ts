@@ -1,8 +1,8 @@
-import type { BodyStyle, CarSpec, Roofline, WheelStyle } from "./cars.ts";
-import type { Resolved } from "./carDesign.ts";
-import { roundPolyline, smooth } from "./carBuilder.ts";
-import { clamp, lerp } from "./mathUtil.ts";
-import { profileFor } from "./carProfiles.ts";
+import type { BodyStyle, CarSpec, Roofline, WheelStyle } from "./cars";
+import type { Resolved } from "./carDesign";
+import { roundPolyline, smooth } from "./carBuilder";
+import { clamp, lerp } from "./mathUtil";
+import { profileFor } from "./carProfiles";
 
 // The side-view and plan-view skeleton of one car: key heights and lengths from the spec plus the body-style defaults, the roofline as a
 // rounded profile, and `sec(z)`: the cross-section of the body at any point along the length. src/lib/carGeometry.ts lofts those sections into a mesh.

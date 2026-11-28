@@ -1,5 +1,5 @@
-import type { Def } from "../catalog";
-import { BLACK, CORTEN, DARK, GREY, LGREY, STEEL, WARM, b, cy, el, gd, globe, led, lit, range, ring } from "./kit.ts";
+import type { Def } from "@/lib/catalog";
+import { BLACK, CORTEN, DARK, GREY, LGREY, STEEL, WARM, b, cy, el, gd, globe, led, lit, range, ring } from "./kit";
 
 // Spotlights, path lights, bollards, wall washers, deck and pond lights. See src/lib/garden/lights.ts for the lighting rules (light y <= 1.78).
 const CYAN = "#5ad7ff";

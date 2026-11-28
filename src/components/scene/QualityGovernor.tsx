@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import { createGovernor } from "@/lib/qualityGovernor";
 import { knobsFor, useQuality } from "@/lib/quality";
 import { useStore } from "@/lib/store";
-import { useGraphicsNotice } from "../ui/graphicsUi";
+import { useGraphicsNotice } from "@/components/ui/graphicsUi";
 
 /** Watches frame times and steps the graphics tier down one notch when the machine cannot keep up (decision logic: src/lib/qualityGovernor.ts). Renders nothing. */
 export default function QualityGovernor() {

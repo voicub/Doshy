@@ -1,10 +1,10 @@
 // What the person chose in the Advisor settings sheet. Stored in the settings row `housey-advisor` (shared by every screen of this home) and checked field by field whenever it
 // is read: a value from another device or an older version that is not valid falls back to its default. No secrets here: the ENTSO-E token lives on the server only. Pure.
-import { isRecord } from "./guards.ts";
-import { DEFAULT_ENTSOE_ZONE, isEntsoeZone } from "./advisorFeeds.ts";
-import { DEFAULT_TARIFF, type Tariff, type UnitChoice } from "./advisorPrices.ts";
-import { DEFAULT_PV, type PvSetup } from "./advisorForecast.ts";
-import { minutesOf } from "./advisorTime.ts";
+import { isRecord } from "./guards";
+import { DEFAULT_ENTSOE_ZONE, isEntsoeZone } from "./advisorFeeds";
+import { DEFAULT_TARIFF, type Tariff, type UnitChoice } from "./advisorPrices";
+import { DEFAULT_PV, type PvSetup } from "./advisorForecast";
+import { minutesOf } from "./advisorTime";
 
 export const PRICE_SOURCES = ["none", "entity", "awattar-de", "awattar-at", "entsoe", "tariff"] as const;
 export type PriceSource = (typeof PRICE_SOURCES)[number];

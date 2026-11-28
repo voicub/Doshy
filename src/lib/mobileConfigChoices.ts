@@ -1,5 +1,5 @@
-import type { MobileCardKind, MobileMotion } from "./mobile.ts";
-import { isMobileKind } from "./mobileCards.ts";
+import type { MobileCardKind, MobileMotion } from "./mobile";
+import { isMobileKind } from "./mobileCards";
 
 /** Plain words for the few settings that have no number. Pure: the configurator draws them, the tests pin them. */
 

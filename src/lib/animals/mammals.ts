@@ -1,7 +1,7 @@
-import type { Def } from "../catalog";
-import { b, cy, sp } from "../partKit.ts";
-import { M, PINKNOSE, limb, pair } from "./kit.ts";
-import { quad, type Ctx, type Quad } from "./quad.ts";
+import type { Def } from "@/lib/catalog";
+import { b, cy, sp } from "@/lib/partKit";
+import { M, PINKNOSE, limb, pair } from "./kit";
+import { quad, type Ctx, type Quad } from "./quad";
 
 // Dogs, cats, small pets, a garden fox and hedgehog, farm animals. Each is `quad()` with its own proportions (src/lib/animals/quad.ts). Metres.
 

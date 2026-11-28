@@ -9,7 +9,7 @@ The **Cut-away** button (top bar, `X`, the command palette and the Live menu on 
 
 There is no longer a state with every wall at full height (and so no roof over the Live view on the storey being looked into: see **Roof** below). The setting keeps its name and storage (`cutaway`, a boolean per plan, in the saved plan settings and in the guest reply), so saved plans and the guest page work unchanged.
 
-## The rule (`src/lib/wallFacing.ts`, pure, tested in `src/lib/wallFacing.test.ts`)
+## The rule (`src/lib/wallFacing.ts`, pure, tested in `test/lib/wallFacing.test.ts`)
 
 For a camera at azimuth *a* (degrees round y from +z; the default isometric camera is 45) let *c* be how much of the camera's direction a wall face carries: its unit normal dotted with the horizontal vector toward the camera.
 

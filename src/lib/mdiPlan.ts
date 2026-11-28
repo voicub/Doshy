@@ -1,10 +1,10 @@
 // The Material Design icons a plan was given by hand (`item.params.icon` = `mdi:lamp`), kept IN the plan (`plan.icons`: name -> drawing) so the plan shows them offline, in a guest
 // link, after an export and import and on another machine, without asking the icon service again. Only the icons some item actually names are kept, at most MAX_PLAN_ICONS.
 // Automatic icons (taken from Home Assistant) are not here: they follow the live states and live in the browser's cache. Pure; the node test runner loads this file directly.
-import { mdiOf, withIcon } from "./deviceIcons.ts";
-import { isRecord } from "./guards.ts";
-import { cleanMdiIcon, MAX_PLAN_ICONS, type MdiIcon } from "./mdi.ts";
-import type { Item, Plan } from "./types.ts";
+import { mdiOf, withIcon } from "./deviceIcons";
+import { isRecord } from "./guards";
+import { cleanMdiIcon, MAX_PLAN_ICONS, type MdiIcon } from "./mdi";
+import type { Item, Plan } from "./types";
 
 /** The icon names the items ask for by hand (no repeats). */
 const namedIcons = (items: readonly Item[]): string[] => [...new Set(items.flatMap((i) => mdiOf(i.params) ?? []))];

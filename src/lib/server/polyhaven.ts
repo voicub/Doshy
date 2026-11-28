@@ -2,14 +2,14 @@
 // each fetched at most once per many uses. Nothing about the user, the plan or the home is ever sent: only an asset id in a fixed URL template, with a User-Agent
 // that names this app as Poly Haven's terms ask. Every host is checked against a fixed list, redirects are refused, every body has a size cap and a timeout.
 // A factory with injected `fetch` and folder, so the node tests run it without a network. Node's type stripping loads this file: .ts imports.
-import { errorMessage } from "../guards.ts";
-import { gltfZipToGlb, validateGlb } from "../modelLibrary.ts";
-import { apiAssetsUrl, apiFilesUrl, isAssetId, isFileUrl, isRadiance, parseAssets, PH_HOSTS, PH_LIMITS, pickHdri, pickMaterial, pickModel, thumbUrl, type HdriRes, type PhFile, type PhItem, type PhType } from "../polyhaven.ts";
-import { packMaterial, readMaterial, type MaterialMaps } from "../polyhavenMaterial.ts";
-import { sniffImage } from "../siteTiles.ts";
-import { boundedCache } from "./boundedDiskCache.ts";
-import { readCapped } from "./readCapped.ts";
-import { ttlCache } from "./ttlCache.ts";
+import { errorMessage } from "@/lib/guards";
+import { gltfZipToGlb, validateGlb } from "@/lib/modelLibrary";
+import { apiAssetsUrl, apiFilesUrl, isAssetId, isFileUrl, isRadiance, parseAssets, PH_HOSTS, PH_LIMITS, pickHdri, pickMaterial, pickModel, thumbUrl, type HdriRes, type PhFile, type PhItem, type PhType } from "@/lib/polyhaven";
+import { packMaterial, readMaterial, type MaterialMaps } from "@/lib/polyhavenMaterial";
+import { sniffImage } from "@/lib/siteTiles";
+import { boundedCache } from "./boundedDiskCache";
+import { readCapped } from "./readCapped";
+import { ttlCache } from "./ttlCache";
 
 /** Poly Haven wants a User-Agent unique to the app, so they can see which app a request comes from. */
 export const USER_AGENT = "Doshy/1.0 (+https://github.com/voicub/Doshy; Poly Haven browser)";

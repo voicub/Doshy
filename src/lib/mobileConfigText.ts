@@ -1,6 +1,6 @@
-import type { MobileCard, MobileSummary } from "./mobile.ts";
-import { MOBILE_CARDS, cardOption, parseShortcut } from "./mobileCards.ts";
-import { embedOf } from "./mobileTabs.ts";
+import type { MobileCard, MobileSummary } from "./mobile";
+import { MOBILE_CARDS, cardOption, parseShortcut } from "./mobileCards";
+import { embedOf } from "./mobileTabs";
 
 /** What a card shows, in a few plain words, for its row in the configurator. */
 export function cardSummary(card: Pick<MobileCard, "kind" | "entities" | "roomIds" | "options">): string {

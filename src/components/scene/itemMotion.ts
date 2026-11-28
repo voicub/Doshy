@@ -5,7 +5,7 @@ import { openingPoint } from "@/lib/geometry";
 import { domainOf, isOpenState, type HAState } from "@/lib/ha";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import { CURTAIN_EVENT } from "../ui/serviceActions";
+import { CURTAIN_EVENT } from "@/components/ui/serviceActions";
 
 const MAX_SPIN_RPM = 300; // faster than this aliases at 60 fps
 const SWAY_RANGE = 1.0 + 0.25; // metres from an open window within which a curtain moves (plus a quarter of its width)

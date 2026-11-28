@@ -1,8 +1,8 @@
 // The rules that need no history, only what Home Assistant says now and since when: a sensor that went quiet, a nearly flat battery, a window open while the heating runs, the garage door
 // open in the middle of the night. They are cheap, so the watch re-evaluates them every minute without touching the server. Pure.
-import type { Anomaly, AnomalySeverity, RuleId, Subject } from "./anomalyTypes.ts";
-import { clockAt, duration, hourOf, subjectName } from "./anomalyText.ts";
-import type { HAState } from "./ha.ts";
+import type { Anomaly, AnomalySeverity, RuleId, Subject } from "./anomalyTypes";
+import { clockAt, duration, hourOf, subjectName } from "./anomalyText";
+import type { HAState } from "./ha";
 
 export type Live = {
   now: number;

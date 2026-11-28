@@ -2,7 +2,7 @@ import { useMemo, type CSSProperties } from "react";
 import { cardSpan, cssVarsOf } from "@/lib/mobile";
 import { MOBILE_CARDS } from "@/lib/mobileCards";
 import { buildTemplate, type MobileTemplateId } from "@/lib/mobileTemplates";
-import { tabIcon } from "../mobile/mobileTabIcons";
+import { tabIcon } from "@/components/mobile/mobileTabIcons";
 import { cardIcon } from "./mobileCardIcons";
 
 const TALL = new Set(["graph", "energyflow", "presence", "table", "embed", "cameras", "weather"]);

@@ -1,8 +1,8 @@
 // Ground height (flat near the plan, the real DEM far out) and the ground grid the terrain mesh is built from. Plan axes, metres.
-import { clamp } from "./mathUtil.ts";
-import { pointInShape, polygonBounds, type Rect } from "./siteGeom.ts";
-import { smooth } from "./siteMeshBase.ts";
-import type { SiteTerrain, XY } from "./siteTypes.ts";
+import { clamp } from "./mathUtil";
+import { pointInShape, polygonBounds, type Rect } from "./siteGeom";
+import { smooth } from "./siteMeshBase";
+import type { SiteTerrain, XY } from "./siteTypes";
 
 /** The ground within this many metres of the plan's bounds is exactly the garden's own flat ground (height 0, the lawn the garden draws). */
 export const HOME_FLAT_M = 12;

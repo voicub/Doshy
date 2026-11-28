@@ -1,5 +1,5 @@
 // Words for the owner's list of guest links (Share > Share a read-only link): when a link stops working and when it was last opened. Pure, so the wording is tested.
-import { agoText } from "./planLabels.ts";
+import { agoText } from "./planLabels";
 
 type Info = { expiresAt: number | null; expired: boolean; lastUsedAt: number | null; pin: boolean; live: boolean; location: boolean };
 

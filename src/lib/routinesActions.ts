@@ -1,7 +1,7 @@
 // From one device's state changes to "what the person did, and when": a light turned on, curtains closed, a thermostat set to 19. Pure.
-import { DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction.ts";
-import { MIN_MS } from "./routinesTime.ts";
-import type { ChangeEvent } from "./routinesWire.ts";
+import { DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction";
+import { MIN_MS } from "./routinesTime";
+import type { ChangeEvent } from "./routinesWire";
 
 /** One thing that was done: when, which kind of thing (the same kind clusters together: `turn_off`, `set_position:40`, `set_temperature:19`) and exactly what. */
 export type Occ = { t: number; key: string; action: DeviceAction };

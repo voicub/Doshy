@@ -1,14 +1,14 @@
 // The maintenance items Doshy finds by itself in the Home Assistant states: low batteries, filters and brushes running out, washers that ask for a service, devices that
 // have been offline for a day and updates waiting. Nothing is stored here: an item simply stops being listed when the problem goes away. Each has a stable id made from
 // the entity (or the washer's name), so snoozing or switching one off stays with the right thing. Pure: the node test runner loads this file directly.
-import { domainOf, type HAState } from "./ha.ts";
-import { roomAtLevel } from "./geometry.ts";
-import { listUpdates } from "./haUpdates.ts";
-import { levelIdOf } from "./levels.ts";
-import { BATTERY_DEFAULT } from "./maintenance.ts";
-import { openingRooms } from "./openings.ts";
-import type { Plan } from "./types.ts";
-import { washdataFamilies, washView } from "./washdata.ts";
+import { domainOf, type HAState } from "./ha";
+import { roomAtLevel } from "./geometry";
+import { listUpdates } from "./haUpdates";
+import { levelIdOf } from "./levels";
+import { BATTERY_DEFAULT } from "./maintenance";
+import { openingRooms } from "./openings";
+import type { Plan } from "./types";
+import { washdataFamilies, washView } from "./washdata";
 
 export type AutoKind = "battery" | "filter" | "wash" | "offline" | "update";
 /** due: needs doing now. soon: will need it soon, or it is optional (an update). ok: watched and fine. */

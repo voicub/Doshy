@@ -1,5 +1,5 @@
-import type { Def, Part } from "../catalog";
-import { BLACK, BULB_OFF, DARK, GREY, PI, STEEL, WARM, b, cy, flame, gd, globe, led, lit, range, ring, rod, seg2, sp, strand, swung } from "./kit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BLACK, BULB_OFF, DARK, GREY, PI, STEEL, WARM, b, cy, flame, gd, globe, led, lit, range, ring, rod, seg2, sp, strand, swung } from "./kit";
 
 // String lights, lanterns, torches, fire bowl, floodlight, neon, canopy and the controller box. Lighting rules: see src/lib/garden/lights.ts
 // (light y <= 1.78: higher sources would count as ceiling lamps and take the indoor lamps' shadow slots, so overhead strings aim their pool from 1.7 m).

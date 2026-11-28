@@ -1,5 +1,5 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp, cx, cz, rod, el, ring, range, plantAt, gd, wheelRing, PI, RED, GOLD, WOOD, OAK, DARK, STEEL, WHITE, BLACK, LEAF1, LEAF2, LEAF3, STONE, GREY, ROPE } from "./kit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp, cx, cz, rod, el, ring, range, plantAt, gd, wheelRing, PI, RED, GOLD, WOOD, OAK, DARK, STEEL, WHITE, BLACK, LEAF1, LEAF2, LEAF3, STONE, GREY, ROPE } from "./kit";
 
 const ANTH = "#4a4d52", PINK = "#e07aa6";
 const GREENS = [LEAF1, LEAF2, LEAF3, "#5e8f45"];

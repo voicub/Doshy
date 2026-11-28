@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { MAX_FLOOR_PHOTO_BYTES } from "../floorPhoto.ts";
-import { isRadiance, PH_LIMITS } from "../polyhaven.ts";
-import { readMaterial } from "../polyhavenMaterial.ts";
-import { sniffImage } from "../siteTiles.ts";
-import { HttpError } from "./errors.ts";
-import { all, one, run, tx, type Row } from "./sql.ts";
-import { cleanText } from "./text.ts";
+import { MAX_FLOOR_PHOTO_BYTES } from "@/lib/floorPhoto";
+import { isRadiance, PH_LIMITS } from "@/lib/polyhaven";
+import { readMaterial } from "@/lib/polyhavenMaterial";
+import { sniffImage } from "@/lib/siteTiles";
+import { HttpError } from "./errors";
+import { all, one, run, tx, type Row } from "./sql";
+import { cleanText } from "./text";
 
 export const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 export const MAX_RESOURCE_BYTES = 25 * 1024 * 1024;

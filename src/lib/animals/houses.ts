@@ -1,5 +1,5 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp, cx, cz, rod, WHITE, DARK, GREY, STEEL, OAK, WOOD, STONE } from "../partKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp, cx, cz, rod, WHITE, DARK, GREY, STEEL, OAK, WOOD, STONE } from "@/lib/partKit";
 
 // Pet houses, hutches, coops, pens and farm structures (category "Animals"). Same conventions as src/lib/partKit.ts:
 // metres, parts local to the footprint centre, y = part centre height, front = +z. `M` marks recolourable wood.

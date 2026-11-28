@@ -2,9 +2,9 @@
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
 import { cardOption } from "@/lib/mobileCards";
 import { actionOf, cardEntities, isGone, isLit, nameOf, stateWords } from "@/lib/mobileView";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { tapFor } from "../tapFor";
-import { Empty, Tile, Tiles } from "../Tile";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { tapFor } from "@/components/mobile/tapFor";
+import { Empty, Tile, Tiles } from "@/components/mobile/Tile";
 
 /** Any devices you pick: each tile does the right thing for what it is (switch, open or close, run, or just show). */
 export default function EntitiesCard({ card }: CardProps) {

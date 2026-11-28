@@ -1,11 +1,11 @@
 // The satellite photo of the site, in the browser: fetch the covering tiles from our own tile route (src/app/api/site/tile), stitch them onto one canvas,
 // find the trees in it, and hand the scene a texture. The pure parts (which tiles, sizes) are in sitePhotoMath.ts and the tree finding in canopy.ts.
-import type { LatLon } from "./geo.ts";
-import { detectTrees } from "./canopy.ts";
-import { TILE_PX, mapLimit, planTiles, pow2Size } from "./sitePhotoMath.ts";
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout.ts";
-import { SITE_TILE_MAX_ZOOM, SITE_TILE_ROUTE } from "./siteTypes.ts";
-import type { SiteTree } from "./siteTypes.ts";
+import type { LatLon } from "./geo";
+import { detectTrees } from "./canopy";
+import { TILE_PX, mapLimit, planTiles, pow2Size } from "./sitePhotoMath";
+import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
+import { SITE_TILE_MAX_ZOOM, SITE_TILE_ROUTE } from "./siteTypes";
+import type { SiteTree } from "./siteTypes";
 
 export type SitePhoto = {
   /** The stitched picture: row 0 is the north edge, column 0 the west edge. */

@@ -1,11 +1,11 @@
 // Which entities of the active plan the anomaly watch looks at, and what each one is (a freezer's thermometer, the whole-home power meter, a window contact ...), worked out from
 // the plan's links and Home Assistant's own device classes and units. Only what the plan links is watched, like the alerts: a sensor nobody put on the plan is nobody's business.
 // Battery sensors are rarely linked themselves, so the battery that belongs to a linked device (`sensor.hall_motion_battery` for `binary_sensor.hall_motion`) is found by name. Pure.
-import { linksOf, type Link } from "./alerts.ts";
-import { HISTORY_KINDS, type Kind, type Subject } from "./anomalyTypes.ts";
-import { domainOf, type HAState } from "./ha.ts";
-import { ENTITY_ID } from "./timeline.ts";
-import type { Plan } from "./types.ts";
+import { linksOf, type Link } from "./alerts";
+import { HISTORY_KINDS, type Kind, type Subject } from "./anomalyTypes";
+import { domainOf, type HAState } from "./ha";
+import { ENTITY_ID } from "./timeline";
+import type { Plan } from "./types";
 
 /** History is read for at most this many numeric sensors (the server takes 100). */
 export const MAX_WATCHED = 80;

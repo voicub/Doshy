@@ -1,7 +1,7 @@
-import type { Def } from "../catalog";
-import type { CritterSpec, Kind, Pose } from "../critters.ts";
-import { EYE, HOOF, M, animal, limb, pair, rig, type Rig } from "./kit.ts";
-import { b, cz, sp } from "../partKit.ts";
+import type { Def } from "@/lib/catalog";
+import type { CritterSpec, Kind, Pose } from "@/lib/critters";
+import { EYE, HOOF, M, animal, limb, pair, rig, type Rig } from "./kit";
+import { b, cz, sp } from "@/lib/partKit";
 
 // One parametric four-legged animal: a capsule body (two spheres and a barrel), neck, head with muzzle, ears, tail and legs with a hock.
 // Dogs, cats, rabbits, farm animals, a fox, a tortoise ... are all settings of it. Side view numbers in metres.

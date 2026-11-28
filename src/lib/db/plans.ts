@@ -1,11 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
-import { insertWorkingPlan, requireDashboard } from "./dashboards.ts";
-import { HttpError } from "./errors.ts";
-import { checkPlan, parseSummary, tooBigPlan, MAX_PLAN_BYTES, type Summary } from "./planDoc.ts";
-import { all, one, run, tx, type Row } from "./sql.ts";
-import { cleanText } from "./text.ts";
-import { isRecord } from "../guards.ts";
-import { badRequest, isCount } from "./validate.ts";
+import { insertWorkingPlan, requireDashboard } from "./dashboards";
+import { HttpError } from "./errors";
+import { checkPlan, parseSummary, tooBigPlan, MAX_PLAN_BYTES, type Summary } from "./planDoc";
+import { all, one, run, tx, type Row } from "./sql";
+import { cleanText } from "./text";
+import { isRecord } from "@/lib/guards";
+import { badRequest, isCount } from "./validate";
 
 /** At most one automatic version per this long of editing. */
 export const SNAPSHOT_EVERY_MS = 5 * 60 * 1000;

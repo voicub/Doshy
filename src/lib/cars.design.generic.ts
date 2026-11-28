@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // Generic rows: the typical look of each body style, with no brand face (a plain framed grille, plain lamps). Public general knowledge, no sources needed.
 // sources: own = our own description of the body style

@@ -1,6 +1,6 @@
 // Pure: no React, no store (the node test runner loads this file directly).
-import type { HAState } from "./ha.ts";
-import { isRecord } from "./guards.ts";
+import type { HAState } from "./ha";
+import { isRecord } from "./guards";
 
 /** Equality of two JSON values (what Home Assistant attributes are made of). */
 function sameJson(a: unknown, b: unknown): boolean {

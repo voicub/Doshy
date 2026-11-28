@@ -1,6 +1,6 @@
 // HUD themes: which themes exist, what a device stores, how "Auto" resolves, how the accent colour is derived, and the tiny script that applies it all before first paint.
-// Pure (no DOM): tested in src/lib/theme.test.ts. The colours themselves live in src/app/theme-tokens.css (docs/themes.md); src/lib/themeStore.ts and src/components/ThemeClass.tsx apply this on the page.
-import { blend, contrast, hslToRgb, parseChannels, parseHex, readableInk, toChannels, toHex, type Rgb } from "./themeColor.ts";
+// Pure (no DOM): tested in test/lib/theme.test.ts. The colours themselves live in src/app/theme-tokens.css (docs/themes.md); src/lib/themeStore.ts and src/components/ThemeClass.tsx apply this on the page.
+import { blend, contrast, hslToRgb, parseChannels, parseHex, readableInk, toChannels, toHex, type Rgb } from "./themeColor";
 
 export const THEME_IDS = ["neon", "blueprint", "daylight", "amber", "graphite", "contrast"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -172,6 +172,6 @@ export const NEON_COLORS: ThemeColors = {
 
 /**
  * Runs inline in <head>, before first paint: reads this device's choice, resolves Auto, and writes data-theme / data-scheme / data-status (and the cached accent) on <html>.
- * Written as a string because it must not wait for any bundle. Built from the constants above so the lists cannot drift; src/lib/theme.test.ts runs it against fake browsers.
+ * Written as a string because it must not wait for any bundle. Built from the constants above so the lists cannot drift; test/lib/theme.test.ts runs it against fake browsers.
  */
 export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,m=window.matchMedia,s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"null")||{}}catch(x){}var t=s.theme,ids=${JSON.stringify(THEME_IDS)},light=${JSON.stringify(LIGHT_THEMES)},e="neon";if(ids.indexOf(t)>=0)e=t;else if(t==="auto")e=m("(prefers-contrast: more)").matches?"contrast":m("(prefers-color-scheme: light)").matches?"daylight":"neon";d.setAttribute("data-theme",e);d.setAttribute("data-scheme",light.indexOf(e)>=0?"light":"dark");if(s.status==="redgreen"||s.status==="blueyellow")d.setAttribute("data-status",s.status);var r=s.resolved;if(r&&r.theme===e&&r.vars)for(var k in r.vars)if(k.indexOf("--")===0)d.style.setProperty(k,String(r.vars[k]))}catch(x){}})()`;

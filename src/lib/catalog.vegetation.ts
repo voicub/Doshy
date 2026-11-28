@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import type { Species } from "./vegetation.ts";
+import type { Species } from "./vegetation";
 
 /**
  * Organic plants for the catalog. A plant is ONE `foliage` part: the procedural mesh of a species (src/lib/vegetation.ts) stretched to the

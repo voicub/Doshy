@@ -1,6 +1,6 @@
 // Roof shapes: the oriented box round an outline, the roof height over it, and the triangle/edge splitting that keeps every roof piece planar.
-import { clamp } from "./mathUtil.ts";
-import type { RoofShape, XY } from "./siteTypes.ts";
+import { clamp } from "./mathUtil";
+import type { RoofShape, XY } from "./siteTypes";
 
 /** Smallest rectangle round the ring (any turn): its centre, its two unit axes (u along the longer side) and half-lengths. */
 type OrientedBox = { cx: number; cy: number; ux: number; uy: number; vx: number; vy: number; hl: number; hw: number };

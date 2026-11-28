@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
-import { isRecord } from "./guards.ts";
-import { isHeatMetric, type HeatMetric } from "./heatmap.ts";
-import { PALETTES, type PaletteName } from "./heatmapPalette.ts";
+import { isRecord } from "./guards";
+import { isHeatMetric, type HeatMetric } from "./heatmap";
+import { PALETTES, type PaletteName } from "./heatmapPalette";
 import { useLiveLayer } from "./liveLayer";
 
 type State = {

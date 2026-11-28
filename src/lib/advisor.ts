@@ -1,11 +1,11 @@
 // The cost and comfort advisor's engine: from prices, solar and weather forecasts, the sun analysis of each room and what the home measures, it works out a short list of advice
 // cards ("run the dishwasher 13:00-15:00", "close the west curtains at 14:30"). Advisory only: it returns words and numbers; nothing here, or anywhere in the advisor, runs a device.
 // Every card carries the numbers behind it (`why`). Pure: the clock is passed in, nothing reads a store or the network.
-import type { DeviceAction } from "./deviceAction.ts";
-import { compassWord, kwhWords, kwWords, lengthWords, type Fmt } from "./advisorFormat.ts";
-import { averagePrice, coveredUntil, type PriceSlot } from "./advisorPrices.ts";
-import type { HourPoint, PvSlot } from "./advisorForecast.ts";
-import { addDays, dayStart, dayWord, hhmm, minuteOfDay, windowWords } from "./advisorTime.ts";
+import type { DeviceAction } from "./deviceAction";
+import { compassWord, kwhWords, kwWords, lengthWords, type Fmt } from "./advisorFormat";
+import { averagePrice, coveredUntil, type PriceSlot } from "./advisorPrices";
+import type { HourPoint, PvSlot } from "./advisorForecast";
+import { addDays, dayStart, dayWord, hhmm, minuteOfDay, windowWords } from "./advisorTime";
 
 const MIN_MS = 60_000;
 const HOUR_MS = 3_600_000;

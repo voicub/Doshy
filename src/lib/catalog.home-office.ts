@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { wallTrailing } from "./decor/plants.ts";
-import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, handleBar, knob, drawerFront, vaseProfile, WOOD, LACQUER, MATT, FAB, LEATHER, PLASTIC, CERAMIC, RUBBER, STEEL, CHROME, BLACK_METAL, GLOSS } from "./partsKit.ts";
+import { wallTrailing } from "./decor/plants";
+import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, handleBar, knob, drawerFront, vaseProfile, WOOD, LACQUER, MATT, FAB, LEATHER, PLASTIC, CERAMIC, RUBBER, STEEL, CHROME, BLACK_METAL, GLOSS } from "./partsKit";
 
 // Office pieces modelled on the real apartment photos. Local helpers (catalog.ts imports this file).
 const WHITE = "#f4f3f0";

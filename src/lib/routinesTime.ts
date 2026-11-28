@@ -1,6 +1,6 @@
 // Clock arithmetic for the routine finder: a moment as the wall clock of the home's time zone (so a light switched off at 23:10 every night stays 23:10 across a clock
 // change), local calendar days, and circular distance between times of day (23:55 and 00:05 are ten minutes apart). Pure.
-import { WEEKDAY_IDS, type Weekday } from "./weekdays.ts";
+import { WEEKDAY_IDS, type Weekday } from "./weekdays";
 
 export const MIN_MS = 60_000;
 export const DAY_MIN = 1440;

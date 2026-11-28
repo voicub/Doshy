@@ -2,8 +2,8 @@
 // WashData (the Home Assistant integration `ha_washdata`) watches a washing machine, dryer or dishwasher through its smart plug, detects cycles,
 // recognises the program and estimates the time left. One appliance = one HA device whose entities are `<domain>.<name>_<suffix>`.
 // Everything here only READS states; the only things the dashboard ever sends are explicit button presses and a program choice (src/components/ui/WashCard.tsx).
-import { toWatts } from "./running.ts";
-import type { HAState } from "./ha.ts";
+import { toWatts } from "./running";
+import type { HAState } from "./ha";
 
 type States = Record<string, HAState | undefined>;
 

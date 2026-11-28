@@ -1,7 +1,7 @@
-import { MIN_OPENING, WALL_H, roomAt } from "./geometry.ts";
-import { clamp } from "./mathUtil.ts";
-import { isOpenState, type HAState } from "./ha.ts";
-import type { GlassTint, Opening, OpeningStyle, OpeningType, Plan, Room, Wall } from "./types.ts";
+import { MIN_OPENING, WALL_H, roomAt } from "./geometry";
+import { clamp } from "./mathUtil";
+import { isOpenState, type HAState } from "./ha";
+import type { GlassTint, Opening, OpeningStyle, OpeningType, Plan, Room, Wall } from "./types";
 
 /** One gallery entry. Sizes are metres: `w` x `h` with the bottom edge `sill` above the floor; `wide` / `tall` feed the Wide and Tall chips. */
 type StyleDef = {

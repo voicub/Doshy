@@ -1,7 +1,7 @@
 // Home Assistant zones for the Map: list (states + storage), create, update, delete. Only the four zone/* commands leave; every field was validated by src/lib/mapZones.ts.
-import { isRecord } from "../guards.ts";
-import { buildZoneRows, parseDelete, parseZoneInput, zoneCreateCommand, zoneDeleteCommand, zoneListCommand, zoneUpdateCommand, type ZoneRow, type ZonesReply } from "../mapZones.ts";
-import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared.ts";
+import { isRecord } from "@/lib/guards";
+import { buildZoneRows, parseDelete, parseZoneInput, zoneCreateCommand, zoneDeleteCommand, zoneListCommand, zoneUpdateCommand, type ZoneRow, type ZonesReply } from "@/lib/mapZones";
+import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared";
 
 const NOT_EDITABLE = "That zone cannot be edited here: zone.home and zones from configuration.yaml are changed in Home Assistant (Settings, Areas & zones, Zones).";
 const pickList = (r: unknown) => (Array.isArray(r) ? r : []);

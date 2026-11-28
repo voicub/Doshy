@@ -1,13 +1,13 @@
-import { CATALOG } from "./catalog.ts";
-import { WALL_H, WALL_T, normalizeOpening, wallLen } from "./geometry.ts";
-import { shellWalls, wallHeight } from "./fences.ts";
-import { DEFAULT_LEVEL_HEIGHT, GROUND_ID, RAISED_FLOOR, findLevel, levelIdOf, levelsOf, nextElevation, newLevelId, onLevel, planOfLevel } from "./levels.ts";
-import { swings } from "./openings.ts";
-import { classify, clearWalls, doorSwing, settleItem, swingHitsFootprint } from "./placement.ts";
-import type { Building, BuildingEntry, BuildingType, Item, Level, Opening, Plan, Pt, Roof, Room, Wall } from "./types.ts";
-import { uid } from "./uid.ts";
-import { withAutoVoids } from "./voids.ts";
-import { dropOrphanFlows } from "./flows.ts";
+import { CATALOG } from "./catalog";
+import { WALL_H, WALL_T, normalizeOpening, wallLen } from "./geometry";
+import { shellWalls, wallHeight } from "./fences";
+import { DEFAULT_LEVEL_HEIGHT, GROUND_ID, RAISED_FLOOR, findLevel, levelIdOf, levelsOf, nextElevation, newLevelId, onLevel, planOfLevel } from "./levels";
+import { swings } from "./openings";
+import { classify, clearWalls, doorSwing, settleItem, swingHitsFootprint } from "./placement";
+import type { Building, BuildingEntry, BuildingType, Item, Level, Opening, Plan, Pt, Roof, Room, Wall } from "./types";
+import { uid } from "./uid";
+import { withAutoVoids } from "./voids";
+import { dropOrphanFlows } from "./flows";
 
 /**
  * Run a plan operation on one level only: it sees just that level's walls, openings, rooms and items, and whatever it

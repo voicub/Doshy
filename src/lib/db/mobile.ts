@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "../guards.ts";
-import { MAX_NAME, freeName } from "../planIdentity.ts";
+import { isRecord } from "@/lib/guards";
+import { MAX_NAME, freeName } from "@/lib/planIdentity";
 import {
   MAX_MOBILE,
   allCards,
@@ -18,14 +18,14 @@ import {
   type MobileConfig,
   type MobileDashboard,
   type MobileSummary,
-} from "../mobile.ts";
-import { withoutEmbed } from "../mobileTabs.ts";
-import { MOBILE_TEMPLATES, buildTemplate, isTemplateId, type MobileTemplateId, type TemplateRoom } from "../mobileTemplates.ts";
-import { isHomeId, requireHome } from "./connections.ts";
-import { listDashboards, requireDashboard } from "./dashboards.ts";
-import { HttpError } from "./errors.ts";
-import { all, one, run, tx, type Row } from "./sql.ts";
-import { badRequest, isCount } from "./validate.ts";
+} from "@/lib/mobile";
+import { withoutEmbed } from "@/lib/mobileTabs";
+import { MOBILE_TEMPLATES, buildTemplate, isTemplateId, type MobileTemplateId, type TemplateRoom } from "@/lib/mobileTemplates";
+import { isHomeId, requireHome } from "./connections";
+import { listDashboards, requireDashboard } from "./dashboards";
+import { HttpError } from "./errors";
+import { all, one, run, tx, type Row } from "./sql";
+import { badRequest, isCount } from "./validate";
 
 /**
  * Mobile dashboards (docs/mobile.md): rows of `mobile_dashboards`. Saving is optimistic like a plan's working copy: `PUT` carries the `rev` the caller last saw and

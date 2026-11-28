@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
-import { MAIN_HOME, homeSecret, isHomeId, noteHomeResult } from "./db/connections.ts";
-import { HttpError } from "./db/errors.ts";
-import { dbFor } from "./db/http.ts";
-import { errorMessage } from "./guards.ts";
-import type { SocketFactory } from "./haNotify.ts";
-import type { HaFetch } from "./server/haCall.ts";
-import { homeProblem } from "./server/haProbe.ts";
-import { assertHostAllowed } from "./server/haUrl.ts";
+import { MAIN_HOME, homeSecret, isHomeId, noteHomeResult } from "./db/connections";
+import { HttpError } from "./db/errors";
+import { dbFor } from "./db/http";
+import { errorMessage } from "./guards";
+import type { SocketFactory } from "./haNotify";
+import type { HaFetch } from "./server/haCall";
+import { homeProblem } from "./server/haProbe";
+import { assertHostAllowed } from "./server/haUrl";
 
 // A call that has not answered by then is given up: without a limit a stuck Home Assistant would pile up every browser's polls behind it.
 const DEFAULT_TIMEOUT_MS = 10_000;

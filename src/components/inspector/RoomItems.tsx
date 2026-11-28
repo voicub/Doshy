@@ -7,9 +7,9 @@ import { roomAt } from "@/lib/geometry";
 import { levelIdOf, planOfLevel } from "@/lib/levels";
 import { roomItems } from "@/lib/rooms";
 import { useStore } from "@/lib/store";
-import { useItemFocus } from "../scene/itemFocus";
-import { describePick } from "../scene/edit/pickInfo";
-import MonoLabel from "../ui/MonoLabel";
+import { useItemFocus } from "@/components/scene/itemFocus";
+import { describePick } from "@/components/scene/edit/pickInfo";
+import MonoLabel from "@/components/ui/MonoLabel";
 import "./RoomItems.css";
 import "./lock.css";
 

@@ -1,8 +1,8 @@
 import { create } from "zustand";
-import { errorMessage, isRecord } from "./guards.ts";
+import { errorMessage, isRecord } from "./guards";
 import type { HAState } from "./ha";
-import { haFetch, onHomeChange } from "./haHome.ts";
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout.ts";
+import { haFetch, onHomeChange } from "./haHome";
+import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
 import type { Plan, Room } from "./types";
 
 export type HaArea = { id: string; name: string };

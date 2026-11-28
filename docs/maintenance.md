@@ -43,11 +43,11 @@ In the plan itself as `plan.maintenance`: `{ tasks, snoozed, ignored, batteryBel
 - `src/lib/maintenanceAuto.ts`: `deriveAutoItems`; ids are `auto:<kind>:<entity>` and must stay stable. `src/lib/maintenanceBoard.ts`: `buildBoard`, `dueWords`, `wrenchSpots`, `reminder`. `src/lib/maintenanceTemplates.ts`: `TEMPLATES`.
 - UI: `src/components/ui/MaintenancePanel.tsx`, `MaintenanceEditor.tsx`, `MaintenanceButton.tsx`, `MaintenanceDriver.tsx` (one 60-second clock, hidden tabs skip it; builds the board into `maintenanceUi.ts`), `src/components/scene/MaintenanceMarkers.tsx` (dots only for "Due now" items, hidden on hidden floors, not in walk mode).
 - Invariants: days are text, never timestamps; edits go through `editPlan`; the board never writes to Home Assistant; automatic items hold no stored state except snooze/ignore by id.
-- Tests: `src/lib/maintenance.test.ts` (dates, edits, sanitising, templates, automatic items, board, dots, reminder).
+- Tests: `test/lib/maintenance.test.ts` (dates, edits, sanitising, templates, automatic items, board, dots, reminder).
 
 ## Not verified
 
 - I did not run the app or the tests; everything above is read from the code.
 - Whether the compact menu also lists the Maintenance button (only the dock's `SettingsActions` was read).
 - How the panel looks and behaves in a browser, including the model dots and the toast timing.
-- The `src/lib/db/careUtilityPlan.test.ts` file was not read; it is not part of this feature as far as I could tell.
+- The `test/lib/db/careUtilityPlan.test.ts` file was not read; it is not part of this feature as far as I could tell.

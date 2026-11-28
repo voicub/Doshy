@@ -1,5 +1,5 @@
-import type { Tris } from "./groundGeo.ts";
-import type { PavementSides, Pt, RoadMarks } from "./types.ts";
+import type { Tris } from "./groundGeo";
+import type { PavementSides, Pt, RoadMarks } from "./types";
 
 // Maths on a drawn polyline (plan metres, y down): length, even stations along it, a smooth curve through its points. Pure; the ribbons, markings and
 // kerbs of roads are built on top of these (same file, below), the lamps of a lamp line use `stationsAlong`.

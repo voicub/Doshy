@@ -7,7 +7,7 @@ import { withItemIcon } from "@/lib/mdiPlan";
 import { searchMdi, useIconSettings, useMdiIcon, useMdiIcons } from "@/lib/mdiStore";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import MdiGlyph from "../ui/MdiGlyph";
+import MdiGlyph from "@/components/ui/MdiGlyph";
 import "./mdiPicker.css";
 
 const SEARCH_DELAY_MS = 300;

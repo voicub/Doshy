@@ -6,7 +6,7 @@ import type { MobileDashboard } from "@/lib/mobile";
 import { PlanGlyph } from "./planUi";
 
 // The same body the phone shows (tab bar, active tab or side-by-side columns), so the preview cannot drift from the real thing. Loaded here, not at the top, so the list view never downloads it.
-const MobileGrid = dynamic(() => import("../mobile/MobileGrid"), { ssr: false, loading: () => <p className="hint mc-loading" role="status">Loading the preview...</p> });
+const MobileGrid = dynamic(() => import("@/components/mobile/MobileGrid"), { ssr: false, loading: () => <p className="hint mc-loading" role="status">Loading the preview...</p> });
 
 /** The screens the preview can pretend to be: its width decides the viewer's own breakpoints (a wide one shows side-by-side tabs), its height only the frame. */
 const SCREENS = [

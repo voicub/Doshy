@@ -5,10 +5,10 @@ import { NUDGE_M, normBearing, nudgeSite } from "@/lib/siteUi";
 import { siteOf } from "@/lib/siteTypes";
 import { useStore } from "@/lib/store";
 import { useVp } from "@/lib/useVp";
-import { ARROWS, TURN_DEG } from "../ui/SiteAlignControls";
-import { useSiteAlign } from "../ui/siteAlign";
-import "../ui/sitePanel.css";
-import "../ui/compactPanels.css";
+import { ARROWS, TURN_DEG } from "@/components/ui/SiteAlignControls";
+import { useSiteAlign } from "@/components/ui/siteAlign";
+import "@/components/ui/sitePanel.css";
+import "@/components/ui/compactPanels.css";
 
 /** Compact screens: one finger-sized row above the edit strip. Arrows nudge the map 1 m, the turn buttons rotate the plan, Settings brings the panel back, Done closes it. Dragging the canvas still works. */
 function TouchBar() {

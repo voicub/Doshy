@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "../guards.ts";
-import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME, MAX_PLANS, freeName, planSettingsKey } from "../planIdentity.ts";
-import { isHomeId, requireHome } from "./connections.ts";
-import { HttpError } from "./errors.ts";
-import { checkPlan, parseSummary, tooBigPlan, MAX_PLAN_BYTES, type Summary } from "./planDoc.ts";
-import { all, one, run, tx, type Row } from "./sql.ts";
-import { cleanText } from "./text.ts";
-import { badRequest, isCount } from "./validate.ts";
+import { isRecord } from "@/lib/guards";
+import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME, MAX_PLANS, freeName, planSettingsKey } from "@/lib/planIdentity";
+import { isHomeId, requireHome } from "./connections";
+import { HttpError } from "./errors";
+import { checkPlan, parseSummary, tooBigPlan, MAX_PLAN_BYTES, type Summary } from "./planDoc";
+import { all, one, run, tx, type Row } from "./sql";
+import { cleanText } from "./text";
+import { badRequest, isCount } from "./validate";
 
 /**
  * A dashboard (the UI calls it a "plan") is one complete home design: its working plan and saved versions (rows of `plans` that carry its id),

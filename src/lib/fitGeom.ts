@@ -1,6 +1,6 @@
 // Convex polygons in plan metres for the "Does it fit here?" check: overlap, the nearest gap between two of them, and the sector a door sweeps.
 // Pure: the node test runner loads this file directly.
-import type { Pt } from "./types.ts";
+import type { Pt } from "./types";
 
 export type Poly = Pt[];
 /** Pieces that overlap by less than this (2 mm) only touch: the ghost sits flush against a wall without being "inside" it. */

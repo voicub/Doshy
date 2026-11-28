@@ -1,13 +1,13 @@
-import { Mesh, roundPolyline, type MeshData } from "./carBuilder.ts";
-import { frontEnd, rearEnd } from "./carEnds.ts";
-import { designFor } from "./carDesign.ts";
-import { makeFrame, type Frame } from "./carFrame.ts";
-import type { V3 } from "./mathUtil.ts";
-import { LAYERS, Surf, mirrored, type Ctx, type Layer, type PlateMount } from "./carSurf.ts";
-import { glasshouse, mirrorsAndWipers, openBody, roofFittings, sideTrim } from "./carTrim.ts";
-import { archLiner, spokeCount, wheel } from "./carWheels.ts";
-import type { CarSpec } from "./cars.ts";
-import type { PlateEnd } from "./plate.ts";
+import { Mesh, roundPolyline, type MeshData } from "./carBuilder";
+import { frontEnd, rearEnd } from "./carEnds";
+import { designFor } from "./carDesign";
+import { makeFrame, type Frame } from "./carFrame";
+import type { V3 } from "./mathUtil";
+import { LAYERS, Surf, mirrored, type Ctx, type Layer, type PlateMount } from "./carSurf";
+import { glasshouse, mirrorsAndWipers, openBody, roofFittings, sideTrim } from "./carTrim";
+import { archLiner, spokeCount, wheel } from "./carWheels";
+import type { CarSpec } from "./cars";
+import type { PlateEnd } from "./plate";
 
 // A car as merged procedural geometry: one mesh per material (paint, glass, chrome, black plastic and rubber, lamps, tail lamps).
 // The body is a loft of cross-sections along the length (src/lib/carFrame.ts), with the wheel arches cut into it; glass, lights and trim

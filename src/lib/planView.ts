@@ -1,8 +1,8 @@
 // The 2D plan editor's camera: a centre and a width in metres (the height follows from the canvas aspect). Pure; the node test runner loads this file directly.
-import { areaCorners } from "./ground.ts";
-import type { Bounds } from "./geometry.ts";
-import type { Plan, Pt, Sel } from "./types.ts";
-import type { Box } from "./viewInset.ts";
+import { areaCorners } from "./ground";
+import type { Bounds } from "./geometry";
+import type { Plan, Pt, Sel } from "./types";
+import type { Box } from "./viewInset";
 
 export const REF_W = 32; // an empty plan is framed this many metres wide
 export const FRAME_PAD = 3.4; // room around the plan for the overall dimensions and axis bubbles

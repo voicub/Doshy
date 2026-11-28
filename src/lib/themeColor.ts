@@ -1,4 +1,4 @@
-// Colour maths for the HUD themes: WCAG contrast, blending, HSL, and a colour-vision-deficiency simulation. Pure (no DOM), so src/lib/themeContrast.test.ts can check every theme's token pairs in plain node.
+// Colour maths for the HUD themes: WCAG contrast, blending, HSL, and a colour-vision-deficiency simulation. Pure (no DOM), so test/lib/themeContrast.test.ts can check every theme's token pairs in plain node.
 
 export type Rgb = readonly [number, number, number];
 

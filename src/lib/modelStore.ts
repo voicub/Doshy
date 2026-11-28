@@ -1,7 +1,7 @@
-import { ApiError, NetError, deleteResource, fetchResourceFile, fetchResources, putResource } from "./dbApi.ts";
-import { fetchGuestModel } from "./guestApi.ts";
-import { guestTokenOf, onGuestPage } from "./guestMode.ts";
-import { setPhase } from "./syncStatus.ts";
+import { ApiError, NetError, deleteResource, fetchResourceFile, fetchResources, putResource } from "./dbApi";
+import { fetchGuestModel } from "./guestApi";
+import { guestTokenOf, onGuestPage } from "./guestMode";
+import { setPhase } from "./syncStatus";
 
 /**
  * Imported 3D model files. The server database keeps them (resources, kind "model"); this browser's IndexedDB is a read-through copy, so a

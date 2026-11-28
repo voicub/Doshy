@@ -1,5 +1,5 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp, cx, cz, rod, el, ring, range, gable, gd, plantAt, swung, STEEL, WOOD, OAK, DECK, BLACK, DARK, WHITE, LEAF1, LEAF2, TRUNK, TERRA, SOIL, RED, GOLD, ROPE, SAND, WATER, FELT, ROOFC, TEAK, CREAM, PI } from "./kit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp, cx, cz, rod, el, ring, range, gable, gd, plantAt, swung, STEEL, WOOD, OAK, DECK, BLACK, DARK, WHITE, LEAF1, LEAF2, TRUNK, TERRA, SOIL, RED, GOLD, ROPE, SAND, WATER, FELT, ROOFC, TEAK, CREAM, PI } from "./kit";
 
 const BLUE = "#3f78b5", YEL = "#f0c43c", GRN = "#4a9a4a", PINK = "#e88aa8", ORG = "#ee7d2d", SKY = "#8fb0c8", ROCK = "#9a8f84", HULL = "#7a4f35";
 const HOLDS = [RED, YEL, BLUE, GRN, ORG, PINK];

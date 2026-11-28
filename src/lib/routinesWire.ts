@@ -1,9 +1,9 @@
 // What GET /api/ha/routines sends and the browser checks: the state changes of the devices (times only, not one reading a minute), the home's time zone and place,
 // and what Home Assistant's existing automations already do. Pure; the server code (src/lib/server/routineHistory.ts, routineCoverage.ts) shares these types.
-import type { SunEvent } from "./automationsDevice.ts";
-import { VERBS, type Verb } from "./deviceAction.ts";
-import { isRecord } from "./guards.ts";
-import { ENTITY_ID } from "./timeline.ts";
+import type { SunEvent } from "./automationsDevice";
+import { VERBS, type Verb } from "./deviceAction";
+import { isRecord } from "./guards";
+import { ENTITY_ID } from "./timeline";
 
 /** One change: [time in ms, state, number]. The number is a cover's position or a thermostat's set temperature when the entity has one. */
 export type ChangeEvent = readonly [t: number, state: string, n?: number];

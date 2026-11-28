@@ -1,7 +1,7 @@
 // Display settings for small and always-on screens (Raspberry Pi wall display, phone): interface size, wake lock, screensaver. Pure; the node test runner loads this file directly.
 // The layout choice (auto / compact / regular) lives in src/lib/viewport.ts; the store that persists the rest is src/lib/displayStore.ts.
-import { isRecord } from "./guards.ts";
-import { isPressurePref, type PressurePref } from "./pressure.ts";
+import { isRecord } from "./guards";
+import { isPressurePref, type PressurePref } from "./pressure";
 
 /** Window events: the screensaver started or stopped (`detail: { idle: boolean }`, for the 3D view to pause drawing); asking to open the Display settings; asking for the screensaver now / for waking it. */
 export const IDLE_EVENT = "housey:idle";

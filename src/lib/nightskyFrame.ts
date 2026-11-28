@@ -1,6 +1,6 @@
 // Where the sky is for one instant at one place, as one small matrix: turns a star's J2000 equatorial direction into a direction in the 3D scene (x east, y up, -z the
 // plan's "up"), which the star shader applies to thousands of points in one go instead of the processor converting every star on every change. Pure: the node test runner loads this file directly.
-import { lstDegrees } from "./nightsky.ts";
+import { lstDegrees } from "./nightsky";
 
 /** Row-major 3x3. */
 export type Mat3 = readonly [number, number, number, number, number, number, number, number, number];

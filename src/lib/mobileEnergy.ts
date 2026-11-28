@@ -2,9 +2,9 @@
 // where each sits in the diagram and how a line of a given power looks (thickness, dot gap, speed), plus the self-sufficiency figure, the supply / use
 // breakdown for the bar variant and today's bars. All the numbers come from src/lib/energy.ts (the same model as the 3D lines); this adds only the layout
 // and the words. Pure: no React, no Home Assistant.
-import { carSoc } from "./energyCar.ts";
-import { ENERGY_COLORS, batteryState, formatKwh, gridState, sourceStatus, type EnergyNow, type EnergySources, type EStates, type SourceKey } from "./energy.ts";
-import { TONE_COLOR, formatPower, intensity, isIdle } from "./flows.ts";
+import { carSoc } from "./energyCar";
+import { ENERGY_COLORS, batteryState, formatKwh, gridState, sourceStatus, type EnergyNow, type EnergySources, type EStates, type SourceKey } from "./energy";
+import { TONE_COLOR, formatPower, intensity, isIdle } from "./flows";
 
 export type NodeId = SourceKey | "home";
 

@@ -1,6 +1,6 @@
 // The numbers behind the satellite photo: which tiles cover the site, how big the picture is, and a small concurrency helper. Pure: `node --test` runs it.
-import { siteToLatLon, tileBoundsSite, tileOf } from "./geo.ts";
-import type { LatLon } from "./geo.ts";
+import { siteToLatLon, tileBoundsSite, tileOf } from "./geo";
+import type { LatLon } from "./geo";
 
 export const TILE_PX = 256;
 /** At most this many tiles across: 6 x 6 tiles is a 1536 px picture, about 36 requests. Wider sites use a coarser zoom. */

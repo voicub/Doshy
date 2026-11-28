@@ -1,8 +1,8 @@
 import type { Def, Part } from "./catalog";
-import { APPLIANCES_CLIMATE } from "./catalog.appliances-climate.ts";
-import { APPLIANCES_DEVICES } from "./catalog.appliances-devices.ts";
-import { b, cy, rotor, PI2, WHITE, SEAM, STEEL, DSTEEL, GRAPHITE, BLACK, GLASS, CHROME } from "./catalog.appliances-parts.ts";
-import { turned, FAB } from "./partsKit.ts";
+import { APPLIANCES_CLIMATE } from "./catalog.appliances-climate";
+import { APPLIANCES_DEVICES } from "./catalog.appliances-devices";
+import { b, cy, rotor, PI2, WHITE, SEAM, STEEL, DSTEEL, GRAPHITE, BLACK, GLASS, CHROME } from "./catalog.appliances-parts";
+import { turned, FAB } from "./partsKit";
 // Kitchen and laundry appliances. Every def keeps its front handles inside its footprint depth.
 const GAP = "#6f7378"; // dark gap between doors
 const kn = (x: number, y: number, z: number, dia = 0.04, c = BLACK) => cy(x, y, z, dia, 0.02, c, { r: [PI2, 0, 0] }); // knob facing front, centred on z (depth 0.02)

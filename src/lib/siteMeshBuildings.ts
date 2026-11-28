@@ -1,14 +1,14 @@
 // Neighbour buildings into wall and roof buffers: palette by kind, wall rows with window texture coordinates, roofs by shape.
-import { clamp, hashStr, rngOf } from "./mathUtil.ts";
-import { polygonBounds, polygonCentroid, type Rect } from "./siteGeom.ts";
-import { hexOr, parseCssColor, type RGB } from "./siteMeshBase.ts";
-import { NO_UV, UP, newBuf, push, triangulate, type Buf } from "./siteMeshBuf.ts";
-import type { V3 } from "./mathUtil.ts";
-import { bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut.ts";
-import type { GroundFn } from "./siteMeshGround.ts";
-import { eaves, type PlanBuilding } from "./siteMeshPlan.ts";
-import { defaultRise, edgeCuts, orientedBox, roofOf, splitTriangles } from "./siteMeshRoof.ts";
-import type { XY } from "./siteTypes.ts";
+import { clamp, hashStr, rngOf } from "./mathUtil";
+import { polygonBounds, polygonCentroid, type Rect } from "./siteGeom";
+import { hexOr, parseCssColor, type RGB } from "./siteMeshBase";
+import { NO_UV, UP, newBuf, push, triangulate, type Buf } from "./siteMeshBuf";
+import type { V3 } from "./mathUtil";
+import { bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut";
+import type { GroundFn } from "./siteMeshGround";
+import { eaves, type PlanBuilding } from "./siteMeshPlan";
+import { defaultRise, edgeCuts, orientedBox, roofOf, splitTriangles } from "./siteMeshRoof";
+import type { XY } from "./siteTypes";
 
 const FLOOR_M = 3; // storey height assumed by the window rows
 const BAY_M = 3; // window spacing along a wall

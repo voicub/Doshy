@@ -1,8 +1,8 @@
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 import type { TimeOfDay } from "./store";
-import type { SkyState, Weather, WeatherKind } from "./sky.ts";
-import { moonFromName, type MoonName } from "./moon.ts";
-import { windFromSensors, windToMs } from "./wind.ts";
+import type { SkyState, Weather, WeatherKind } from "./sky";
+import { moonFromName, type MoonName } from "./moon";
+import { windFromSensors, windToMs } from "./wind";
 
 /** Home Assistant states as the sky reads them: attributes are whatever JSON the server sent, so every value is validated before use (a `HAState` fits). */
 export type RawStates = Record<string, { entity_id: string; state: string; attributes: Record<string, unknown> }>;

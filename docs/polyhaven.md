@@ -52,7 +52,7 @@ Code: `src/app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `src
 
 ## Real sky lighting
 
-`src/lib/polyhavenEnv.ts` (pure: the setting, the resolution per tier, rotation, sun finding, the daylight scale; tests `src/lib/polyhavenEnv.test.ts`), `src/lib/lightingStore.ts` (the device setting), `src/components/scene/HdriEnv.tsx` + `hdriBuild.ts` + `hdriLive.ts` (the scene), `src/components/ui/HdriPicker.tsx` (the Graphics section).
+`src/lib/polyhavenEnv.ts` (pure: the setting, the resolution per tier, rotation, sun finding, the daylight scale; tests `test/lib/polyhavenEnv.test.ts`), `src/lib/lightingStore.ts` (the device setting), `src/components/scene/HdriEnv.tsx` + `hdriBuild.ts` + `hdriLive.ts` (the scene), `src/components/ui/HdriPicker.tsx` (the Graphics section).
 
 - **Setting**: the settings row `housey-lighting` (global per device, not per plan): `{ state: { hdri: null | { resourceId, assetId, name, authors, credit, res: "1k"|"2k", intensity 0.2 to 2 (1), rotation -180 to 180, background, matchSun, alsoLive, sun? } } }`, scrubbed on load.
 - **Tiers**: Eco and Light never fetch, decode or draw it and keep the painted environment (their knobs say `ibl: false`). Balanced and Detailed use the 1k picture, Ultra the 2k; a stored 1k picture keeps being used on Ultra. The stored resource is read first; Poly Haven is asked only when it is missing.
@@ -78,7 +78,7 @@ Code: `src/app/api/polyhaven/{assets,info,thumb,download}/route.ts` (thin), `src
 
 ## 3D models
 
-`src/lib/polyhavenPiece.ts` (pure: credit, source, name and heavy check; tests `src/lib/polyhavenPiece.test.ts`), `src/components/PolyHavenModelPick.tsx`, `src/components/ModelImport.tsx` (an optional `source`), `src/components/CarCredits.tsx`.
+`src/lib/polyhavenPiece.ts` (pure: credit, source, name and heavy check; tests `test/lib/polyhavenPiece.test.ts`), `src/components/PolyHavenModelPick.tsx`, `src/components/ModelImport.tsx` (an optional `source`), `src/components/CarCredits.tsx`.
 
 - Choosing a model downloads one `.glb` at 1k textures and feeds the **same import form** as "Import a 3D model": preview, name, size fields from the model's own bounding box (Poly Haven models are in metres), proportion lock, size and polygon budgets. A model above **150,000 polygons** gets a warning before and after the download. Eco draws model pieces the way it always did (nothing heavier).
 - The piece gets `source: { type: "polyhaven", id, name, authors }`, a `pack` ("Poly Haven: <name>", the authors, licence "CC0 (Poly Haven)") so it appears under Share > My pieces > imported packs, and `tags` from the asset's categories and tags for catalogue search.

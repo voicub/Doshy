@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { arcPath } from "@/lib/charts";
-import { useMotionLevel } from "../motion";
+import { useMotionLevel } from "@/components/mobile/motion";
 import "./mobileCharts.css";
 
 /** The fraction a ring shows: it starts empty and glides to the value when motion is on, and is simply the value when it is off. */

@@ -1,11 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
-import { backupDir, dbBytes } from "./connection.ts";
-import { lastBackupAt } from "./backup.ts";
-import { defaultDashboardId, listDashboards } from "./dashboards.ts";
-import { userVersion } from "./migrations.ts";
-import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from "./plans.ts";
-import { resourceTotals } from "./resources.ts";
-import { all, one } from "./sql.ts";
+import { backupDir, dbBytes } from "./connection";
+import { lastBackupAt } from "./backup";
+import { defaultDashboardId, listDashboards } from "./dashboards";
+import { userVersion } from "./migrations";
+import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from "./plans";
+import { resourceTotals } from "./resources";
+import { all, one } from "./sql";
 
 export type DbInfo = {
   /** database file plus write-ahead log, bytes */

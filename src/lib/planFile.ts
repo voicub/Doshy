@@ -1,8 +1,8 @@
-import type { Dashboard } from "./dbApi.ts";
-import { isRecord } from "./guards.ts";
-import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME } from "./planIdentity.ts";
-import type { Plan } from "./types.ts";
-import { withMdiIcons } from "./mdiPlan.ts";
+import type { Dashboard } from "./dbApi";
+import { isRecord } from "./guards";
+import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME } from "./planIdentity";
+import type { Plan } from "./types";
+import { withMdiIcons } from "./mdiPlan";
 
 /** Longest home name (src/lib/db/connections.ts `MAX_HOME_NAME`; the file reader cannot import the server module). */
 const MAX_HOME_NAME = 40;

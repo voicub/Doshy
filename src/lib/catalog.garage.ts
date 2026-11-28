@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { BLACK, DARK, FLOOR_T, GREY, STEEL, WHITE, WOOD, raise, rod as kRod, wheelRing } from "./partKit.ts";
-import { b as pb, cy as pcy, sp as psp, drawerFront, turned, WOOD as WOODM, STEEL as METAL, RUBBER, PLASTIC, BLACK_METAL, type Opt } from "./partsKit.ts";
+import { BLACK, DARK, FLOOR_T, GREY, STEEL, WHITE, WOOD, raise, rod as kRod, wheelRing } from "./partKit";
+import { b as pb, cy as pcy, sp as psp, drawerFront, turned, WOOD as WOODM, STEEL as METAL, RUBBER, PLASTIC, BLACK_METAL, type Opt } from "./partsKit";
 
 // Garage & EV: chargers, small vehicles (cars live in src/lib/catalog.cars.ts) and garage furniture.
 // Every charger / vehicle takes an HA `entity`: its glow parts light up when the linked entity is on or charging.

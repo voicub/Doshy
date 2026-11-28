@@ -8,9 +8,9 @@ import {
 import { useStore } from "@/lib/store";
 import { useVp } from "@/lib/useVp";
 import type { Item, Plan } from "@/lib/types";
-import EntityPicker from "../../ui/EntityPicker";
-import HudPanel from "../../ui/HudPanel";
-import MonoLabel from "../../ui/MonoLabel";
+import EntityPicker from "@/components/ui/EntityPicker";
+import HudPanel from "@/components/ui/HudPanel";
+import MonoLabel from "@/components/ui/MonoLabel";
 import { useFlowUi } from "./flowUi";
 import "./flowPanel.css";
 

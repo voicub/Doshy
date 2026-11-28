@@ -1,4 +1,4 @@
-import { parseEmbed } from "./embed.ts";
+import { parseEmbed } from "./embed";
 
 /** `?embed=1` (src/lib/embed) or a mobile dashboard page (`/m/<id>`, docs/mobile.md): a read-only view of the plan. It keeps its copy of the plan in sessionStorage, so it never touches the copy the owner's own Doshy tab keeps in localStorage, and it sends nothing to the server. */
 export const embedded = typeof location !== "undefined" && (parseEmbed(location.search).embed || /^\/m(\/|$)/.test(location.pathname));

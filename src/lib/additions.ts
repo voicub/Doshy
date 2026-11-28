@@ -1,6 +1,6 @@
-import { CATALOG } from "./catalog.ts";
-import type { Item, Plan } from "./types.ts";
-import { uid } from "./uid.ts";
+import { CATALOG } from "./catalog";
+import type { Item, Plan } from "./types";
+import { uid } from "./uid";
 
 const DEG = Math.PI / 180;
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

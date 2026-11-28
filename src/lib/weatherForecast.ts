@@ -1,6 +1,6 @@
 // The weather forecast the mobile weather card shows: what the browser may ask for, and how Home Assistant's `weather.get_forecasts` answer is shaped into rows.
 // Pure (no network): src/lib/server/weatherForecast.ts asks Home Assistant, src/lib/weatherClient.ts asks that route.
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 export type ForecastType = "daily" | "hourly" | "twice_daily";
 export const FORECAST_TYPES: readonly ForecastType[] = ["daily", "hourly", "twice_daily"];

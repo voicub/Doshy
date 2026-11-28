@@ -1,6 +1,6 @@
-import { grassClump } from "./vegGrass.ts";
-import { KIND, LEVEL_MULT, TILE, add, blob, card, clamp, cross, leafCard, len, lin, mix3, mul, noise3, norm, ribbon, smooth, sphereDirs, sub, tube, type Level, type Mesh } from "./vegBuilder.ts";
-import { rngOf, type Rng, type V3 } from "./mathUtil.ts";
+import { grassClump } from "./vegGrass";
+import { KIND, LEVEL_MULT, TILE, add, blob, card, clamp, cross, leafCard, len, lin, mix3, mul, noise3, norm, ribbon, smooth, sphereDirs, sub, tube, type Level, type Mesh } from "./vegBuilder";
+import { rngOf, type Rng, type V3 } from "./mathUtil";
 
 /** Builders of one species each. They draw into `m` at natural size (metres, y up, base at y = 0); `q` is the detail factor (1 near, 0.5 far). */
 export type Build = (m: Mesh, rng: Rng, q: number, level: Level) => void;

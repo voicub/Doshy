@@ -1,11 +1,11 @@
 // Overture Maps buildings (docs/site-data.md) as the Surroundings' `SiteBuilding`s: which z14 vector tiles cover a site, and how a decoded `building` /
 // `building_part` feature (height, num_floors, roof_shape, roof_height, facade_color, has_parts, class ...) becomes a building. Pure: the server reads the tiles.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { latLonToSite, tileCorner, tileOf, type LatLon } from "./geo.ts";
-import type { MvtFeature, MvtLayer, MvtValue, Ring } from "./mvt.ts";
-import { dedupeRing, polygonArea, polygonBounds } from "./siteGeom.ts";
-import { LEVEL, buildingShape, cssColor, r2 } from "./siteOsm.ts";
-import type { RoofShape, SiteBuilding, XY } from "./siteTypes.ts";
+import { latLonToSite, tileCorner, tileOf, type LatLon } from "./geo";
+import type { MvtFeature, MvtLayer, MvtValue, Ring } from "./mvt";
+import { dedupeRing, polygonArea, polygonBounds } from "./siteGeom";
+import { LEVEL, buildingShape, cssColor, r2 } from "./siteOsm";
+import type { RoofShape, SiteBuilding, XY } from "./siteTypes";
 
 /** The deepest level of Overture's building tiles: full detail, about 0.4 m per coordinate step. */
 export const OVERTURE_ZOOM = 14;

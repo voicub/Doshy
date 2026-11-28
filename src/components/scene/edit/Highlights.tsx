@@ -5,7 +5,7 @@ import { floorY, levelIdOf } from "@/lib/levels";
 import { corners } from "@/lib/placement";
 import { useStore } from "@/lib/store";
 import { clsOf } from "./place";
-import SceneHtml from "../SceneHtml";
+import SceneHtml from "@/components/scene/SceneHtml";
 import { BoxEdges, CYAN, Plate, WARN, boxOf, type Box } from "./Outlines";
 import { useEditUi, type Clear } from "./editStore";
 import { gizmoSizes } from "@/lib/gizmoPick";

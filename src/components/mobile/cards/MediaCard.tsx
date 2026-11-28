@@ -5,9 +5,9 @@ import { mediaImageUrl } from "@/lib/ha";
 import { featuresOf } from "@/lib/media";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, isGone, mediaLine, nameOf } from "@/lib/mobileView";
-import { mediaDo, setVolume } from "../mobileActions";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Slider } from "../Tile";
+import { mediaDo, setVolume } from "@/components/mobile/mobileActions";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Slider } from "@/components/mobile/Tile";
 
 /** Players: what is playing, previous / play-pause / next, an on button for a player that is off, and a volume slider. The name opens the full player. */
 export default function MediaCard({ card }: CardProps) {

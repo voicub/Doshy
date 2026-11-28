@@ -1,5 +1,5 @@
 "use client";
-import { ArrivalSheet } from "../lazyPanels";
+import { ArrivalSheet } from "@/components/lazyPanels";
 import { useArrivalUi } from "./arrivalUi";
 
 export default function ArrivalHost() {

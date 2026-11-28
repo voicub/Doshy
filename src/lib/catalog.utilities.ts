@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import { b, cy, cz, STEEL, WHITE, DARK } from "./partKit.ts";
+import { b, cy, cz, STEEL, WHITE, DARK } from "./partKit";
 
 const BRASS = "#b79548";
 const valve = (label: string, handle: string, smart = false): Def => {

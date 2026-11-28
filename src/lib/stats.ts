@@ -1,7 +1,7 @@
 // Pure helpers for the statistics panel and /api/ha/history. Imports only pure modules (relative, with extension): the node test runner loads this file directly.
-import { isRecord } from "./guards.ts";
-import { haFetch } from "./haHome.ts";
-import { within } from "./requestTimeout.ts";
+import { isRecord } from "./guards";
+import { haFetch } from "./haHome";
+import { within } from "./requestTimeout";
 
 type NumSeries = { kind: "num"; t: number[]; v: number[] };
 type StateSeries = { kind: "state"; changes: { t: number; s: string }[] };

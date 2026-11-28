@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { b, cy, PI2, WHITE, SEAM, STEEL, GRAPHITE, BLACK, GLASS, CHROME } from "./catalog.appliances-parts.ts";
-import { turned, taperedLeg, WOOD, FAB, PLASTIC, RUBBER, BLACK_METAL, GLOSS } from "./partsKit.ts";
+import { b, cy, PI2, WHITE, SEAM, STEEL, GRAPHITE, BLACK, GLASS, CHROME } from "./catalog.appliances-parts";
+import { turned, taperedLeg, WOOD, FAB, PLASTIC, RUBBER, BLACK_METAL, GLOSS } from "./partsKit";
 
 // Household devices: cleaning robots, speakers, TVs, network gear and thermostats.
 const rows = <T,>(n: number, f: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => f(i));

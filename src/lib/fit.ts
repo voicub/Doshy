@@ -1,9 +1,9 @@
 // "Does it fit here?": a piece of furniture held over a plan, checked against the walls, the furniture already there, the walkway and the doors.
 // The verdict is green (fits), amber (tight) or red (does not fit), with the one sentence that says why. Pure: the node test runner loads this file directly.
-import { convexOverlap, polyGap, sectorPoly, type Gap, type Poly } from "./fitGeom.ts";
-import { corners, doorSwing, wallSlab, type Footprint } from "./placement.ts";
-import { formatGap } from "./measure.ts";
-import type { Opening, Pt, Wall } from "./types.ts";
+import { convexOverlap, polyGap, sectorPoly, type Gap, type Poly } from "./fitGeom";
+import { corners, doorSwing, wallSlab, type Footprint } from "./placement";
+import { formatGap } from "./measure";
+import type { Opening, Pt, Wall } from "./types";
 
 /** Walkway widths the chips offer (m). */
 export const WALKWAYS = [0.6, 0.7, 0.8, 0.9] as const;

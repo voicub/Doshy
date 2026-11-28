@@ -1,13 +1,13 @@
 "use client";
 import { WrenchIcon } from "@phosphor-icons/react";
 import { badgeLine } from "@/lib/washdata";
-import { WASH_ICON } from "../ui/washIcons";
-import { iconComponent } from "../ui/deviceIcons";
-import { DEVICE_EVENT } from "../ui/serviceActions";
+import { WASH_ICON } from "@/components/ui/washIcons";
+import { iconComponent } from "@/components/ui/deviceIcons";
+import { DEVICE_EVENT } from "@/components/ui/serviceActions";
 import { iconOf } from "@/lib/deviceIcons";
 import type { Item } from "@/lib/types";
-import MdiGlyph from "../ui/MdiGlyph";
-import { useItemIcon } from "../ui/useItemIcon";
+import MdiGlyph from "@/components/ui/MdiGlyph";
+import { useItemIcon } from "@/components/ui/useItemIcon";
 import { Marker } from "./DeclutterLayer";
 import type { WashLive } from "./useItemLive";
 import "./WashFx.css";

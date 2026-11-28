@@ -1,13 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
-import { AutoButton, AutoStatus, CarTools } from "../CarAuto";
+import { AutoButton, AutoStatus, CarTools } from "@/components/CarAuto";
 import { useCarModels } from "@/lib/carModelStore";
 import { LICENSE_SHORT } from "@/lib/carModels";
 import { guessPaint, listMaterials } from "@/lib/carPaintMap";
 import type { CarSpec } from "@/lib/cars";
-import CarCredits from "../CarCredits";
-import CarModelFinder from "../CarModelFinder";
-import { useRealTemplate } from "../scene/CarModelMesh";
+import CarCredits from "@/components/CarCredits";
+import CarModelFinder from "@/components/CarModelFinder";
+import { useRealTemplate } from "@/components/scene/CarModelMesh";
 import { Group } from "./shared";
 import "./carModel.css";
 

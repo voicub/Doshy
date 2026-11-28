@@ -3,9 +3,9 @@ import { formatCost, formatKwh, hasLiveSources } from "@/lib/energy";
 import { cardOption } from "@/lib/mobileCards";
 import { useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useEnergyDay } from "@/lib/useEnergyDay";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Tween } from "../Reveal";
-import { Empty } from "../Tile";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Tween } from "@/components/mobile/Reveal";
+import { Empty } from "@/components/mobile/Tile";
 
 /** "850 W", "1.25 kW". */
 const watts = (w: number): string => (w >= 1000 ? `${(w / 1000).toFixed(w >= 10_000 ? 1 : 2)} kW` : `${Math.round(w)} W`);

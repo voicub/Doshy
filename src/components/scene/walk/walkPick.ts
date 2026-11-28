@@ -8,8 +8,8 @@ import { useStore } from "@/lib/store";
 import type { WalkAim } from "@/lib/walkStore";
 import { curtainLayers, curtainRig, isWindowCurtain } from "@/lib/curtain";
 import { washdataOf } from "@/lib/washdata";
-import { CURTAIN_EVENT } from "../../ui/serviceActions";
-import { openDevice } from "../itemGesture";
+import { CURTAIN_EVENT } from "@/components/ui/serviceActions";
+import { openDevice } from "@/components/scene/itemGesture";
 
 /** How far a device can be reached with the crosshair (the E key, a click while the mouse is captured) and with a finger or the mouse pointer (m). */
 export const REACH_CROSSHAIR = 3.5;

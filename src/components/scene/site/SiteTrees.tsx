@@ -5,8 +5,8 @@ import type { Rect } from "@/lib/siteGeom";
 import type { XY } from "@/lib/siteTypes";
 import { useStore } from "@/lib/store";
 import { speciesDef, type Placement } from "@/lib/vegetation";
-import FoliageInstances from "../FoliageInstances";
-import { useAzimuthBucket } from "../facingState";
+import FoliageInstances from "@/components/scene/FoliageInstances";
+import { useAzimuthBucket } from "@/components/scene/facingState";
 import { clamp } from "@/lib/mathUtil";
 
 /** Trees closer than this to the plan are drawn in full detail and cast shadows; the rest use the cheaper geometry and cast none (they are beyond the sun's shadow frustum). */

@@ -2,7 +2,7 @@
 // Every field is optional in storage and validated on load: a missing or damaged value falls back to its default.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 export type NightSkySettings = {
   /** Draw the constellation lines (the scene shows them from the Detailed tier up; the chart always can). */

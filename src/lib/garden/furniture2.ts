@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp } from "../partsKit.ts";
-import { cx, cz, rod, el, ring, range, gd, lit, flame, swung, gable, mono, plantAt, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, TERRA, GOLD, SAND, TEAK, GLASS, WATER, ROOFC, FELT, BRICK, DECK } from "./kit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp } from "@/lib/partsKit";
+import { cx, cz, rod, el, ring, range, gd, lit, flame, swung, gable, mono, plantAt, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, TERRA, GOLD, SAND, TEAK, GLASS, WATER, ROOFC, FELT, BRICK, DECK } from "./kit";
 
 // Garden furniture, part 2: curtain shelters, heaters and fire, benches, kitchen, ovens, hot tubs, stores and sheds.
 const FIRE = "#ff9a4a", LEAF = "#4d7d3d", CHAR = "#5b5f66", CURT = "#efe8d8";

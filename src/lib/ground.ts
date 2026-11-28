@@ -1,9 +1,9 @@
-import { elevationOf, levelIdOf } from "./levels.ts";
-import { FLOORS } from "./materials.ts";
-import type { Brush } from "./materials.ts";
-import { setGroundMaterial } from "./planMaterials.ts";
-import { lineLength, pointAtLength, smoothLine } from "./lineGeometry.ts";
-import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, Plan, Pt, RoadMarks } from "./types.ts";
+import { elevationOf, levelIdOf } from "./levels";
+import { FLOORS } from "./materials";
+import type { Brush } from "./materials";
+import { setGroundMaterial } from "./planMaterials";
+import { lineLength, pointAtLength, smoothLine } from "./lineGeometry";
+import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, Plan, Pt, RoadMarks } from "./types";
 
 // ---- what the ground is made of ---------------------------------------------------------------------------------------------
 

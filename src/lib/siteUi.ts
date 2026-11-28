@@ -1,10 +1,10 @@
 // Pure helpers behind the Surroundings panel and the Plan-mode map underlay: reading coordinates people paste, nudging and dragging the
 // alignment, turning the plan, and keeping `plan.site` valid. No DOM. The node test runner loads this file directly: .ts import extensions.
-import { planToSite, validLatLon, type LatLon } from "./geo.ts";
-import { commitPlan, type HistoryState } from "./history.ts";
-import type { SiteCity } from "./siteCityTypes.ts";
-import { SITE_RADIUS, siteOf, type Site, type SiteData, type SiteLayers, type XY } from "./siteTypes.ts";
-import type { Plan } from "./types.ts";
+import { planToSite, validLatLon, type LatLon } from "./geo";
+import { commitPlan, type HistoryState } from "./history";
+import type { SiteCity } from "./siteCityTypes";
+import { SITE_RADIUS, siteOf, type Site, type SiteData, type SiteLayers, type XY } from "./siteTypes";
+import type { Plan } from "./types";
 
 /** A change to the site: any of its fields, any of its layers and any of the city model's settings (`city: { file: undefined }` forgets the imported file). */
 export type SitePatch = Partial<Omit<Site, "layers" | "city">> & { layers?: Partial<SiteLayers>; city?: Partial<SiteCity> };

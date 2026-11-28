@@ -1,8 +1,8 @@
 // The pure decisions behind the city model's browser store (src/lib/siteCityStore.ts): what to load for the site's settings, and how files are packed for storage.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { siteTarget } from "./siteState.ts";
-import { SITE_CITY_ROUTE, type CityFile } from "./siteCityTypes.ts";
-import type { Site } from "./siteTypes.ts";
+import { siteTarget } from "./siteState";
+import { SITE_CITY_ROUTE, type CityFile } from "./siteCityTypes";
+import type { Site } from "./siteTypes";
 
 type States = Record<string, { attributes?: Record<string, unknown> }> | undefined;
 

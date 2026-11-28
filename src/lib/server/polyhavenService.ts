@@ -1,8 +1,8 @@
 // What the /api/polyhaven/* routes share: the one server-wide client, the request gate (same origin, switch, rate limit) and the error reply. Routes stay thin.
 import { refuse } from "@/lib/db/http";
 import { errorMessage } from "@/lib/guards";
-import { createPolyHaven, PhError } from "@/lib/server/polyhaven";
-import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "@/lib/server/externalData";
+import { createPolyHaven, PhError } from "./polyhaven";
+import { EXTERNAL_OFF_MESSAGE, externalCacheDir, externalDataEnabled } from "./externalData";
 import { windowLimiter } from "@/lib/siteTiles";
 
 // A grid page asks for up to 96 thumbnails at once and the browser keeps them: the cap on requests is wide. Real downloads (the API and the file host) are capped at 90 a

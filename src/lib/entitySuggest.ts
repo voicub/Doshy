@@ -1,7 +1,7 @@
-import type { HAState } from "./ha.ts";
-import { isPressureEntity } from "./pressure.ts";
-import { familyOf, type Family } from "./running.ts";
-import { KIND_LABEL, washdataFamilies, washView, wordsOf, type WashKind } from "./washdata.ts";
+import type { HAState } from "./ha";
+import { isPressureEntity } from "./pressure";
+import { familyOf, type Family } from "./running";
+import { KIND_LABEL, washdataFamilies, washView, wordsOf, type WashKind } from "./washdata";
 
 // Ordering for the full-screen entity picker (compact screens): "Recently used", then "Suggested for this item", then the rest.
 // Pure, so the ranking is tested without a browser; the thin localStorage helpers at the bottom keep the last few picks.

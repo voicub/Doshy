@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient.ts";
+import { dbStorage } from "./dbClient";
 import type { HAState } from "./ha";
 import type { TimeOfDay } from "./store";
-import { HOLIDAY_IDS, SEASONS, holidayOn, nextSeason, seasonBlend, type EasterRite, type Holiday, type HolidayId, type Season, type SeasonBlend } from "./season.ts";
-import { forcedYear, yearAt, type YearLook } from "./seasonYear.ts";
-import { moonFromName, moonPhase, type Moon } from "./moon.ts";
-import { findWeatherId, parsePins, readInputs, weatherFromInputs, type RawStates, type SkyInputs, type SkyPins } from "./liveSky.ts";
-import { isRecord } from "./guards.ts";
+import { HOLIDAY_IDS, SEASONS, holidayOn, nextSeason, seasonBlend, type EasterRite, type Holiday, type HolidayId, type Season, type SeasonBlend } from "./season";
+import { forcedYear, yearAt, type YearLook } from "./seasonYear";
+import { moonFromName, moonPhase, type Moon } from "./moon";
+import { findWeatherId, parsePins, readInputs, weatherFromInputs, type RawStates, type SkyInputs, type SkyPins } from "./liveSky";
+import { isRecord } from "./guards";
 
 /**
  * Sun position, daylight phase, moon and weather for the scene and the HUD.

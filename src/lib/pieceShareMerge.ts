@@ -1,4 +1,4 @@
-import { MAX_PACK_TEXT, cleanText, newKind, type BundleModel, type CustomPiece, type PiecePack } from "./customCatalog.ts";
+import { MAX_PACK_TEXT, cleanText, newKind, type BundleModel, type CustomPiece, type PiecePack } from "./customCatalog";
 
 /**
  * Adding the pieces of a furniture pack (src/lib/pieceShare.ts) to My pieces, and the pack list built from the tag each added piece carries.

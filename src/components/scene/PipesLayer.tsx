@@ -11,7 +11,7 @@ import { useStore } from "@/lib/store";
 import type { Plan } from "@/lib/types";
 import { heightOf, KINDS, widthOf, type UtilityKind } from "@/lib/utilities";
 import { mediumOfAlert, suggestShutoff, type ShutoffTarget } from "@/lib/utilitiesShutoff";
-import { useUtilitySafety } from "../ui/utilitySafetyUi";
+import { useUtilitySafety } from "@/components/ui/utilitySafetyUi";
 import { useLevelVisibility } from "./levelState";
 import { useReducedMotion } from "./motion";
 

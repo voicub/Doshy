@@ -1,7 +1,7 @@
 // How the garden's ground is dressed: which procedural surface each ground kind gets, how strongly the world-space variation (src/components/scene/groundMacro.ts) drifts
 // its tone and hue, and the soft fringe around patios and paths. Pure, so the scale maths and the variety rules are tested without a browser.
-import { FLOOR_SURFACE, type Surface } from "./shellLook.ts";
-import type { FloorKind } from "./types.ts";
+import { FLOOR_SURFACE, type Surface } from "./shellLook";
+import type { FloorKind } from "./types";
 
 /**
  * Metres one macro-variation cell covers, broad to fine. None of them is a whole number of any ground tile (see GROUND_TILES_M), so the light and dark patches never line

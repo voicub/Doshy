@@ -1,6 +1,6 @@
 // Pure helpers for media_player entities: normalising HA state, what a player can do, playback position, volume maths, sorting and grouping by room.
-import type { HAState } from "./ha.ts";
-import { clamp } from "./mathUtil.ts";
+import type { HAState } from "./ha";
+import { clamp } from "./mathUtil";
 
 /** Home Assistant's MediaPlayerEntityFeature bits. */
 export const FEATURE = {

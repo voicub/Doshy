@@ -1,8 +1,8 @@
 // "Does an automation that already exists do this?": the routine finder does not suggest what Home Assistant (or Doshy) already does to the same device at about the same time. Pure.
-import type { SunEvent } from "./automationsDevice.ts";
-import type { Verb } from "./deviceAction.ts";
-import { circularGap } from "./routinesTime.ts";
-import type { Covered } from "./routinesWire.ts";
+import type { SunEvent } from "./automationsDevice";
+import type { Verb } from "./deviceAction";
+import { circularGap } from "./routinesTime";
+import type { Covered } from "./routinesWire";
 
 /** Times closer than this are "the same time". */
 export const SAME_TIME_MIN = 30;

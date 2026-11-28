@@ -4,9 +4,9 @@ import { SCENE_ICON } from "@/components/ui/sceneIcons";
 import { runScene } from "@/components/ui/scenesRun";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, nameOf } from "@/lib/mobileView";
-import { runHaScene } from "../mobileActions";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Tile, Tiles } from "../Tile";
+import { runHaScene } from "@/components/mobile/mobileActions";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Tile, Tiles } from "@/components/mobile/Tile";
 
 /** Scenes: one tap runs it. Home Assistant's scenes and scripts, then the ones made in Doshy on the linked plan. The result shows in the toast at the bottom. */
 export default function ScenesCard({ card }: CardProps) {

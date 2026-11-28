@@ -1,6 +1,6 @@
 // Sun, Moon and the five naked-eye planets with Paul Schlyter's low-precision method (https://stjarnhimlen.se/comp/ppcomp.html): orbital elements as straight lines
 // in the day number, Kepler's equation, the few big perturbations of the Moon, Jupiter and Saturn, then heliocentric -> geocentric -> RA/Dec.
-// Accuracy (his words, checked in src/lib/planets.test.ts against his worked example): a fraction of an arc minute for the Sun and inner planets, about one for the outer
+// Accuracy (his words, checked in test/lib/planets.test.ts against his worked example): a fraction of an arc minute for the Sun and inner planets, about one for the outer
 // ones, 1-2 for the Moon, growing with the square of the distance in time from 2000 (about 2 arc minutes per 1000 years for the planets). Light travel time, nutation and
 // aberration are ignored. Everything is "of date" (the equinox of the moment), as raDecToAltAz in src/lib/nightsky.ts wants it. Angles in DEGREES. Pure, imports nothing.
 

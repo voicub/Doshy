@@ -1,5 +1,5 @@
-import type { Item, Plan, Pt } from "./types.ts";
-import { valveInfo, type UtilityLine } from "./utilities.ts";
+import type { Item, Plan, Pt } from "./types";
+import { valveInfo, type UtilityLine } from "./utilities";
 
 export const utilityLinesOn = (plan: Plan, level: string): UtilityLine[] =>
   (plan.utilities ?? []).filter((l) => (l.level ?? plan.levels?.[0]?.id ?? "L0") === level);

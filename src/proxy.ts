@@ -4,7 +4,7 @@
 //  2. Every guest page and guest API answer says "do not index" and "do not store", and sends no Referer, whichever mode runs.
 // Everything else passes straight through; the owner's pages and routes are not touched.
 import { NextResponse, type NextRequest } from "next/server";
-import { gateFor } from "@/lib/guestOnly";
+import { gateFor } from "./lib/guestOnly";
 
 export function proxy(req: NextRequest) {
   const gate = gateFor(req.nextUrl.pathname, process.env.DOSHY_GUEST_ONLY === "1");

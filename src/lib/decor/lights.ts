@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog.ts";
-import { BLACK, BRASS, CREAM, DGREY, METAL, PI, PI2, WHITE, WOOD, b, cy, discZ, piece, sp, strut, wire } from "./kit.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BLACK, BRASS, CREAM, DGREY, METAL, PI, PI2, WHITE, WOOD, b, cy, discZ, piece, sp, strut, wire } from "./kit";
+import * as K from "@/lib/partsKit";
 
 const BR: K.Opt = { tex: "metal", metal: 1, rough: 0.28 }; // polished brass
 const SHADE: K.Opt = { ...K.FAB, rough: 0.9 }; // linen shade

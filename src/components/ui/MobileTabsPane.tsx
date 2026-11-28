@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MAX_TAB_NAME, MAX_TABS, type MobileDashboard, type MobileTab } from "@/lib/mobile";
 import { LAYOUT_CHOICES } from "@/lib/mobileConfigChoices";
 import { addTab, canAddTab, duplicateTab, editTab, moveTab, newTab, removeTab } from "@/lib/mobileTabs";
-import { tabIcon } from "../mobile/mobileTabIcons";
+import { tabIcon } from "@/components/mobile/mobileTabIcons";
 import MobileIconPicker from "./MobileIconPicker";
 import MonoLabel from "./MonoLabel";
 import { useEchoText } from "./useEchoText";

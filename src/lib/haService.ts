@@ -1,6 +1,6 @@
 // Pure validation for POST /api/ha/service: an allowlist of Home Assistant services with strict argument checks.
 // Shared by the route (server) and its tests; contains no I/O.
-import { errorMessage, isRecord } from "./guards.ts";
+import { errorMessage, isRecord } from "./guards";
 
 export type ServiceAttrs = Record<string, unknown>;
 type Validated = { ok: true; domain: string; service: string; data: Record<string, unknown> } | { ok: false; error: string };

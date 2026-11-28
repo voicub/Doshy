@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cushion, cy, FAB, handleBar, LEATHER, MATT, PLASTIC, pillow, RUBBER, seam, sp, STEEL, STONE, taperedLeg, turned, vaseProfile, WOOD, GLOSS, drawerFront } from "./partsKit.ts";
+import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cushion, cy, FAB, handleBar, LEATHER, MATT, PLASTIC, pillow, RUBBER, seam, sp, STEEL, STONE, taperedLeg, turned, vaseProfile, WOOD, GLOSS, drawerFront } from "./partsKit";
 
 const PI2 = Math.PI / 2;
 

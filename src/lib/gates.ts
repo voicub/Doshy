@@ -1,6 +1,6 @@
-import { wallHeight } from "./fences.ts";
-import { WALL_H, wallLen } from "./geometry.ts";
-import type { Opening, OpeningStyle, Wall } from "./types.ts";
+import { wallHeight } from "./fences";
+import { WALL_H, wallLen } from "./geometry";
+import type { Opening, OpeningStyle, Wall } from "./types";
 
 export type GateKind = "garden" | "driveway";
 /** The two gates the inspector offers on a fence: a walk-through gate, and a wide one a car fits through (same swing-gate look, just wider). */

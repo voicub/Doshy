@@ -2,7 +2,7 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MAX_DRAW_POINTS, axisTicks, sameUnit, alignOnGrid, areaPath, bandPath, downsample, linePath, linearScale, nearestIndex, niceTicks, stackLayers, stepPath, timeGrid, valueAt, yDomain, type Pt, type Scale } from "@/lib/charts";
 import { shortNumber, withUnit } from "@/lib/mobileView";
-import { useMotionLevel } from "../motion";
+import { useMotionLevel } from "@/components/mobile/motion";
 import { XAxis, YAxis } from "./Axis";
 import Bars, { barsPath } from "./Bars";
 import ScrubTip, { type ScrubRow } from "./Scrub";

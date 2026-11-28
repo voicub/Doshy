@@ -1,6 +1,6 @@
-import { shellWalls } from "./fences.ts";
-import { levelIdOf } from "./levels.ts";
-import { clamp } from "./mathUtil.ts";
+import { shellWalls } from "./fences";
+import { levelIdOf } from "./levels";
+import { clamp } from "./mathUtil";
 import type { Opening, Plan, Pt, Room, Wall } from "./types";
 
 export const WALL_H = 2.58;

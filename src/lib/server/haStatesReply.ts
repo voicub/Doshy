@@ -1,6 +1,6 @@
 // GET /api/ha/states as a plain Request -> Response function, so tests can call it without Next. src/app/api/ha/states/route.ts only forwards.
-import { haFailure, haFor, noteHome, resolveHa } from "../haServer.ts";
-import { etagMatches, statesSnapshot } from "./haStates.ts";
+import { haFailure, haFor, noteHome, resolveHa } from "@/lib/haServer";
+import { etagMatches, statesSnapshot } from "./haStates";
 
 /**
  * Every entity of the home this request is about (`X-Doshy-Home`, else the built-in home), cut down to what the dashboard renders (src/lib/server/haStates.ts). The reply carries an ETag: a poller

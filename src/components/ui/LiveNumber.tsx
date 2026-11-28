@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "../scene/motion";
+import { useReducedMotion } from "@/components/scene/motion";
 
 const DURATION_MS = 600;
 

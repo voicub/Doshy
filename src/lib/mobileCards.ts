@@ -1,5 +1,5 @@
-import type { MobileCard, MobileCardKind } from "./mobile.ts";
-import { CLOCK_ZONE_CHOICES } from "./mobileClock.ts";
+import type { MobileCard, MobileCardKind } from "./mobile";
+import { CLOCK_ZONE_CHOICES } from "./mobileClock";
 
 /**
  * The card kinds a mobile dashboard can hold (docs/mobile.md). One table feeds the viewer (what to draw), the configurator (what to ask) and the server's

@@ -6,7 +6,7 @@ import { siteOf, type SiteData, type SiteLayers, type XY } from "@/lib/siteTypes
 import type { SitePhoto } from "@/lib/sitePhoto";
 import { useSiteState } from "@/lib/siteStore";
 import { useStore } from "@/lib/store";
-import { useSiteAlign } from "../ui/siteAlign";
+import { useSiteAlign } from "@/components/ui/siteAlign";
 import { LINE } from "./BlueprintPaper";
 
 const ring = (pts: XY[]) => `M${pts.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join("L")}Z`;

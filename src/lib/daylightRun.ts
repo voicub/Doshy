@@ -1,8 +1,8 @@
 // Sun hours on a room's floor for one day: the floor is sampled on a grid, the sun every STEP_MIN minutes, and a time-sliced runner (so a Raspberry Pi's screen never freezes)
 // fills in the answer. Also the plain-words summary, the colour scale and the pixels the 3D and plan overlays paint. Pure: no React, no browser globals.
-import { planSun, clock, type SunSample } from "./daylight.ts";
-import { relevantPanels, sunReaches, type SunScene } from "./daylightRay.ts";
-import type { Room } from "./types.ts";
+import { planSun, clock, type SunSample } from "./daylight";
+import { relevantPanels, sunReaches, type SunScene } from "./daylightRay";
+import type { Room } from "./types";
 
 /** Minutes between two sun positions; also the time one sample stands for. */
 export const STEP_MIN = 10;

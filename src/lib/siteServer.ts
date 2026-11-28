@@ -2,11 +2,11 @@
 // Node only (fs), but free of Next.js so the node test runner can load it: imports carry a .ts extension or are type-only.
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { errorMessage, isRecord } from "./guards.ts";
-import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE, sampleTerrain } from "./siteElevation.ts";
-import { OSM_ATTRIBUTION, overpassQuery, parseOverpass } from "./siteOsm.ts";
-import { windowLimiter } from "./siteTiles.ts";
-import { SITE_RADIUS, isSiteData, type SiteData } from "./siteTypes.ts";
+import { errorMessage, isRecord } from "./guards";
+import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE, sampleTerrain } from "./siteElevation";
+import { OSM_ATTRIBUTION, overpassQuery, parseOverpass } from "./siteOsm";
+import { windowLimiter } from "./siteTiles";
+import { SITE_RADIUS, isSiteData, type SiteData } from "./siteTypes";
 
 export const USER_AGENT = "doshy/1.0 (+https://github.com/voicub/Doshy; personal home dashboard)";
 export const OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];

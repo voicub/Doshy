@@ -1,6 +1,6 @@
 import type { Def } from "./catalog";
-import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, WOOD, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC, RUBBER, CERAMIC } from "./partsKit.ts";
-import { CREAM, LEAF1, LEAF2, LEAF3, WHITE, DARK, OAK, LEAFM, SOILM, GLASSM, ALU, ring, cz, pipe } from "./catalog.outdoor-kit.ts";
+import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, WOOD, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC, RUBBER, CERAMIC } from "./partsKit";
+import { CREAM, LEAF1, LEAF2, LEAF3, WHITE, DARK, OAK, LEAFM, SOILM, GLASSM, ALU, ring, cz, pipe } from "./catalog.outdoor-kit";
 
 // The original outdoor basics (garden shed ... rain barrel), moved out of catalog.ts and given the realism fields. The ids and sizes are unchanged.
 const METAL = "#b8bcc2", ORANGE = "#b8742c", BRICK = "#8c4a3e", BARK = "#6b4a35", PI2 = Math.PI / 2;

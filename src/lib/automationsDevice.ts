@@ -1,11 +1,11 @@
 // The two recipes the routine finder makes: "at <time> on <days>, do <action> to <device>" and "at sunset / sunrise (plus or minus some minutes), do <action>". Checked with the
 // same rules as every other recipe and as a scene (the action goes through src/lib/sceneRun.ts: only offered services, garage doors and gates refused, numbers inside the device's
 // own limits). Pure; src/lib/automations.ts wires these into validateRecipe, describeRecipe and buildAutomation.
-import { actionCall, actionOf, actionWords, DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction.ts";
-import { isRecord } from "./guards.ts";
-import { ENTITY_ID } from "./haService.ts";
-import { checkBatch, type KnownStates } from "./sceneRun.ts";
-import { daysWords, normaliseDays, WEEKDAY_IDS, type Weekday } from "./weekdays.ts";
+import { actionCall, actionOf, actionWords, DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction";
+import { isRecord } from "./guards";
+import { ENTITY_ID } from "./haService";
+import { checkBatch, type KnownStates } from "./sceneRun";
+import { daysWords, normaliseDays, WEEKDAY_IDS, type Weekday } from "./weekdays";
 
 export type SunEvent = "sunrise" | "sunset";
 export type DeviceRecipe =

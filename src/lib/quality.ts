@@ -3,9 +3,9 @@
 // tool stays usable for anyone. Pure; the store is the only part that touches the browser.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isRecord } from "./guards.ts";
-import { classifyDevice, readRenderer, readSignals, type DeviceClass } from "./deviceClass.ts";
-import { isGodraysChoice, resolveGodrays, type GodraysChoice, type GodraysMode } from "./godrays.ts";
+import { isRecord } from "./guards";
+import { classifyDevice, readRenderer, readSignals, type DeviceClass } from "./deviceClass";
+import { isGodraysChoice, resolveGodrays, type GodraysChoice, type GodraysMode } from "./godrays";
 
 export type Tier = "eco" | "low" | "medium" | "high" | "ultra";
 export const TIER_ORDER: readonly Tier[] = ["eco", "low", "medium", "high", "ultra"];

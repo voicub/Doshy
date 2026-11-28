@@ -23,7 +23,6 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": [
         "./src/*"

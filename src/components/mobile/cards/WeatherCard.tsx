@@ -5,13 +5,13 @@ import type { HAState } from "@/lib/ha";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, compass, dayLabel, domainOf, forecastDate, isGone, nameOf, rangeBar, shortNumber, uvWords, weatherMood, weatherWords } from "@/lib/mobileView";
 import type { ForecastRow, ForecastType } from "@/lib/weatherClient";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Tween } from "../Reveal";
-import { Empty } from "../Tile";
-import { useForecast } from "../useForecast";
-import { useNowTick } from "../useNowTick";
-import WeatherBackdrop from "../WeatherBackdrop";
-import { weatherIcon } from "../weatherIcons";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Tween } from "@/components/mobile/Reveal";
+import { Empty } from "@/components/mobile/Tile";
+import { useForecast } from "@/components/mobile/useForecast";
+import { useNowTick } from "@/components/mobile/useNowTick";
+import WeatherBackdrop from "@/components/mobile/WeatherBackdrop";
+import { weatherIcon } from "@/components/mobile/weatherIcons";
 
 const HOURS = 12;
 

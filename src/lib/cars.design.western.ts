@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // US / UK / Nordic brands: Ford, Volvo, Polestar, Tesla, Jeep, Land Rover, Chevrolet, Dodge.
 // Each row describes the generation / facelift that the dimensions in src/lib/cars.data.ts match (see local://dims-western.md).

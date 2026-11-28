@@ -2,7 +2,7 @@
 // reading the Iconify API's answers, and the small bounded lists the browser keeps. The node test runner loads this file directly (.ts imports).
 // Why a strict check: an icon body comes from a third-party service, is kept in localStorage and travels inside plan files and guest pages, so it is re-checked wherever it
 // is read, and only the few shapes an icon needs (path, circle, rect, g with numeric or fixed-word attributes) can pass; the text that is drawn is rebuilt from the parts.
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 /** `lightbulb-group`: lower-case words joined by hyphens, as Home Assistant and Iconify write them. */
 export const MDI_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;

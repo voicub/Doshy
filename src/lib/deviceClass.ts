@@ -1,6 +1,6 @@
 // What kind of device is this, and so which graphics tier should it start on? Pure: the browser signals are passed in (`readSignals` collects them), so the node
 // test runner can feed any device. The owner's own choice in the Graphics panel always wins over this; it only decides where "Automatic" starts.
-import type { Tier } from "./quality.ts";
+import type { Tier } from "./quality";
 
 export type DeviceSignals = {
   /** The physical screen (screen.width/height), not the window: a small browser window on a big desktop is not a small device. */

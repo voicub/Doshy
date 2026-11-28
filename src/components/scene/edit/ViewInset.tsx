@@ -8,7 +8,7 @@ import { contentShift, panToFree } from "@/lib/viewInset";
 import { useEditUi } from "./editStore";
 import { useFreeArea } from "./useFreeArea";
 import { useInsets } from "./insetStore";
-import { isOrtho } from "../camera";
+import { isOrtho } from "@/components/scene/camera";
 
 const EASE = 8; // pan damping: settles in ~0.4 s
 const SETTLED = 0.002; // metres

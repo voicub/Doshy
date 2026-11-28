@@ -1,8 +1,8 @@
-import { Mesh } from "./carBuilder.ts";
-import { clamp, lerp, type V3 } from "./mathUtil.ts";
-import { type Ctx, type Pt, type YFn, contour, mirrored, oneSide, patch } from "./carSurf.ts";
-import { AMBER, BLACK, CHROME, GREY } from "./carTrim.ts";
-import { PLATE_HOLDER, PLATE_LIFT, plateRotation } from "./plate.ts";
+import { Mesh } from "./carBuilder";
+import { clamp, lerp, type V3 } from "./mathUtil";
+import { type Ctx, type Pt, type YFn, contour, mirrored, oneSide, patch } from "./carSurf";
+import { AMBER, BLACK, CHROME, GREY } from "./carTrim";
+import { PLATE_HOLDER, PLATE_LIFT, plateRotation } from "./plate";
 
 // The nose and the tail: headlights, grille, intake, fog lights, tail lights, bumper cladding, exhaust tips and the number-plate mounts.
 // What each one looks like comes from the resolved design (src/lib/carDesign.ts): grille type, lamp shape, daytime-running signature, tail-lamp shape.

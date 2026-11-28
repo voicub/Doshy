@@ -1,6 +1,6 @@
-import type { Def, Part } from "./catalog.ts";
-import { itemExtent } from "./editMath.ts";
-import { inflate } from "./pickMath.ts";
+import type { Def, Part } from "./catalog";
+import { itemExtent } from "./editMath";
+import { inflate } from "./pickMath";
 
 /**
  * Picking of furniture, as plain maths on the pointer ray (no meshes): every item is a handful of boxes built from its biggest parts,

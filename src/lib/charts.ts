@@ -1,7 +1,7 @@
 // Chart geometry for the mobile dashboards' graph, gauge, stat and sparkline cards (docs/mobile.md). Pure: scales, ticks, downsampling, SVG path strings, stacking,
 // nearest-point lookup for the scrub and gauge arcs. No React, no DOM; the node test runner loads it directly. The hand-written SVG in src/components/mobile/charts draws what is computed here.
-import { timeTicks } from "./stats.ts";
-export { niceTicks, timeTicks, minMaxAvg } from "./stats.ts";
+import { timeTicks } from "./stats";
+export { niceTicks, timeTicks, minMaxAvg } from "./stats";
 
 export type Pt = { x: number; y: number };
 

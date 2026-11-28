@@ -2,9 +2,9 @@
 import { useMemo } from "react";
 import { cardOption } from "@/lib/mobileCards";
 import { isSortKey, tableCardEntities } from "@/lib/mobileTable";
-import MobileTable from "../MobileTable";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty } from "../Tile";
+import MobileTable from "@/components/mobile/MobileTable";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty } from "@/components/mobile/Tile";
 
 /** The Table card: its devices as a searchable, sortable table (options in src/lib/mobileCards.ts). */
 export default function TableCard({ card }: CardProps) {

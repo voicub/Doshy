@@ -1,10 +1,10 @@
 // GET /api/ha/routines against Home Assistant: the history of the asked-for devices, the home's time zone and place, and what its automations already do. Read-only. `fetchHa`
 // is `haFor(home)` in production and a fake in tests, so a test can never reach a real Home Assistant.
-import { isRecord } from "../guards.ts";
-import type { ChangeEvent, Covered, RoutinesWire } from "../routinesWire.ts";
-import type { HaFetch } from "./haCall.ts";
-import { coversOfConfig } from "./routineCoverage.ts";
-import { historyPaths, shapeChanges, spanFor } from "./routineHistory.ts";
+import { isRecord } from "@/lib/guards";
+import type { ChangeEvent, Covered, RoutinesWire } from "@/lib/routinesWire";
+import type { HaFetch } from "./haCall";
+import { coversOfConfig } from "./routineCoverage";
+import { historyPaths, shapeChanges, spanFor } from "./routineHistory";
 
 const HISTORY_TIMEOUT_MS = 30_000; // weeks of a hundred devices take the recorder a while
 const MAX_AUTOMATIONS = 150;

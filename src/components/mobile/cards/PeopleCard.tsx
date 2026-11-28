@@ -5,10 +5,10 @@ import { presenceNow, sinceWords, type PresencePerson } from "@/lib/mobilePresen
 import { colorOf, letterOf, prefsOf } from "@/lib/presence";
 import { usePresence } from "@/lib/presenceStore";
 import { cardEntities, initials, isGone, isHome, nameOf, peopleWords } from "@/lib/mobileView";
-import { openMapAt } from "../openMapAt";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { useNowTick } from "../useNowTick";
-import { Empty, Tile, Tiles } from "../Tile";
+import { openMapAt } from "@/components/mobile/openMapAt";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { useNowTick } from "@/components/mobile/useNowTick";
+import { Empty, Tile, Tiles } from "@/components/mobile/Tile";
 import { Avatar } from "./PresenceParts";
 import "./mobilePresence.css";
 

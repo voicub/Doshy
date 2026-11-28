@@ -1,7 +1,7 @@
-import type { Def } from "../catalog";
-import type { CritterSpec } from "../critters.ts";
-import { b, cy, cz, sp } from "../partKit.ts";
-import { BEAK, EYE, M, animal, limb, pair, rig, type Rig } from "./kit.ts";
+import type { Def } from "@/lib/catalog";
+import type { CritterSpec } from "@/lib/critters";
+import { b, cy, cz, sp } from "@/lib/partKit";
+import { BEAK, EYE, M, animal, limb, pair, rig, type Rig } from "./kit";
 
 // Chickens, ducks, geese, turkeys, pigeons, a parrot and the small cage pets. A bird is a round body, neck and head with beak, two wings and two legs.
 // Left is +x. Metres.

@@ -1,5 +1,5 @@
 import type { HolidayId } from "@/lib/season";
-import { RAIL_TOP, decorSpots, type Anchors, type Mount } from "../anchors";
+import { RAIL_TOP, decorSpots, type Anchors, type Mount } from "@/components/scene/season/anchors";
 import { rngOf, type V3 } from "@/lib/mathUtil";
 import { emptyBatch, strand, type Batch } from "./batch";
 

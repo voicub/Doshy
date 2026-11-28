@@ -1,4 +1,4 @@
-import type { CarRow } from "./cars.ts";
+import type { CarRow } from "./cars";
 
 // THE CAR TABLE. To add your car, add ONE line below and open a pull request.
 //

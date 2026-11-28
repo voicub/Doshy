@@ -5,7 +5,7 @@ import { BufferGeometry, Float32BufferAttribute, MeshDepthMaterial, MeshDistance
 import { polygonCentroid } from "@/lib/siteGeom";
 import { CUT_STRIDE, buildBuildings, type Buf, type PlanBuilding } from "@/lib/siteMesh";
 import type { XY } from "@/lib/siteTypes";
-import { live } from "../skyLive";
+import { live } from "@/components/scene/skyLive";
 import { patchCutDepth, patchSiteMaterial } from "./siteShader";
 import { useCutEase } from "./useCutEase";
 import type { SiteWorld } from "./siteWorld";

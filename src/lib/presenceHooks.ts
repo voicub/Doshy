@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useAreas } from "./haAreas";
-import { peopleOf, rememberRooms, resolveAll, type Resolution } from "./presence.ts";
+import { peopleOf, rememberRooms, resolveAll, type Resolution } from "./presence";
 import { usePresence } from "./presenceStore";
 import { useStore } from "./store";
 

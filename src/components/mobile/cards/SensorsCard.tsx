@@ -6,11 +6,11 @@ import { fraction, trendOf } from "@/lib/charts";
 import { cardOption } from "@/lib/mobileCards";
 import { unitOf } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, domainOf, isGone, isLit, nameOf, readNumber, shortNumber, stateWords } from "@/lib/mobileView";
-import Ring from "../charts/Ring";
-import Sparkline from "../charts/Sparkline";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { AutoNote, Empty, Tile, Tiles } from "../Tile";
-import { useHistorySeries } from "../useHistorySeries";
+import Ring from "@/components/mobile/charts/Ring";
+import Sparkline from "@/components/mobile/charts/Sparkline";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { AutoNote, Empty, Tile, Tiles } from "@/components/mobile/Tile";
+import { useHistorySeries } from "@/components/mobile/useHistorySeries";
 
 const MAX_TRENDS = 24;
 const ARROW = { up: ArrowUpRightIcon, down: ArrowDownRightIcon, flat: ArrowRightIcon } as const;

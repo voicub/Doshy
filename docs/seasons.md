@@ -10,7 +10,7 @@ Season chip in the Live bar (the "Season" group of the compact menu on a phone o
 - **spring / summer / autumn / winter**: shows that season whatever the date (as it always did; winter is snowy).
 - **Preview a date**: a slider over the year. The trees, the lawn, the leaves in the air and on the ground, and the **sun** (its height and the length of the day, worked out for that date at today's time of day) all follow it, and so do holiday decorations. A line under the slider says what the garden is doing ("Blossom out", "Leaves falling", "Under snow"). It never saves: "Back to today" or a reload returns to the real date, and a wall display never wakes up stuck in March.
 
-## The year (`src/lib/seasonYear.ts`, tested in `src/lib/seasonYear.test.ts`)
+## The year (`src/lib/seasonYear.ts`, tested in `test/lib/seasonYear.test.ts`)
 
 `yearPhase(date, lat)` is a number from 0 to 1 for the day of the year, shifted by half a year south of the equator, so every curve is written once, for the north. Typical dates (north):
 

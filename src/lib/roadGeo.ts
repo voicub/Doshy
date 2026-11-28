@@ -1,8 +1,8 @@
 import { Color } from "three";
-import { PATH_LIFT, marksOf, pathLine, pavementOf, pavementWidthOf } from "./ground.ts";
-import type { Tris } from "./groundGeo.ts";
-import { capTris, faceTris, offsetLine, pavementBands, ribbonTris, roadMarkStrips, stoneRects, type Stone } from "./lineGeometry.ts";
-import type { GroundPath, Pt } from "./types.ts";
+import { PATH_LIFT, marksOf, pathLine, pavementOf, pavementWidthOf } from "./ground";
+import type { Tris } from "./groundGeo";
+import { capTris, faceTris, offsetLine, pavementBands, ribbonTris, roadMarkStrips, stoneRects, type Stone } from "./lineGeometry";
+import type { GroundPath, Pt } from "./types";
 
 // The 3D parts of a road, as flat triangles ready for a merged BufferGeometry (src/components/scene/RoadDetails.tsx, GroundAreas.tsx). Pure, so the winding and the
 // merge are tested without a browser. Every height is measured from the road's own surface (the mesh sits at PATH_LIFT above the ground).

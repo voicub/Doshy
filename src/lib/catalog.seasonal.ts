@@ -1,7 +1,7 @@
 import type { Def } from "./catalog";
-import { HOLIDAYS } from "./catalog.seasonal-holidays.ts";
-import { XMAS } from "./catalog.seasonal-xmas.ts";
-import { holidayStrength, type EasterRite, type HolidayId } from "./season.ts";
+import { HOLIDAYS } from "./catalog.seasonal-holidays";
+import { XMAS } from "./catalog.seasonal-xmas";
+import { holidayStrength, type EasterRite, type HolidayId } from "./season";
 
 // Seasonal and holiday decoration (Christmas trees and lights, wreaths, pumpkins ...), linkable to Home Assistant lights.
 // Every kind is `sz_<holiday>_<name>`. Light-bearing pieces have glow parts and a `light`, so a linked light or switch turns them on and off,

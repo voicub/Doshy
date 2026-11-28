@@ -29,7 +29,7 @@ import { roomGroup } from "@/lib/planOps";
 import { useStore } from "@/lib/store";
 import type { Plan, Room } from "@/lib/types";
 import { useReducedMotion } from "./motion";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import SceneHtml from "./SceneHtml";
 import Stream, { type StreamDrive, type StreamShape } from "./Stream";
 

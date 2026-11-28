@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { areaPath, downsample, linePath, linearScale } from "@/lib/charts";
-import { useMotionLevel } from "../motion";
+import { useMotionLevel } from "@/components/mobile/motion";
 import "./mobileCharts.css";
 
 const W = 100;

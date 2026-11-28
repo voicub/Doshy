@@ -2,9 +2,9 @@
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
 import { cardOption } from "@/lib/mobileCards";
 import { brightnessPct, canDim, cardEntities, isGone, nameOf, stateWords } from "@/lib/mobileView";
-import { setBrightness, toggle } from "../mobileActions";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Slider, Tile, Tiles } from "../Tile";
+import { setBrightness, toggle } from "@/components/mobile/mobileActions";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Slider, Tile, Tiles } from "@/components/mobile/Tile";
 
 /** Lights: tap to switch, a slider to dim. A light that is off or cannot dim shows no slider. */
 export default function LightsCard({ card }: CardProps) {

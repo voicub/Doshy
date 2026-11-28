@@ -1,5 +1,5 @@
 // The sentences the pressure chips, cards and the wall display say, in one place so they never disagree. Pure; the node test runner loads this file directly.
-import { formatChange, formatPressure, tendencyArrow, tendencyText, type PressurePref, type PressureReading, type Tendency, type Zambretti } from "./pressure.ts";
+import { formatChange, formatPressure, tendencyArrow, tendencyText, type PressurePref, type PressureReading, type Tendency, type Zambretti } from "./pressure";
 
 /** "1013 hPa" or "1013 hPa, rising slowly" (a tendency needs three hours of history, so it is left out until there is one). */
 export function pressureSentence(reading: PressureReading, tendency: Tendency | undefined, pref: PressurePref): string {

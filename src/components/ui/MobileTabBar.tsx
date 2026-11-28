@@ -1,7 +1,7 @@
 "use client";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { tabIcon } from "../mobile/mobileTabIcons";
+import { tabIcon } from "@/components/mobile/mobileTabIcons";
 import type { MobileTab } from "@/lib/mobile";
 
 /** The data type a card row carries while it is dragged, so a tab chip knows a card (and not a link or a file) is over it. */

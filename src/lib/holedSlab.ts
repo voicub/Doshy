@@ -1,5 +1,5 @@
 import { ExtrudeGeometry, Path, Shape, Vector2, type BufferGeometry } from "three";
-import type { Pt } from "./types.ts";
+import type { Pt } from "./types";
 
 type Rect = { x: number; y: number; w: number; h: number };
 

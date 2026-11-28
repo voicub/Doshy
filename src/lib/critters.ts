@@ -1,7 +1,7 @@
 // Living animals: rig types, idle animation and optional roaming. Pure and allocation-free per frame (src/components/scene/Critter.tsx drives it from useFrame).
 // Only `import type` here: catalog.animals.ts (and so catalog.ts) pulls this file in, so it must not import the catalog back. The plan-reading half is src/lib/critterWorld.ts.
 import type { Item } from "./types";
-import { clamp, hashStr, type V3 } from "./mathUtil.ts";
+import { clamp, hashStr, type V3 } from "./mathUtil";
 
 export type Pose = "stand" | "sit" | "lie";
 /** What a bone does. Legs are named by position (F front, B back, L/R sides); a bird or a rabbit's pair of hind legs use the B pair, a two-legged bird the F pair. */

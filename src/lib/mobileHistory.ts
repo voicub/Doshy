@@ -1,4 +1,4 @@
-import type { MobileDashboard } from "./mobile.ts";
+import type { MobileDashboard } from "./mobile";
 
 /**
  * Undo and redo for the configurator: snapshots of what a person can edit (name, look, layout, and every tab with its cards, so adding, moving, renaming or deleting a

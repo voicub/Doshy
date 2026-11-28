@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // Nissan / Hyundai / Kia / BYD / MG / Mahindra / Tata / Lada.
 // Generation each catalogue row means (from length / wheelbase): Micra K14, Juke F16, Qashqai J12, X-Trail T32 facelift, Leaf ZE1, Navara D23, GT-R R35 (2017+ face),

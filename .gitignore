@@ -28,3 +28,4 @@ _*.jpg
 # python bytecode (custom_components, tests)
 __pycache__/
 coverage
+.arch-lock

@@ -1,7 +1,7 @@
 // Pressure samples out of what /api/ha/history returns: a numeric sensor comes back as a bucketed series, a weather entity as a change series of its `pressure` attribute
 // (ask for it with attrs=pressure). Pure; the node test runner loads this file directly.
-import { samplesFromSeries, type Sample } from "./pressure.ts";
-import { isNumeric, type Series } from "./stats.ts";
+import { samplesFromSeries, type Sample } from "./pressure";
+import { isNumeric, type Series } from "./stats";
 
 /** The series key to read for an entity: the entity itself for a sensor, `entity|pressure` for a weather entity. */
 export const seriesKey = (entity: string): string => (entity.startsWith("weather.") ? `${entity}|pressure` : entity);

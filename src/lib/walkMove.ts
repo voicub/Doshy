@@ -1,6 +1,6 @@
 // First-person walking: how input becomes motion. Pure; src/components/scene/walk/WalkRig.tsx runs it each frame and src/lib/walkCollide.ts decides what the motion may do.
 // Directions: `yaw` is radians clockwise from the plan's up (-y), so a walker facing yaw looks along (sin yaw, -cos yaw) in plan metres and their right hand is (cos yaw, sin yaw).
-import { clamp } from "./mathUtil.ts";
+import { clamp } from "./mathUtil";
 
 /** Walking pace (m/s): a relaxed adult indoors. Shift (or the joystick pushed to its rim) doubles it. */
 export const WALK_SPEED = 1.4;

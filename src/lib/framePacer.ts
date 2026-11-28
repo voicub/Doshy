@@ -3,8 +3,8 @@
 // kiosk or small screen); something that moves on its own (a fan, rain, a glow pulse) while nobody touches draws at the slower "ambient" rate of the tier, and not at all while a
 // finger scrolls a HUD panel; when nothing moves it draws one frame every couple of seconds (so the sun and the clock still creep along) and nothing in between, so a wall display
 // idles at about zero CPU and GPU. Anything that moves on its own calls `keepAlive()` from its frame callback while it moves.
-import type { Tier } from "./quality.ts";
-import type { Vp } from "./viewport.ts";
+import type { Tier } from "./quality";
+import type { Vp } from "./viewport";
 
 export const PACE = {
   /** After the owner touches the screen or the keys: keep drawing this long (the camera eases out, hover and drag follow the finger). */

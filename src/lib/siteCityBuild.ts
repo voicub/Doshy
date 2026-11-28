@@ -6,11 +6,11 @@
 // (src/lib/siteCity.ts), so the file holds, per tile, one terrain mesh (a 2 x 2 unit grid), then one object per building (it has vertical walls) and one per road
 // (a flat ribbon, no walls). A model made some other way is read the same way; flat land-use polygons in it would show as roads (docs/site.md says how to export).
 // Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import type { CityFrame } from "./siteCityFrame.ts";
-import type { ObjMesh, ObjModel } from "./siteCityObj.ts";
-import { cityTerrain } from "./siteCityTerrain.ts";
-import { hexOr } from "./siteMeshBase.ts";
-import type { SiteTerrain } from "./siteTypes.ts";
+import type { CityFrame } from "./siteCityFrame";
+import type { ObjMesh, ObjModel } from "./siteCityObj";
+import { cityTerrain } from "./siteCityTerrain";
+import { hexOr } from "./siteMeshBase";
+import type { SiteTerrain } from "./siteTypes";
 
 /** Buildings and roads stop this share of the radius out, where the ground has all but faded away (the same edges the OpenStreetMap layers use). */
 const BUILDING_EDGE = 0.94;

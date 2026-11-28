@@ -1,12 +1,12 @@
 // "Light my way": put the plan's linked lights in the order somebody walking in from the entrance meets them. The walk is measured through the doors with the floor grid of the
 // robot vacuum (src/lib/vacuumPath.ts), so a light behind a wall is "far" even when it is a metre away on the map. Pure: the node test runner loads this file directly.
-import { DEFAULT_GAP_MS, MAX_ARRIVAL_STEPS, type ArrivalStep, type Entrance } from "./arrival.ts";
-import { isFence } from "./fences.ts";
-import { openingPoint, planBounds, roomAtLevel } from "./geometry.ts";
-import { levelIdOf, levelsOf } from "./levels.ts";
-import { isOpenAir } from "./stairs.ts";
-import type { Plan, Pt, Room } from "./types.ts";
-import { buildGrid, findPath, makeRoute, type Grid } from "./vacuumPath.ts";
+import { DEFAULT_GAP_MS, MAX_ARRIVAL_STEPS, type ArrivalStep, type Entrance } from "./arrival";
+import { isFence } from "./fences";
+import { openingPoint, planBounds, roomAtLevel } from "./geometry";
+import { levelIdOf, levelsOf } from "./levels";
+import { isOpenAir } from "./stairs";
+import type { Plan, Pt, Room } from "./types";
+import { buildGrid, findPath, makeRoute, type Grid } from "./vacuumPath";
 
 /** How far a walk is: the metres from one point to another on one storey, or null when there is no way (then the straight line is used). */
 export type Walker = (from: Pt, to: Pt, levelId: string) => number | null;

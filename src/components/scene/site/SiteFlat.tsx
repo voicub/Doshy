@@ -5,7 +5,7 @@ import { useKnobs } from "@/lib/quality";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial } from "three";
 import { buildRoads, buildWater, rectDistance, terrainBlend, type Buf } from "@/lib/siteMesh";
-import { useReducedMotion } from "../motion";
+import { useReducedMotion } from "@/components/scene/motion";
 import { patchSiteMaterial } from "./siteShader";
 import type { SiteWorld } from "./siteWorld";
 

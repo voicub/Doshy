@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient.ts";
-import { isRecord } from "./guards.ts";
-import { sanitizeHdri, type HdriSetting } from "./polyhavenEnv.ts";
+import { dbStorage } from "./dbClient";
+import { isRecord } from "./guards";
+import { sanitizeHdri, type HdriSetting } from "./polyhavenEnv";
 
 /** What the 3D view is doing with the chosen picture (not saved): shown by the picker so a slow or failed load is explained. */
 export type LightingStatus = { state: "idle" } | { state: "loading" } | { state: "ready" } | { state: "failed"; message: string };

@@ -1,7 +1,7 @@
-import type { Def, Part } from "../catalog.ts";
-import { BIRCH, BLACK, BRASS, CREAM, DARKWOOD, DGREY, METAL, OAK, WALNUT, WHITE, WOOD, b, cy, dims, piece, sp } from "./kit.ts";
-import { cabinet } from "./storage.ts";
-import { CHROME, FAB, LACQUER, LEATHER as LEATHER_M, MATT, STEEL, WOOD as WOOD_M, pillow, seam, taperedLeg, turned } from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BIRCH, BLACK, BRASS, CREAM, DARKWOOD, DGREY, METAL, OAK, WALNUT, WHITE, WOOD, b, cy, dims, piece, sp } from "./kit";
+import { cabinet } from "./storage";
+import { CHROME, FAB, LACQUER, LEATHER as LEATHER_M, MATT, STEEL, WOOD as WOOD_M, pillow, seam, taperedLeg, turned } from "@/lib/partsKit";
 
 // ---------- beds ----------
 type Head = "panel" | "tall" | "slats";

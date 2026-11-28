@@ -3,10 +3,10 @@ import { dirname, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { clearTimeout, setInterval, setTimeout } from "node:timers";
-import { backupBeforeImport, backupBeforeMigrate, dailyBackup } from "./backup.ts";
-import { purgeDashboards } from "./dashboards.ts";
-import { purgeMobile } from "./mobile.ts";
-import { MIGRATIONS, migrate, userVersion } from "./migrations.ts";
+import { backupBeforeImport, backupBeforeMigrate, dailyBackup } from "./backup";
+import { purgeDashboards } from "./dashboards";
+import { purgeMobile } from "./mobile";
+import { MIGRATIONS, migrate, userVersion } from "./migrations";
 
 const SQLITE_CORRUPT = 11;
 const SQLITE_NOTADB = 26;

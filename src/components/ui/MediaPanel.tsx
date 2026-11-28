@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import HudPanel from "./HudPanel";
 import { Art, Progress, Volume } from "./MediaBits";
 import { PROGRESS_TICK_MS, mediaCall, useMediaUi } from "./mediaUi";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import MonoLabel from "./MonoLabel";
 
 const NEXT_REPEAT: Record<Repeat, Repeat> = { off: "all", all: "one", one: "off" };

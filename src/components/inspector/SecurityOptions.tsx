@@ -3,7 +3,7 @@ import { FOV_MAX, FOV_MIN, FOV_PRESETS, RANGE_MAX, RANGE_MIN, fovOf, presetOf } 
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
 import { calibrationOf, reportedPosition } from "@/lib/vacuumDrive";
-import NumField from "../ui/NumField";
+import NumField from "@/components/ui/NumField";
 import { Group } from "./shared";
 import "./securityOptions.css";
 

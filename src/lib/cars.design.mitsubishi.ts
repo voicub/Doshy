@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // Mitsubishi: "Dynamic Shield" face (since 2015): a dark grille framed by two chrome clasps that run down either side of the grille into the
 // bumper and shield the three-diamond badge, fog / daytime lamps low in the bumper corners, silver skid plate under the bumper.

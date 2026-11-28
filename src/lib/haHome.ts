@@ -1,7 +1,7 @@
 // Which Home Assistant the dashboard is showing right now (docs/multi-home.md). Every plan names one (`Dashboard.haConnection`, null = the main home the server was set up with);
 // this module follows the plan on screen, puts that choice on every request to /api/ha/* as `X-Doshy-Home`, and tells the places that hold data of the old home to let go of it.
 // Pure and dependency-light (src/lib/planState.ts only): src/lib/ha.ts, the store and every Home Assistant fetch use it, so it must never import them.
-import { onPlanState, type PlanSnapshot } from "./planState.ts";
+import { onPlanState, type PlanSnapshot } from "./planState";
 
 /** The header the server reads (src/lib/haServer.ts `HOME_HEADER`; written out here because that file is server-only). */
 export const HOME_HEADER = "X-Doshy-Home";

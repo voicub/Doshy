@@ -9,7 +9,7 @@
 | `src/lib/cars.design.ts` | the schema (`CarDesign`, `DesignRow`, enums with a mapping guide), `designOf(id)`, `isResearched(id)`, `tyreDiameter()` |
 | `src/lib/cars.design.data.ts` | merges the part files, fails on duplicate keys |
 | `src/lib/cars.design.<group>.ts` | `BRANDS` (brand-wide defaults) and `ROWS` (one entry per catalogue id); groups: `mitsubishi`, `vag`, `german`, `frit`, `japan`, `asia`, `western`, `generic` |
-| `src/lib/cars.design.test.ts` | every id has a design, enums and ranges valid, ASX entry complete |
+| `test/lib/cars.design.test.ts` | every id has a design, enums and ranges valid, ASX entry complete |
 
 Resolution order, later wins: GENERIC, body style, brand, EV rule (closed grille, no intake, hidden exhaust), model row. A new car is one object in its group's `ROWS`. Each part file carries its own `// sources:` block (`code = URL`, the code is what a row's `source` field holds) and, for the photo pass, a `// photos:` list of the Wikimedia Commons file titles that were looked at.
 

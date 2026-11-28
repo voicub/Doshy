@@ -1,10 +1,10 @@
 // The walkthrough's small top-down map and room name. Pure: src/components/ui/WalkMiniMap.tsx draws what these return.
-import { planBounds, roomAtLevel } from "./geometry.ts";
-import { onLevel } from "./levels.ts";
-import { solidSpans } from "./walkCollide.ts";
-import { CATALOG } from "./catalog.ts";
-import { clamp } from "./mathUtil.ts";
-import type { Plan, Pt } from "./types.ts";
+import { planBounds, roomAtLevel } from "./geometry";
+import { onLevel } from "./levels";
+import { solidSpans } from "./walkCollide";
+import { CATALOG } from "./catalog";
+import { clamp } from "./mathUtil";
+import type { Plan, Pt } from "./types";
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };
 export type ViewBox = { x: number; y: number; w: number; h: number };

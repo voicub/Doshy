@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog.ts";
-import { BLACK, BRASS, CREAM, DARKWOOD, LGREY, METAL, OAK, WALNUT, WHITE, b, cy, dims, discZ, piece, rodX, sp } from "./kit.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BLACK, BRASS, CREAM, DARKWOOD, LGREY, METAL, OAK, WALNUT, WHITE, b, cy, dims, discZ, piece, rodX, sp } from "./kit";
+import * as K from "@/lib/partsKit";
 
 const BR: K.Opt = { tex: "metal", metal: 1, rough: 0.28 }; // polished brass
 const MIR: K.Opt = { tex: "metal", metal: 1, rough: 0.04, bevel: 0 }; // silvered glass

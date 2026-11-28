@@ -3,8 +3,8 @@
 // http(s) address, an address that smuggles credentials, and the link-local ranges where cloud platforms serve their instance secrets (169.254.169.254).
 import { lookup } from "node:dns/promises";
 import { isIP, isIPv6 } from "node:net";
-import { HttpError } from "../db/errors.ts";
-import { badRequest } from "../db/validate.ts";
+import { HttpError } from "@/lib/db/errors";
+import { badRequest } from "@/lib/db/validate";
 
 export const MAX_URL = 300;
 

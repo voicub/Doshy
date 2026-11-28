@@ -1,6 +1,6 @@
-import type { Category, Def, Part } from "../catalog.ts";
-import { BIRCH, BLACK, BRASS, CREAM, DARKWOOD, GLASS, LEAF2, OAK, TERRA, WALNUT, WHITE, WOOD, b, books, cy, dims, discZ, piece, sp } from "./kit.ts";
-import * as K from "../partsKit.ts";
+import type { Category, Def, Part } from "@/lib/catalog";
+import { BIRCH, BLACK, BRASS, CREAM, DARKWOOD, GLASS, LEAF2, OAK, TERRA, WALNUT, WHITE, WOOD, b, books, cy, dims, discZ, piece, sp } from "./kit";
+import * as K from "@/lib/partsKit";
 
 const GAP = "#44464a";
 const BRASS_M: K.Opt = { tex: "metal", metal: 1, rough: 0.3 };

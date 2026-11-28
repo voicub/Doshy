@@ -1,6 +1,6 @@
 // Ready-made tasks for "Add a task": one tap fills the name, the picture and how often. Pure: the node test runner loads this file directly.
-import { addInterval, nextMonthStart, type Day, type IntervalUnit } from "./maintenanceDates.ts";
-import type { MaintenanceTask, TaskIcon } from "./maintenance.ts";
+import { addInterval, nextMonthStart, type Day, type IntervalUnit } from "./maintenanceDates";
+import type { MaintenanceTask, TaskIcon } from "./maintenance";
 
 export type TaskTemplate = {
   id: string;

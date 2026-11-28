@@ -3,7 +3,7 @@ import { CalendarBlankIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo } from "react";
 import { calendarColors, cardEvents, describeWhen, fmtDay, LOCAL_CALENDAR, timeLabel, untilText } from "@/lib/calendar";
 import { CLOCK_TICK_MS, useCalendar } from "./calendarStore";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import "./calendar.css";
 
 

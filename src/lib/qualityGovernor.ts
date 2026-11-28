@@ -1,6 +1,6 @@
 // Automatic graphics governor: decides when a slow machine should drop one quality tier. Pure (no timers, no browser): the scene feeds it one frame time per
 // frame and acts on what it returns. It only ever steps DOWN, one tier at a time, so it cannot flap; the owner's own choice (`manual`) is never touched.
-import { lowerTier, type Tier } from "./quality.ts";
+import { lowerTier, type Tier } from "./quality";
 
 export const GOVERNOR = {
   /** Frames are judged in windows of this much wall time, by their median (one hitch or a shader compile cannot trigger a drop). */

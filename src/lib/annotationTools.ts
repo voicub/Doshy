@@ -1,10 +1,10 @@
 // What the Notes tool needs on top of src/lib/annotations.ts: building a new annotation from what was drawn, finding the one under a click, moving it, its words and colours.
 // Pure: the node test runner loads this file directly.
-import type { Annotation, AnnotationKind } from "./designTypes.ts";
-import { annotationOf } from "./annotations.ts";
-import { levelIdOf } from "./levels.ts";
-import { dist, formatLength } from "./measure.ts";
-import type { Plan, Pt } from "./types.ts";
+import type { Annotation, AnnotationKind } from "./designTypes";
+import { annotationOf } from "./annotations";
+import { levelIdOf } from "./levels";
+import { dist, formatLength } from "./measure";
+import type { Plan, Pt } from "./types";
 
 /** Six swatches, bright enough on the blueprint paper: cyan (the accent), amber, red, green, violet, white. */
 export const ANNOTATION_COLORS = ["#5ad7ff", "#ffb347", "#ff6b6b", "#6be58a", "#b79cff", "#e8f1f7"] as const;

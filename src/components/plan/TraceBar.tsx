@@ -1,8 +1,8 @@
 "use client";
 import { XIcon } from "@phosphor-icons/react";
 import { useVp } from "@/lib/useVp";
-import "../ui/sitePanel.css";
-import "../ui/compactPanels.css";
+import "@/components/ui/sitePanel.css";
+import "@/components/ui/compactPanels.css";
 import { calibHint, useTraceUi } from "./traceUi";
 
 /**

@@ -44,7 +44,7 @@ On other tiers, with the Today card on, it refreshes on load and every 30 minute
 
 ## For contributors
 
-- Pure logic: `src/lib/advisor.ts` (`advise`, card ids, `remindAt`, `RoutineSeed`), `advisorPrices.ts`, `advisorFeeds.ts` (aWATTar, ENTSO-E parsing), `advisorForecast.ts`, `advisorSun.ts`, `advisorTime.ts`, `advisorFormat.ts`, `advisorSettings.ts` (`parseSettings` repairs any stored value), `advisorPlan.ts` (appliances, indoor temperature, pressure note), `advisorReminders.ts`. Tests: `src/lib/advisor.test.ts`, `src/lib/server/advisorData.test.ts`.
+- Pure logic: `src/lib/advisor.ts` (`advise`, card ids, `remindAt`, `RoutineSeed`), `advisorPrices.ts`, `advisorFeeds.ts` (aWATTar, ENTSO-E parsing), `advisorForecast.ts`, `advisorSun.ts`, `advisorTime.ts`, `advisorFormat.ts`, `advisorSettings.ts` (`parseSettings` repairs any stored value), `advisorPlan.ts` (appliances, indoor temperature, pressure note), `advisorReminders.ts`. Tests: `test/lib/advisor.test.ts`, `test/lib/server/advisorData.test.ts`.
 - Client store: `src/lib/advisorStore.ts` (refresh, abort on home change via an `epoch` counter, plan-change check).
 - Server: `src/lib/server/advisorData.ts` (`createAdvisorDataService`), `src/lib/server/advisorSettings.ts` (token seal/open, transactional save); routes `src/app/api/advisor/data` (GET) and `src/app/api/advisor/settings` (GET, PUT with write access).
 - UI: `src/components/ui/AdvisorPanel.tsx`, `AdvisorCard.tsx`, `AdvisorToday.tsx`, `AdvisorDriver.tsx`, `advisorReminderStore.ts`.

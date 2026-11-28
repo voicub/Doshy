@@ -2,7 +2,7 @@
 import { SignInIcon, SignOutIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { agoWords, gpsLevel, hourTicks, homeSegments, segmentBars, timelineSummary, type Change, type PresenceEvent, type PresencePerson } from "@/lib/mobilePresence";
-import { PRESENCE_HOURS } from "../usePresenceHistory";
+import { PRESENCE_HOURS } from "@/components/mobile/usePresenceHistory";
 
 const HOUR_MS = 3_600_000;
 const GPS_ARCS = [0, 1, 2];

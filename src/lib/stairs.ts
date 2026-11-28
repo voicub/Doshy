@@ -1,8 +1,8 @@
-import { isFence } from "./fences.ts";
-import { isOutdoorFloor } from "./materials.ts";
-import { onLevel, planOfLevel, sortedLevels } from "./levels.ts";
-import { outwardFacing } from "./planOps.ts";
-import type { Level, Opening, Plan, Room, Wall } from "./types.ts";
+import { isFence } from "./fences";
+import { isOutdoorFloor } from "./materials";
+import { onLevel, planOfLevel, sortedLevels } from "./levels";
+import { outwardFacing } from "./planOps";
+import type { Level, Opening, Plan, Room, Wall } from "./types";
 
 /** Building-code-ish stair geometry for the entrance steps of a raised ground floor. */
 export const MAX_RISER = 0.17;

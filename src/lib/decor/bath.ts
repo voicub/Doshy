@@ -1,7 +1,7 @@
-import type { Def, Part } from "../catalog.ts";
-import { BLACK, BRASS, CREAM, OAK, WALNUT, WHITE, WOOD, b, cy, dims, discZ, piece, rodX, sp } from "./kit.ts";
-import { cabinet, fin } from "./storage.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BLACK, BRASS, CREAM, OAK, WALNUT, WHITE, WOOD, b, cy, dims, discZ, piece, rodX, sp } from "./kit";
+import { cabinet, fin } from "./storage";
+import * as K from "@/lib/partsKit";
 
 const PORCELAIN = "#f6f6f4";
 const WATER = "#bcd9e4";

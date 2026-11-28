@@ -78,7 +78,7 @@ On a small screen (800x480 and phones) the banner is one line with 44 px buttons
 
 ## For developers
 
-- `src/lib/alerts.ts`: pure `deriveAlerts(plan, states, now, cfg)`, settings validation. `src/lib/alertsQueue.ts`: pure lifecycle (`step`, `queueOf`, `acknowledge`, `snooze`) and the camera rule `focusTarget`. Tests: `src/lib/alerts.test.ts`, `src/lib/alertsQueue.test.ts`.
+- `src/lib/alerts.ts`: pure `deriveAlerts(plan, states, now, cfg)`, settings validation. `src/lib/alertsQueue.ts`: pure lifecycle (`step`, `queueOf`, `acknowledge`, `snooze`) and the camera rule `focusTarget`. Tests: `test/lib/alerts.test.ts`, `test/lib/alertsQueue.test.ts`.
 - `src/lib/alertsStore.ts`: the settings store (`housey-alerts`, via `dbStorage`), the queue and `startAlertEngine`.
 - `src/components/ui/AlertBanner.tsx` (+ `alerts.css`), `AlertDriver.tsx` (camera, wake, toast, beep), `AlertSettings.tsx` (Display panel rows), `alertBeep.ts`; `src/components/scene/AlertFx.tsx` (the 3D pulse, mounted in Scene3D).
 - While the banner shows, `html[data-alert]` is set and `--alert-h` holds its height; `alerts.css` uses them to move the room bar, the toast and the compact room strip.

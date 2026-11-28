@@ -13,13 +13,13 @@
     "lint:fix": "eslint . --fix --quiet",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --experimental-strip-types --test \"src/lib/**/*.test.ts\" \"scripts/*.test.mjs\"",
-    "test:watch": "node --experimental-strip-types --test --watch \"src/lib/**/*.test.ts\" \"scripts/*.test.mjs\"",
+    "test": "node scripts/run-checks.mjs",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "npm run typecheck && npm run lint && npm test",
     "arch:status": "node scripts/arch/status.mjs",
-    "version": "node scripts/sync-version.mjs && git add doshy/config.yaml custom_components/doshy/manifest.json"
+    "version": "node scripts/sync-version.mjs && git add doshy/config.yaml custom_components/doshy/manifest.json",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -44,6 +44,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^3.2.7",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "eslint-plugin-react-hooks": "^7.1.1",

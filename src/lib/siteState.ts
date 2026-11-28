@@ -1,9 +1,9 @@
 // The pure decisions behind the client's site store (src/lib/siteStore.ts): where the site is, when anything needs fetching, and how the pieces merge.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { siteCenter, type LatLon } from "./geo.ts";
-import { pointInShape, polygonBounds } from "./siteGeom.ts";
-import { MAX_TREES } from "./siteOsm.ts";
-import type { Site, SiteBuilding, SiteData, SiteTree } from "./siteTypes.ts";
+import { siteCenter, type LatLon } from "./geo";
+import { pointInShape, polygonBounds } from "./siteGeom";
+import { MAX_TREES } from "./siteOsm";
+import type { Site, SiteBuilding, SiteData, SiteTree } from "./siteTypes";
 
 export const NO_HOME_MESSAGE = "Home Assistant has not told us where your home is. Set the home zone in Home Assistant, or type the coordinates in the Site panel.";
 export const PHOTO_FAILED_NOTE = "The satellite photo could not be loaded, so the ground is drawn plain and no trees were found in it.";

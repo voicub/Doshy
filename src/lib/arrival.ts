@@ -2,9 +2,9 @@
 // They live in the plan (`plan.choreographies`), so they survive export, import and duplicating a plan, and are undoable like any other plan edit. A choreography is only
 // what the person chose; the Home Assistant automation that makes it real is built from it by src/lib/automationsArrival.ts. Pure: no React, no network. The node test runner
 // loads this file directly.
-import { isRecord } from "./guards.ts";
-import { NAME_MAX, stepOf, type SceneStep } from "./scenes.ts";
-import type { Plan } from "./types.ts";
+import { isRecord } from "./guards";
+import { NAME_MAX, stepOf, type SceneStep } from "./scenes";
+import type { Plan } from "./types";
 
 export const MAX_CHOREOGRAPHIES = 12;
 export const MAX_ARRIVAL_STEPS = 30;

@@ -3,9 +3,9 @@
 // texture never blocks a frame for long), then derives the normal map from the heights and rescales colour and roughness to the shared means (ALBEDO_MEAN,
 // ROUGH_MEAN) so the part colour stays the albedo. Every noise is periodic (a whole number of cells per tile), so tiles meet at their edges. Row y = v (row 0 is
 // v = 0, "up" in texture space). The ground and weathered-outdoor recipes live in pbrGround.ts.
-import { ALBEDO_MEAN, ROUGH_MEAN, type PbrKind } from "./materialsPbr.ts";
-import { clamp, fbm, frac, hash, step, vnoise, worley, wrap } from "./pbrNoise.ts";
-import { asphalt, cobble, deck, flagstone, gravel, lawn, mulch, paving, sand, slabs, soil, water, weatherConcrete } from "./pbrGround.ts";
+import { ALBEDO_MEAN, ROUGH_MEAN, type PbrKind } from "./materialsPbr";
+import { clamp, fbm, frac, hash, step, vnoise, worley, wrap } from "./pbrNoise";
+import { asphalt, cobble, deck, flagstone, gravel, lawn, mulch, paving, sand, slabs, soil, water, weatherConcrete } from "./pbrGround";
 
 /** How far the warm/cool hue shift pushes red and blue apart at full strength (+-10 %): the colour map stays within a few percent of grey. */
 export const HUE_GAIN = 0.1;

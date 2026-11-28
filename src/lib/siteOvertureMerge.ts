@@ -2,10 +2,10 @@
 // heights and roofs from Overture where OpenStreetMap only has a guess and Overture has a real value, and adds the Overture buildings OpenStreetMap lacks.
 // Footprints are matched by how much they overlap (sampled on a grid: buildings are not convex, and a polygon-clipping library is not worth it for this).
 // Pure; runs in the browser. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { pointInShape, polygonArea, polygonBounds, type Rect } from "./siteGeom.ts";
-import { MAX_BUILDINGS } from "./siteOsm.ts";
-import { MAX_OVERTURE_BUILDINGS } from "./siteOverture.ts";
-import type { SiteBuilding } from "./siteTypes.ts";
+import { pointInShape, polygonArea, polygonBounds, type Rect } from "./siteGeom";
+import { MAX_BUILDINGS } from "./siteOsm";
+import { MAX_OVERTURE_BUILDINGS } from "./siteOverture";
+import type { SiteBuilding } from "./siteTypes";
 
 export type BuildingChoice = "osm" | "overture" | "both";
 

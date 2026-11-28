@@ -1,6 +1,6 @@
 // Finding "about the same time" in a list of times: the densest window of a given width, counted in different days (a light flicked twice on one evening is one evening).
 // Works on the 24 h circle (23:55 and 00:05 belong together) or on a plain line (minutes from sunset). Deterministic: ties go to the earliest window. Pure.
-import { DAY_MIN, circularGap, median } from "./routinesTime.ts";
+import { DAY_MIN, circularGap, median } from "./routinesTime";
 
 export type Pt = { v: number; day: string; id: number };
 export type Cluster = { centre: number; members: Pt[]; days: number; /** the farthest member from the centre, in minutes */ spread: number };

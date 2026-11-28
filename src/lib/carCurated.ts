@@ -1,5 +1,5 @@
 import { DoubleSide, Group, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Vector2, type Material, type Object3D } from "three";
-import { DEFAULT_BUDGET } from "./carOptimise.ts";
+import { DEFAULT_BUDGET } from "./carOptimise";
 
 /**
  * Some of the best Sketchfab cars are game rips: every variant stacked on top of each other (race wheels, damage, tinted copies, three front

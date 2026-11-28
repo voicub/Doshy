@@ -1,8 +1,8 @@
 // From walls found in the picture (image pixels) to walls on the plan (metres): through the image's place and scale, onto the 0.05 m grid, plus the
 // points a wall being drawn locks onto. Pure. The node test runner loads this file directly: .ts import extensions.
-import type { Seg } from "./traceDetect.ts";
-import { imageToPlan, type Placed } from "./traceGeom.ts";
-import type { Pt } from "./types.ts";
+import type { Seg } from "./traceDetect";
+import { imageToPlan, type Placed } from "./traceGeom";
+import type { Pt } from "./types";
 
 export type PlanSeg = { a: Pt; b: Pt };
 const GRID = 0.05; // the plan's finest grid: a suggested wall lands where a drawn one could

@@ -4,7 +4,7 @@ import { clamp } from "@/lib/mathUtil";
 import { useSky } from "@/lib/useSky";
 import { isLite, useQuality } from "@/lib/quality";
 import { useStore } from "@/lib/store";
-import { useReducedMotion } from "../scene/motion";
+import { useReducedMotion } from "@/components/scene/motion";
 import { drawScene, type RainSprites } from "./rainDraw";
 import { createSim, isBusy, stepSim, type RainInput } from "./rainSim";
 import { dropSprite, softSprite } from "./rainSprites";

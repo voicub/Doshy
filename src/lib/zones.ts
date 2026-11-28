@@ -1,6 +1,6 @@
-import { shellWalls } from "./fences.ts";
-import { onLevel } from "./levels.ts";
-import type { Room, Wall } from "./types.ts";
+import { shellWalls } from "./fences";
+import { onLevel } from "./levels";
+import type { Room, Wall } from "./types";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 

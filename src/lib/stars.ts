@@ -1,6 +1,6 @@
 // The star catalogue for the night sky: decodes src/lib/starData.ts (generated, see docs/night-sky-data.md) once into typed arrays. Pure: no React, no browser globals
 // beyond `atob`, which Node and every browser have.
-import { STAR_BV_B64, STAR_CONSTELLATIONS, STAR_COUNT, STAR_DEC_B64, STAR_MAG_B64, STAR_NAMES, STAR_RA_B64 } from "./starData.ts";
+import { STAR_BV_B64, STAR_CONSTELLATIONS, STAR_COUNT, STAR_DEC_B64, STAR_MAG_B64, STAR_NAMES, STAR_RA_B64 } from "./starData";
 
 export type StarCatalog = {
   count: number;

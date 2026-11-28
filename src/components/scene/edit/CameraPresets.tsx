@@ -8,7 +8,7 @@ import { planBounds } from "@/lib/geometry";
 import { useStore } from "@/lib/store";
 import { keepAlive } from "@/lib/framePacer";
 import { useEditUi, type Preset } from "./editStore";
-import { isOrtho } from "../camera";
+import { isOrtho } from "@/components/scene/camera";
 
 const EASE = 5; // damp rate: ~0.6 s to settle
 const ISO_POLAR = Math.atan2(Math.SQRT2, 1); // the true isometric camera sits on the (1,1,1) diagonal

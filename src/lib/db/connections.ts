@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { loadKey, keyFileFor, open, seal } from "../server/secretBox.ts";
-import { parseHaUrl } from "../server/haUrl.ts";
-import { HttpError } from "./errors.ts";
-import { all, one, run, tx } from "./sql.ts";
-import { cleanText } from "./text.ts";
-import { badRequest } from "./validate.ts";
+import { loadKey, keyFileFor, open, seal } from "@/lib/server/secretBox";
+import { parseHaUrl } from "@/lib/server/haUrl";
+import { HttpError } from "./errors";
+import { all, one, run, tx } from "./sql";
+import { cleanText } from "./text";
+import { badRequest } from "./validate";
 
 /**
  * Extra Home Assistants ("homes", docs/multi-home.md): a name, an address and a long-lived token, one row each. The home from the server's environment

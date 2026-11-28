@@ -1,9 +1,9 @@
 // Cut-away neighbours: how much of its height a building keeps by its distance from the plan.
-import { WALL_CUT_H } from "./geometry.ts";
-import { pointInShape, type Rect } from "./siteGeom.ts";
-import { smooth } from "./siteMeshBase.ts";
-import { rectDistance } from "./siteMeshGround.ts";
-import type { XY } from "./siteTypes.ts";
+import { WALL_CUT_H } from "./geometry";
+import { pointInShape, type Rect } from "./siteGeom";
+import { smooth } from "./siteMeshBase";
+import { rectDistance } from "./siteMeshGround";
+import type { XY } from "./siteTypes";
 
 /** With Cut-away on, a neighbour within this many metres of the plan is lowered all the way to the cut-wall height ... */
 export const CUT_NEAR_M = 15;

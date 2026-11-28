@@ -2,7 +2,7 @@
 
 Doshy installs a small **service worker** (`public/sw.js`) in production builds. It lets a screen start and show its **last known state** when the Wi-Fi or the Doshy server is down, and keeps the app files on the device so a reload is quick.
 
-> **What was and was not tested.** The decision rules and the worker's own functions (what it caches, what it never caches, stale marking, trimming, install, update and clean-up) are tested in `src/lib/swRules.test.ts`, which runs the real `public/sw.js` in a Node sandbox with a fake cache and a fake network. **A real service worker has not been run in a browser yet**: the dev server (`next dev`) cannot register it by design, so registration, the offline chip, the update toast and "Clear offline cache" are **unverified until a production build or Docker run** (see [Manual verification](#manual-verification)).
+> **What was and was not tested.** The decision rules and the worker's own functions (what it caches, what it never caches, stale marking, trimming, install, update and clean-up) are tested in `test/lib/swRules.test.ts`, which runs the real `public/sw.js` in a Node sandbox with a fake cache and a fake network. **A real service worker has not been run in a browser yet**: the dev server (`next dev`) cannot register it by design, so registration, the offline chip, the update toast and "Clear offline cache" are **unverified until a production build or Docker run** (see [Manual verification](#manual-verification)).
 
 ## Read this first: it needs https or localhost
 
@@ -75,7 +75,7 @@ The worker's address carries the app version (`/sw.js?v=<package.json version>`;
 
 ## For developers
 
-- `public/sw.js` is a classic script that imports nothing. `src/lib/swRules.ts` holds the same decision table and constants for tests and for the page. **Change a rule in both**; `src/lib/swRules.test.ts` runs both on the same cases (and a wide matrix) and fails if they disagree.
+- `public/sw.js` is a classic script that imports nothing. `src/lib/swRules.ts` holds the same decision table and constants for tests and for the page. **Change a rule in both**; `test/lib/swRules.test.ts` runs both on the same cases (and a wide matrix) and fails if they disagree.
 - `src/lib/offlineWorker.ts` registers the worker (**only when `process.env.NODE_ENV === 'production'`**), watches for a waiting update, applies it and clears the cache. `src/components/OfflineClient.tsx` starts it and draws `src/components/ui/OfflineChip.tsx` and `src/components/ui/UpdateToast.tsx`; `src/components/ui/ClearOfflineCache.tsx` is the Display row. `src/lib/offlineStatus.ts` has the chip's text and time-ago helper.
 - The worker only reads headers the page also reads (`X-Doshy-Cache`, `X-Doshy-Cached-At`): the names are constants in `src/lib/swRules.ts`.
 

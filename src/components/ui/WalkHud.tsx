@@ -5,7 +5,7 @@ import { sortedLevels } from "@/lib/levels";
 import { useStore } from "@/lib/store";
 import { EYE_MAX, EYE_MIN } from "@/lib/walkMove";
 import { useWalk } from "@/lib/walkStore";
-import { walkInput } from "../scene/walk/walkInput";
+import { walkInput } from "@/components/scene/walk/walkInput";
 import WalkHelp from "./WalkHelp";
 import WalkJoystick from "./WalkJoystick";
 import WalkMiniMap from "./WalkMiniMap";

@@ -1,6 +1,6 @@
 import type { Def } from "@/lib/catalog";
 import type { CustomPiece } from "@/lib/customCatalog";
-import TopDown from "../TopDown";
+import TopDown from "@/components/TopDown";
 
 const PAD = 0.1;
 

@@ -1,8 +1,8 @@
-import { WALL_T, planBounds } from "./geometry.ts";
-import { onLevel, sortedLevels } from "./levels.ts";
-import { expandRect, exposedEdges, isOpenAir, type Edge, type Rect } from "./stairs.ts";
-import type { V3 } from "./mathUtil.ts";
-import type { Building, Plan, Roof, RoofType } from "./types.ts";
+import { WALL_T, planBounds } from "./geometry";
+import { onLevel, sortedLevels } from "./levels";
+import { expandRect, exposedEdges, isOpenAir, type Edge, type Rect } from "./stairs";
+import type { V3 } from "./mathUtil";
+import type { Building, Plan, Roof, RoofType } from "./types";
 
 /**
  * Automatic roof of a house, as plain data. Coordinates are [x, height above the top level's wall tops, z] with plan x/y as x/z.

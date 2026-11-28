@@ -1,9 +1,9 @@
-import { shellWalls } from "./fences.ts";
-import { WALL_T } from "./geometry.ts";
-import { onLevel } from "./levels.ts";
-import { entryOf } from "./planOps.ts";
-import { entranceDoors, entranceStairs, type EntranceDoor, type Rect, type StairSpec } from "./stairs.ts";
-import type { Plan, Pt } from "./types.ts";
+import { shellWalls } from "./fences";
+import { WALL_T } from "./geometry";
+import { onLevel } from "./levels";
+import { entryOf } from "./planOps";
+import { entranceDoors, entranceStairs, type EntranceDoor, type Rect, type StairSpec } from "./stairs";
+import type { Plan, Pt } from "./types";
 
 /** Clear width of the shared corridor, and the length it aims for (centred on the flat's door). */
 export const HALL_W = 1.8;

@@ -1,13 +1,13 @@
-import type { Def, Part } from "../catalog";
-import type { V3 } from "../mathUtil.ts";
-import { vegPart } from "../catalog.vegetation.ts";
-import type { Species } from "../vegetation.ts";
-import { b, cy, sp } from "../partKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import type { V3 } from "@/lib/mathUtil";
+import { vegPart } from "@/lib/catalog.vegetation";
+import type { Species } from "@/lib/vegetation";
+import { b, cy, sp } from "@/lib/partKit";
 
 // Shared helpers for the Garden category (src/lib/catalog.garden.ts and src/lib/garden/*.ts). Conventions as src/lib/partKit.ts:
 // local coords centred on the footprint, y = part centre height, front = +z, `m` parts take the user's finish colour.
 // Wall-mounted pieces are modelled at their absolute mounting height with `wall: true`, like curtains.
-export * from "../partKit.ts";
+export * from "@/lib/partKit";
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const PI = Math.PI;

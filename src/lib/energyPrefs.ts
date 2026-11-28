@@ -1,9 +1,9 @@
 // "Find them for me": what Home Assistant's own Energy dashboard setup (websocket `energy/get_prefs`) says about the home's sensors, and how
 // those and plain name guesses fill the gaps in the user's energy sources. Pure apart from the one websocket read.
-import { ENTITY_ID, isPriceSensor, type EnergySources } from "./energy.ts";
-import { guessPowerEntity, guessSocEntity, type States } from "./flows.ts";
-import { isRecord } from "./guards.ts";
-import { wsCommand, type SocketFactory } from "./haNotify.ts";
+import { ENTITY_ID, isPriceSensor, type EnergySources } from "./energy";
+import { guessPowerEntity, guessSocEntity, type States } from "./flows";
+import { isRecord } from "./guards";
+import { wsCommand, type SocketFactory } from "./haNotify";
 
 /** What the Energy dashboard setup revealed: the same fields as the sources (never the currency). */
 export type EnergyGuess = Partial<Omit<EnergySources, "currency">>;

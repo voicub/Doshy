@@ -14,7 +14,7 @@ import {
   type MobileCard,
   type MobileStyle,
   type MobileTab,
-} from "./mobile.ts";
+} from "./mobile";
 
 /**
  * Pure edits of a dashboard's tabs, its style presets and the embed guards (docs/mobile.md). Every function returns new arrays (the same one when nothing changes), so

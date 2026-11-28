@@ -1,8 +1,8 @@
 // The statistics under the anomaly watch, all robust (median and MAD, never mean and standard deviation: one spike in the weeks of history must not move what is "normal"),
 // all on the hour grid of the wire (src/lib/anomalyWire.ts) and all in the home's wall clock, so a daily habit keeps its hour across a clock change. Pure.
-import { HOUR_MS } from "./anomalyWire.ts";
-import { localOf, median } from "./routinesTime.ts";
-import { WEEKDAY_IDS } from "./weekdays.ts";
+import { HOUR_MS } from "./anomalyWire";
+import { localOf, median } from "./routinesTime";
+import { WEEKDAY_IDS } from "./weekdays";
 
 export { median };
 

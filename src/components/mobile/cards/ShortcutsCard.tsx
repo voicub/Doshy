@@ -2,9 +2,9 @@
 import { HouseIcon, MapPinAreaIcon, SquaresFourIcon, type Icon } from "@phosphor-icons/react";
 import { PlanGlyph } from "@/components/ui/planUi";
 import { parseShortcut } from "@/lib/mobileCards";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Tile, Tiles } from "../Tile";
-import { useMobileList } from "../useMobileList";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Tile, Tiles } from "@/components/mobile/Tile";
+import { useMobileList } from "@/components/mobile/useMobileList";
 
 type Link = { token: string; name: string; sub: string; Glyph: Icon | null; icon?: string };
 

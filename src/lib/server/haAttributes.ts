@@ -1,9 +1,9 @@
 // Home Assistant forwards whatever an integration put in an attribute: a thermostat that reports its temperature as the text "unavailable", a position as a string,
 // a list that holds numbers. The dashboard trusts the types of `HAState` (a number is a number), so every attribute is checked here, once, on its way in; one that is
 // not what the dashboard expects is dropped, like a missing one, which every reader already handles. Imports only a type and a pure module: the node test runner loads it.
-import { isRecord } from "../guards.ts";
-import { mdiName } from "../mdi.ts";
-import type { HAState } from "../ha.ts";
+import { isRecord } from "@/lib/guards";
+import { mdiName } from "@/lib/mdi";
+import type { HAState } from "@/lib/ha";
 
 type Kind = "text" | "number" | "flag" | "textOrNumber" | "flagOrNumber" | "texts" | "rgb" | "hs" | "position" | "mdi";
 

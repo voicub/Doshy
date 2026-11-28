@@ -4,10 +4,10 @@ import { DEVICE_ICONS, iconLabel, iconOf, mdiOf, searchIcons } from "@/lib/devic
 import { withItemIcon } from "@/lib/mdiPlan";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import { iconComponent, type IconComponent } from "../ui/deviceIcons";
-import MdiGlyph from "../ui/MdiGlyph";
-import Segmented from "../ui/Segmented";
-import { useItemIcon } from "../ui/useItemIcon";
+import { iconComponent, type IconComponent } from "@/components/ui/deviceIcons";
+import MdiGlyph from "@/components/ui/MdiGlyph";
+import Segmented from "@/components/ui/Segmented";
+import { useItemIcon } from "@/components/ui/useItemIcon";
 import MdiPicker from "./MdiPicker";
 import { Group } from "./shared";
 import "./iconPicker.css";

@@ -1,7 +1,7 @@
 // Starting points for the scene editor: each template picks sensible targets for the plan's own devices. They only pre-fill the editor; the person adjusts and saves.
 // Pure. The node test runner loads this file directly.
-import type { SceneDevice } from "./sceneDevices.ts";
-import type { SceneIcon, SceneStep } from "./scenes.ts";
+import type { SceneDevice } from "./sceneDevices";
+import type { SceneIcon, SceneStep } from "./scenes";
 
 export type SceneTemplate = { id: SceneIcon; name: string; blurb: string };
 

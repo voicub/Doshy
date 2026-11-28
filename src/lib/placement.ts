@@ -1,7 +1,7 @@
-import { CATALOG } from "./catalog.ts";
-import { WALL_T } from "./geometry.ts";
-import { firstLevelId, levelIdOf, onLevel } from "./levels.ts";
-import type { Item, Plan, Wall } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { WALL_T } from "./geometry";
+import { firstLevelId, levelIdOf, onLevel } from "./levels";
+import type { Item, Plan, Wall } from "./types";
 
 type V = { x: number; y: number };
 export type Footprint = { x: number; y: number; w: number; d: number; rot: number };

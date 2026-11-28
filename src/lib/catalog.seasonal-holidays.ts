@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import { GOLD, GREEN, RED, SILVER, WHITE, WIRE, arc, b, bulb, cx, cy, flame, glow, globe, lit, range, rod, sp, star, sz, swag, swagAt } from "./catalog.seasonal-kit.ts";
+import { GOLD, GREEN, RED, SILVER, WHITE, WIRE, arc, b, bulb, cx, cy, flame, glow, globe, lit, range, rod, sp, star, sz, swag, swagAt } from "./catalog.seasonal-kit";
 
 // Halloween, Easter (western and Orthodox), Valentine, New Year, Thanksgiving, Diwali, Eid, Hanukkah, Lunar New Year, Martisor, birthday and flags.
 // The id's second part says which holiday window `params.seasonal` follows (see holidayOfKind in src/lib/catalog.seasonal.ts).

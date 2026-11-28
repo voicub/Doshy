@@ -1,6 +1,6 @@
 // Polygon helpers for the Site feature, shared by the scene and the panel. Rings are arrays of [x, y] points, closed implicitly, either winding.
 // Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import type { XY } from "./siteTypes.ts";
+import type { XY } from "./siteTypes";
 
 export type Rect = { x0: number; y0: number; x1: number; y1: number };
 

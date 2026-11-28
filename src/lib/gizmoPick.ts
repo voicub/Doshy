@@ -1,4 +1,4 @@
-import type { Ray } from "./pickRank.ts";
+import type { Ray } from "./pickRank";
 
 /** On-screen size (px) of the grab area of a handle: mouse / touch. The drawn handle is thinner, the grab area is generous. */
 export const HANDLE_PX = 36;

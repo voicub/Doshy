@@ -1,5 +1,5 @@
-import type { Def, Part } from "./catalog.ts";
-import { b, cy, turned, taperedLeg, MATT, LACQUER, CERAMIC, CHROME, STEEL, FAB, PLASTIC, WOOD, RUBBER } from "./partsKit.ts";
+import type { Def, Part } from "./catalog";
+import { b, cy, turned, taperedLeg, MATT, LACQUER, CERAMIC, CHROME, STEEL, FAB, PLASTIC, WOOD, RUBBER } from "./partsKit";
 
 const WHITE = "#f4f6f7";
 const CHR = "#b8bcc2";

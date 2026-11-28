@@ -14,7 +14,7 @@ import Segmented from "./Segmented";
 import { ClimateChip, OpenChip } from "./StatusChips";
 import LaundryChip from "./LaundryChip";
 import { TIME_CHOICES, WEATHER_CHOICES, setTimeChoice, type TimeChoice, type WeatherChoice } from "./skyControls";
-import { useDeclutter } from "../scene/declutterState";
+import { useDeclutter } from "@/components/scene/declutterState";
 import { MOON_LABEL } from "@/lib/moon";
 import { MoonGlyph, RealSkyButton, WeatherSourceItems, moonText } from "./RealSky";
 import { PressureChip } from "./PressureBits";

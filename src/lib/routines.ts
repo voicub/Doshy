@@ -1,16 +1,16 @@
 // The routine finder's detector: from a few weeks of state changes it finds what the household does at about the same time again and again (turns the Hall light off at
 // 23:10, opens the curtains at 07:30 on weekdays, closes them with the sunset) and what is left running for no reason, and turns that into suggestions in plain words.
 // Deterministic and local: no model, no network, no randomness (the same changes always give the same suggestions with the same ids). Pure; the node test runner loads it.
-import { MAX_SUN_OFFSET, type SunEvent } from "./automationsDevice.ts";
-import { domainOf, type DeviceAction } from "./deviceAction.ts";
-import { densest, type Pt } from "./routinesCluster.ts";
-import { isCovered, type Probe } from "./routinesCovered.ts";
-import { idleOff } from "./routinesIdle.ts";
-import { occurrencesOf, type Occ } from "./routinesActions.ts";
-import { sunEventNear } from "./routinesSun.ts";
-import { MIN_MS, circularGap, clockText, dayBefore, localOf, median, usableZone } from "./routinesTime.ts";
-import type { ChangeEvent, Covered } from "./routinesWire.ts";
-import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, type Weekday } from "./weekdays.ts";
+import { MAX_SUN_OFFSET, type SunEvent } from "./automationsDevice";
+import { domainOf, type DeviceAction } from "./deviceAction";
+import { densest, type Pt } from "./routinesCluster";
+import { isCovered, type Probe } from "./routinesCovered";
+import { idleOff } from "./routinesIdle";
+import { occurrencesOf, type Occ } from "./routinesActions";
+import { sunEventNear } from "./routinesSun";
+import { MIN_MS, circularGap, clockText, dayBefore, localOf, median, usableZone } from "./routinesTime";
+import type { ChangeEvent, Covered } from "./routinesWire";
+import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, type Weekday } from "./weekdays";
 
 /** How far from the middle a time may be and still be "the same time" (minutes). */
 export const TOLERANCE_MIN = 12;

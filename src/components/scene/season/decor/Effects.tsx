@@ -4,9 +4,9 @@ import { keepAlive } from "@/lib/framePacer";
 import { useEffect, useMemo, useRef } from "react";
 import { Color, Euler, Matrix4, Quaternion, Vector3, type InstancedMesh } from "three";
 import { fireworksOn } from "@/lib/season";
-import { live } from "../../skyLive";
-import type { Anchors } from "../anchors";
-import Sparks, { type SparkStep } from "../Sparks";
+import { live } from "@/components/scene/skyLive";
+import type { Anchors } from "@/components/scene/season/anchors";
+import Sparks, { type SparkStep } from "@/components/scene/season/Sparks";
 import { clamp } from "@/lib/mathUtil";
 
 const wrap = (v: number) => v - Math.floor(v);

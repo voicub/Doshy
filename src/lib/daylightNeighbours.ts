@@ -1,10 +1,10 @@
 // The surroundings shadow casters shared by the room sunlight analysis and the advisor.
-import { siteToPlan } from "./geo.ts";
-import { planBounds } from "./geometry.ts";
-import { neighbourOf, type Neighbour } from "./daylightRay.ts";
-import { homeRect, planBuilding, planFootprint, selectBuildings, type PlanBuilding } from "./siteMesh.ts";
-import { siteOf, type SiteData, type XY } from "./siteTypes.ts";
-import type { Plan } from "./types.ts";
+import { siteToPlan } from "./geo";
+import { planBounds } from "./geometry";
+import { neighbourOf, type Neighbour } from "./daylightRay";
+import { homeRect, planBuilding, planFootprint, selectBuildings, type PlanBuilding } from "./siteMesh";
+import { siteOf, type SiteData, type XY } from "./siteTypes";
+import type { Plan } from "./types";
 
 export function neighboursOf(plan: Plan, data: SiteData | undefined): Neighbour[] {
   const site = siteOf(plan.site);

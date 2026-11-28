@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { parseVpAttrs, SERVER_VP, vpKey, type VpInfo } from "./vpAttrs.ts";
+import { parseVpAttrs, SERVER_VP, vpKey, type VpInfo } from "./vpAttrs";
 
 // The compact-layout attributes ViewportClass writes on <html> (see src/lib/viewport.ts), as React state. Prefer CSS (`html[data-vp="tiny"] .x`); use this only when markup has to differ.
 let cache: { key: string; value: VpInfo } = { key: vpKey(SERVER_VP), value: SERVER_VP };

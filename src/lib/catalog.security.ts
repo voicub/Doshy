@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import { withMaterials } from "./partsKit.ts";
+import { withMaterials } from "./partsKit";
 
 // Cameras, video doorbell, alarm panel and keypad. Sensors, locks and sirens live in catalog.sensors.ts.
 // Wall pieces have their back on -z (the wall) and look out along +z; a camera's field of view follows that direction. Glow parts light with the linked

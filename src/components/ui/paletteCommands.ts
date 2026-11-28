@@ -17,7 +17,7 @@ import { TIER_LABEL, TIER_ORDER, useQuality, type QualityChoice } from "@/lib/qu
 import { useReplay } from "@/lib/replay";
 import { useStore, type View } from "@/lib/store";
 import type { Plan } from "@/lib/types";
-import { openLines } from "../plan/linesUi";
+import { openLines } from "@/components/plan/linesUi";
 import { buildEverything, download } from "@/lib/everythingClient";
 import { useActivePlan } from "@/lib/activePlan";
 import { exportPlan } from "./planIO";

@@ -1,14 +1,14 @@
 // Pure: the Home Assistant devices linked to a room, as plain-word rows grouped by type (src/components/ui/RoomDevices.tsx).
 // The node test runner loads this file directly, so imports carry a .ts extension or are type-only.
-import { CATALOG } from "./catalog.ts";
-import { curtainRig, isWindowCurtain, LAYER_ROW, type CurtainLayer } from "./curtain.ts";
-import { domainOf, isActive, TOGGLEABLE, type HAState } from "./ha.ts";
-import { isOn, lightInfo } from "./light.ts";
-import { lightOf, roomItems } from "./rooms.ts";
-import { classifySensor } from "./sensors.ts";
-import { itemsIn, type Zone } from "./roomIsolate.ts";
-import { rowWords, washdataOf, washView, type WashKind } from "./washdata.ts";
-import type { Item, Plan, Room } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { curtainRig, isWindowCurtain, LAYER_ROW, type CurtainLayer } from "./curtain";
+import { domainOf, isActive, TOGGLEABLE, type HAState } from "./ha";
+import { isOn, lightInfo } from "./light";
+import { lightOf, roomItems } from "./rooms";
+import { classifySensor } from "./sensors";
+import { itemsIn, type Zone } from "./roomIsolate";
+import { rowWords, washdataOf, washView, type WashKind } from "./washdata";
+import type { Item, Plan, Room } from "./types";
 
 export const DEVICE_TYPES = ["lights", "switches", "climate", "media", "sensors", "security", "appliances"] as const;
 export type DeviceType = (typeof DEVICE_TYPES)[number];

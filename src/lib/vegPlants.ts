@@ -1,10 +1,10 @@
-import { TILE, type Level, type Mesh, type SpeciesDef } from "./vegBuilder.ts";
-import type { Rng, V3 } from "./mathUtil.ts";
-import { ball, blades, fronds, petioled, tree, vines } from "./vegPlantFamilies.ts";
-import { bush, columnar, nodes, pads, spikes } from "./vegPlantFamilies2.ts";
-import { barrel, bonsai, canes, dried, eucalyptus, hangingBasket, orchid, pampas, panel, succulents, terrarium, topiary } from "./vegPlantFamilies3.ts";
-import { init, type Ctx } from "./vegPlantKit.ts";
-import { PLANT_TILE as P } from "./vegPlantTiles.ts";
+import { TILE, type Level, type Mesh, type SpeciesDef } from "./vegBuilder";
+import type { Rng, V3 } from "./mathUtil";
+import { ball, blades, fronds, petioled, tree, vines } from "./vegPlantFamilies";
+import { bush, columnar, nodes, pads, spikes } from "./vegPlantFamilies2";
+import { barrel, bonsai, canes, dried, eucalyptus, hangingBasket, orchid, pampas, panel, succulents, terrarium, topiary } from "./vegPlantFamilies3";
+import { init, type Ctx } from "./vegPlantKit";
+import { PLANT_TILE as P } from "./vegPlantTiles";
 
 /**
  * Houseplant and artificial-plant species (merged into SPECIES in src/lib/vegetation.ts), all `indoor`: colours are baked into the vertices (KIND.house), no season,

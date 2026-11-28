@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { trailingIvy } from "./decor/plants.ts";
-import { b, cy, sp, seam, turned, taperedLeg, MATT, WOOD, FAB, PLASTIC, CERAMIC, STONE, RUBBER, STEEL as BRUSHED, CHROME, BLACK_METAL, GLOSS } from "./partsKit.ts";
+import { trailingIvy } from "./decor/plants";
+import { b, cy, sp, seam, turned, taperedLeg, MATT, WOOD, FAB, PLASTIC, CERAMIC, STONE, RUBBER, STEEL as BRUSHED, CHROME, BLACK_METAL, GLOSS } from "./partsKit";
 
 // The real kitchen / dining area: matte graphite fronts, white marble-look worktop, black arc handles,
 // stainless fridge, cement-tile splashback, oak dining set. Front is +z for every unit.

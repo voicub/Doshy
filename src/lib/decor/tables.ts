@@ -1,7 +1,7 @@
-import type { Def, Part } from "../catalog.ts";
-import { BIRCH, BLACK, BRASS, DARKWOOD, DGREY, GLASS, LGREY, METAL, OAK, WALNUT, WHITE, b, cy, dims, discZ, piece, rodX, sp } from "./kit.ts";
-import { fin } from "./storage.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BIRCH, BLACK, BRASS, DARKWOOD, DGREY, GLASS, LGREY, METAL, OAK, WALNUT, WHITE, b, cy, dims, discZ, piece, rodX, sp } from "./kit";
+import { fin } from "./storage";
+import * as K from "@/lib/partsKit";
 
 const MARBLE = "#ece9e4";
 const VEIN = "#b9b4ad";

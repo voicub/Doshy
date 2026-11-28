@@ -1,9 +1,9 @@
-import { CATALOG } from "./catalog.ts";
-import { WALL_T } from "./geometry.ts";
-import { clearWalls, classify, mountOnWall, snapToWalls } from "./placement.ts";
-import type { FloorKind, Item, Opening, Plan, Room, Wall } from "./types.ts";
-import { uid } from "./uid.ts";
-import { applyAdditions } from "./additions.ts";
+import { CATALOG } from "./catalog";
+import { WALL_T } from "./geometry";
+import { clearWalls, classify, mountOnWall, snapToWalls } from "./placement";
+import type { FloorKind, Item, Opening, Plan, Room, Wall } from "./types";
+import { uid } from "./uid";
+import { applyAdditions } from "./additions";
 
 /** Bump when the starter flat changes: the store migration replaces plans saved from an older starter. */
 export const STARTER_VERSION = 15;

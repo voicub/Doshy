@@ -1,5 +1,5 @@
-import { KIND, Mesh, add, cross, dot, lin, mul, norm, ribbon, sub, tube, card, type Level } from "./vegBuilder.ts";
-import { lerp, type Rng, type V3 } from "./mathUtil.ts";
+import { KIND, Mesh, add, cross, dot, lin, mul, norm, ribbon, sub, tube, card, type Level } from "./vegBuilder";
+import { lerp, type Rng, type V3 } from "./mathUtil";
 
 /**
  * Helpers shared by the houseplant builders (src/lib/vegPlantFamilies.ts, src/lib/vegPlants.ts). Everything is KIND.house: the colour comes from the vertex tone,

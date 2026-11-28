@@ -1,4 +1,4 @@
-import type { Def } from "./catalog.ts";
+import type { Def } from "./catalog";
 
 /** Words people use for the same thing; the first of each row is what the catalog usually calls it. Searching any of them finds all of them. */
 const SYNONYMS: string[][] = [

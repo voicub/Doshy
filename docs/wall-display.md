@@ -54,4 +54,4 @@ Run them from `cron` at your bedtime and wake time. Touching the screen of a dis
 
 ## What is verified
 
-Pure rules (slide order, timing, alert pre-emption and resume, night dimming, pixel shift) have unit tests (`src/lib/rotation.test.ts`, `src/lib/wall.test.ts`, `src/lib/wallFacts.test.ts`). The look and feel was checked in a desktop browser; it was not run on a Raspberry Pi.
+Pure rules (slide order, timing, alert pre-emption and resume, night dimming, pixel shift) have unit tests (`test/lib/rotation.test.ts`, `test/lib/wall.test.ts`, `test/lib/wallFacts.test.ts`). The look and feel was checked in a desktop browser; it was not run on a Raspberry Pi.

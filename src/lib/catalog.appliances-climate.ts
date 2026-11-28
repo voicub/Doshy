@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { b, cy, ring, rotor, feet, PI2, WHITE, SEAM, STEEL, DSTEEL, GRAPHITE, BLACK, GLASS, CHROME, LED } from "./catalog.appliances-parts.ts";
-import { turned, taperedLeg, FAB, BLACK_METAL, WOOD as WOODM } from "./partsKit.ts";
+import { b, cy, ring, rotor, feet, PI2, WHITE, SEAM, STEEL, DSTEEL, GRAPHITE, BLACK, GLASS, CHROME, LED } from "./catalog.appliances-parts";
+import { turned, taperedLeg, FAB, BLACK_METAL, WOOD as WOODM } from "./partsKit";
 
 const COPPER = "#c0773e";
 const BRASS = "#c9a24a";

@@ -1,6 +1,6 @@
-import { KIND, add, card, cross, dot, frame, mul, norm, sub } from "./vegBuilder.ts";
-import { GOLDEN, UP, along, cnt, curve, fresh, init, leafAt, lt, outOf, range, solid, sprig, stem, vary, type Ctx } from "./vegPlantKit.ts";
-import { lerp, type V3 } from "./mathUtil.ts";
+import { KIND, add, card, cross, dot, frame, mul, norm, sub } from "./vegBuilder";
+import { GOLDEN, UP, along, cnt, curve, fresh, init, leafAt, lt, outOf, range, solid, sprig, stem, vary, type Ctx } from "./vegPlantKit";
+import { lerp, type V3 } from "./mathUtil";
 
 /** More plant families for src/lib/vegPlants.ts: ribbed cacti and flat pads, stems with leaf pairs (herbs, jade), sprig bushes and flower spikes, branching twigs. */
 

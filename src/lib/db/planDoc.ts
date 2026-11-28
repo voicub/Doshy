@@ -1,6 +1,6 @@
-import { isRecord } from "../guards.ts";
-import { HttpError } from "./errors.ts";
-import { badRequest } from "./validate.ts";
+import { isRecord } from "@/lib/guards";
+import { HttpError } from "./errors";
+import { badRequest } from "./validate";
 
 /** What the server accepts as "a plan": shared by the plan routes (plans.ts) and plan creation (dashboards.ts). */
 export const MAX_PLAN_BYTES = 5 * 1024 * 1024;

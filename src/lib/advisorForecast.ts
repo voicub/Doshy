@@ -1,9 +1,9 @@
 // Weather and solar forecasts as the advisor reads them: hourly outside temperature and sun, from Open-Meteo (the server fetches, this parses and checks), from a Home Assistant
 // weather entity's `weather.get_forecasts` answer, or from a solar-forecast entity (Solcast's hourly list, Forecast.Solar's daily total). Plus the simple model that turns
 // "sun on the ground" into "kW from your panels". Everything from outside is checked; bad entries are dropped. Pure.
-import { isRecord } from "./guards.ts";
-import { addDays, dayStart, parseTime } from "./advisorTime.ts";
-import { sunPosition } from "./sky.ts";
+import { isRecord } from "./guards";
+import { addDays, dayStart, parseTime } from "./advisorTime";
+import { sunPosition } from "./sky";
 
 const HOUR_MS = 3_600_000;
 const RAD = Math.PI / 180;

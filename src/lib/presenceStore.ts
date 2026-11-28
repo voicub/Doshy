@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
-import { defaultSettings, parseSettings, prefsOf, type PersonPrefs, type PresenceSettings } from "./presence.ts";
+import { defaultSettings, parseSettings, prefsOf, type PersonPrefs, type PresenceSettings } from "./presence";
 
 type Actions = {
   setShow: (show: boolean) => void;

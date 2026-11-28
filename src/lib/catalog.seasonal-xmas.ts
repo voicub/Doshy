@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import { BROWN, GOLD, GREEN, RED, TRUNK, WARM, WHITE, WIRE, arc, b, bulb, cy, flame, gift, glow, globe, lit, range, rod, sp, star, striped, swag, swagAt, swagBulbs, sz } from "./catalog.seasonal-kit.ts";
+import { BROWN, GOLD, GREEN, RED, TRUNK, WARM, WHITE, WIRE, arc, b, bulb, cy, flame, gift, glow, globe, lit, range, rod, sp, star, striped, swag, swagAt, swagBulbs, sz } from "./catalog.seasonal-kit";
 
 // Christmas. A tree is ONE piece: foliage, lights, baubles and topper, with the lights linked to a light or switch.
 const GOLDEN = 2.399; // golden angle: scatters bulbs round a tree without visible rows

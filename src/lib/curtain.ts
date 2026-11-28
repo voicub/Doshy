@@ -2,8 +2,8 @@
 // modelled panels move for it. A window curtain has two layers, each with its own entity: the SHEER one (the light net / voile, `item.entity`) and
 // the BLACKOUT one (the heavy sun-blocking velvet, `item.params.blackoutEntity`). The 3D side is src/components/scene/ItemMesh.tsx.
 // The node test runner loads this file directly: .ts imports.
-import type { Part } from "./catalog.ts";
-import { domainOf, type HAState } from "./ha.ts";
+import type { Part } from "./catalog";
+import { domainOf, type HAState } from "./ha";
 
 export type CurtainLayer = "sheer" | "blackout";
 type Params = Record<string, number | string | boolean>;

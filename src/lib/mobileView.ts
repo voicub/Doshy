@@ -1,13 +1,13 @@
 // What the mobile viewer needs to know that is not drawing: which entities a card shows, the room tiles, and the plain words for a state (docs/mobile.md).
 // Pure: no React, no fetch. The cards in src/components/mobile read these and only draw.
-import { entitiesOfRoom, type HaArea } from "./haAreas.ts";
-import type { HAState } from "./ha.ts";
-import type { MobileCard } from "./mobile.ts";
-import { MOBILE_CARDS } from "./mobileCards.ts";
-import { autoFill } from "./mobileSmart.ts";
-import { roomItems, roomLightEntities } from "./rooms.ts";
-import { scenesOf } from "./scenes.ts";
-import type { Item, Level, Plan, Room } from "./types.ts";
+import { entitiesOfRoom, type HaArea } from "./haAreas";
+import type { HAState } from "./ha";
+import type { MobileCard } from "./mobile";
+import { MOBILE_CARDS } from "./mobileCards";
+import { autoFill } from "./mobileSmart";
+import { roomItems, roomLightEntities } from "./rooms";
+import { scenesOf } from "./scenes";
+import type { Item, Level, Plan, Room } from "./types";
 
 // ---- the plan a dashboard is linked to -------------------------------------------------------------------------------------
 

@@ -3,9 +3,9 @@ import { cardOption } from "@/lib/mobileCards";
 import { isZoneSet } from "@/lib/chartColors";
 import { unitOf } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, isGone, nameOf, readNumber } from "@/lib/mobileView";
-import Gauge, { type GaugeStyle } from "../charts/Gauge";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { AutoNote, Empty } from "../Tile";
+import Gauge, { type GaugeStyle } from "@/components/mobile/charts/Gauge";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { AutoNote, Empty } from "@/components/mobile/Tile";
 
 const LOOKS: readonly GaugeStyle[] = ["arc", "ring", "bar"];
 

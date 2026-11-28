@@ -4,8 +4,8 @@ import { CATALOG } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { elevationOf, levelIdOf } from "@/lib/levels";
 import type { Item, Room, Sel } from "@/lib/types";
-import DeviceGlyph from "../../ui/DeviceGlyph";
-import { Marker } from "../DeclutterLayer";
+import DeviceGlyph from "@/components/ui/DeviceGlyph";
+import { Marker } from "@/components/scene/DeclutterLayer";
 import { boxOf } from "./Outlines";
 import "./pick.css";
 

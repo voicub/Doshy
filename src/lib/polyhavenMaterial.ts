@@ -2,8 +2,8 @@
 // behind a small JSON header. One file means one resource id in the plan, one row in the database, one entry in a plan export and one cache entry on the
 // server, instead of three loose pictures that could get separated. Layout: "DMAT", the header's byte length (u32 little endian), the header (UTF-8 JSON),
 // then the pictures back to back. Pure; the node test runner loads it directly (.ts imports).
-import { isRecord } from "./guards.ts";
-import { sniffImage } from "./siteTiles.ts";
+import { isRecord } from "./guards";
+import { sniffImage } from "./siteTiles";
 
 export const MATERIAL_MAGIC = "DMAT";
 export const MATERIAL_VERSION = 1;

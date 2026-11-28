@@ -1,4 +1,4 @@
-import type { BodyStyle, CarSpec, Roofline } from "./cars.ts";
+import type { BodyStyle, CarSpec, Roofline } from "./cars";
 
 // SIDE-VIEW, PLAN-VIEW and FRONT-VIEW profile of a car body as normalised numbers. src/lib/carFrame.ts lofts the body through these exactly.
 // x positions are fractions of the car length measured FROM THE FRONT (0 = nose tip, 1 = tail); heights are fractions of the car height.

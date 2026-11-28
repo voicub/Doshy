@@ -2,10 +2,10 @@
 // behind them or behind taller furniture, the room's doors on the walls that face the camera) and by how far the camera must turn to get there; the best one wins, with the room
 // framed in the free part of the screen. The node test runner loads this file directly, so imports carry a .ts extension.
 // 3D side: src/components/scene/Rig.tsx turns the camera there, src/components/scene/isoState.ts hands the azimuth to the walls (which stand and which are cut depends on it).
-import { wallHeight } from "./fences.ts";
-import { WALL_CUT_H, WALL_H } from "./geometry.ts";
-import { DEFAULT_ELEVATION, frameRects, itemsIn, openingsIn, viewAxes, wallFacing, type Framing, type Inset, type WallFacing, type Zone } from "./roomIsolate.ts";
-import type { Item, Opening, Plan, Wall } from "./types.ts";
+import { wallHeight } from "./fences";
+import { WALL_CUT_H, WALL_H } from "./geometry";
+import { DEFAULT_ELEVATION, frameRects, itemsIn, openingsIn, viewAxes, wallFacing, type Framing, type Inset, type WallFacing, type Zone } from "./roomIsolate";
+import type { Item, Opening, Plan, Wall } from "./types";
 
 /** The four classic isometric viewpoints: the camera over each corner of the plan. */
 export const ISO_CORNERS: readonly number[] = [45, 135, 225, 315];

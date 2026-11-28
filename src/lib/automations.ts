@@ -1,13 +1,13 @@
 // "Make it do something": a few safe recipes that become a Home Assistant automation. The browser sends a recipe (a few plain choices), never raw automation
 // code: this module checks every field against what Home Assistant really has, builds the automation itself and describes it in words. The same code runs in
 // the browser (the preview) and on the server (what is actually created), so the preview is what gets made. Pure. The node test runner loads this file directly.
-import { isRecord } from "./guards.ts";
-import { ENTITY_ID } from "./haService.ts";
-import { movableCover } from "./sceneDevices.ts";
-import { checkBatch, type KnownStates } from "./sceneRun.ts";
-import { MAX_STEPS, NAME_MAX, sceneActions, stepOf, type SceneStep } from "./scenes.ts";
-import { describeDeviceRecipe, deviceAutomationParts, isDeviceRecipeRaw, validateDeviceRecipe, type DeviceRecipe } from "./automationsDevice.ts";
-import { arrivalAutomationParts, describeArrivalRecipe, isArrivalRecipeRaw, validateArrivalRecipe, type ArrivalRecipe } from "./automationsArrival.ts";
+import { isRecord } from "./guards";
+import { ENTITY_ID } from "./haService";
+import { movableCover } from "./sceneDevices";
+import { checkBatch, type KnownStates } from "./sceneRun";
+import { MAX_STEPS, NAME_MAX, sceneActions, stepOf, type SceneStep } from "./scenes";
+import { describeDeviceRecipe, deviceAutomationParts, isDeviceRecipeRaw, validateDeviceRecipe, type DeviceRecipe } from "./automationsDevice";
+import { arrivalAutomationParts, describeArrivalRecipe, isArrivalRecipeRaw, validateArrivalRecipe, type ArrivalRecipe } from "./automationsArrival";
 
 /** Everything Doshy creates carries this id prefix and an alias starting "Doshy: ", so it can be listed and removed by Doshy and nothing else. */
 export const ID_PREFIX = "doshy_";

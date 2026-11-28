@@ -1,6 +1,6 @@
 "use client";
 import { useRef, type PointerEvent } from "react";
-import { walkInput } from "../scene/walk/walkInput";
+import { walkInput } from "@/components/scene/walk/walkInput";
 import { WAKE_EVENT } from "@/lib/framePacer";
 import { joystickIntent } from "@/lib/walkMove";
 

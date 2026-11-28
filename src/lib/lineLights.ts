@@ -1,8 +1,8 @@
-import { CATALOG } from "./catalog.ts";
-import { distinctPoints, stationsAlong, type Station } from "./lineGeometry.ts";
-import type { LightKind } from "./lineKinds.ts";
-import type { Item, Plan, Pt } from "./types.ts";
-import { placedHeight } from "./voids.ts";
+import { CATALOG } from "./catalog";
+import { distinctPoints, stationsAlong, type Station } from "./lineGeometry";
+import type { LightKind } from "./lineKinds";
+import type { Item, Plan, Pt } from "./types";
+import { placedHeight } from "./voids";
 
 // Lamps placed along a drawn line (the "Lights" family of the Garden lines tool). Pure: the tool passes the plan in and gets the plan back.
 

@@ -1,4 +1,4 @@
-import type { Wall, WallStyle } from "./types.ts";
+import type { Wall, WallStyle } from "./types";
 
 /** Garden boundaries drawn with the wall tool: low, thin, never part of the building shell. Picker order. */
 export const FENCE_STYLES = [

@@ -1,6 +1,6 @@
-import { MAX_ROOMS, cleanMobileTabs, newCardId, newTabId, type MobileAccent, type MobileCard, type MobileCardKind, type MobileDashboard, type MobileOption, type MobileStyle, type MobileTab } from "./mobile.ts";
-import { smartFill, type SmartContext, type SmartRole } from "./mobileSmart.ts";
-import { STYLE_PRESETS } from "./mobileTabs.ts";
+import { MAX_ROOMS, cleanMobileTabs, newCardId, newTabId, type MobileAccent, type MobileCard, type MobileCardKind, type MobileDashboard, type MobileOption, type MobileStyle, type MobileTab } from "./mobile";
+import { smartFill, type SmartContext, type SmartRole } from "./mobileSmart";
+import { STYLE_PRESETS } from "./mobileTabs";
 
 /**
  * Starting points for a new mobile dashboard. A card with no entities shows everything of its kind ("all your lights", src/lib/mobileCards.ts `emptyMeans`), so a

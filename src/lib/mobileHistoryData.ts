@@ -1,10 +1,10 @@
 // History for the mobile charts (docs/mobile.md, "Charts"): the ranges a card offers, Home Assistant's history shaped into drawable series, a small cache that
 // shares one request between cards and never asks for the same data more than once a minute, and the sentence a screen reader gets. Pure and injectable
-// (the loader and the clock are arguments), so src/lib/mobileHistoryData.test.ts runs it without a network.
-import type { HAState } from "./ha.ts";
-import { minMaxAvg, trendOf } from "./charts.ts";
-import { shortNumber, withUnit } from "./mobileView.ts";
-import { HOUR, isNumeric, numericSteps, type Series } from "./stats.ts";
+// (the loader and the clock are arguments), so test/lib/mobileHistoryData.test.ts runs it without a network.
+import type { HAState } from "./ha";
+import { minMaxAvg, trendOf } from "./charts";
+import { shortNumber, withUnit } from "./mobileView";
+import { HOUR, isNumeric, numericSteps, type Series } from "./stats";
 
 export type RangeId = "1h" | "6h" | "24h" | "7d" | "30d";
 

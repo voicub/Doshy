@@ -1,7 +1,7 @@
 // Lighting & devices + Decor base kinds, columns, railing, echo dot (moved out of catalog.ts and upgraded with the realism fields; see `Part`).
-import { bookRow, DARK, finish, LEAF2, LEAF3, OAK, PI2 } from "./catalog.base-kit.ts";
-import { fejkaPlant } from "./decor/plants.ts";
-import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cy, FAB, GLOSS, PLASTIC, RUBBER, seam, sp, STEEL, STONE, turned, vaseProfile, WOOD } from "./partsKit.ts";
+import { bookRow, DARK, finish, LEAF2, LEAF3, OAK, PI2 } from "./catalog.base-kit";
+import { fejkaPlant } from "./decor/plants";
+import { b, BLACK_METAL, bowlProfile, CERAMIC, CHROME, cy, FAB, GLOSS, PLASTIC, RUBBER, seam, sp, STEEL, STONE, turned, vaseProfile, WOOD } from "./partsKit";
 
 const DIFFUSER = { tex: "plastic", rough: 0.6 } as const;
 const BRASS = "#c6a15b";

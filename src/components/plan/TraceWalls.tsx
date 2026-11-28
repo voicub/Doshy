@@ -5,7 +5,7 @@ import type { Trace } from "@/lib/designTypes";
 import { useStore } from "@/lib/store";
 import type { Sensitivity } from "@/lib/traceDetect";
 import { useVp } from "@/lib/useVp";
-import { Block } from "../ui/SiteBits";
+import { Block } from "@/components/ui/SiteBits";
 import { acceptSuggestions } from "./traceAccept";
 import { detectInPicture } from "./traceDetectRun";
 import { useTraceUi } from "./traceUi";

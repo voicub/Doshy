@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog.ts";
-import { ceilingHang, plantKind, plantOn, type Kind } from "../catalog.plants.ts";
-import { CERAMIC, MATT, WOOD, b, cy, turned } from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { ceilingHang, plantKind, plantOn, type Kind } from "@/lib/catalog.plants";
+import { CERAMIC, MATT, WOOD, b, cy, turned } from "@/lib/partsKit";
 
 /**
  * The older plant kinds (ids dc_plant_*, dc_ceiling_hanging_plant, plus the three in other catalog files: kt_plant_trailing, of_wall_plant, FEJKA plant):

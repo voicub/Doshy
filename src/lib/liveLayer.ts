@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { dbStorage } from "./dbClient";
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 export const LIVE_LAYERS = ["off", "heat", "humidity", "presence", "power", "pipes"] as const;
 type LiveLayer = (typeof LIVE_LAYERS)[number];

@@ -270,11 +270,11 @@ All keep `src/lib/db/http.ts` guards (same-origin, content type, body caps, writ
 
 ### 4.5 Tests (all node tests on temp DB files; no network)
 
-- `src/lib/db/migrations.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
-- `src/lib/db/dashboards.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
-- `src/lib/db/plans.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
-- `src/lib/server/curtainAutomation.test.ts`: reads default plan only; changing default invalidates the cache.
-- `src/lib/dbMerge.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
+- `test/lib/db/migrations.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
+- `test/lib/db/dashboards.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
+- `test/lib/db/plans.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
+- `test/lib/server/curtainAutomation.test.ts`: reads default plan only; changing default invalidates the cache.
+- `test/lib/dbMerge.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
 - Backup: v3 `.db` and old `.housey` import -> 'Home'.
 
 ### 4.6 Docs to update

@@ -2,7 +2,7 @@ import { ApiError, NetError, putResource } from "@/lib/dbApi";
 import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIdOf, type FloorPhoto } from "@/lib/floorPhoto";
 import type { Built, Pixels } from "@/lib/floorPhotoPixels";
 import { MAX_SOURCE_BYTES, NOT_A_PICTURE_MESSAGE, PDF_MESSAGE, TOO_BIG_MESSAGE, fitSize } from "@/lib/traceUpload";
-import { hashOf } from "../plan/traceImage";
+import { hashOf } from "@/components/plan/traceImage";
 
 // The browser's half of "use a photo of my floor": opening the chosen picture and storing the finished texture. The maths between the two is src/lib/floorPhotoPixels.ts.
 

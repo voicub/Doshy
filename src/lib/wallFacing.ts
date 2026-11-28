@@ -1,12 +1,12 @@
 // Pure: the Cut-away switch's automatic state. With Cut-away off the walls that face the camera are cut low (so you see into the rooms) and the walls behind them stand
 // at full height. Which is which depends on the horizontal direction the camera looks from, so this file turns (plan, storey, azimuth) into a cut / tall answer per wall.
 // The node test runner loads this file directly, so imports carry a .ts extension. 3D side: src/components/scene/facingState.ts, WallMesh, ItemMesh, DeclutterLayer.
-import { isPillar } from "./catalog.ts";
-import { isFence } from "./fences.ts";
-import { projectOnWall, roomAt, wallLen } from "./geometry.ts";
-import { levelIdOf } from "./levels.ts";
-import { isOutdoorFloor } from "./materials.ts";
-import type { Item, Plan, Room, Wall } from "./types.ts";
+import { isPillar } from "./catalog";
+import { isFence } from "./fences";
+import { projectOnWall, roomAt, wallLen } from "./geometry";
+import { levelIdOf } from "./levels";
+import { isOutdoorFloor } from "./materials";
+import type { Item, Plan, Room, Wall } from "./types";
 
 /** How a wall is drawn while Cut-away is automatic. */
 export type WallCut = "cut" | "tall";

@@ -1,9 +1,9 @@
 // A room floor made from a photo of the real floor (`room.floorPhoto`): the plan field, reading it safely out of a saved plan and the maths that turns
 // "this patch is about 40 cm wide" into tile sizes. The pixel work (crop, lighting, seamless edges) is src/lib/floorPhotoPixels.ts. Pure.
 // The node test runner loads this file directly: .ts import extensions.
-import { isRecord } from "./guards.ts";
-import { turnOf } from "./trace.ts";
-import type { Plan, Room } from "./types.ts";
+import { isRecord } from "./guards";
+import { turnOf } from "./trace";
+import type { Plan, Room } from "./types";
 
 /**
  * The photo of a floor: `resourceId` is the stored, already seamless texture (a resource of kind "floor-photo"), `scaleM` the real width in metres one

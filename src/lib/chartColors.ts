@@ -1,5 +1,5 @@
 // The one place chart colours are chosen (docs/mobile.md, "Charts"). Every colour is a theme token, so it follows the theme, the status palette (red-green and
-// blue-yellow safe) and the dashboard's accent; src/lib/chartColors.test.ts checks each one against the surfaces of every theme (3:1, WCAG 1.4.11 for graphics).
+// blue-yellow safe) and the dashboard's accent; test/lib/chartColors.test.ts checks each one against the surfaces of every theme (3:1, WCAG 1.4.11 for graphics).
 // The `-text` status tokens are the theme's own readable versions of those hues, so a legend can use the same colour for its words. Pure: strings only.
 
 /** Series 0 is the card's accent (`--mv-a`, the theme accent unless the dashboard picked another); the rest are the theme's other hues, in an order that keeps neighbours apart. */

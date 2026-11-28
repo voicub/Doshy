@@ -1,9 +1,9 @@
 // The Presence card's pure parts (docs/mobile.md, "Presence"): who is home from the people's states, which room they are in (the 3D home's own resolver when a plan
 // is linked), the 24 hour home/away timeline from Home Assistant's history, and the arrivals and departures feed with "12 min ago" words.
 // Pure: no React, no fetch. Unknown and unavailable people are never counted as away (a phone that lost signal has not left; docs/arrival.md).
-import type { HAState } from "./ha.ts";
-import { initials } from "./live.ts";
-import type { Resolution } from "./presence.ts";
+import type { HAState } from "./ha";
+import { initials } from "./live";
+import type { Resolution } from "./presence";
 
 export type Place = "home" | "away" | "zone" | "unknown";
 

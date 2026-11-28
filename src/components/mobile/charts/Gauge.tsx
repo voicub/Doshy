@@ -4,8 +4,8 @@ import { ARC_SWEEP, arcPath, fraction, zoneOf } from "@/lib/charts";
 import { ZONE_COLORS, type ZoneSet } from "@/lib/chartColors";
 import { decimalsOf } from "@/lib/mobileMotion";
 import { shortNumber, withUnit } from "@/lib/mobileView";
-import { Tween } from "../Reveal";
-import { useMotionLevel } from "../motion";
+import { Tween } from "@/components/mobile/Reveal";
+import { useMotionLevel } from "@/components/mobile/motion";
 import Ring, { useGrown } from "./Ring";
 import "./mobileCharts.css";
 

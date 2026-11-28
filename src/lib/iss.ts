@@ -3,7 +3,7 @@
 // (J2 nodal regression). It is anchored on one fix, so it is honest to a few minutes for the next few hours (the real orbit is slightly elliptical and the ISS is
 // re-boosted), and wanders by many minutes after a day: pass lists should be refreshed whenever a new fix arrives. Elevation is geometric (the station above the horizon);
 // whether it is also lit by the Sun against a dark sky is the caller's business (see src/lib/nightsky.ts).
-import { gmstDegrees } from "./nightsky.ts";
+import { gmstDegrees } from "./nightsky";
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;

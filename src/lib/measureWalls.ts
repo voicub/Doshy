@@ -1,8 +1,8 @@
 // The two faces of every wall as they really are where walls meet: an L corner shortens the inner face and lengthens the outer one, a T joint stops
 // the stem's faces at the through wall and splits the through wall's face on that side, a free end is squared off a half thickness past its end point
 // (as the wall is drawn). Pure: the node test runner loads this file directly.
-import { WALL_T } from "./geometry.ts";
-import type { Pt, Wall } from "./types.ts";
+import { WALL_T } from "./geometry";
+import type { Pt, Wall } from "./types";
 
 /** One straight stretch of a wall face. `side` "left" is the side of the left normal (-dy, dx) of a -> b (the side DimLine's positive offset goes to). `a` -> `b` runs the same way as the wall. */
 export type WallFace = { wallId: string; side: "left" | "right"; a: Pt; b: Pt; length: number };

@@ -1,8 +1,8 @@
-import type { Def, Part } from "../catalog";
-import { HANG_LIGHTS } from "./lights.hang.ts";
-import { GROUND_LIGHTS } from "./lights.ground.ts";
-import { STREET_LIGHTS } from "./lights.street.ts";
-import { BULB_OFF, PI, TRUNK, b, cy, gd, led, lit, range, rod, shellPoints, vegPart, WARM } from "./kit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { HANG_LIGHTS } from "./lights.hang";
+import { GROUND_LIGHTS } from "./lights.ground";
+import { STREET_LIGHTS } from "./lights.street";
+import { BULB_OFF, PI, TRUNK, b, cy, gd, led, lit, range, rod, shellPoints, vegPart, WARM } from "./kit";
 
 // Lit plants and LED strips. Every glow part follows the linked HA light/switch (on/off, brightness, colour); `light` is the soft pool it casts.
 // Lights must sit at or below 1.78 m: higher ones count as ceiling fixtures in src/components/scene/pointShadow.ts and would take the shadow

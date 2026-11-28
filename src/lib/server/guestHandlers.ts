@@ -4,23 +4,23 @@
 // Every answer: `Cache-Control: no-store` (no proxy keeps it), `X-Robots-Tag: noindex`, `nosniff`, no referrer. A link that does not exist, was revoked, has expired or
 // belongs to a deleted plan answers the same 404, so an address cannot be probed for which of those it is. Nothing here reads or changes anything but its own link.
 import type { DatabaseSync } from "node:sqlite";
-import { cleanPiece, type CustomPiece } from "../customCatalog.ts";
-import { homeOfPlan } from "../db/connections.ts";
-import { HttpError } from "../db/errors.ts";
-import { checkSameOrigin, dbFor, readJson } from "../db/http.ts";
-import { getPlan, getPlanRev } from "../db/plans.ts";
-import { ID_RE, getResource, getResourceInfo, listResources } from "../db/resources.ts";
-import { one } from "../db/sql.ts";
-import { cleanText } from "../db/text.ts";
-import { guestPlan, guestStates } from "../guestPlan.ts";
-import { materialIds } from "../planMaterials.ts";
-import { planSettingsKey } from "../planIdentity.ts";
-import { isRecord } from "../guards.ts";
-import { bytesResponse } from "./bytesResponse.ts";
-import { guestLimits, clientAddress, type GuestLimits } from "./guestLimits.ts";
-import { isExpired, touchLink, findLink, type GuestLink } from "./guestLinks.ts";
-import { SESSION_COOKIE, SESSION_TTL_MS, cookieValue, sessionCookie, signSession, verifySession, verifyPin } from "./guestSecrets.ts";
-import { ttlCache, type TtlCache } from "./ttlCache.ts";
+import { cleanPiece, type CustomPiece } from "@/lib/customCatalog";
+import { homeOfPlan } from "@/lib/db/connections";
+import { HttpError } from "@/lib/db/errors";
+import { checkSameOrigin, dbFor, readJson } from "@/lib/db/http";
+import { getPlan, getPlanRev } from "@/lib/db/plans";
+import { ID_RE, getResource, getResourceInfo, listResources } from "@/lib/db/resources";
+import { one } from "@/lib/db/sql";
+import { cleanText } from "@/lib/db/text";
+import { guestPlan, guestStates } from "@/lib/guestPlan";
+import { materialIds } from "@/lib/planMaterials";
+import { planSettingsKey } from "@/lib/planIdentity";
+import { isRecord } from "@/lib/guards";
+import { bytesResponse } from "./bytesResponse";
+import { guestLimits, clientAddress, type GuestLimits } from "./guestLimits";
+import { isExpired, touchLink, findLink, type GuestLink } from "./guestLinks";
+import { SESSION_COOKIE, SESSION_TTL_MS, cookieValue, sessionCookie, signSession, verifySession, verifyPin } from "./guestSecrets";
+import { ttlCache, type TtlCache } from "./ttlCache";
 
 export type GuestEnv = {
   db: DatabaseSync;

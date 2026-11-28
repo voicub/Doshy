@@ -1,6 +1,6 @@
 import { Color, MeshDepthMaterial, MeshDistanceMaterial, MeshStandardMaterial, Vector2, Vector4, type Texture, type WebGLProgramParametersWithUniforms } from "three";
 import { FACE_FROM, FACE_TO, HOME_FLAT_M } from "@/lib/siteMesh";
-import { MACRO_GLSL } from "../groundMacro";
+import { MACRO_GLSL } from "@/components/scene/groundMacro";
 
 /**
  * What the surroundings' materials share: one set of uniforms written once per frame by Surroundings (sky, weather) or when the layout changes,

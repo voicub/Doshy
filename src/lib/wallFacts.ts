@@ -1,5 +1,5 @@
-import type { PressurePref, PressureReading, Tendency } from "./pressure.ts";
-import { pressureSentence } from "./pressureText.ts";
+import type { PressurePref, PressureReading, Tendency } from "./pressure";
+import { pressureSentence } from "./pressureText";
 
 // Plain-English sentences for the wall display's "House now" and room slides. Pure; the node test runner loads this file directly.
 

@@ -1,13 +1,13 @@
 // What a guest link may show of a plan, and of the home's live states. Pure: the server passes in the stored plan text's parsed value and gets back a copy with
 // everything private taken out. An ALLOW-list of plan parts (a field added to the plan later stays private until it is listed here); per part, the fields that
 // name a Home Assistant device are removed or, when the owner switched on "live states", replaced by made-up ids so the guest never learns the real ones.
-import { isRecord } from "./guards.ts";
-import { withMaterials } from "./planMaterials.ts";
-import { mdiName } from "./mdi.ts";
-import { iconsFor } from "./mdiPlan.ts";
-import type { Building, GroundArea, GroundPath, Item, Level, Opening, Plan, Room, SlabVoid, Wall } from "./types.ts";
-import type { Site } from "./siteTypes.ts";
-import { sanitizeUtilities } from "./utilities.ts";
+import { isRecord } from "./guards";
+import { withMaterials } from "./planMaterials";
+import { mdiName } from "./mdi";
+import { iconsFor } from "./mdiPlan";
+import type { Building, GroundArea, GroundPath, Item, Level, Opening, Plan, Room, SlabVoid, Wall } from "./types";
+import type { Site } from "./siteTypes";
+import { sanitizeUtilities } from "./utilities";
 
 export type GuestOptions = {
   /** Keep where the home really is (coordinates, which way it faces, the real surroundings). Off by default. */

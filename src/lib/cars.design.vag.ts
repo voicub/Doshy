@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // VAG group: Volkswagen (thin bar grille fused with the lamps, ID. series closed nose + light bar), Skoda (crystal grille, C-shaped crystal lamps, SKODA lettering on the tail),
 // Seat (shield grille, triangular lamps, sharp shoulder crease), Audi (octagonal singleframe, LED DRL signatures, continuous tail bars on A6 / Q7 facelift / e-tron).

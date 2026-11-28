@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import type { V3 } from "./mathUtil.ts";
-import { b, cx, cy, sp, rod } from "./partKit.ts";
+import type { V3 } from "./mathUtil";
+import { b, cx, cy, sp, rod } from "./partKit";
 
 // Shared helpers for the Seasonal catalog files (same conventions as src/lib/catalog.home-office.ts: local coords centred on the footprint,
 // y = part centre height, front = +z). Wall and ceiling pieces are modelled at their absolute height, like curtains.

@@ -4,11 +4,11 @@ import { cardOption } from "@/lib/mobileCards";
 import { signed, unitOf, valueHoursAgo } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, isGone, nameOf, readNumber, shortNumber } from "@/lib/mobileView";
 import { decimalsOf } from "@/lib/mobileMotion";
-import Sparkline from "../charts/Sparkline";
-import { Tween } from "../Reveal";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { AutoNote, Empty } from "../Tile";
-import { useHistorySeries } from "../useHistorySeries";
+import Sparkline from "@/components/mobile/charts/Sparkline";
+import { Tween } from "@/components/mobile/Reveal";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { AutoNote, Empty } from "@/components/mobile/Tile";
+import { useHistorySeries } from "@/components/mobile/useHistorySeries";
 
 const DAY_H = 24;
 

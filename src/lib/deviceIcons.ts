@@ -1,6 +1,6 @@
 // Custom icon of a linked device (`item.params.icon`): the small round marker drawn over it in the Live view. The list is curated (plain names, search words);
 // src/components/ui/deviceIcons.ts maps each id to its drawing. Pure: the node test runner loads this file directly.
-import { mdiName } from "./mdi.ts";
+import { mdiName } from "./mdi";
 
 type DeviceIcon = { id: string; label: string; words: string };
 

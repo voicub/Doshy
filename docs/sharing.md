@@ -105,7 +105,7 @@ The page keeps the shared plan **in this tab's memory only** (`src/lib/guestMode
 
 ## Checks
 
-`npm run check` covers the pure parts and the server: pack parse and merge including hostile files (`src/lib/pieceShare.test.ts`), sizes, names and the turntable schedule (`src/lib/snapshot*.test.ts`), token and PIN hashing, lockout, expiry, revoke, the plan sanitiser, the route handlers on a temporary database, cookies and the guest-only gate (`src/lib/server/guest*.test.ts`, `src/lib/guestPlan.test.ts`, `src/lib/guestOnly.test.ts`), the page's request guard and API client (`src/lib/guestFetch.test.ts`, `src/lib/guestApi.test.ts`, `src/lib/guestMode.test.ts`).
+`npm run check` covers the pure parts and the server: pack parse and merge including hostile files (`test/lib/pieceShare.test.ts`), sizes, names and the turntable schedule (`src/lib/snapshot*.test.ts`), token and PIN hashing, lockout, expiry, revoke, the plan sanitiser, the route handlers on a temporary database, cookies and the guest-only gate (`src/lib/server/guest*.test.ts`, `test/lib/guestPlan.test.ts`, `test/lib/guestOnly.test.ts`), the page's request guard and API client (`test/lib/guestFetch.test.ts`, `test/lib/guestApi.test.ts`, `test/lib/guestMode.test.ts`).
 
 Browser checks run in development against a throwaway database (`X-Housey-Test`, through a local proxy that forces the header), with the guest in a second, separate browser context:
 

@@ -1,14 +1,14 @@
 // One scan in the browser: ask the server for the weeks of changes, run the detector device by device with a pause between devices (so a Raspberry Pi's screen never freezes),
 // keep only ideas Doshy could really make, and say in words what could not be checked. Browser only (fetch); the detector itself is src/lib/routines.ts.
-import { validateRecipe } from "./automations.ts";
-import { errorMessage } from "./guards.ts";
-import { haFetch } from "./haHome.ts";
-import type { HAState } from "./ha.ts";
-import { finish, prepare, suggestionsFor, type Suggestion } from "./routines.ts";
-import type { RoutinePlan } from "./routinesPlan.ts";
-import { recipeOf } from "./routinesRecipe.ts";
-import { parseRoutines } from "./routinesWire.ts";
-import { within } from "./requestTimeout.ts";
+import { validateRecipe } from "./automations";
+import { errorMessage } from "./guards";
+import { haFetch } from "./haHome";
+import type { HAState } from "./ha";
+import { finish, prepare, suggestionsFor, type Suggestion } from "./routines";
+import type { RoutinePlan } from "./routinesPlan";
+import { recipeOf } from "./routinesRecipe";
+import { parseRoutines } from "./routinesWire";
+import { within } from "./requestTimeout";
 
 /** How many whole days back the scan looks (Home Assistant's recorder keeps 10 by default; the detector uses as many as there are). */
 export const SCAN_DAYS = 21;

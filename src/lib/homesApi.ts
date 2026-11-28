@@ -1,6 +1,6 @@
 // Typed calls to /api/db/connections (the Homes manager, docs/multi-home.md). There is never a token in an answer: `hint` is the last 4 characters.
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout.ts";
-import { isRecord } from "./guards.ts";
+import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
+import { isRecord } from "./guards";
 import type { Home } from "./db/connections";
 
 export type { Home };

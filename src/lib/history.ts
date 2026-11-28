@@ -1,5 +1,5 @@
-import type { Plan, Sel } from "./types.ts";
-import { withAutoVoids } from "./voids.ts";
+import type { Plan, Sel } from "./types";
+import { withAutoVoids } from "./voids";
 
 /** Most undo steps kept. */
 export const HISTORY_LIMIT = 60;

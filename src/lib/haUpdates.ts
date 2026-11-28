@@ -1,6 +1,6 @@
 // Pending Home Assistant updates (update.* entities): what is available, grouped in plain words. Read-only.
-import { httpUrl } from "./safeMarkdown.ts";
-import { selectStates } from "./statesMerge.ts";
+import { httpUrl } from "./safeMarkdown";
+import { selectStates } from "./statesMerge";
 
 type UpdateKind = "core" | "os" | "addon" | "integration" | "device" | "card" | "other";
 const KIND_ORDER: readonly UpdateKind[] = ["core", "os", "addon", "integration", "device", "card", "other"];

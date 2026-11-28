@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useSkySettings } from "@/lib/sky";
 import { useStore } from "@/lib/store";
 import { useSky } from "@/lib/useSky";
-import { useReducedMotion } from "../motion";
+import { useReducedMotion } from "@/components/scene/motion";
 import { baseElevation } from "@/lib/stairs";
 import { findAnchors } from "./anchors";
 import DecorBatch from "./decor/DecorBatch";

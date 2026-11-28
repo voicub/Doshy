@@ -7,7 +7,7 @@ import { isTypingTarget } from "./isTypingTarget";
 import { CLOCK_TICK_MS, useCalendar, type HaCalendar } from "./calendarStore";
 import { AddForm, EventRow } from "./CalendarParts";
 import { CalendarBar, DaysView, MonthView } from "./CalendarViews";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import "./calendar.css";
 
 const REFRESH_MS = 60_000;

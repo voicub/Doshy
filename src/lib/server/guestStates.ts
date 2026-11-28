@@ -2,8 +2,8 @@
 // everybody), parsed once per change. The route cuts it down to the plan's made-up ids (src/lib/guestPlan.ts); nothing else of it is ever sent to a guest.
 // Which home it asks is decided by the plan the link belongs to (src/lib/db/connections.ts `homeOfPlan`), never by anything the guest sends.
 import type { DatabaseSync } from "node:sqlite";
-import { haFor, resolveHaIn } from "../haServer.ts";
-import { statesSnapshot } from "./haStates.ts";
+import { haFor, resolveHaIn } from "@/lib/haServer";
+import { statesSnapshot } from "./haStates";
 
 const parsed = new Map<string, { etag: string; list: readonly unknown[] }>();
 

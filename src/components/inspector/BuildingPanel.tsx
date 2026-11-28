@@ -7,13 +7,13 @@ import { MAX_OVERHANG, MAX_PITCH, MIN_PITCH, ROOF_TYPES, roofOf } from "@/lib/ro
 import { activeLevelId, useStore } from "@/lib/store";
 import { useVp } from "@/lib/useVp";
 import type { BuildingEntry, BuildingType, Level, Roof } from "@/lib/types";
-import HudPanel from "../ui/HudPanel";
-import MonoLabel from "../ui/MonoLabel";
-import NumField from "../ui/NumField";
-import Segmented from "../ui/Segmented";
+import HudPanel from "@/components/ui/HudPanel";
+import MonoLabel from "@/components/ui/MonoLabel";
+import NumField from "@/components/ui/NumField";
+import Segmented from "@/components/ui/Segmented";
 import { Group } from "./shared";
 import "./BuildingPanel.css";
-import "../ui/compactPanels.css";
+import "@/components/ui/compactPanels.css";
 
 const TYPES: readonly BuildingType[] = ["apartment", "house"];
 const ENTRIES: readonly BuildingEntry[] = ["hallway", "stairs", "door"];

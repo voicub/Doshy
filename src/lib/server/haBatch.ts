@@ -1,9 +1,9 @@
 // POST /api/ha/scene: run a list of service calls (a scene). Everything is checked first (src/lib/sceneRun.ts), then the calls go out together and each one reports
 // for itself, so a lamp that is offline does not stop the curtains. `fetchHa` is `ha` from src/lib/haServer.ts in production and a fake in tests.
-import { errorMessage } from "../guards.ts";
-import { checkBatch, type KnownStates } from "../sceneRun.ts";
-import { shapeStates } from "./haStates.ts";
-import type { HaFetch } from "./haCall.ts";
+import { errorMessage } from "@/lib/guards";
+import { checkBatch, type KnownStates } from "@/lib/sceneRun";
+import { shapeStates } from "./haStates";
+import type { HaFetch } from "./haCall";
 
 export type CallResult = { ok: boolean; error?: string };
 export type BatchReply = { status: number; body: { ok: boolean; results: CallResult[] } | { error: string } };

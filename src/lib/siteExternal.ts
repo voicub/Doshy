@@ -1,11 +1,11 @@
 // How the two newer data sources (AWS Terrain Tiles for the ground, Overture Maps for buildings) join the OpenStreetMap + Open-Meteo `SiteData` in the browser:
 // when each is wanted, what a server answer must look like to be believed, and the one function that puts everything together with the credits, the sentences
 // for the owner and the numbers the panel shows. Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { isRecord } from "./guards.ts";
-import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE } from "./siteElevation.ts";
-import { mergeBuildings, type MergeStats } from "./siteOvertureMerge.ts";
-import { shapeTerrain } from "./siteTerrainShape.ts";
-import type { RoofShape, Site, SiteBuilding, SiteData, SiteTerrain, XY } from "./siteTypes.ts";
+import { isRecord } from "./guards";
+import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE } from "./siteElevation";
+import { mergeBuildings, type MergeStats } from "./siteOvertureMerge";
+import { shapeTerrain } from "./siteTerrainShape";
+import type { RoofShape, Site, SiteBuilding, SiteData, SiteTerrain, XY } from "./siteTypes";
 
 /** The place and radius the new routes are asked with: the radius rounded up to 50 m like the data route's cache, so every source covers the same square. */
 export const radiusBucket = (radius: number): number => Math.min(600, Math.max(100, Math.ceil(radius / 50) * 50));

@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog.ts";
-import { BIRCH, BLACK, BRASS, DARKWOOD, DGREY, LEATHER, LGREY, METAL, OAK, PI, PI2, WALNUT, WOOD, b, cy, dims, piece, rodX, sp } from "./kit.ts";
-import { BLACK_METAL, CHROME, FAB, LEATHER as LEATHER_M, PLASTIC, RUBBER, STEEL, WOOD as WOOD_M, cushion, pillow, seam, taperedLeg, taperedLegs, turned } from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { BIRCH, BLACK, BRASS, DARKWOOD, DGREY, LEATHER, LGREY, METAL, OAK, PI, PI2, WALNUT, WOOD, b, cy, dims, piece, rodX, sp } from "./kit";
+import { BLACK_METAL, CHROME, FAB, LEATHER as LEATHER_M, PLASTIC, RUBBER, STEEL, WOOD as WOOD_M, cushion, pillow, seam, taperedLeg, taperedLegs, turned } from "@/lib/partsKit";
 
 /** y, z of the point (ly, lz) of a part centred at (y, z) and tilted about x by t. */
 const tilt = (y: number, z: number, t: number, ly: number, lz: number): [number, number] =>

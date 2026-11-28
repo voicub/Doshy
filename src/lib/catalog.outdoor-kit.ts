@@ -1,14 +1,14 @@
 import type { Def, Part } from "./catalog";
-import type { V3 } from "./mathUtil.ts";
-import { b, type Opt } from "./partsKit.ts";
-import { vegPart } from "./catalog.vegetation.ts";
-import type { Species } from "./vegetation.ts";
+import type { V3 } from "./mathUtil";
+import { b, type Opt } from "./partsKit";
+import { vegPart } from "./catalog.vegetation";
+import type { Species } from "./vegetation";
 
 // Shared helpers and colours for the outdoor catalogs (catalog.outdoor.ts, catalog.outdoor-furniture.ts). Conventions as src/lib/partKit.ts:
 // local to the footprint centre, y = part centre height, front = +z. The material presets (WOOD, STEEL, STONE ...) come from src/lib/partsKit.ts;
 // the plain colours of the same names are exported here as C_WOOD, C_STEEL, C_STONE.
-export { WHITE, BLACK, DARK, GREY, LGREY, OAK, DECK, LEAF1, LEAF2, LEAF3, TRUNK, raise } from "./partKit.ts";
-export { STEEL as C_STEEL, WOOD as C_WOOD, STONE as C_STONE } from "./partKit.ts";
+export { WHITE, BLACK, DARK, GREY, LGREY, OAK, DECK, LEAF1, LEAF2, LEAF3, TRUNK, raise } from "./partKit";
+export { STEEL as C_STEEL, WOOD as C_WOOD, STONE as C_STONE } from "./partKit";
 
 export const WATER = "#43b0dc", COPING = "#d9d4c7", TERRA = "#b8643f", SOIL = "#4a3a2e", GLASS = "#c6edf4", RED = "#c84b4b", GOLD = "#d9a02c";
 export const CREAM = "#e8dcc4", ROOFC = "#8c4a3e", FELT = "#3a3d42", SAND = "#e3cf9a", ROPE = "#c9b48a", PINK = "#e07aa6", POST = "#6b4a35";

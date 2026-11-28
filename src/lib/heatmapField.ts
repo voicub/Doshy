@@ -1,9 +1,9 @@
 // Heat map layers, pure part 2: turns sensor readings into a grid of values per level (inverse-distance weighting with a wall penalty), ready to upload as one small texture.
-import type { HAState } from "./ha.ts";
-import { isFence } from "./fences.ts";
-import { groupAt, heatGroups, heatPoints, fromScale, rangeFor, toScale, type HeatMetric, type HeatPoint, type RoomReadings } from "./heatmap.ts";
-import { levelsOf, onLevel } from "./levels.ts";
-import type { Plan, Room, Wall } from "./types.ts";
+import type { HAState } from "./ha";
+import { isFence } from "./fences";
+import { groupAt, heatGroups, heatPoints, fromScale, rangeFor, toScale, type HeatMetric, type HeatPoint, type RoomReadings } from "./heatmap";
+import { levelsOf, onLevel } from "./levels";
+import type { Plan, Room, Wall } from "./types";
 
 /** Cells on the long side of a level (the short side is proportional). */
 const RES = 128;

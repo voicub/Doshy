@@ -1,9 +1,9 @@
-import { CATALOG } from "./catalog.ts";
-import { domainOf, type HAState } from "./ha.ts";
-import { isOn } from "./light.ts";
-import { elevationOf, levelIdOf } from "./levels.ts";
-import { roomGroup } from "./planOps.ts";
-import type { Item, Plan, Room } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { domainOf, type HAState } from "./ha";
+import { isOn } from "./light";
+import { elevationOf, levelIdOf } from "./levels";
+import { roomGroup } from "./planOps";
+import type { Item, Plan, Room } from "./types";
 
 export type RoomSummary = {
   id: string;

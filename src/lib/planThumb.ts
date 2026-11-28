@@ -1,6 +1,6 @@
-import { isRecord } from "./guards.ts";
-import { firstLevelId, levelIdOf } from "./levels.ts";
-import type { Plan, Pt } from "./types.ts";
+import { isRecord } from "./guards";
+import { firstLevelId, levelIdOf } from "./levels";
+import type { Plan, Pt } from "./types";
 
 /**
  * A small top-down picture of a plan, as an SVG string: floors, walls, garden ground, paths and the pieces as little rectangles. No WebGL, no DOM, no

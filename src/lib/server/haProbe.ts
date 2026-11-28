@@ -1,7 +1,7 @@
 // "Test connection": one look at Home Assistant's /api/config with a token, answered in plain words. Nothing here is saved, and the token only goes to the address it is tested against.
-import { isRecord } from "../guards.ts";
-import { assertHostAllowed } from "./haUrl.ts";
-import { HttpError } from "../db/errors.ts";
+import { isRecord } from "@/lib/guards";
+import { assertHostAllowed } from "./haUrl";
+import { HttpError } from "@/lib/db/errors";
 
 export const PROBE_TIMEOUT_MS = 5000;
 

@@ -1,4 +1,4 @@
-import type { HAState } from "./ha.ts";
+import type { HAState } from "./ha";
 
 /** The entities that make up the bedroom TV: power, Android TV remote, and the Plex client (which only exists while the TV runs). */
 export type TvEntities = { power?: string; remote?: string; plex?: string };
@@ -53,7 +53,7 @@ export function positionAt(st: HAState | undefined, nowMs: number): number {
   return typeof a.media_duration === "number" && a.media_duration > 0 ? Math.min(pos, a.media_duration) : pos;
 }
 
-export { clock } from "./media.ts";
+export { clock } from "./media";
 
 /** `S01 E04` for episodes, else undefined. */
 export function episodeLabel(a: HAState["attributes"]): string | undefined {

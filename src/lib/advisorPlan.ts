@@ -1,11 +1,11 @@
 // Adapt the existing device and WashData views; no network, commands, or invented sensor values.
-import type { Appliance, WeatherChange } from "./advisor.ts";
-import type { AdvisorSettings } from "./advisorSettings.ts";
-import type { HAState } from "./ha.ts";
-import { sceneDevices } from "./sceneDevices.ts";
-import type { Plan } from "./types.ts";
-import { numberOf, washdataFamilies, washView } from "./washdata.ts";
-import { stormWarning, type Tendency } from "./pressure.ts";
+import type { Appliance, WeatherChange } from "./advisor";
+import type { AdvisorSettings } from "./advisorSettings";
+import type { HAState } from "./ha";
+import { sceneDevices } from "./sceneDevices";
+import type { Plan } from "./types";
+import { numberOf, washdataFamilies, washView } from "./washdata";
+import { stormWarning, type Tendency } from "./pressure";
 
 const DEFAULT_CYCLES: Record<Appliance["kind"], { name: string; minutes: number; kwh: number }> = {
   dishwasher: { name: "Dishwasher", minutes: 120, kwh: 1 },

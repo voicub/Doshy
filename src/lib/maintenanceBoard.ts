@@ -1,11 +1,11 @@
 // The maintenance board: the owner's tasks and the automatic items brought together, sorted into "Due now", "Soon" (14 days), "Later" and "Healthy", with the words for each
 // card, the spots for the wrench dots on the model, and the once-a-day reminder rule. Pure: the node test runner loads this file directly.
-import { deriveAutoItems, type AutoItem, type AutoKind } from "./maintenanceAuto.ts";
-import { effectiveDue, type MaintenanceTask, type TaskIcon } from "./maintenance.ts";
-import { daysBetween, type Day } from "./maintenanceDates.ts";
-import type { HAState } from "./ha.ts";
-import { levelIdOf } from "./levels.ts";
-import type { Plan } from "./types.ts";
+import { deriveAutoItems, type AutoItem, type AutoKind } from "./maintenanceAuto";
+import { effectiveDue, type MaintenanceTask, type TaskIcon } from "./maintenance";
+import { daysBetween, type Day } from "./maintenanceDates";
+import type { HAState } from "./ha";
+import { levelIdOf } from "./levels";
+import type { Plan } from "./types";
 
 export type Section = "now" | "soon" | "later" | "healthy";
 export const SECTIONS: readonly Section[] = ["now", "soon", "later", "healthy"];

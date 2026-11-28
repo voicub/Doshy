@@ -1,7 +1,7 @@
-import { ApiError, ConflictError, asJson, request, sendJson } from "./dbApi.ts";
+import { ApiError, ConflictError, asJson, request, sendJson } from "./dbApi";
 import type { MobilePatch } from "./db/mobile";
-import { cleanMobileDashboard, cleanMobileIcon, cleanMobileName, type MobileDashboard, type MobileSummary } from "./mobile.ts";
-import type { MobileTemplateId } from "./mobileTemplates.ts";
+import { cleanMobileDashboard, cleanMobileIcon, cleanMobileName, type MobileDashboard, type MobileSummary } from "./mobile";
+import type { MobileTemplateId } from "./mobileTemplates";
 
 export type { MobilePatch, MobileDashboard, MobileSummary };
 

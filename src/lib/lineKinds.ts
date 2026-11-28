@@ -1,4 +1,4 @@
-import type { FloorKind, GroundEdge, GroundPath, PavementSides, RoadMarks } from "./types.ts";
+import type { FloorKind, GroundEdge, GroundPath, PavementSides, RoadMarks } from "./types";
 
 // What the Garden lines tool can draw. One gesture (click points, double-click to finish) makes one of four things, by family:
 //   road, walkway -> a ground path (src/lib/ground.ts GroundPath) with road options;  fence -> a chain of garden walls (the styles of src/lib/fences.ts FENCE_STYLES, named in src/lib/materials.ts WALLS);

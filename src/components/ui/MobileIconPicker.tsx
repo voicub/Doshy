@@ -1,5 +1,5 @@
 "use client";
-import { TAB_ICONS, tabIcon } from "../mobile/mobileTabIcons";
+import { TAB_ICONS, tabIcon } from "@/components/mobile/mobileTabIcons";
 
 /** The icons a tab can have, as a grid of toggle buttons (one choice). */
 export default function MobileIconPicker({ value, label, onPick }: { value: string; label: string; onPick: (icon: string) => void }) {

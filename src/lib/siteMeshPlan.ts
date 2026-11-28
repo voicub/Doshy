@@ -1,10 +1,10 @@
 // Buildings in plan axes: moved, cleaned, and chosen (which neighbours are drawn).
-import { planBounds } from "./geometry.ts";
-import { clamp } from "./mathUtil.ts";
-import { pointInShape, polygonArea, polygonBounds, polygonCentroid, polygonOverlapsRect, signedArea, type Rect } from "./siteGeom.ts";
-import { clean } from "./siteMeshBuf.ts";
-import type { RoofShape, SiteBuilding, XY } from "./siteTypes.ts";
-import type { Plan } from "./types.ts";
+import { planBounds } from "./geometry";
+import { clamp } from "./mathUtil";
+import { pointInShape, polygonArea, polygonBounds, polygonCentroid, polygonOverlapsRect, signedArea, type Rect } from "./siteGeom";
+import { clean } from "./siteMeshBuf";
+import type { RoofShape, SiteBuilding, XY } from "./siteTypes";
+import type { Plan } from "./types";
 
 /** The building that holds the plan's flat is the owner's own block, which the plan already draws: not drawn unless this is true. */
 const SHOW_HOST_BUILDING = false;

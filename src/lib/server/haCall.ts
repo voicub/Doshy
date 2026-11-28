@@ -1,9 +1,9 @@
 // The one way the server calls a Home Assistant service: the body is checked against the allowlist in src/lib/haService.ts (and bounded by the entity's own
 // limits) before anything leaves. The route POST /api/ha/service and the dawn automation both go through here. `fetchHa` is `ha` from src/lib/haServer.ts
 // in production and a fake in tests, so a test can never reach a real Home Assistant.
-import { errorMessage } from "../guards.ts";
-import { ENTITY_ID, needsAttrs, needsExisting, validateService, type ServiceAttrs } from "../haService.ts";
-import { ttlCache, type TtlCache } from "./ttlCache.ts";
+import { errorMessage } from "@/lib/guards";
+import { ENTITY_ID, needsAttrs, needsExisting, validateService, type ServiceAttrs } from "@/lib/haService";
+import { ttlCache, type TtlCache } from "./ttlCache";
 
 export type HaFetch = (path: string, init?: RequestInit) => Promise<Response>;
 type CallResult = { ok: true } | { ok: false; status: number; error: string };

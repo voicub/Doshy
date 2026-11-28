@@ -1,5 +1,5 @@
-import type { BodyStyle, CarSpec, Roofline, WheelStyle } from "./cars.ts";
-import { designOf } from "./cars.design.ts";
+import type { BodyStyle, CarSpec, Roofline, WheelStyle } from "./cars";
+import { designOf } from "./cars.design";
 
 // Design parameters of a car: what makes a model recognisable beyond its size and body style (the face, the tail lamps, the pillars,
 // the wheels). Every field is optional input; `resolveDesign` fills the gaps from the body style, so a model without researched data

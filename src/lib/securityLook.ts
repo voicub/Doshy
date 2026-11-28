@@ -1,7 +1,7 @@
-import { roomAtLevel } from "./geometry.ts";
-import type { HAState } from "./ha.ts";
-import { levelIdOf } from "./levels.ts";
-import type { Item, Plan } from "./types.ts";
+import { roomAtLevel } from "./geometry";
+import type { HAState } from "./ha";
+import { levelIdOf } from "./levels";
+import type { Item, Plan } from "./types";
 
 /** How a security device's glow part looks for its entity's state: colour, brightness 0..1 and pulse rate (Hz, 0 = steady). */
 export type Look = { level: number; rgb: [number, number, number]; pulse: number };

@@ -9,7 +9,7 @@ import { NowPlaying, RemoteSection, SeekBar, SourceSection, TransportRow, Volume
 import { patchState } from "./serviceActions";
 import usePlexCommands from "./usePlexCommands";
 import { PROGRESS_TICK_MS } from "./mediaUi";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import "./PlexCard.css";
 import DeviceGlyph from "./DeviceGlyph";
 

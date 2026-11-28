@@ -3,17 +3,17 @@
 // calls `cover.close_cover` / `cover.open_cover` on that cover, through the same validated path as POST /api/ha/service (src/lib/server/haCall.ts).
 // Started once from src/instrumentation.ts. What it remembers, and the last thing it did per curtain, lives in the settings table (key below).
 import type { DatabaseSync } from "node:sqlite";
-import { errorMessage } from "../guards.ts";
-import { curtainLayers } from "../curtain.ts";
-import { decide, type CoverReading, type Memory, type Rule, type SunReading } from "../curtainAuto.ts";
-import { homeOfPlan, homesExist } from "../db/connections.ts";
-import { getDb } from "../db/connection.ts";
-import { defaultDashboardId } from "../db/dashboards.ts";
-import { getPlan, getPlanRev } from "../db/plans.ts";
-import { setSettings } from "../db/settings.ts";
-import { one } from "../db/sql.ts";
-import { haFor, resolveHaIn } from "../haServer.ts";
-import { callHaService, type HaFetch } from "./haCall.ts";
+import { errorMessage } from "@/lib/guards";
+import { curtainLayers } from "@/lib/curtain";
+import { decide, type CoverReading, type Memory, type Rule, type SunReading } from "@/lib/curtainAuto";
+import { homeOfPlan, homesExist } from "@/lib/db/connections";
+import { getDb } from "@/lib/db/connection";
+import { defaultDashboardId } from "@/lib/db/dashboards";
+import { getPlan, getPlanRev } from "@/lib/db/plans";
+import { setSettings } from "@/lib/db/settings";
+import { one } from "@/lib/db/sql";
+import { haFor, resolveHaIn } from "@/lib/haServer";
+import { callHaService, type HaFetch } from "./haCall";
 
 export const KEY = "curtain-automation";
 export const TICK_MS = 60_000;

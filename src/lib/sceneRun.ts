@@ -1,9 +1,9 @@
 // Validation of POST /api/ha/scene: a list of service calls (a scene), every one held to the same strict rules as POST /api/ha/service, plus the two services only
 // a scene may start (scene.turn_on, script.turn_on, no arguments) and a guard that keeps garage doors and gates out of any batch. Pure: no I/O.
-import { isRecord } from "./guards.ts";
-import { ENTITY_ID, validateService } from "./haService.ts";
-import { movableCover } from "./sceneDevices.ts";
-import type { HAState } from "./ha.ts";
+import { isRecord } from "./guards";
+import { ENTITY_ID, validateService } from "./haService";
+import { movableCover } from "./sceneDevices";
+import type { HAState } from "./ha";
 
 export const MAX_ACTIONS = 40;
 

@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry } from "three";
-import { type Rng, type V3 } from "./mathUtil.ts";
+import { type Rng, type V3 } from "./mathUtil";
 
 /** uv of solid-colour surfaces (bark, cores, rocks): the centre of atlas tile 0 (top-left of the 8 x 8 atlas), which is opaque white. Builders pass [0.5, 0.5] for it. */
 const SOLID_UV: [number, number] = [0.0625, 0.9375]; // = [0.5 / ATLAS_COLS, 1 - 0.5 / ATLAS_ROWS]

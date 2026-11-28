@@ -72,7 +72,7 @@ For gas, the dialog always shows: "If you suspect gas, smoke or carbon monoxide,
 - `src/lib/utilitiesEditor.ts`: snapping and hit-testing for the plan editor; `src/components/plan/UtilityLayer.tsx`, `UtilityBar.tsx`, `UtilityUi.ts` are the tool.
 - `src/components/ui/UtilityShutoffDialog.tsx`, `utilitySafetyUi.ts` (request store, `housey:shutoff` event: it only opens a review), `UtilityAlertStep.tsx`; `src/components/scene/PipesLayer.tsx` draws the highlight.
 - Invariants: no valve call without the confirm click; recheck plan, home and link right before each call; `assertLive()` blocks replay; external requests resolve only to a placed sensor or room, never an arbitrary valve.
-- Tests: `src/lib/utilities.test.ts`, `utilitiesSafety.test.ts`, `utilitiesEditor.test.ts`.
+- Tests: `test/lib/utilities.test.ts`, `utilitiesSafety.test.ts`, `utilitiesEditor.test.ts`.
 
 ## Not verified
 

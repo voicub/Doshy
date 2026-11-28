@@ -6,10 +6,10 @@ import { FAMILY_HINTS, familyOf, powerSensorFor, runLabel, runStatus, suggestPlu
 import type { HAState } from "@/lib/ha";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import { useRecentWatts } from "../scene/useItemLive";
-import EntityPicker from "../ui/EntityPicker";
+import { useRecentWatts } from "@/components/scene/useItemLive";
+import EntityPicker from "@/components/ui/EntityPicker";
 import { withParams } from "./itemParams";
-import MonoLabel from "../ui/MonoLabel";
+import MonoLabel from "@/components/ui/MonoLabel";
 import "./PlugLink.css";
 
 const MAX_W = 3000; // right end of the slider; the scale is logarithmic so 5 W and 2 kW are both easy to set

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { StashEntry } from "./planStash.ts";
+import type { StashEntry } from "./planStash";
 
 /** What the Saved / Offline glyph, the "two versions" choice and the "we kept your previous plan" banner show. Written by src/lib/dbClient (and the model uploads); read by src/components/ui/SyncStatus. */
 type SyncPhase = "idle" | "saving" | "saved" | "offline" | "error";

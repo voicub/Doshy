@@ -1,8 +1,8 @@
-import type { Def, Part } from "../catalog";
-import type { Opt } from "../partsKit.ts";
-import { b, cy, sp } from "../partsKit.ts";
-import { cx, cz, rod, el, ring, range, PI, gd, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, CREAM, TERRA, GOLD, SAND, RATTAN, TEAK, GLASS } from "./kit.ts";
-import { FURNITURE2 } from "./furniture2.ts";
+import type { Def, Part } from "@/lib/catalog";
+import type { Opt } from "@/lib/partsKit";
+import { b, cy, sp } from "@/lib/partsKit";
+import { cx, cz, rod, el, ring, range, PI, gd, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, CREAM, TERRA, GOLD, SAND, RATTAN, TEAK, GLASS } from "./kit";
+import { FURNITURE2 } from "./furniture2";
 
 // Garden furniture: dining sets, bistro, lounge sets, daybeds, loungers, parasols (pergola, heaters, kitchens, tubs, sheds: furniture2.ts).
 type O = Opt;

@@ -3,7 +3,7 @@
 // fetched again, so deleting any of it is always safe. Node's type stripping loads this file in tests: .ts imports.
 import { mkdir, readdir, readFile, rename, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { evictionPlan, type CacheFile } from "../siteTiles.ts";
+import { evictionPlan, type CacheFile } from "@/lib/siteTiles";
 
 /** File names that are safe to join onto the folder: no separators, no dot-only names. */
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/;

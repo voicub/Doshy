@@ -1,6 +1,6 @@
-import { CATALOG } from "./catalog.ts";
-import { findLevel, levelIdOf, sortedLevels } from "./levels.ts";
-import type { Item, Level, Plan, Pt, SlabVoid } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { findLevel, levelIdOf, sortedLevels } from "./levels";
+import type { Item, Level, Plan, Pt, SlabVoid } from "./types";
 
 /** Room left around a stair footprint in the floor it climbs through (m). */
 export const STAIR_CLEARANCE = 0.05;

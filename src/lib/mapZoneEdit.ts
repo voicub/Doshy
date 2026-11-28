@@ -1,6 +1,6 @@
 // Pure helpers for the zone editor: what the form holds, what actually changed, and the plain sentence for a zone that cannot be edited.
 // The node test runner loads this file directly.
-import { DEFAULT_ZONE_RADIUS, RADIUS_MAX, RADIUS_MIN, type ZoneFields, type ZoneRow } from "./mapZones.ts";
+import { DEFAULT_ZONE_RADIUS, RADIUS_MAX, RADIUS_MIN, type ZoneFields, type ZoneRow } from "./mapZones";
 
 export const fieldsOf = (z: ZoneRow): ZoneFields => ({ name: z.name, latitude: z.latitude, longitude: z.longitude, radius: z.radius, passive: z.passive, icon: z.icon });
 

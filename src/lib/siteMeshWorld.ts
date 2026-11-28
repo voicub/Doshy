@@ -1,10 +1,10 @@
 // Flat ground cover in plan axes: road and river ribbons, water polygons, and the ground with ponds dug in.
-import { pointInShape, polygonCentroid } from "./siteGeom.ts";
-import { hexOr, type RGB } from "./siteMeshBase.ts";
-import { NO_UV, UP, newBuf, push, clean, triangulate, type Buf } from "./siteMeshBuf.ts";
-import type { V3 } from "./mathUtil.ts";
-import { insideAny, type GroundFn } from "./siteMeshGround.ts";
-import type { RoadKind, SiteArea, SiteRoad, XY } from "./siteTypes.ts";
+import { pointInShape, polygonCentroid } from "./siteGeom";
+import { hexOr, type RGB } from "./siteMeshBase";
+import { NO_UV, UP, newBuf, push, clean, triangulate, type Buf } from "./siteMeshBuf";
+import type { V3 } from "./mathUtil";
+import { insideAny, type GroundFn } from "./siteMeshGround";
+import type { RoadKind, SiteArea, SiteRoad, XY } from "./siteTypes";
 
 const ASPHALT: RGB = hexOr("#4b4e53");
 const ROAD_STYLE: Record<RoadKind, { color: RGB; width: number }> = {

@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { withMaterials } from "./partsKit.ts";
-import { BLACK, DARK, GREY, LGREY, STEEL, WHITE, WOOD, b, cx, cy, cz, sp } from "./partKit.ts";
+import { withMaterials } from "./partsKit";
+import { BLACK, DARK, GREY, LGREY, STEEL, WHITE, WOOD, b, cx, cy, cz, sp } from "./partKit";
 
 // Home Assistant sensors as small devices, at their real size (3-10 cm). Every one carries a glowing LED (or display) so it stays readable:
 // ItemMesh lights it in the colour of the linked sensor's state (src/lib/sensors.ts) and SensorFx adds the badge, radar rings, halo and drips.

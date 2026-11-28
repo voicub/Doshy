@@ -1,8 +1,8 @@
 // Which procedural PBR texture (src/components/scene/pbr.ts) dresses each wall style and floor kind, how many metres one tile covers and how strong its relief is.
 // A style missing here keeps today's flat voxel texture at every quality tier (glass, fences, hedges, artificial turf's cousins...).
-import type { PbrKind } from "./materialsPbr.ts";
-import type { TileOpts } from "./pbrTiles.ts";
-import type { FloorKind, WallStyle } from "./types.ts";
+import type { PbrKind } from "./materialsPbr";
+import type { TileOpts } from "./pbrTiles";
+import type { FloorKind, WallStyle } from "./types";
 
 type ShellTex = PbrKind;
 type ShellOpts = Omit<TileOpts, "normal" | "seed">;

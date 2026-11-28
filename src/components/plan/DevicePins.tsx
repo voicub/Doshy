@@ -2,10 +2,10 @@
 import { iconOf } from "@/lib/deviceIcons";
 import { useStore } from "@/lib/store";
 import type { Item } from "@/lib/types";
-import { iconComponent } from "../ui/deviceIcons";
-import { domainIcon } from "../ui/domainIcon";
-import MdiGlyph from "../ui/MdiGlyph";
-import { useItemIcon } from "../ui/useItemIcon";
+import { iconComponent } from "@/components/ui/deviceIcons";
+import { domainIcon } from "@/components/ui/domainIcon";
+import MdiGlyph from "@/components/ui/MdiGlyph";
+import { useItemIcon } from "@/components/ui/useItemIcon";
 
 /** Device pins use nested SVG, not HTML, so plan exports and zooming preserve the drawing. */
 function Pin({ item, px }: { item: Item; px: number }) {

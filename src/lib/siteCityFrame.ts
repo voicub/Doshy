@@ -7,7 +7,7 @@
 //  - With a tile range, tile (x, y) is placed at `((x - x0) * 2, -(y - y0) * 2)` where (x0, y0) is the FIRST tile (north-west), so the OBJ's (0, 0) is the centre of
 //    the north-west tile. `--offsetx/--offsety` (never passed by us) would add to that.
 // Pure. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { latLonToSite, metresPerDegree, tileCorner, type LatLon } from "./geo.ts";
+import { latLonToSite, metresPerDegree, tileCorner, type LatLon } from "./geo";
 
 /** Metres from the Earth's centre in Web Mercator (the spherical radius it uses) times pi. */
 const HALF_CIRCUMFERENCE = Math.PI * 6378137;

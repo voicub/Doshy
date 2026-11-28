@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import type { V3 } from "./mathUtil.ts";
+import type { V3 } from "./mathUtil";
 
 /** The floor slab is this thick (RoomFloor): anything lower than its top is buried, so thin pieces are raised onto it. */
 export const FLOOR_T = 0.06;

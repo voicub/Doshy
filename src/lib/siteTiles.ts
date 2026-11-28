@@ -1,6 +1,6 @@
 // Satellite tiles, pure parts: which provider (from env), which tiles may be asked for, what bytes are an image, how the disk cache is trimmed.
 // The route src/app/api/site/tile/[z]/[x]/[y] does the I/O. The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { SITE_TILE_MAX_ZOOM } from "./siteTypes.ts";
+import { SITE_TILE_MAX_ZOOM } from "./siteTypes";
 
 export const DEFAULT_TILE_URL = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const DEFAULT_TILE_CREDIT = "Imagery: Esri, Maxar, Earthstar Geographics";

@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { MathUtils } from "three";
 import { keepAlive } from "@/lib/framePacer";
 import { useStore } from "@/lib/store";
-import { cameraAzimuth } from "../facingState";
+import { cameraAzimuth } from "@/components/scene/facingState";
 import { SITE_U } from "./siteShader";
 
 const CUT_RATE = 5; // the neighbours sink and rise at the rate the home's roof lifts off (Roof.tsx FADE_RATE)

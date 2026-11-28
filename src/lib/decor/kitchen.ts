@@ -1,7 +1,7 @@
-import type { Def } from "../catalog.ts";
-import { BLACK, BRASS, DARKWOOD, OAK, WHITE, WOOD, b, cy, dims, piece, sp } from "./kit.ts";
-import { cabinet, fin } from "./storage.ts";
-import * as K from "../partsKit.ts";
+import type { Def } from "@/lib/catalog";
+import { BLACK, BRASS, DARKWOOD, OAK, WHITE, WOOD, b, cy, dims, piece, sp } from "./kit";
+import { cabinet, fin } from "./storage";
+import * as K from "@/lib/partsKit";
 
 const GAP = "#44464a";
 const STONE = "#e9e6e0";

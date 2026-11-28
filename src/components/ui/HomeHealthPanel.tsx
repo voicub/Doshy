@@ -6,7 +6,7 @@ import { useQuality } from "@/lib/quality";
 import { useStore } from "@/lib/store";
 import { levelIdOf } from "@/lib/levels";
 import type { Anomaly, SparkLine } from "@/lib/anomalyTypes";
-import { useItemFocus } from "../scene/itemFocus";
+import { useItemFocus } from "@/components/scene/itemFocus";
 import HudPanel from "./HudPanel";
 import "./homeHealth.css";
 

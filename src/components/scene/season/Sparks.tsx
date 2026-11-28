@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, NormalBlending, ShaderMaterial, type Points } from "three";
 import { keepAlive } from "@/lib/framePacer";
 import { useKnobs } from "@/lib/quality";
-import { isOrtho } from "../camera";
+import { isOrtho } from "@/components/scene/camera";
 
 /** Per-particle buffers a `step` fills each frame: world position, rgba (a <= 0 hides the particle) and size in metres. */
 type SparkBuf = { pos: Float32Array; col: Float32Array; size: Float32Array };

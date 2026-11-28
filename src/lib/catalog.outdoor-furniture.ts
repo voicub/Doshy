@@ -1,10 +1,10 @@
 import type { Def, Part } from "./catalog";
-import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, drawerFront, WOOD, MATT, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC, RUBBER, FAB } from "./partsKit.ts";
+import { b, cy, sp, turned, taperedLeg, cushion, pillow, seam, drawerFront, WOOD, MATT, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC, RUBBER, FAB } from "./partsKit";
 import {
   WATER, RED, GOLD, CREAM, ROOFC, FELT, SAND, ROPE, PINK, POST, TILE, SOILM, LEAFM, WATERM, GLASSM, SOIL,
   WHITE, BLACK, DARK, GREY, LGREY, OAK, DECK, TRUNK, C_STEEL, C_WOOD, C_STONE,
   def, el, ring, radial, cx, cz, rod, pipe, gable, gend,
-} from "./catalog.outdoor-kit.ts";
+} from "./catalog.outdoor-kit";
 
 // Outdoor furniture, grills, play equipment and garden utilities (the structures, plants and lights are in catalog.outdoor.ts).
 const ENAMEL = { tex: "metal", metal: 0.3, rough: 0.3 } as const; // porcelain-enamel grill bowl

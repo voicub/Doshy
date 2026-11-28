@@ -1,7 +1,7 @@
 // Home Assistant persons for the Map: list (states + storage), create, update, delete. Only the four person/* commands leave, and never `user_id` or `picture`.
-import { isRecord } from "../guards.ts";
-import { buildPersonRows, buildTrackers, parseDelete, parsePersonInput, personCreateCommand, personDeleteCommand, personListCommand, personUpdateCommand, type PersonRow, type PersonsReply } from "../mapZones.ts";
-import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared.ts";
+import { isRecord } from "@/lib/guards";
+import { buildPersonRows, buildTrackers, parseDelete, parsePersonInput, personCreateCommand, personDeleteCommand, personListCommand, personUpdateCommand, type PersonRow, type PersonsReply } from "@/lib/mapZones";
+import { MapError, gated, plainError, readStorage, type MapDeps } from "./haMapShared";
 
 const NOT_EDITABLE = "That person cannot be edited here: people from configuration.yaml are changed in Home Assistant (Settings, People).";
 /** `person/list` answers `{ storage, config }`; only `storage` can be changed. */

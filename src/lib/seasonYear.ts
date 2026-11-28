@@ -6,7 +6,7 @@
  * is, how far its leaves have turned, blossom, leaves in the air and on the ground, the lawn's growth and colour, and snow cover.
  * It changes by the day, so the scene reads it once per day and never per frame.
  */
-import { SEASONS, seasonPalette, type Season, type SeasonBlend, type SeasonPalette } from "./season.ts";
+import { SEASONS, seasonPalette, type Season, type SeasonBlend, type SeasonPalette } from "./season";
 
 const DAYS = 365;
 const DAY_MS = 86_400_000;

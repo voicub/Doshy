@@ -1,9 +1,9 @@
 // Browser-side client for our own /api/ha/* routes (the HA token never leaves the server).
-import { REQUEST_TIMEOUT_MS, timedOut, within } from "./requestTimeout.ts";
-import { noteStaleAnswer } from "./offlineStatus.ts";
-import { cachedAtOf } from "./swRules.ts";
-import { assertLive } from "./replayGate.ts";
-import { currentHome, haFetch, homeHeaders, homeKnown } from "./haHome.ts";
+import { REQUEST_TIMEOUT_MS, timedOut, within } from "./requestTimeout";
+import { noteStaleAnswer } from "./offlineStatus";
+import { cachedAtOf } from "./swRules";
+import { assertLive } from "./replayGate";
+import { currentHome, haFetch, homeHeaders, homeKnown } from "./haHome";
 export type HAState = {
   entity_id: string;
   state: string;

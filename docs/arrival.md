@@ -45,7 +45,7 @@ The server builds the automation itself from the checked recipe (`src/lib/automa
 - `src/lib/automationsArrival.ts`: `validateArrivalRecipe`, `describeArrivalRecipe`, `arrivalAutomationParts`, `choreographyRecipe`; wired through `src/lib/automations.ts`.
 - `src/components/ui/ArrivalSheet.tsx`, `ArrivalFields.tsx`, `ArrivalHost.tsx`, `arrivalUi.ts`; entries in `ScenesPanel.tsx` and `sceneCommands.ts`.
 - Invariants: the browser sends a recipe, never raw YAML; the departure check must keep treating `unknown` and `unavailable` as not away; no lock domain in `STEP_DOMAINS`; the preview must stay behind `setReplaying`.
-- Tests: `src/lib/arrival.test.ts`, `arrivalOrder.test.ts`, `automationsArrival.test.ts` (`arrivalFixture.ts` builds plans).
+- Tests: `test/lib/arrival.test.ts`, `arrivalOrder.test.ts`, `automationsArrival.test.ts` (`arrivalFixture.ts` builds plans).
 
 ## Not verified
 

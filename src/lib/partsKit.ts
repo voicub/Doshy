@@ -1,7 +1,7 @@
 // Small helpers for authoring catalog parts with the realism fields (bevel, tex, rough, metal, lathe, detail; see `Part` in catalog.ts).
 // Pure data builders: every helper returns plain `Part` objects, so catalog files keep their shape and nothing here touches three.js.
 // Coordinates are metres, local to the footprint centre; y is the part's centre height above the floor (a lathe's `y` is its BASE, see `turned`).
-import type { Part } from "./catalog.ts";
+import type { Part } from "./catalog";
 
 export type Opt = Partial<Omit<Part, "p" | "s" | "c">>;
 

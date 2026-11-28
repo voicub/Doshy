@@ -1,9 +1,9 @@
 // The floor photo textures inside a plan file (`floorPhotos`: for each texture id its type and bytes as base64), so a plan exported on one install shows its photo floors
 // on another. Same idea as the floor plan picture (src/lib/planTraceFile.ts). This is the checking; reading and writing the bytes is src/components/ui/floorPhotoFileIO.ts. Pure.
 // The node test runner loads this file directly: .ts import extensions.
-import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIds } from "./floorPhoto.ts";
-import { isRecord } from "./guards.ts";
-import type { Plan } from "./types.ts";
+import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIds } from "./floorPhoto";
+import { isRecord } from "./guards";
+import type { Plan } from "./types";
 
 /** What the resource store accepts for a floor texture (src/lib/db/resources.ts). */
 export const FLOOR_PHOTO_MIMES = ["image/webp", "image/png"] as const;

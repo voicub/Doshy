@@ -1,10 +1,10 @@
 // What the automations Home Assistant already has do to devices at set times, so the routine finder does not suggest what exists. Reads automation configs (Doshy's and the
 // owner's, classic and new key names) and keeps only: which device, which verbs, at which times or sun offsets, and which sensors start it. Pure: no fetch (the route does that).
-import { ENTITY_ID } from "../timeline.ts";
-import { isRecord } from "../guards.ts";
-import { DOMAIN_VERBS, domainOf, type Verb } from "../deviceAction.ts";
-import { verbsOfService } from "../routinesCovered.ts";
-import type { Covered } from "../routinesWire.ts";
+import { ENTITY_ID } from "@/lib/timeline";
+import { isRecord } from "@/lib/guards";
+import { DOMAIN_VERBS, domainOf, type Verb } from "@/lib/deviceAction";
+import { verbsOfService } from "@/lib/routinesCovered";
+import type { Covered } from "@/lib/routinesWire";
 
 const MAX_NODES = 400;
 const MAX_DEPTH = 8;

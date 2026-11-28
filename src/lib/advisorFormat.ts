@@ -1,5 +1,5 @@
 // How the advisor says numbers: amounts in the chosen currency, temperatures in the chosen unit, times on the home's clock. Plain words, no formatting library. Pure.
-import { toDisplayTemp, type AdvisorSettings } from "./advisorSettings.ts";
+import { toDisplayTemp, type AdvisorSettings } from "./advisorSettings";
 
 export type Fmt = {
   zone: string;

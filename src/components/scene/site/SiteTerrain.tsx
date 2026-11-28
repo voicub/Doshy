@@ -11,8 +11,8 @@ import { useSky } from "@/lib/useSky";
 import { PAINT_PX, paintAreas } from "./groundPaint";
 import { useKnobs, useQuality } from "@/lib/quality";
 import { groundGain, groundSurface } from "@/lib/groundLook";
-import { macroTexture } from "../groundMacro";
-import { pbrTexture } from "../pbr";
+import { macroTexture } from "@/components/scene/groundMacro";
+import { pbrTexture } from "@/components/scene/pbr";
 import { groundUniforms, patchSiteMaterial } from "./siteShader";
 import type { SiteWorld } from "./siteWorld";
 

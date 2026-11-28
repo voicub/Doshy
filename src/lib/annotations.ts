@@ -1,9 +1,9 @@
 // Notes, arrows, dimension lines and "zones to remember" stored in `plan.annotations`. Pure: reading them safely out of a saved plan, and the three edits
 // (add, change, remove) the editor and the store use. The node test runner loads this file directly: .ts import extensions.
-import type { Annotation, AnnotationKind } from "./designTypes.ts";
-import { isRecord } from "./guards.ts";
-import { COLOR_RE } from "./planIdentity.ts";
-import type { Plan, Pt } from "./types.ts";
+import type { Annotation, AnnotationKind } from "./designTypes";
+import { isRecord } from "./guards";
+import { COLOR_RE } from "./planIdentity";
+import type { Plan, Pt } from "./types";
 
 export const ANNOTATION_KINDS: readonly AnnotationKind[] = ["note", "arrow", "dimension", "zone"];
 /** More than this is not a plan anyone drew by hand; it also keeps a hostile file from filling the plan row. */

@@ -25,7 +25,7 @@ Saved plans keep loading: all the settings are optional entries in the piece's `
 
 ## Automatic dawn rule
 
-A window curtain has a **sheer** layer (the light net) and a **sun-blocking** layer (the heavy velvet). The sun-blocking layer can close by itself at dawn, even when no browser is open: the dashboard *server* does it (`src/lib/server/curtainAutomation.ts`, started from `src/instrumentation.ts`). Pure decisions live in `src/lib/curtainAuto.ts`; the tests (`src/lib/curtainAuto.test.ts`, `src/lib/server/curtainAutomation.test.ts`) use a fake Home Assistant and a fake clock, never the real one.
+A window curtain has a **sheer** layer (the light net) and a **sun-blocking** layer (the heavy velvet). The sun-blocking layer can close by itself at dawn, even when no browser is open: the dashboard *server* does it (`src/lib/server/curtainAutomation.ts`, started from `src/instrumentation.ts`). Pure decisions live in `src/lib/curtainAuto.ts`; the tests (`test/lib/curtainAuto.test.ts`, `test/lib/server/curtainAutomation.test.ts`) use a fake Home Assistant and a fake clock, never the real one.
 
 ### How it works
 

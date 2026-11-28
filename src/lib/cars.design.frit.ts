@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // French / Italian / Opel group: Renault, Dacia, Peugeot, Citroen, Opel, Fiat, Alfa Romeo.
 // Renault: C-shaped daytime lamps in angular headlamps, big diamond mid-grille. Dacia: Y-shaped lamp signature. Peugeot: upright lion grille (dark

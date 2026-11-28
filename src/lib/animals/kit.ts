@@ -1,7 +1,7 @@
-import type { Def, Part } from "../catalog";
-import type { Bone, CritterSpec, Role } from "../critters.ts";
-import type { V3 } from "../mathUtil.ts";
-import { b, bounds, cy, sp } from "../partKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import type { Bone, CritterSpec, Role } from "@/lib/critters";
+import type { V3 } from "@/lib/mathUtil";
+import { b, bounds, cy, sp } from "@/lib/partKit";
 
 // Building blocks for animals: a rig collects parts and the bones that move them (src/lib/critters.ts), `limb` draws a round bar between two points,
 // `animal` fits the footprint round the result. Left (L) is +x, right (R) is -x, front is +z.

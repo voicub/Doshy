@@ -1,7 +1,7 @@
-import type { BodyStyle, Roofline } from "./cars.ts";
-import { carId } from "./cars.ts";
-import { CAR_TABLE } from "./cars.data.ts";
-import { BRAND_DESIGNS, MODEL_DESIGNS } from "./cars.design.data.ts";
+import type { BodyStyle, Roofline } from "./cars";
+import { carId } from "./cars";
+import { CAR_TABLE } from "./cars.data";
+import { BRAND_DESIGNS, MODEL_DESIGNS } from "./cars.design.data";
 
 // CAR DESIGN: what makes a model recognisable, as PARAMETERS for the 3D generator (never geometry). The generator reads `designOf(id)`.
 // Facts are public specifications and our own descriptions of each model's styling; no images or text are copied, no logos are drawn.

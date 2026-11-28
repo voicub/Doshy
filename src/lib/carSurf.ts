@@ -1,7 +1,7 @@
-import { Mesh, cross, sub, unit } from "./carBuilder.ts";
-import { clamp, lerp, type V3 } from "./mathUtil.ts";
-import type { Frame } from "./carFrame.ts";
-import type { PlateEnd } from "./plate.ts";
+import { Mesh, cross, sub, unit } from "./carBuilder";
+import { clamp, lerp, type V3 } from "./mathUtil";
+import type { Frame } from "./carFrame";
+import type { PlateEnd } from "./plate";
 
 // The lofted body as a queryable surface, and the helpers that lay trim (glass, lights, shut lines) on it.
 // Everything is asked for the car's left side (+x); the caller mirrors it with `Mesh.both`.

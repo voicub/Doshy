@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // Japanese brands (A): Toyota, Honda, Mazda, Suzuki, Subaru. The generation of each row is fixed by the length / wheelbase in cars.data.ts.
 // sources:

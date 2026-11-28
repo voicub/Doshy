@@ -1,5 +1,5 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp } from "../partKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp } from "@/lib/partKit";
 
 // Pets that live in a case: hamster cage with a running wheel, fish tank. Plain parts, no wandering. Metres.
 

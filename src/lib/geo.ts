@@ -1,7 +1,7 @@
 // Geography for the "Site" feature: latitude/longitude <-> metres about the site's centre, site axes <-> plan axes, and slippy-map tile maths.
 // Pure (no DOM, no three.js). The node test runner loads this file directly: imports carry a .ts extension or are type-only.
 // An equirectangular projection about the centre is exact enough at the site's size (<= 600 m: well under a centimetre of error per kilometre^2).
-import type { Site, XY } from "./siteTypes.ts";
+import type { Site, XY } from "./siteTypes";
 
 export type LatLon = { lat: number; lon: number };
 const RAD = Math.PI / 180;

@@ -1,6 +1,6 @@
 // Pure: the life of an alert on one screen: new, acknowledged, snoozed, gone. `deriveAlerts` (src/lib/alerts.ts) says what is wrong now; this remembers what the owner
 // already answered. An alert that clears is forgotten, so the same problem coming back later is new again (banner, camera and inbox note all fire once more).
-import type { Alert, AlertMode } from "./alerts.ts";
+import type { Alert, AlertMode } from "./alerts";
 
 export type Life = {
   /** Ids seen in the last pass: what is already "started". */

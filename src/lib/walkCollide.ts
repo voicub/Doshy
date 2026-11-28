@@ -5,13 +5,13 @@
 // furniture footprints (not rugs, not pieces on the wall or high up, not animals) and by holes in the floor; they slide along what stops them. Stairs are ramps: walk
 // into the foot of a staircase and the floor rises to the next storey (or down a basement stair); the steps of a raised house's front door work the same way.
 // ponytail: a turning staircase (L, U, winder, spiral) is climbed in a straight line over its footprint, so the eye's height does not follow its treads exactly.
-import { CATALOG, type Def } from "./catalog.ts";
-import { WALL_T, planBounds, wallLen } from "./geometry.ts";
-import { clamp } from "./mathUtil.ts";
-import { findLevel, levelIdOf, onLevel, sortedLevels } from "./levels.ts";
-import { hallwayOf, hallwayToPlan, entrySteps, type Hallway } from "./hallway.ts";
-import { levelAbove, levelBelow } from "./voids.ts";
-import type { Item, Opening, Plan, Wall } from "./types.ts";
+import { CATALOG, type Def } from "./catalog";
+import { WALL_T, planBounds, wallLen } from "./geometry";
+import { clamp } from "./mathUtil";
+import { findLevel, levelIdOf, onLevel, sortedLevels } from "./levels";
+import { hallwayOf, hallwayToPlan, entrySteps, type Hallway } from "./hallway";
+import { levelAbove, levelBelow } from "./voids";
+import type { Item, Opening, Plan, Wall } from "./types";
 
 /** The person's width: a circle of this radius (m). */
 export const WALK_RADIUS = 0.25;

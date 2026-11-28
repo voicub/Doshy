@@ -1,8 +1,8 @@
-import { ApiError, NetError, saveVersion } from "./dbApi.ts";
-import { takeField } from "./dbMerge.ts";
-import { read, store } from "./localCopy.ts";
-import { belongsTo, listStash, markSeen, readStash, stashPlan, unseenStash, type StashEntry } from "./planStash.ts";
-import { useSync } from "./syncStatus.ts";
+import { ApiError, NetError, saveVersion } from "./dbApi";
+import { takeField } from "./dbMerge";
+import { read, store } from "./localCopy";
+import { belongsTo, listStash, markSeen, readStash, stashPlan, unseenStash, type StashEntry } from "./planStash";
+import { useSync } from "./syncStatus";
 
 /**
  * The plans this device kept before replacing them (see src/lib/planStash): keeping them, sending them to the server as saved versions, and the banner.

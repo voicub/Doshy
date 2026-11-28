@@ -2,7 +2,7 @@ import type { Part } from "./catalog";
 
 // Shared helpers for the appliance catalogs (catalog.appliances*.ts). Coordinates follow src/lib/catalog.ts:
 // metres, local to the footprint centre, y = part centre height, back = -z, front = +z.
-import { b as pb, cy as pcy, sp as psp, type Opt, WOOD, PLASTIC, CERAMIC, STEEL as MSTEEL, CHROME as MCHROME, LACQUER } from "./partsKit.ts";
+import { b as pb, cy as pcy, sp as psp, type Opt, WOOD, PLASTIC, CERAMIC, STEEL as MSTEEL, CHROME as MCHROME, LACQUER } from "./partsKit";
 export type { Opt };
 
 // Colour -> material class, so every appliance part gets a texture/roughness without repeating it on each line; explicit options win.

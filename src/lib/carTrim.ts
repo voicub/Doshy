@@ -1,7 +1,7 @@
-import { Mesh, roundPolyline } from "./carBuilder.ts";
-import { clamp, lerp, type V3 } from "./mathUtil.ts";
-import type { Frame } from "./carFrame.ts";
-import { type Ctx, type Pt, mirrored, oneSide, patch, rod, strip } from "./carSurf.ts";
+import { Mesh, roundPolyline } from "./carBuilder";
+import { clamp, lerp, type V3 } from "./mathUtil";
+import type { Frame } from "./carFrame";
+import { type Ctx, type Pt, mirrored, oneSide, patch, rod, strip } from "./carSurf";
 
 // Everything that sits on the body sides and roof: glass, window frames, rails, mirrors, wipers, spoiler, shut lines, handles,
 // sill cladding and wheel-arch mouldings, charge flap, the pickup bed and the convertible cockpit. Written for the left side, mirrored.

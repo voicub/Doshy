@@ -9,7 +9,7 @@ import { minPartWidth, minProxySize, type Cycle } from "@/lib/pickMath";
 import { behind, rankItems, type Cand, type Extra } from "@/lib/pickRank";
 import { useStore } from "@/lib/store";
 import type { Pt } from "@/lib/types";
-import { isOrtho } from "../camera";
+import { isOrtho } from "@/components/scene/camera";
 import { useEditUi } from "./editStore";
 import { useFlowUi } from "./flowUi";
 import { boxOf } from "./Outlines";

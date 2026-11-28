@@ -11,9 +11,9 @@ import { useDisplay } from "@/lib/displayStore";
 import { usePressure } from "@/lib/usePressure";
 import { useSky } from "@/lib/useSky";
 import { homeText, openText, powerText, pressureLine, weatherText } from "@/lib/wallFacts";
-import { useCalendar } from "../ui/calendarStore";
-import { WEATHER_ICON } from "../ui/TelemetryBar";
-import { useNow } from "../useNow";
+import { useCalendar } from "@/components/ui/calendarStore";
+import { WEATHER_ICON } from "@/components/ui/TelemetryBar";
+import { useNow } from "@/components/useNow";
 
 const CLOCK_TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second
 

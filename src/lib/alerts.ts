@@ -1,12 +1,12 @@
 // Pure: which things in the home need attention right now, worked out from the plan's linked entities and the Home Assistant states. Nothing is remembered here:
 // a problem that clears simply stops being listed. Acknowledging, snoozing and the camera are in src/lib/alertsQueue.ts / src/lib/alertsStore.ts. The node test runner loads this file directly.
-import { domainOf, type HAState } from "./ha.ts";
-import { isRecord } from "./guards.ts";
-import { roomAtLevel } from "./geometry.ts";
-import { levelIdOf } from "./levels.ts";
-import { openingRooms } from "./openings.ts";
-import type { Opening, Plan } from "./types.ts";
-import { stormWarning, type PressureReading, type Tendency } from "./pressure.ts";
+import { domainOf, type HAState } from "./ha";
+import { isRecord } from "./guards";
+import { roomAtLevel } from "./geometry";
+import { levelIdOf } from "./levels";
+import { openingRooms } from "./openings";
+import type { Opening, Plan } from "./types";
+import { stormWarning, type PressureReading, type Tendency } from "./pressure";
 
 export type AlertKind = "leak" | "smoke" | "gas" | "co" | "door_open" | "window_open" | "intrusion" | "problem" | "anomaly" | "weather";
 export type Severity = "critical" | "warning" | "info";

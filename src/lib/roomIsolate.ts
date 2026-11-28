@@ -1,14 +1,14 @@
 // Pure: Room mode ("enter a room"). Which room, which open-plan space, which items / doors / windows / sensors belong to it, which walls stay up,
 // which room comes next, and how the camera frames it. The node test runner loads this file directly, so imports carry a .ts extension.
 // 3D side: src/components/scene/RoomIsolate.tsx and the small visibility hooks in WallMesh / ItemMesh / Roof / Levels / DeclutterLayer.
-import { openingPoint } from "./geometry.ts";
-import { isFence } from "./fences.ts";
-import { findLevel, levelIdOf, onLevel } from "./levels.ts";
-import { openingRooms } from "./openings.ts";
-import { roomGroup } from "./planOps.ts";
-import type { V3 } from "./mathUtil.ts";
-import type { Item, Opening, Plan, Room, Wall } from "./types.ts";
-import { openZone, type Rect } from "./zones.ts";
+import { openingPoint } from "./geometry";
+import { isFence } from "./fences";
+import { findLevel, levelIdOf, onLevel } from "./levels";
+import { openingRooms } from "./openings";
+import { roomGroup } from "./planOps";
+import type { V3 } from "./mathUtil";
+import type { Item, Opening, Plan, Room, Wall } from "./types";
+import { openZone, type Rect } from "./zones";
 
 /** Everything Room mode shows: the footprint of the picked room (plus its alcoves, plus the open-plan space when asked) on one storey. */
 export type Zone = {

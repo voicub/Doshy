@@ -1,10 +1,10 @@
-import { isFence, restyleWall } from "./fences.ts";
-import { setFloorPhoto, type FloorPhoto } from "./floorPhoto.ts";
-import type { MaterialRef } from "./materialRef.ts";
-import { setFloorMaterial, withoutFaceMaterials } from "./planMaterials.ts";
-import { levelIdOf } from "./levels.ts";
-import { pillarAt } from "./pillars.ts";
-import type { FloorKind, Item, Plan, Pt, Room, Wall, WallStyle } from "./types.ts";
+import { isFence, restyleWall } from "./fences";
+import { setFloorPhoto, type FloorPhoto } from "./floorPhoto";
+import type { MaterialRef } from "./materialRef";
+import { setFloorMaterial, withoutFaceMaterials } from "./planMaterials";
+import { levelIdOf } from "./levels";
+import { pillarAt } from "./pillars";
+import type { FloorKind, Item, Plan, Pt, Room, Wall, WallStyle } from "./types";
 
 // ---- what things are made of ----------------------------------------------------------------------------------------
 

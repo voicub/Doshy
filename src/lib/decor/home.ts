@@ -1,7 +1,7 @@
-import type { Def, Part } from "../catalog.ts";
-import type { V3 } from "../mathUtil.ts";
-import { BLACK, BOOKC, BRASS, CREAM, DARKWOOD, DGREY, GLASS, LEAF2, METAL, OAK, PI, TERRA, WALNUT, WHITE, WOOD, b, books, cy, dims, discZ, piece, sp, strut } from "./kit.ts";
-import * as K from "../partsKit.ts";
+import type { Def, Part } from "@/lib/catalog";
+import type { V3 } from "@/lib/mathUtil";
+import { BLACK, BOOKC, BRASS, CREAM, DARKWOOD, DGREY, GLASS, LEAF2, METAL, OAK, PI, TERRA, WALNUT, WHITE, WOOD, b, books, cy, dims, discZ, piece, sp, strut } from "./kit";
+import * as K from "@/lib/partsKit";
 
 const BR: K.Opt = { tex: "metal", metal: 1, rough: 0.28 }; // polished brass
 const WAX: K.Opt = { tex: "paint", rough: 0.5, bevel: 0 };

@@ -1,11 +1,11 @@
 // The two recipes the Arrival sheet makes: "when someone arrives home, light the way in one light after another" and "when everybody has left, switch things off". Checked with the
 // same rules as every other recipe and as a scene: the calls go through src/lib/sceneRun.ts (only the offered services, garage doors and gates refused, numbers inside the device's own
 // limits), and nothing here can touch a lock: the lock domain is not one a step may name. Pure; src/lib/automations.ts wires these into validateRecipe, describeRecipe and buildAutomation.
-import { arrivalStepOf, DEFAULT_DEBOUNCE_S, MAX_ARRIVAL_STEPS, MAX_AWAY_MINUTES, MAX_DEPARTURE_DELAY_MINUTES, MAX_OFF_MINUTES, MAX_DEBOUNCE_S, MAX_SEQUENCE_MS, MIN_AWAY_MINUTES, sequenceMs, type ArrivalStep, type Choreography } from "./arrival.ts";
-import { isRecord } from "./guards.ts";
-import { ENTITY_ID } from "./haService.ts";
-import { checkBatch, MAX_ACTIONS, type KnownStates } from "./sceneRun.ts";
-import { inBatches, NAME_MAX, stepActions, stepOf, type SceneStep } from "./scenes.ts";
+import { arrivalStepOf, DEFAULT_DEBOUNCE_S, MAX_ARRIVAL_STEPS, MAX_AWAY_MINUTES, MAX_DEPARTURE_DELAY_MINUTES, MAX_OFF_MINUTES, MAX_DEBOUNCE_S, MAX_SEQUENCE_MS, MIN_AWAY_MINUTES, sequenceMs, type ArrivalStep, type Choreography } from "./arrival";
+import { isRecord } from "./guards";
+import { ENTITY_ID } from "./haService";
+import { checkBatch, MAX_ACTIONS, type KnownStates } from "./sceneRun";
+import { inBatches, NAME_MAX, stepActions, stepOf, type SceneStep } from "./scenes";
 
 export type ArrivalRecipe =
   | {

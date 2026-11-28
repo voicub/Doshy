@@ -6,11 +6,11 @@ import { activeLevelId, useStore } from "@/lib/store";
 import { swatchUrl } from "@/lib/textures";
 import type { FloorKind, WallStyle } from "@/lib/types";
 import { useVp } from "@/lib/useVp";
-import HudPanel from "../ui/HudPanel";
-import MonoLabel from "../ui/MonoLabel";
-import { useColourDrag } from "../ui/useColourDrag";
-import FloorPhotoMaker from "../ui/FloorPhotoMaker";
-import { MaterialBrowse } from "../lazyPanels";
+import HudPanel from "@/components/ui/HudPanel";
+import MonoLabel from "@/components/ui/MonoLabel";
+import { useColourDrag } from "@/components/ui/useColourDrag";
+import FloorPhotoMaker from "@/components/ui/FloorPhotoMaker";
+import { MaterialBrowse } from "@/components/lazyPanels";
 import { createPortal } from "react-dom";
 import "./PaintPanel.css";
 

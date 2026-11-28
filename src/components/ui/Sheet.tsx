@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { insetOf } from "@/lib/viewInset";
 import { afterDrag, TAP_PX, type SheetState } from "@/lib/sheet";
-import { useInsets } from "../scene/edit/insetStore";
+import { useInsets } from "@/components/scene/edit/insetStore";
 import { isTypingTarget } from "./isTypingTarget";
 import "./sheet.css";
 

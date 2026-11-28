@@ -1,6 +1,6 @@
 // Sun for the "Sunlight in this room" panel: clock time -> instant, sunrise / sunset, season dates, and the sun's direction in the plan's own frame.
 // The position itself comes from src/lib/sky.ts `sunPosition` (a simple Meeus model: about a quarter of a degree, no refraction). Pure: no React, no browser globals.
-import { sunPosition } from "./sky.ts";
+import { sunPosition } from "./sky";
 
 export type Place = { lat: number; lon: number };
 /** What src/lib/sky.ts `computeSky` assumes when Home Assistant has no home position. */

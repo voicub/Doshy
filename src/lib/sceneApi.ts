@@ -1,11 +1,11 @@
 // Browser side of POST /api/ha/scene and /api/ha/automation (the Home Assistant token never leaves the server).
-import { isRecord } from "./guards.ts";
-import { haFetch } from "./haHome.ts";
-import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout.ts";
-import { assertLive } from "./replayGate.ts";
-import { inBatches, type SceneAction } from "./scenes.ts";
-import type { Recipe } from "./automations.ts";
-import type { DoshyAutomation } from "./server/haAutomation.ts";
+import { isRecord } from "./guards";
+import { haFetch } from "./haHome";
+import { REQUEST_TIMEOUT_MS, within } from "./requestTimeout";
+import { assertLive } from "./replayGate";
+import { inBatches, type SceneAction } from "./scenes";
+import type { Recipe } from "./automations";
+import type { DoshyAutomation } from "./server/haAutomation";
 
 export type ActionResult = { ok: boolean; error?: string };
 

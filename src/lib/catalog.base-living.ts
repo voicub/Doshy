@@ -1,6 +1,6 @@
 // Living + Bedroom base kinds (moved out of catalog.ts and upgraded with the realism fields: bevel, tex, lathe, detail; see `Part`).
-import { BLACKBROWN, bookRow, CREAM, CUSHION, DARK, FABRIC, finish, legs, LEAF2, METAL, OAK, ORANGE, PI2, SEAM, WHITE } from "./catalog.base-kit.ts";
-import { b, bowlProfile, cushion, cy, drawerFront, FAB, LEATHER, MATT, pillow, RUBBER, seam, sp, STEEL, taperedLegs, turned, vaseProfile, WOOD, GLOSS, LACQUER, PLASTIC, BLACK_METAL } from "./partsKit.ts";
+import { BLACKBROWN, bookRow, CREAM, CUSHION, DARK, FABRIC, finish, legs, LEAF2, METAL, OAK, ORANGE, PI2, SEAM, WHITE } from "./catalog.base-kit";
+import { b, bowlProfile, cushion, cy, drawerFront, FAB, LEATHER, MATT, pillow, RUBBER, seam, sp, STEEL, taperedLegs, turned, vaseProfile, WOOD, GLOSS, LACQUER, PLASTIC, BLACK_METAL } from "./partsKit";
 
 const STITCH = "#767b82";
 const SOFA_DARK = "#5d6168";

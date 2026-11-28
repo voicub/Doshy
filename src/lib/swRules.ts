@@ -1,7 +1,7 @@
 /**
  * What the offline service worker (public/sw.js) may cache and how. See docs/offline.md.
  *
- * public/sw.js is a classic script that cannot import this file, so it repeats these rules inline. src/lib/swRules.test.ts evaluates the real
+ * public/sw.js is a classic script that cannot import this file, so it repeats these rules inline. test/lib/swRules.test.ts evaluates the real
  * sw.js in a sandbox and runs the same cases against both, so the two cannot drift apart silently: change a rule here AND in sw.js.
  * The page side (src/lib/ha.ts, src/lib/dbApi.ts) reads the headers below from the same constants.
  */

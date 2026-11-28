@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { checkEventInput } from "../calendar.ts";
-import { HttpError } from "./errors.ts";
-import { all, one, run } from "./sql.ts";
+import { checkEventInput } from "@/lib/calendar";
+import { HttpError } from "./errors";
+import { all, one, run } from "./sql";
 
 /** The dashboard's own calendar: events kept in the database so the calendar works even when Home Assistant has none. */
 export const MAX_EVENTS = 5000;

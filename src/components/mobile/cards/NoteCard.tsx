@@ -1,7 +1,7 @@
 "use client";
 import { cardOption } from "@/lib/mobileCards";
-import type { CardProps } from "../mobileCtx";
-import { Empty } from "../Tile";
+import type { CardProps } from "@/components/mobile/mobileCtx";
+import { Empty } from "@/components/mobile/Tile";
 
 /** A few lines of fixed text. Plain text only (React escapes it): line breaks are kept. */
 export default function NoteCard({ card }: CardProps) {

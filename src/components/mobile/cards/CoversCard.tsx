@@ -3,10 +3,10 @@ import { ArrowDownIcon, ArrowUpIcon, StopIcon } from "@phosphor-icons/react";
 import DeviceGlyph from "@/components/ui/DeviceGlyph";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, coverCan, isGone, isLit, nameOf, stateWords } from "@/lib/mobileView";
-import { coverDo, setCoverPosition } from "../mobileActions";
-import { useTween } from "../motion";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Slider } from "../Tile";
+import { coverDo, setCoverPosition } from "@/components/mobile/mobileActions";
+import { useTween } from "@/components/mobile/motion";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Slider } from "@/components/mobile/Tile";
 
 /** One blind: its state, where it is (a slider you can drag, or a bar), and the buttons it really has. The position glides between the readings while it moves. */
 function Cover({ id, sliders }: { id: string; sliders: boolean }) {

@@ -1,11 +1,11 @@
 // The shared body of src/app/api/ha/zones and src/app/api/ha/persons: same-origin + rate limit, bounded JSON body, the home's socket and states, plain-sentence errors.
-import { HttpError } from "../db/errors.ts";
-import { refuse } from "../db/http.ts";
-import { errorMessage } from "../guards.ts";
-import { wsCommand } from "../haNotify.ts";
-import { HaWebSocket, allowHome, haFailure, haFor, resolveHa, type HaHome } from "../haServer.ts";
-import type { HaState } from "../mapZones.ts";
-import { MapError, UNREACHABLE, type MapDeps } from "./haMapShared.ts";
+import { HttpError } from "@/lib/db/errors";
+import { refuse } from "@/lib/db/http";
+import { errorMessage } from "@/lib/guards";
+import { wsCommand } from "@/lib/haNotify";
+import { HaWebSocket, allowHome, haFailure, haFor, resolveHa, type HaHome } from "@/lib/haServer";
+import type { HaState } from "@/lib/mapZones";
+import { MapError, UNREACHABLE, type MapDeps } from "./haMapShared";
 
 const MAX_BODY = 8192;
 const noStore = { "cache-control": "no-store" };

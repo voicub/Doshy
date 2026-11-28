@@ -49,6 +49,6 @@ A process-local single-flight cache shares concurrent requests, caches success 1
 No tests were executed during this implementation. Run:
 
 ```sh
-node --experimental-strip-types --test src/lib/nightsky.test.ts src/lib/planets.test.ts src/lib/nightskyTimes.test.ts src/lib/stars.test.ts src/lib/iss.test.ts src/lib/server/iss.test.ts
+node --experimental-strip-types --test test/lib/nightsky.test.ts test/lib/planets.test.ts test/lib/nightskyTimes.test.ts test/lib/stars.test.ts test/lib/iss.test.ts test/lib/server/iss.test.ts
 npm run typecheck
 ```

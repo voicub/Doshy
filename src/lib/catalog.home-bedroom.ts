@@ -1,5 +1,5 @@
-import type { Def } from "./catalog.ts";
-import { b, cy, sp, taperedLeg, pillow, seam, handleBar, MATT, LACQUER, WOOD, FAB, FOAM, PLASTIC, CHROME, STEEL, BLACK_METAL, GLOSS } from "./partsKit.ts";
+import type { Def } from "./catalog";
+import { b, cy, sp, taperedLeg, pillow, seam, handleBar, MATT, LACQUER, WOOD, FAB, FOAM, PLASTIC, CHROME, STEEL, BLACK_METAL, GLOSS } from "./partsKit";
 
 const WHITE = "#f1f0ec";
 const OAKGREY = "#c4b5a0";

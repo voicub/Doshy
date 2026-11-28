@@ -1,8 +1,8 @@
 // History replay, the server side: check the request, build the Home Assistant history queries and shape its answer into the compact wire format of src/lib/timeline.ts.
 // Pure (no fetch, no Next): the node test runner loads this file directly.
-import { isRecord } from "../guards.ts";
-import { MIN, isNumeric } from "../stats.ts";
-import { ENTITY_ID, MAX_REPLAY_ENTITIES, REPLAY_HOURS, type ReplayAttrs, type ReplayHours, type ReplayWire, type WireEvent } from "../timeline.ts";
+import { isRecord } from "@/lib/guards";
+import { MIN, isNumeric } from "@/lib/stats";
+import { ENTITY_ID, MAX_REPLAY_ENTITIES, REPLAY_HOURS, type ReplayAttrs, type ReplayHours, type ReplayWire, type WireEvent } from "@/lib/timeline";
 
 /** Numbers are cut to one reading per bucket: a minute for a day, five minutes for a week. */
 export const BUCKET_MS: Record<ReplayHours, number> = { 24: MIN, 168: 5 * MIN };

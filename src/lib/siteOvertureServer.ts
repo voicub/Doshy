@@ -5,13 +5,13 @@
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { decodeMvt } from "./mvt.ts";
-import { HEADER_BYTES, inflateTile, locateTile, parseHeader, readRootDirectory, type DirEntry, type PmHeader, type RangeFn } from "./pmtiles.ts";
-import { readCapped } from "./server/readCapped.ts";
-import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer.ts";
-import { assembleBuildings, buildingsOfTile, overtureTiles, type TileBuildings, type TileId } from "./siteOverture.ts";
-import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles.ts";
-import type { SiteBuilding } from "./siteTypes.ts";
+import { decodeMvt } from "./mvt";
+import { HEADER_BYTES, inflateTile, locateTile, parseHeader, readRootDirectory, type DirEntry, type PmHeader, type RangeFn } from "./pmtiles";
+import { readCapped } from "./server/readCapped";
+import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer";
+import { assembleBuildings, buildingsOfTile, overtureTiles, type TileBuildings, type TileId } from "./siteOverture";
+import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles";
+import type { SiteBuilding } from "./siteTypes";
 
 export const STAC_ROOT = "https://stac.overturemaps.org/catalog.json";
 const STAC_HOST = "stac.overturemaps.org";

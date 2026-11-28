@@ -1,6 +1,6 @@
 import type { Def, Part } from "./catalog";
-import { withMaterials } from "./partsKit.ts";
-import { DARK, FLOOR_T, GREY, LGREY, STEEL, TRUNK, WHITE, b, bounds, cx, cy, cz, rod, sp } from "./partKit.ts";
+import { withMaterials } from "./partsKit";
+import { DARK, FLOOR_T, GREY, LGREY, STEEL, TRUNK, WHITE, b, bounds, cx, cy, cz, rod, sp } from "./partKit";
 
 // Energy: solar panels, inverters, batteries, meters, grid connection, distribution board, generators and a small wind turbine.
 // Kind ids keep the words solar / inverter / battery / meter / grid / board / generator so the live power lines (src/lib/liveLayer) find them.

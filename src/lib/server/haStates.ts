@@ -1,10 +1,10 @@
 // What GET /api/ha/states sends: Home Assistant's entity list cut down to the attributes the dashboard renders, serialised once, with an ETag.
 // The browser polls every few seconds; one fetch from Home Assistant per second serves every browser, and an unchanged list costs a 304.
 import { createHash } from "node:crypto";
-import { isRecord } from "../guards.ts";
-import { MAIN_HOME, MAX_HOMES } from "../db/connections.ts";
-import { cleanAttribute } from "./haAttributes.ts";
-import { ttlCache, type TtlCache } from "./ttlCache.ts";
+import { isRecord } from "@/lib/guards";
+import { MAIN_HOME, MAX_HOMES } from "@/lib/db/connections";
+import { cleanAttribute } from "./haAttributes";
+import { ttlCache, type TtlCache } from "./ttlCache";
 
 // 1000+ entities: forward only the attributes the dashboard renders.
 const KEEP = [

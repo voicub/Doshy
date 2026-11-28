@@ -6,7 +6,7 @@ import { formatDistance } from "@/lib/mapView";
 import type { PersonRow, ZoneRow } from "@/lib/mapZones";
 import { colorOf, letterOf, prefsOf } from "@/lib/presence";
 import { usePresence } from "@/lib/presenceStore";
-import { useNow } from "../useNow";
+import { useNow } from "@/components/useNow";
 import { usePeople } from "./MapPersons";
 import { PersonDetail, PersonForm } from "./MapPersonEditor";
 import MapZoneEditor from "./MapZoneEditor";

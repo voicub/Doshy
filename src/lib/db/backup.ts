@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { HttpError } from "./errors.ts";
-import { MIGRATIONS, REQUIRED_TABLES, userVersion } from "./migrations.ts";
+import { HttpError } from "./errors";
+import { MIGRATIONS, REQUIRED_TABLES, userVersion } from "./migrations";
 
 export const KEEP_DAILY = 7;
 export const KEEP_BEFORE_IMPORT = 3;

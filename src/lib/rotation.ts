@@ -1,9 +1,9 @@
 // Wall display slide scheduler: which slide is up, how long it stays, what pre-empts it and where the rotation picks up again. Pure: the caller passes the time and
 // the current choices, nothing here owns a timer or reads the store. The node test runner loads this file directly; the browser side is src/components/WallDisplay.tsx.
-import { sortedLevels } from "./levels.ts";
-import { roomOrder } from "./roomIsolate.ts";
-import type { Plan } from "./types.ts";
-import { SLIDE_KINDS, type SlideKind } from "./wall.ts";
+import { sortedLevels } from "./levels";
+import { roomOrder } from "./roomIsolate";
+import type { Plan } from "./types";
+import { SLIDE_KINDS, type SlideKind } from "./wall";
 
 /** The four isometric corners the overview turns from, one per visit. */
 export const CORNERS = 4;

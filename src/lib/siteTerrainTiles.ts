@@ -1,9 +1,9 @@
 // AWS Terrain Tiles (Mapzen "Terrarium", see docs/site-data.md) as the Surroundings' ground height: which tiles cover a site, and how their 256 x 256
 // height pictures are resampled (bilinear, across tile seams) into the `SiteTerrain` grid the scene already draws. Pure; the server fetches and decodes.
 // The node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { siteToLatLon, type LatLon } from "./geo.ts";
-import { TILE_PX } from "./pngTerrarium.ts";
-import type { SiteTerrain } from "./siteTypes.ts";
+import { siteToLatLon, type LatLon } from "./geo";
+import { TILE_PX } from "./pngTerrarium";
+import type { SiteTerrain } from "./siteTypes";
 
 /** The deepest zoom the dataset has (about 3 m a pixel at mid latitudes); a request for more is a 404 upstream. */
 export const TERRAIN_MAX_ZOOM = 15;

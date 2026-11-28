@@ -6,7 +6,7 @@ import { useVp } from "@/lib/useVp";
 import { useWall } from "@/lib/wallStore";
 import type { WakeStatus } from "@/lib/wakeLock";
 import type { LayoutChoice } from "@/lib/viewport";
-import { readLayoutChoice } from "../ViewportClass";
+import { readLayoutChoice } from "@/components/ViewportClass";
 import AlertSettings from "./AlertSettings";
 import AssistSettings from "./AssistSettings";
 import IconSettings from "./IconSettings";

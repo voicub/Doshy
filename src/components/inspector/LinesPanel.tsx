@@ -5,11 +5,11 @@ import { LIGHT_KINDS, LINE_FAMILIES, PATH_KINDS, lightKindOf, pathKindOf, type L
 import { WALLS } from "@/lib/materials";
 import { useStore } from "@/lib/store";
 import type { GroundEdge, PavementSides, RoadMarks } from "@/lib/types";
-import LineKindIcon from "../plan/LineKindIcon";
-import { useLinesUi } from "../plan/linesUi";
-import HudPanel from "../ui/HudPanel";
-import NumField from "../ui/NumField";
-import Segmented from "../ui/Segmented";
+import LineKindIcon from "@/components/plan/LineKindIcon";
+import { useLinesUi } from "@/components/plan/linesUi";
+import HudPanel from "@/components/ui/HudPanel";
+import NumField from "@/components/ui/NumField";
+import Segmented from "@/components/ui/Segmented";
 import { Group } from "./shared";
 import "./GroundPanel.css";
 import "./LinesPanel.css";

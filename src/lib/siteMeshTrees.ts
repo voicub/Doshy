@@ -1,9 +1,9 @@
 // Trees in plan axes: species choice, thinning, and scattering trees inside woods and scrub that have none mapped.
-import { hashStr, rngOf } from "./mathUtil.ts";
-import { pointInShape, polygonBounds } from "./siteGeom.ts";
-import { clean } from "./siteMeshBuf.ts";
-import type { SiteArea, SiteTree, XY } from "./siteTypes.ts";
-import type { Species } from "./vegetation.ts";
+import { hashStr, rngOf } from "./mathUtil";
+import { pointInShape, polygonBounds } from "./siteGeom";
+import { clean } from "./siteMeshBuf";
+import type { SiteArea, SiteTree, XY } from "./siteTypes";
+import type { Species } from "./vegetation";
 
 export type PlanTree = { x: number; z: number; height: number; crown: number; leaf: "broad" | "needle"; species?: Species; source: "osm" | "photo" | "area" };
 

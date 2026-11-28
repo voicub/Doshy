@@ -1,11 +1,11 @@
 // Live flows between items (solar -> inverter -> house / battery / grid / EV ...): pure maths. Reading units, smoothing, particle speed and density,
 // colours, routing of the drawn path, the "connect my energy system" proposal, and the totals behind the energy panel. No React, no three.js.
-import { CATALOG } from "./catalog.ts";
-import { itemExtent } from "./editMath.ts";
-import { floorY, levelIdOf } from "./levels.ts";
-import { lerp, type V3 } from "./mathUtil.ts";
-import { uid } from "./uid.ts";
-import type { Flow, FlowKind, Item, Plan, Wall } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { itemExtent } from "./editMath";
+import { floorY, levelIdOf } from "./levels";
+import { lerp, type V3 } from "./mathUtil";
+import { uid } from "./uid";
+import type { Flow, FlowKind, Item, Plan, Wall } from "./types";
 
 type P2 = [number, number];
 /** The bits of a Home Assistant state this module reads. */

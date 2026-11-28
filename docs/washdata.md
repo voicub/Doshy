@@ -48,4 +48,4 @@ The appliance's own plug entities (`switch.<name>_switch`, its power sensor) are
 
 ## For developers
 
-Pure logic is in `src/lib/washdata.ts` (tests: `src/lib/washdata.test.ts`, plus `src/lib/roomDevices.test.ts`, `src/lib/entitySuggest.test.ts`, `src/lib/haService.test.ts`). The scene marker is `src/components/scene/WashFx.tsx`, the card `src/components/ui/WashCard.tsx`, commands `src/components/ui/washUi.ts`, the finish toast `src/components/ui/WashWatch.tsx`. `/api/ha/states` passes the `options` attribute for `select.*_cycle_program` only. Per-item setting: `params.washNotify` (`false` = no toast; absent = on).
+Pure logic is in `src/lib/washdata.ts` (tests: `test/lib/washdata.test.ts`, plus `test/lib/roomDevices.test.ts`, `test/lib/entitySuggest.test.ts`, `test/lib/haService.test.ts`). The scene marker is `src/components/scene/WashFx.tsx`, the card `src/components/ui/WashCard.tsx`, commands `src/components/ui/washUi.ts`, the finish toast `src/components/ui/WashWatch.tsx`. `/api/ha/states` passes the `options` attribute for `select.*_cycle_program` only. Per-item setting: `params.washNotify` (`false` = no toast; absent = on).

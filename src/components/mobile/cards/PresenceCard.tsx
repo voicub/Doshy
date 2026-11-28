@@ -5,12 +5,12 @@ import { groupByRoom, headcount, headline, presenceEvents, presenceNow, sinceWor
 import { colorOf, letterOf, peopleOf, prefsOf, rememberRooms, resolveAll, type Resolution } from "@/lib/presence";
 import { usePresence } from "@/lib/presenceStore";
 import { cardEntities } from "@/lib/mobileView";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Reveal, Tween } from "../Reveal";
-import { openMapAt } from "../openMapAt";
-import { useNowTick } from "../useNowTick";
-import { usePresenceHistory } from "../usePresenceHistory";
-import { Empty } from "../Tile";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Reveal, Tween } from "@/components/mobile/Reveal";
+import { openMapAt } from "@/components/mobile/openMapAt";
+import { useNowTick } from "@/components/mobile/useNowTick";
+import { usePresenceHistory } from "@/components/mobile/usePresenceHistory";
+import { Empty } from "@/components/mobile/Tile";
 import { Avatar, Feed, Timeline, TimelineWait } from "./PresenceParts";
 import "./mobilePresence.css";
 

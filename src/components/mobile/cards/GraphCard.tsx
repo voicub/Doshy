@@ -6,12 +6,12 @@ import { cardOption } from "@/lib/mobileCards";
 import { RANGES, RANGE_IDS, describeChart, describeSeries, historyStart, isRange, unitOf, type RangeId } from "@/lib/mobileHistoryData";
 import { autoCard, cardEntities, nameOf, shortNumber, withUnit } from "@/lib/mobileView";
 import { fmtStamp } from "@/lib/stats";
-import MobileTable from "../MobileTable";
-import Chart, { type ChartKind, type ChartLine } from "../charts/Chart";
-import Legend from "../charts/Legend";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { AutoNote, Empty } from "../Tile";
-import { useHistorySeries } from "../useHistorySeries";
+import MobileTable from "@/components/mobile/MobileTable";
+import Chart, { type ChartKind, type ChartLine } from "@/components/mobile/charts/Chart";
+import Legend from "@/components/mobile/charts/Legend";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { AutoNote, Empty } from "@/components/mobile/Tile";
+import { useHistorySeries } from "@/components/mobile/useHistorySeries";
 
 const KINDS: readonly ChartKind[] = ["line", "area", "bars", "steps"];
 const MAX_LINES = 6;

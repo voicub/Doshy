@@ -1,7 +1,7 @@
-import type { Def, Part } from "./catalog.ts";
-import { isAssetId } from "./polyhaven.ts";
-import { isRecord } from "./guards.ts";
-import type { Item } from "./types.ts";
+import type { Def, Part } from "./catalog";
+import { isAssetId } from "./polyhaven";
+import { isRecord } from "./guards";
+import type { Item } from "./types";
 
 /**
  * Pieces the user made themselves: built from shapes, copied from the catalog and tweaked, or imported as a 3D model.

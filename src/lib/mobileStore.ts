@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { ApiError, NetError } from "./dbApi.ts";
-import { MAX_NAME, allCards, cleanMobileDashboard, type MobileDashboard, type MobileSummary } from "./mobile.ts";
+import { ApiError, NetError } from "./dbApi";
+import { MAX_NAME, allCards, cleanMobileDashboard, type MobileDashboard, type MobileSummary } from "./mobile";
 import {
   MobileConflict,
   createMobile,
@@ -12,10 +12,10 @@ import {
   setMobileOrder,
   undeleteMobile,
   type NewMobileBody,
-} from "./mobileApi.ts";
-import type { SmartContext } from "./mobileSmart.ts";
-import { buildTemplate } from "./mobileTemplates.ts";
-import { diffDraft, draftOf, emptyHistory, recordEdit, redoStep, undoStep, type Draft, type History } from "./mobileHistory.ts";
+} from "./mobileApi";
+import type { SmartContext } from "./mobileSmart";
+import { buildTemplate } from "./mobileTemplates";
+import { diffDraft, draftOf, emptyHistory, recordEdit, redoStep, undoStep, type Draft, type History } from "./mobileHistory";
 
 /**
  * The browser's copy of the mobile dashboards (docs/mobile.md): the list, the one being viewed or edited (`current`, the DRAFT: it moves with every edit), and the saving.

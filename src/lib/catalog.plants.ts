@@ -1,6 +1,6 @@
-import type { Def, Part } from "./catalog.ts";
-import { CERAMIC, MATT, PLASTIC, STONE, WOOD, cy, turned, type Opt } from "./partsKit.ts";
-import type { Species } from "./vegetation.ts";
+import type { Def, Part } from "./catalog";
+import { CERAMIC, MATT, PLASTIC, STONE, WOOD, cy, turned, type Opt } from "./partsKit";
+import type { Species } from "./vegetation";
 
 /**
  * Houseplants and artificial plants of the catalog (ids start with "pl_"): a lathe-turned pot or vase plus one procedural plant (src/lib/vegPlants.ts) that the

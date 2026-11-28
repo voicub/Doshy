@@ -1,6 +1,6 @@
 // Calendar: pure helpers shared by the panel, the HUD chip, the server routes and their tests. No I/O.
 // Times are shown in the browser's local zone. An all-day event is whole local days with an exclusive end (HA and iCalendar do the same).
-import { isRecord } from "./guards.ts";
+import { isRecord } from "./guards";
 
 export const LOCAL_CALENDAR = "local";
 export const LOCAL_NAME = "Dashboard calendar";

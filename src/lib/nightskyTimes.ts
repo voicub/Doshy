@@ -2,9 +2,9 @@
 // of a threshold is then bisected to a second: slow but trivially robust (no polar-day special cases in the maths, no iteration that can fail to converge).
 // All results are real instants (Date); the UI shows them in the browser's timezone. There is no timezone in here: a "night" is anchored on local MEAN SOLAR time
 // (longitude / 15 hours from UTC), which is within a couple of hours of the clock and never splits a night in two.
-import { bodiesAt, limitingMagnitude, raDecToAltAz, type SkyBody } from "./nightsky.ts";
-import { moonPhase } from "./moon.ts";
-import { sunPositionEq, type PlanetId } from "./planets.ts";
+import { bodiesAt, limitingMagnitude, raDecToAltAz, type SkyBody } from "./nightsky";
+import { moonPhase } from "./moon";
+import { sunPositionEq, type PlanetId } from "./planets";
 
 const MIN = 60000;
 const HOUR = 3600000;

@@ -3,7 +3,7 @@
 // here, and drawn as one mesh. Pure geometry: no React, no caches (src/components/scene/partMerge.ts keeps those).
 import { BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Part } from "./catalog.ts";
+import type { Part } from "./catalog";
 
 /** Where a geometry stands inside its piece: what a `<mesh position rotation scale>` said. */
 export type Placement = { p: readonly [number, number, number]; r?: readonly [number, number, number]; scale: readonly [number, number, number] };

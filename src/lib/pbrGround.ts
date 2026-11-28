@@ -2,8 +2,8 @@
 // sampler writing out[0] = height, out[1] = brightness, out[2] = roughness and out[3] = warm/cool hue shift (+ warm/yellow-green, - cool/blue-green). The colour map is
 // a multiplier of the material tint, so brightness carries the structure and the hue shift carries the per-stone / per-patch colour variety. Every noise is
 // periodic, and fine detail is capped at half the texture size (`fine`), so a 256 px tile shows the same ground as a 1024 px one, only softer, instead of aliased noise.
-import type { Maker } from "./pbrTiles.ts";
-import { clamp, dnoise, fbm, frac, hash, step, vnoise, worley } from "./pbrNoise.ts";
+import type { Maker } from "./pbrTiles";
+import { clamp, dnoise, fbm, frac, hash, step, vnoise, worley } from "./pbrNoise";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** A second, unrelated random 0..1 for a cell whose first random is `id` (the cellular noise returns one only). */

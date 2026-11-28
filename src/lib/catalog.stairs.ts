@@ -1,5 +1,5 @@
 import type { Def, Part } from "./catalog";
-import type { V3 } from "./mathUtil.ts";
+import type { V3 } from "./mathUtil";
 
 // Staircases for a 2.78 m storey (16 risers of 17.4 cm). Climb direction is -z: you step on at the front (+z, the floor you stand on) and arrive at the back
 // edge of the floor above. Local origin = footprint centre; y 0 = the floor the stair stands on. Every def is as tall as the storey (def.h), the item is

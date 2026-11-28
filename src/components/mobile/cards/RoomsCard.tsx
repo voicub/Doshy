@@ -2,9 +2,9 @@
 import { LightbulbIcon } from "@phosphor-icons/react";
 import { cardOption } from "@/lib/mobileCards";
 import { roomTiles } from "@/lib/mobileView";
-import { toggleAll } from "../mobileActions";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Tiles } from "../Tile";
+import { toggleAll } from "@/components/mobile/mobileActions";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Tiles } from "@/components/mobile/Tile";
 
 /** One tile per room: its temperature and humidity, how many lights are on, and one button for that room's lights. */
 export default function RoomsCard({ card }: CardProps) {

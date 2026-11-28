@@ -1,6 +1,6 @@
 // Shared colours and small builders for the indoor base kinds (catalog.base-living / -dining / -decor). Runtime imports only ./partsKit.ts: no cycle with catalog.ts.
-import type { Def, Part } from "./catalog.ts";
-import { b, type Opt } from "./partsKit.ts";
+import type { Def, Part } from "./catalog";
+import { b, type Opt } from "./partsKit";
 
 export const WHITE = "#f2f1ee";
 export const OAK = "#c9a26b";

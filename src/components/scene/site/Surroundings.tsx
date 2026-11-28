@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
 import { insideAny, planBuilding, planTrees, areaTrees, selectBuildings, thinTrees, type PlanBuilding, type PlanTree } from "@/lib/siteMesh";
-import { live } from "../skyLive";
+import { live } from "@/components/scene/skyLive";
 import SiteBuildings from "./SiteBuildings";
 import SiteCity from "./SiteCity";
 import SiteFlat from "./SiteFlat";

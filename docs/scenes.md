@@ -40,4 +40,4 @@ In the command palette, pick **Ask Doshy...** and type plain words: "turn off th
 
 ## Tests
 
-`src/lib/scenes.test.ts`, `src/lib/commandParse.test.ts`, `src/lib/automations.test.ts`, `src/lib/server/haBatch.test.ts`, `src/lib/server/haAutomation.test.ts` (fake Home Assistant, no real calls). The shared made-up home is `src/lib/sceneFixture.ts`.
+`test/lib/scenes.test.ts`, `test/lib/commandParse.test.ts`, `test/lib/automations.test.ts`, `test/lib/server/haBatch.test.ts`, `test/lib/server/haAutomation.test.ts` (fake Home Assistant, no real calls). The shared made-up home is `test/lib/scene.fixture.ts`.

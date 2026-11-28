@@ -1,13 +1,13 @@
 // From an alert (a water leak, smoke, gas or carbon monoxide) to a plain suggestion: where the supply to that spot comes from, the valve that stops it, the words to ask the
 // owner in, and the Home Assistant call that closes (or reopens) it. Nothing here sends anything: the dialog asks, and only an explicit confirm makes the call, through the
 // same validated service route as every other service (src/lib/haService.ts). Pure: the node test runner loads this file directly.
-import type { AlertKind } from "./alerts.ts";
-import { domainOf, type HAState, type ServiceCall } from "./ha.ts";
-import { levelIdOf } from "./levels.ts";
-import { roomAtLevel } from "./geometry.ts";
-import { VALVE_LABEL, valveInfo, type Medium } from "./utilities.ts";
-import { buildGraph, traceFrom, type Target, type Trace, type ValveHit } from "./utilitiesGraph.ts";
-import type { Plan } from "./types.ts";
+import type { AlertKind } from "./alerts";
+import { domainOf, type HAState, type ServiceCall } from "./ha";
+import { levelIdOf } from "./levels";
+import { roomAtLevel } from "./geometry";
+import { VALVE_LABEL, valveInfo, type Medium } from "./utilities";
+import { buildGraph, traceFrom, type Target, type Trace, type ValveHit } from "./utilitiesGraph";
+import type { Plan } from "./types";
 
 export type ValveState = "open" | "closed" | "unknown";
 

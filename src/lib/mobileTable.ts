@@ -1,8 +1,8 @@
 // The tabular view of a mobile dashboard (docs/mobile.md): every device of the cards as one flat list that can be searched, sorted and grouped by room. Pure.
-import { entitiesOfRoom } from "./haAreas.ts";
-import type { MobileCard } from "./mobile.ts";
-import { actionOf, cardEntities, domainOf, isGone, isLit, nameOf, shortNumber, stateWords, type Home, type TileAction } from "./mobileView.ts";
-import { roomItems } from "./rooms.ts";
+import { entitiesOfRoom } from "./haAreas";
+import type { MobileCard } from "./mobile";
+import { actionOf, cardEntities, domainOf, isGone, isLit, nameOf, shortNumber, stateWords, type Home, type TileAction } from "./mobileView";
+import { roomItems } from "./rooms";
 
 export type SortKey = "name" | "state" | "room" | "changed";
 export const SORT_KEYS: readonly SortKey[] = ["name", "state", "room", "changed"];

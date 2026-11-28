@@ -1,10 +1,10 @@
 // Asks Home Assistant for one weather entity's forecast. Read-only: the only service this file ever sends is weather.get_forecasts, which returns data and changes nothing.
 // `fetchHa` is `haFor(home)` in production and a fake in tests; `ask` is a WebSocket command in production (the fallback) and a fake in tests.
-import { HttpError } from "../db/errors.ts";
-import { isRecord } from "../guards.ts";
-import { forecastTtlMs, forecastUnit, noForecastMessage, shapeForecast, supportsForecast, type Forecast, type ForecastType } from "../weatherForecast.ts";
-import type { HaFetch } from "./haCall.ts";
-import { ttlCache, type TtlCache } from "./ttlCache.ts";
+import { HttpError } from "@/lib/db/errors";
+import { isRecord } from "@/lib/guards";
+import { forecastTtlMs, forecastUnit, noForecastMessage, shapeForecast, supportsForecast, type Forecast, type ForecastType } from "@/lib/weatherForecast";
+import type { HaFetch } from "./haCall";
+import { ttlCache, type TtlCache } from "./ttlCache";
 
 /** Sends one command over Home Assistant's WebSocket API and resolves with its `result` (src/lib/haNotify.ts `wsCommand`). A failed command rejects with `haCode`. */
 export type AskHa = (command: Record<string, unknown>) => Promise<unknown>;

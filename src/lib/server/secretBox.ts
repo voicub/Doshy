@@ -5,7 +5,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { chmodSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { TEST_DB_PREFIX } from "../db/connection.ts";
+import { TEST_DB_PREFIX } from "@/lib/db/connection";
 
 const KEY_BYTES = 32;
 const IV_BYTES = 12;

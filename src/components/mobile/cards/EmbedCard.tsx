@@ -2,13 +2,13 @@
 import { use, useRef } from "react";
 import type { MobileTab } from "@/lib/mobile";
 import { embedAllowed, embedOf } from "@/lib/mobileTabs";
-import MobileScope, { EmbedChain } from "../MobileScope";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { tabIcon } from "../mobileTabIcons";
-import TabGrid from "../TabGrid";
-import { Empty } from "../Tile";
-import { useBoxWidth } from "../useBoxWidth";
-import { useMobileDashboard } from "../useMobileDashboard";
+import MobileScope, { EmbedChain } from "@/components/mobile/MobileScope";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { tabIcon } from "@/components/mobile/mobileTabIcons";
+import TabGrid from "@/components/mobile/TabGrid";
+import { Empty } from "@/components/mobile/Tile";
+import { useBoxWidth } from "@/components/mobile/useBoxWidth";
+import { useMobileDashboard } from "@/components/mobile/useMobileDashboard";
 
 /** Narrower than this (a small card in the host), the embedded grid has one column. */
 const NARROW_PX = 420;

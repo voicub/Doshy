@@ -1,13 +1,13 @@
 // The anomaly watch ("Home health"): what looks odd about the home right now, in plain words. Deterministic and local (no model, no network): per-sensor baselines learned from the
 // last weeks of hourly history (src/lib/anomalyStats.ts), the rules that read them (src/lib/anomalyRules.ts) and the rules that need only the live state (src/lib/anomalyLive.ts).
 // The browser runs `inspect` one sensor at a time with a pause between sensors (src/lib/anomalyScan.ts), so a Raspberry Pi's screen never freezes. Pure.
-import { HISTORY_KINDS, SEVERITY_RANK, type Anomaly, type Kind, type RuleId, type Subject } from "./anomalyTypes.ts";
-import { contextOf, learnedRules } from "./anomalyRules.ts";
-import { liveRules, type Live } from "./anomalyLive.ts";
-import { toSI } from "./anomalyText.ts";
-import type { AnomalyWire, Series } from "./anomalyWire.ts";
-import type { HAState } from "./ha.ts";
-import { usableZone } from "./routinesTime.ts";
+import { HISTORY_KINDS, SEVERITY_RANK, type Anomaly, type Kind, type RuleId, type Subject } from "./anomalyTypes";
+import { contextOf, learnedRules } from "./anomalyRules";
+import { liveRules, type Live } from "./anomalyLive";
+import { toSI } from "./anomalyText";
+import type { AnomalyWire, Series } from "./anomalyWire";
+import type { HAState } from "./ha";
+import { usableZone } from "./routinesTime";
 
 export type Watch = {
   now: number;

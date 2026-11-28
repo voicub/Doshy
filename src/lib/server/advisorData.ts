@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
-import type { AdvisorSettings } from "../advisorSettings.ts";
-import { AWATTAR_HOSTS, entsoeStamp, parseAwattar, parseEntsoe } from "../advisorFeeds.ts";
-import { entityPrices, tariffSlots, type PriceSlot } from "../advisorPrices.ts";
-import { parseOpenMeteo, parseWeatherForecast, pvFromForecast, pvFromPeriods, pvFromDailyTotal, type HourPoint, type PvSlot } from "../advisorForecast.ts";
-import { dayStart, validZone } from "../advisorTime.ts";
-import type { WeatherChange } from "../advisor.ts";
-import { isRecord } from "../guards.ts";
-import type { HaFetch } from "./haCall.ts";
-import { ttlCache, type TtlCache } from "./ttlCache.ts";
-import { readCapped } from "./readCapped.ts";
-import { HttpError } from "../db/errors.ts";
+import type { AdvisorSettings } from "@/lib/advisorSettings";
+import { AWATTAR_HOSTS, entsoeStamp, parseAwattar, parseEntsoe } from "@/lib/advisorFeeds";
+import { entityPrices, tariffSlots, type PriceSlot } from "@/lib/advisorPrices";
+import { parseOpenMeteo, parseWeatherForecast, pvFromForecast, pvFromPeriods, pvFromDailyTotal, type HourPoint, type PvSlot } from "@/lib/advisorForecast";
+import { dayStart, validZone } from "@/lib/advisorTime";
+import type { WeatherChange } from "@/lib/advisor";
+import { isRecord } from "@/lib/guards";
+import type { HaFetch } from "./haCall";
+import { ttlCache, type TtlCache } from "./ttlCache";
+import { readCapped } from "./readCapped";
+import { HttpError } from "@/lib/db/errors";
 
 export function advisorQueryPlace(query: URLSearchParams): { lat: number; lon: number } | undefined {
   const latText = query.get("lat");

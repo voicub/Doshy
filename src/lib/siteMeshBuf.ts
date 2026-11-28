@@ -1,9 +1,9 @@
 // Triangle buffers and polygon triangulation: what every mesh builder (buildings, roads, water) writes into.
 import { ShapeUtils, Vector2 } from "three";
-import { dedupeRing } from "./siteGeom.ts";
-import type { V3 } from "./mathUtil.ts";
-import type { RGB } from "./siteMeshBase.ts";
-import type { XY } from "./siteTypes.ts";
+import { dedupeRing } from "./siteGeom";
+import type { V3 } from "./mathUtil";
+import type { RGB } from "./siteMeshBase";
+import type { XY } from "./siteTypes";
 
 /** Flat-shaded triangles: three floats per vertex for positions, normals and colours (linear RGB), two for texture coordinates. */
 export type Buf = { pos: number[]; nrm: number[]; col: number[]; uv: number[] };

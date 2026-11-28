@@ -1,6 +1,6 @@
-import type { Rect } from "./zones.ts";
-import { findPath, makeRoute, type Route, type World } from "./vacuumPath.ts";
-import type { Pt } from "./types.ts";
+import type { Rect } from "./zones";
+import { findPath, makeRoute, type Route, type World } from "./vacuumPath";
+import type { Pt } from "./types";
 
 // The cleaning lap of a vacuum cut down to one room: what the robot drives while its own report says which room it is cleaning. Pure.
 

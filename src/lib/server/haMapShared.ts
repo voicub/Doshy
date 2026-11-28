@@ -1,6 +1,6 @@
 // What the zone and person modules share: the command gate, plain-sentence errors, and the one WebSocket command runner shape.
 // Pure of Next: tests pass a `run` backed by a fake socket (src/lib/haNotify.ts SocketFactory), so they can never reach a real Home Assistant.
-import { MAP_COMMANDS, type HaState } from "../mapZones.ts";
+import { MAP_COMMANDS, type HaState } from "@/lib/mapZones";
 
 /** Sends one command, resolves with HA's result. Production: `wsCommand(...)` bound to a home; tests: a fake. */
 export type Run = (command: Record<string, unknown>) => Promise<unknown>;

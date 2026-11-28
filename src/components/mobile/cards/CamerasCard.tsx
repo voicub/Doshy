@@ -4,8 +4,8 @@ import { useRef, useState, type ReactNode } from "react";
 import { useSnapshot } from "@/components/ui/CameraCard";
 import { cardOption } from "@/lib/mobileCards";
 import { cardEntities, nameOf } from "@/lib/mobileView";
-import { useMobile, type CardProps } from "../mobileCtx";
-import { Empty, Tiles } from "../Tile";
+import { useMobile, type CardProps } from "@/components/mobile/mobileCtx";
+import { Empty, Tiles } from "@/components/mobile/Tile";
 
 const SECOND = 1000;
 

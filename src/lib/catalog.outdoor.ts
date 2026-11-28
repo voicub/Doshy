@@ -1,13 +1,13 @@
 import type { Def, Part } from "./catalog";
-import { b, cy, sp, turned, seam, WOOD, MATT, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC } from "./partsKit.ts";
+import { b, cy, sp, turned, seam, WOOD, MATT, STONE, STEEL, CHROME, BLACK_METAL, PLASTIC } from "./partsKit";
 import {
   WATER, COPING, TERRA, SOIL, GLASS, RED, GOLD, CREAM, FELT, POST, TILE, SOILM, LEAFM, WATERM, GLASSM, ALU,
   WHITE, DARK, GREY, DECK, LEAF1, LEAF2, LEAF3, C_STEEL, C_WOOD, C_STONE,
   def, plantAt, el, ring, radial, cx, cz, rod, gable, gend, mono, raise,
-} from "./catalog.outdoor-kit.ts";
-import { F } from "./catalog.outdoor-furniture.ts";
-import { vegPart } from "./catalog.vegetation.ts";
-import type { Species } from "./vegetation.ts";
+} from "./catalog.outdoor-kit";
+import { F } from "./catalog.outdoor-furniture";
+import { vegPart } from "./catalog.vegetation";
+import type { Species } from "./vegetation";
 
 // Outdoor catalog: pools, fences, shelters, garden furniture, plants, lights, utilities. Plain-word labels, sizes in the label.
 // Structures, plants, paths and lights live here; furniture, grills, play and utilities in catalog.outdoor-furniture.ts. Helpers: catalog.outdoor-kit.ts.

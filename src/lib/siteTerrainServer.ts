@@ -3,12 +3,12 @@
 // SSRF: the only host ever contacted is the dataset's own, and only integers that passed `parseTerrainTile` are put into its fixed URL template.
 import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeTerrarium, MAX_TILE_PNG_BYTES } from "./pngTerrarium.ts";
-import { readCapped } from "./server/readCapped.ts";
-import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer.ts";
-import { TERRAIN_MAX_ZOOM, TERRAIN_MIN_ZOOM, sampleTerrainGrid, terrainZoom, tileKey, tilesCovering, type TerrainTileId, type TileHeights } from "./siteTerrainTiles.ts";
-import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles.ts";
-import type { SiteTerrain } from "./siteTypes.ts";
+import { decodeTerrarium, MAX_TILE_PNG_BYTES } from "./pngTerrarium";
+import { readCapped } from "./server/readCapped";
+import { SiteError, USER_AGENT, parseSiteQuery } from "./siteServer";
+import { TERRAIN_MAX_ZOOM, TERRAIN_MIN_ZOOM, sampleTerrainGrid, terrainZoom, tileKey, tilesCovering, type TerrainTileId, type TileHeights } from "./siteTerrainTiles";
+import { evictionPlan, windowLimiter, type CacheFile } from "./siteTiles";
+import type { SiteTerrain } from "./siteTypes";
 
 export const TERRAIN_URL_BASE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
 /** The credit shown with the ground; the full per-country list the dataset requires is in CREDITS.md. */

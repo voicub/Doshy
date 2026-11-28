@@ -1,5 +1,5 @@
 // The charge of a car's battery, for the ring on the car in the 3D view. Pure.
-import type { EnergySources, EStates } from "./energy.ts";
+import type { EnergySources, EStates } from "./energy";
 
 /** Words a device tracker's name ends in that its battery sensor does not ("my_tesla_location" -> sensor "my_tesla_battery_level"). */
 const TRACKER_TAIL = /_(location|tracker|gps|position|device_tracker|presence)$/;

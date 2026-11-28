@@ -1,7 +1,7 @@
-import { isOutdoorFloor } from "./materials.ts";
-import { WALL_T, wallLen } from "./geometry.ts";
-import { shellWalls } from "./fences.ts";
-import type { Plan, Pt, Room, Wall } from "./types.ts";
+import { isOutdoorFloor } from "./materials";
+import { WALL_T, wallLen } from "./geometry";
+import { shellWalls } from "./fences";
+import type { Plan, Pt, Room, Wall } from "./types";
 
 /** Millimetre-paper rulings, finest first: every level is a set of lines `step` metres apart. */
 const STEPS = [0.01, 0.05, 0.1, 0.5, 1, 5] as const;

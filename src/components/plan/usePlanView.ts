@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 import { FRAME_PAD, FRAME_PAD_TINY, fitViewFree, growTo, rectOf, selBounds, type View } from "@/lib/planView";
 import type { Sel } from "@/lib/types";
 import { freeArea, panToFree, type Box } from "@/lib/viewInset";
-import { useBarInsets, useFreeArea } from "../scene/edit/useFreeArea";
+import { useBarInsets, useFreeArea } from "@/components/scene/edit/useFreeArea";
 import { levelBounds, lvPlan } from "./levelPlan";
 import type { PlanActions } from "./usePlanKeys";
 

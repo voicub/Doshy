@@ -2,12 +2,12 @@
 // out (the plan draws the flat), the Cut-away data is filled in, and the road ribbons are draped. Plan axes come from `env.toPlan` (src/lib/geo.ts siteToPlan); the
 // result is in SITE axes, because the scene turns and moves the whole city with one group transform (rotation = bearing, position = the plan axes of the site's centre).
 // Pure; the node test runner loads this file directly: imports carry a .ts extension or are type-only.
-import { polygonBounds, type Rect } from "./siteGeom.ts";
-import type { CityBuilding, CityPrepared } from "./siteCityBuild.ts";
-import { CUT_STRIDE, bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut.ts";
-import { rectDistance, terrainBlend, type GroundFn } from "./siteMeshGround.ts";
-import { HOST_MARGIN_M } from "./siteMeshPlan.ts";
-import type { XY } from "./siteTypes.ts";
+import { polygonBounds, type Rect } from "./siteGeom";
+import type { CityBuilding, CityPrepared } from "./siteCityBuild";
+import { CUT_STRIDE, bearingOf, cutKeep, rectCentre, ringRectDistance } from "./siteMeshCut";
+import { rectDistance, terrainBlend, type GroundFn } from "./siteMeshGround";
+import { HOST_MARGIN_M } from "./siteMeshPlan";
+import type { XY } from "./siteTypes";
 
 /** Roads lie this far above the ground at the plan, and this far above it at distance (the sloping ground there needs more room): the OpenStreetMap roads' values (SiteFlat). */
 export const ROAD_LIFT = 0.008;

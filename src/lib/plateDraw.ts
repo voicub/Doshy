@@ -1,4 +1,4 @@
-import { plateSize, plateYellow, type PlateEnd, type PlateStyle } from "./plate.ts";
+import { plateSize, plateYellow, type PlateEnd, type PlateStyle } from "./plate";
 
 // Draws a number plate with the plain 2D canvas API: used for the texture on the car (src/components/scene/plateTexture.ts) and the
 // live preview in the inspector. A DIN-like condensed bold face, embossed border, screw heads, a blue country band where the style has one.

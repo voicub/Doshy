@@ -3,7 +3,7 @@
 // ONCE per theme change (never per frame): the hook re-renders only when the theme, the status palette or the accent changes.
 import { useSyncExternalStore } from "react";
 import { NEON_COLORS, type ThemeColors } from "./theme";
-import { parseChannels, toHex } from "./themeColor.ts";
+import { parseChannels, toHex } from "./themeColor";
 
 const ATTRS = ["data-theme", "data-scheme", "data-status", "style"] as const;
 let cache: { key: string; value: ThemeColors } = { key: "", value: NEON_COLORS };

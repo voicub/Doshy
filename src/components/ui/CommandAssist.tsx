@@ -6,7 +6,7 @@ import { currentHome, haFetch, onHomeChange } from "@/lib/haHome";
 import { isRecord } from "@/lib/guards";
 import { assertLive } from "@/lib/replayGate";
 import { useStore } from "@/lib/store";
-import { useItemFocus } from "../scene/itemFocus";
+import { useItemFocus } from "@/components/scene/itemFocus";
 import { useInbox } from "./inboxStore";
 
 /** Explicit hand-off only: the local parser has already declined this sentence. Enter never invokes this button. */

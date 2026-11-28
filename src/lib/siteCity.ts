@@ -1,7 +1,7 @@
 // Pure logic of GET /api/site/city (the Vectiler city model): query, tile range, cache key, the child's arguments and environment, and what a run's
 // output means. No fs, no child_process (see siteCityServer.ts). The node test runner loads this file: imports carry a .ts extension.
-import { tileCorner, tileOf } from "./geo.ts";
-import { CITY_TERRAIN_SUB, CITY_TILES, CITY_ZOOM, type CityMeta, type CityTiles } from "./siteCityTypes.ts";
+import { tileCorner, tileOf } from "./geo";
+import { CITY_TERRAIN_SUB, CITY_TILES, CITY_ZOOM, type CityMeta, type CityTiles } from "./siteCityTypes";
 
 export type CityQuery = { lat: number; lon: number; tiles: CityTiles; terrain: boolean; roads: boolean; fresh: boolean };
 export type CityRange = { z: number; x0: number; x1: number; y0: number; y1: number };

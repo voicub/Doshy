@@ -1,7 +1,7 @@
 import { Box3, Matrix3, Matrix4, Raycaster, Vector3, type Object3D } from "three";
-import type { Fit } from "./carModels.ts";
-import type { PlateMount } from "./carSurf.ts";
-import { PLATE_LIFT, plateRotation, plateSize, type PlateEnd } from "./plate.ts";
+import type { Fit } from "./carModels";
+import type { PlateMount } from "./carSurf";
+import { PLATE_LIFT, plateRotation, plateSize, type PlateEnd } from "./plate";
 
 // A real (downloaded) car carries its own baked plate picture, or none at all, so the owner's plate would never show. These mounts are found on
 // the model itself: rays are shot at each end of the car along its length. A real plate is screwed to the flattest, most upright part of the

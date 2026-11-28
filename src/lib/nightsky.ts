@@ -1,6 +1,6 @@
 // Time, sidereal time and sky coordinates for the night-sky view, plus "how faint can you see tonight". Pure: no React, no browser globals. Angles in DEGREES;
 // azimuth is clockwise from north (0 = north, 90 = east). Positions of the Sun, Moon and planets come from src/lib/planets.ts (Schlyter).
-import { moonMagnitude, moonPosition, planetPositions, sunPositionEq } from "./planets.ts";
+import { moonMagnitude, moonPosition, planetPositions, sunPositionEq } from "./planets";
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;

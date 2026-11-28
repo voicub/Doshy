@@ -1,9 +1,9 @@
-import { CATALOG } from "./catalog.ts";
-import { WALL_T } from "./geometry.ts";
-import { levelIdOf, onLevel } from "./levels.ts";
-import { classify } from "./placement.ts";
-import { isOpenAir } from "./stairs.ts";
-import type { Item, Opening, Plan, Pt, Wall } from "./types.ts";
+import { CATALOG } from "./catalog";
+import { WALL_T } from "./geometry";
+import { levelIdOf, onLevel } from "./levels";
+import { classify } from "./placement";
+import { isOpenAir } from "./stairs";
+import type { Item, Opening, Plan, Pt, Wall } from "./types";
 
 // Pure planning for the robot vacuum: a 5 cm occupancy grid of one storey, boustrophedon coverage of the floor the robot can reach,
 // and grid A* (string-pulled) for hops between rooms and the way home. Nothing here depends on React or three.js.

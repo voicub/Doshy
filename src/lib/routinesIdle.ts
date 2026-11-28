@@ -1,8 +1,8 @@
 // "The kitchen light is left on long after the last movement": how often a light stays on for an hour or more after its room's motion sensor last saw anyone, and how long
 // the sensor's own quiet gaps are while somebody really is there (so the suggested delay does not switch the light off on a person sitting still). Pure.
-import { occurrencesOf } from "./routinesActions.ts";
-import { MIN_MS, localOf } from "./routinesTime.ts";
-import type { ChangeEvent } from "./routinesWire.ts";
+import { occurrencesOf } from "./routinesActions";
+import { MIN_MS, localOf } from "./routinesTime";
+import type { ChangeEvent } from "./routinesWire";
 
 /** A light left on this long after the last movement counts as forgotten. */
 export const FORGOTTEN_MIN = 60;

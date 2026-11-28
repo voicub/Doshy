@@ -1,5 +1,5 @@
-import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, timedOut, within } from "./requestTimeout.ts";
-import { isStaleAnswer } from "./swRules.ts";
+import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, timedOut, within } from "./requestTimeout";
+import { isStaleAnswer } from "./swRules";
 import type { Dashboard, DashboardList } from "./db/dashboards";
 import type { DbInfo } from "./db/info";
 import type { Version } from "./db/plans";

@@ -1,12 +1,12 @@
-import type { DesignRow } from "./cars.design.ts";
-import * as asia from "./cars.design.asia.ts";
-import * as frit from "./cars.design.frit.ts";
-import * as generic from "./cars.design.generic.ts";
-import * as german from "./cars.design.german.ts";
-import * as japan from "./cars.design.japan.ts";
-import * as mitsubishi from "./cars.design.mitsubishi.ts";
-import * as vag from "./cars.design.vag.ts";
-import * as western from "./cars.design.western.ts";
+import type { DesignRow } from "./cars.design";
+import * as asia from "./cars.design.asia";
+import * as frit from "./cars.design.frit";
+import * as generic from "./cars.design.generic";
+import * as german from "./cars.design.german";
+import * as japan from "./cars.design.japan";
+import * as mitsubishi from "./cars.design.mitsubishi";
+import * as vag from "./cars.design.vag";
+import * as western from "./cars.design.western";
 
 // THE DESIGN TABLE, split by brand group into part files (each exports BRANDS = brand-wide defaults keyed by the brand name used in src/lib/cars.data.ts,
 // and ROWS = per-model rows keyed by catalogue id). To add a model, add one line to the part file of its brand group.

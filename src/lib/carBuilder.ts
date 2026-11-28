@@ -1,4 +1,4 @@
-import { clamp, type V3 } from "./mathUtil.ts";
+import { clamp, type V3 } from "./mathUtil";
 
 // Tiny indexed-mesh builder for the procedural cars (src/lib/carGeometry.ts). Plain arrays, no three.js, so it runs in the tests.
 // Everything is built for the car's left side (+x) and mirrored with `both`, which makes the cars exactly symmetric.

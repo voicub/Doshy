@@ -1,9 +1,9 @@
 // The guest page's calls to its own link's API (src/app/api/guest/<token>/*). Every answer is checked (src/lib/guestData.ts) before the page uses it, and a failure comes back as a value
 // with plain words and the server's status, never as an exception: the page decides what each one means (no such link, PIN needed, too many tries, offline).
-import { parseGuestReply, parseGuestStates, type GuestReply } from "./guestData.ts";
-import type { HAState } from "./ha.ts";
-import { isRecord } from "./guards.ts";
-import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "./requestTimeout.ts";
+import { parseGuestReply, parseGuestStates, type GuestReply } from "./guestData";
+import type { HAState } from "./ha";
+import { isRecord } from "./guards";
+import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "./requestTimeout";
 
 export type GuestFail = {
   ok: false;

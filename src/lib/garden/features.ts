@@ -1,6 +1,6 @@
-import type { Def, Part } from "../catalog";
-import { b, cy, sp, cz, rod, el, ring, range, plantAt, gd, gable, swung, turning, PI, WATER, COPING, TERRA, SOIL, RED, GOLD, CORTEN, WOOD, OAK, DARK, STEEL, WHITE, LEAF1, LEAF2, LEAF3, CREAM } from "./kit.ts";
-import { FEATURES2 } from "./features2.ts";
+import type { Def, Part } from "@/lib/catalog";
+import { b, cy, sp, cz, rod, el, ring, range, plantAt, gd, gable, swung, turning, PI, WATER, COPING, TERRA, SOIL, RED, GOLD, CORTEN, WOOD, OAK, DARK, STEEL, WHITE, LEAF1, LEAF2, LEAF3, CREAM } from "./kit";
+import { FEATURES2 } from "./features2";
 
 const STN = "#b9b4a8", STN2 = "#9a968b", BRONZE = "#9a7a3a", LIGHTW = "#8fd8f0", ANTH = "#4a4d52";
 

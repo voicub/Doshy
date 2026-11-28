@@ -1,4 +1,4 @@
-import type { DesignRow } from "./cars.design.ts";
+import type { DesignRow } from "./cars.design";
 
 // German premium: BMW, Mini, Mercedes-Benz, Porsche, Smart. Our own descriptions of each generation's styling; no images or text are copied.
 // BMW: twin kidney grille (size grows per generation, closed and framed on the EVs), Hofmeister kink, hexagonal / L-shaped lamp signatures, L-shaped tail lamps.
