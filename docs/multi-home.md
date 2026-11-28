@@ -13,12 +13,22 @@ The Home Assistant the server was set up with (`HA_URL` / `HA_TOKEN`, or the add
 
 ## How it works
 
-- Storage: table `ha_connections` (migration 6) and `dashboards.ha_connection` (nullable, references it, `ON DELETE SET NULL`). API: `GET/POST /api/db/connections`, `PATCH/DELETE /api/db/connections/<id>` (`?movePlans=1`), `POST /api/db/connections/test`. Code: `src/core/services/home-assistant/ha-connections.utils.ts`, `src/core/services/home-assistant/ha-url.utils.ts`, `haProbe.ts`, `secretBox.ts`.
-- The browser sends `X-Doshy-Home: <id>` (set by `src/lib/haHome.ts` from the plan on screen; absent = main) on every `/api/ha/*` call through `haFetch`. The server resolves it once per request (`resolveHa` in `src/core/services/home-assistant/ha-server.utils.ts`); an unknown id is a plain 404, a token that cannot be read is a plain 409. Artwork `<img>` URLs carry `?home=` instead (an image cannot send a header).
+- Storage: table `ha_connections` (migration 6) and `dashboards.ha_connection` (nullable, references it, `ON DELETE SET NULL`). API: `GET/POST /api/db/connections`, `PATCH/DELETE /api/db/connections/<id>` (`?movePlans=1`), `POST /api/db/connections/test`. Code: `src/core/services/home-assistant/ha-connections.utils.ts` (the registry: core's Home Assistant service needs it for every request), `ha-url.utils.ts`, `ha-probe.utils.ts`, `secret-box.utils.ts`.
+- The browser sends `X-Doshy-Home: <id>` (set by `src/core/services/home-assistant/ha-home.utils.ts` from the plan on screen; absent = main) on every `/api/ha/*` call through `haFetch`. The server resolves it once per request (`resolveHa` in `src/core/services/home-assistant/ha-server.utils.ts`); an unknown id is a plain 404, a token that cannot be read is a plain 409. Artwork `<img>` URLs carry `?home=` instead (an image cannot send a header).
 - Caches are per home: the states list (and its ETag, which also covers the home id), areas, history, replay, calendar, notifications, energy setup, and the service-attribute cache. On a plan switch to another home the browser drops its states, history samples, notifications, calendar, areas and the "unchanged" memory, and ignores answers still on their way from the old home.
 - Guest links never read the header: the live states of a guest link come from the home of the link's own plan, decided on the server.
 - The dawn curtain automation still looks only at the default plan, now through that plan's home.
 - The offline service worker never caches or serves `/api/ha/states` for an extra home (the one cached copy is the main home's).
+
+## Code map
+
+The feature is `src/features/homes` (clean architecture, see `docs/architecture.md`):
+
+- `domain/`: `homes.model.ts` (`Home`, `HomesAnswer`, `TestResult`, `MAIN_NAME`), `homes.errors.ts` (`HomesError`), `home-names.utils.ts`, `home-link.utils.ts`, `home-scope.utils.ts`; the interfaces `IHomesClient` (browser) and `IHomesUseCase` (server); `homes.module.ts` / `homes.server.module.ts`.
+- `data/`: `homes.http.repository.ts` (calls to `/api/db/connections`), `homes.usecase.ts` (what the three routes do: checks the body, then calls the registry in `ha-connections.utils.ts` and the Home Assistant service's `probe`).
+- `application/`: `homes.store.ts` (`useHomes`, `loadHomes`, `homesChanged`, `homeName`, `useHomeLabel`), `use-home-id.ts`, `home-scope.service.ts`.
+- `presentation/`: `homes-manager.tsx`, `home-row.tsx`, `home.form.tsx`, `home-pick.tsx` (+ `HomeTag`), `homes.css`.
+- The home on screen is a port owned by core: `IHomeScope` (`HA_TYPES.HomeScope`) in `src/core/services/home-assistant/home-scope.service.interface.ts`. The adapter (`home-scope.service.ts`) follows the plan on screen; the composition root hands it to `ha-home.utils.ts` (`bindHomeScope`), whose `haFetch`, `currentHome`, `onHomeChange`, `homeKnown`, `pinHome` every feature keeps calling. In a test: `bindHomeScope(new FakeHomeScope('cabin'))` (`test/core/services/home-assistant/home-scope.fake.ts`).
 
 ## Threat model
 

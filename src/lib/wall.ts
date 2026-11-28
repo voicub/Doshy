@@ -50,7 +50,7 @@ export function cleanWall(raw: unknown): WallSettings {
 export const startMs = (s: WallSettings): number => Math.round(Math.max(1, s.startMin) * 60_000);
 
 const MAX_DIM = 0.55;
-/** The darkening (0..1 opacity of a black cover) for the sky's daylight (0 night .. 1 day, src/lib/sky.ts): none in daylight, the full amount once the sun is well down, smooth between. */
+/** The darkening (0..1 opacity of a black cover) for the sky's daylight (0 night .. 1 day, src/features/sky/domain/sky.utils.ts): none in daylight, the full amount once the sun is well down, smooth between. */
 export function nightDim(daylight: number): number {
   if (!Number.isFinite(daylight)) return 0;
   const t = Math.min(1, Math.max(0, daylight / 0.35));

@@ -1,7 +1,7 @@
-import { CATALOG } from "./catalog";
-import { WALL_T } from "./geometry";
-import { firstLevelId, levelIdOf, onLevel } from "./levels";
-import type { Item, Plan, Wall } from "./types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_T } from "@/features/plans/domain/geometry.utils";
+import { firstLevelId, levelIdOf, onLevel } from "@/features/plans/domain/levels.utils";
+import type { Item, Plan, Wall } from "@/features/plans/domain/plan.model";
 
 type V = { x: number; y: number };
 export type Footprint = { x: number; y: number; w: number; d: number; rot: number };

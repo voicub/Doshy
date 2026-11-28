@@ -1,5 +1,5 @@
 import { clamp } from '@/core/utils/math-util.utils';
-import type { WeatherKind } from '@/lib/sky';
+import type { WeatherKind } from '@/features/sky/domain/sky.utils';
 
 /** What the weather asks of the glass. Levels are targets 0..1; the simulation damps toward them. */
 export type RainInput = {

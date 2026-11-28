@@ -4,17 +4,17 @@ import { useEffect, useMemo } from "react";
 import { AdditiveBlending, Color, DynamicDrawUsage, Frustum, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Sphere, Vector3 } from "three";
 import { MAX_SOURCES, PER_SOURCE, PLUMES, bendOf, burningItems, flicker, heatKindOf, heatPoint, newPuff, plumeAt, puffAge, type PlumeStyle, type V3 } from "@/lib/ambient";
 import { useAmbient } from "@/lib/ambientSettings";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
-import { floorY, levelIdOf } from "@/lib/levels";
+import { floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import { stayingItems } from "@/lib/roomIsolate";
-import { useStore } from "@/lib/store";
+import { stayingItems } from "@/features/plans/domain/room-isolate.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { glowTexture } from "@/lib/textures";
 import { useIsoZone } from "./isoState";
 import { useLevelVisibility } from "./levelState";
 import { useReducedMotion } from "./motion";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 // Smoke and flames of the stoves, fireplaces and fire pits that are burning (src/lib/ambient.ts decides which). Balanced and above, live view only; nothing is mounted
 // while nothing burns, and the frame pacer is only kept awake while a burning one is on screen.

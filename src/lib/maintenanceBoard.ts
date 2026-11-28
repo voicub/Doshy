@@ -3,9 +3,9 @@
 import { deriveAutoItems, type AutoItem, type AutoKind } from "./maintenanceAuto";
 import { effectiveDue, type MaintenanceTask, type TaskIcon } from "./maintenance";
 import { daysBetween, type Day } from "./maintenanceDates";
-import type { HAState } from "./ha";
-import { levelIdOf } from "./levels";
-import type { Plan } from "./types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export type Section = "now" | "soon" | "later" | "healthy";
 export const SECTIONS: readonly Section[] = ["now", "soon", "later", "healthy"];

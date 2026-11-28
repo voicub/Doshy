@@ -2,14 +2,14 @@
 import { WrenchIcon } from "@phosphor-icons/react";
 import { badgeLine } from "@/lib/washdata";
 import { WASH_ICON } from "@/components/ui/washIcons";
-import { iconComponent } from "@/components/ui/deviceIcons";
-import { DEVICE_EVENT } from "@/components/ui/serviceActions";
-import { iconOf } from "@/lib/deviceIcons";
-import type { Item } from "@/lib/types";
-import MdiGlyph from "@/components/ui/MdiGlyph";
+import { iconComponent } from "@/features/devices/presentation/device-icon-components.utils";
+import { DEVICE_EVENT } from "@/features/devices/domain/service-actions.utils";
+import { iconOf } from "@/features/devices/domain/device-icons.utils";
+import type { Item } from "@/features/plans/domain/plan.model";
+import MdiGlyph from "@/features/mdi-icons/presentation/mdi-glyph";
 import { useItemIcon } from "@/components/ui/useItemIcon";
 import { Marker } from "./DeclutterLayer";
-import type { WashLive } from "./useItemLive";
+import type { WashLive } from "@/features/devices/domain/item-live.model";
 import "./WashFx.css";
 
 const LIFT = 0.62; // metres above the item's top: clear of the item and of a sensor badge

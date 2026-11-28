@@ -1,4 +1,4 @@
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEditUi } from "@/components/scene/edit/editStore";
 
 /** The X of an inspector. On compact screens (tiny and small) in Plan and Furniture mode it hides the sheet and keeps the selection (Edit in the edit strip brings it back); everywhere else it deselects. */

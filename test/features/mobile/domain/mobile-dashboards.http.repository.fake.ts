@@ -1,4 +1,4 @@
-import { ApiError } from '@/lib/dbApi';
+import { ApiError } from '@/core/services/db/db-http.utils';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
 import type { MobilePatch } from '@/features/mobile/domain/mobile-dashboard-input.utils';
 import { MobileConflict } from '@/features/mobile/domain/mobile-dashboards.errors';

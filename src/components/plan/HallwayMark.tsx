@@ -1,6 +1,6 @@
-import { hallwayOf } from "@/lib/hallway";
-import { sortedLevels } from "@/lib/levels";
-import type { Plan } from "@/lib/types";
+import { hallwayOf } from "@/features/plans/domain/hallway.utils";
+import { sortedLevels } from "@/features/plans/domain/levels.utils";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { PAPER } from "./BlueprintPaper";
 
 const MONO = { fontFamily: "var(--font-geist-mono), ui-monospace, monospace", letterSpacing: "0.06em" } as const;

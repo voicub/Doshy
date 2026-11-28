@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { changedText, mapPeople, whereWord } from '@/features/map/domain/map-people.utils';
 
 const st = (

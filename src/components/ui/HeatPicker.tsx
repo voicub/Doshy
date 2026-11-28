@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { HEAT_METRICS, METRICS, noSensorsText, sensorCounts } from "@/lib/heatmap";
 import { showHeat, useShownHeat } from "@/lib/heatmapStore";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import MonoLabel from "@/core/components/ui/mono-label";
 import "./live.css";
 import "./heat.css";

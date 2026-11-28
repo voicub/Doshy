@@ -1,10 +1,10 @@
 "use client";
 import type { PointerEvent as RPE } from "react";
-import { CATALOG } from "@/lib/catalog";
-import { WALL_T, wallLen } from "@/lib/geometry";
-import { inwardSign, swings } from "@/lib/openings";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_T, wallLen } from "@/features/plans/domain/geometry.utils";
+import { inwardSign, swings } from "@/features/plans/domain/openings.utils";
 import { doorSwing, swingHitsFootprint, type Footprint } from "@/lib/placement";
-import type { Item, Opening, Plan, Pt, Wall } from "@/lib/types";
+import type { Item, Opening, Plan, Pt, Wall } from "@/features/plans/domain/plan.model";
 import { hitOf } from "./hit";
 import { OpeningSymbol } from "./OpeningSymbols";
 import { ACCENT, HALO, INK, MONO, WARN } from "./planStyle";

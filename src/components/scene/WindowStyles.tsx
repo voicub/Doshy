@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { BoxGeometry, ExtrudeGeometry, MeshPhysicalMaterial, Shape, ShapeGeometry, type Group } from "three";
-import { WALL_CUT_H } from "@/lib/geometry";
-import { frameColor, styleOf } from "@/lib/openings";
-import type { Opening } from "@/lib/types";
+import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
+import { frameColor, styleOf } from "@/features/plans/domain/openings.utils";
+import type { Opening } from "@/features/plans/domain/plan.model";
 import { ArchRing, BAR, Bar, FRAME, STONE, Slide, Spandrels, archRise, barMat, useGlass, type StyleProps } from "./openingParts";
 
 const STEEL = "#b8bcc2";

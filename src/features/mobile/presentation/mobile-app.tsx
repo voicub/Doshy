@@ -1,5 +1,4 @@
 'use client';
-import dynamic from 'next/dynamic';
 import {
   useCallback,
   useEffect,
@@ -8,7 +7,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { useMediaUi } from '@/components/ui/mediaUi';
+import { getInjection } from '@/core/di/container';
+import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
+import type { IMediaUiService } from '@/features/devices/domain/media-ui.service.interface';
 import MobileConfigHost from './mobile-config-host';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
 import SceneToast from '@/components/ui/SceneToast';
@@ -17,10 +18,10 @@ import { ClimatePanel } from '@/components/lazyPanels';
 import { useHaAreas, useHaPolling } from '@/components/useDashboardEffects';
 import { useDeviceCards } from '@/components/useDeviceCards';
 import { parseEmbed } from '@/lib/embed';
-import { pinHome } from '@/lib/haHome';
+import { pinHome } from '@/core/services/home-assistant/ha-home.utils';
 import { parseKiosk, styleVars } from '@/features/mobile/domain/mobile-layout.utils';
 import { dayPart, skyKey, weatherMood } from '@/features/mobile/domain/mobile-view.utils';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import { useMobileNote } from '@/features/mobile/application/mobile-actions.store';
 import { openMap } from '@/features/mobile/application/mobile-nav.utils';
 import MobileGrid from './mobile-grid';
@@ -32,8 +33,6 @@ import { useNowTick } from '@/features/mobile/application/use-now-tick';
 import { useMobileDashboard } from '@/features/mobile/application/use-mobile-dashboard';
 import './mobile.css';
 import './mobile-look.css';
-
-const MediaPanel = dynamic(() => import('@/components/ui/MediaPanel'), { ssr: false });
 
 /** Scrolled this far (px), the header counts as "over the content". */
 const SCROLLED_PX = 12;
@@ -81,7 +80,6 @@ export default function MobileApp({ id, overlay }: { id: number; overlay?: React
   const hour = new Date(useNowTick()).getHours();
   const online = useSyncExternalStore(subscribeOnline, onlineNow, () => true);
   const note = useMobileNote((s) => s.error);
-  const media = useMediaUi((s) => s.open);
   const intent = useMobileConfigUi((s) => s.intent);
   const [climate, setClimate] = useState<{ entity: string; n: number } | null>(null);
 
@@ -89,12 +87,15 @@ export default function MobileApp({ id, overlay }: { id: number; overlay?: React
     (entity?: string) => setClimate({ entity: entity ?? '', n: Date.now() }),
     [],
   );
-  const openPlex = useCallback(() => useMediaUi.getState().show(), []);
+  const openPlex = useCallback(
+    () => getInjection<IMediaUiService>(DEVICES_TYPES.MediaUiService).show(),
+    [],
+  );
   const cards = useDeviceCards(openClimate, openPlex);
   useHaPolling(useStore((s) => s.refreshStates));
   useHaAreas();
 
-  // The dashboard names the Home Assistant it shows; polling waits for this (src/lib/haHome), so the first answer is already the right home's.
+  // The dashboard names the Home Assistant it shows; polling waits for this (src/core/services/home-assistant/ha-home.utils.ts), so the first answer is already the right home's.
   const connection = dashboard ? dashboard.haConnection : undefined;
   useEffect(() => {
     if (connection !== undefined) pinHome(connection);
@@ -223,7 +224,6 @@ export default function MobileApp({ id, overlay }: { id: number; overlay?: React
           onClose={() => setClimate(null)}
         />
       )}
-      {media && <MediaPanel />}
       <SceneToast />
       {overlay}
       <MobileConfigHost />

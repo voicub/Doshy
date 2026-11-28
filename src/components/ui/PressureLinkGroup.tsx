@@ -1,7 +1,7 @@
 "use client";
-import { pressureOptions, stateText } from "@/lib/entitySuggest";
-import type { HAState } from "@/lib/ha";
-import { useStore } from "@/lib/store";
+import { pressureOptions, stateText } from "@/features/devices/domain/entity-suggest.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import MonoLabel from "@/core/components/ui/mono-label";
 
 export default function PressureLinkGroup({ value, domains, filter, onPick }: { value?: string; domains: readonly string[]; filter?: (st: HAState) => boolean; onPick: (id: string) => void }) {

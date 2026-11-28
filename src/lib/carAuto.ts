@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import { CATALOG } from "./catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { autoDownload, FinderError, keepCarModel, tokenStatus, type AutoAlt } from "./carImport";
 import { useCarModels } from "./carModelStore";
 import { isCarKind } from "./cars";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /**
  * Automatic real models: the server picks the best Sketchfab model for a catalogue car, we optimise and fit it and assign it. Jobs run one

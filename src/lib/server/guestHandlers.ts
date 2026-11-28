@@ -4,17 +4,18 @@
 // Every answer: `Cache-Control: no-store` (no proxy keeps it), `X-Robots-Tag: noindex`, `nosniff`, no referrer. A link that does not exist, was revoked, has expired or
 // belongs to a deleted plan answers the same 404, so an address cannot be probed for which of those it is. Nothing here reads or changes anything but its own link.
 import type { DatabaseSync } from "node:sqlite";
-import { cleanPiece, type CustomPiece } from "@/lib/customCatalog";
+import { cleanPiece, type CustomPiece } from "@/features/catalog/domain/custom-catalog.utils";
 import { homeOfPlan } from "@/core/services/home-assistant/ha-connections.utils";
 import { HttpError } from "@/core/services/http/http.errors";
 import { checkSameOrigin, dbFor, readJson } from "@/core/services/http/http.utils";
-import { getPlan, getPlanRev } from "@/lib/db/plans";
-import { ID_RE, getResource, getResourceInfo, listResources } from "@/lib/db/resources";
+import { getPlan, getPlanRev } from "@/features/plans/data/plans.datasource";
+import { getResource, getResourceInfo, listResources } from "@/features/models/data/resources.sqlite.repository";
+import { ID_RE } from "@/features/models/domain/resources.constants";
 import { one } from "@/core/services/db/sql.utils";
 import { cleanText } from "@/core/services/db/text.utils";
 import { guestPlan, guestStates } from "@/lib/guestPlan";
-import { materialIds } from "@/lib/planMaterials";
-import { planSettingsKey } from "@/lib/planIdentity";
+import { materialIds } from "@/features/plans/domain/plan-materials.utils";
+import { planSettingsKey } from "@/features/plans/domain/plan-identity.utils";
 import { isRecord } from "@/core/utils/guards.utils";
 import { bytesResponse } from "@/core/services/http/bytes-response.utils";
 import { guestLimits, clientAddress, type GuestLimits } from "./guestLimits";

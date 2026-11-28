@@ -54,6 +54,19 @@ Plain `http` pages cannot always use the clipboard; then Doshy shows the link so
 
 ## Pictures
 
-Each plan has a small top-down picture (`src/lib/planThumb.ts`, drawn without WebGL). The plan on screen uploads its picture about 30 seconds after the last edit, only if the picture changed, never during a drag, while the tab is hidden or the screensaver is up. Plans never opened on a screen are drawn from their data when the manager shows them. A browser that cannot encode WebP draws the pictures itself instead of uploading.
+Each plan has a small top-down picture (`src/features/plans/domain/plan-thumb.utils.ts`, drawn without WebGL). The plan on screen uploads its picture about 30 seconds after the last edit, only if the picture changed, never during a drag, while the tab is hidden or the screensaver is up. Plans never opened on a screen are drawn from their data when the manager shows them. A browser that cannot encode WebP draws the pictures itself instead of uploading.
 
-For developers: the code word is "dashboard" (`/api/db/dashboards`, `src/lib/activePlan.ts`), the design is in [multi-plan-design.md](multi-plan-design.md).
+For developers: the code word is "dashboard" (`/api/db/dashboards`, `src/features/plans/application/active-plan.store.ts`), the design is in [multi-plan-design.md](multi-plan-design.md).
+
+## Where it lives (code map)
+
+The `plans` feature is the shared kernel every other feature builds on (see [architecture.md](architecture.md)).
+
+| Layer | Files |
+|---|---|
+| domain (public contract) | `plan.model.ts` (Plan, Room, Wall, Item, ...), `geometry.utils.ts`, `levels.utils.ts`, `rooms.utils.ts`, `openings.utils.ts`, `stairs.utils.ts`, `roof.utils.ts`, `voids.utils.ts`, `starter-plan.utils.ts`, `plan-view-state.model.ts` (tools, views, level view), `dashboard.model.ts` and `plan-version.model.ts` (what the plan list and the versions return), the interfaces `plans.http.repository.interface.ts` (`IPlansClient`), `plan-sync.service.interface.ts` (`IPlanSync`), `dashboards.repository.interface.ts`, `plans.repository.interface.ts`, `plans.usecase.interface.ts`, the symbols `plans.types.ts` and the modules `plans.module.ts` (browser) and `plans.server.module.ts` |
+| data | `plans.http.repository.ts` (browser calls of `/api/db/dashboards`, settings and pieces), `dashboards.sqlite.repository.ts`, `plans.sqlite.repository.ts`, `plans.usecase.ts`, `plans-purge.service.ts` and the SQL in `dashboards.datasource.ts`, `plans.datasource.ts` |
+| application | `plans.store.ts` (the plan store `useStore`, the only application file besides `active-plan.store.ts` other features may import), `active-plan.store.ts` (`useActivePlan`: the plan on screen, the list, switching, create, edit, delete with undo), the sync engine `plan-sync.service.ts` with `plan-sync-reconcile.service.ts` (what happens at start), `plan-sync-switch.service.ts` (switching, conflicts, kept plans, backup import) and `plan-stash.service.ts` |
+| presentation | the plan switcher, manager, cards, forms, thumbnails, level and room controls |
+
+Persisted stores of every feature call `dbStorage(...)` from `src/core/services/db/db-storage.utils.ts`. It hands out the one `PlanSyncService` composed in `src/core/di/document-sync.runtime.ts` (not resolved through the container: stores call it while their module loads, which can be before the container exists). Other code reaches the engine with `getInjection<IPlanSync>(PLANS_TYPES.PlanSync)`, inside the function that needs it. The models still to be uploaded are reached through `IPendingUploads` (`DB_TYPES.PendingUploads`), bound by the models feature.

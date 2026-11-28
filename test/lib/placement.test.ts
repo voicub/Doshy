@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { WALL_T } from "@/lib/geometry";
+import { WALL_T } from "@/features/plans/domain/geometry.utils";
 import { classify, clearWalls, corners, hitsWall, mountOnWall, obstacleWalls, resolveWalls, settleItem, slideTo, snapToWalls, wallClearance, wallSlab, collisionWalls, doorSwing, swingFor, swingHitsFootprint } from "@/lib/placement";
-import type { Wall } from "@/lib/types";
+import type { Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (x1: number, y1: number, x2: number, y2: number, id = `${x1},${y1}-${x2},${y2}`): Wall => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster" });
 const H = WALL_T / 2;

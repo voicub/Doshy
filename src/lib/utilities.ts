@@ -2,7 +2,7 @@
 // A drawn model, not an engineered plan: it only has to be good enough to say where a leak or gas alarm is likely fed from and which valve stops it. This file is the data
 // (kinds, reading a saved plan safely, the edits); the graph and the trace are src/lib/utilitiesGraph.ts. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 export const UTILITY_KINDS = ["cold", "hot", "gas", "drain", "heating"] as const;
 export type UtilityKind = (typeof UTILITY_KINDS)[number];

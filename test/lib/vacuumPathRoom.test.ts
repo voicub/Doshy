@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { TEMPLATES } from "@/lib/templates";
+import { TEMPLATES } from "@/features/catalog/domain/templates.utils";
 import { lapInRoom } from "@/lib/vacuumPathRoom";
 import { retarget, startDrive, stepDrive } from "@/lib/vacuumDrive";
 import { buildWorld, cellOf, pointAt } from "@/lib/vacuumPath";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 const plan = TEMPLATES.find((t) => t.id === "two-bedroom")!.build();
 const living = plan.rooms.find((r) => r.name.startsWith("Living"))!;

@@ -5,9 +5,11 @@ import {
   addDays, createEventData, deleteBody, LOCAL_CALENDAR, mergeEvents, normaliseAll, panelRange, rangeQuery, startOfDay,
   type CalEvent, type CalView, type DeleteScope, type EventInput, type Range,
 } from "@/lib/calendar";
-import { callService } from "@/lib/ha";
+import { getInjection } from "@/core/di/container";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
+import type { IHaStatesRepository } from "@/features/devices/domain/ha-states.repository.interface";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { haFetch, onHomeChange } from "@/lib/haHome";
+import { haFetch, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
 export type HaCalendar = { entity_id: string; name: string };
@@ -198,7 +200,7 @@ export const useCalendar = create<Calendar>()((set, get) => {
           const res = await fetch("/api/db/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal: within(REQUEST_TIMEOUT_MS) });
           if (!res.ok) return await failure(res);
         } else {
-          await callService({ domain: "calendar", service: "create_event", entity_id: calendar, data: createEventData(input) });
+          await getInjection<IHaStatesRepository>(DEVICES_TYPES.StatesRepository).callService({ domain: "calendar", service: "create_event", entity_id: calendar, data: createEventData(input) });
         }
       } catch (e) {
         return errorMessage(e) || SAY;

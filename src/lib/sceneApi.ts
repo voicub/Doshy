@@ -1,6 +1,6 @@
 // Browser side of POST /api/ha/scene and /api/ha/automation (the Home Assistant token never leaves the server).
 import { isRecord } from "@/core/utils/guards.utils";
-import { haFetch } from "./haHome";
+import { haFetch } from "@/core/services/home-assistant/ha-home.utils";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 import { assertLive } from "./replayGate";
 import { inBatches, type SceneAction } from "./scenes";

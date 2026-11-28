@@ -9,7 +9,7 @@ vi.mock(
   '@/core/di/container',
   async () => (await import('@test/core/di/container.fake')).containerModule,
 );
-vi.mock('@/lib/store', () => ({
+vi.mock('@/features/plans/application/plans.store', () => ({
   useStore: { getState: () => ({ refreshStates: async () => undefined }) },
 }));
 

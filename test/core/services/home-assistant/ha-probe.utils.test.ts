@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { HttpError } from '@/core/services/http/http.errors';
-import { homeIdForName } from '@/lib/homeNames';
+import { homeIdForName } from '@/features/homes/domain/home-names.utils';
 import {
   explainFetchError,
   homeProblem,

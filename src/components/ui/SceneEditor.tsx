@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { byRoom, sceneDevices } from "@/lib/sceneDevices";
 import { TEMPLATES, templateSteps } from "@/lib/sceneTemplates";
 import { duplicateScene, NAME_MAX, removeSceneFrom, saveSceneIn, type Scene, type SceneStep } from "@/lib/scenes";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { uid } from "@/core/utils/uid.utils";
 import SceneControls from "./SceneControls";
 import { runSteps } from "./scenesRun";

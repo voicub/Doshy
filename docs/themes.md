@@ -42,7 +42,7 @@ Use these in CSS; never write a colour literal. Full usage notes sit at the top 
 | scene | `--scene-backdrop --studio-centre --studio-mid --studio-line --halo-a` |
 | old names | `--muted --accent-line --err --err-text --bg-2` stay as aliases |
 
-Stays literal on purpose: 3D materials, lamp and weather colours, plan photos, colours you choose for rooms and paint, heat-map palettes, car paint, the wall display and screensaver (dark by design, for a dark room and night), the plan-list thumbnails (`src/lib/planThumb.ts`).
+Stays literal on purpose: 3D materials, lamp and weather colours, plan photos, colours you choose for rooms and paint, heat-map palettes, car paint, the wall display and screensaver (dark by design, for a dark room and night), the plan-list thumbnails (`src/features/plans/domain/plan-thumb.utils.ts`).
 
 ## Add a theme
 

@@ -2,7 +2,7 @@
 import { CheckIcon } from '@phosphor-icons/react';
 import { useId } from 'react';
 import { useEchoText } from '@/core/hooks/use-echo-text';
-import { useActivePlan } from '@/lib/activePlan';
+import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import {
   MAX_NAME,
   MOBILE_ACCENTS,

@@ -1,9 +1,9 @@
 "use client";
 import { useMemo } from "react";
 import { FENCE_STYLES } from "@/lib/fences";
-import { WALLS } from "@/lib/materials";
+import { WALLS } from "@/features/polyhaven/domain/materials.utils";
 import { swatchUrl } from "@/lib/textures";
-import type { WallStyle } from "@/lib/types";
+import type { WallStyle } from "@/features/plans/domain/plan.model";
 import { useWallUi } from "./wallUi";
 import "./wallToolbar.css";
 

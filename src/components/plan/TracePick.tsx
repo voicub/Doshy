@@ -1,9 +1,9 @@
 "use client";
 import { ImageSquareIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import type { Trace } from "@/lib/designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { PDF_MESSAGE } from "@/lib/traceUpload";
-import { Block } from "@/components/ui/SiteBits";
+import { Block } from "@/features/site/presentation/site-bits";
 import { importTraceFile, traceUrl } from "./traceImage";
 import { putTrace } from "./traceEdit";
 import { traceView, useTraceUi } from "./traceUi";

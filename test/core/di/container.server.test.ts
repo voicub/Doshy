@@ -8,6 +8,9 @@ import { HttpService } from '@/core/services/http/http.service';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import { LoggerService } from '@/core/services/logger/logger.service';
 import { LOGGER_TYPES } from '@/core/services/logger/logger.types';
+import { IssGateway } from '@/features/sky/data/iss.gateway';
+import { IssUseCase } from '@/features/sky/data/iss.usecase';
+import { SKY_TYPES } from '@/features/sky/domain/sky.types';
 
 describe('server container', () => {
   it('resolves every core service to its implementation, one instance each', () => {
@@ -16,6 +19,8 @@ describe('server container', () => {
       [HTTP_TYPES.HttpService, HttpService],
       [HA_TYPES.HomeAssistantService, HomeAssistantService],
       [LOGGER_TYPES.LoggerService, LoggerService],
+      [SKY_TYPES.IssGateway, IssGateway],
+      [SKY_TYPES.IssUseCase, IssUseCase],
     ];
     for (const [symbol, impl] of cases) {
       const first = getInjection<unknown>(symbol);

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { FRAME_COLORS, GLASS_TINTS, OPENING_STYLES, SIZE_CHIPS, STYLES_OF, chipOf, frameColor, restyle, styleDef, styleOf, styleSize } from "@/lib/openings";
-import type { OpeningSize } from "@/lib/store";
-import type { GlassTint, OpeningType } from "@/lib/types";
+import { FRAME_COLORS, GLASS_TINTS, OPENING_STYLES, SIZE_CHIPS, STYLES_OF, chipOf, frameColor, restyle, styleDef, styleOf, styleSize } from "@/features/plans/domain/openings.utils";
+import type { OpeningSize } from "@/features/plans/domain/plan-view-state.model";
+import type { GlassTint, OpeningType } from "@/features/plans/domain/plan.model";
 import MonoLabel from "@/core/components/ui/mono-label";
 import OpeningThumb from "./OpeningThumb";
 import { useColourDrag } from "./useColourDrag";

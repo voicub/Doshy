@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useAreas } from "./haAreas";
 import { peopleOf, rememberRooms, resolveAll, type Resolution } from "./presence";
 import { usePresence } from "./presenceStore";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /** The room each person was last seen in for sure, shared by every reader so the scene and the sheet agree when a sensor goes quiet. Resolution checks the room still exists in the plan. */
 const lastRooms = new Map<string, string>();

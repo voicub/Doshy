@@ -4,7 +4,7 @@
 // loads this file directly.
 import { isRecord } from "@/core/utils/guards.utils";
 import { NAME_MAX, stepOf, type SceneStep } from "./scenes";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export const MAX_CHOREOGRAPHIES = 12;
 export const MAX_ARRIVAL_STEPS = 30;

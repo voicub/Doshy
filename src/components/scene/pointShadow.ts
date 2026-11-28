@@ -1,7 +1,7 @@
 import { ShaderMaterial } from "three";
-import { CATALOG, type Def } from "@/lib/catalog";
-import { domainOf } from "@/lib/ha";
-import type { Item } from "@/lib/types";
+import { CATALOG, type Def } from "@/features/catalog/domain/catalog.utils";
+import { domainOf } from "@/features/devices/domain/ha-state.model";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 /** Every point-light shadow costs one texture unit in every lit material's shader (16 is the WebGL floor; the sun, wall textures and the env map use the rest). */
 const MAX_POINT_SHADOWS = 9;

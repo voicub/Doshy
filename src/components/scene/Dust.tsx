@@ -3,12 +3,12 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, MathUtils, ShaderMaterial, Vector3 } from "three";
 import { isOn } from "@/lib/light";
-import { roomLightEntities } from "@/lib/rooms";
-import { useStore } from "@/lib/store";
+import { roomLightEntities } from "@/features/plans/domain/rooms.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useKnobs } from "@/core/lib/quality.store";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
-import type { Room } from "@/lib/types";
-import { live } from "./skyLive";
+import type { Room } from "@/features/plans/domain/plan.model";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const PER_M2 = 9;
 const MIN_COUNT = 40;

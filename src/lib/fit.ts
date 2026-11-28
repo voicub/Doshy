@@ -3,7 +3,7 @@
 import { convexOverlap, polyGap, sectorPoly, type Gap, type Poly } from "./fitGeom";
 import { corners, doorSwing, wallSlab, type Footprint } from "./placement";
 import { formatGap } from "./measure";
-import type { Opening, Pt, Wall } from "./types";
+import type { Opening, Pt, Wall } from "@/features/plans/domain/plan.model";
 
 /** Walkway widths the chips offer (m). */
 export const WALKWAYS = [0.6, 0.7, 0.8, 0.9] as const;

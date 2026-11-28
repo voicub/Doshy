@@ -1,13 +1,13 @@
 "use client";
 import { PlugsConnectedIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATALOG } from "@/lib/catalog";
-import { FAMILY_HINTS, familyOf, powerSensorFor, runLabel, runStatus, suggestPlugs, suggestRunAbove, thresholdsFor, toWatts, type Family, type RunStatus } from "@/lib/running";
-import type { HAState } from "@/lib/ha";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
-import { useRecentWatts } from "@/components/scene/useItemLive";
-import EntityPicker from "@/components/ui/EntityPicker";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { FAMILY_HINTS, familyOf, powerSensorFor, runLabel, runStatus, suggestPlugs, suggestRunAbove, thresholdsFor, toWatts, type Family, type RunStatus } from "@/features/devices/domain/running.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
+import { useRecentWatts } from "@/features/devices/application/use-item-live";
+import EntityPicker from "@/features/devices/presentation/entity-picker";
 import { withParams } from "./itemParams";
 import MonoLabel from "@/core/components/ui/mono-label";
 import "./PlugLink.css";
@@ -105,7 +105,7 @@ function PowerSection({ powerId, family, watts, status, suggested, saved, onSave
 
 /**
  * "Make it smart with a plug": a basic washer, kettle or TV on a smart plug. The plug's switch and power sensor are stored in item.params
- * (plugEntity, powerEntity, runAbove); the scene decides "running" from the watts (src/lib/running.ts). Nothing here ever calls a service: it only reads.
+ * (plugEntity, powerEntity, runAbove); the scene decides "running" from the watts (src/features/devices/domain/running.utils.ts). Nothing here ever calls a service: it only reads.
  */
 export default function PlugLink({ item, roomName }: { item: Item; roomName?: string }) {
   const states = useStore((s) => s.states);

@@ -1,21 +1,21 @@
 "use client";
 import { LinkBreakIcon, XIcon } from "@phosphor-icons/react";
 import { useMemo, type ReactNode } from "react";
-import { CATALOG } from "@/lib/catalog";
-import { WALL_T, roomAt } from "@/lib/geometry";
-import { levelIdOf, planOfLevel } from "@/lib/levels";
-import { TOGGLEABLE, domainOf } from "@/lib/ha";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_T, roomAt } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, planOfLevel } from "@/features/plans/domain/levels.utils";
+import { TOGGLEABLE, domainOf } from "@/features/devices/domain/ha-state.model";
 import { autoAreaIds, entitiesOfRoom, roomAreaIds, useAreas, type HaArea } from "@/lib/haAreas";
-import { useStore } from "@/lib/store";
-import { domainsForCategory, offersWashdata } from "@/lib/entitySuggest";
-import { familyOf } from "@/lib/running";
+import { useStore } from "@/features/plans/application/plans.store";
+import { domainsForCategory, offersWashdata } from "@/features/devices/domain/entity-suggest.utils";
+import { familyOf } from "@/features/devices/domain/running.utils";
 import { washdataOf } from "@/lib/washdata";
 import { useVp } from "@/core/hooks/use-vp";
-import type { Plan, Room } from "@/lib/types";
-import EntityPicker from "@/components/ui/EntityPicker";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
+import EntityPicker from "@/features/devices/presentation/entity-picker";
 import MakeItButton from "@/components/ui/MakeItButton";
 import IconPicker from "./IconPicker";
-import { domainIcon } from "@/components/ui/domainIcon";
+import { domainIcon } from "@/features/devices/domain/domain-icon.utils";
 import { WASH_ICON } from "@/components/ui/washIcons";
 import "@/components/ui/compactLink.css";
 import HudPanel from "@/core/components/ui/hud-panel";
@@ -28,12 +28,12 @@ import RoomItems from "./RoomItems";
 import { VacuumPosition } from "./SecurityOptions";
 import { isWindowCurtain } from "@/lib/curtain";
 import CurtainOptions from "./CurtainOptions";
-import { securityDomains } from "@/lib/securityLook";
+import { securityDomains } from "@/features/devices/domain/security-look.utils";
 import { isVacuumKind } from "@/lib/vacuumPath";
 import { utilityDomains } from "@/lib/utilities";
 
 const ITEM_DOMAINS = TOGGLEABLE;
-const SENSOR_ITEM_DOMAINS = ["binary_sensor", "sensor", "lock", "siren"]; // what the Sensors catalog category links to (src/lib/sensors.ts)
+const SENSOR_ITEM_DOMAINS = ["binary_sensor", "sensor", "lock", "siren"]; // what the Sensors catalog category links to (src/features/devices/domain/sensors.utils.ts)
 const ENERGY_ITEM_DOMAINS = [...TOGGLEABLE, "sensor", "binary_sensor"]; // chargers and batteries report as a sensor ("charging", a percentage) as often as a switch
 const ANIMAL_DOMAINS = [...TOGGLEABLE, "sensor", "binary_sensor", "device_tracker", "person"]; // a pet tracker (home / away), a feeder or door sensor, a coop lamp or automatic door
 const PLUG_CATEGORIES = ["Appliances", "Kitchen & dining", "Climate", "Office", "Lighting & devices"]; // pieces that may be a basic appliance on a smart plug

@@ -5,17 +5,18 @@ import {
 } from "@phosphor-icons/react";
 import { ImageSquareIcon, SunHorizonIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { touchHint } from "@/lib/editHints";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { starterPlan, useStore } from "@/lib/store";
+import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useVp } from "@/core/hooks/use-vp";
 import { useEditUi } from "./scene/edit/editStore";
 import { useFreeArea } from "./scene/edit/useFreeArea";
 import { useFlowUi } from "./scene/edit/flowUi";
 import { pickBridge } from "./scene/edit/pickBridge";
 import QuickToolbar from "./scene/edit/QuickToolbar";
-import { TOOLS } from "./ui/Dock";
+import { TOOLS } from "@/app/_shell/dock";
 import { exportPlan, readPlanFile } from "./ui/planIO";
 import "./compactEditors.css";
 

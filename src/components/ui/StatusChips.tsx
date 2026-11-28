@@ -2,10 +2,10 @@
 import { ThermometerIcon, BrowserIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { climateIds, climateInfo } from "@/lib/climate";
-import { openOpenings } from "@/lib/openings";
-import { useStore } from "@/lib/store";
+import { openOpenings } from "@/features/plans/domain/openings.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { selectStates } from "@/lib/statesMerge";
-import { useSky } from "@/lib/useSky";
+import { useSky } from "@/features/sky/application/use-sky";
 import { useClickAway } from "@/core/hooks/use-dismiss";
 import MonoLabel from "@/core/components/ui/mono-label";
 

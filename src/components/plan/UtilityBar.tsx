@@ -1,7 +1,7 @@
 "use client";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { KINDS, UTILITY_KINDS, VALVE_LABEL, VALVE_KINDS, duplicateLine, newLineId, splitSegment, type UtilityKind } from "@/lib/utilities";
-import { levelsOf } from "@/lib/levels";
+import { levelsOf } from "@/features/plans/domain/levels.utils";
 import { deleteUtility, finishUtility, useUtilityUi } from "./UtilityUi";
 import "./measure.css";
 

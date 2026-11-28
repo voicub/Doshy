@@ -1,6 +1,6 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import { MOBILE_CARDS, isMobileKind, type CardOption } from './mobile-cards.utils';
-import { ICON_RE, MAX_NAME } from '@/lib/planIdentity';
+import { ICON_RE, MAX_NAME } from '@/features/plans/domain/plan-identity.utils';
 
 /**
  * Mobile dashboards: a phone-first grid of cards with live Home Assistant states, no 3D (docs/mobile.md). This module is the one definition of what a saved

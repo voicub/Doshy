@@ -4,7 +4,7 @@ import { automationId, buildAutomation, DAYS_WORDS, describeRecipe, toYaml, vali
 import { automationChoices, recipesFor, type Option } from "@/lib/automationChoices";
 import { errorMessage } from "@/core/utils/guards.utils";
 import { createAutomation } from "@/lib/sceneApi";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import type { RoutineSeed } from "@/lib/advisor";
 import { WEEKDAY_IDS } from "@/core/utils/weekdays.utils";
 

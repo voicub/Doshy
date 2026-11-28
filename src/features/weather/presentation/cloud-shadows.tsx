@@ -4,9 +4,9 @@ import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, type Group, type MeshBasicMaterial } from 'three';
-import { live } from '@/components/scene/skyLive';
+import { live } from '@/features/sky/domain/sky-live.runtime';
 import type { Season } from '@/lib/season';
-import { useSky } from '@/lib/useSky';
+import { useSky } from '@/features/sky/application/use-sky';
 import { useReducedMotion } from '@/components/scene/motion';
 
 const COUNT = 4;

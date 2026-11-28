@@ -4,12 +4,12 @@ import { EffectComposerContext } from "@react-three/postprocessing";
 import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Color, OrthographicCamera, PerspectiveCamera, type DirectionalLight } from "three";
 import { GodraysPass, GodraysUpsampleQuality } from "three-good-godrays";
-import { planBounds } from "@/lib/geometry";
+import { planBounds } from "@/features/plans/domain/geometry.utils";
 import { godraysParams, godraysStrength, godraysVolume, quantizeStrength, type GodraysMode } from "@/lib/godrays";
-import { sortedLevels } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { sortedLevels } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { illumDensity, libraryCamera, patchPass, setVolume } from "./godraysPatch";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 /** The rays mix the picture towards the sun's colour before tone mapping, where a sunlit floor already reads above 1: the haze colour is lifted by this much to stay visible against it. */
 const HAZE_GAIN = 1.6;

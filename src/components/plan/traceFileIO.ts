@@ -1,9 +1,9 @@
-import { fetchResourceFile, fetchResources, putResource } from "@/lib/dbApi";
-import { fromBase64, toBase64 } from "@/lib/modelStore";
-import type { PlanFileParts } from "@/lib/planFile";
-import { TRACE_NOTES, readTraceImage, traceMimeOf, type TraceImageBlock } from "@/lib/planTraceFile";
+import { fetchResourceFile, fetchResources, putResource } from "@/core/services/db/db-resources.utils";
+import { fromBase64, toBase64 } from "@/core/utils/base64.utils";
+import type { PlanFileParts } from "@/features/plans/domain/plan-file.utils";
+import { TRACE_NOTES, readTraceImage, traceMimeOf, type TraceImageBlock } from "@/features/plans/domain/plan-trace-file.utils";
 import { sanitizeTrace, withTrace } from "@/lib/trace";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 /** The plan's floor plan image for its file, or null when it has none or the server cannot give it now (the file is then still a good plan; opening it says the picture is missing). */
 export async function traceImageFor(plan: Plan): Promise<TraceImageBlock | null> {

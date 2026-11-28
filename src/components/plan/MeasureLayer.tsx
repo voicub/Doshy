@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import { addAnnotation } from "@/lib/annotations";
 import { dimensionOf } from "@/lib/annotationTools";
-import { roomAt } from "@/lib/geometry";
+import { roomAt } from "@/features/plans/domain/geometry.utils";
 import { dist, formatArea, formatLength, hostOf, keepNewest, polygonArea, polygonPerimeter, roomParts, spread } from "@/lib/measure";
 import type { Snapped } from "@/lib/measureSnap";
-import type { Frame } from "@/lib/planView";
-import { useStore } from "@/lib/store";
-import type { Plan, Pt } from "@/lib/types";
+import type { Frame } from "@/features/plans/domain/plan-view.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { uid } from "@/core/utils/uid.utils";
 import { DimLine } from "./Dimensions";
 import { useFinishKeys, useLayerPointer, useSnap } from "./MeasurePointer";

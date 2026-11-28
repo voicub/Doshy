@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { makePersonRow, makeTrackerRow, makeZoneRow } from '@test/features/map/domain/map-zones.fixture';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { MapHttpRepository } from '@/features/map/data/map.http.repository';
 import { setReplaying } from '@/lib/replayGate';
+import { FakeHomeScope } from '@test/core/services/home-assistant/home-scope.fake';
+import { makePersonRow, makeTrackerRow, makeZoneRow } from '@test/features/map/domain/map-zones.fixture';
 
 type Sent = { url: string; init: RequestInit };
 
@@ -28,7 +30,11 @@ const KNOWN = new Set(['device_tracker.phone']);
 
 describe('MapHttpRepository', () => {
   const repo = new MapHttpRepository();
-  afterEach(() => setReplaying(false));
+  beforeEach(() => bindHomeScope(new FakeHomeScope(null)));
+  afterEach(() => {
+    bindHomeScope(null);
+    setReplaying(false);
+  });
 
   describe('reads', () => {
     it('reads the zones with the reason editing is off', async () => {

@@ -1,7 +1,7 @@
 import { useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
-import { useStore } from "@/lib/store";
-import type { View } from "@/lib/planView";
-import type { Pt } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { View } from "@/features/plans/domain/plan-view.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import type { Drag } from "./dragMove";
 import { groundSettle } from "./groundTool";
 import type { Ptr } from "./planPoint";

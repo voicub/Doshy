@@ -2,11 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { addAnnotation, patchAnnotation, removeAnnotation } from "@/lib/annotations";
 import { annotationsOnLevel, buildAnnotation, hitAnnotation, movedBy } from "@/lib/annotationTools";
-import type { Annotation } from "@/lib/designTypes";
+import type { Annotation } from "@/features/plans/domain/design-types.model";
 import { dist, formatLength } from "@/lib/measure";
 import type { Snapped } from "@/lib/measureSnap";
-import { useStore } from "@/lib/store";
-import type { Plan, Pt } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { uid } from "@/core/utils/uid.utils";
 import AnnotateMarks from "./AnnotateMarks";
 import { Catcher, SnapMarker, Tag } from "./MeasureMarks";

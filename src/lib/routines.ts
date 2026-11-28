@@ -2,7 +2,7 @@
 // 23:10, opens the curtains at 07:30 on weekdays, closes them with the sunset) and what is left running for no reason, and turns that into suggestions in plain words.
 // Deterministic and local: no model, no network, no randomness (the same changes always give the same suggestions with the same ids). Pure.
 import { MAX_SUN_OFFSET, type SunEvent } from "./automationsDevice";
-import { domainOf, type DeviceAction } from "./deviceAction";
+import { domainOf, type DeviceAction } from "@/features/devices/domain/device-action.utils";
 import { densest, type Pt } from "./routinesCluster";
 import { isCovered, type Probe } from "./routinesCovered";
 import { idleOff } from "./routinesIdle";

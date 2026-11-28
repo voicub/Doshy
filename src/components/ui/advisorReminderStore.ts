@@ -1,10 +1,10 @@
 "use client";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "@/lib/dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import { parseReminders, type AdvisorReminder } from "@/lib/advisorReminders";
 import type { Advice } from "@/lib/advisor";
-import { currentHome } from "@/lib/haHome";
+import { currentHome } from "@/core/services/home-assistant/ha-home.utils";
 
 const storage = dbStorage("housey-advisor-reminders", "settings", 0);
 type Reminder = AdvisorReminder & { home: string | null };

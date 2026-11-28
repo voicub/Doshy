@@ -1,6 +1,6 @@
 // A small made-up home and the states Home Assistant would report for it, shared by the scene, automation and command-box tests. Not used by the app.
-import type { HAState } from "@/lib/ha";
-import type { Item, Plan, Room } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Item, Plan, Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, name: string, x: number, y: number, extra: Partial<Room> = {}): Room => ({ id, name, x, y, w: 4, h: 4, color: "#888888", floor: "wood", ...extra });
 const item = (id: string, entity: string, x: number, y: number): Item => ({ id, kind: "test_thing", x, y, rot: 0, w: 0.5, d: 0.5, h: 0.5, entity });

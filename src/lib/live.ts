@@ -1,11 +1,11 @@
 // Pure live-statistics helpers (no React, no store). Hooks live in useLive.ts.
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { HaArea } from "./haAreas";
 import { roomAreaIds } from "./haAreas";
 import { roomGroup } from "./planOps";
 import { isNumeric, kwhFactor } from "./stats";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 export type Reading = { value: number; unit: string; entity: string };
 type TempComfort = "cold" | "cool" | "ok" | "warm" | "hot";

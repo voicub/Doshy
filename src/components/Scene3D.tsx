@@ -7,25 +7,27 @@ import { useKnobs, useQuality, reportRenderer, isLite } from "@/core/lib/quality
 import { framePolicy, frameFlags, type FramePolicy } from "@/core/lib/frame-pacer.utils";
 import { useVp } from "@/core/hooks/use-vp";
 import { probe } from "./scene/devProbe";
-import { planBounds } from "@/lib/geometry";
-import { useStore, type Environment } from "@/lib/store";
+import { planBounds } from "@/features/plans/domain/geometry.utils";
+import type { Environment } from "@/features/plans/domain/plan-view-state.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import Levels from "./scene/Levels";
-import { baseElevation } from "@/lib/stairs";
+import { baseElevation } from "@/features/plans/domain/stairs.utils";
 import Scatter from "./scene/Scatter";
 import GroundAreas from "./scene/GroundAreas";
 import SeasonGarden from "./scene/season/SeasonGarden";
-import Surroundings from "./scene/site/Surroundings";
-import { useSurroundings } from "./scene/site/useSurroundings";
+import Surroundings from "@/features/site/presentation/surroundings";
+import { useSurroundings } from "@/features/site/application/use-surroundings";
 import FoliageDriver from "./scene/FoliageDriver";
 import HolidayDecor from "./scene/season/HolidayDecor";
-import { useSkySettings } from "@/lib/sky";
+import { useSkySettings } from "@/features/sky/application/sky-settings.store";
 import CloudShadows from "@/features/weather/presentation/cloud-shadows";
-import SkyDriver from "./scene/SkyDriver";
-import NightSky from "./scene/NightSky";
-import SkyBackdrop from "./scene/SkyBackdrop";
+import SkyDriver from "@/features/sky/presentation/sky-driver";
+import NightSky from "@/features/sky/presentation/night-sky";
+import SkyBackdrop from "@/features/sky/presentation/sky-backdrop";
+import SkyEnv from "@/features/sky/presentation/sky-env";
 import Weather from "@/features/weather/presentation/weather";
 import AmbientLife from "./scene/AmbientLife";
-import { live } from "./scene/skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 import GardenGround from "./scene/GardenGround";
 import PostFx, { Studio } from "./scene/PostFx";
 import QualityGovernor from "./scene/QualityGovernor";
@@ -33,7 +35,7 @@ import FrameDriver from "./scene/FrameDriver";
 import { GlGuard, GlNotice } from "./scene/GlStatus";
 import { useFramePaused } from "./scene/useFramePaused";
 import { useFrameWatchdog } from "./scene/useFrameWatchdog";
-import HdriEnv from "./scene/HdriEnv";
+import HdriEnv from "@/features/polyhaven/presentation/hdri-env";
 import Rig from "./scene/Rig";
 import SnapshotBridge from "./scene/SnapshotBridge";
 import StudioFloor from "./scene/StudioFloor";
@@ -46,7 +48,7 @@ import PipesLayer from "./scene/PipesLayer";
 import { useLiveLayer } from "@/lib/liveLayer";
 import DeclutterLayer from "./scene/DeclutterLayer";
 import { FacingDriver } from "./scene/facingState";
-import ItemPulse from "./scene/ItemPulse";
+import ItemPulse from "@/features/devices/presentation/item-pulse";
 import PresenceAvatars from "./scene/PresenceAvatars";
 import AlertFx from "./scene/AlertFx";
 import SunHeat from "./scene/SunHeat";
@@ -192,7 +194,7 @@ function SceneContents({ frame, extent, pace, direct }: { frame: Frame; extent: 
       <SnapshotBridge />
       {walking ? <Suspense fallback={null}><WalkRig /></Suspense> : <DeclutterLayer />}
       <Lighting cx={frame.cx} cz={frame.cz} extent={extent} garden={garden} onSun={setSun} />
-      {k.ibl ? <HdriEnv garden={garden} /> : k.studioEnv && <Studio />}
+      {k.ibl ? <HdriEnv garden={garden} fallback={<SkyEnv garden={garden} />} /> : k.studioEnv && <Studio />}
       <FoliageDriver />
       {garden ? (
         <>

@@ -1,6 +1,6 @@
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { LIGHT_KINDS } from "@/lib/lineKinds";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { PAPER } from "./BlueprintPaper";
 
 const LAMP = "#ffd9a0"; // the warm colour of the lamps themselves

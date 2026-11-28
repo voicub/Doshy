@@ -4,10 +4,10 @@ import { BATTERY_DEFAULT, BATTERY_RANGE, ignoreAuto, markDone, removeTask, resto
 import { SECTIONS, type BoardItem, type Section } from "@/lib/maintenanceBoard";
 import { dayOf } from "@/lib/maintenanceDates";
 import { everyWords } from "@/lib/maintenanceTemplates";
-import { elevationOf, levelIdOf } from "@/lib/levels";
-import { roomIdAt } from "@/lib/rooms";
-import { useStore } from "@/lib/store";
-import type { Plan } from "@/lib/types";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import { roomIdAt } from "@/features/plans/domain/rooms.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MaintenanceEditor from "./MaintenanceEditor";
 import MaintenanceIcon from "./MaintenanceIcon";

@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";
-import type { HAState } from "./ha";
-import { haFetch, onHomeChange } from "./haHome";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { haFetch, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 export type HaArea = { id: string; name: string };
 type AreasResponse = { areas: HaArea[]; entityArea: Record<string, string | null> };

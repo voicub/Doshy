@@ -4,11 +4,11 @@ import { useState } from 'react';
 import MobileConfigEditor from './mobile-config-editor';
 import MobileConfigList from './mobile-config-list';
 import MobileNewForm from './mobile-new.form';
-import { isTypingTarget } from '@/core/components/ui/is-typing-target.utils';
+import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import type { MobileConfigIntent } from '@/features/mobile/application/mobile-config-ui.store';
 import MonoLabel from '@/core/components/ui/mono-label';
-import '@/components/ui/plans.css';
+import '@/core/components/ui/plan-cards.css';
 import './mobile-config.css';
 import './mobile-studio.css';
 

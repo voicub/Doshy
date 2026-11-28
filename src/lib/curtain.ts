@@ -1,8 +1,8 @@
 // Curtains that open and close by themselves: how open a linked Home Assistant entity says the curtain is (0 closed .. 1 open), and how the
 // modelled panels move for it. A window curtain has two layers, each with its own entity: the SHEER one (the light net / voile, `item.entity`) and
-// the BLACKOUT one (the heavy sun-blocking velvet, `item.params.blackoutEntity`). The 3D side is src/components/scene/ItemMesh.tsx.
-import type { Part } from "./catalog";
-import { domainOf, type HAState } from "./ha";
+// the BLACKOUT one (the heavy sun-blocking velvet, `item.params.blackoutEntity`). The 3D side is src/app/_shell/item-mesh.tsx.
+import type { Part } from "@/features/catalog/domain/catalog.utils";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 
 export type CurtainLayer = "sheer" | "blackout";
 type Params = Record<string, number | string | boolean>;

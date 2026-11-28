@@ -1,6 +1,6 @@
 // "Does an automation that already exists do this?": the routine finder does not suggest what Home Assistant (or Doshy) already does to the same device at about the same time. Pure.
 import type { SunEvent } from "./automationsDevice";
-import type { Verb } from "./deviceAction";
+import type { Verb } from "@/features/devices/domain/device-action.utils";
 import { circularGap } from "./routinesTime";
 import type { Covered } from "./routinesWire";
 

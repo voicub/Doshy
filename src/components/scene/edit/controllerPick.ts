@@ -1,8 +1,8 @@
-import { roomAt } from "@/lib/geometry";
-import { levelIdOf, planOfLevel } from "@/lib/levels";
+import { roomAt } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, planOfLevel } from "@/features/plans/domain/levels.utils";
 import { LONG_PRESS_MS, nextCycle } from "@/lib/pickMath";
 import { tabNext, tabTarget, type Cand } from "@/lib/pickRank";
-import { roomItems } from "@/lib/rooms";
+import { roomItems } from "@/features/plans/domain/rooms.utils";
 import { cursor, floorAt, gizmoUnderPointer, itemOf, picking, placing, rankAt, rel, st, ui, type Client, type Ctx } from "./controllerCtx";
 import { finish } from "./controllerGesture";
 import { describePick } from "./pickInfo";

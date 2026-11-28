@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { SnapKind } from "@/lib/measureSnap";
-import type { Frame } from "@/lib/planView";
-import type { Pt } from "@/lib/types";
+import type { Frame } from "@/features/plans/domain/plan-view.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import type { LayerPointer } from "./MeasurePointer";
 import { ACCENT, HALO, INK, MONO } from "./planStyle";
 

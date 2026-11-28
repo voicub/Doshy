@@ -1,10 +1,10 @@
 // The floor plan image under the plan (`plan.trace`): reading it safely out of a saved plan and the edits the editor and the store use. Pure.
 //
-import type { Trace } from "./designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { isRecord } from "@/core/utils/guards.utils";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
-const ID_RE = /^[A-Za-z0-9_-]{1,64}$/; // what the resource store accepts as an id (src/lib/db/resources.ts)
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/; // what the resource store accepts as an id (src/features/models/data/resources.sqlite.repository.ts)
 export const MAX_TRACE_PX = 4096;
 /** Metres per image pixel: a 2048 px plan of a flat is about 0.005, of a whole garden about 0.05. */
 export const SCALE_RANGE = { min: 0.0001, max: 1 } as const;

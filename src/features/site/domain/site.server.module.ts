@@ -1,0 +1,52 @@
+import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { SiteDataGateway } from '@/features/site/data/site-data.gateway';
+import { SiteDataRepository } from '@/features/site/data/site-data.repository';
+import { SiteDataUseCase } from '@/features/site/data/site-data.usecase';
+import { SiteCityGateway } from '@/features/site/data/site-city.gateway';
+import { SiteCityRepository } from '@/features/site/data/site-city.repository';
+import { SiteCityUseCase } from '@/features/site/data/site-city.usecase';
+import { SiteOvertureGateway } from '@/features/site/data/site-overture.gateway';
+import { SiteOvertureRepository } from '@/features/site/data/site-overture.repository';
+import { SiteOvertureUseCase } from '@/features/site/data/site-overture.usecase';
+import { SiteTerrainTileGateway } from '@/features/site/data/site-terrain-tile.gateway';
+import { SiteTerrainTileRepository } from '@/features/site/data/site-terrain-tile.repository';
+import { SiteTerrainUseCase } from '@/features/site/data/site-terrain.usecase';
+import { SiteTileGateway } from '@/features/site/data/site-tile.gateway';
+import { SiteTileRepository } from '@/features/site/data/site-tile.repository';
+import { SiteTileUseCase } from '@/features/site/data/site-tile.usecase';
+import type { ISiteDataGateway } from '@/features/site/domain/site-data.gateway.interface';
+import type { ISiteDataCache } from '@/features/site/domain/site-data.repository.interface';
+import type { ISiteDataUseCase } from '@/features/site/domain/site-data.usecase.interface';
+import type { ISiteCityGateway } from '@/features/site/domain/site-city.gateway.interface';
+import type { ISiteCityCache } from '@/features/site/domain/site-city.repository.interface';
+import type { ISiteCityUseCase } from '@/features/site/domain/site-city.usecase.interface';
+import type { ISiteOvertureGateway } from '@/features/site/domain/site-overture.gateway.interface';
+import type { ISiteOvertureCache } from '@/features/site/domain/site-overture.repository.interface';
+import type { ISiteOvertureUseCase } from '@/features/site/domain/site-overture.usecase.interface';
+import type { ISiteTerrainTileGateway } from '@/features/site/domain/site-terrain-tile.gateway.interface';
+import type { ISiteTerrainTileCache } from '@/features/site/domain/site-terrain-tile.repository.interface';
+import type { ISiteTerrainUseCase } from '@/features/site/domain/site-terrain.usecase.interface';
+import type { ISiteTileGateway } from '@/features/site/domain/site-tile.gateway.interface';
+import type { ISiteTileCache } from '@/features/site/domain/site-tile.repository.interface';
+import type { ISiteTileUseCase } from '@/features/site/domain/site-tile.usecase.interface';
+import { SITE_TYPES } from '@/features/site/domain/site.types';
+
+/** Server bindings of the site feature: disk caches, upstream gateways and the use case of each route. */
+export const SiteServerModule = new ContainerModule((options: ContainerModuleLoadOptions) => {
+  // bindings are added next to the classes they name
+  options.bind<ISiteDataCache>(SITE_TYPES.DataCache).to(SiteDataRepository);
+  options.bind<ISiteDataGateway>(SITE_TYPES.DataGateway).to(SiteDataGateway);
+  options.bind<ISiteDataUseCase>(SITE_TYPES.DataUseCase).to(SiteDataUseCase);
+  options.bind<ISiteOvertureCache>(SITE_TYPES.OvertureCache).to(SiteOvertureRepository);
+  options.bind<ISiteOvertureGateway>(SITE_TYPES.OvertureGateway).to(SiteOvertureGateway);
+  options.bind<ISiteOvertureUseCase>(SITE_TYPES.OvertureUseCase).to(SiteOvertureUseCase);
+  options.bind<ISiteCityCache>(SITE_TYPES.CityCache).to(SiteCityRepository);
+  options.bind<ISiteCityGateway>(SITE_TYPES.CityGateway).to(SiteCityGateway);
+  options.bind<ISiteCityUseCase>(SITE_TYPES.CityUseCase).to(SiteCityUseCase);
+  options.bind<ISiteTerrainTileCache>(SITE_TYPES.TerrainTileCache).to(SiteTerrainTileRepository);
+  options.bind<ISiteTerrainTileGateway>(SITE_TYPES.TerrainTileGateway).to(SiteTerrainTileGateway);
+  options.bind<ISiteTerrainUseCase>(SITE_TYPES.TerrainUseCase).to(SiteTerrainUseCase);
+  options.bind<ISiteTileCache>(SITE_TYPES.TileCache).to(SiteTileRepository);
+  options.bind<ISiteTileGateway>(SITE_TYPES.TileGateway).to(SiteTileGateway);
+  options.bind<ISiteTileUseCase>(SITE_TYPES.TileUseCase).to(SiteTileUseCase);
+});

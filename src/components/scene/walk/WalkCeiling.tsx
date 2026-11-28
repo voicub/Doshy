@@ -1,10 +1,10 @@
 "use client";
 import { useMemo } from "react";
-import { WALL_H } from "@/lib/geometry";
-import { levelsOf } from "@/lib/levels";
-import { roofForPlan } from "@/lib/roof";
-import { isOpenAir } from "@/lib/stairs";
-import { useStore } from "@/lib/store";
+import { WALL_H } from "@/features/plans/domain/geometry.utils";
+import { levelsOf } from "@/features/plans/domain/levels.utils";
+import { roofForPlan } from "@/features/plans/domain/roof.utils";
+import { isOpenAir } from "@/features/plans/domain/stairs.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 
 const THICKNESS = 0.1;
 const CEILING = "#ebe8e1";

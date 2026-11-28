@@ -1,8 +1,8 @@
 // What the "Make it do something" sheet offers: which recipes fit the device it was opened from, and the devices of the plan each recipe field may pick. Pure.
 import type { RecipeType } from "./automations";
-import { domainOf, type HAState } from "./ha";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 import { contacts, movableCover, sceneDevices } from "./sceneDevices";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export type Option = { entity: string; name: string; room: string };
 

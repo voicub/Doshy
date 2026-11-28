@@ -1,11 +1,11 @@
 // The floor photo textures inside a plan file (`floorPhotos`: for each texture id its type and bytes as base64), so a plan exported on one install shows its photo floors
-// on another. Same idea as the floor plan picture (src/lib/planTraceFile.ts). This is the checking; reading and writing the bytes is src/components/ui/floorPhotoFileIO.ts. Pure.
+// on another. Same idea as the floor plan picture (src/features/plans/domain/plan-trace-file.utils.ts). This is the checking; reading and writing the bytes is src/components/ui/floorPhotoFileIO.ts. Pure.
 //
 import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIds } from "./floorPhoto";
 import { isRecord } from "@/core/utils/guards.utils";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
-/** What the resource store accepts for a floor texture (src/lib/db/resources.ts). */
+/** What the resource store accepts for a floor texture (src/features/models/data/resources.sqlite.repository.ts). */
 export const FLOOR_PHOTO_MIMES = ["image/webp", "image/png"] as const;
 export type FloorPhotoMime = (typeof FLOOR_PHOTO_MIMES)[number];
 /** The server refuses a texture over its cap; as base64 that is a third longer. */

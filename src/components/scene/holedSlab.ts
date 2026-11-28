@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { BufferGeometry } from "three";
-import { holedSlabGeometry } from "@/lib/holedSlab";
-import type { Pt } from "@/lib/types";
+import { holedSlabGeometry } from "@/features/plans/domain/holed-slab.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 type Rect = { x: number; y: number; w: number; h: number };
 

@@ -7,16 +7,16 @@ import { BufferGeometry, Float32BufferAttribute, type MeshStandardMaterial } fro
 import { EDGES, GROUND_LIFT, PATH_LIFT, edgeOf, groundBase, groundColor, groundKind, groundPolygon, marksOf, pavementOf } from "@/lib/ground";
 import { areaSurface, edgeTris, fringeTris, pathSurface } from "@/lib/groundGeo";
 import { FRINGE, groundGain, groundSurface, macroOf, scaleColor } from "@/lib/groundLook";
-import { FLOORS } from "@/lib/materials";
-import { stoneSlabs } from "@/lib/roadGeo";
-import { useStore } from "@/lib/store";
+import { FLOORS } from "@/features/polyhaven/domain/materials.utils";
+import { stoneSlabs } from "@/features/site/domain/road-geo.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { tiledTexture } from "@/lib/textures";
-import type { GroundArea, GroundPath, Pt } from "@/lib/types";
+import type { GroundArea, GroundPath, Pt } from "@/features/plans/domain/plan.model";
 import { macroVariation } from "./groundMacro";
-import RoadDetails, { trisGeometry } from "./RoadDetails";
+import RoadDetails, { trisGeometry } from "@/features/site/presentation/road-details";
 import { useReducedMotion } from "./motion";
 import { surfaceProps } from "./shellMaterials";
-import { turnUvs } from "@/lib/materialLook";
+import { turnUvs } from "@/features/polyhaven/domain/material-look.utils";
 import { lookKey, useMaterialLook } from "./useMaterialLook";
 import { useWetSurface } from "./useWet";
 
@@ -45,7 +45,7 @@ function GroundShape({ g, rank, base }: { g: GroundArea | GroundPath; rank: numb
   const water = kind === "water";
   const edge = edgeOf(g);
   const k = useKnobs();
-  const look = useMaterialLook(g.material); // a Poly Haven texture instead of the kind's look (src/lib/materialRef.ts): untinted; its average colour at Eco and Light
+  const look = useMaterialLook(g.material); // a Poly Haven texture instead of the kind's look (src/features/polyhaven/domain/material-ref.utils.ts): untinted; its average colour at Eco and Light
   const surf = !look && k.textures > 0 ? groundSurface(kind) : undefined; // Eco keeps the cheap flat voxel texture
   const tileM = look?.tile ?? surf?.tile ?? def.tileM; // metres one tile covers: the uvs are in tiles, so a bigger tile is a bigger pattern, whatever the size of the area
   const color = look ? (look.props ? "#ffffff" : look.color) : surf ? scaleColor(groundColor(g), groundGain(kind)) : groundColor(g); // the procedural map is brighter than the voxel one: the tint is as bright as it always was

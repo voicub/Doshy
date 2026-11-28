@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
-import { useStore } from "./store";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { EYE_DEFAULT, clampEye } from "./walkMove";
 
 /** off: not walking. enter: the camera is flying in from the isometric view. walk: first person. exit: flying back out. */

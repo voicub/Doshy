@@ -1,4 +1,4 @@
-import type { Def, Part } from "@/lib/catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import { HANG_LIGHTS } from "./lights.hang";
 import { GROUND_LIGHTS } from "./lights.ground";
 import { STREET_LIGHTS } from "./lights.street";

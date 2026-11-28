@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { closedValves, shutoffTarget, suggestShutoff, valveState } from "@/lib/utilitiesShutoff";
-import type { HAState } from "@/lib/ha";
-import type { Plan } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const plan: Plan = {
   walls: [], openings: [],

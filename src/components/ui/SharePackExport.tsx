@@ -1,12 +1,12 @@
 "use client";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { useCustom } from "@/lib/customStore";
+import { useCustom } from "@/features/catalog/application/custom.store";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { estimatePackBytes, exportProblem, sizeLabel } from "@/lib/pieceShare";
-import { packCredit } from "@/lib/polyhavenPiece";
+import { estimatePackBytes, exportProblem, sizeLabel } from "@/features/catalog/domain/piece-share.utils";
+import { packCredit } from "@/features/polyhaven/domain/polyhaven-piece.utils";
 import { downloadPack, makePack } from "./packApply";
-import PackThumb from "./PackThumb";
+import PackThumb from "@/features/catalog/presentation/pack-thumb";
 import "./sharePacks.css";
 
 const plural = (n: number) => `${n} piece${n === 1 ? "" : "s"}`;

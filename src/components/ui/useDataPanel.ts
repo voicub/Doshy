@@ -1,17 +1,27 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useCustom } from "@/lib/customStore";
-import { ApiError, NetError, deleteResource, fetchInfo, fetchResources, fetchVersions, importBackup, restoreVersion, saveVersion } from "@/lib/dbApi";
-import type { DbInfo, ResourceList, Version } from "@/lib/dbApi";
-import { activePlanId, adoptServerPlan, discardLocalAndReload, flushNow, restoreStash, stashEntries } from "@/lib/dbClient";
-import type { StashEntry } from "@/lib/planStash";
-import { deleteModel } from "@/lib/modelStore";
+import { useCustom } from "@/features/catalog/application/custom.store";
+import { ApiError, NetError } from "@/core/services/db/db-http.utils";
+import { deleteResource, fetchInfo, fetchResources, importBackup } from "@/core/services/db/db-resources.utils";
+import type { DbInfo } from "@/lib/db/info";
+import type { ResourceList } from "@/core/services/db/db-resources.utils";
+import type { Version } from "@/features/plans/domain/plan-version.model";
+import type { IPlanSync } from "@/features/plans/domain/plan-sync.service.interface";
+import type { IPlansClient } from "@/features/plans/domain/plans.http.repository.interface";
+import { PLANS_TYPES } from "@/features/plans/domain/plans.types";
+import type { StashEntry } from "@/core/services/sync-status.store";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
+
+const sync = () => getInjection<IPlanSync>(PLANS_TYPES.PlanSync);
+const plans = () => getInjection<IPlansClient>(PLANS_TYPES.PlansClient);
 
 const REFRESH_MS = 10_000;
 
 /** The plan on screen (versions belong to one plan). Null only while Doshy is still loading. */
 const planNow = () => {
-  const id = activePlanId();
+  const id = sync().activePlanId();
   if (id === null) throw new ApiError(409, "loading", "Doshy is still loading. Try again in a moment.");
   return id;
 };
@@ -32,7 +42,7 @@ function useServerData() {
   const load = useCallback(async () => {
     const mine = ++seq.current;
     try {
-      const [info, versions, files] = await Promise.all([fetchInfo(), fetchVersions(planNow()), fetchResources()]);
+      const [info, versions, files] = await Promise.all([fetchInfo(), plans().fetchVersions(planNow()), fetchResources()]);
       if (mine !== seq.current) return;
       setData({ info, versions, files });
       setProblem(null);
@@ -55,7 +65,7 @@ function useServerData() {
 /** State and actions of the Data and backups panel: polls the server, runs each command and reports the outcome in `note`. */
 export default function useDataPanel() {
   const { data, problem, load } = useServerData();
-  const [kept, setKept] = useState(() => stashEntries()); // plans this device kept (read from localStorage)
+  const [kept, setKept] = useState(() => sync().stashEntries()); // plans this device kept (read from localStorage)
   const [note, setNote] = useState<Note | null>(null);
   const [busy, setBusy] = useState<null | "work" | "import">(null);
   const [name, setName] = useState("");
@@ -77,8 +87,8 @@ export default function useDataPanel() {
   const save = (e: FormEvent) => {
     e.preventDefault();
     void act(async () => {
-      await flushNow(); // the version must contain the latest edits
-      await saveVersion(planNow(), name.trim());
+      await sync().flushNow(); // the version must contain the latest edits
+      await plans().saveVersion(planNow(), name.trim());
       setName("");
       return "Version saved";
     });
@@ -86,15 +96,15 @@ export default function useDataPanel() {
 
   const restore = (id: number) =>
     act(async () => {
-      await flushNow(); // so the plan being replaced is kept as a version with the latest edits
-      adoptServerPlan(await restoreVersion(planNow(), id));
+      await sync().flushNow(); // so the plan being replaced is kept as a version with the latest edits
+      sync().adoptServerPlan(await plans().restoreVersion(planNow(), id));
       return "Restored";
     });
 
   const remove = (r: { id: string; kind: string }) =>
     act(async () => {
       if (r.kind === "piece") useCustom.getState().remove(r.id);
-      else if (r.kind === "model") await deleteModel(r.id);
+      else if (r.kind === "model") await getInjection<IModelStore>(MODELS_TYPES.ModelStore).delete(r.id);
       await deleteResource(r.id); // already gone counts as done
       return "Deleted";
     });
@@ -105,7 +115,7 @@ export default function useDataPanel() {
     setNote(null);
     try {
       await importBackup(f);
-      discardLocalAndReload();
+      sync().discardLocalAndReload();
     } catch (e) {
       setNote({ ok: false, text: say(e) });
       setBusy(null);
@@ -113,8 +123,8 @@ export default function useDataPanel() {
   };
 
   const restoreKept = (e: StashEntry) => {
-    restoreStash(e);
-    setKept(stashEntries());
+    sync().restoreStash(e);
+    setKept(sync().stashEntries());
     setNote({ ok: true, text: "Restored. The plan you had before is kept too." });
   };
 

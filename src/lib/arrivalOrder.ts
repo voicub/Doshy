@@ -2,10 +2,10 @@
 // robot vacuum (src/lib/vacuumPath.ts), so a light behind a wall is "far" even when it is a metre away on the map. Pure.
 import { DEFAULT_GAP_MS, MAX_ARRIVAL_STEPS, type ArrivalStep, type Entrance } from "./arrival";
 import { isFence } from "./fences";
-import { openingPoint, planBounds, roomAtLevel } from "./geometry";
-import { levelIdOf, levelsOf } from "./levels";
-import { isOpenAir } from "./stairs";
-import type { Plan, Pt, Room } from "./types";
+import { openingPoint, planBounds, roomAtLevel } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, levelsOf } from "@/features/plans/domain/levels.utils";
+import { isOpenAir } from "@/features/plans/domain/stairs.utils";
+import type { Plan, Pt, Room } from "@/features/plans/domain/plan.model";
 import { buildGrid, findPath, makeRoute, type Grid } from "./vacuumPath";
 
 /** How far a walk is: the metres from one point to another on one storey, or null when there is no way (then the straight line is used). */

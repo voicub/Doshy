@@ -1,12 +1,12 @@
 "use client";
 import { ArrowArcLeftIcon, ArrowArcRightIcon, CornersOutIcon, CrosshairIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import type { Trace } from "@/lib/designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { SCALE_RANGE, turnOf } from "@/lib/trace";
 import { fitToView, imageWidthM, turnedBy, withImageWidth } from "@/lib/traceGeom";
 import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "@/components/ui/NumField";
-import { Block } from "@/components/ui/SiteBits";
+import { Block } from "@/features/site/presentation/site-bits";
 import { putTrace } from "./traceEdit";
 import { traceView } from "./traceUi";
 

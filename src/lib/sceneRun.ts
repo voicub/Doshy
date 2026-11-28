@@ -3,7 +3,7 @@
 import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID, validateService } from "@/core/services/home-assistant/ha-service-call.utils";
 import { movableCover } from "./sceneDevices";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 export const MAX_ACTIONS = 40;
 

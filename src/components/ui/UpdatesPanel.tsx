@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { listUpdates, type UpdateItem } from "@/lib/haUpdates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 function Row({ u }: { u: UpdateItem }) {
   return (

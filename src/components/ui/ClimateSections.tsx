@@ -1,7 +1,7 @@
 "use client";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { RoomTemp } from "@/lib/climate";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { fmt } from "./ClimateDial";
 import MonoLabel from "@/core/components/ui/mono-label";
 import Sparkline, { type Line } from "./Sparkline";

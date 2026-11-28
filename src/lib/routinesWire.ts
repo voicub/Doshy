@@ -1,7 +1,7 @@
 // What GET /api/ha/routines sends and the browser checks: the state changes of the devices (times only, not one reading a minute), the home's time zone and place,
 // and what Home Assistant's existing automations already do. Pure; the server code (src/lib/server/routineHistory.ts, routineCoverage.ts) shares these types.
 import type { SunEvent } from "./automationsDevice";
-import { VERBS, type Verb } from "./deviceAction";
+import { VERBS, type Verb } from "@/features/devices/domain/device-action.utils";
 import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID } from "./timeline";
 

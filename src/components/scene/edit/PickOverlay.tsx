@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { CYCLE_MS } from "@/lib/pickMath";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEditUi, type Anchor, type Cand } from "./editStore";
 import { describePick } from "./pickInfo";
 import { useVp } from "@/core/hooks/use-vp";

@@ -1,6 +1,6 @@
-import { domainOf, type HAState } from "./ha";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 import { entitiesOfRoom, type HaArea } from "./haAreas";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 type ClimateInfo = { id: string; name: string; current?: number; target?: number; action?: string; mode: string };
 

@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { BoxGeometry, EdgesGeometry } from "three";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { itemExtent } from "@/lib/editMath";
-import { WALL_CUT_H, WALL_T } from "@/lib/geometry";
-import { elevationOf, floorY, levelIdOf } from "@/lib/levels";
-import type { Plan, Sel } from "@/lib/types";
+import { WALL_CUT_H, WALL_T } from "@/features/plans/domain/geometry.utils";
+import { elevationOf, floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Plan, Sel } from "@/features/plans/domain/plan.model";
 
 const DEG = Math.PI / 180;
 export const CYAN = "#5ad7ff";

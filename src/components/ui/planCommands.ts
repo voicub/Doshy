@@ -1,7 +1,7 @@
 "use client";
-import { createPlan } from "@/lib/activePlan";
-import type { Dashboard } from "@/lib/dbApi";
-import { countsText } from "@/lib/planLabels";
+import { createPlan } from "@/features/plans/application/active-plan.store";
+import type { Dashboard } from "@/features/plans/domain/dashboard.model";
+import { countsText } from "@/features/plans/domain/plan-labels.utils";
 import type { Cmd } from "./paletteCommands";
 import { copyPlanLink, goToPlan, say, type PlansIntent } from "./planUi";
 

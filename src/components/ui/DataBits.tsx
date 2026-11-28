@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { useSync } from "@/lib/syncStatus";
+import { useSync } from "@/core/services/sync-status.store";
 import MonoLabel from "@/core/components/ui/mono-label";
 
 export function size(n: number) {

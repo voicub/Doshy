@@ -1,12 +1,12 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG } from "@/lib/catalog";
-import { firstLevelId, onLevel } from "@/lib/levels";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { firstLevelId, onLevel } from "@/features/plans/domain/levels.utils";
 import { classify, corners } from "@/lib/placement";
-import { starterPlan } from "@/lib/starterPlan";
-import { TEMPLATES } from "@/lib/templates";
+import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
+import { TEMPLATES } from "@/features/catalog/domain/templates.utils";
 import { CELL, ROBOT_R, buildGrid, buildWorld, cellOf, coverage, findPath, makeRoute, nearestFree, pathToPark, pointAt, type World } from "@/lib/vacuumPath";
-import type { Item, Plan, Pt } from "@/lib/types";
+import type { Item, Plan, Pt } from "@/features/plans/domain/plan.model";
 
 const robot = (x: number, y: number, level?: string): Item => ({ id: "vac", kind: "ap_robot_vacuum", x, y, rot: 0, w: 0.34, d: 0.34, h: 0.09, ...(level ? { level } : {}) });
 

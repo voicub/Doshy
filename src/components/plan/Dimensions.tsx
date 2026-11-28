@@ -1,7 +1,7 @@
 import { openingTags, outsideNormal, roomArea, wallAxes, wallBounds } from "@/lib/blueprint";
-import { WALL_T, wallLen } from "@/lib/geometry";
+import { WALL_T, wallLen } from "@/features/plans/domain/geometry.utils";
 import { shellWalls } from "@/lib/fences";
-import type { Plan, Pt } from "@/lib/types";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { LINE, PAPER } from "./BlueprintPaper";
 
 const DIM = "var(--lg-8fd0ff)"; // dimension linework

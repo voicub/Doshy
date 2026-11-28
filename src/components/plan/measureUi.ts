@@ -1,10 +1,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "@/lib/dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import { DEFAULT_WALKWAY, WALKWAYS } from "@/lib/fit";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { Measure } from "@/lib/measure";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 type Settings = {
   /** Every wall's inner and outer face length on the plan. */

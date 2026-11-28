@@ -1,6 +1,7 @@
 import { fenceDefaults, isFence } from "@/lib/fences";
-import { planOfLevel } from "@/lib/levels";
-import { activeLevelId, useStore } from "@/lib/store";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { freshWalls, toPlanSeg } from "@/lib/traceSuggest";
 import { uid } from "@/core/utils/uid.utils";
 import { useTraceUi } from "./traceUi";

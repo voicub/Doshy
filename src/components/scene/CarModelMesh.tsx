@@ -5,7 +5,11 @@ import { Mesh, MeshStandardMaterial } from "three";
 import { fitModel, type CarModelEntry } from "@/lib/carModels";
 import { guessPaint, listMaterials, prepareInstance } from "@/lib/carPaintMap";
 import type { CarSpec, Finish } from "@/lib/cars";
-import { acquireModel, instanceOf, releaseModel, type Template } from "@/lib/modelLoad";
+import { getInjection } from "@/core/di/container";
+import { instanceOf } from "@/features/models/domain/model-load.utils";
+import type { Template } from "@/features/models/domain/model-template.model";
+import type { IModelTemplates } from "@/features/models/domain/model-templates.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
 import { lods, measureTemplate, prepareTemplate } from "@/lib/carTemplate";
 import { modelPlates } from "@/lib/carModelPlate";
 import type { PlateEnd, PlateStyle } from "@/lib/plate";
@@ -32,13 +36,14 @@ export function useRealTemplate(resource: string | undefined): { tpl: Template |
   useEffect(() => {
     if (!resource) return;
     let live = true;
-    void acquireModel(resource).then((tpl) => {
+    const templates = getInjection<IModelTemplates>(MODELS_TYPES.ModelTemplates);
+    void templates.acquire(resource).then((tpl) => {
       if (tpl) prepareTemplate(tpl);
       if (live) setLoaded({ resource, tpl });
     });
     return () => {
       live = false;
-      releaseModel(resource);
+      templates.release(resource);
     };
   }, [resource]);
   const mine = loaded && loaded.resource === resource ? loaded : null;

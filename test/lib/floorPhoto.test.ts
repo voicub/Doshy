@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { DEFAULT_AVG, DEFAULT_SCALE_M, SCALE_RANGE_M, cropBox, floorPhotoIdOf, floorPhotoIds, patchCmOf, sanitizeFloorPhoto, scaleFromPatchCm, setFloorPhoto, uvRepeat, withFloorPhotos } from "@/lib/floorPhoto";
-import { withDesign } from "@/lib/designFields";
-import { mergeBrush, paintHit, sampleHit, type Brush } from "@/lib/materials";
-import type { Plan, Room } from "@/lib/types";
+import { withDesign } from "@/features/plans/domain/design-fields.utils";
+import { mergeBrush, paintHit, sampleHit, type Brush } from "@/features/polyhaven/domain/materials.utils";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, extra: Partial<Room> = {}): Room => ({ id, name: id, x: 0, y: 0, w: 4, h: 3, color: "#ffffff", floor: "wood", ...extra });
 const plan = (...rooms: Room[]): Plan => ({ walls: [], openings: [], rooms, items: [] });

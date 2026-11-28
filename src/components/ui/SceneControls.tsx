@@ -1,12 +1,12 @@
 "use client";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { lightInfo, rgbCss } from "@/lib/light";
 import type { SceneDevice } from "@/lib/sceneDevices";
 import type { SceneStep } from "@/lib/scenes";
 import { KIND_ICON } from "./sceneIcons";
-import DeviceGlyph from "./DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 
 /** Preset colours: the first is the warm white a light has when no colour is chosen. */
 const COLOURS: [number, number, number][] = [[255, 226, 181], [255, 74, 61], [255, 157, 46], [255, 225, 74], [79, 227, 111], [47, 217, 208], [47, 155, 255], [138, 92, 255], [255, 95, 176]];

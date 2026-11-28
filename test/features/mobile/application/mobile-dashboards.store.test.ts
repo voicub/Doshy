@@ -17,7 +17,7 @@ async function load(seed = [home, garage]) {
   // the fake and the errors are loaded after the reset, so they share the store's copy of dbApi (instanceof must hold)
   const { FakeMobileDashboardsClient } =
     await import('@test/features/mobile/domain/mobile-dashboards.http.repository.fake');
-  const { ApiError, NetError } = await import('@/lib/dbApi');
+  const { ApiError, NetError } = await import('@/core/services/db/db-http.utils');
   const client = new FakeMobileDashboardsClient(seed);
   bindFake<IMobileDashboardsClient>(MOBILE_TYPES.DashboardsClient, client);
   const storeModule = await import('@/features/mobile/application/mobile-dashboards.store');

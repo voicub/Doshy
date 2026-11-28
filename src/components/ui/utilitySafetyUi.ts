@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { useActivePlan } from "@/lib/activePlan";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { onGuestPage } from "@/lib/guestMode";
-import { currentHome } from "@/lib/haHome";
+import { currentHome } from "@/core/services/home-assistant/ha-home.utils";
 import type { ShutoffTarget } from "@/lib/utilitiesShutoff";
 
 export const SHUTOFF_EVENT = "housey:shutoff";

@@ -1,10 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { backupDir, dbBytes } from '@/core/services/db/connection.utils';
 import { lastBackupAt } from '@/core/services/db/backup.utils';
-import { defaultDashboardId, listDashboards } from './dashboards';
+import { defaultDashboardId, listDashboards } from '@/features/plans/data/dashboards.datasource';
 import { userVersion } from '@/core/services/db/migrations.registry';
-import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from './plans';
-import { resourceTotals } from './resources';
+import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from '@/features/plans/domain/plans.constants';
+import { resourceTotals } from '@/features/models/data/resources.sqlite.repository';
 import { all, one } from '@/core/services/db/sql.utils';
 
 export type DbInfo = {

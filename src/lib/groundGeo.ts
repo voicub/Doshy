@@ -1,6 +1,6 @@
 import { ShapeUtils, Vector2 } from "three";
 import { areaCorners, pathOutline, toAreaLocal, type EdgeDef } from "./ground";
-import type { GroundArea, GroundPath, Pt } from "./types";
+import type { GroundArea, GroundPath, Pt } from "@/features/plans/domain/plan.model";
 
 /** Flat triangles (three numbers per vertex), ready for a non-indexed BufferGeometry. */
 export type Tris = { pos: number[]; uv: number[] };

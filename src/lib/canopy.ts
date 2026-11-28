@@ -7,7 +7,7 @@
 // (2) smooth the mask; (3) distance from each canopy pixel to the nearest non-canopy pixel; (4) crown tops = local maxima of the lit brightness (crowns are lit
 // on top, dark between neighbours) plus that distance; (5) crown width from the distance to the canopy edge and to the next crown top. Deterministic.
 // Pure (no DOM).
-import type { SiteTree, XY } from "./siteTypes";
+import type { SiteTree, XY } from "@/features/site/domain/site.model";
 
 export type Rgba = { data: Uint8ClampedArray | Uint8Array; width: number; height: number };
 type CanopyOptions = {

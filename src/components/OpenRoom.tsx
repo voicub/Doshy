@@ -1,8 +1,8 @@
 "use client";
 import { useEffect } from "react";
-import { useActivePlan } from "@/lib/activePlan";
-import { roomFromSearch } from "@/lib/homeLink";
-import { useStore } from "@/lib/store";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
+import { roomFromSearch } from "@/features/homes/domain/home-link.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /**
  * `/?room=<id>` (a Shortcuts card of a mobile dashboard, docs/mobile.md): once the plan is on screen, show that room on its own in 3D. The parameter is then

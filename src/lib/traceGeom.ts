@@ -1,8 +1,8 @@
 // Where a floor plan image (`plan.trace`) sits on the plan: image pixels <-> plan metres, setting its scale from one known distance, straightening it,
 // fitting it to the view.
-import type { Trace } from "./designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { SCALE_RANGE, turnOf } from "./trace";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 /** What places an image: its size in pixels, the plan point of its centre, the turn (degrees clockwise) about the centre, metres per pixel. */
 export type Placed = Pick<Trace, "w" | "h" | "x" | "y" | "scale" | "rotation">;

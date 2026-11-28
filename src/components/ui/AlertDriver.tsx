@@ -4,7 +4,7 @@ import { type Alert } from "@/lib/alerts";
 import { focusTarget } from "@/lib/alertsQueue";
 import { startAlertEngine, useAlerts } from "@/lib/alertsStore";
 import { WAKE_EVENT } from "@/core/lib/display.utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { playBeep, watchForGesture } from "./alertBeep";
 import { useInbox } from "./inboxStore";
 

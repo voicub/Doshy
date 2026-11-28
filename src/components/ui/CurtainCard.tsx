@@ -1,18 +1,23 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { autoLine, blackoutDawnOn, curtainLayers, curtainRig, LAYER_NAME, opennessWords, type AutoNote, type CurtainLayer } from "@/lib/curtain";
-import { domainOf, type HAState } from "@/lib/ha";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 import { isRecord } from "@/core/utils/guards.utils";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { hudScale, hudViewport } from "@/core/lib/display.store";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MonoLabel from "@/core/components/ui/mono-label";
-import { patchState, runService, type CurtainTarget, type ServiceData } from "./serviceActions";
+import { type CurtainTarget, type ServiceData } from "@/features/devices/domain/service-actions.utils";
+import { getInjection } from "@/core/di/container";
+import type { IDeviceActionsService } from "@/features/devices/domain/device-actions.service.interface";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
 import { useDismiss } from "@/core/hooks/use-dismiss";
 import "./curtainCard.css";
-import DeviceGlyph from "./DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
+
+const actions = () => getInjection<IDeviceActionsService>(DEVICES_TYPES.ActionsService);
 
 const WIDTH = 320;
 const SLIDER_PAUSE_MS = 350;
@@ -21,8 +26,8 @@ const AUTO_POLL_MS = 30_000;
 /** One cover command. `position` is shown right away (and rolled back when Home Assistant refuses); resolves to a plain error sentence, or null when it went through. */
 async function coverCall(entity: string, service: string, what: string, data?: ServiceData, position?: number): Promise<string | null> {
   const before = useStore.getState().states[entity];
-  if (position !== undefined && before) patchState(entity, typeof before.attributes.current_position === "number" ? { current_position: position } : {}, position <= 0 ? "closed" : "open");
-  const err = await runService({ domain: "cover", service, entity_id: entity, data });
+  if (position !== undefined && before) actions().patchState(entity, typeof before.attributes.current_position === "number" ? { current_position: position } : {}, position <= 0 ? "closed" : "open");
+  const err = await actions().runService({ domain: "cover", service, entity_id: entity, data });
   if (!err) return null;
   if (before) useStore.setState((s) => ({ states: { ...s.states, [entity]: before } }));
   return `Could not ${what}: ${err}`;

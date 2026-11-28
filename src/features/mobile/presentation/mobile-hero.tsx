@@ -1,5 +1,5 @@
 'use client';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import {
   greeting,
   initials,

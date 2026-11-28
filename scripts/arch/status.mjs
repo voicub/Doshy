@@ -43,8 +43,8 @@ const out = `${table.join('\n')}\n\nTotal: ${total.m} migrated, ${total.r} remai
 if (process.argv.includes('--write')) {
   const text = readFileSync(DOC, 'utf8');
   const next = text.replace(
-    /(<!-- STATUS:BEGIN -->\n)[\s\S]*?(\n<!-- STATUS:END -->)/,
-    `$1${out}$2`,
+    /(<!-- STATUS:BEGIN -->\n)[\s\S]*?(<!-- STATUS:END -->)/,
+    `$1${out}\n$2`,
   );
   if (next === text && !text.includes('STATUS:BEGIN'))
     throw new Error(`${DOC} has no STATUS markers`);

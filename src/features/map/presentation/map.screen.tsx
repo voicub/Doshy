@@ -8,9 +8,13 @@ import {
   type MapPos,
   type Size,
 } from '@/features/map/domain/map-view.utils';
-import { onHomeChange } from '@/lib/haHome';
-import { STREETS_MAX_ZOOM, OSM_CREDIT, type TileLayer } from '@/lib/siteTiles';
-import { useStore } from '@/lib/store';
+import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
+import {
+  STREETS_MAX_ZOOM,
+  OSM_CREDIT,
+  type TileLayer,
+} from '@/features/site/domain/site-tiles.utils';
+import { useStore } from '@/features/plans/application/plans.store';
 import MapPersons, { usePeople } from './map-persons';
 import MapSide from './map-side';
 import MapView from './map-view';
@@ -18,7 +22,7 @@ import MapZones from './map-zones';
 import MonoLabel from '@/core/components/ui/mono-label';
 import Segmented from '@/core/components/ui/segmented';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
-import { isTypingTarget } from '@/core/components/ui/is-typing-target.utils';
+import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import { useMapUi } from '@/features/map/application/map.store';
 import './map.css';
 import './map-side.css';

@@ -39,7 +39,7 @@ In the plan itself as `plan.maintenance`: `{ tasks, snoozed, ignored, batteryBel
 
 ## For contributors
 
-- `src/lib/maintenanceDates.ts`: calendar-day arithmetic (UTC maths on year/month/day numbers). `src/lib/maintenance.ts`: types, `sanitizeMaintenance`/`withMaintenance` (run on every load, in `src/lib/designFields.ts`), and pure edits (`addTask`, `patchTask`, `markDone`, `snoozeTask`, `snoozeAuto`, `ignoreAuto`, `restoreAuto`, `setBatteryBelow`). Each returns a new plan, or the same one when nothing changes.
+- `src/lib/maintenanceDates.ts`: calendar-day arithmetic (UTC maths on year/month/day numbers). `src/lib/maintenance.ts`: types, `sanitizeMaintenance`/`withMaintenance` (run on every load, in `src/features/plans/domain/design-fields.utils.ts`), and pure edits (`addTask`, `patchTask`, `markDone`, `snoozeTask`, `snoozeAuto`, `ignoreAuto`, `restoreAuto`, `setBatteryBelow`). Each returns a new plan, or the same one when nothing changes.
 - `src/lib/maintenanceAuto.ts`: `deriveAutoItems`; ids are `auto:<kind>:<entity>` and must stay stable. `src/lib/maintenanceBoard.ts`: `buildBoard`, `dueWords`, `wrenchSpots`, `reminder`. `src/lib/maintenanceTemplates.ts`: `TEMPLATES`.
 - UI: `src/components/ui/MaintenancePanel.tsx`, `MaintenanceEditor.tsx`, `MaintenanceButton.tsx`, `MaintenanceDriver.tsx` (one 60-second clock, hidden tabs skip it; builds the board into `maintenanceUi.ts`), `src/components/scene/MaintenanceMarkers.tsx` (dots only for "Due now" items, hidden on hidden floors, not in walk mode).
 - Invariants: days are text, never timestamps; edits go through `editPlan`; the board never writes to Home Assistant; automatic items hold no stored state except snooze/ignore by id.

@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useAdvisor } from "@/lib/advisorStore";
 import { dueReminders } from "@/lib/advisorReminders";
-import { currentHome } from "@/lib/haHome";
+import { currentHome } from "@/core/services/home-assistant/ha-home.utils";
 import { useQuality } from "@/core/lib/quality.store";
 import { useAdvisorReminders } from "./advisorReminderStore";
 import { useInbox } from "./inboxStore";

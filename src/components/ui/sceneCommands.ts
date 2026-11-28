@@ -1,6 +1,6 @@
 "use client";
-import type { HAState } from "@/lib/ha";
-import type { Plan } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { useAutomationUi } from "./automationUi";
 import type { Cmd } from "./paletteCommands";
 import { runScene } from "./scenesRun";

@@ -1,9 +1,10 @@
 "use client";
 import { useMemo } from "react";
-import { planOfLevel } from "@/lib/levels";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
 import { formatArea, formatLength, polygonArea, polygonPerimeter, roomPerimeter, roomSpan } from "@/lib/measure";
 import { roomArea } from "@/lib/blueprint";
-import { activeLevelId, useStore } from "@/lib/store";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import MeasureBarFit from "./MeasureBarFit";
 import MeasureToggles from "./MeasureToggles";
 import { useMeasureUi, type MeasureMode } from "./measureUi";

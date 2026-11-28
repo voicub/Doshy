@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "@/lib/store";
-import type { Plan, Pt } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { KINDS, MAX_POINTS, type UtilityLine } from "@/lib/utilities";
 import { hitUtilityLine, snapUtilityPoint, utilityLinesOn } from "@/lib/utilitiesEditor";
 import type { LayerProps } from "./MeasureLayer";

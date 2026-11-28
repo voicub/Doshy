@@ -1,8 +1,8 @@
 "use client";
 import { ArrowClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
-import { levelBelow, turnVoid } from "@/lib/voids";
-import { levelIdOf } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { levelBelow, turnVoid } from "@/features/plans/domain/voids.utils";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import HudPanel from "@/core/components/ui/hud-panel";
 import NumField from "@/components/ui/NumField";
 import { LevelTag } from "./shared";

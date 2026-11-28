@@ -3,12 +3,12 @@
 // or from the owner's fixed choice. Nothing here touches React or the browser.
 // Scene side: src/components/scene/PresenceAvatars.tsx. Settings store: presenceStore.ts. Walking: presenceWalk.ts.
 import { isRecord } from "@/core/utils/guards.utils";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { roomAreaIds, type HaArea } from "./haAreas";
-import { levelIdOf, sortedLevels } from "./levels";
+import { levelIdOf, sortedLevels } from "@/features/plans/domain/levels.utils";
 import { cleanName, initials } from "./live";
-import { floorOf, isOutdoorFloor } from "./materials";
-import type { Plan, Room } from "./types";
+import { floorOf, isOutdoorFloor } from "@/features/polyhaven/domain/materials.utils";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 // ---- settings ----------------------------------------------------------------------------------------------------------------------------
 

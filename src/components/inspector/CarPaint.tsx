@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { CAR_COLORS, FINISHES, finishOf } from "@/lib/cars";
 import { PLATE_MAX, PLATE_STYLES, plateOf, sanitizePlate, type PlateStyle } from "@/lib/plate";
 import { drawPlate, plateCanvasSize } from "@/lib/plateDraw";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 import CarRealModel from "./CarRealModel";
 import PlateFitPanel from "./PlateFitPanel";
 import { ColorPicker, Group } from "./shared";

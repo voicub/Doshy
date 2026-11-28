@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { createDashboard, parseCreateBody, softDeleteDashboard } from "@/lib/db/dashboards";
+import { createDashboard, softDeleteDashboard } from "@/features/plans/data/dashboards.datasource";
+import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
 import { HttpError } from "@/core/services/http/http.errors";
 import { MAX_KEYS_PER_WRITE, MAX_VALUE_BYTES, getSettings, setSettings } from "@/lib/db/settings";
 import { tempDb } from "@test/core/services/db/test-db.harness";

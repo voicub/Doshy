@@ -4,7 +4,7 @@ import { mapPeople, whereWord, type MapPerson } from '@/features/map/domain/map-
 import { project, radiusPx } from '@/features/map/domain/map-view.utils';
 import { colorOf, letterOf, prefsOf } from '@/lib/presence';
 import { usePresence } from '@/lib/presenceStore';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import type { MapCtx } from './map-view';
 import { useMapUi } from '@/features/map/application/map.store';
 

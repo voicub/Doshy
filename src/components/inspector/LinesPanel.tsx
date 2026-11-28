@@ -2,9 +2,9 @@
 import { EDGES, EDGE_KINDS } from "@/lib/ground";
 import { FENCE_STYLES } from "@/lib/fences";
 import { LIGHT_KINDS, LINE_FAMILIES, PATH_KINDS, lightKindOf, pathKindOf, type LineFamily } from "@/lib/lineKinds";
-import { WALLS } from "@/lib/materials";
-import { useStore } from "@/lib/store";
-import type { GroundEdge, PavementSides, RoadMarks } from "@/lib/types";
+import { WALLS } from "@/features/polyhaven/domain/materials.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { GroundEdge, PavementSides, RoadMarks } from "@/features/plans/domain/plan.model";
 import LineKindIcon from "@/components/plan/LineKindIcon";
 import { useLinesUi } from "@/components/plan/linesUi";
 import HudPanel from "@/core/components/ui/hud-panel";

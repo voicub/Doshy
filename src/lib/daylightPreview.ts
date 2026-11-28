@@ -1,11 +1,11 @@
 // The "Sunlight in this room" preview's shared state. While the panel is open (`active`) the 3D scene's sun follows `sun` instead of the live sky (usePreviewSky, one seam in
-// src/components/scene/SkyDriver.tsx); the HUD keeps reading the real sky from src/lib/useSky.ts. The panel also publishes the room's sun-hours result here for the two floor overlays
+// src/features/sky/presentation/sky-driver.tsx); the HUD keeps reading the real sky from src/features/sky/application/use-sky.ts. The panel also publishes the room's sun-hours result here for the two floor overlays
 // (src/components/scene/SunHeat.tsx in 3D, src/components/plan/DaylightOverlay.tsx in the plan). Per-session: nothing is persisted.
 import { useMemo } from "react";
 import { create } from "zustand";
 import { DEFAULT_PLACE, todayOf, type Place, type Sun } from "./daylight";
 import type { DayResult, HeatMode } from "./daylightRun";
-import { daylightOf, phaseOf, type SkyState } from "./sky";
+import { daylightOf, phaseOf, type SkyState } from "@/features/sky/domain/sky.utils";
 
 type PreviewData = {
   active: boolean;

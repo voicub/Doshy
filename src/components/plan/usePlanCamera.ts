@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MutableRefObject, type PointerEvent as RPE, type RefObject } from "react";
 import { clamp } from "@/core/utils/math-util.utils";
-import { ZOOM_MAX, ZOOM_MIN, rectOf, type View } from "@/lib/planView";
+import { ZOOM_MAX, ZOOM_MIN, rectOf, type View } from "@/features/plans/domain/plan-view.utils";
 
 const LONG_PRESS_MS = 1500; // a touch this recent makes the following contextmenu a long press, not a right click
 

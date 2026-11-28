@@ -1,4 +1,4 @@
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 /** The pointer in plan metres, for a handler on an element inside the plan's SVG (the same maths as usePlanPoint `rawPt`). Null before the SVG is laid out. */
 export function svgPoint(e: { clientX: number; clientY: number; currentTarget: SVGElement }): Pt | null {

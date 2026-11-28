@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { domainOf } from "@/lib/ha";
-import { isTvEntity } from "@/lib/plex";
-import { useStore } from "@/lib/store";
-import { useMediaUi } from "./ui/mediaUi";
-import { CURTAIN_EVENT, DEVICE_EVENT, curtainTarget, deviceTarget, type CurtainTarget, type DeviceTarget } from "./ui/serviceActions";
+import { domainOf } from "@/features/devices/domain/ha-state.model";
+import { isTvEntity } from "@/features/devices/domain/plex.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useMediaUi } from "@/features/devices/application/media-ui.store";
+import { CURTAIN_EVENT, DEVICE_EVENT, curtainTarget, deviceTarget, type CurtainTarget, type DeviceTarget } from "@/features/devices/domain/service-actions.utils";
 
 /** A card target; `n` re-keys the card so opening it again starts it fresh. */
 type Card<T> = (T & { n: number }) | null;

@@ -1,12 +1,16 @@
 "use client";
 import { create } from "zustand";
 import { errorMessage } from "@/core/utils/guards.utils";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { postScene } from "@/lib/sceneApi";
 import { restoreSteps, snapshotFor } from "@/lib/sceneRestore";
 import { sceneActions, type Scene, type SceneStep } from "@/lib/scenes";
-import { useStore } from "@/lib/store";
-import { patchState } from "./serviceActions";
+import { useStore } from "@/features/plans/application/plans.store";
+import { getInjection } from "@/core/di/container";
+import type { IDeviceActionsService } from "@/features/devices/domain/device-actions.service.interface";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
+
+const actions = () => getInjection<IDeviceActionsService>(DEVICES_TYPES.ActionsService);
 
 export type RunPhase = "running" | "done" | "partial" | "failed";
 
@@ -30,12 +34,12 @@ function optimistic(step: SceneStep) {
   const { entity } = step;
   const domain = entity.slice(0, entity.indexOf("."));
   if (domain === "light") {
-    if (step.on === false) return patchState(entity, {}, "off");
-    return patchState(entity, { ...(step.brightness !== undefined ? { brightness: Math.round((step.brightness / 100) * 255) } : {}), ...(step.kelvin !== undefined ? { color_temp_kelvin: step.kelvin } : {}), ...(step.rgb ? { rgb_color: step.rgb } : {}) }, "on");
+    if (step.on === false) return actions().patchState(entity, {}, "off");
+    return actions().patchState(entity, { ...(step.brightness !== undefined ? { brightness: Math.round((step.brightness / 100) * 255) } : {}), ...(step.kelvin !== undefined ? { color_temp_kelvin: step.kelvin } : {}), ...(step.rgb ? { rgb_color: step.rgb } : {}) }, "on");
   }
-  if (domain === "cover" && step.position !== undefined) return patchState(entity, { current_position: step.position }, step.position === 0 ? "closed" : "open");
-  if (domain === "climate" && step.temperature !== undefined) return patchState(entity, { temperature: step.temperature });
-  if ((domain === "switch" || domain === "fan" || domain === "input_boolean" || domain === "media_player") && step.on !== undefined) return patchState(entity, {}, step.on ? (domain === "media_player" ? "idle" : "on") : "off");
+  if (domain === "cover" && step.position !== undefined) return actions().patchState(entity, { current_position: step.position }, step.position === 0 ? "closed" : "open");
+  if (domain === "climate" && step.temperature !== undefined) return actions().patchState(entity, { temperature: step.temperature });
+  if ((domain === "switch" || domain === "fan" || domain === "input_boolean" || domain === "media_player") && step.on !== undefined) return actions().patchState(entity, {}, step.on ? (domain === "media_player" ? "idle" : "on") : "off");
 }
 
 const nameOf = (entity: string) => useStore.getState().states[entity]?.attributes.friendly_name ?? entity;

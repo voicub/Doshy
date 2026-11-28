@@ -1,6 +1,6 @@
 import { wallHeight } from "./fences";
-import { WALL_H, wallLen } from "./geometry";
-import type { Opening, OpeningStyle, Wall } from "./types";
+import { WALL_H, wallLen } from "@/features/plans/domain/geometry.utils";
+import type { Opening, OpeningStyle, Wall } from "@/features/plans/domain/plan.model";
 
 export type GateKind = "garden" | "driveway";
 /** The two gates the inspector offers on a fence: a walk-through gate, and a wide one a car fits through (same swing-gate look, just wider). */

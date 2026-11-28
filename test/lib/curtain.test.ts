@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { blackoutDawnOn, curtainLayers, curtainOpenness, curtainParams, curtainRig, drapeAt, isWindowCurtain, readingOf, type CurtainRig, type Drape } from "@/lib/curtain";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 const st = (entity_id: string, state: string, attributes: HAState["attributes"] = {}): HAState => ({ entity_id, state, attributes });
 const P = curtainParams();

@@ -2,16 +2,16 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { automationId, buildAutomation, describeRecipe, toYaml, validateRecipe } from "@/lib/automations";
-import { startsSomething } from "@/lib/deviceAction";
+import { startsSomething } from "@/features/devices/domain/device-action.utils";
 import { errorMessage } from "@/core/utils/guards.utils";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { Suggestion } from "@/lib/routines";
 import { recipeOf } from "@/lib/routinesRecipe";
 import { wordsOf } from "@/lib/routinesWords";
 import { createAutomation } from "@/lib/sceneApi";
 import type { SceneDevice } from "@/lib/sceneDevices";
 import { KIND_ICON } from "./sceneIcons";
-import DeviceGlyph from "./DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 
 type Step = "idle" | "edit" | "confirm" | "done";
 

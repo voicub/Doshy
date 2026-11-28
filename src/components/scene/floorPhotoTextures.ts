@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, SRGBColorSpace, UnsignedByteType, type Texture } from "three";
-import { fetchResourceFile } from "@/lib/dbApi";
+import { fetchResourceFile } from "@/core/services/db/db-resources.utils";
 import { disposeLater } from "@/core/utils/dispose-later.utils";
 import { createNormalJob, estimateRoughness, type Pixels } from "@/lib/floorPhotoPixels";
 

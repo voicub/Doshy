@@ -3,22 +3,22 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { MathUtils, type Group } from "three";
-import { WALL_CUT_H, WALL_H, WALL_T, roomAtLevel, wallBoxes, wallLen, type Box } from "@/lib/geometry";
-import { WALLS, faceTint, isGlassWall, isOutdoorFloor, wallFaces, type Face } from "@/lib/materials";
+import { WALL_CUT_H, WALL_H, WALL_T, roomAtLevel, wallBoxes, wallLen, type Box } from "@/features/plans/domain/geometry.utils";
+import { WALLS, faceTint, isGlassWall, isOutdoorFloor, wallFaces, type Face } from "@/features/polyhaven/domain/materials.utils";
 import { tiledTexture } from "@/lib/textures";
 import { isFence, isSolidFence, wallHeight } from "@/lib/fences";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { isOn } from "@/lib/light";
 import { useKnobs, type Knobs } from "@/core/lib/quality.store";
-import { WALL_SURFACE, type Surface } from "@/lib/shellLook";
-import { buttEnds, trimFaces } from "@/lib/shellDetail";
-import { groundedWall, levelIdOf } from "@/lib/levels";
-import type { Room, Wall } from "@/lib/types";
+import { WALL_SURFACE, type Surface } from "@/features/plans/domain/shell-look.utils";
+import { buttEnds, trimFaces } from "@/features/plans/domain/shell-detail.utils";
+import { groundedWall, levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Room, Wall } from "@/features/plans/domain/plan.model";
 import OpeningMesh from "./OpeningMesh";
 import WallTrims from "./WallTrims";
 import { WALL_EDGE, wallBox } from "./shellGeometry";
 import { flatMaterial, surfaceMaterial } from "./shellMaterials";
-import { MATERIAL_ROUGHNESS, turnUvs, wallSide } from "@/lib/materialLook";
+import { MATERIAL_ROUGHNESS, turnUvs, wallSide } from "@/features/polyhaven/domain/material-look.utils";
 import { materialFace, useMaterialLook, type MaterialLook } from "./useMaterialLook";
 import FenceMesh from "./FenceMesh";
 import { useCutaway, useLevel } from "./levelState";
@@ -159,7 +159,7 @@ function ShadowWall({ box, len, wall }: { box: Box; len: number; wall: Wall }) {
 
 export default function WallMesh({ wall }: { wall: Wall }) {
   const k = useKnobs();
-  const lookA = useMaterialLook(wall.material); // Poly Haven textures on the two faces (src/lib/materialRef.ts): nothing loads when a wall has none
+  const lookA = useMaterialLook(wall.material); // Poly Haven textures on the two faces (src/features/polyhaven/domain/material-ref.utils.ts): nothing loads when a wall has none
   const lookB = useMaterialLook(wall.materialB);
   const openings = useStore((s) => s.plan.openings);
   const iso = useIsoWall(wall.id); // Room mode: far walls of the isolated room stand, near ones are cut, the rest sink away

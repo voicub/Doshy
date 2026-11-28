@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError } from '@/lib/dbApi';
+import { ApiError } from '@/core/services/db/db-http.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';

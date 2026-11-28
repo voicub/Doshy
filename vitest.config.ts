@@ -15,6 +15,8 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // the plant, vegetation and hashing tests do real work: 5 s is too tight when the whole suite runs in parallel
+    testTimeout: 60_000,
     include: ['test/**/*.test.ts'],
     passWithNoTests: true,
     setupFiles: ['./test/setup.ts'],

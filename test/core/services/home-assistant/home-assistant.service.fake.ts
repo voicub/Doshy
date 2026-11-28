@@ -25,6 +25,8 @@ export class FakeHomeAssistantService
   /** Thrown by `resolve` (an unknown home is a 404, a token to enter again a 409). */
   resolveError: unknown = null;
   fetch: HaFetch = async () => Response.json([]);
+  /** What `probe` answers (`{ ok: false, error }` for a refused token or an unreachable address). */
+  probeResult: ProbeResult = { ok: true, version: '2025.1.0', locationName: 'Home' };
 
   resolve(req: Request, opts?: { fromQuery?: boolean }): HaHome {
     this.record('resolve', [req.url, opts]);
@@ -49,7 +51,7 @@ export class FakeHomeAssistantService
 
   async probe(baseUrl: string, token: string): Promise<ProbeResult> {
     await this.enter('probe', [baseUrl, token]);
-    return { ok: true, version: '2025.1.0', locationName: 'Home' };
+    return this.probeResult;
   }
 
   note(req: Request, home: HaHome, problem: unknown): void {

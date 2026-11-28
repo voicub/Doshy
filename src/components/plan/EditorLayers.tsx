@@ -1,9 +1,9 @@
 "use client";
 import { ArrowsOutCardinalIcon } from "@phosphor-icons/react";
 import type { PointerEvent as RPE } from "react";
-import { WALL_T } from "@/lib/geometry";
+import { WALL_T } from "@/features/plans/domain/geometry.utils";
 import { roomGroup } from "@/lib/planOps";
-import type { Plan, Pt, Room, Sel, SelType, Wall } from "@/lib/types";
+import type { Plan, Pt, Room, Sel, SelType, Wall } from "@/features/plans/domain/plan.model";
 import { LINE, floorFill, wallFill } from "./BlueprintPaper";
 import { Dim } from "./PlanBits";
 import { areaLabel } from "./Dimensions";

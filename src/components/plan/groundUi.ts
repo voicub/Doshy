@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { GROUND_PRESETS, type GroundMode, type GroundPreset } from "@/lib/ground";
-import type { FloorKind, GroundEdge } from "@/lib/types";
+import type { FloorKind, GroundEdge } from "@/features/plans/domain/plan.model";
 
 /** What the Garden tool lays next: a surface, a shape (area or pond) and a rim. Not saved. A preset also carries a stamp size. */
 type GroundUi = {

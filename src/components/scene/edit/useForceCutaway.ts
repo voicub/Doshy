@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /**
  * The editing views always show the interior, whatever cut-away the user chose for the live view; that choice is restored on the way out

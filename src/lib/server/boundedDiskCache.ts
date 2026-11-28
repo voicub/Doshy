@@ -12,7 +12,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { join } from 'node:path';
-import { evictionPlan, type CacheFile } from '@/lib/siteTiles';
+import { evictionPlan, type CacheFile } from '@/core/utils/disk-cache.utils';
 
 /** File names that are safe to join onto the folder: no separators, no dot-only names. */
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/;

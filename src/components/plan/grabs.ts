@@ -1,8 +1,8 @@
 import type { PointerEvent as RPE } from "react";
 import type { Corner } from "@/lib/ground";
-import { projectOnWall, wallLen } from "@/lib/geometry";
-import { useStore } from "@/lib/store";
-import type { Item, Opening, Pt, SelType, SlabVoid, Wall } from "@/lib/types";
+import { projectOnWall, wallLen } from "@/features/plans/domain/geometry.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item, Opening, Pt, SelType, SlabVoid, Wall } from "@/features/plans/domain/plan.model";
 import { endsAt, type DragKind } from "./dragMove";
 import { groundCtx, type PointerEnv } from "./pointerEnv";
 import { groundGrab, type GrabSpec } from "./groundTool";

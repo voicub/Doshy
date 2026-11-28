@@ -1,6 +1,6 @@
 import { workerData } from 'node:worker_threads';
 import { openDb } from '@/core/services/db/connection.utils';
-import { getPlan, putPlan } from '@/lib/db/plans';
+import { getPlan, putPlan } from '@/features/plans/data/plans.datasource';
 
 /** Test helper (run in a worker thread): a writer that increments the marker of one dashboard's plan `times` times with compare-and-set, retrying on conflict. */
 const { file, times, dashboardId } = workerData as {

@@ -9,7 +9,7 @@ import { dbFile, getDb, replaceDatabase } from "@/core/services/db/connection.ut
 import { HttpError } from "@/core/services/http/http.errors";
 import { api, contentType, reply } from "@/core/services/http/http.utils";
 import { dbInfo } from "@/lib/db/info";
-import { MAX_TOTAL_BYTES } from "@/lib/db/resources";
+import { MAX_TOTAL_BYTES } from "@/features/models/domain/resources.constants";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

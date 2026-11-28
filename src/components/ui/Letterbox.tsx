@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { XIcon } from "@phosphor-icons/react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import "./Letterbox.css";
 import "./compactChrome.css";
 

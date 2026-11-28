@@ -1,7 +1,7 @@
 // What the 3D preview of a welcome-home sequence shows: the home as it stands before anybody arrives (the sequence's lights off) and after each step. Pure: no store, no timers,
 // nothing sent anywhere (src/lib/arrivalPreview.ts puts these on screen the way the history replay does, with every write to Home Assistant refused meanwhile).
 import type { ArrivalStep } from "./arrival";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 /** In the preview one wait never lasts longer than this (ms): a 60 second wait in the real sequence would only make the person watch an empty screen. */
 export const PREVIEW_MAX_GAP_MS = 4000;

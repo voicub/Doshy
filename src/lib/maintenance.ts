@@ -3,7 +3,7 @@
 // never carries it (src/lib/guestPlan.ts lists the parts a guest gets). Pure: reading it safely out of a saved plan, and the edits.
 import { isRecord } from "@/core/utils/guards.utils";
 import { addDays, addInterval, daysBetween, isDay, laterDay, type Day, type IntervalUnit } from "./maintenanceDates";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export const MAX_TASKS = 100;
 export const MAX_HISTORY = 20;

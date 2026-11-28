@@ -1,7 +1,7 @@
 "use client";
 import { FOV_MAX, FOV_MIN, FOV_PRESETS, RANGE_MAX, RANGE_MIN, fovOf, presetOf } from "@/lib/cameraFov";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { calibrationOf, reportedPosition } from "@/lib/vacuumDrive";
 import NumField from "@/components/ui/NumField";
 import { Group } from "./shared";

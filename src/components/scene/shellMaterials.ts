@@ -1,7 +1,7 @@
 import { LinearFilter, MeshStandardMaterial, Vector2, type Texture } from "three";
 import { tiledTexture } from "@/lib/textures";
 import type { Knobs } from "@/core/lib/quality.store";
-import type { Surface } from "@/lib/shellLook";
+import type { Surface } from "@/features/plans/domain/shell-look.utils";
 import { pbrTexture } from "./pbr";
 
 /** The roughness map holds a multiplier whose mean is about this, so the material's own roughness is the wanted value divided by it. */

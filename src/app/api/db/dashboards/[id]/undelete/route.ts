@@ -1,10 +1,18 @@
-import { parseDashboardId, undeleteDashboard } from "@/lib/db/dashboards";
-import { api, reply } from "@/core/services/http/http.utils";
+import { getInjection } from '@/core/di/container.server';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import type { IPlansUseCase } from '@/features/plans/domain/plans.usecase.interface';
+import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
+import { parseDashboardId } from '@/features/plans/domain/dashboard-input.utils';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /** Bring a deleted plan back (within 7 days of deleting it). `{ dashboard }`; 410 `gone` when it was deleted longer ago. */
 export function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  return api(req, { write: true }, async (db) => reply({ dashboard: undeleteDashboard(db, parseDashboardId((await ctx.params).id)) }));
+  const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
+  const plans = getInjection<IPlansUseCase>(PLANS_TYPES.PlansUseCase);
+  return http.handle(req, { write: true }, async (scope) =>
+    http.reply({ dashboard: plans.undelete(scope, parseDashboardId((await ctx.params).id)) }),
+  );
 }

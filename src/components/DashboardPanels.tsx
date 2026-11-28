@@ -1,6 +1,6 @@
 "use client";
-import type { View } from "@/lib/store";
-import { useActivePlan } from "@/lib/activePlan";
+import type { View } from "@/features/plans/domain/plan-view-state.model";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { MaintenancePanel } from "./lazyPanels";
 import GraphicsPanel from "./ui/GraphicsPanel";
 import type { DeviceCards } from "./useDeviceCards";

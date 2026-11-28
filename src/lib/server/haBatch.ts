@@ -2,7 +2,7 @@
 // for itself, so a lamp that is offline does not stop the curtains. `fetchHa` is `ha` from src/core/services/home-assistant/ha-server.utils.ts in production and a fake in tests.
 import { errorMessage } from "@/core/utils/guards.utils";
 import { checkBatch, type KnownStates } from "@/lib/sceneRun";
-import { shapeStates } from "./haStates";
+import { shapeStates } from "@/features/devices/domain/ha-states.utils";
 import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 
 export type CallResult = { ok: boolean; error?: string };

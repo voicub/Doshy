@@ -1,5 +1,5 @@
 import { walkHere } from "@/lib/walkStore";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import type { Cmd } from "./paletteCommands";
 
 /** Command palette: "Walk through the home" and one "Walk in <room>" per room (an alcove is part of its room). */

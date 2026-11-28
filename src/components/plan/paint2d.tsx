@@ -1,9 +1,10 @@
 import { groundAt, groundPolygon, paintGround, sampleGround } from "@/lib/ground";
-import { planOfLevel } from "@/lib/levels";
-import { paintHit, pickSurface, sampleHit } from "@/lib/materials";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
+import { paintHit, pickSurface, sampleHit } from "@/features/polyhaven/domain/materials.utils";
 import { usePaint } from "@/lib/paintStore";
-import { activeLevelId, useStore } from "@/lib/store";
-import type { Plan, Pt, Wall } from "@/lib/types";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Pt, Wall } from "@/features/plans/domain/plan.model";
 import { ACCENT } from "./planStyle";
 import { PillarShape } from "./Pillars";
 

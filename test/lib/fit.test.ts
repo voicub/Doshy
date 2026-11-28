@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { convexOverlap, polyGap, sectorPoly } from "@/lib/fitGeom";
 import { DEFAULT_WALKWAY, defaultSwing, doorSector, fitVerdict, snapFlush, swingArea, wallObstacles, type DoorZone, type FitInput, type Obstacle } from "@/lib/fit";
 import { corners } from "@/lib/placement";
-import type { Wall } from "@/lib/types";
+import type { Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, ax: number, ay: number, bx: number, by: number): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster" });
 // a closed 4 x 3 room of 12 cm walls: its inside is x 0.06..3.94, y 0.06..2.94

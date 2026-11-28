@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { fromScale, heatPoints, rangeFor, sensorCounts, snap, toScale, type HeatMetric, type HeatPoint } from "@/lib/heatmap";
 import { analyseHeat, buildField, readingsKey, roomExtremes, type Field, type RoomStat } from "@/lib/heatmapField";
 import { paletteColor } from "@/lib/heatmapPalette";
-import type { Item, Plan, Room, Wall } from "@/lib/types";
+import type { Item, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name: id, x, y, w, h, color: "#fff", floor: "wood", ...extra });
 const wall = (id: string, ax: number, ay: number, bx: number, by: number, level?: string): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster", level });

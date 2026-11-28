@@ -4,8 +4,8 @@ import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { MathUtils, type Object3D } from "three";
 import { create } from "zustand";
-import { DEFAULT_AZIMUTH, isolationOf, stayingItems, wallRoles, type WallRole, type Zone } from "@/lib/roomIsolate";
-import { useStore } from "@/lib/store";
+import { DEFAULT_AZIMUTH, isolationOf, stayingItems, wallRoles, type WallRole, type Zone } from "@/features/plans/domain/room-isolate.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useReducedMotion } from "./motion";
 
 /** The zone Room mode isolates, or undefined while it is off. Same object until the plan, the room or the open-plan switch changes. */

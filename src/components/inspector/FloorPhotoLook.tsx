@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { paintFloor } from "@/lib/materials";
+import { paintFloor } from "@/features/polyhaven/domain/materials.utils";
 import { patchCmOf, scaleFromPatchCm, setFloorPhoto, SCALE_RANGE_M } from "@/lib/floorPhoto";
 import { turnOf } from "@/lib/trace";
-import { useStore } from "@/lib/store";
-import type { Room } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Room } from "@/features/plans/domain/plan.model";
 import FloorPhotoMaker from "@/components/ui/FloorPhotoMaker";
 
 /** "Use a photo of my floor...": the picker dialog, and for a room that already wears a photo its size in real life, a quarter turn and Remove photo (each one undo step). */

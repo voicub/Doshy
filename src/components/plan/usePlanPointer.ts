@@ -1,8 +1,8 @@
 import type { PointerEvent as RPE } from "react";
-import { useStore } from "@/lib/store";
-import { siteOf } from "@/lib/siteTypes";
-import { dragSite } from "@/lib/siteUi";
-import { useSiteAlign } from "@/components/ui/siteAlign";
+import { useStore } from "@/features/plans/application/plans.store";
+import { siteOf } from "@/features/site/domain/site.model";
+import { dragSite } from "@/features/site/domain/site-ui.utils";
+import { useSiteAlign } from "@/features/site/application/site-align.store";
 import { endJoined, moveDrag } from "./dragMove";
 import { createGrabs, type Grabs } from "./grabs";
 import { groundMove, groundUp } from "./groundTool";

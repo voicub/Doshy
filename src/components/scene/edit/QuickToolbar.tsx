@@ -1,7 +1,7 @@
 "use client";
 import { ArrowLineDownIcon, ArrowLineUpIcon, CopyIcon, LockSimpleIcon, LockSimpleOpenIcon, StackIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from "react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEditUi } from "./editStore";
 import { duplicateItem, liftItem, toggleLock, turnItem } from "./itemOps";
 import { pickBridge } from "./pickBridge";

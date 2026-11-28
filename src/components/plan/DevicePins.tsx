@@ -1,10 +1,10 @@
 "use client";
-import { iconOf } from "@/lib/deviceIcons";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
-import { iconComponent } from "@/components/ui/deviceIcons";
-import { domainIcon } from "@/components/ui/domainIcon";
-import MdiGlyph from "@/components/ui/MdiGlyph";
+import { iconOf } from "@/features/devices/domain/device-icons.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
+import { iconComponent } from "@/features/devices/presentation/device-icon-components.utils";
+import { domainIcon } from "@/features/devices/domain/domain-icon.utils";
+import MdiGlyph from "@/features/mdi-icons/presentation/mdi-glyph";
 import { useItemIcon } from "@/components/ui/useItemIcon";
 
 /** Device pins use nested SVG, not HTML, so plan exports and zooming preserve the drawing. */

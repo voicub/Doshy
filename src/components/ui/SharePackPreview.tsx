@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { sizeLabel, type PackResult } from "@/lib/pieceShare";
-import type { Choice, Conflict } from "@/lib/pieceShareMerge";
-import PackThumb from "./PackThumb";
+import { sizeLabel, type PackResult } from "@/features/catalog/domain/piece-share.utils";
+import type { Choice, Conflict } from "@/features/catalog/domain/piece-share-merge.utils";
+import PackThumb from "@/features/catalog/presentation/pack-thumb";
 import "./sharePacks.css";
 
 type Ok = Extract<PackResult, { ok: true }>;

@@ -1,16 +1,21 @@
-import { activeDashboard } from "@/lib/activePlan";
-import { parseBundle, piecesUsedBy, type Bundle, type BundleModel } from "@/lib/customCatalog";
-import { useCustom } from "@/lib/customStore";
-import { fromBase64, getModel, putModel, toBase64 } from "@/lib/modelStore";
-import { identityOf, splitPlanFile, type PlanIdentity } from "@/lib/planFile";
-import type { Plan } from "@/lib/types";
-import type { TraceImageBlock } from "@/lib/planTraceFile";
+import { activeDashboard } from "@/features/plans/application/active-plan.store";
+import { parseBundle, piecesUsedBy, type Bundle, type BundleModel } from "@/features/catalog/domain/custom-catalog.utils";
+import { useCustom } from "@/features/catalog/application/custom.store";
+import { fromBase64, toBase64 } from "@/core/utils/base64.utils";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
+import { identityOf, splitPlanFile, type PlanIdentity } from "@/features/plans/domain/plan-file.utils";
+import type { Plan } from "@/features/plans/domain/plan.model";
+import type { TraceImageBlock } from "@/features/plans/domain/plan-trace-file.utils";
 import type { FloorPhotoBlocks } from "@/lib/planFloorPhotoFile";
-import type { MaterialBlocks } from "@/lib/planMaterialsFile";
-import { withMdiIcons } from "@/lib/mdiPlan";
+import type { MaterialBlocks } from "@/features/plans/domain/plan-materials-file.utils";
+import { withMdiIcons } from "@/features/mdi-icons/domain/mdi-plan.utils";
 import { restoreTrace, traceImageFor } from "@/components/plan/traceFileIO";
 import { floorPhotosFor, restoreFloorPhotos } from "./floorPhotoFileIO";
-import { materialsFor, restoreMaterials } from "./materialFileIO";
+import { materialsFor, restoreMaterials } from "@/features/polyhaven/domain/material-file-io.utils";
+
+const modelStore = () => getInjection<IModelStore>(MODELS_TYPES.ModelStore);
 
 /**
  * A plan file: the plan itself, plus (when the plan uses any) the custom pieces and 3D models it needs (`custom`) and the plan's identity
@@ -25,7 +30,7 @@ async function bundleFor(plan: Plan): Promise<Bundle | null> {
   for (const p of pieces) {
     const model = p.model;
     if (!model || models.some((m) => m.id === model.id)) continue;
-    const stored = await getModel(model.id);
+    const stored = await modelStore().get(model.id);
     if (stored) models.push({ id: model.id, ext: stored.ext, b64: toBase64(stored.buf) });
   }
   return { pieces, models };
@@ -49,7 +54,7 @@ export async function exportPlan(plan: Plan, identity: PlanIdentity | null = cur
 async function restore(custom: unknown): Promise<number> {
   const { pieces, models } = parseBundle(custom);
   for (const m of models) {
-    if (!(await getModel(m.id))) await putModel(m.id, { ext: m.ext, buf: fromBase64(m.b64) }, pieces.find((p) => p.model?.id === m.id)?.name);
+    if (!(await modelStore().get(m.id))) await modelStore().put(m.id, { ext: m.ext, buf: fromBase64(m.b64) }, pieces.find((p) => p.model?.id === m.id)?.name);
   }
   const before = useCustom.getState().pieces.length;
   useCustom.getState().add(pieces);

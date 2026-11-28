@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "@/lib/dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import type { Guide } from "@/lib/editMath";
-import type { Item, Pt, Sel, SelType } from "@/lib/types";
+import type { Item, Pt, Sel, SelType } from "@/features/plans/domain/plan.model";
 
 export type Preset = "iso" | "top" | "front" | "reset";
 type Gesture = "move" | "rotate" | "elev";

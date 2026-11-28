@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { getCameraYaw } from "@/lib/cameraYaw";
 import { collisionWalls, settleItem } from "@/lib/placement";
-import { useStore } from "@/lib/store";
-import type { Pt } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { useEditUi } from "./editStore";
 import { cloneItem, COPY_OFFSET, duplicateItem, liftItem, turnItem } from "./itemOps";
 import { activeLv, clsOf, fp, ghostAt } from "./place";

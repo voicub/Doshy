@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { CORNERS, dueAt, holdMs, showsScene, slideKey, slidesOf, start, step, tourRooms, type Cursor, type RotationInput } from "@/lib/rotation";
-import { starterPlan } from "@/lib/starterPlan";
+import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
 
 const S = 1000;
 const input = (over: Partial<RotationInput> = {}): RotationInput => ({ kinds: ["overview", "rooms", "clock", "house"], secs: 20, roomIds: ["a", "b"], alertIds: [], ...over });

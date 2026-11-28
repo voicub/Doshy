@@ -34,7 +34,7 @@ What lies along each wall (inside, outside, free) does not depend on the camera,
 
 ## Neighbours (Surroundings)
 
-With Auto only the neighbouring buildings and trees that stand between the camera and the plan are lowered; those behind or beside it keep their real height. Each building vertex carries its bearing from the plan's centre (`CUT_STRIDE` is 4 now), the shader compares it with the camera azimuth (`uAz`) through the same smoothstep as `facingShare` in `src/lib/siteMeshCut.ts`, and `uAuto` eases between All and Auto. Trees are static instances: they are re-placed once per 10 degrees of turn. See `docs/site.md`.
+With Auto only the neighbouring buildings and trees that stand between the camera and the plan are lowered; those behind or beside it keep their real height. Each building vertex carries its bearing from the plan's centre (`CUT_STRIDE` is 4 now), the shader compares it with the camera azimuth (`uAz`) through the same smoothstep as `facingShare` in `src/features/site/domain/site-mesh-cut.utils.ts`, and `uAuto` eases between All and Auto. Trees are static instances: they are re-placed once per 10 degrees of turn. See `docs/site.md`.
 
 ## Roof
 

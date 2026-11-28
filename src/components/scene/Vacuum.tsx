@@ -3,14 +3,14 @@ import { useFrame } from "@react-three/fiber";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { AdditiveBlending, Color, MathUtils, Object3D, type Group, type InstancedMesh } from "three";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { livePosition, modeOf, retarget, startDrive, stepDrive, stepLive, type Drive } from "@/lib/vacuumDrive";
 import { buildWorld } from "@/lib/vacuumPath";
 import { lapInRoom } from "@/lib/vacuumPathRoom";
 import { cleaningLine, readVacuumReport } from "@/lib/vacuumReport";
 import { matchRoomName } from "@/lib/ambientNames";
-import { levelIdOf } from "@/lib/levels";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
 import CleaningRoom from "./AmbientLifeClean";
 import { useReducedMotion } from "./motion";
 

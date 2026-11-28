@@ -22,9 +22,27 @@ import {
   resolveHa,
 } from '@/core/services/home-assistant/ha-server.utils';
 import { callHaService } from '@/core/services/home-assistant/ha-call.utils';
-import { forgetStates } from '@/lib/server/haStates';
-import { statesReply } from '@/lib/server/haStatesReply';
+import { HomeAssistantService } from '@/core/services/home-assistant/home-assistant.service';
+import { HaStatesGateway } from '@/features/devices/data/ha-states.gateway';
+import { HaStatesUseCase } from '@/features/devices/data/ha-states.usecase';
 import { tempDb } from '@test/core/services/db/test-db.harness';
+
+const haService = new HomeAssistantService();
+const statesGateway = new HaStatesGateway(haService);
+const statesUseCase = new HaStatesUseCase(statesGateway, haService);
+const forgetStates = () => statesGateway.forget();
+
+/** What GET /api/ha/states answers, built from the use case the way the route does. */
+async function statesReply(req: Request): Promise<Response> {
+  try {
+    const out = await statesUseCase.list(req, req.headers.get('if-none-match'));
+    return out.notModified
+      ? new Response(null, { status: 304, headers: { ETag: out.etag } })
+      : new Response(out.body, { headers: { ETag: out.etag } });
+  } catch (e) {
+    return haService.failure(e);
+  }
+}
 
 type Seen = { method: string; path: string; auth: string; body: string };
 type Fake = {

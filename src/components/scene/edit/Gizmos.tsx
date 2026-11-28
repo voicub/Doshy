@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import { DoubleSide } from "three";
 import { gizmoSizes, handleZoom, RING_Y, ringRadius } from "@/lib/gizmoPick";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { CYAN, WARN, boxOf } from "./Outlines";
 import { useEditUi } from "./editStore";
 import { isCoarse } from "./pointerKind";

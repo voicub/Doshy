@@ -6,12 +6,12 @@ import {
 } from "@/lib/ground";
 import { duplicatePath } from "@/lib/lineDraw";
 import { PATH_KINDS } from "@/lib/lineKinds";
-import { FLOORS } from "@/lib/materials";
-import { setGroundMaterial } from "@/lib/planMaterials";
-import { useStore } from "@/lib/store";
+import { FLOORS } from "@/features/polyhaven/domain/materials.utils";
+import { setGroundMaterial } from "@/features/plans/domain/plan-materials.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { uid } from "@/core/utils/uid.utils";
 import { useShallow } from "zustand/react/shallow";
-import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, RoadMarks } from "@/lib/types";
+import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, RoadMarks } from "@/features/plans/domain/plan.model";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "@/components/ui/NumField";

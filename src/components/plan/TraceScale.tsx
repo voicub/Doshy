@@ -1,12 +1,12 @@
 "use client";
 import { RulerIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
-import type { Trace } from "@/lib/designTypes";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { calibrate, imageWidthM, straighten } from "@/lib/traceGeom";
 import { lenText, parseDistance } from "@/lib/traceDistance";
 import MonoLabel from "@/core/components/ui/mono-label";
-import { Block } from "@/components/ui/SiteBits";
+import { Block } from "@/features/site/presentation/site-bits";
 import { putTrace } from "./traceEdit";
 import { calibHint, useTraceUi } from "./traceUi";
 

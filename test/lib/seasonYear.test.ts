@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { canopyFullness, dateOfDay, dayOfYear, forcedYear, gardenWords, leafPileAt, lyingSnow, ringBlend, yearAt, yearLook, yearPalette, yearPhase } from "@/lib/seasonYear";
 import { seasonPalette } from "@/lib/season";
 import { foliageLookAt } from "@/lib/vegetation";
-import { computeSky } from "@/lib/sky";
-import type { HAState } from "@/lib/ha";
+import { computeSky } from "@/features/sky/domain/sky.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 const BUC = 44.43;
 const SYD = -33.9;

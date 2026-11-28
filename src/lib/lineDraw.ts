@@ -1,7 +1,7 @@
 import { fenceDefaults, isFence } from "./fences";
 import { distinctPoints } from "./lineGeometry";
 import { pathFields, type PathKind, type PathLook } from "./lineKinds";
-import type { GroundPath, Plan, Pt, WallStyle } from "./types";
+import type { GroundPath, Plan, Pt, WallStyle } from "@/features/plans/domain/plan.model";
 
 /** The fields a drawn road or walkway starts with (the same ones `pathFields` gives). */
 export type DrawnPath = Pick<GroundPath, "kind" | "width" | "marks" | "pavement" | "edge" | "ends" | "stones">;

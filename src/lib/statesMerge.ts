@@ -1,5 +1,5 @@
 // Pure: no React, no store .
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { isRecord } from "@/core/utils/guards.utils";
 
 /** Equality of two JSON values (what Home Assistant attributes are made of). */

@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { dismissStash, resolveConflict, restoreStash } from "@/lib/dbClient";
-import { useSync, type PlanPreview } from "@/lib/syncStatus";
+import { getInjection } from "@/core/di/container";
+import type { IPlanSync } from "@/features/plans/domain/plan-sync.service.interface";
+import { PLANS_TYPES } from "@/features/plans/domain/plans.types";
+import { useSync, type PlanPreview } from "@/core/services/sync-status.store";
 import "./syncStatus.css";
+
+const sync = () => getInjection<IPlanSync>(PLANS_TYPES.PlanSync);
 
 const SAVED_MS = 1800; // "Saved" stays this long, then the corner goes quiet
 const SAVING_AFTER_MS = 700; // a save that quick needs no announcement
@@ -71,7 +75,7 @@ export default function SyncStatus() {
   const key = phase === "offline" || phase === "error" ? phase : shown;
   const choose = async (choice: "server" | "mine") => {
     setBusy(true);
-    await resolveConflict(choice);
+    await sync().resolveConflict(choice);
     setBusy(false);
   };
 
@@ -88,8 +92,8 @@ export default function SyncStatus() {
       {stash && !conflict && (
         <div className="sync-banner hud" role="status">
           <span>{`We kept your previous plan${stash.at ? ` from ${at(stash.at)}` : ""} (${stash.items} items, ${stash.walls} walls).`}</span>
-          <button className="btn primary" onClick={() => restoreStash(stash)}>Restore it</button>
-          <button className="btn" onClick={() => dismissStash(stash)} title="Keep it for later: it stays in Data and backups">Not now</button>
+          <button className="btn primary" onClick={() => sync().restoreStash(stash)}>Restore it</button>
+          <button className="btn" onClick={() => sync().dismissStash(stash)} title="Keep it for later: it stays in Data and backups">Not now</button>
         </div>
       )}
       {conflict && <ConflictChoice conflict={conflict} busy={busy} confirming={confirming} setConfirming={setConfirming} onChoose={(c) => void choose(c)} />}

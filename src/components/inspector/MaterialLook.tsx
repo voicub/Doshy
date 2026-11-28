@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { MaterialBrowse } from "@/components/lazyPanels";
-import type { MaterialUse } from "@/components/ui/MaterialBrowse";
+import type { MaterialUse } from "@/features/polyhaven/presentation/material-browse";
 import { patchCmOf } from "@/lib/floorPhoto";
-import { materialNameOf } from "@/lib/materialApply";
-import { MATERIAL_SCALE_M, type MaterialRef } from "@/lib/materialRef";
-import { materialScaleFromCm, turnedMaterial } from "@/lib/planMaterials";
-import { PH_SITE } from "@/lib/polyhaven";
-import { useStore } from "@/lib/store";
-import type { Plan } from "@/lib/types";
+import { materialNameOf } from "@/features/polyhaven/domain/material-apply.utils";
+import { MATERIAL_SCALE_M, type MaterialRef } from "@/features/polyhaven/domain/material-ref.utils";
+import { materialScaleFromCm, turnedMaterial } from "@/features/plans/domain/plan-materials.utils";
+import { PH_SITE } from "@/features/polyhaven/domain/polyhaven.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import "./MaterialLook.css";
 
 /**

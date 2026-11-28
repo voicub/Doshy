@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { PH_LIMITS } from "@/lib/polyhaven";
-import { packMaterial } from "@/lib/polyhavenMaterial";
-import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
+import { PH_LIMITS } from "@/features/polyhaven/domain/polyhaven.utils";
+import { packMaterial } from "@/features/polyhaven/domain/polyhaven-material.utils";
+import { createDashboard } from "@/features/plans/data/dashboards.datasource";
+import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
 import { HttpError } from "@/core/services/http/http.errors";
-import { getPlan, parsePlanBody, putPlan } from "@/lib/db/plans";
-import { getResource, listResources, putResource } from "@/lib/db/resources";
+import { getPlan, putPlan } from "@/features/plans/data/plans.datasource";
+import { parsePlanBody } from "@/features/plans/domain/plan-input.utils";
+import { getResource, listResources, putResource } from "@/features/models/data/resources.sqlite.repository";
 import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const jpeg = (extra: number, fill = 5) => Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, ...new Uint8Array(extra).fill(fill)]);

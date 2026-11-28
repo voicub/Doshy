@@ -3,15 +3,15 @@
 // subscriptions (Home Assistant states, the owner's pressure choices, the ground height) so every chip, card and the 3D scene share one scan of the entities and one history
 // request. The rules are src/lib/pressure.ts (tested); this file is the wiring. Nothing is fetched while the home has no barometer.
 import { create } from "zustand";
-import { onHomeChange } from "./haHome";
+import { onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { readInputs } from "./liveSky";
 import { pressureReading, seaLevelFromStation, trend3h, zambretti, type PressureReading, type Sample, type Tendency, type Zambretti } from "./pressure";
 import { pressureSamples } from "./pressureHistory";
 import { homeAltitude } from "./pressurePrefs";
 import { usePressurePrefs } from "./pressureStore";
-import { useSiteState } from "./siteStore";
+import { useSiteState } from "@/features/site/application/site.store";
 import { fetchHistory } from "./stats";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useQuality } from "@/core/lib/quality.store";
 import { isReplaying } from "./replayGate";
 

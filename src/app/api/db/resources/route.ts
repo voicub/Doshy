@@ -1,16 +1,28 @@
-import { api, contentType, readBody, reply } from "@/core/services/http/http.utils";
-import { listResources, MAX_FLOOR_PHOTO_BYTES, MAX_META_BYTES, MAX_RESOURCE_BYTES, putResource, resourceTotals } from "@/lib/db/resources";
-import { badRequest } from "@/core/services/db/validate.utils";
+import { getInjection } from '@/core/di/container.server';
+import { contentType, readBody } from '@/core/services/http/http.utils';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import { MODELS_TYPES } from '@/features/models/domain/models.types';
+import { UPLOAD_CONTENT_TYPES } from '@/features/models/domain/resources.constants';
+import type { IResourcesUseCase } from '@/features/models/domain/resources.usecase.interface';
+import { maxBytesOf, parseResourceHead } from '@/features/models/domain/resources.utils';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const services = () => ({
+  http: getInjection<IHttpService>(HTTP_TYPES.HttpService),
+  resources: getInjection<IResourcesUseCase>(MODELS_TYPES.ResourcesUseCase),
+});
 
 /** Resources without their contents, newest first: `{ resources, totals }`. `?kind=model|piece|image|city|floor-photo` filters; `?kind=piece&inline=1` adds each piece's parsed JSON as `json`. */
 export function GET(req: Request) {
-  return api(req, {}, (db) => {
+  const { http, resources } = services();
+  return http.handle(req, {}, (scope) => {
     const q = new URL(req.url).searchParams;
-    const kind = q.get("kind") ?? undefined;
-    return reply({ resources: listResources(db, { kind, inline: q.get("inline") === "1" }), totals: resourceTotals(db) });
+    return http.reply(
+      resources.list(scope, { kind: q.get('kind') ?? undefined, inline: q.get('inline') === '1' }),
+    );
   });
 }
 
@@ -19,20 +31,11 @@ export function GET(req: Request) {
  * Query: `id`, `kind`, `name?`, `meta?` (a small JSON object). The same contents under another id are stored once. 201 `{ resource }`.
  */
 export function POST(req: Request) {
-  return api(req, { write: true }, async (db) => {
-    const q = new URL(req.url).searchParams;
-    const id = q.get("id");
-    const kind = q.get("kind");
-    if (!id || !kind) throw badRequest("Say which resource this is (id and kind).");
-    const rawMeta = q.get("meta");
-    let meta: unknown;
-    try {
-      meta = rawMeta && rawMeta.length <= MAX_META_BYTES ? JSON.parse(rawMeta) : undefined;
-    } catch {
-      throw badRequest("The details sent with the file are not valid.");
-    }
-    const mime = contentType(req, ["model/gltf-binary", "model/gltf+json", "application/octet-stream", "application/json", "image/png", "image/jpeg", "image/webp", "image/gif"]);
-    const data = await readBody(req, kind === "floor-photo" ? MAX_FLOOR_PHOTO_BYTES : MAX_RESOURCE_BYTES); // a floor texture is small: stop reading a bigger body early
-    return reply({ resource: putResource(db, { id, kind, name: q.get("name"), mime, meta, data }) }, 201);
+  const { http, resources } = services();
+  return http.handle(req, { write: true }, async (scope) => {
+    const head = parseResourceHead(new URL(req.url).searchParams);
+    const mime = contentType(req, UPLOAD_CONTENT_TYPES);
+    const data = await readBody(req, maxBytesOf(head.kind));
+    return http.reply({ resource: resources.save(scope, head, mime, data) }, 201);
   });
 }

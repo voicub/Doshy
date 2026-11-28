@@ -2,7 +2,7 @@
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useId, type PointerEvent as RPE } from "react";
 import { CORNERS, type Corner } from "@/lib/ground";
-import type { SlabVoid } from "@/lib/types";
+import type { SlabVoid } from "@/features/plans/domain/plan.model";
 import { LINE, PAPER } from "./BlueprintPaper";
 import { DimLine } from "./Dimensions";
 import { hitOf } from "./hit";

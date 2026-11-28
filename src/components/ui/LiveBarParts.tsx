@@ -3,7 +3,7 @@ import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { initials, sinceLabel, type HouseLive, type Line, type RoomLive } from "@/lib/live";
 import { colorOf, prefsOf } from "@/lib/presence";
 import { usePresence } from "@/lib/presenceStore";
-import type { Room } from "@/lib/types";
+import type { Room } from "@/features/plans/domain/plan.model";
 import LiveNumber from "./LiveNumber";
 import MonoLabel from "@/core/components/ui/mono-label";
 import { usePeopleUi } from "./peopleUi";

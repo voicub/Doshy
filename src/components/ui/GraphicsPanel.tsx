@@ -13,7 +13,7 @@ import {
 import { GODRAYS_CHOICES, GODRAYS_LABEL, type GodraysChoice } from '@/lib/godrays';
 import { useGraphicsNotice } from './graphicsUi';
 import HudPanel from '@/core/components/ui/hud-panel';
-import HdriPicker from './HdriPicker';
+import HdriPicker from '@/features/polyhaven/presentation/hdri-picker';
 import './graphics.css';
 
 const CHOICES: readonly QualityChoice[] = ['auto', ...[...TIER_ORDER].reverse()];

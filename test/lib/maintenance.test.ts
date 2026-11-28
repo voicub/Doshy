@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import {
   MAX_HISTORY, MAX_TASKS, addTask, effectiveDue, ignoreAuto, markDone, patchTask, removeTask, restoreAuto, sanitizeMaintenance, setBatteryBelow, snoozeAuto, snoozeTask, withMaintenance,
   type MaintenanceTask,
@@ -9,7 +9,7 @@ import { deriveAutoItems } from "@/lib/maintenanceAuto";
 import { buildBoard, dueWords, reminder, wrenchSpots } from "@/lib/maintenanceBoard";
 import { addDays, addInterval, addMonths, dayOf, daysBetween, isDay, nextMonthStart } from "@/lib/maintenanceDates";
 import { TEMPLATES, taskFromTemplate } from "@/lib/maintenanceTemplates";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const plan = (extra: Partial<Plan> = {}): Plan => ({
   walls: [], openings: [], items: [],

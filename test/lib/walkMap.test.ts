@@ -2,9 +2,9 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { headingTip, inView, mapBounds, mapStairs, mapViewBox, mapWalls, roomNameAt } from "@/lib/walkMap";
 import { buildWalkWorld } from "@/lib/walkCollide";
-import { planBounds } from "@/lib/geometry";
+import { planBounds } from "@/features/plans/domain/geometry.utils";
 import { walkStart } from "@/lib/walkStart";
-import type { Opening, Plan, Room } from "@/lib/types";
+import type { Opening, Plan, Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, name: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name, x, y, w, h, color: "#fff", floor: "wood", ...extra });
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);

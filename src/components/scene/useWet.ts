@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { Color, MathUtils, type MeshStandardMaterial } from "three";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const SNOW = new Color("#e8eef6");
 

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_AMBIENT, restoreAmbient, type AmbientSettings } from "./ambient";
-import { dbStorage } from "./dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 
 type State = AmbientSettings & { setSmoke: (on: boolean) => void };
 

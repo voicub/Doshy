@@ -2,8 +2,8 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { ANNOTATION_COLORS, annotationLabel, annotationsOnLevel, buildAnnotation, dimensionOf, hitAnnotation, movedBy, pinPoint, type Draft } from "@/lib/annotationTools";
 import { addAnnotation, patchAnnotation, removeAnnotation, sanitizeAnnotations } from "@/lib/annotations";
-import type { Annotation } from "@/lib/designTypes";
-import type { Plan } from "@/lib/types";
+import type { Annotation } from "@/features/plans/domain/design-types.model";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const draft = (o: Partial<Draft>): Draft => ({ kind: "note", a: { x: 1, y: 2 }, b: { x: 4, y: 6 }, text: "Hi", color: "#5ad7ff", pin: false, ...o });
 const basePlan = (extra: Partial<Plan> = {}): Plan => ({ walls: [], openings: [], rooms: [], items: [], ...extra }) as Plan;

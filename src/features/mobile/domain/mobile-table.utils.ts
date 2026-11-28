@@ -13,7 +13,7 @@ import {
   type Home,
   type TileAction,
 } from './mobile-view.utils';
-import { roomItems } from '@/lib/rooms';
+import { roomItems } from '@/features/plans/domain/rooms.utils';
 
 export type SortKey = 'name' | 'state' | 'room' | 'changed';
 export const SORT_KEYS: readonly SortKey[] = ['name', 'state', 'room', 'changed'];

@@ -1,5 +1,5 @@
 import { keepPlantable } from "@/lib/ground";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { speciesDef, type Placement, type Species } from "@/lib/vegetation";
 import { decorZone, findAnchors, type Anchors } from "./anchors";
 import { rngOf } from "@/core/utils/math-util.utils";

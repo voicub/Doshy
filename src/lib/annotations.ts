@@ -1,9 +1,9 @@
 // Notes, arrows, dimension lines and "zones to remember" stored in `plan.annotations`. Pure: reading them safely out of a saved plan, and the three edits
 // (add, change, remove) the editor and the store use.
-import type { Annotation, AnnotationKind } from "./designTypes";
+import type { Annotation, AnnotationKind } from "@/features/plans/domain/design-types.model";
 import { isRecord } from "@/core/utils/guards.utils";
-import { COLOR_RE } from "./planIdentity";
-import type { Plan, Pt } from "./types";
+import { COLOR_RE } from "@/features/plans/domain/plan-identity.utils";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 
 export const ANNOTATION_KINDS: readonly AnnotationKind[] = ["note", "arrow", "dimension", "zone"];
 /** More than this is not a plan anyone drew by hand; it also keeps a hostile file from filling the plan row. */

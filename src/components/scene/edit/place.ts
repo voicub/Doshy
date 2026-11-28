@@ -1,9 +1,9 @@
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { MODULE_MOUNT_H, snapModule, type Guide, type ModuleBox } from "@/lib/editMath";
-import { elevationOf, levelIdOf } from "@/lib/levels";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { classify, clearWalls, settleItem, type Footprint, type Placement, type Settled } from "@/lib/placement";
-import { useStore } from "@/lib/store";
-import type { Item, Plan, Pt, Wall } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item, Plan, Pt, Wall } from "@/features/plans/domain/plan.model";
 
 export const fp = (it: Pick<Item, "x" | "y" | "w" | "d" | "rot">): Footprint => ({ x: it.x, y: it.y, w: it.w, d: it.d, rot: it.rot });
 export const clsOf = (kind: string, h?: number): Placement => (CATALOG[kind] ? classify(CATALOG[kind], kind) : classify({ h: h ?? 1 }, kind));

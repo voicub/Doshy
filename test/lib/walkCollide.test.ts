@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { WALK_RADIUS, blocksWalker, buildWalkWorld, floorAt, isFree, nearestFree, solidSpans, standAt, stepWalker, type Walker, type WalkWorld } from "@/lib/walkCollide";
-import { CATALOG } from "@/lib/catalog";
-import type { Item, Opening, Plan, Room, Wall } from "@/lib/types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import type { Item, Opening, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, ax: number, ay: number, bx: number, by: number, extra: Partial<Wall> = {}): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster", ...extra });
 const room = (id: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name: id, x, y, w, h, color: "#fff", floor: "wood", ...extra });

@@ -13,8 +13,12 @@ import type {
   ZoneRow,
 } from '@/features/map/domain/map-zones.utils';
 import { onGuestPage } from '@/lib/guestMode';
-import { OSM_CREDIT, STREETS_MAX_ZOOM, type TileLayer } from '@/lib/siteTiles';
-import { useStore } from '@/lib/store';
+import {
+  OSM_CREDIT,
+  STREETS_MAX_ZOOM,
+  type TileLayer,
+} from '@/features/site/domain/site-tiles.utils';
+import { useStore } from '@/features/plans/application/plans.store';
 
 export type MapSel = { kind: 'zone' | 'person'; id: string };
 /** The zone being edited: a copy of the form's fields, shown on the map while they change. Ids null = a new zone, not saved yet. */

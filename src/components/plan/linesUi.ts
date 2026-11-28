@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { LIGHT_KINDS, PATH_KINDS, lightKindOf, pathKindOf, type LineFamily, type PathLook } from "@/lib/lineKinds";
-import { useStore } from "@/lib/store";
-import type { WallStyle } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { WallStyle } from "@/features/plans/domain/plan.model";
 
 /** Road options the panel can override for the next road (a missing one = the kind's own). */
 export type PathOptions = Partial<Pick<PathLook, "marks" | "pavement" | "edge">>;

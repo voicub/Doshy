@@ -6,7 +6,7 @@ import { contextOf, learnedRules } from "./anomalyRules";
 import { liveRules, type Live } from "./anomalyLive";
 import { toSI } from "./anomalyText";
 import type { AnomalyWire, Series } from "./anomalyWire";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { usableZone } from "./routinesTime";
 
 export type Watch = {

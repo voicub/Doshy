@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { MIN_OPENING, WALL_H } from "@/lib/geometry";
+import { MIN_OPENING, WALL_H } from "@/features/plans/domain/geometry.utils";
 import { clamp } from "@/core/utils/math-util.utils";
-import { OPENING_STYLES, styleOf } from "@/lib/openings";
-import { useStore, type OpeningSize } from "@/lib/store";
+import { OPENING_STYLES, styleOf } from "@/features/plans/domain/openings.utils";
+import type { OpeningSize } from "@/features/plans/domain/plan-view-state.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useVp } from "@/core/hooks/use-vp";
 import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "./NumField";

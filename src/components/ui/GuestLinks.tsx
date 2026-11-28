@@ -1,8 +1,8 @@
 "use client";
 import { CopyIcon, TrashIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
-import { useActivePlan } from "@/lib/activePlan";
-import { ApiError } from "@/lib/dbApi";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
+import { ApiError } from "@/core/services/db/db-http.utils";
 import { guestUrl, linkLine } from "@/lib/guestLinkText";
 import { createLink, fetchLinks, revokeLink, type Expiry, type GuestLinkInfo } from "@/lib/guestLinksApi";
 import { copyText } from "./planUi";

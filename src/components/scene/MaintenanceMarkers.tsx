@@ -1,9 +1,9 @@
 "use client";
 import { useMemo } from "react";
 import { WrenchIcon } from "@phosphor-icons/react";
-import { elevationOf } from "@/lib/levels";
+import { elevationOf } from "@/features/plans/domain/levels.utils";
 import { wrenchSpots } from "@/lib/maintenanceBoard";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { openMaintenance, useMaintenanceUi } from "@/components/ui/maintenanceUi";
 import { Marker } from "./DeclutterLayer";
 import { useLevelVisibility } from "./levelState";

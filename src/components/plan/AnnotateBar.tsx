@@ -3,8 +3,8 @@ import { ArrowUpRightIcon, NotePencilIcon, PushPinIcon, RectangleIcon, RulerIcon
 import { useEffect, useState, type ReactNode } from "react";
 import { MAX_TEXT, patchAnnotation } from "@/lib/annotations";
 import { ANNOTATION_COLORS, ZONE_PRESETS, annotationLabel } from "@/lib/annotationTools";
-import type { Annotation, AnnotationKind } from "@/lib/designTypes";
-import { useStore } from "@/lib/store";
+import type { Annotation, AnnotationKind } from "@/features/plans/domain/design-types.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import { removeSelected } from "./AnnotateLayer";
 import { useAnnotateUi } from "./annotateUi";
 import "./measure.css";

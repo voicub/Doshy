@@ -2,7 +2,7 @@
 import { useMemo, type KeyboardEvent } from "react";
 import { useSeasonPreview } from "@/lib/seasonPreview";
 import { dateOfDay, dayOfYear, gardenWords } from "@/lib/seasonYear";
-import { useSky } from "@/lib/useSky";
+import { useSky } from "@/features/sky/application/use-sky";
 import "./seasonPreview.css";
 
 const MONTHS = ["Jan", "Apr", "Jul", "Oct"] as const;

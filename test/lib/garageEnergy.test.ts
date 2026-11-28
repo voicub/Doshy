@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG, CATEGORIES } from "@/lib/catalog";
-import { ENERGY, BATTERY_BARS } from "@/lib/catalog.energy";
-import { GARAGE } from "@/lib/catalog.garage";
-import { OUTDOOR } from "@/lib/catalog.outdoor";
-import { FLOOR_T, bounds } from "@/lib/partKit";
+import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
+import { ENERGY, BATTERY_BARS } from "@/features/catalog/domain/catalog-energy.utils";
+import { GARAGE } from "@/features/catalog/domain/catalog-garage.utils";
+import { OUTDOOR } from "@/features/catalog/domain/catalog-outdoor.utils";
+import { FLOOR_T, bounds } from "@/features/catalog/domain/part-kit.utils";
 
 const TOL = 0.05;
 const AREAS = [

@@ -8,13 +8,13 @@ import { parseSettings, DEFAULT_SETTINGS, type AdvisorSettings } from "./advisor
 import { analyseSun, sunRooms } from "./advisorSun";
 import { validZone } from "./advisorTime";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";
-import { haFetch, onHomeChange } from "./haHome";
+import { haFetch, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { sceneDevices } from "./sceneDevices";
-import { siteOf } from "./siteTypes";
-import { useStore } from "./store";
+import { siteOf } from "@/features/site/domain/site.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import { usePressure } from "./usePressure";
 import type { HourPoint, PvSlot } from "./advisorForecast";
-import { useSiteState } from "./siteStore";
+import { useSiteState } from "@/features/site/application/site.store";
 import { neighboursOf } from "./daylightNeighbours";
 
 type State = {

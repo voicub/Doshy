@@ -1,7 +1,7 @@
 "use client";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { fmtClock } from "@/lib/stats";
 import HudPanel from "@/core/components/ui/hud-panel";
 import Segmented from "@/core/components/ui/segmented";

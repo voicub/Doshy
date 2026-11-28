@@ -9,7 +9,7 @@ import { PLANT_TILE as P } from "./vegPlantTiles";
 /**
  * Houseplant and artificial-plant species (merged into SPECIES in src/lib/vegetation.ts), all `indoor`: colours are baked into the vertices (KIND.house), no season,
  * no snow, no wind. Each entry only picks parameters for a family in src/lib/vegPlantFamilies*.ts. The natural `size` is what the geometry is fitted to; the catalog
- * (src/lib/catalog.plants.ts) stands each species in a pot. Ids start with `hp_` so they never clash with the garden species.
+ * (src/features/catalog/domain/catalog-plants.utils.ts) stands each species in a pot. Ids start with `hp_` so they never clash with the garden species.
  * `budget` is the triangle ceiling at level 0 (the tests scale it by LEVEL_MULT for levels 1..3).
  */
 const make = (fn: (c: Ctx) => void) => (m: Mesh, rng: Rng, q: number, level: Level) => fn({ m, rng, q, level });

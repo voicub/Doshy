@@ -4,7 +4,7 @@ import { useAdvisor } from "@/lib/advisorStore";
 import { isConfigured, parseSettings, PRICE_SOURCES, SOLAR_SOURCES, UNIT_CHOICES, WEATHER_SOURCES, fromDisplayTemp, toDisplayTemp, type AdvisorSettings } from "@/lib/advisorSettings";
 import { ENTSOE_ZONES } from "@/lib/advisorFeeds";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useQuality } from "@/core/lib/quality.store";
 import AdvisorCard from "./AdvisorCard";
 import HudPanel from "@/core/components/ui/hud-panel";

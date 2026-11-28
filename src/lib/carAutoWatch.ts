@@ -1,7 +1,7 @@
-import { CATALOG } from "./catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { useCarModels } from "./carModelStore";
 import { isCarKind } from "./cars";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /**
  * "Fetch a real model automatically when I place a car" (off by default): when one or two new cars appear in the plan and the setting is on,

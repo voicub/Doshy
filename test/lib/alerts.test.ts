@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { ALERT_DEFAULTS, cleanAlertSettings, deriveAlerts, type Alert } from "@/lib/alerts";
-import type { HAState } from "@/lib/ha";
-import type { Item, Opening, Plan, Room, Wall } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Item, Opening, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const NOW = Date.parse("2026-01-01T12:00:00Z");
 const MIN = 60_000;

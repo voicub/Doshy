@@ -1,13 +1,19 @@
-import { parseIdBody, setDefaultDashboard } from "@/lib/db/dashboards";
-import { api, readJson, reply } from "@/core/services/http/http.utils";
+import { getInjection } from '@/core/di/container.server';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import type { IPlansUseCase } from '@/features/plans/domain/plans.usecase.interface';
+import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
+import { MAX_ID_BODY } from '@/features/plans/domain/plans.constants';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /** Make a plan the home plan (what a device without a choice shows, and the only plan the curtain automation reads). Body `{ id }`. */
 export function PUT(req: Request) {
-  return api(req, { write: true }, async (db) => {
-    setDefaultDashboard(db, parseIdBody(await readJson(req, 1024)));
-    return reply({ ok: true });
+  const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
+  const plans = getInjection<IPlansUseCase>(PLANS_TYPES.PlansUseCase);
+  return http.handle(req, { write: true }, async (scope) => {
+    plans.setDefault(scope, await http.readJson(req, MAX_ID_BODY));
+    return http.reply({ ok: true });
   });
 }

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { inject, injectable } from 'inversify';
 import { isRecord } from '@/core/utils/guards.utils';
-import { MAX_NAME, freeName } from '@/lib/planIdentity';
+import { MAX_NAME, freeName } from '@/features/plans/domain/plan-identity.utils';
 import {
   MAX_MOBILE,
   allCards,
@@ -15,7 +15,8 @@ import {
 import { withoutEmbed } from '@/features/mobile/domain/mobile-tabs.utils';
 import { buildTemplate, type TemplateRoom } from '@/features/mobile/domain/mobile-templates.utils';
 import { requireHome } from '@/core/services/home-assistant/ha-connections.utils';
-import { listDashboards, requireDashboard } from '@/lib/db/dashboards';
+import type { IDashboardsRepository } from '@/features/plans/domain/dashboards.repository.interface';
+import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import { HttpError } from '@/core/services/http/http.errors';
 import { all, one, run, tx, type Row } from '@/core/services/db/sql.utils';
 import type { DbScope, IDatabaseService } from '@/core/services/db/database.service.interface';
@@ -168,7 +169,10 @@ export function purgeMobile(db: DatabaseSync, now = Date.now()): number {
 
 @injectable()
 export class MobileDashboardsSqliteRepository implements IMobileDashboardsRepository {
-  constructor(@inject(DB_TYPES.DatabaseService) private readonly database: IDatabaseService) {}
+  constructor(
+    @inject(DB_TYPES.DatabaseService) private readonly database: IDatabaseService,
+    @inject(PLANS_TYPES.DashboardsRepository) private readonly plans: IDashboardsRepository,
+  ) {}
 
   list(scope: DbScope): MobileSummary[] {
     return all(this.database.open(scope), `${SELECT_SQL} ORDER BY m.sort, m.id`).map((r) => {
@@ -194,7 +198,7 @@ export class MobileDashboardsSqliteRepository implements IMobileDashboardsReposi
   }
 
   siteIndex(scope: DbScope, version: string): SiteIndex {
-    const plans = listDashboards(this.database.open(scope));
+    const plans = this.plans.list(scope);
     return {
       app: 'doshy',
       version,
@@ -208,7 +212,7 @@ export class MobileDashboardsSqliteRepository implements IMobileDashboardsReposi
     const db = this.database.open(scope);
     return tx(db, () => {
       assertRoom(db);
-      if (input.planId !== null) requireDashboard(db, input.planId);
+      if (input.planId !== null) this.plans.require(scope, input.planId);
       if (input.haConnection) requireHome(db, input.haConnection);
       const start = buildTemplate(
         input.template,
@@ -272,7 +276,7 @@ export class MobileDashboardsSqliteRepository implements IMobileDashboardsReposi
     return tx(db, () => {
       const cur = getIn(db, id);
       if (cur.rev !== baseRev) return { ok: false, server: cur };
-      if (patch.planId) requireDashboard(db, patch.planId);
+      if (patch.planId) this.plans.require(scope, patch.planId);
       if (patch.haConnection) requireHome(db, patch.haConnection);
       const next = { ...cur, ...patch };
       if (patch.tabs) next.tabs = withoutEmbed(patch.tabs, id); // a dashboard never shows itself

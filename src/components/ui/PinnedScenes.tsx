@@ -1,7 +1,7 @@
 "use client";
 import { PlayIcon } from "@phosphor-icons/react";
 import { pinnedIn } from "@/lib/scenes";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { runScene } from "./scenesRun";
 
 /** The scenes pinned to a room (in the scene editor, "Show this scene on room cards"): one button each, on the room's device sheet. */

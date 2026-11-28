@@ -80,9 +80,9 @@ export type Knobs = {
   godrays: GodraysMode;
   /** Day-lighting preview: most cells along the long side of the room when the floor is sampled for sun hours (src/lib/daylightRun.ts). Eco 24 .. Ultra 80 keeps the time-sliced run short on a Raspberry Pi. */
   sunGrid: number;
-  /** The real night sky behind the building (src/lib/stars.ts, docs/night-sky.md): 0 none (Eco, Light: today's sky), 1 stars, planets and moon, 2 also constellation lines and the space station, 3 also a gentle twinkle (only drawn when the frame loop is awake anyway). */
+  /** The real night sky behind the building (src/features/sky/domain/stars.utils.ts, docs/night-sky.md): 0 none (Eco, Light: today's sky), 1 stars, planets and moon, 2 also constellation lines and the space station, 3 also a gentle twinkle (only drawn when the frame loop is awake anyway). */
   nightSky: 0 | 1 | 2 | 3;
-  /** The sky behind the Live view (src/components/scene/SkyBackdrop.tsx, docs/live-sky.md): 0 a plain two-colour gradient that follows the sun and the weather (Eco), 1 also the horizon band, the sun and moon glows and a few dozen static stars (Light), 2 also drifting clouds (Balanced and up; their stars are the real night sky above). */
+  /** The sky behind the Live view (src/features/sky/presentation/sky-backdrop.tsx, docs/live-sky.md): 0 a plain two-colour gradient that follows the sun and the weather (Eco), 1 also the horizon band, the sun and moon glows and a few dozen static stars (Light), 2 also drifting clouds (Balanced and up; their stars are the real night sky above). */
   skyBackdrop: 0 | 1 | 2;
 };
 

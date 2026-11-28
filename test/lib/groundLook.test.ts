@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from 'vitest';
 import { FRINGE, GROUND_TILES_M, MACRO_SCALES_M, groundGain, groundSurface, macroOf, roomGain, scaleColor } from "@/lib/groundLook";
 import { fringeTris } from "@/lib/groundGeo";
-import { FLOORS, FLOOR_KINDS } from "@/lib/materials";
-import { PBR_KINDS, PBR_TILE_M } from "@/lib/materialsPbr";
+import { FLOORS, FLOOR_KINDS } from "@/features/polyhaven/domain/materials.utils";
+import { PBR_KINDS, PBR_TILE_M } from "@/features/polyhaven/domain/materials-pbr.utils";
 import { STUDIO_FLOOR, floorVisibility, poolLight, smoothstep } from "@/lib/studioLook";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 /** How far a ratio of two periods is from a whole number (of the longer over the shorter): 0 = the two repeats line up exactly. */
 const offBeat = (a: number, b: number) => {

@@ -103,7 +103,7 @@ Path to PocketBase later: because routes, client sync and UI talk only to `/api/
 
 ### 3.1 Vocabulary
 
-- UI word: **Plan** (the owner's word). Code/API word: **dashboard** (`Dashboard`, `dashboards`, `/api/db/dashboards`) because `Plan` is already the TypeScript type of the geometry document (`src/lib/types.ts`). A one-paragraph glossary goes into `docs/database.md`.
+- UI word: **Plan** (the owner's word). Code/API word: **dashboard** (`Dashboard`, `dashboards`, `/api/db/dashboards`) because `Plan` is already the TypeScript type of the geometry document (`src/features/plans/domain/plan.model.ts`). A one-paragraph glossary goes into `docs/database.md`.
 - A **dashboard** = one complete home design: the geometry `Plan` document (walls, openings, rooms, items, levels, voids, ground, paths, site/surroundings and alignment, flows, bearing, building, added) plus its UI memory and metadata.
 
 ### 3.2 What is a dashboard
@@ -130,8 +130,8 @@ Path to PocketBase later: because routes, client sync and UI talk only to `/api/
 | Calendar events (`events`) | Global (**decision**, owner may overrule) | Household calendar, not geometry |
 | Live layer choice (`housey-live-layer`), paint (`housey-paint`), declutter, sky, recent | Global (as today) | Display preferences that do not contain plan ids |
 | Plan JSON incl. site alignment, bearing, levels, ground/paths, flows, entity links inside item params | **Per plan** | Already inside the `Plan` document, so entity links follow the plan automatically |
-| `time, cutaway, view, environment, openingDefaults, activeLevel, levelView` (the rest of the persisted `housey-plan` zustand doc, `src/lib/store.ts` partialize) | **Per plan**, settings row `housey-plan.<id>` | `activeLevel`/`levelView` hold level ids that differ between plans, so the whole remainder moves together (smallest change in `dbClient`) |
-| Versions / undo history | Per plan (server versions); undo stack stays in memory and is cleared on switch (store `merge` already resets `past/future/gesture/sel`, `src/lib/store.ts` around line 358) |
+| `time, cutaway, view, environment, openingDefaults, activeLevel, levelView` (the rest of the persisted `housey-plan` zustand doc, `src/features/plans/application/plans.store.ts` partialize) | **Per plan**, settings row `housey-plan.<id>` | `activeLevel`/`levelView` hold level ids that differ between plans, so the whole remainder moves together (smallest change in `dbClient`) |
+| Versions / undo history | Per plan (server versions); undo stack stays in memory and is cleared on switch (store `merge` already resets `past/future/gesture/sel`, `src/features/plans/application/plans.store.ts` around line 358) |
 | Camera | Nothing to scope: it is not persisted today (not in `partialize`); resets to the default view on switch |
 | Curtain automation | Reads **only the default ('home') plan** | Duplicates share cover entities; scanning every plan would double-command. Memory row `curtain-automation` stays global, keyed by curtain item id, pruned to the default plan's curtains by the existing `saveStore(keep)` logic. Cards on non-default plans show 'automation runs on the home plan' |
 | WashData, notifications, calendar services | Plan-independent | HA/global; entity links live in items |
@@ -142,14 +142,14 @@ Path to PocketBase later: because routes, client sync and UI talk only to `/api/
 1. URL `?plan=<id>` (kiosk pinning; same pattern as the existing `?kiosk=1`). The Manager has 'Copy kiosk link'.
 2. else localStorage `housey-active-plan`.
 3. else the server default (`meta.default_dashboard`, set from the manager: 'Make this the home plan').
-- If the id no longer exists (deleted elsewhere, backup import): fall back to the default and show a toast; the device's local copy is stashed first (`src/lib/planStash.ts`).
+- If the id no longer exists (deleted elsewhere, backup import): fall back to the default and show a toast; the device's local copy is stashed first (`src/features/plans/domain/plan-stash.utils.ts`).
 - When the URL param is present, in-app switching rewrites it with `history.replaceState` so the URL stays the source of truth.
 
 ### 3.5 Creating plans
 
 `POST /api/db/dashboards` with `{ name, icon?, color?, description?, plan?, format?, fromId? }`:
 - **Blank**: client sends an empty `Plan` (`{walls:[],openings:[],rooms:[],items:[]}` plus defaults).
-- **Starter flat**: client sends `starterPlan()` (`src/lib/starterPlan.ts`, `STARTER_VERSION` as `format`).
+- **Starter flat**: client sends `starterPlan()` (`src/features/plans/domain/starter-plan.utils.ts`, `STARTER_VERSION` as `format`).
 - **Duplicate**: `fromId` -> server copies the working row inside SQLite (`INSERT ... SELECT`, no JS copy), not the versions; name '<name> copy'; also copies the `housey-plan.<id>` settings row.
 - **Import**: client sends the parsed file (`readPlanFile`, `src/components/ui/planIO.ts`); the plan file gains an optional `dashboard: {name, icon, color, description}` block so an exported plan re-imports with its identity. Existing import behaviour ('replace current plan') stays available, offered second.
 
@@ -164,12 +164,12 @@ Path to PocketBase later: because routes, client sync and UI talk only to `/api/
 - **Manager** (left panel via `useLeftPanel`/`lp.openPlans`): card grid (thumbnail, name, counts from `summary`, updated time, icon/colour). Per-card menu: Rename/edit (name, icon, colour, description), Duplicate, Make home plan, Copy kiosk link, Export, Delete. Reorder by up/down buttons (no drag required on touch).
 - **Command palette** (`src/components/ui/paletteCommands.ts`, today's 'Open device card...' narrowing pattern becomes a `mode`): 'Switch plan...', 'New plan', 'Duplicate this plan', 'Rename plan...', 'Delete plan...', 'Manage plans'.
 - **Delete**: confirm dialog naming the plan and counts; then a toast with **Undo (10 s)**. Server side it is a soft delete at once (other devices see it vanish), restorable for 7 days via `POST /api/db/dashboards/<id>/undelete`; purged by the daily backup tick. The default plan and the last remaining plan cannot be deleted.
-- **Thumbnails**: `src/lib/planThumb.ts`, a pure function drawing walls/rooms/items bounding box to a 2D canvas; works for plans that are not loaded (the manager shows all plans). Generated client-side after the active plan has been quiet for 30 s (and after a duplicate/import), uploaded with `PUT .../thumb`. Missing thumb -> coloured icon tile.
+- **Thumbnails**: `src/features/plans/domain/plan-thumb.utils.ts`, a pure function drawing walls/rooms/items bounding box to a 2D canvas; works for plans that are not loaded (the manager shows all plans). Generated client-side after the active plan has been quiet for 30 s (and after a duplicate/import), uploaded with `PUT .../thumb`. Missing thumb -> coloured icon tile.
 - No new global shortcut (avoids clashes); palette is the keyboard path.
 
 ### 3.8 Switching protocol (fast and safe)
 
-1. `await flushNow()` (`src/lib/dbClient.ts`). If anything is still dirty after the flush (offline/5xx), **refuse** with 'Can't switch while changes are waiting to be saved' (never lose edits).
+1. `await flushNow()` (`src/features/plans/application/plan-sync.service.ts`). If anything is still dirty after the flush (offline/5xx), **refuse** with 'Can't switch while changes are waiting to be saved' (never lose edits).
 2. Fetch `GET /api/db/dashboards/<id>/plan` and `GET /api/db/settings` (same call as start-up; the `housey-plan.<id>` row comes with it).
 3. Set `planId`, `planRev`, `lastPlanJson`, clear `conflict`/`forceOverwrite`, write localStorage `housey-plan` and `housey-active-plan`, call the store's `rehydrate()` (the existing `applyServerPlan` path, `reason: "switching plan"`, no stash needed because the previous plan lives on the server and its local copy was just flushed).
 4. Rig: `setFocusRoom(null)`, isolate off, default camera.
@@ -229,8 +229,8 @@ Notes: `dashboard_id` stays nullable for SQLite reasons; the code treats NULL as
 | File | Change |
 |---|---|
 | `src/core/services/db/migrations.registry.ts` | migration 4; `REQUIRED_TABLES` |
-| `src/lib/db/dashboards.ts` (new) | `listDashboards`, `createDashboard`, `duplicateDashboard`, `patchDashboard`, `softDelete`, `undelete`, `purge(olderThan)`, `setDefault`, `setOrder`, `setThumb`/`getThumb`; limits (24, name rules, icon/colour regexes) |
-| `src/lib/db/plans.ts` | every function takes `dashboardId` (`getPlan`, `getPlanRev`, `putPlan`, `listVersions`, `saveVersion(Of)`, `restoreVersion`, `prune`, `snapshot`); the 5-min throttle and 30+30 pruning apply per plan |
+| `src/features/plans/data/dashboards.datasource.ts` (new) | `listDashboards`, `createDashboard`, `duplicateDashboard`, `patchDashboard`, `softDelete`, `undelete`, `purge(olderThan)`, `setDefault`, `setOrder`, `setThumb`/`getThumb`; limits (24, name rules, icon/colour regexes) |
+| `src/features/plans/data/plans.datasource.ts` | every function takes `dashboardId` (`getPlan`, `getPlanRev`, `putPlan`, `listVersions`, `saveVersion(Of)`, `restoreVersion`, `prune`, `snapshot`); the 5-min throttle and 30+30 pruning apply per plan |
 | `src/lib/db/settings.ts` | allow key pattern `housey-plan.<id>` (still `^[a-z0-9._-]{1,64}$`); `deleteSettingsFor(id)` on purge |
 | `src/lib/db/info.ts` | per-plan counts/bytes |
 | `src/lib/server/curtainAutomation.ts` | `tick` reads `getPlan(db, defaultDashboardId(db))`; cache keyed by `{id, rev}` so changing the default invalidates it |
@@ -257,13 +257,13 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 
 | File | Change |
 |---|---|
-| `src/lib/dbApi.ts` | typed calls for all routes above; `fetchPlan(id, since?)`, `savePlan(id, ...)`, `fetchVersions(id)`, etc.; `Dashboard` type |
-| `src/lib/activePlan.ts` (new) | resolve/persist the active id (URL > localStorage > default); `switchPlan(id)`; `useActivePlan` zustand store (id, list, defaultId, thumbs) |
-| `src/lib/dbClient.ts` | `planId` module state; META gains `planId` and `rev` stays bound to it; the `plan` doc kind saves 'the rest' under `housey-plan.<planId>`; `switchPlan` implementation (3.8); poll switches to the list; handle 'active plan deleted' |
-| `src/lib/dbMerge.ts` | `decidePoll` input becomes list entry; `decidePlan` unchanged (per plan) |
-| `src/lib/planStash.ts` | stash index entries get `planId`; 'Restore' targets the matching plan, otherwise offers 'Restore as new plan' (entries without an id belong to the default plan) |
-| `src/lib/store.ts` | no change to the persisted shape; `persist` name stays `housey-plan` (the localStorage doc is 'the plan on screen') |
-| `src/lib/planThumb.ts` (new) | pure 2D thumbnail drawer + scheduler |
+| `src/core/services/db/db-http.utils.ts` | typed calls for all routes above; `fetchPlan(id, since?)`, `savePlan(id, ...)`, `fetchVersions(id)`, etc.; `Dashboard` type |
+| `src/features/plans/application/active-plan.store.ts` (new) | resolve/persist the active id (URL > localStorage > default); `switchPlan(id)`; `useActivePlan` zustand store (id, list, defaultId, thumbs) |
+| `src/features/plans/application/plan-sync.service.ts` | `planId` module state; META gains `planId` and `rev` stays bound to it; the `plan` doc kind saves 'the rest' under `housey-plan.<planId>`; `switchPlan` implementation (3.8); poll switches to the list; handle 'active plan deleted' |
+| `src/features/plans/domain/plan-merge.utils.ts` | `decidePoll` input becomes list entry; `decidePlan` unchanged (per plan) |
+| `src/features/plans/domain/plan-stash.utils.ts` | stash index entries get `planId`; 'Restore' targets the matching plan, otherwise offers 'Restore as new plan' (entries without an id belong to the default plan) |
+| `src/features/plans/application/plans.store.ts` | no change to the persisted shape; `persist` name stays `housey-plan` (the localStorage doc is 'the plan on screen') |
+| `src/features/plans/domain/plan-thumb.utils.ts` (new) | pure 2D thumbnail drawer + scheduler |
 | `src/components/ui/Brand.tsx`, `PlanSwitcher.tsx` (new), `PlanManager.tsx` (new), `PlanEditSheet.tsx` (new), `paletteCommands.ts`, `useLeftPanel.ts`, `Dashboard.tsx`, `lazyPanels.ts`, CSS (`plans.css`, `compactChrome.css`) | UI (3.7) |
 | `src/components/ui/planIO.ts`, `NewPlanParts.tsx` | create/import flows, `dashboard` block |
 | `src/lib/everything.ts` | no format change; `housey-active-plan` is deliberately NOT a device key |
@@ -271,10 +271,10 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 ### 4.5 Tests (all node tests on temp DB files; no network)
 
 - `test/core/services/db/migrations.registry.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
-- `test/lib/db/dashboards.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
-- `test/lib/db/plans.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
+- `test/features/plans/data/dashboards.datasource.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
+- `test/features/plans/data/plans.datasource.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
 - `test/lib/server/curtainAutomation.test.ts`: reads default plan only; changing default invalidates the cache.
-- `test/lib/dbMerge.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
+- `test/features/plans/domain/plan-merge.utils.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
 - Backup: v3 `.db` and old `.housey` import -> 'Home'.
 
 ### 4.6 Docs to update
@@ -283,17 +283,17 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 
 ### 4.7 Work packages and file ownership (parallelisable)
 
-Contract first: WP-A publishes the function signatures and route payloads in this section (types in `src/lib/db/dashboards.ts` and `src/lib/dbApi.ts` stubs agreed before coding).
+Contract first: WP-A publishes the function signatures and route payloads in this section (types in `src/features/plans/data/dashboards.datasource.ts` and `src/core/services/db/db-http.utils.ts` stubs agreed before coding).
 
 | WP | Scope | Owns (exclusive) | Depends on | Size **[ESTIMATE]** |
 |---|---|---|---|---|
 | A. Data layer | migration 4, safety copy, `dashboards.ts`, `plans.ts` parameterised, settings key rule, info | `src/lib/db/**` (except `http.ts`), their tests | none | M (2 d) |
 | B. Routes + automation | new routes, delete `/api/db/plan*`, curtain automation default plan, daily purge hook | `src/app/api/db/dashboards/**`, `src/app/api/db/plan/**` (delete), `src/lib/server/curtainAutomation*`, `src/app/api/automation/**` | A signatures | S-M (1 d) |
-| C. Client sync | `dbApi`, `dbClient`, `dbMerge`, `planStash`, `activePlan`, URL handling | `src/lib/dbApi.ts`, `src/lib/dbClient.ts`, `src/lib/dbMerge*`, `src/lib/planStash.ts`, `src/lib/activePlan*` | B payloads | L (3 d, riskiest: sync engine) |
+| C. Client sync | `dbApi`, `dbClient`, `dbMerge`, `planStash`, `activePlan`, URL handling | `src/core/services/db/db-http.utils.ts`, `src/features/plans/application/plan-sync.service.ts`, `src/lib/dbMerge*`, `src/features/plans/domain/plan-stash.utils.ts`, `src/lib/activePlan*` | B payloads | L (3 d, riskiest: sync engine) |
 | D. UI | switcher, manager, edit sheet, palette, thumbs, CSS, a11y/touch targets | `src/components/ui/Brand.tsx`, `PlanSwitcher.tsx`, `PlanManager.tsx`, `PlanEditSheet.tsx`, `paletteCommands.ts`, `src/lib/planThumb*`, `plans.css`, `compactChrome.css` additions, `Dashboard.tsx` + `useLeftPanel.ts` wiring | C store API (`useActivePlan`) | L (3-4 d) |
 | E. Import/export | `planIO.ts`, `NewPlanParts.tsx`, plan file `dashboard` block | those two files | B | S (0.5-1 d) |
 | F. Docs + changelog | section 4.6 | `docs/**`, `README.md`, `CONTRIBUTING.md` | A-E | S (0.5 d) |
-| G. Optional SSE instant sync | `src/app/api/db/stream/route.ts`, emitter in `src/lib/db/plans.ts` hook, client EventSource with poll as fallback | new files only | A-C | S-M (1 d) |
+| G. Optional SSE instant sync | `src/app/api/db/stream/route.ts`, emitter in `src/features/plans/data/plans.datasource.ts` hook, client EventSource with poll as fallback | new files only | A-C | S-M (1 d) |
 
 Serial dependency: A -> B -> C -> D; E and F start after B. D can start from a mocked `useActivePlan` once C's store shape is fixed.
 
@@ -397,7 +397,7 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 | PB-1 Process + bootstrap | `src/lib/server/pocketbase.ts`, superuser secret, health/503, `src/instrumentation.ts` hook, `scripts/get-pocketbase.mjs`, `pb_migrations/` | those + `src/instrumentation.ts` | M (2 d) |
 | PB-2 Adapter | `src/lib/server/pb/**` replacing `src/lib/db/*` module bodies, route glue, per-plan mutex | `src/lib/server/pb/**`, `src/lib/db/**` (rewritten), `src/app/api/db/**` glue | L (3-4 d); replaces WP-A |
 | PB-3 Importer | `scripts/import-housey-db.mjs` + tests on fixture DBs | new files | M (2 d) |
-| PB-4 Backup/everything | zip backups, `.housey` format 2 (+ reading 1), import via restore | `src/lib/everything.ts`, `src/lib/everythingClient.ts`, backup route | M (1.5 d) |
+| PB-4 Backup/everything | zip backups, `.housey` format 2 (+ reading 1), import via restore | `src/lib/everything.ts`, `src/features/devices/data/everything-client.repository.ts`, backup route | M (1.5 d) |
 | PB-5 Test infra | per-token instance manager, CI step, storage tests | `src/lib/server/pb/testInstance.ts`, `.github/workflows/validate.yml` | M (1.5 d) |
 | PB-6 Docker/add-on/docs | Dockerfile, entrypoint/healthcheck, add-on, docs rewrite | `Dockerfile`, `docker-entrypoint.sh`, `doshy/config.yaml`, `scripts/addon-env.mjs`, `docs/**` | M (1-1.5 d) |
 

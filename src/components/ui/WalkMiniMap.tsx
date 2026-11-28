@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
-import { onLevel } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { onLevel } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { headingTip, mapBounds, mapStairs, mapViewBox, mapWalls } from "@/lib/walkMap";
 import { useWalk, useWalkPose } from "@/lib/walkStore";
 

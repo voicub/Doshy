@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG, type Def, type Part } from "@/lib/catalog";
+import { CATALOG, type Def, type Part } from "@/features/catalog/domain/catalog.utils";
 import {
   MAX_PICK_BOXES, SUPPORT_PENALTY, behind, boxesOfDef, buildEntry, hitDot, hitPad, hitReal, mergeBoxes, partBox, pressTarget, rankItems, restsOn, tabNext, tabTarget,
   type Cand, type ItemLike, type LBox, type PickEntry, type RankOpts, type Ray,

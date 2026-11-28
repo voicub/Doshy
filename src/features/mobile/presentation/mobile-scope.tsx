@@ -12,7 +12,7 @@ import {
 } from '@/features/mobile/domain/mobile-dashboard.model';
 import { styleVars } from '@/features/mobile/domain/mobile-layout.utils';
 import type { Home } from '@/features/mobile/domain/mobile-view.utils';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import { MobileContext, type MobileCtx } from './mobile-card.context';
 import { goTo, openDeviceCard } from '@/features/mobile/application/mobile-nav.utils';
 import { MotionProvider, useMotionLevel } from './motion.context';

@@ -2,7 +2,7 @@
 
 Three helpers for planning a home: **measure and annotate** the plan, see the **sunlight in a room**, and **trace a floor plan from a picture**. Everything is metric (metres, cm, m²): there is no units setting in the app. All of it is undoable, saved with the plan, and costs nothing in the 3D view while it is not in use.
 
-Plans saved before these tools load unchanged: the two new plan fields (`annotations`, `trace`) are optional and are made valid on every load (`src/lib/designFields.ts` `withDesign`: bad entries are dropped, numbers are clamped). The database stores the plan JSON whole, so no schema change was needed.
+Plans saved before these tools load unchanged: the two new plan fields (`annotations`, `trace`) are optional and are made valid on every load (`src/features/plans/domain/design-fields.utils.ts` `withDesign`: bad entries are dropped, numbers are clamped). The database stores the plan JSON whole, so no schema change was needed.
 
 ## Measure and annotate (Plan mode)
 
@@ -17,7 +17,7 @@ Two toggles next to **Fit** and **Dimensions** (and in the Measure bar), remembe
 
 **Notes** (dock, edit strip, `Notes on the plan`): pick a note, arrow, dimension line or zone and a colour, then click the plan (a zone is dragged out; arrows and dimensions take two clicks). Zones come with presets such as "Radiator here" and "Pipe in the wall". Click one to edit its words (up to 200 characters, saved on Enter or when you leave the field), colour or pin, drag it to move it, or delete it (button or Delete). **Show as a 3D pin** puts a small marker for a note or zone in the Live, Furniture and Home Assistant views (one instanced mesh, no per-frame work; hover or tap it to read the text). Each level shows its own annotations; at most 400 per plan. They are part of the plan, so they export, import and duplicate with it.
 
-Code: `src/lib/measure.ts`, `src/lib/measureWalls.ts`, `src/lib/measureSnap.ts`, `src/lib/fit.ts`, `src/lib/fitGeom.ts`, `src/lib/fitCatalog.ts`, `src/lib/annotations.ts`, `src/lib/annotationTools.ts`; `src/components/plan/Measure*`, `Annotate*`; `src/components/scene/AnnotationPins.tsx`. The layers are self-contained SVG components with their own pointer handling, so the existing tools are untouched.
+Code: `src/lib/measure.ts`, `src/lib/measureWalls.ts`, `src/lib/measureSnap.ts`, `src/lib/fit.ts`, `src/lib/fitGeom.ts`, `src/features/catalog/domain/fit-catalog.utils.ts`, `src/lib/annotations.ts`, `src/lib/annotationTools.ts`; `src/components/plan/Measure*`, `Annotate*`; `src/components/scene/AnnotationPins.tsx`. The layers are self-contained SVG components with their own pointer handling, so the existing tools are untouched.
 
 ## Sunlight in this room (Live and Plan)
 
@@ -46,4 +46,4 @@ Open **Trace image** (dock, edit strip, `Floor plan image to trace over...` in t
 - **Look for walls** (Few / Normal / Many lines) suggests straight horizontal and vertical walls from the dark strokes of a light page. They are dashed and labelled "Suggestions: check them"; **Accept all** adds them in the Wall tool's style as ONE undo step, or tap one to add or discard it. Nothing is added without your say. It finds no diagonal or curved walls and nothing on inverted (white on dark) pages; one global threshold means uneven shadows on photos hurt it; a page frame or a long dimension line can be suggested too.
 - **Files**: an exported plan file carries the picture (`traceImage`); importing restores it, and if it cannot be restored the plan still opens, without the picture, and says so. **Export everything** already includes it (it is a copy of the whole database).
 
-Code: `src/lib/trace.ts`, `src/lib/traceGeom.ts`, `src/lib/traceDistance.ts`, `src/lib/traceUpload.ts`, `src/lib/traceDetect.ts`, `src/lib/traceSuggest.ts`, `src/lib/planTraceFile.ts`, `src/core/utils/sha256.utils.ts`; `src/components/plan/Trace*`.
+Code: `src/lib/trace.ts`, `src/lib/traceGeom.ts`, `src/lib/traceDistance.ts`, `src/lib/traceUpload.ts`, `src/lib/traceDetect.ts`, `src/lib/traceSuggest.ts`, `src/features/plans/domain/plan-trace-file.utils.ts`, `src/core/utils/sha256.utils.ts`; `src/components/plan/Trace*`.

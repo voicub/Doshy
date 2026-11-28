@@ -1,13 +1,13 @@
 "use client";
 import { useMemo } from "react";
-import { elevationOf, levelIdOf } from "@/lib/levels";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { colorOf, letterOf, prefsOf, type PersonPrefs, type Resolution } from "@/lib/presence";
 import { usePresenceView } from "@/lib/presenceHooks";
 import { usePresence } from "@/lib/presenceStore";
 import { spotsIn } from "@/lib/presenceWalk";
 import { TIER_ORDER, useQuality } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
-import type { Plan } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { buildGrid, type Grid } from "@/lib/vacuumPath";
 import { useLevelVisibility } from "./levelState";
 import { useReducedMotion } from "./motion";

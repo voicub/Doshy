@@ -2,8 +2,8 @@
 import { useEffect, useMemo } from "react";
 import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute } from "three";
 import { fovPolygon } from "@/lib/cameraFov";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 const FLOOR_Y = 0.066; // just above the floor slab (RoomFloor's FLOOR_T = 0.06), below furniture
 const CORE = [0.35, 0.85, 1].map((c) => c * 0.5); // colour at the camera ...

@@ -1,7 +1,9 @@
 'use client';
 import { CameraIcon } from '@phosphor-icons/react';
 import { useRef, useState, type ReactNode } from 'react';
-import { useSnapshot } from '@/components/ui/CameraCard';
+import { getInjection } from '@/core/di/container';
+import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-snapshots.service.interface';
+import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import { cardEntities, nameOf } from '@/features/mobile/domain/mobile-view.utils';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
@@ -12,7 +14,9 @@ const SECOND = 1000;
 /** One camera: the newest picture (asked for only while the page is visible), tap for the big one. The picture fades in when it has arrived. */
 function Snapshot({ id, name, every }: { id: string; name: string; every: number }) {
   const { openDevice } = useMobile();
-  const { src, status } = useSnapshot(id, every);
+  const { src, status } = getInjection<ICameraSnapshotsService>(
+    DEVICES_TYPES.CameraSnapshotsService,
+  ).useSnapshot(id, every);
   const [loaded, setLoaded] = useState(false);
   return (
     <button

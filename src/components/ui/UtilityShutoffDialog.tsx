@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { useActivePlan } from "@/lib/activePlan";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { isRecord, errorMessage } from "@/core/utils/guards.utils";
 import { onGuestPage } from "@/lib/guestMode";
-import { callService } from "@/lib/ha";
-import { currentHome, onHomeChange } from "@/lib/haHome";
-import { onPlanState } from "@/lib/planState";
+import { getInjection } from "@/core/di/container";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
+import type { IHaStatesRepository } from "@/features/devices/domain/ha-states.repository.interface";
+import { currentHome, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
+import { onPlanState } from "@/features/plans/domain/plan-state.utils";
 import { useReplay } from "@/lib/replay";
 import { assertLive } from "@/lib/replayGate";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { VALVE_LABEL } from "@/lib/utilities";
 import type { ValveHit } from "@/lib/utilitiesGraph";
 import { shutoffTarget, suggestShutoff, valveCall, valveState } from "@/lib/utilitiesShutoff";
@@ -62,7 +64,7 @@ function ShutoffDialog({ request }: { request: ShutoffRequest }) {
         const linked = reviewedPlan.items.find((i) => i.id === valve.itemId);
         const call = linked && linked.entity === valve.entity ? valveCall(linked.entity, confirmation.action) : null;
         if (!call) throw new Error("The valve link changed. Review it again before continuing.");
-        await callService(call);
+        await getInjection<IHaStatesRepository>(DEVICES_TYPES.StatesRepository).callService(call);
         // Keep each successful valve visible even if a later valve fails. Never guess its physical state.
         setOperated((prev) => [...prev.filter((v) => v.itemId !== valve.itemId), valve]);
       }

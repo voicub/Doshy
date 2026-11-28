@@ -1,4 +1,4 @@
-import type { Def, Part } from "./catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import { itemExtent } from "./editMath";
 import { inflate } from "./pickMath";
 

@@ -1,7 +1,7 @@
 // Made-up weeks of hourly readings for the anomaly watch's tests (and for trying the panel against a fake Home Assistant). Not used by the app itself.
 import { calendar, type Hour } from "@/lib/anomalyStats";
 import { HOUR_MS, type AnomalyWire, type Series } from "@/lib/anomalyWire";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { at, seeded, ZONE } from "./routines.fixture";
 
 export { at, ZONE };

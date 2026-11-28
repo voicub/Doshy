@@ -2,7 +2,7 @@
 // The token is returned to the owner ONCE, when the link is made; the database keeps only its SHA-256, and the PIN only as a salted scrypt hash.
 import type { DatabaseSync } from "node:sqlite";
 import { HttpError } from "@/core/services/http/http.errors";
-import { requireDashboard } from "@/lib/db/dashboards";
+import { requireDashboard } from "@/features/plans/data/dashboards.datasource";
 import { all, one, run, tx, type Row } from "@/core/services/db/sql.utils";
 import { cleanText } from "@/core/services/db/text.utils";
 import { badRequest } from "@/core/services/db/validate.utils";

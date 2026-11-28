@@ -2,11 +2,11 @@
 // everything private taken out. An ALLOW-list of plan parts (a field added to the plan later stays private until it is listed here); per part, the fields that
 // name a Home Assistant device are removed or, when the owner switched on "live states", replaced by made-up ids so the guest never learns the real ones.
 import { isRecord } from "@/core/utils/guards.utils";
-import { withMaterials } from "./planMaterials";
-import { mdiName } from "./mdi";
-import { iconsFor } from "./mdiPlan";
-import type { Building, GroundArea, GroundPath, Item, Level, Opening, Plan, Room, SlabVoid, Wall } from "./types";
-import type { Site } from "./siteTypes";
+import { withMaterials } from "@/features/plans/domain/plan-materials.utils";
+import { mdiName } from "@/features/mdi-icons/domain/mdi.utils";
+import { iconsFor } from "@/features/mdi-icons/domain/mdi-plan.utils";
+import type { Building, GroundArea, GroundPath, Item, Level, Opening, Plan, Room, SlabVoid, Wall } from "@/features/plans/domain/plan.model";
+import type { Site } from "@/features/site/domain/site.model";
 import { sanitizeUtilities } from "./utilities";
 
 export type GuestOptions = {

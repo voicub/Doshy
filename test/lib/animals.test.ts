@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG, CATEGORIES } from "@/lib/catalog";
-import { ANIMALS } from "@/lib/catalog.animals";
-import { bounds } from "@/lib/partKit";
+import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
+import { ANIMALS } from "@/features/catalog/domain/catalog-animals.constants";
+import { bounds } from "@/features/catalog/domain/part-kit.utils";
 import { BEHAVIOUR, coatSwatches, critterParams, critterPresence, isAnimalKind } from "@/lib/critters";
 
 const TOL = 0.03; // metres a part may stick out of its footprint

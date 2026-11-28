@@ -1,14 +1,14 @@
 "use client";
 import { ArrowsLeftRightIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import {
   autoInvert, flowsOf, flowWatts, formatPower, guessSocEntity, isPowerSensor, itemById, itemLabel, proposeFlows, rankPowerEntities, readWatts, roleOf, wordsFor, type Proposal, type States,
 } from "@/lib/flows";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useVp } from "@/core/hooks/use-vp";
-import type { Item, Plan } from "@/lib/types";
-import EntityPicker from "@/components/ui/EntityPicker";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
+import EntityPicker from "@/features/devices/presentation/entity-picker";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MonoLabel from "@/core/components/ui/mono-label";
 import { useFlowUi } from "./flowUi";

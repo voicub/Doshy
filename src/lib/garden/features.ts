@@ -1,4 +1,4 @@
-import type { Def, Part } from "@/lib/catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import { b, cy, sp, cz, rod, el, ring, range, plantAt, gd, gable, swung, turning, PI, WATER, COPING, TERRA, SOIL, RED, GOLD, CORTEN, WOOD, OAK, DARK, STEEL, WHITE, LEAF1, LEAF2, LEAF3, CREAM } from "./kit";
 import { FEATURES2 } from "./features2";
 

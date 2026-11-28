@@ -7,8 +7,8 @@ import {
 } from "@/lib/ground";
 import { areaSurface, edgeTris, pathSurface, type Tris } from "@/lib/groundGeo";
 import { commitPlan, keepSel, undoStep, redoStep, type HistoryState } from "@/lib/history";
-import { FLOORS, FLOOR_KINDS, isOutdoorFloor } from "@/lib/materials";
-import type { GroundArea, GroundPath, Plan, Pt } from "@/lib/types";
+import { FLOORS, FLOOR_KINDS, isOutdoorFloor } from "@/features/polyhaven/domain/materials.utils";
+import type { GroundArea, GroundPath, Plan, Pt } from "@/features/plans/domain/plan.model";
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
 const empty = (): Plan => ({ walls: [], openings: [], rooms: [], items: [] });

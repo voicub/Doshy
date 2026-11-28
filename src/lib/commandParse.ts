@@ -4,7 +4,7 @@
 import { answerContacts, answerState, answerTemperature, isKindWord, type Scope } from "./commandAnswer";
 import { findRooms, wholeHome, type RoomRef } from "./commandRooms";
 import { amountOf, FILLER, KIND_NOUN, kindsIn, normalise, onOffOf, pluralise, sameWord, stem, wordsOf, type Amount } from "./commandWords";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { Contact, DeviceKind, SceneDevice } from "./sceneDevices";
 import { checkBatch } from "./sceneRun";
 import { inBatches, sceneActions, type SceneAction, type SceneStep } from "./scenes";

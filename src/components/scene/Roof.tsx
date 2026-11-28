@@ -2,16 +2,16 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { BufferAttribute, BufferGeometry, DoubleSide, MathUtils, type Group } from "three";
-import { WALL_H } from "@/lib/geometry";
-import { roofBuffers, roofForPlan, roofOf } from "@/lib/roof";
-import { useStore } from "@/lib/store";
+import { WALL_H } from "@/features/plans/domain/geometry.utils";
+import { roofBuffers, roofForPlan, roofOf } from "@/features/plans/domain/roof.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { tiledTexture } from "@/lib/textures";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import type { Surface } from "@/lib/shellLook";
+import type { Surface } from "@/features/plans/domain/shell-look.utils";
 import { surfaceProps } from "./shellMaterials";
 import { useLevel } from "./levelState";
-import { isolationOf } from "@/lib/roomIsolate";
+import { isolationOf } from "@/features/plans/domain/room-isolate.utils";
 import { useWalking } from "@/lib/walkStore";
 
 const FADE_RATE = 5; // the roof lifts off / settles onto the wall tops, like the storeys do

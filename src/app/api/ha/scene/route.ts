@@ -1,8 +1,10 @@
 import { refuse } from "@/core/services/http/http.utils";
 import { haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
-import { tokenBucket } from "@/lib/modelLibrary";
+import { tokenBucket } from "@/core/utils/token-bucket.utils";
 import { runBatch } from "@/lib/server/haBatch";
-import { forgetStates } from "@/lib/server/haStates";
+import { getInjection } from "@/core/di/container.server";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
+import type { IHaStatesGateway } from "@/features/devices/domain/ha-states.gateway.interface";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,6 +36,6 @@ export async function POST(req: Request) {
   } catch (e) {
     return haFailure(e);
   }
-  forgetStates(); // the dashboard re-reads shortly after: that read must not get a copy from before the scene
+  getInjection<IHaStatesGateway>(DEVICES_TYPES.StatesGateway).forget(); // the dashboard re-reads shortly after: that read must not get a copy from before the scene
   return Response.json(r.body, { status: r.status });
 }

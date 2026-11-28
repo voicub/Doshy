@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "@/lib/dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 
 const storage = dbStorage("housey-declutter", "settings", 0);
 

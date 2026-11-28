@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, type MutableRefObject } from "react";
-import { useStore } from "@/lib/store";
-import type { Pt, Sel } from "@/lib/types";
-import { turnVoid } from "@/lib/voids";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Pt, Sel } from "@/features/plans/domain/plan.model";
+import { turnVoid } from "@/features/plans/domain/voids.utils";
 import { useLinesDraft } from "./linesTool";
 import { inOneStep } from "./oneStep";
 

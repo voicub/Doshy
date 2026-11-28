@@ -1,7 +1,7 @@
-// Sunrise and sunset as instants, for "you close the curtains within 10 minutes of sunset" routines. Built on the same sun model as the sky (src/lib/sky.ts sunPosition). Pure.
+// Sunrise and sunset as instants, for "you close the curtains within 10 minutes of sunset" routines. Built on the same sun model as the sky (src/features/sky/domain/sky.utils.ts sunPosition). Pure.
 import type { SunEvent } from "./automationsDevice";
 import { MIN_MS } from "./routinesTime";
-import { sunPosition } from "./sky";
+import { sunPosition } from "@/features/sky/domain/sky.utils";
 
 /** The sun counts as risen when its centre is this far below the geometric horizon (what a calendar and Home Assistant call sunrise). */
 const HORIZON = -0.833;

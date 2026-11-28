@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { buildScene, SAMPLE_LIFT } from "@/lib/daylightRay";
 import { drive, gridOf, heatPixels, legendMax, litCells, rampColor, roomRects, startRun, sunIntervals, sunSummary, type DayResult, type Run, type Scheduler } from "@/lib/daylightRun";
-import type { Opening, Plan, Room, Wall } from "@/lib/types";
+import type { Opening, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, ax: number, ay: number, bx: number, by: number): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster" });
 const window: Opening = { id: "o", wallId: "s", t: 0.5, width: 2, type: "window", sill: 0.9, height: 1.2 };

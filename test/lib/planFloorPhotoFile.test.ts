@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { getResource, putResource } from "@/lib/db/resources";
+import { getResource, putResource } from "@/features/models/data/resources.sqlite.repository";
 import { tempDb } from "@test/core/services/db/test-db.harness";
 import { withoutFloorPhotos } from "@/lib/floorPhoto";
 import { MAX_FLOOR_PHOTO_B64, floorPhotoMimeOf, readFloorPhotoBlock, readFloorPhotos, type FloorPhotoBlocks } from "@/lib/planFloorPhotoFile";
-import { splitPlanFile } from "@/lib/planFile";
-import type { Plan, Room } from "@/lib/types";
+import { splitPlanFile } from "@/features/plans/domain/plan-file.utils";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 const ID = "floor-0123456789abcdef01234567";
 const OTHER = "floor-aaaaaaaaaaaaaaaaaaaaaaaa";

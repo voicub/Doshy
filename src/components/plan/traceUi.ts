@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { Seg, Sensitivity } from "@/lib/traceDetect";
 import type { Rect } from "@/lib/traceGeom";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 /** A suggested wall: a detected stroke with a number the person can point at (stable until the list is cleared). */
 export type Suggestion = Seg & { id: number };

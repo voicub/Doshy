@@ -1,10 +1,11 @@
 "use client";
 import { useEffect } from "react";
-import { useActivePlan } from "@/lib/activePlan";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { parseEmbed, roomIdByName } from "@/lib/embed";
-import { useStore } from "@/lib/store";
-import Atmosphere from "./ui/Atmosphere";
+import { useStore } from "@/features/plans/application/plans.store";
+import Atmosphere from "@/features/sky/presentation/atmosphere";
 import Scene3D from "./Scene3D";
+import { useSiteSession } from "@/features/site/application/use-site-session";
 import { useHaAreas, useHaPolling } from "./useDashboardEffects";
 
 /**
@@ -16,6 +17,7 @@ export default function EmbedDashboard() {
   const room = parseEmbed(location.search).room;
   useHaPolling(useStore((s) => s.refreshStates));
   useHaAreas();
+  useSiteSession();
 
   useEffect(() => {
     if (!ready) return;

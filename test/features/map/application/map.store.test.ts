@@ -16,7 +16,9 @@ vi.mock(
 );
 
 const refreshStates = vi.hoisted(() => vi.fn(async () => undefined));
-vi.mock('@/lib/store', () => ({ useStore: { getState: () => ({ refreshStates }) } }));
+vi.mock('@/features/plans/application/plans.store', () => ({
+  useStore: { getState: () => ({ refreshStates }) },
+}));
 
 type Seed = ConstructorParameters<typeof FakeMapRepository>[0];
 

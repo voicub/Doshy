@@ -2,7 +2,7 @@
 import { CalendarBlankIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo } from "react";
 import { calendarStateKey, chipText, nextUp } from "@/lib/calendar";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { selectStates } from "@/lib/statesMerge";
 import { CLOCK_TICK_MS, useCalendar } from "./calendarStore";
 import { useNow } from "@/core/hooks/use-now";

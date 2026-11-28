@@ -1,4 +1,4 @@
-import type { Def, Part } from "@/lib/catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import { BLACK, BULB_OFF, DARK, GREY, PI, STEEL, WARM, b, cy, flame, gd, globe, led, lit, range, ring, rod, seg2, sp, strand, swung } from "./kit";
 
 // String lights, lanterns, torches, fire bowl, floodlight, neon, canopy and the controller box. Lighting rules: see src/lib/garden/lights.ts

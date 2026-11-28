@@ -4,7 +4,7 @@ import { useRef, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useShallow } from "zustand/react/shallow";
 import { SPEEDS, useReplay } from "@/lib/replay";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { fmtWhen } from "@/lib/timeline";
 import { useVp } from "@/core/hooks/use-vp";
 import MonoLabel from "@/core/components/ui/mono-label";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { DoorSwing } from "@/lib/placement";
-import type { OpeningStyle, OpeningType, Pt } from "@/lib/types";
+import type { OpeningStyle, OpeningType, Pt } from "@/features/plans/domain/plan.model";
 
 /** A point (s, n) in the opening's wall frame: `s` metres along the wall from the opening's centre, `n` along the wall normal. */
 export type Q = [number, number];

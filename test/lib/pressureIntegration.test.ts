@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { pressureAlert } from "@/lib/alerts";
-import { pressureOptions } from "@/lib/entitySuggest";
+import { pressureOptions } from "@/features/devices/domain/entity-suggest.utils";
 import { weatherFromInputs } from "@/lib/liveSky";
 import { pressureReading, classifyTendency, type PressureEntity } from "@/lib/pressure";
 import { pressureSamples } from "@/lib/pressureHistory";
 import { cleanPressurePrefs, homeAltitude } from "@/lib/pressurePrefs";
 import { pressureLine } from "@/lib/wallFacts";
 import { pressureTip } from "@/lib/pressureText";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 const sensor: HAState = { entity_id: "sensor.balcony_pressure", state: "1013", attributes: { friendly_name: "Balcony barometer", device_class: "atmospheric_pressure", unit_of_measurement: "hPa" } };
 const reading = pressureReading({ [sensor.entity_id]: sensor });

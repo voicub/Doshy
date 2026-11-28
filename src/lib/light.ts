@@ -1,4 +1,4 @@
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 export type RGB = [number, number, number];
 

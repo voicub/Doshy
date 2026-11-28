@@ -573,7 +573,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 29,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/polyhaven/download/route.ts": {
   "feature": "polyhaven",
@@ -582,7 +583,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/polyhaven/info/route.ts": {
   "feature": "polyhaven",
@@ -591,7 +593,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 23,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/polyhaven/thumb/route.ts": {
   "feature": "polyhaven",
@@ -600,7 +603,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 27,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/site/city/route.ts": {
   "feature": "site",
@@ -609,7 +613,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 42,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/site/data/route.ts": {
   "feature": "site",
@@ -618,7 +623,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/site/overture/route.ts": {
   "feature": "site",
@@ -627,7 +633,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 36,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/site/terrain/route.ts": {
   "feature": "site",
@@ -636,7 +643,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 35,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/site/tile/[z]/[x]/[y]/route.ts": {
   "feature": "site",
@@ -645,7 +653,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 105,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/api/sky/iss/route.ts": {
   "feature": "sky",
@@ -654,7 +663,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 23,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/embed.css": {
   "feature": "core",
@@ -1009,15 +1019,16 @@
   "usedBy": []
  },
  "src/components/ModelImport.tsx": {
-  "feature": "models",
+  "feature": "catalog",
   "layer": "presentation",
-  "newPath": "src/features/models/presentation/model-import.tsx",
+  "newPath": "src/features/catalog/presentation/model-import.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "builds a custom piece: uses the catalog store and piece dialog",
   "lines": 157,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/OfflineClient.tsx": {
   "feature": "shell",
@@ -1056,11 +1067,11 @@
   "usedBy": []
  },
  "src/components/PieceDialog.tsx": {
-  "feature": "catalog",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/piece-dialog.tsx",
+  "newPath": "src/core/components/ui/piece-dialog.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 64,
   "usedBy": [
    "cars",
@@ -1078,37 +1089,39 @@
   "usedBy": []
  },
  "src/components/PieceStep.tsx": {
-  "feature": "catalog",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/piece-step.tsx",
+  "newPath": "src/core/components/ui/step-field.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 24,
   "usedBy": [
    "models"
   ]
  },
  "src/components/PolyHavenModelPick.tsx": {
-  "feature": "models",
+  "feature": "polyhaven",
   "layer": "presentation",
-  "newPath": "src/features/models/presentation/poly-haven-model-pick.tsx",
+  "newPath": "src/features/polyhaven/presentation/poly-haven-model-pick.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "wraps the Poly Haven browser only",
   "lines": 23,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/RealModelBadge.tsx": {
-  "feature": "models",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/models/presentation/real-model-badge.tsx",
+  "newPath": "src/features/cars/presentation/real-model-badge.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reads the car model store",
   "lines": 10,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/Scene3D.tsx": {
   "feature": "shell",
@@ -1693,11 +1706,11 @@
   "hotspot": true
  },
  "src/components/pieceBuilder.css": {
-  "feature": "catalog",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/piece-builder.css",
+  "newPath": "src/core/components/ui/piece-dialog.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 107,
   "usedBy": []
  },
@@ -1986,7 +1999,8 @@
   "lines": 59,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/SiteUnderlay.tsx": {
   "feature": "site",
@@ -1997,7 +2011,8 @@
   "lines": 94,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/StairwellMark.css": {
   "feature": "plan-editor",
@@ -2945,7 +2960,8 @@
   "lines": 153,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/HeatMap.tsx": {
   "feature": "live",
@@ -2968,15 +2984,16 @@
   "usedBy": []
  },
  "src/components/scene/ItemMesh.tsx": {
-  "feature": "devices",
-  "layer": "presentation",
-  "newPath": "src/features/devices/presentation/item-mesh.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/item-mesh.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 186,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/ItemPulse.tsx": {
   "feature": "devices",
@@ -3053,7 +3070,8 @@
   "lines": 179,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/NightSkyIss.tsx": {
   "feature": "sky",
@@ -3062,7 +3080,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 103,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/OpeningMesh.tsx": {
   "feature": "scene3d",
@@ -3147,7 +3166,8 @@
   "lines": 84,
   "usedBy": [
    "garden"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Roof.tsx": {
   "feature": "scene3d",
@@ -3251,7 +3271,8 @@
   "lines": 326,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SkyDriver.tsx": {
   "feature": "sky",
@@ -3262,7 +3283,8 @@
   "lines": 242,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SkyEnv.tsx": {
   "feature": "sky",
@@ -3273,7 +3295,8 @@
   "lines": 44,
   "usedBy": [
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SnapshotBridge.tsx": {
   "feature": "snapshots",
@@ -3981,11 +4004,12 @@
  "src/components/scene/hdriBuild.ts": {
   "feature": "polyhaven",
   "layer": "presentation",
-  "newPath": "src/features/polyhaven/presentation/hdri-build.ts",
+  "newPath": "src/features/polyhaven/presentation/hdri-build.adapter.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 36,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/hdriLive.ts": {
   "feature": "polyhaven",
@@ -3996,7 +4020,8 @@
   "lines": 6,
   "usedBy": [
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/holedSlab.ts": {
   "feature": "scene3d",
@@ -4054,24 +4079,26 @@
  "src/components/scene/itemGesture.ts": {
   "feature": "devices",
   "layer": "presentation",
-  "newPath": "src/features/devices/presentation/item-gesture.ts",
+  "newPath": "src/features/devices/presentation/item-gesture.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 68,
   "usedBy": [
    "walkthrough"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/itemMotion.ts": {
   "feature": "devices",
   "layer": "presentation",
-  "newPath": "src/features/devices/presentation/item-motion.ts",
+  "newPath": "src/features/devices/presentation/item-motion.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 65,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/itemParts.tsx": {
   "feature": "catalog",
@@ -4087,11 +4114,12 @@
  "src/components/scene/itemPointer.ts": {
   "feature": "devices",
   "layer": "presentation",
-  "newPath": "src/features/devices/presentation/item-pointer.ts",
+  "newPath": "src/features/devices/presentation/item-pointer.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 66,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/levelState.ts": {
   "feature": "scene3d",
@@ -4151,11 +4179,12 @@
  "src/components/scene/nightSkyShader.ts": {
   "feature": "sky",
   "layer": "presentation",
-  "newPath": "src/features/sky/presentation/night-sky-shader.ts",
+  "newPath": "src/features/sky/presentation/night-sky-shader.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 107,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/openingParts.tsx": {
   "feature": "scene3d",
@@ -4168,28 +4197,28 @@
  },
  "src/components/scene/partGeometry.ts": {
   "feature": "catalog",
-  "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/part-geometry.ts",
+  "layer": "domain",
+  "newPath": "src/features/catalog/domain/part-geometry.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 77,
   "usedBy": []
  },
  "src/components/scene/partMaterials.ts": {
   "feature": "catalog",
-  "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/part-materials.ts",
+  "layer": "domain",
+  "newPath": "src/features/catalog/domain/part-materials.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 81,
   "usedBy": []
  },
  "src/components/scene/partMerge.ts": {
   "feature": "catalog",
-  "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/part-merge.ts",
+  "layer": "domain",
+  "newPath": "src/features/catalog/domain/part-merge.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 62,
   "usedBy": [
    "ambient"
@@ -4208,11 +4237,11 @@
   ]
  },
  "src/components/scene/plateTexture.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/plate-texture.ts",
+  "newPath": "src/features/cars/presentation/plate-texture.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 38,
   "usedBy": [
    "cars"
@@ -4367,67 +4396,74 @@
  "src/components/scene/site/SiteBuildings.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-buildings.tsx",
+  "newPath": "src/features/site/presentation/site-buildings.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 85,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/SiteCity.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-city.tsx",
+  "newPath": "src/features/site/presentation/site-city.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 84,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/SiteFlat.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-flat.tsx",
+  "newPath": "src/features/site/presentation/site-flat.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 75,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/SiteTerrain.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-terrain.tsx",
+  "newPath": "src/features/site/presentation/site-terrain.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 127,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/SiteTrees.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-trees.tsx",
+  "newPath": "src/features/site/presentation/site-trees.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 64,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/Surroundings.tsx": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/surroundings.tsx",
+  "newPath": "src/features/site/presentation/surroundings.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 95,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/site/groundPaint.ts": {
   "feature": "site",
-  "layer": "domain",
-  "newPath": "src/features/site/domain/ground-paint.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/site/presentation/ground-paint.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 55,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/siteBlock.ts": {
   "feature": "site",
@@ -4438,25 +4474,28 @@
   "lines": 12,
   "usedBy": [
    "vegetation"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/site/siteShader.ts": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-shader.ts",
+  "newPath": "src/features/site/presentation/site-shader.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 171,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/siteWorld.ts": {
   "feature": "site",
-  "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/site-world.ts",
+  "layer": "application",
+  "newPath": "src/features/site/application/use-site-world.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 61,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/useCityPrepared.ts": {
   "feature": "site",
@@ -4465,16 +4504,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 26,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/useCutEase.ts": {
   "feature": "site",
-  "layer": "application",
-  "newPath": "src/features/site/application/use-cut-ease.ts",
+  "layer": "presentation",
+  "newPath": "src/features/site/presentation/use-cut-ease.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/site/useSurroundings.ts": {
   "feature": "site",
@@ -4485,21 +4526,23 @@
   "lines": 21,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/site/windowTexture.ts": {
   "feature": "site",
   "layer": "presentation",
-  "newPath": "src/features/site/presentation/site/window-texture.ts",
+  "newPath": "src/features/site/presentation/window-texture.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 75,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/skyLive.ts": {
   "feature": "sky",
-  "layer": "presentation",
-  "newPath": "src/features/sky/presentation/sky-live.ts",
+  "layer": "domain",
+  "newPath": "src/features/sky/domain/sky-live.runtime.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 45,
@@ -4514,7 +4557,8 @@
    "site",
    "vegetation"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/scene/useFloorPhoto.ts": {
   "feature": "floor-photo",
@@ -4563,15 +4607,16 @@
  "src/components/scene/useItemLive.ts": {
   "feature": "devices",
   "layer": "application",
-  "newPath": "src/features/devices/application/use-item-live.store.ts",
+  "newPath": "src/features/devices/application/use-item-live.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 141,
   "usedBy": [
    "appliances",
    "live",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/useMaterialLook.ts": {
   "feature": "scene3d",
@@ -4793,7 +4838,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 8,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/Atmosphere.tsx": {
   "feature": "sky",
@@ -4806,7 +4852,8 @@
    "guests",
    "shell",
    "wall-display"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/AutomationBuilder.tsx": {
   "feature": "automations",
@@ -4935,7 +4982,8 @@
   "lines": 17,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/ClimateDial.tsx": {
   "feature": "appliances",
@@ -5026,7 +5074,8 @@
   "lines": 103,
   "usedBy": [
    "commands"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/CompactStrip.tsx": {
   "feature": "energy",
@@ -5203,45 +5252,49 @@
   ]
  },
  "src/components/ui/Dock.css": {
-  "feature": "devices",
-  "layer": "presentation",
-  "newPath": "src/features/devices/presentation/dock.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/dock.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/Dock.tsx": {
-  "feature": "devices",
-  "layer": "presentation",
-  "newPath": "src/features/devices/presentation/dock.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/dock.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 111,
   "usedBy": [
    "core",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/DockActions.tsx": {
-  "feature": "devices",
-  "layer": "presentation",
-  "newPath": "src/features/devices/presentation/dock-actions.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/dock-actions.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 190,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/DockParts.tsx": {
-  "feature": "devices",
-  "layer": "presentation",
-  "newPath": "src/features/devices/presentation/dock-parts.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/dock-parts.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 97,
   "usedBy": [
    "maintenance"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/EnergyInsights.tsx": {
   "feature": "energy",
@@ -5441,7 +5494,8 @@
   "lines": 117,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/HeatLegend.tsx": {
   "feature": "live",
@@ -5464,11 +5518,12 @@
  "src/components/ui/HomeForm.tsx": {
   "feature": "homes",
   "layer": "presentation",
-  "newPath": "src/features/homes/presentation/home-form.form.tsx",
+  "newPath": "src/features/homes/presentation/home.form.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 126,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/HomeHealthChip.tsx": {
   "feature": "anomaly",
@@ -5501,7 +5556,8 @@
   "lines": 42,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/HomeRow.tsx": {
   "feature": "homes",
@@ -5510,7 +5566,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 106,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/HomesManager.tsx": {
   "feature": "homes",
@@ -5521,7 +5578,8 @@
   "lines": 56,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/IconSettings.tsx": {
   "feature": "mdi-icons",
@@ -5532,7 +5590,8 @@
   "lines": 24,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/InboxChip.tsx": {
   "feature": "alerts",
@@ -5747,7 +5806,8 @@
   "usedBy": [
    "plan-editor",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/MdiGlyph.tsx": {
   "feature": "mdi-icons",
@@ -5760,7 +5820,8 @@
    "appliances",
    "devices",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/MediaBits.tsx": {
   "feature": "devices",
@@ -5847,7 +5908,8 @@
   "lines": 43,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/OpeningGallery.css": {
   "feature": "plan-editor",
@@ -5959,11 +6021,11 @@
   "usedBy": []
  },
  "src/components/ui/PlanLook.tsx": {
-  "feature": "catalog",
+  "feature": "plans",
   "layer": "presentation",
-  "newPath": "src/features/catalog/presentation/plan-look.tsx",
+  "newPath": "src/features/plans/presentation/plan-look.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 33,
   "usedBy": [
    "plans"
@@ -6061,7 +6123,8 @@
   "usedBy": [
    "models",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/PressureBits.tsx": {
   "feature": "appliances",
@@ -6110,14 +6173,15 @@
  },
  "src/components/ui/RealSky.tsx": {
   "feature": "sky",
-  "layer": "application",
-  "newPath": "src/features/sky/application/real-sky.store.tsx",
+  "layer": "presentation",
+  "newPath": "src/features/sky/presentation/real-sky.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 91,
   "usedBy": [
    "live"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/RoomDevices.tsx": {
   "feature": "devices",
@@ -6340,7 +6404,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 93,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/SiteBits.tsx": {
   "feature": "site",
@@ -6351,7 +6416,8 @@
   "lines": 22,
   "usedBy": [
    "trace"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SiteBlocks.tsx": {
   "feature": "site",
@@ -6360,7 +6426,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 58,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/SiteCityBlock.tsx": {
   "feature": "site",
@@ -6369,7 +6436,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 159,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/SiteDataBlocks.tsx": {
   "feature": "site",
@@ -6378,7 +6446,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 87,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/SitePanel.tsx": {
   "feature": "site",
@@ -6389,7 +6458,8 @@
   "lines": 111,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SitePlace.tsx": {
   "feature": "site",
@@ -6398,7 +6468,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 80,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/SkyChart.tsx": {
   "feature": "sky",
@@ -6409,7 +6480,8 @@
   "lines": 89,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SkyChartHost.tsx": {
   "feature": "sky",
@@ -6420,7 +6492,8 @@
   "lines": 9,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SnapshotPage.tsx": {
   "feature": "snapshots",
@@ -6544,18 +6617,20 @@
   "lines": 19,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/UpdatesPanel.tsx": {
-  "feature": "offline",
+  "feature": "alerts",
   "layer": "presentation",
-  "newPath": "src/features/offline/presentation/updates-panel.tsx",
+  "newPath": "src/features/alerts/presentation/updates-panel.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 54,
   "usedBy": [
    "alerts"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/UtilityAlertStep.tsx": {
   "feature": "utilities",
@@ -6937,15 +7012,16 @@
  },
  "src/components/ui/deviceIcons.ts": {
   "feature": "devices",
-  "layer": "domain",
-  "newPath": "src/features/devices/domain/device-icons.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/devices/presentation/device-icon-components.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 28,
   "usedBy": [
    "appliances",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/displayPanel.css": {
   "feature": "core",
@@ -7072,7 +7148,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 35,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/healthUi.ts": {
   "feature": "anomaly",
@@ -7125,7 +7202,8 @@
   "lines": 65,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/inbox.css": {
   "feature": "alerts",
@@ -7206,7 +7284,8 @@
   "lines": 49,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/media.css": {
   "feature": "devices",
@@ -7255,7 +7334,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 16,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/packApply.ts": {
   "feature": "sharing",
@@ -7376,7 +7456,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 34,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/pressure.css": {
   "feature": "appliances",
@@ -7394,7 +7475,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 8,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/recordingUi.ts": {
   "feature": "replay",
@@ -7429,9 +7511,9 @@
   "usedBy": []
  },
  "src/components/ui/roomSheetStore.ts": {
-  "feature": "plans",
-  "layer": "application",
-  "newPath": "src/features/plans/application/room-sheet.store.ts",
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/components/ui/room-sheet.store.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 9,
@@ -7439,7 +7521,8 @@
    "devices",
    "scene3d",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/routines.css": {
   "feature": "routines",
@@ -7613,7 +7696,8 @@
   "usedBy": [
    "plan-editor",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/siteData.css": {
   "feature": "site",
@@ -7622,7 +7706,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 8,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/sitePanel.css": {
   "feature": "site",
@@ -7633,7 +7718,8 @@
   "lines": 80,
   "usedBy": [
    "trace"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/skyChart.css": {
   "feature": "sky",
@@ -7642,7 +7728,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 16,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/skyChartUi.ts": {
   "feature": "sky",
@@ -7654,12 +7741,13 @@
   "usedBy": [
    "commands",
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/skyControls.ts": {
   "feature": "sky",
-  "layer": "domain",
-  "newPath": "src/features/sky/domain/sky-controls.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/sky/application/sky-controls.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 61,
@@ -7667,7 +7755,8 @@
    "commands",
    "core",
    "live"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/snapshot.css": {
   "feature": "snapshots",
@@ -7833,15 +7922,16 @@
   ]
  },
  "src/components/ui/useMobileRooms.ts": {
-  "feature": "plans",
+  "feature": "mobile",
   "layer": "application",
-  "newPath": "src/features/plans/application/use-mobile-rooms.ts",
-  "confidence": "medium",
+  "newPath": "src/features/mobile/application/use-mobile-rooms.ts",
+  "confidence": "high",
   "reason": "import graph (3/3 neighbours)",
   "lines": 41,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/usePlanEffects.ts": {
   "feature": "plans",
@@ -8010,13 +8100,14 @@
   "usedBy": []
  },
  "src/components/useModelSource.ts": {
-  "feature": "models",
+  "feature": "catalog",
   "layer": "application",
-  "newPath": "src/features/models/application/use-model-source.ts",
-  "confidence": "low",
-  "reason": "import graph (2/3 neighbours)",
+  "newPath": "src/features/catalog/application/use-model-source.ts",
+  "confidence": "high",
+  "reason": "hook of the piece import dialog",
   "lines": 105,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/usePartsEditor.ts": {
   "feature": "catalog",
@@ -8028,15 +8119,16 @@
   "usedBy": []
  },
  "src/components/useReplayEffects.ts": {
-  "feature": "plans",
+  "feature": "replay",
   "layer": "application",
-  "newPath": "src/features/plans/application/use-replay-effects.ts",
-  "confidence": "low",
+  "newPath": "src/features/replay/application/use-replay-effects.ts",
+  "confidence": "high",
   "reason": "import graph (2/4 neighbours)",
   "lines": 34,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/wall/WallSlides.tsx": {
   "feature": "wall-display",
@@ -8589,12 +8681,13 @@
  },
  "src/lib/cameraProxy.ts": {
   "feature": "devices",
-  "layer": "data",
-  "newPath": "src/features/devices/data/camera-proxy.service.ts",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/camera-proxy.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 38,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cameraYaw.ts": {
   "feature": "scene3d",
@@ -9471,7 +9564,7 @@
  "src/lib/db/dashboards.ts": {
   "feature": "plans",
   "layer": "data",
-  "newPath": "src/features/plans/data/dashboards.repository.ts",
+  "newPath": "src/features/plans/data/dashboards.sqlite.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 318,
@@ -9480,7 +9573,8 @@
    "core",
    "guests",
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/db/events.ts": {
   "feature": "core",
@@ -9506,17 +9600,18 @@
  },
  "src/lib/db/planDoc.ts": {
   "feature": "plans",
-  "layer": "data",
-  "newPath": "src/features/plans/data/plan-doc.repository.ts",
+  "layer": "domain",
+  "newPath": "src/features/plans/domain/plan-doc.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/db/plans.ts": {
   "feature": "plans",
   "layer": "data",
-  "newPath": "src/features/plans/data/plans.repository.ts",
+  "newPath": "src/features/plans/data/plans.sqlite.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 199,
@@ -9524,20 +9619,22 @@
    "appliances",
    "core",
    "guests"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/db/resources.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/resources.service.ts",
+  "feature": "models",
+  "layer": "data",
+  "newPath": "src/features/models/data/resources.sqlite.repository.ts",
   "confidence": "high",
-  "reason": "core rule",
+  "reason": "the store behind /api/db/resources (models, pieces, images, floor photos, hdri, materials)",
   "lines": 140,
   "usedBy": [
    "guests",
    "models",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/db/settings.ts": {
   "feature": "core",
@@ -9554,7 +9651,7 @@
  "src/lib/dbApi.ts": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/services/db/db-api.service.ts",
+  "newPath": "src/core/services/db/db-http.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 147,
@@ -9572,12 +9669,13 @@
    "site",
    "trace"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/dbClient.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/db-client.store.ts",
+  "feature": "plans",
+  "layer": "application",
+  "newPath": "src/features/plans/application/plan-sync.service.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 764,
@@ -9600,36 +9698,40 @@
    "sky",
    "walkthrough"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/dbClientHarness.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/db-client-harness.service.ts",
+  "feature": "plans",
+  "layer": "test",
+  "newPath": "test/features/plans/application/plan-sync.harness.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 113,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/dbMerge.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/db-merge.service.ts",
+  "feature": "plans",
+  "layer": "domain",
+  "newPath": "src/features/plans/domain/plan-merge.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 148,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/dbStash.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/db-stash.service.ts",
+  "feature": "plans",
+  "layer": "application",
+  "newPath": "src/features/plans/application/plan-stash.service.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 115,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/declutter.ts": {
   "feature": "scene3d",
@@ -9785,15 +9887,16 @@
  "src/lib/deviceIcons.ts": {
   "feature": "devices",
   "layer": "domain",
-  "newPath": "src/features/devices/domain/device-icons.utils-lib.ts",
-  "confidence": "low",
-  "reason": "name rule; name collision resolved by the folder",
+  "newPath": "src/features/devices/domain/device-icons.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed by W1Devices",
   "lines": 121,
   "usedBy": [
    "appliances",
    "mdi-icons",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/editHints.ts": {
   "feature": "plan-editor",
@@ -9903,11 +10006,11 @@
   ]
  },
  "src/lib/everythingClient.ts": {
-  "feature": "catalog",
+  "feature": "devices",
   "layer": "data",
-  "newPath": "src/features/catalog/data/everything-client.repository.ts",
+  "newPath": "src/features/devices/data/everything-client.repository.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Catalog",
   "lines": 61,
   "usedBy": [
    "commands",
@@ -10140,12 +10243,13 @@
   "usedBy": [
    "daylight",
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/geometry.ts": {
-  "feature": "site",
+  "feature": "plans",
   "layer": "domain",
-  "newPath": "src/features/site/domain/geometry.utils.ts",
+  "newPath": "src/features/plans/domain/geometry.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 121,
@@ -10170,7 +10274,8 @@
    "walkthrough",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/gizmoPick.ts": {
   "feature": "plan-editor",
@@ -10322,11 +10427,11 @@
   "usedBy": []
  },
  "src/lib/ha.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha.service.ts",
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/ha-state.model.ts",
   "confidence": "high",
-  "reason": "core rule",
+  "reason": "reviewed by W1Devices",
   "lines": 173,
   "usedBy": [
    "advisor",
@@ -10356,7 +10461,8 @@
    "utilities",
    "walkthrough"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/haAreas.ts": {
   "feature": "core",
@@ -10381,7 +10487,7 @@
  "src/lib/haHome.ts": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-home.service.ts",
+  "newPath": "src/core/services/home-assistant/ha-home.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 81,
@@ -10404,7 +10510,8 @@
    "scenes",
    "utilities"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/haNotify.ts": {
   "feature": "core",
@@ -10522,7 +10629,8 @@
   "usedBy": [
    "other",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/homeNames.ts": {
   "feature": "homes",
@@ -10533,7 +10641,8 @@
   "lines": 8,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/homes.ts": {
   "feature": "homes",
@@ -10549,16 +10658,18 @@
    "plans",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/homesApi.ts": {
   "feature": "homes",
   "layer": "data",
-  "newPath": "src/features/homes/data/homes-api.repository.ts",
+  "newPath": "src/features/homes/data/homes.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 44,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/iss.ts": {
   "feature": "sky",
@@ -10567,7 +10678,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 230,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/issFeed.ts": {
   "feature": "sky",
@@ -10576,16 +10688,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 21,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/issUse.ts": {
   "feature": "sky",
-  "layer": "data",
-  "newPath": "src/features/sky/data/iss-use.repository.ts",
+  "layer": "application",
+  "newPath": "src/features/sky/application/use-iss.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 50,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/levels.ts": {
   "feature": "plans",
@@ -10803,7 +10917,8 @@
   "lines": 66,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/materialLook.ts": {
   "feature": "polyhaven",
@@ -10815,7 +10930,8 @@
   "usedBy": [
    "garden",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/materialRef.ts": {
   "feature": "polyhaven",
@@ -10828,7 +10944,8 @@
    "plan-editor",
    "plans",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/materials.ts": {
   "feature": "polyhaven",
@@ -10851,7 +10968,8 @@
    "site",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/materialsPbr.ts": {
   "feature": "polyhaven",
@@ -10864,7 +10982,8 @@
    "catalog",
    "plans",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/mdi.ts": {
   "feature": "mdi-icons",
@@ -10881,7 +11000,8 @@
    "plan-editor",
    "plans"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/mdiAuto.ts": {
   "feature": "mdi-icons",
@@ -10892,7 +11012,8 @@
   "lines": 84,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/mdiCategories.ts": {
   "feature": "mdi-icons",
@@ -10903,16 +11024,18 @@
   "lines": 22,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/mdiClient.ts": {
   "feature": "mdi-icons",
   "layer": "data",
-  "newPath": "src/features/mdi-icons/data/mdi-client.repository.ts",
+  "newPath": "src/features/mdi-icons/data/mdi.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 31,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/mdiPlan.ts": {
   "feature": "mdi-icons",
@@ -10925,7 +11048,8 @@
    "guests",
    "plan-editor",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/mdiStore.ts": {
   "feature": "mdi-icons",
@@ -10937,7 +11061,8 @@
   "usedBy": [
    "core",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/measure.ts": {
   "feature": "measure",
@@ -10983,8 +11108,8 @@
  },
  "src/lib/modelLibrary.ts": {
   "feature": "models",
-  "layer": "data",
-  "newPath": "src/features/models/data/model-library.service.ts",
+  "layer": "domain",
+  "newPath": "src/features/models/domain/model-library.model.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 616,
@@ -10995,7 +11120,8 @@
    "polyhaven",
    "scenes"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/modelLoad.ts": {
   "feature": "models",
@@ -11007,7 +11133,8 @@
   "usedBy": [
    "cars",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/modelRank.ts": {
   "feature": "models",
@@ -11021,7 +11148,7 @@
  "src/lib/modelStore.ts": {
   "feature": "models",
   "layer": "application",
-  "newPath": "src/features/models/application/model.store.ts",
+  "newPath": "src/features/models/application/model-store.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 192,
@@ -11035,7 +11162,8 @@
    "sharing",
    "trace"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/moon.ts": {
   "feature": "sky",
@@ -11046,7 +11174,8 @@
   "lines": 65,
   "usedBy": [
    "live"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/mvt.ts": {
   "feature": "site",
@@ -11055,7 +11184,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 227,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/nightsky.ts": {
   "feature": "sky",
@@ -11064,7 +11194,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 137,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/nightskyFrame.ts": {
   "feature": "sky",
@@ -11073,7 +11204,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 57,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/nightskySettings.ts": {
   "feature": "sky",
@@ -11082,7 +11214,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 27,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/nightskyTimes.ts": {
   "feature": "sky",
@@ -11091,16 +11224,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 195,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/nightskyUse.ts": {
   "feature": "sky",
-  "layer": "domain",
-  "newPath": "src/features/sky/domain/nightsky-use.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/sky/application/use-night-sky.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 60,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/occlusion.ts": {
   "feature": "scene3d",
@@ -11121,7 +11256,8 @@
   "usedBy": [
    "core",
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/offlineWorker.ts": {
   "feature": "offline",
@@ -11132,7 +11268,8 @@
   "lines": 76,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/onePanel.ts": {
   "feature": "shell",
@@ -11223,7 +11360,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 373,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/pbrNoise.ts": {
   "feature": "polyhaven",
@@ -11235,7 +11373,8 @@
   "usedBy": [
    "garden",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/pbrTiles.ts": {
   "feature": "polyhaven",
@@ -11247,7 +11386,8 @@
   "usedBy": [
    "plans",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/pickMath.ts": {
   "feature": "plan-editor",
@@ -11474,14 +11614,15 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 221,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/plate.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "domain",
-  "newPath": "src/features/catalog/domain/plate.utils.ts",
+  "newPath": "src/features/cars/domain/plate.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 63,
   "usedBy": [
    "cars",
@@ -11490,22 +11631,22 @@
   ]
  },
  "src/lib/plateDraw.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "domain",
-  "newPath": "src/features/catalog/domain/plate-draw.utils.ts",
+  "newPath": "src/features/cars/domain/plate-draw.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 123,
   "usedBy": [
    "plan-editor"
   ]
  },
  "src/lib/plateEditState.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "application",
-  "newPath": "src/features/catalog/application/plate-edit-state.store.ts",
+  "newPath": "src/features/cars/application/plate-edit-state.store.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 22,
   "usedBy": [
    "cars",
@@ -11514,11 +11655,11 @@
   ]
  },
  "src/lib/plateFit.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "domain",
-  "newPath": "src/features/catalog/domain/plate-fit.utils.ts",
+  "newPath": "src/features/cars/domain/plate-fit.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 155,
   "usedBy": [
    "cars",
@@ -11527,11 +11668,11 @@
   ]
  },
  "src/lib/plateFitStore.ts": {
-  "feature": "catalog",
+  "feature": "cars",
   "layer": "application",
-  "newPath": "src/features/catalog/application/plate-fit.store.ts",
+  "newPath": "src/features/cars/application/plate-fit.store.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 36,
   "usedBy": [
    "cars",
@@ -11551,21 +11692,23 @@
  },
  "src/lib/pmtiles.ts": {
   "feature": "site",
-  "layer": "data",
-  "newPath": "src/features/site/data/pmtiles.service.ts",
+  "layer": "domain",
+  "newPath": "src/features/site/domain/pmtiles.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 199,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/pngTerrarium.ts": {
   "feature": "site",
-  "layer": "data",
-  "newPath": "src/features/site/data/png-terrarium.service.ts",
+  "layer": "domain",
+  "newPath": "src/features/site/domain/png-terrarium.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 90,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/polyhaven.ts": {
   "feature": "polyhaven",
@@ -11582,18 +11725,20 @@
    "plan-editor",
    "plans"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/polyhavenClient.ts": {
   "feature": "polyhaven",
   "layer": "data",
-  "newPath": "src/features/polyhaven/data/polyhaven-client.repository.ts",
+  "newPath": "src/features/polyhaven/data/polyhaven.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 62,
   "usedBy": [
    "models"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/polyhavenEnv.ts": {
   "feature": "polyhaven",
@@ -11605,7 +11750,8 @@
   "usedBy": [
    "core",
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/polyhavenMaterial.ts": {
   "feature": "polyhaven",
@@ -11618,7 +11764,8 @@
    "core",
    "plans",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/polyhavenPiece.ts": {
   "feature": "polyhaven",
@@ -11631,7 +11778,8 @@
    "cars",
    "models",
    "sharing"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/presence.ts": {
   "feature": "presence",
@@ -11789,7 +11937,8 @@
   "lines": 95,
   "usedBy": [
    "garden"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/roof.ts": {
   "feature": "plans",
@@ -12272,12 +12421,13 @@
  },
  "src/lib/server/haAttributes.ts": {
   "feature": "devices",
-  "layer": "data",
-  "newPath": "src/features/devices/data/ha-attributes.gateway.ts",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/ha-attributes.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 61,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/haAutomation.ts": {
   "feature": "automations",
@@ -12291,87 +12441,95 @@
   ]
  },
  "src/lib/server/haBatch.ts": {
-  "feature": "devices",
+  "feature": "scenes",
   "layer": "data",
-  "newPath": "src/features/devices/data/ha-batch.gateway.ts",
+  "newPath": "src/features/scenes/data/ha-batch.gateway.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 42,
   "usedBy": [
    "scenes"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/server/haStates.ts": {
   "feature": "devices",
-  "layer": "data",
-  "newPath": "src/features/devices/data/ha-states.gateway.ts",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/ha-states.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 99,
   "usedBy": [
    "assist",
    "automations",
    "guests",
    "scenes"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/server/haStatesReply.ts": {
   "feature": "devices",
   "layer": "data",
-  "newPath": "src/features/devices/data/ha-states-reply.gateway.ts",
+  "newPath": "src/features/devices/data/ha-states.usecase.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 34,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/iss.ts": {
   "feature": "sky",
   "layer": "data",
-  "newPath": "src/features/sky/data/iss.service.ts",
+  "newPath": "src/features/sky/data/iss.gateway.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 73,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/mdiIcons.ts": {
-  "feature": "models",
+  "feature": "mdi-icons",
   "layer": "data",
-  "newPath": "src/features/models/data/mdi-icons.service.ts",
+  "newPath": "src/features/mdi-icons/data/mdi-iconify.gateway.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 133,
   "usedBy": [
    "mdi-icons"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/server/mdiService.ts": {
-  "feature": "models",
+  "feature": "mdi-icons",
   "layer": "data",
-  "newPath": "src/features/models/data/mdi-service.service.ts",
+  "newPath": "src/features/mdi-icons/data/mdi-icons.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 36,
   "usedBy": [
    "mdi-icons"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/server/polyhaven.ts": {
   "feature": "polyhaven",
   "layer": "data",
-  "newPath": "src/features/polyhaven/data/polyhaven.service.ts",
+  "newPath": "src/features/polyhaven/data/polyhaven.gateway.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 191,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/polyhavenService.ts": {
   "feature": "polyhaven",
   "layer": "data",
-  "newPath": "src/features/polyhaven/data/polyhaven-service.service.ts",
+  "newPath": "src/features/polyhaven/data/polyhaven-request.guard.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 33,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/replayHistory.ts": {
   "feature": "replay",
@@ -12442,7 +12600,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 135,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityBuild.ts": {
   "feature": "site",
@@ -12451,7 +12610,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 297,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityFrame.ts": {
   "feature": "site",
@@ -12460,16 +12620,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 36,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityImport.ts": {
   "feature": "site",
-  "layer": "domain",
-  "newPath": "src/features/site/domain/site-city-import.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/site/data/site-city.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityObj.ts": {
   "feature": "site",
@@ -12478,7 +12640,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 179,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityPlace.ts": {
   "feature": "site",
@@ -12487,16 +12650,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 120,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityServer.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-city-server.service.ts",
+  "newPath": "src/features/site/data/site-city.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 177,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityState.ts": {
   "feature": "site",
@@ -12505,7 +12670,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 45,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityStore.ts": {
   "feature": "site",
@@ -12514,7 +12680,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 131,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityTerrain.ts": {
   "feature": "site",
@@ -12523,16 +12690,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 68,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteCityTypes.ts": {
   "feature": "site",
   "layer": "domain",
-  "newPath": "src/features/site/domain/site-city-types.utils.ts",
+  "newPath": "src/features/site/domain/site-city.model.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 52,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteElevation.ts": {
   "feature": "site",
@@ -12541,7 +12710,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 73,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteExternal.ts": {
   "feature": "site",
@@ -12550,16 +12720,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 131,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteExternalFetch.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-external-fetch.repository.ts",
+  "newPath": "src/features/site/data/site-external.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 26,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteExternalStore.ts": {
   "feature": "site",
@@ -12568,7 +12740,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 90,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteGeom.ts": {
   "feature": "site",
@@ -12577,7 +12750,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 145,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMesh.ts": {
   "feature": "site",
@@ -12588,7 +12762,8 @@
   "lines": 15,
   "usedBy": [
    "daylight"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/siteMeshBase.ts": {
   "feature": "site",
@@ -12597,7 +12772,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshBuf.ts": {
   "feature": "site",
@@ -12606,7 +12782,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 51,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshBuildings.ts": {
   "feature": "site",
@@ -12615,7 +12792,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 182,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshCut.ts": {
   "feature": "site",
@@ -12624,7 +12802,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 63,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshGround.ts": {
   "feature": "site",
@@ -12633,7 +12812,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 117,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshPlan.ts": {
   "feature": "site",
@@ -12644,7 +12824,8 @@
   "lines": 87,
   "usedBy": [
    "daylight"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/siteMeshRoof.ts": {
   "feature": "site",
@@ -12653,7 +12834,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 137,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshTrees.ts": {
   "feature": "site",
@@ -12662,7 +12844,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 78,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteMeshWorld.ts": {
   "feature": "site",
@@ -12671,7 +12854,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 135,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteOsm.ts": {
   "feature": "site",
@@ -12680,7 +12864,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 401,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteOverture.ts": {
   "feature": "site",
@@ -12689,7 +12874,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 167,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteOvertureMerge.ts": {
   "feature": "site",
@@ -12698,25 +12884,28 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 151,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteOvertureServer.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-overture-server.service.ts",
+  "newPath": "src/features/site/data/site-overture.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 251,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/sitePhoto.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-photo.repository.ts",
+  "newPath": "src/features/site/data/site-photo.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 117,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/sitePhotoMath.ts": {
   "feature": "site",
@@ -12725,16 +12914,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 59,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteServer.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-server.service.ts",
+  "newPath": "src/features/site/data/site-data.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 177,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteState.ts": {
   "feature": "site",
@@ -12743,7 +12934,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 75,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteStore.ts": {
   "feature": "site",
@@ -12756,16 +12948,18 @@
    "advisor",
    "appliances",
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/siteTerrainServer.ts": {
   "feature": "site",
   "layer": "data",
-  "newPath": "src/features/site/data/site-terrain-server.service.ts",
+  "newPath": "src/features/site/data/site-terrain.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 153,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteTerrainShape.ts": {
   "feature": "site",
@@ -12774,7 +12968,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 65,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteTerrainTiles.ts": {
   "feature": "site",
@@ -12783,7 +12978,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 133,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/siteTiles.ts": {
   "feature": "site",
@@ -12797,12 +12993,13 @@
    "models",
    "other",
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/siteTypes.ts": {
   "feature": "site",
   "layer": "domain",
-  "newPath": "src/features/site/domain/site-types.utils.ts",
+  "newPath": "src/features/site/domain/site.model.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 180,
@@ -12815,7 +13012,8 @@
    "sky",
    "vegetation"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/siteUi.ts": {
   "feature": "site",
@@ -12827,12 +13025,13 @@
   "usedBy": [
    "plan-editor",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/sky.ts": {
   "feature": "sky",
-  "layer": "application",
-  "newPath": "src/features/sky/application/sky.store.ts",
+  "layer": "domain",
+  "newPath": "src/features/sky/domain/sky.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 231,
@@ -12848,7 +13047,8 @@
    "shell",
    "vegetation"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/skyChart.ts": {
   "feature": "sky",
@@ -12857,7 +13057,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/skyChartDraw.ts": {
   "feature": "sky",
@@ -12866,7 +13067,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 81,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/skyGradient.ts": {
   "feature": "sky",
@@ -12875,7 +13077,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 273,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/skyNoise.ts": {
   "feature": "sky",
@@ -12884,7 +13087,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 51,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/snapshotBridge.ts": {
   "feature": "sharing",
@@ -12949,7 +13153,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 15,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/stars.ts": {
   "feature": "sky",
@@ -12958,7 +13163,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 77,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/starterPlan.ts": {
   "feature": "plans",
@@ -13079,7 +13285,8 @@
   "lines": 93,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/syncStatus.ts": {
   "feature": "core",
@@ -13197,7 +13404,7 @@
  "src/lib/types.ts": {
   "feature": "plans",
   "layer": "domain",
-  "newPath": "src/features/plans/domain/types.model.ts",
+  "newPath": "src/features/plans/domain/plan.model.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 204,
@@ -13237,7 +13444,8 @@
    "walkthrough",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/useEnergy.ts": {
   "feature": "energy",
@@ -13273,7 +13481,8 @@
    "live",
    "other",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/useLive.ts": {
   "feature": "live",
@@ -13306,7 +13515,7 @@
  "src/lib/useSky.ts": {
   "feature": "sky",
   "layer": "application",
-  "newPath": "src/features/sky/application/use-sky.store.ts",
+  "newPath": "src/features/sky/application/use-sky.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 42,
@@ -13321,7 +13530,8 @@
    "vegetation",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/utilities.ts": {
   "feature": "utilities",
@@ -15404,16 +15614,17 @@
   "migrated": true
  },
  "src/lib/deviceClass.ts": {
-  "feature": "devices",
-  "layer": "domain",
-  "newPath": "src/features/devices/domain/device-class.utils.ts",
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/device-class.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W1Devices",
   "lines": 98,
   "usedBy": [
    "core"
   ],
-  "migrated": true
+  "migrated": true,
+  "reviewed": true
  },
  "src/lib/display.ts": {
   "feature": "core",

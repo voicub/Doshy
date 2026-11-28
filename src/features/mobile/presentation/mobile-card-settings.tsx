@@ -21,7 +21,7 @@ import MobileCardLook from './mobile-card-look';
 import MobileEmbedPicker from './mobile-embed-picker';
 import MobileEntityMulti from './mobile-entity-multi';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { useMobileRooms } from '@/components/ui/useMobileRooms';
+import { useMobileRooms } from '@/features/mobile/application/use-mobile-rooms';
 
 export type CardSettingsProps = {
   card: MobileCard;

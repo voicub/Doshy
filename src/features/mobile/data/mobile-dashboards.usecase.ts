@@ -1,6 +1,6 @@
 import { inject, injectable } from 'inversify';
 import type { DbScope } from '@/core/services/db/database.service.interface';
-import { parseOrderBody } from '@/lib/db/dashboards';
+import { parseOrderBody } from '@/features/plans/domain/dashboard-input.utils';
 import type { MobileDashboard, MobileSummary } from '@/features/mobile/domain/mobile-dashboard.model';
 import {
   parseMobileCreate,

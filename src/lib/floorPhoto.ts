@@ -3,7 +3,7 @@
 //
 import { isRecord } from "@/core/utils/guards.utils";
 import { turnOf } from "./trace";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 /**
  * The photo of a floor: `resourceId` is the stored, already seamless texture (a resource of kind "floor-photo"), `scaleM` the real width in metres one
@@ -11,7 +11,7 @@ import type { Plan, Room } from "./types";
  */
 export type FloorPhoto = { resourceId: string; scaleM: number; rotation: number; avg: string };
 
-/** A stored floor texture is at most 1024 x 1024 px (src/lib/floorPhotoPixels.ts): 6 MB is far above a PNG of even noisy pixels. The server (src/lib/db/resources.ts) enforces it, a plan file is checked against it. */
+/** A stored floor texture is at most 1024 x 1024 px (src/lib/floorPhotoPixels.ts): 6 MB is far above a PNG of even noisy pixels. The server (src/features/models/data/resources.sqlite.repository.ts) enforces it, a plan file is checked against it. */
 export const MAX_FLOOR_PHOTO_BYTES = 6 * 1024 * 1024;
 
 /** Metres one repeat of the texture covers. A patch of floor is a few planks or tiles wide; a whole 6 m is already a mural. */
@@ -19,7 +19,7 @@ export const SCALE_RANGE_M = { min: 0.05, max: 6 } as const;
 export const DEFAULT_SCALE_M = 0.4;
 export const DEFAULT_AVG = "#b4b4b4";
 
-const ID_RE = /^[A-Za-z0-9_-]{1,64}$/; // what the resource store accepts as an id (src/lib/db/resources.ts)
+const ID_RE = /^[A-Za-z0-9_-]{1,64}$/; // what the resource store accepts as an id (src/features/models/data/resources.sqlite.repository.ts)
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** The resource id of a stored floor texture: "floor-" and the first 24 hex digits of the SHA-256 of its bytes, so the same texture is stored once. */

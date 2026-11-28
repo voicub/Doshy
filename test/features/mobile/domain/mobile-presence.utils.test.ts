@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import {
   agoWords,
   durationWords,

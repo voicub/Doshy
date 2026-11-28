@@ -1,10 +1,10 @@
 "use client";
 import { memo, useLayoutEffect, useMemo, type RefObject } from "react";
 import type { Group } from "three";
-import { WALL_CUT_H, WALL_T } from "@/lib/geometry";
-import { elevationOf, levelIdOf } from "@/lib/levels";
-import { useStore } from "@/lib/store";
-import type { Opening, Room, Wall } from "@/lib/types";
+import { WALL_CUT_H, WALL_T } from "@/features/plans/domain/geometry.utils";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Opening, Room, Wall } from "@/features/plans/domain/plan.model";
 import type { Pick } from "./pick";
 import { entriesOf, pickIndex } from "./pickIndex";
 

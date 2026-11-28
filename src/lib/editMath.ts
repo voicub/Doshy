@@ -1,5 +1,5 @@
-import type { Def, Part } from "./catalog";
-import type { Pt } from "./types";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 type V3 = { x: number; y: number; z: number };
 

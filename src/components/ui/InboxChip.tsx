@@ -2,9 +2,9 @@
 import { ArrowCircleUpIcon, BellIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { updatesAvailable } from "@/lib/haUpdates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { freshCount, useInbox } from "./inboxStore";
-import { DEVICE_EVENT } from "./serviceActions";
+import { DEVICE_EVENT } from "@/features/devices/domain/service-actions.utils";
 import { openMaintenance } from "./maintenanceUi";
 import "./inbox.css";
 

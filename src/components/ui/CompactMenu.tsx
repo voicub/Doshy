@@ -3,11 +3,13 @@ import { BellIcon, CalendarBlankIcon, KeyboardIcon, XIcon } from "@phosphor-icon
 import { useEffect, useRef, type ReactNode } from "react";
 import { chipText, nextUp } from "@/lib/calendar";
 import { updatesAvailable } from "@/lib/haUpdates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useCalendar } from "./calendarStore";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import useRestoreFocus from "@/core/hooks/use-restore-focus";
-import { SceneControls, SkyControls } from "./CompactSky";
+import { SceneControls } from "@/app/_shell/scene-controls";
+import SeasonPreview from "@/components/ui/SeasonPreview";
+import { SkyControls } from "@/features/sky/presentation/compact-sky";
 import DisplaySettings from "./DisplaySettings";
 import { useInbox } from "./inboxStore";
 import MonoLabel from "@/core/components/ui/mono-label";
@@ -72,7 +74,7 @@ export default function CompactMenu({ actions, settings, onHelp }: { actions: Re
             <section className="cm-sec" aria-label="Scene and sky">
               <MonoLabel className="cm-title">Scene</MonoLabel>
               <SceneControls onCinema={() => { useStore.getState().setCinema(true); close(); }} />
-              <SkyControls />
+              <SkyControls seasonPreview={<SeasonPreview />} />
             </section>
           )}
           <section className="cm-sec" aria-label="Settings">

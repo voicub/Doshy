@@ -1,5 +1,5 @@
-import type { Def, Part } from "@/lib/catalog";
-import { b, cx, cy } from "@/lib/partKit";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
+import { b, cx, cy } from "@/features/catalog/domain/part-kit.utils";
 
 // Glass balcony, terrace and stair railings: tempered glass panels (see-through, reflective) in several fixings. Modules are 1.0 / 1.5 / 2.0 m long and
 // 6 cm deep like the metal "Balcony railing", so they swap one for one and line up along a balcony edge (rot 0 = run along x, front = +z).

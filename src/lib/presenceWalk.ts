@@ -1,7 +1,7 @@
 // Pure: where a person stands in a room and how they walk to another. Built on the floor grid of the robot vacuum (vacuumPath.ts): a cell is free when
 // a body of ~20 cm radius fits there, so nobody stands inside furniture or a wall, and a path only crosses a wall through a door.
 import { hash32 } from "./presence";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { CELL, findPath, makeRoute, nearestFree, type Grid, type Route } from "./vacuumPath";
 
 export const WALK_MPS = 1.1;

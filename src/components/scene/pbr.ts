@@ -1,10 +1,10 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type Material, type Texture } from "three";
-import type { PbrKind } from "@/lib/materialsPbr";
-import { NOISE_ONLY, createTileJob, type TileJob, type TileOpts } from "@/lib/pbrTiles";
+import type { PbrKind } from "@/features/polyhaven/domain/materials-pbr.utils";
+import { NOISE_ONLY, createTileJob, type TileJob, type TileOpts } from "@/features/polyhaven/domain/pbr-tiles.utils";
 import { useQuality, knobsOf } from "@/core/lib/quality.store";
 import { disposeLater } from "@/core/utils/dispose-later.utils";
 
-// Procedural PBR textures (src/lib/pbrTiles.ts draws them) as three textures: tileable (UV 0..1 = one tile of PBR_TILE_M[kind] metres), greyscale colour multiplier +
+// Procedural PBR textures (src/features/polyhaven/domain/pbr-tiles.utils.ts draws them) as three textures: tileable (UV 0..1 = one tile of PBR_TILE_M[kind] metres), greyscale colour multiplier +
 // roughness multiplier (+ tangent-space normal map). A texture is handed out at once as a neutral 2x2 placeholder and filled in by time slices (a few ms per
 // timer tick), so asking for ten kinds never freezes the scene; the same Texture objects then switch to the real pixels. Caches are keyed by kind + size + options.
 

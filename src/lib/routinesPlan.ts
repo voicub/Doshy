@@ -1,10 +1,10 @@
 // Which devices of the active plan the routine finder reads, and which motion sensor belongs to which light (the one in the same room). Pure.
 import { automationChoices } from "./automationChoices";
-import { DOMAIN_VERBS, domainOf } from "./deviceAction";
-import type { HAState } from "./ha";
+import { DOMAIN_VERBS, domainOf } from "@/features/devices/domain/device-action.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { Link } from "./routines";
 import { sceneDevices, type SceneDevice } from "./sceneDevices";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 /** Most devices and sensors read in one scan: the server accepts 150, and a plan linking more than that is read in part rather than not at all. */
 const MAX_DEVICES = 120;

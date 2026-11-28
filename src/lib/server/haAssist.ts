@@ -1,7 +1,7 @@
 import { ASSIST_TIMEOUT_MS, parseAssistRequest, parseConversation, processBody, type AssistReply, type AssistRequest } from "@/lib/assist";
 import { checkSameOrigin, readJson, reply } from "@/core/services/http/http.utils";
 import { HttpError } from "@/core/services/http/http.errors";
-import { tokenBucket } from "@/lib/modelLibrary";
+import { tokenBucket } from "@/core/utils/token-bucket.utils";
 import { readCapped } from "@/core/utils/read-capped.utils";
 import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 

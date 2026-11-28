@@ -2,12 +2,13 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef, type RefObject } from "react";
 import { Raycaster, type Group, type Intersection } from "three";
-import { CATALOG } from "@/lib/catalog";
-import { WALL_CUT_H, WALL_T } from "@/lib/geometry";
-import { elevationOf, levelIdOf } from "@/lib/levels";
-import { paintHit, paintItem, sampleHit, type PaintHit } from "@/lib/materials";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_CUT_H, WALL_T } from "@/features/plans/domain/geometry.utils";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import { paintHit, paintItem, sampleHit, type PaintHit } from "@/features/polyhaven/domain/materials.utils";
 import { usePaint } from "@/lib/paintStore";
-import { activeLevelId, useStore } from "@/lib/store";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { minPartWidth, minProxySize } from "@/lib/pickMath";
 import { rankItems } from "@/lib/pickRank";
 import { aim, readPick, type Pick } from "./pick";

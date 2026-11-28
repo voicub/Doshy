@@ -1,8 +1,8 @@
 "use client";
 import { useMemo } from "react";
-import { washdataOptions } from "@/lib/entitySuggest";
-import type { Family } from "@/lib/running";
-import { useStore } from "@/lib/store";
+import { washdataOptions } from "@/features/devices/domain/entity-suggest.utils";
+import type { Family } from "@/features/devices/domain/running.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { washdataOf } from "@/lib/washdata";
 import MonoLabel from "@/core/components/ui/mono-label";
 import { WASH_ICON } from "./washIcons";

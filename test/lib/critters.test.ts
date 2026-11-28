@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { BEHAVIOUR, BODY_N, BONE_N, O_BREATH, O_RX, O_Y, animate, critterParams, initState, outSize, standable, stepCritter, type Box, type Cfg, type CritterState, type Place } from "@/lib/critters";
 import { hashStr } from "@/core/utils/math-util.utils";
 import { buildWorld } from "@/lib/critterWorld";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 
 const dog = CATALOG.an_dog_labrador;
 const spec = dog.critter!;

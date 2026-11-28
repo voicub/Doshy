@@ -4,11 +4,11 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { useAreas } from "./haAreas";
-import { onHomeChange } from "./haHome";
-import { useHomeId } from "./useHomeId";
+import { onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
+import { useHomeId } from "@/features/homes/application/use-home-id";
 import { houseLive, pushSample, roomLive, stabilize, type HouseLive, type Line, type RoomLive } from "./live";
 import { alignAt, fetchHistory, minMaxAvg, sampleAt } from "./stats";
-import { useStore, usePoll } from "./store";
+import { useStore, usePoll } from "@/features/plans/application/plans.store";
 
 /** 5 minutes at the 3 s poll. */
 const MAX_SAMPLES = 100;

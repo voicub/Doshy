@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { withDesign } from "@/lib/designFields";
+import { withDesign } from "@/features/plans/domain/design-fields.utils";
 import { guestPlan } from "@/lib/guestPlan";
-import { splitPlanFile } from "@/lib/planFile";
-import type { Plan } from "@/lib/types";
-import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
-import { getPlan, parsePlanBody, putPlan } from "@/lib/db/plans";
+import { splitPlanFile } from "@/features/plans/domain/plan-file.utils";
+import type { Plan } from "@/features/plans/domain/plan.model";
+import { createDashboard } from "@/features/plans/data/dashboards.datasource";
+import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
+import { getPlan, putPlan } from "@/features/plans/data/plans.datasource";
+import { parsePlanBody } from "@/features/plans/domain/plan-input.utils";
 import { tempDb } from "@test/core/services/db/test-db.harness";
 
 test("maintenance history and pipes survive saving, duplication, file import and guest scrubbing", () => {

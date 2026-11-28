@@ -1,13 +1,13 @@
 import { angleAround, dragTarget, grabOffset, itemGrid, rayPlane, rayVerticalPlane, ringRotation, snapElev } from "@/lib/editMath";
 import { clearWalls, collisionWalls, settleItem, wallClearance } from "@/lib/placement";
-import { floorY, levelIdOf } from "@/lib/levels";
+import { floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { pressTarget } from "@/lib/pickRank";
-import type { Wall } from "@/lib/types";
+import type { Wall } from "@/features/plans/domain/plan.model";
 import { aimAt, controls, cursor, gizmoUnderPointer, itemOf, rankAt, st, surfaceAt, ui, type Active, type Base, type Ctx } from "./controllerCtx";
 import { showSnap } from "./controllerPlace";
 import type { Clear } from "./editStore";
 import { clsOf, familyOf, fp, snapModuleItem, type Snapped } from "./place";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 export const CLICK_PX = 4; // a press that moves less than this is a click, not a drag
 const RING_PLANE_Y = 0.09;

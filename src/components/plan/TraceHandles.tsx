@@ -1,11 +1,11 @@
 "use client";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { useRef, type PointerEvent as RPE } from "react";
-import type { Trace } from "@/lib/designTypes";
-import { useStore } from "@/lib/store";
+import type { Trace } from "@/features/plans/domain/design-types.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import { withTrace } from "@/lib/trace";
 import { dragTrace, imageToPlan, traceCorners, type DragMode } from "@/lib/traceGeom";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { PAPER } from "./BlueprintPaper";
 import { hitOf } from "./hit";
 import { ACCENT } from "./planStyle";

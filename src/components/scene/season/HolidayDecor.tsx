@@ -1,10 +1,10 @@
 "use client";
 import { useMemo } from "react";
-import { useSkySettings } from "@/lib/sky";
-import { useStore } from "@/lib/store";
-import { useSky } from "@/lib/useSky";
+import { useSkySettings } from "@/features/sky/application/sky-settings.store";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useSky } from "@/features/sky/application/use-sky";
 import { useReducedMotion } from "@/components/scene/motion";
-import { baseElevation } from "@/lib/stairs";
+import { baseElevation } from "@/features/plans/domain/stairs.utils";
 import { findAnchors } from "./anchors";
 import DecorBatch from "./decor/DecorBatch";
 import { Bats, Confetti, Fireworks, Hearts } from "./decor/Effects";

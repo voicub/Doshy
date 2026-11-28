@@ -1,4 +1,4 @@
-import type { Def, Part } from "./catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import type { Swatch } from "./palette";
 
 // Cars: one `CarSpec` (real published dimensions + a body style) becomes a catalog Def. The 3D is procedural bodywork lofted from the

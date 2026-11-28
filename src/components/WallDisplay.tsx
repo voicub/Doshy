@@ -4,14 +4,14 @@ import { useShallow } from "zustand/react/shallow";
 import { useAlerts } from "@/lib/alertsStore";
 import { createIdle, type Idle } from "@/core/utils/idle.utils";
 import { dueAt, showsScene, slideKey, start, step, tourRooms, type Cursor, type RotationInput, type Slide } from "@/lib/rotation";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { nightDim, pixelShift, startMs, WALL_EVENT, WALL_TRY_EVENT } from "@/lib/wall";
 import { cornerAzimuth, orbitRate, wallCam } from "@/lib/wallCamera";
 import { useWall } from "@/lib/wallStore";
-import { useSky } from "@/lib/useSky";
+import { useSky } from "@/features/sky/application/use-sky";
 import { useReducedMotion } from "./scene/motion";
 import { AlertSlide, ClockSlide, HouseSlide, SceneCaption } from "./wall/WallSlides";
-import { SkyTonight } from "./ui/SkyChart";
+import { SkyTonight } from "@/features/sky/presentation/sky-chart";
 import { AdvisorToday } from "./ui/AdvisorToday";
 import "./wall/wallDisplay.css";
 

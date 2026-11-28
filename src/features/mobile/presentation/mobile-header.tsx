@@ -10,7 +10,7 @@ import {
 import { useRef, useState } from 'react';
 import { PlanGlyph } from '@/components/ui/planUi';
 import { useClickAway } from '@/core/hooks/use-dismiss';
-import { homeHref } from '@/lib/homeLink';
+import { homeHref } from '@/features/homes/domain/home-link.utils';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
 import { useMobileList } from '@/features/mobile/application/use-mobile-list';
 

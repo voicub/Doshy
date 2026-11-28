@@ -2,20 +2,20 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Color, MeshStandardMaterial } from "three";
-import { WALL_T } from "@/lib/geometry";
+import { WALL_T } from "@/features/plans/domain/geometry.utils";
 import { shellWalls } from "@/lib/fences";
-import { SLAB_T, onLevel, sortedLevels } from "@/lib/levels";
-import { buildingRects, exposedEdges, isOpenAir, type Edge, type Rect, type StairSpec } from "@/lib/stairs";
-import { entrySteps, hallwayOf, hallwayPlinth } from "@/lib/hallway";
-import { useStore } from "@/lib/store";
+import { SLAB_T, onLevel, sortedLevels } from "@/features/plans/domain/levels.utils";
+import { buildingRects, exposedEdges, isOpenAir, type Edge, type Rect, type StairSpec } from "@/features/plans/domain/stairs.utils";
+import { entrySteps, hallwayOf, hallwayPlinth } from "@/features/plans/domain/hallway.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { tiledTexture } from "@/lib/textures";
-import { isBrickWall, sectionStyle } from "@/lib/materials";
+import { isBrickWall, sectionStyle } from "@/features/polyhaven/domain/materials.utils";
 import { useKnobs, type Knobs } from "@/core/lib/quality.store";
-import { WALL_SURFACE, type Surface } from "@/lib/shellLook";
+import { WALL_SURFACE, type Surface } from "@/features/plans/domain/shell-look.utils";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
 import { shellBox } from "./shellGeometry";
 import { surfaceMaterial } from "./shellMaterials";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 type PlinthStyle = "brick" | "plaster";
 const TINT: Record<PlinthStyle, string> = { brick: "#d9cfc3", plaster: "#f1efea" };

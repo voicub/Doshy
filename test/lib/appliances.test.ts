@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { CATALOG, CATEGORIES } from "@/lib/catalog";
-import { APPLIANCES } from "@/lib/catalog.appliances";
+import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
+import { APPLIANCES } from "@/features/catalog/domain/catalog-appliances.utils";
 
 const TOL = 0.006;
 const entries = Object.entries(APPLIANCES);

@@ -42,7 +42,7 @@ import MobileStylePane from './mobile-style-pane';
 import MobileTabBar from './mobile-tab-bar';
 import MobileTabsPane from './mobile-tabs-pane';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { isTypingTarget } from '@/core/components/ui/is-typing-target.utils';
+import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 
 type Tab = 'cards' | 'tabs' | 'style' | 'settings' | 'phone';
 /** What the side column shows: a tab, the kind chooser, or one card's settings. */

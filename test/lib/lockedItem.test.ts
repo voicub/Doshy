@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { commitPlan, undoStep, redoStep, type HistoryState } from "@/lib/history";
-import { checkPlan } from "@/lib/db/planDoc";
-import { getPlan, putPlan } from "@/lib/db/plans";
+import { checkPlan } from "@/features/plans/domain/plan-doc.utils";
+import { getPlan, putPlan } from "@/features/plans/data/plans.datasource";
 import { tempDb } from "@test/core/services/db/test-db.harness";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 
 const item = (extra: Partial<Item> = {}): Item => ({ id: "rug", kind: "rug", x: 1, y: 2, rot: 0, w: 2, d: 1.4, h: 0.02, ...extra });
 const plan = (items: Item[]): Plan => ({ walls: [], openings: [], rooms: [], items });

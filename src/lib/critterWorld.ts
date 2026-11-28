@@ -1,8 +1,8 @@
-import type { Def } from "./catalog";
+import type { Def } from "@/features/catalog/domain/catalog.utils";
 import { BEHAVIOUR, type Box, type CritterSpec, type Place, type Spot } from "./critters";
-import { WALL_T, roomAt } from "./geometry";
-import { levelIdOf, onLevel } from "./levels";
-import type { Item, Plan, Wall } from "./types";
+import { WALL_T, roomAt } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, onLevel } from "@/features/plans/domain/levels.utils";
+import type { Item, Plan, Wall } from "@/features/plans/domain/plan.model";
 
 // What an animal bumps into, read from the plan once per change and expressed in the animal's own (item-local) frame.
 

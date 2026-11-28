@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { formatPower, roleOf, sankeyOf, summarize, TONE_COLOR, type EnergyRole, type Sankey, type SankeyNode, type Summary } from "@/lib/flows";
 import { hasLiveSources } from "@/lib/energy";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEnergySources } from "@/lib/useEnergy";
 import EnergyInsights from "./EnergyInsights";
 import EnergySourcesSection from "./EnergySources";

@@ -1,5 +1,5 @@
 import { api, readJson, reply } from "@/core/services/http/http.utils";
-import { parseDashboardId } from "@/lib/db/dashboards";
+import { parseDashboardId } from "@/features/plans/domain/dashboard-input.utils";
 import { createLink, listLinks, parseNewLink } from "@/lib/server/guestLinks";
 
 export const runtime = "nodejs";

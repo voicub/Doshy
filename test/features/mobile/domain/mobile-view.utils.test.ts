@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import type { HAState } from '@/lib/ha';
-import { homeHref, roomFromSearch } from '@/lib/homeLink';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
+import { homeHref, roomFromSearch } from '@/features/homes/domain/home-link.utils';
 import {
   actionOf,
   ALL_CAP,

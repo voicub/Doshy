@@ -1,6 +1,7 @@
-import { NetError, ApiError, fetchResourceFile, putResource } from "@/lib/dbApi";
+import { NetError, ApiError } from "@/core/services/db/db-http.utils";
+import { fetchResourceFile, putResource } from "@/core/services/db/db-resources.utils";
 import { sha256Hex } from "@/core/utils/sha256.utils";
-import type { Trace } from "@/lib/designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { MAX_SIDE, MAX_STORED_BYTES, checkFile, fitSize, traceIdOf } from "@/lib/traceUpload";
 import { fitToView, type Rect } from "@/lib/traceGeom";
 

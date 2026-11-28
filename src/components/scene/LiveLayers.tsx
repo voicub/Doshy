@@ -23,11 +23,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { RoomLive } from "@/lib/live";
 import { useHouseLive, useLiveRooms } from "@/lib/useLive";
 import { useLiveLayer } from "@/lib/liveLayer";
-import { planBounds } from "@/lib/geometry";
-import { planOfLevel } from "@/lib/levels";
+import { planBounds } from "@/features/plans/domain/geometry.utils";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
 import { roomGroup } from "@/lib/planOps";
-import { useStore } from "@/lib/store";
-import type { Plan, Room } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 import { useReducedMotion } from "./motion";
 import { useNow } from "@/core/hooks/use-now";
 import SceneHtml from "./SceneHtml";

@@ -1,6 +1,6 @@
-import { CATALOG } from "@/lib/catalog";
-import type { HAState } from "@/lib/ha";
-import type { Plan } from "@/lib/types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import type { Cand } from "./editStore";
 
 /** Plain-words name of a pick target, plus its Home Assistant link (entity and state) when it has one. */

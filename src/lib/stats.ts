@@ -1,6 +1,6 @@
 // Pure helpers for the statistics panel and /api/ha/history. Imports only pure modules (relative, with extension).
 import { isRecord } from "@/core/utils/guards.utils";
-import { haFetch } from "./haHome";
+import { haFetch } from "@/core/services/home-assistant/ha-home.utils";
 import { within } from "@/core/utils/request-timeout.utils";
 
 type NumSeries = { kind: "num"; t: number[]; v: number[] };

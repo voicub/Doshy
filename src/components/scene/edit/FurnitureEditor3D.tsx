@@ -10,7 +10,7 @@ import PaintPicker from "./PaintPicker";
 import Proxies from "./Proxies";
 import SelectionScreen from "./SelectionScreen";
 import ViewInset from "./ViewInset";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import useForceCutaway from "./useForceCutaway";
 import useFurnitureKeys from "./useFurnitureKeys";
 import "./edit.css";

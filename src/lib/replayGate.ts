@@ -1,5 +1,5 @@
-// The one switch that makes the app read-only while the history is replayed. Pure and dependency-free (src/lib/ha.ts imports it, so it must never import the store).
-import type { HAState } from "./ha";
+// The one switch that makes the app read-only while the history is replayed. Pure and dependency-free (src/features/devices/domain/ha-state.model.ts imports it, so it must never import the store).
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { onGuestPage } from "./guestMode";
 
 export const REPLAY_OFF = "Replay mode: controls are off";

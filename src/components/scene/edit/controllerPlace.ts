@@ -1,8 +1,8 @@
 import { itemGrid, MODULE_MOUNT_H, snapTo, type Guide } from "@/lib/editMath";
 import { collisionWalls } from "@/lib/placement";
-import { floorY } from "@/lib/levels";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { floorY } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { floorAt, placing, st, ui, type Ctx, type Mods } from "./controllerCtx";
 import type { Ghost } from "./editStore";
 import { useInsets } from "./insetStore";

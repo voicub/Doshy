@@ -3,7 +3,7 @@
 // changed or deleted. `fetchHa` is `ha` from src/core/services/home-assistant/ha-server.utils.ts in production and a fake in tests, so a test can never reach a real Home Assistant.
 import { ALIAS_PREFIX, AUTOMATION_ID, automationId, buildAutomation, validateRecipe, type World } from "@/lib/automations";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";
-import { shapeStates } from "./haStates";
+import { shapeStates } from "@/features/devices/domain/ha-states.utils";
 import type { HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import type { KnownStates } from "@/lib/sceneRun";
 

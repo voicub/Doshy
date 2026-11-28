@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo } from "react";
-import { SILL_IN, SILL_OUT, mergeMeshData, sweepProfile } from "@/lib/shellDetail";
+import { SILL_IN, SILL_OUT, mergeMeshData, sweepProfile } from "@/features/plans/domain/shell-detail.utils";
 import { STONE, barMat } from "./openingParts";
 import { toGeometry } from "./shellGeometry";
 

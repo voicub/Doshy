@@ -1,7 +1,7 @@
 // The two recipes the routine finder makes: "at <time> on <days>, do <action> to <device>" and "at sunset / sunrise (plus or minus some minutes), do <action>". Checked with the
 // same rules as every other recipe and as a scene (the action goes through src/lib/sceneRun.ts: only offered services, garage doors and gates refused, numbers inside the device's
 // own limits). Pure; src/lib/automations.ts wires these into validateRecipe, describeRecipe and buildAutomation.
-import { actionCall, actionOf, actionWords, DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction";
+import { actionCall, actionOf, actionWords, DOMAIN_VERBS, domainOf, type DeviceAction } from "@/features/devices/domain/device-action.utils";
 import { isRecord } from "@/core/utils/guards.utils";
 import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
 import { checkBatch, type KnownStates } from "./sceneRun";

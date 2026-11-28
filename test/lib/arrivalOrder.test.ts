@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DEFAULT_GAP_MS, MAX_ARRIVAL_STEPS } from "@/lib/arrival";
 import { BRIGHTNESS, defaultEntrance, entranceChoices, entrancePlace, lightSpots, orderArrivalSteps } from "@/lib/arrivalOrder";
 import { HOUSE } from "./arrival.fixture";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const FRONT = { openingId: "front" };
 const order = (plan: Plan, entrance: Parameters<typeof orderArrivalSteps>[1], opts: Parameters<typeof orderArrivalSteps>[2] = {}) => orderArrivalSteps(plan, entrance, opts).map((s) => s.entity.replace("light.", ""));

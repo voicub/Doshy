@@ -1,4 +1,4 @@
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /** Run a one-off edit as a single undo step, or as part of the gesture already open. */
 export function inOneStep(fn: () => void) {

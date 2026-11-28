@@ -1,8 +1,8 @@
 "use client";
 import { memo, useEffect } from "react";
-import type { Trace } from "@/lib/designTypes";
-import type { Frame } from "@/lib/planView";
-import { useStore } from "@/lib/store";
+import type { Trace } from "@/features/plans/domain/design-types.model";
+import type { Frame } from "@/features/plans/domain/plan-view.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import TraceCalibrate from "./TraceCalibrate";
 import TraceHandles from "./TraceHandles";
 import TraceSuggestions from "./TraceSuggestions";

@@ -1,9 +1,9 @@
-import { fetchResourceFile, fetchResources, putResource } from "@/lib/dbApi";
+import { fetchResourceFile, fetchResources, putResource } from "@/core/services/db/db-resources.utils";
 import { floorPhotoIds, withoutFloorPhotos } from "@/lib/floorPhoto";
-import { fromBase64, toBase64 } from "@/lib/modelStore";
-import type { PlanFileParts } from "@/lib/planFile";
+import { fromBase64, toBase64 } from "@/core/utils/base64.utils";
+import type { PlanFileParts } from "@/features/plans/domain/plan-file.utils";
 import { FLOOR_PHOTO_NOTES, floorPhotoMimeOf, readFloorPhotos, type FloorPhotoBlocks } from "@/lib/planFloorPhotoFile";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 /** The textures the plan's rooms use, for its file; null when it uses none. A texture the server cannot give now is left out (the file is still a good plan; opening it says the photo is missing). */
 export async function floorPhotosFor(plan: Plan): Promise<FloorPhotoBlocks | null> {

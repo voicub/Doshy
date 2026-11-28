@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { Piece } from "@/lib/fitCatalog";
-import type { Pt } from "@/lib/types";
+import type { Piece } from "@/features/catalog/domain/fit-catalog.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 /** What "Does it fit here?" holds this session: the piece (a catalogue one or a custom size), how it is turned, its doors and where the ghost stands. Not saved. */
 type FitState = {

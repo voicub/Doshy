@@ -2,16 +2,16 @@
 import { WrenchIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { hudScale, hudViewport } from "@/core/lib/display.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { badgeOf, KIND_LABEL, washColor, washdataOf, washView, wordsOf } from "@/lib/washdata";
 import HudPanel from "@/core/components/ui/hud-panel";
-import type { DeviceTarget } from "./serviceActions";
+import type { DeviceTarget } from "@/features/devices/domain/service-actions.utils";
 import { washCall } from "./washUi";
 import { useDismiss } from "@/core/hooks/use-dismiss";
 import { WASH_ICON } from "./washIcons";
 import { ProgramSelect, timing, WashControls, WashFacts } from "./WashParts";
 import "./washData.css";
-import DeviceGlyph from "./DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 
 const WIDTH = 320;
 

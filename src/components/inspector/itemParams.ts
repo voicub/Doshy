@@ -1,4 +1,4 @@
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 type ParamValue = NonNullable<Item["params"]>[string];
 

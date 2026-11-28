@@ -1,8 +1,8 @@
 "use client";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { useCustom } from "@/lib/customStore";
-import { packGroups, type PackGroup } from "@/lib/pieceShareMerge";
+import { useCustom } from "@/features/catalog/application/custom.store";
+import { packGroups, type PackGroup } from "@/features/catalog/domain/piece-share-merge.utils";
 import { placedCount, removePack } from "./packApply";
 import "./sharePacks.css";
 

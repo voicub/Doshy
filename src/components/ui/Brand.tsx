@@ -1,7 +1,7 @@
 'use client';
 
-import { useHomeLabel } from '@/lib/homes';
-import PlanSwitcher from './PlanSwitcher';
+import { useHomeLabel } from '@/features/homes/application/homes.store';
+import PlanSwitcher from '@/features/plans/presentation/plan-switcher';
 import type { PlansIntent } from './planUi';
 import './Brand.css';
 import './homeChip.css';

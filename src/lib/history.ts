@@ -1,5 +1,5 @@
-import type { Plan, Sel } from "./types";
-import { withAutoVoids } from "./voids";
+import type { Plan, Sel } from "@/features/plans/domain/plan.model";
+import { withAutoVoids } from "@/features/plans/domain/voids.utils";
 
 /** Most undo steps kept. */
 export const HISTORY_LIMIT = 60;

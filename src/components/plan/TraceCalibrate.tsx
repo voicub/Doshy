@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState, type PointerEvent as RPE } from "react";
-import type { Trace } from "@/lib/designTypes";
-import type { Frame } from "@/lib/planView";
+import type { Trace } from "@/features/plans/domain/design-types.model";
+import type { Frame } from "@/features/plans/domain/plan-view.utils";
 import { imageToPlan, planToImage } from "@/lib/traceGeom";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { PAPER } from "./BlueprintPaper";
 import { ACCENT, MONO } from "./planStyle";
 import { svgPoint } from "./traceSvg";

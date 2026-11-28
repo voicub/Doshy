@@ -1,6 +1,6 @@
 "use client";
 import { CheckIcon, PauseIcon, PlayIcon, StopIcon } from "@phosphor-icons/react";
-import { ago } from "@/lib/running";
+import { ago } from "@/features/devices/domain/running.utils";
 import { durationWords, programLabel, readyAbout, remainingWords, type WashView } from "@/lib/washdata";
 import MonoLabel from "@/core/components/ui/mono-label";
 

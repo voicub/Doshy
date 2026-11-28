@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import type { Def } from "@/lib/catalog";
+import type { Def } from "@/features/catalog/domain/catalog.utils";
 import { ELEV_SNAPS, snapModule, angleAround, dragTarget, fitIso, grabOffset, itemExtent, itemGrid, rayPlane, rayVerticalPlane, ringRotation, snapAngle, snapElev, snapTo, surfaceHit } from "@/lib/editMath";
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} !~ ${b}`);

@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { firstLevelId } from "@/lib/levels";
+import { firstLevelId } from "@/features/plans/domain/levels.utils";
 import { MAX_TRIP_S, WALK_MPS, advance, spotsIn, startWalk } from "@/lib/presenceWalk";
-import type { Plan, Pt, Room } from "@/lib/types";
+import type { Plan, Pt, Room } from "@/features/plans/domain/plan.model";
 import { buildGrid, cellOf, pointAt, type Grid } from "@/lib/vacuumPath";
 
 const room = (id: string, x: number, w: number): Room => ({ id, name: id, x, y: 0, w, h: 4, floor: "wood", color: "#fff" });

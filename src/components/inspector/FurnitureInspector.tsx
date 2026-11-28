@@ -1,13 +1,13 @@
 "use client";
 import { LockSimpleIcon, LockSimpleOpenIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { CATALOG, FINISHES, type Def } from "@/lib/catalog";
-import { WALL_H } from "@/lib/geometry";
-import { levelIdOf, planOfLevel } from "@/lib/levels";
+import { CATALOG, FINISHES, type Def } from "@/features/catalog/domain/catalog.utils";
+import { WALL_H } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, planOfLevel } from "@/features/plans/domain/levels.utils";
 import { collisionWalls } from "@/lib/placement";
 import { typedItemPatch } from "@/lib/planOps";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import HudPanel from "@/core/components/ui/hud-panel";
 import NumField from "@/components/ui/NumField";
 import { Group } from "./shared";

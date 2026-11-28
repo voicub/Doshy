@@ -1,9 +1,9 @@
 "use client";
 import { ConfettiIcon, EggIcon, FlagIcon, FlowerTulipIcon, GhostIcon, GiftIcon, HeartIcon, LeafIcon, SnowflakeIcon, SparkleIcon, SunIcon, TreeEvergreenIcon, type Icon } from "@phosphor-icons/react";
 import { HOLIDAY_IDS, HOLIDAY_LABEL, SEASONS, type EasterRite, type HolidayId, type Season } from "@/lib/season";
-import { useSkySettings } from "@/lib/sky";
+import { useSkySettings } from "@/features/sky/application/sky-settings.store";
 import { useSeasonPreview } from "@/lib/seasonPreview";
-import { useSky } from "@/lib/useSky";
+import { useSky } from "@/features/sky/application/use-sky";
 import SeasonPreview from "./SeasonPreview";
 import usePopupMenu from "@/core/hooks/use-popup-menu";
 

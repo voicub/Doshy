@@ -1,9 +1,9 @@
 "use client";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { itemExtent } from "@/lib/editMath";
-import { WALL_CUT_H } from "@/lib/geometry";
-import { floorY } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
+import { floorY } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { BoxEdges, CYAN, Plate, WARN } from "./Outlines";
 import { useEditUi } from "./editStore";
 

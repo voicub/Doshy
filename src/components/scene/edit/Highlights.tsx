@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { BufferGeometry, Float32BufferAttribute } from "three";
-import { floorY, levelIdOf } from "@/lib/levels";
+import { floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { corners } from "@/lib/placement";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { clsOf } from "./place";
 import SceneHtml from "@/components/scene/SceneHtml";
 import { BoxEdges, CYAN, Plate, WARN, boxOf, type Box } from "./Outlines";

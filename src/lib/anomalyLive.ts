@@ -2,7 +2,7 @@
 // open in the middle of the night. They are cheap, so the watch re-evaluates them every minute without touching the server. Pure.
 import type { Anomaly, AnomalySeverity, RuleId, Subject } from "./anomalyTypes";
 import { clockAt, duration, hourOf, subjectName } from "./anomalyText";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 export type Live = {
   now: number;

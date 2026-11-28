@@ -1,8 +1,8 @@
 "use client";
 import type { PointerEvent as RPE, SVGProps } from "react";
-import { CATALOG } from "@/lib/catalog";
-import { isRoundPillar, type PillarPreset } from "@/lib/pillars";
-import type { Item, Pt } from "@/lib/types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { isRoundPillar, type PillarPreset } from "@/features/plans/domain/pillars.utils";
+import type { Item, Pt } from "@/features/plans/domain/plan.model";
 import { LINE, PAPER } from "./BlueprintPaper";
 import { TOUCH_HIT, hitOf } from "./hit"; // a pillar is a small target, so a finger gets at least this much to grab
 import { ACCENT, MONO } from "./planStyle";

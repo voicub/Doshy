@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { addLampsAlong, lampPreview, MAX_LAMPS } from "@/lib/lineLights";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const empty: Plan = { walls: [], openings: [], rooms: [], items: [] };
 const ids = () => {

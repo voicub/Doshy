@@ -11,12 +11,12 @@ import {
   type DayResult,
   type Scheduler,
 } from '@/lib/daylightRun';
-import { elevationOf, levelIdOf } from '@/lib/levels';
+import { elevationOf, levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { neighboursOf } from '@/lib/daylightNeighbours';
-import { useSiteState } from '@/lib/siteStore';
-import type { Plan, Room } from '@/lib/types';
-import { useStore } from '@/lib/store';
+import { useSiteState } from '@/features/site/application/site.store';
+import type { Plan, Room } from '@/features/plans/domain/plan.model';
+import { useStore } from '@/features/plans/application/plans.store';
 
 export type DayState = {
   status: 'idle' | 'running' | 'ready';

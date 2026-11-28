@@ -7,11 +7,11 @@ import { ENERGY_COLORS, flowLines, hasLiveSources, sourceStatus, type EnergyNow,
 import { arcPoints, energyLayout } from "@/lib/energyLayout";
 import { intensity, formatPower, isIdle, makePath, pointAt, pulseOf, smoothTo, type Path, type Pulse } from "@/lib/flows";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
-import { levelIdOf } from "@/lib/levels";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
 import { useLiveLayer } from "@/lib/liveLayer";
 import type { V3 } from "@/core/utils/math-util.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEnergy, useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useLiveRooms } from "@/lib/useLive";
 import CarEvRing from "./CarEvRing";

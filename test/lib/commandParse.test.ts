@@ -4,7 +4,7 @@ import { parseCommand, type CommandContext, type Reply } from "@/lib/commandPars
 import { contacts, sceneDevices } from "@/lib/sceneDevices";
 import { PLAN, STATES } from "./scene.fixture";
 import { checkBatch } from "@/lib/sceneRun";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 const ctx = (over: Partial<CommandContext> = {}, states: Record<string, HAState> = STATES): CommandContext => ({
   rooms: PLAN.rooms.map((r) => ({ id: r.id, name: r.name, tempEntity: r.tempEntity })),

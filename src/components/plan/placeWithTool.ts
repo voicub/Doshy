@@ -1,6 +1,6 @@
 import type { PointerEvent as RPE } from "react";
-import { addPillar } from "@/lib/pillars";
-import { useStore } from "@/lib/store";
+import { addPillar } from "@/features/plans/domain/pillars.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { uid } from "@/core/utils/uid.utils";
 import { groundDown } from "./groundTool";
 import { linesDown, linesPoint } from "./linesTool";

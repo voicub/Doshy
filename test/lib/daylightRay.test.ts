@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { planSun } from "@/lib/daylight";
 import { buildScene, lets, neighbourOf, relevantPanels, sunReaches, SAMPLE_LIFT, type Neighbour } from "@/lib/daylightRay";
-import type { Opening, Plan, Wall } from "@/lib/types";
+import type { Opening, Plan, Wall } from "@/features/plans/domain/plan.model";
 
 // A 4 x 4 m room (0..4 both ways), walls on its edges, the south wall at y = 4. A window 2 m wide (x 1..3) sits in it, sill 0.9, top 2.1.
 const wall = (id: string, ax: number, ay: number, bx: number, by: number, over: Partial<Wall> = {}): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster", ...over });

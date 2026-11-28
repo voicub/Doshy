@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { CAR_BODY_TYPES, CAR_COLORS, carDef, carSpec, finishOf, paintHex } from "@/lib/cars";
 import { CAR_TABLE } from "@/lib/cars.data";
-import { CARS } from "@/lib/catalog.cars";
+import { CARS } from "@/features/catalog/domain/catalog-cars.utils";
 
 const specs = CAR_TABLE.map(carSpec);
 const HEX = /^#[0-9a-f]{6}$/i;

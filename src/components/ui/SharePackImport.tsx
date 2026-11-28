@@ -1,11 +1,11 @@
 "use client";
 import { ArrowCounterClockwiseIcon, FolderOpenIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import type { CustomPiece } from "@/lib/customCatalog";
-import { useCustom } from "@/lib/customStore";
+import type { CustomPiece } from "@/features/catalog/domain/custom-catalog.utils";
+import { useCustom } from "@/features/catalog/application/custom.store";
 import { errorMessage } from "@/core/utils/guards.utils";
-import type { PackResult } from "@/lib/pieceShare";
-import { findConflicts, packTag, planImport, type Choice, type ModelState } from "@/lib/pieceShareMerge";
+import type { PackResult } from "@/features/catalog/domain/piece-share.utils";
+import { findConflicts, packTag, planImport, type Choice, type ModelState } from "@/features/catalog/domain/piece-share-merge.utils";
 import { applyImport, modelStates, readPackFile, type Added } from "./packApply";
 import SharePackPreview from "./SharePackPreview";
 import "./sharePacks.css";

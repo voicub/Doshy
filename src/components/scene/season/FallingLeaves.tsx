@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Color, DoubleSide, InstancedMesh, MeshLambertMaterial, Object3D, PlaneGeometry, SRGBColorSpace } from "three";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import { live } from "@/components/scene/skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 import { clamp } from "@/core/utils/math-util.utils";
 
 const KINDS = 4; // maple, oak, birch, elm: one instanced mesh each

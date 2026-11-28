@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { displayUnit, entityHpa, formatChange, formatPressure, fromHpa, PRESSURE_PREFS, seaLevelFromStation, tendencyArrow, trend3h, type Sample } from "@/lib/pressure";
 import { pressureSamples } from "@/lib/pressureHistory";
 import { usePressurePrefs } from "@/lib/pressureStore";
 import { homeAltitude } from "@/lib/pressurePrefs";
-import { useSiteState } from "@/lib/siteStore";
+import { useSiteState } from "@/features/site/application/site.store";
 import { useDisplay } from "@/core/lib/display.store";
 import { fetchHistory } from "@/lib/stats";
 import Sparkline from "./Sparkline";

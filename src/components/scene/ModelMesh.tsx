@@ -1,9 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Def } from "@/lib/catalog";
-import { kindLabel } from "@/lib/customCatalog";
-import "@/lib/customStore"; // registers the user's pieces in CATALOG before any item draws
-import { acquireModel, instanceOf, releaseModel, type Template } from "@/lib/modelLoad";
+import type { Def } from "@/features/catalog/domain/catalog.utils";
+import { kindLabel } from "@/features/catalog/domain/custom-catalog.utils";
+import "@/features/catalog/application/custom.store"; // registers the user's pieces in CATALOG before any item draws
+import { getInjection } from "@/core/di/container";
+import { instanceOf } from "@/features/models/domain/model-load.utils";
+import type { Template } from "@/features/models/domain/model-template.model";
+import type { IModelTemplates } from "@/features/models/domain/model-templates.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
 
 /**
  * What an item shows for a custom piece that is not plain shapes: the imported 3D model once it has loaded (every placed copy shares
@@ -17,10 +21,11 @@ export function useModelNode(def: Def, kind: string): { node: ReactNode; missing
   useEffect(() => {
     if (!id) return;
     let live = true;
-    void acquireModel(id).then((tpl) => live && setLoaded({ id, tpl }));
+    const templates = getInjection<IModelTemplates>(MODELS_TYPES.ModelTemplates);
+    void templates.acquire(id).then((tpl) => live && setLoaded({ id, tpl }));
     return () => {
       live = false;
-      releaseModel(id);
+      templates.release(id);
     };
   }, [id]);
 

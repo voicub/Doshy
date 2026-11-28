@@ -1,6 +1,6 @@
 // Distances, polygon area and perimeter, and the numbers a room label carries. Pure.
 // Everything is metric (the app has no units setting): the three `format*` helpers are the one place a future setting would plug in.
-import type { Plan, Pt, Room } from "./types";
+import type { Plan, Pt, Room } from "@/features/plans/domain/plan.model";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 /** A distance the Ruler kept for this session (not saved in the plan): `level` is the level it was measured on. */

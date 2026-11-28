@@ -2,9 +2,9 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { addLevelTo, buildingExtent, createRoomWalls, doorSwingBlockers, hingeForHand, hingeHand, moveRoomWithContents, openingEnd, openingStart, outwardFacing, overlappingLevels, removeLevelFrom, resizeRoom, resizeWall, roomGroup, setBuildingTypeIn, setRoofIn, tFromEnd, tFromStart, typedItemPatch, updateLevelIn, wallSides, withDefaultLevels } from "@/lib/planOps";
 import { collisionWalls } from "@/lib/placement";
-import { starterPlan } from "@/lib/starterPlan";
-import { WALL_T, projectOnWall, wallLen } from "@/lib/geometry";
-import type { Item, Plan, Pt, Room, Wall } from "@/lib/types";
+import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
+import { WALL_T, projectOnWall, wallLen } from "@/features/plans/domain/geometry.utils";
+import type { Item, Plan, Pt, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, x1: number, y1: number, x2: number, y2: number): Wall => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster" });
 const room = (id: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name: id, x, y, w, h, color: "#fff", floor: "wood", ...extra });

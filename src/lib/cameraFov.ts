@@ -1,6 +1,6 @@
-import { levelIdOf, onLevel } from "./levels";
+import { levelIdOf, onLevel } from "@/features/plans/domain/levels.utils";
 import { clamp } from "@/core/utils/math-util.utils";
-import type { Item, Plan, Pt } from "./types";
+import type { Item, Plan, Pt } from "@/features/plans/domain/plan.model";
 
 /** Friendly views of a camera: how wide it sees and how far. Item.params `fov` (degrees) and `range` (metres) hold the numbers. */
 export const FOV_PRESETS = [

@@ -9,7 +9,37 @@ const toRepoPath = (context) => {
 };
 
 /** The plan store is the shared kernel: every feature works on the plan, so every feature may import it (docs/architecture.md, hot spots). */
-const SHARED_KERNEL = new Set(['src/features/plans/application/plans.store']);
+const SHARED_KERNEL = new Set([
+  // catalog: the owner's own pieces (read and changed by plan files, sharing, the guest view, credits), a piece thumbnail and the 3D drawing of a piece's parts
+  'src/features/catalog/application/custom.store',
+  'src/features/catalog/presentation/pack-thumb',
+  'src/features/catalog/presentation/item-parts',
+  // plans: the plan store, the plan on screen (id, list, switching) and the small plan controls other surfaces embed
+  'src/features/plans/application/plans.store',
+  'src/features/plans/application/active-plan.store',
+  'src/features/plans/presentation/level-switcher',
+  'src/features/plans/presentation/level-view-toggle',
+  'src/features/plans/presentation/plan-switcher',
+  'src/features/plans/presentation/room-isolate',
+  // devices: the icon of a device (the manual, Home Assistant or domain choice) is the same on cards, markers, room rows and the mobile cards
+  'src/features/devices/presentation/device-glyph',
+  // sky: the live sky (useSky) and the owner's sky choices are read by the scene, vegetation, weather, daylight and the HUD
+  'src/features/sky/application/use-sky',
+  'src/features/sky/application/sky-settings.store',
+  // homes: which Home Assistant is on screen, its names, and the two plan-manager pieces (HomePick, HomesManager) the plans UI embeds
+  'src/features/homes/application/homes.store',
+  'src/features/homes/application/use-home-id',
+  'src/features/homes/presentation/home-pick',
+  'src/features/homes/presentation/homes-manager',
+  // mdi-icons: the icon drawings every device marker needs, and the glyph that draws them
+  'src/features/mdi-icons/application/mdi.store',
+  'src/features/mdi-icons/application/use-mdi-icon',
+  'src/features/mdi-icons/presentation/mdi-glyph',
+  // site: what the surroundings state (the place and its data) and the two scene switches other features read
+  'src/features/site/application/site.store',
+  'src/features/site/application/site-align.store',
+  'src/features/site/application/site-block.store',
+]);
 
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;
 

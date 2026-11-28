@@ -4,7 +4,7 @@ import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useEffect, useMemo, useRef } from "react";
 import { Color, Euler, Matrix4, Quaternion, Vector3, type InstancedMesh } from "three";
 import { fireworksOn } from "@/lib/season";
-import { live } from "@/components/scene/skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 import type { Anchors } from "@/components/scene/season/anchors";
 import Sparks, { type SparkStep } from "@/components/scene/season/Sparks";
 import { clamp } from "@/core/utils/math-util.utils";

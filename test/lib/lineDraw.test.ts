@@ -3,7 +3,7 @@ import { test } from 'vitest';
 import { fenceDefaults } from "@/lib/fences";
 import { addFenceLine, drawnPathFields, duplicatePath } from "@/lib/lineDraw";
 import { PATH_KINDS } from "@/lib/lineKinds";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const empty: Plan = { walls: [], openings: [], rooms: [], items: [] };
 const ids = () => {

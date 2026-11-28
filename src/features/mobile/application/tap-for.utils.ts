@@ -1,5 +1,5 @@
 'use client';
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { actionOf, isShut, nameOf, stateWords } from '@/features/mobile/domain/mobile-view.utils';
 import { coverDo, runHaScene, toggle } from './mobile-actions.store';
 

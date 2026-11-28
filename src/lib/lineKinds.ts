@@ -1,7 +1,7 @@
-import type { FloorKind, GroundEdge, GroundPath, PavementSides, RoadMarks } from "./types";
+import type { FloorKind, GroundEdge, GroundPath, PavementSides, RoadMarks } from "@/features/plans/domain/plan.model";
 
 // What the Garden lines tool can draw. One gesture (click points, double-click to finish) makes one of four things, by family:
-//   road, walkway -> a ground path (src/lib/ground.ts GroundPath) with road options;  fence -> a chain of garden walls (the styles of src/lib/fences.ts FENCE_STYLES, named in src/lib/materials.ts WALLS);
+//   road, walkway -> a ground path (src/lib/ground.ts GroundPath) with road options;  fence -> a chain of garden walls (the styles of src/lib/fences.ts FENCE_STYLES, named in src/features/polyhaven/domain/materials.utils.ts WALLS);
 //   lights -> catalog lamps spaced evenly along the line (src/lib/lineLights.ts), each an ordinary item that can be linked to a light.
 // This file is only the menu: what each kind is called and what it starts as. The drawing, the 3D look and the plan symbols live elsewhere.
 

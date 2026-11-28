@@ -1,22 +1,22 @@
 "use client";
 import { Marker } from "./DeclutterLayer";
 import { ListBulletsIcon } from "@phosphor-icons/react";
-import { useRoomSheet } from "@/components/ui/roomSheetStore";
+import { useRoomSheet } from "@/core/components/ui/room-sheet.store";
 import { useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { useFrame } from "@react-three/fiber";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import type { MeshStandardMaterial } from "three";
 import { isOn } from "@/lib/light";
-import { roomItems, roomLightEntities } from "@/lib/rooms";
-import { useStore } from "@/lib/store";
+import { roomItems, roomLightEntities } from "@/features/plans/domain/rooms.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useLiveRooms } from "@/lib/useLive";
 import { tiledTexture } from "@/lib/textures";
-import { FLOORS, floorOf } from "@/lib/materials";
+import { FLOORS, floorOf } from "@/features/polyhaven/domain/materials.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import { FLOOR_SURFACE } from "@/lib/shellLook";
-import { levelIdOf } from "@/lib/levels";
-import { activeVoids, holesIn } from "@/lib/voids";
-import type { Room } from "@/lib/types";
+import { FLOOR_SURFACE } from "@/features/plans/domain/shell-look.utils";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { activeVoids, holesIn } from "@/features/plans/domain/voids.utils";
+import type { Room } from "@/features/plans/domain/plan.model";
 import { useHoledSlab } from "./holedSlab";
 import { shellBox, useMetricUv } from "./shellGeometry";
 import { surfaceProps } from "./shellMaterials";
@@ -35,7 +35,7 @@ export default function RoomFloor({ room }: { room: Room }) {
   const kind = floorOf(room);
   const def = FLOORS[kind];
   const k = useKnobs();
-  const materialLook = useMaterialLook(room.floorMaterial); // a Poly Haven texture (src/lib/materialRef.ts): worn exactly like a floor photo, and wins over one
+  const materialLook = useMaterialLook(room.floorMaterial); // a Poly Haven texture (src/features/polyhaven/domain/material-ref.utils.ts): worn exactly like a floor photo, and wins over one
   const photoLook = useFloorPhoto(room.floorMaterial ? undefined : room.floorPhoto); // a photo of the real floor: the colour at Eco and Light, the picture at Balanced and above (src/lib/floorPhoto.ts)
   const photo = materialLook ?? photoLook; // whichever picture floor the room wears
   const surf = !photo && k.textures > 0 ? FLOOR_SURFACE[kind] : undefined; // kinds without a PBR look keep the voxel texture at every tier

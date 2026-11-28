@@ -1,12 +1,12 @@
 // Pure: the Cut-away switch's automatic state. With Cut-away off the walls that face the camera are cut low (so you see into the rooms) and the walls behind them stand
 // at full height. Which is which depends on the horizontal direction the camera looks from, so this file turns (plan, storey, azimuth) into a cut / tall answer per wall.
 // 3D side: src/components/scene/facingState.ts, WallMesh, ItemMesh, DeclutterLayer.
-import { isPillar } from "./catalog";
+import { isPillar } from "@/features/catalog/domain/catalog.utils";
 import { isFence } from "./fences";
-import { projectOnWall, roomAt, wallLen } from "./geometry";
-import { levelIdOf } from "./levels";
-import { isOutdoorFloor } from "./materials";
-import type { Item, Plan, Room, Wall } from "./types";
+import { projectOnWall, roomAt, wallLen } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { isOutdoorFloor } from "@/features/polyhaven/domain/materials.utils";
+import type { Item, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 /** How a wall is drawn while Cut-away is automatic. */
 export type WallCut = "cut" | "tall";
@@ -16,7 +16,7 @@ export type WallCut = "cut" | "tall";
  * - A wall on the outside of the building (a room on one side, none or open air on the other) is cut when its OUTWARD face looks at the camera (c > CUT_DOT): it is
  *   the near wall, and it would hide the rooms. The walls on the far side, and walls seen edge-on, stand: they are the backdrop.
  * - A wall inside the building (rooms on both sides) has no outside; whichever of its faces looks at the camera hides the room behind it, so it is cut when |c| > CUT_DOT.
- *   Walls seen edge-on (|c| small) hide nothing and stand, as Room mode's far walls do (src/lib/roomIsolate.ts, NEAR_DOT). From each isometric corner this cuts every
+ *   Walls seen edge-on (|c| small) hide nothing and stand, as Room mode's far walls do (src/features/plans/domain/room-isolate.utils.ts, NEAR_DOT). From each isometric corner this cuts every
  *   inner wall and the two outer walls toward the camera, so the whole plan can be seen into over the two tall walls at the back.
  * - A free-standing wall with no room on either side is treated like an inner wall. Fences, hedges and garden walls are not building walls: they get no answer.
  * - A pillar (column, plumbing riser: `Def.pillar`) has no faces, so it behaves like an outside wall at the place where it stands: c is its offset from the building's

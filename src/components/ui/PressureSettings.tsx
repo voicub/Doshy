@@ -1,10 +1,10 @@
 "use client";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useDisplay } from "@/core/lib/display.store";
 import { PRESSURE_PREFS, isPressureEntity, isPressurePref } from "@/lib/pressure";
 import { ALTITUDE_RANGE, homeAltitude } from "@/lib/pressurePrefs";
 import { usePressurePrefs } from "@/lib/pressureStore";
-import { useSiteState } from "@/lib/siteStore";
+import { useSiteState } from "@/features/site/application/site.store";
 import Segmented from "@/core/components/ui/segmented";
 
 export default function PressureSettings() {

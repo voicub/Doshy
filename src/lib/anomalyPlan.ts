@@ -3,9 +3,9 @@
 // Battery sensors are rarely linked themselves, so the battery that belongs to a linked device (`sensor.hall_motion_battery` for `binary_sensor.hall_motion`) is found by name. Pure.
 import { linksOf, type Link } from "./alerts";
 import { HISTORY_KINDS, type Kind, type Subject } from "./anomalyTypes";
-import { domainOf, type HAState } from "./ha";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 import { ENTITY_ID } from "./timeline";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 /** History is read for at most this many numeric sensors (the server takes 100). */
 export const MAX_WATCHED = 80;

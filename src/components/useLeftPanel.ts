@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useRoutinesUi } from "./ui/routinesUi";
 import { MAINTENANCE_EVENT, useMaintenanceUi } from "./ui/maintenanceUi";
 import { isRecord } from "@/core/utils/guards.utils";

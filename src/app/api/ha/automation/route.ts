@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { refuse } from "@/core/services/http/http.utils";
 import { isRecord } from "@/core/utils/guards.utils";
 import { haFailure, haFetchFor } from "@/core/services/home-assistant/ha-server.utils";
-import { tokenBucket } from "@/lib/modelLibrary";
+import { tokenBucket } from "@/core/utils/token-bucket.utils";
 import { createAutomation, deleteAutomation, listAutomations, setEnabled, type AutomationReply } from "@/lib/server/haAutomation";
 
 export const runtime = "nodejs";

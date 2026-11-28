@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { HISTORY_LIMIT, beginEdit, commitPlan, endEdit, keepSel, redoStep, undoStep, type HistoryState } from "@/lib/history";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const plan = (n: number): Plan => ({ walls: [], openings: [], rooms: [], items: Array.from({ length: n }, (_, i) => ({ id: `i${i}`, kind: "k", x: 0, y: 0, rot: 0, w: 1, d: 1, h: 1 })) });
 const fresh = (): HistoryState => ({ plan: plan(0), past: [], future: [], gesture: false });

@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { roomPerimeter } from "@/lib/measure";
 import { wallFaces } from "@/lib/measureWalls";
-import type { Plan, Room } from "@/lib/types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 import { DimLine } from "./Dimensions";
 import { useMeasureSettings } from "./measureUi";
 

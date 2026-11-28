@@ -2,8 +2,8 @@
 import { useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Group, type MeshPhysicalMaterial } from "three";
-import { WALL_CUT_H } from "@/lib/geometry";
-import { frameColor, styleOf } from "@/lib/openings";
+import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
+import { frameColor, styleOf } from "@/features/plans/domain/openings.utils";
 import { AJAR, ArchRing, BAR, Bar, DOOR_OPEN, Leaf, Slide, Spandrels, STONE, WOOD, archRise, useGlass, type StyleProps } from "./openingParts";
 import DoorLeafDetail from "./DoorLeafDetail";
 import { useKnobs } from "@/core/lib/quality.store";

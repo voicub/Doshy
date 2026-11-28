@@ -1,15 +1,15 @@
 import type { RootState } from "@react-three/fiber";
 import { Raycaster, Vector2, type Object3D } from "three";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { onGuestPage } from "@/lib/guestMode";
-import { TOGGLEABLE, domainOf } from "@/lib/ha";
-import { levelIdOf } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { TOGGLEABLE, domainOf } from "@/features/devices/domain/ha-state.model";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import type { WalkAim } from "@/lib/walkStore";
 import { curtainLayers, curtainRig, isWindowCurtain } from "@/lib/curtain";
 import { washdataOf } from "@/lib/washdata";
-import { CURTAIN_EVENT } from "@/components/ui/serviceActions";
-import { openDevice } from "@/components/scene/itemGesture";
+import { CURTAIN_EVENT } from "@/features/devices/domain/service-actions.utils";
+import { openDevice } from "@/features/devices/presentation/item-gesture.utils";
 
 /** How far a device can be reached with the crosshair (the E key, a click while the mouse is captured) and with a finger or the mouse pointer (m). */
 export const REACH_CROSSHAIR = 3.5;
@@ -65,7 +65,7 @@ export function createPicker(get: () => RootState, level: () => string): Picker 
 
 type Use = "toggle" | "curtain" | "card" | "none";
 
-/** What a tap on this piece does in the isometric view (src/components/scene/itemPointer.ts): a window curtain with a cover opens its curtain card, a camera or a washer its card, a toggleable device switches, and anything else linked has its card opened by a long press (here: by the tap). A guest's link carries no devices: nothing. */
+/** What a tap on this piece does in the isometric view (src/features/devices/presentation/item-pointer.utils.ts): a window curtain with a cover opens its curtain card, a camera or a washer its card, a toggleable device switches, and anything else linked has its card opened by a long press (here: by the tap). A guest's link carries no devices: nothing. */
 function usageOf(itemId: string): { use: Use; entity?: string } {
   const s = useStore.getState();
   const item = s.plan.items.find((i) => i.id === itemId);

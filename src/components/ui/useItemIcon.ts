@@ -1,9 +1,10 @@
 'use client';
-import { iconChoice } from '@/lib/mdiAuto';
-import { useIconSettings, useMdiIcon } from '@/lib/mdiStore';
-import type { MdiIcon } from '@/lib/mdi';
-import { useStore } from '@/lib/store';
-import type { Item } from '@/lib/types';
+import { iconChoice } from '@/features/mdi-icons/domain/mdi-auto.utils';
+import { useIconSettings } from '@/features/mdi-icons/application/mdi.store';
+import { useMdiIcon } from '@/features/mdi-icons/application/use-mdi-icon';
+import type { MdiIcon } from '@/features/mdi-icons/domain/mdi.utils';
+import { useStore } from '@/features/plans/application/plans.store';
+import type { Item } from '@/features/plans/domain/plan.model';
 
 /**
  * The Material Design drawing for a linked item's marker, or undefined when the marker should keep the dashboard's own icon: the owner's pick of one of Doshy's icons, "Doshy's own" in the

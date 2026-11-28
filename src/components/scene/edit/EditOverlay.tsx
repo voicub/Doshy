@@ -1,7 +1,7 @@
 "use client";
 import { ArrowsClockwiseIcon, BrowserIcon, CubeIcon, SquaresFourIcon, type Icon } from "@phosphor-icons/react";
-import { CATALOG } from "@/lib/catalog";
-import { useStore } from "@/lib/store";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useVp } from "@/core/hooks/use-vp";
 import { useEditUi, type Preset } from "./editStore";
 import FlowPanel from "./FlowPanel";

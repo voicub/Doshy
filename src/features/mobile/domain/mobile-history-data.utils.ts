@@ -1,7 +1,7 @@
 // History for the mobile charts (docs/mobile.md, "Charts"): the ranges a card offers, Home Assistant's history shaped into drawable series, a small cache that
 // shares one request between cards and never asks for the same data more than once a minute, and the sentence a screen reader gets. Pure and injectable
 // (the loader and the clock are arguments), so test/features/mobile/domain/mobile-history-data.utils.test.ts runs it without a network.
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { minMaxAvg, trendOf } from '@/lib/charts';
 import { shortNumber, withUnit } from './mobile-view.utils';
 import { HOUR, isNumeric, numericSteps, type Series } from '@/lib/stats';

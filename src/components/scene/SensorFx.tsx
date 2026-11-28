@@ -8,19 +8,20 @@ import {
 } from "@phosphor-icons/react";
 import { useMemo, useRef } from "react";
 import { AdditiveBlending, MathUtils, type Mesh, type MeshBasicMaterial, type SpriteMaterial } from "three";
-import type { Def } from "@/lib/catalog";
-import { WALL_CUT_H } from "@/lib/geometry";
+import type { Def } from "@/features/catalog/domain/catalog.utils";
+import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
 import { classify } from "@/lib/placement";
-import { runLabel } from "@/lib/running";
-import type { SensorIcon, SensorInfo } from "@/lib/sensors";
+import { runLabel } from "@/features/devices/domain/running.utils";
+import type { SensorIcon, SensorInfo } from "@/features/devices/domain/sensors.utils";
 import { glowTexture } from "@/lib/textures";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { useReducedMotion } from "./motion";
-import DeviceGlyph from "@/components/ui/DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 import { useNow } from "@/core/hooks/use-now";
 import { Marker } from "./DeclutterLayer";
 import Stream, { type StreamDrive, type StreamShape } from "./Stream";
-import { useItemLive, type RunLive } from "./useItemLive";
+import { useItemLive } from "@/features/devices/application/use-item-live";
+import type { RunLive } from "@/features/devices/domain/item-live.model";
 import "./SensorFx.css";
 
 const ICONS: Record<SensorIcon, Icon> = {

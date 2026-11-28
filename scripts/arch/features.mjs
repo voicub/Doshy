@@ -121,10 +121,7 @@ export const RULES = [
     'polyhaven',
     /^(lib\/(server\/)?polyhaven|components\/ui\/(poly-haven|hdri-picker)|components\/scene\/hdri|components\/ui\/material-browse|lib\/(pbr|material))/,
   ),
-  R(
-    'models',
-    /^(lib\/(model-|server\/mdi)|components\/(model-import|real-model|poly-haven-model))/,
-  ),
+  R('models', /^lib\/model-/),
   R(
     'mdi-icons',
     /^(lib\/(mdi|server\/mdi)|components\/ui\/(mdi|icon-settings)|components\/inspector\/(mdi|icon))/,
@@ -370,48 +367,48 @@ export const WAVES = [
 
 /** The shared files several features touch, with who decides. File is a legacy path; the owner moves it in the wave of its feature. */
 export const HOTSPOTS = {
-  'src/lib/store.ts': [
+  'src/features/plans/application/plans.store.ts': [
     'plans',
     'W1',
     'The one zustand store of the plan document and the editor. Moves to plans/application/plans.store.ts and is the only application file other features may import (shared kernel, allowlisted in arch/imports). Split slices only inside plans; consumers use selectors, never reach for fields another feature owns.',
   ],
-  'src/lib/types.ts': [
+  'src/features/plans/domain/plan.model.ts': [
     'plans',
     'W1',
     'Plan, Room, Item, Wall types: becomes plans/domain/plan.model.ts. Other features import it freely (domain contract). A type only one feature uses moves to that feature; never add feature fields here, add them next to the feature and read them with a default (saved plans must keep loading).',
   ],
-  'src/lib/levels.ts': ['plans', 'W1', 'Level maths: plans/domain.'],
-  'src/lib/geometry.ts': [
+  'src/features/plans/domain/levels.utils.ts': ['plans', 'W1', 'Level maths: plans/domain.'],
+  'src/features/plans/domain/geometry.utils.ts': [
     'plans',
     'W1',
     'Wall and room geometry: plans/domain (the site feature keeps its own geo helpers).',
   ],
-  'src/lib/ha.ts': [
+  'src/features/devices/domain/ha-state.model.ts': [
     'devices',
     'W1',
     'Browser side Home Assistant types and calls (HAState, fetchStates, toggle, callService). HAState becomes devices/domain/ha-state.model.ts; the calls become devices/data/ha-states.http.repository.ts behind an interface.',
   ],
-  'src/lib/haHome.ts': [
+  'src/core/services/home-assistant/ha-home.utils.ts': [
     'homes',
     'W1',
-    'The home the browser is looking at, and haFetch which adds its header. core defines the port (IHomeScope + haFetch in src/core/services/home-assistant), homes binds the adapter; features keep calling haFetch.',
+    'The home the browser is looking at, and haFetch which adds its header. core defines the port (IHomeScope) and haFetch, currentHome, onHomeChange, pinHome in src/core/services/home-assistant/ha-home.utils.ts, homes binds the adapter (home-scope.service.ts) and the composition root hands it over with bindHomeScope; features keep calling haFetch.',
   ],
-  'src/lib/dbClient.ts': [
+  'src/features/plans/application/plan-sync.service.ts': [
     'plans',
     'W1',
     'The plan sync engine (764 lines): split into plans/data/plans.http.repository.ts (calls), plans/application/plan-sync.store.ts (state machine) and domain merge utils (dbMerge). The other dbApi/dbStash helpers go with it.',
   ],
-  'src/lib/catalog.ts': [
+  'src/features/catalog/domain/catalog.utils.ts': [
     'catalog',
     'W1',
     'The catalog registry and kind ids: kind ids and sizes never change (golden test).',
   ],
-  'src/lib/materials.ts': [
+  'src/features/polyhaven/domain/materials.utils.ts': [
     'polyhaven',
     'W1',
     'Floor and wall material definitions used by plans, scene and inspectors: polyhaven/domain.',
   ],
-  'src/lib/sky.ts': [
+  'src/features/sky/domain/sky.utils.ts': [
     'sky',
     'W1',
     'Sun position and sky colours: sky/domain, imported by scene, vegetation, daylight.',

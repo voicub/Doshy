@@ -1,5 +1,5 @@
 // "Restore previous": what a device was doing before a scene touched it, as the steps that put it back. Pure.
-import { domainOf, type HAState } from "./ha";
+import { domainOf, type HAState } from "@/features/devices/domain/ha-state.model";
 import { stepOf, type SceneStep } from "./scenes";
 
 /** The state of every device a list of steps will touch, copied now (a scene or script cannot be undone, so those are left out). */

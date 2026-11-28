@@ -1,5 +1,5 @@
 // From one device's state changes to "what the person did, and when": a light turned on, curtains closed, a thermostat set to 19. Pure.
-import { DOMAIN_VERBS, domainOf, type DeviceAction } from "./deviceAction";
+import { DOMAIN_VERBS, domainOf, type DeviceAction } from "@/features/devices/domain/device-action.utils";
 import { MIN_MS } from "./routinesTime";
 import type { ChangeEvent } from "./routinesWire";
 

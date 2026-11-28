@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { createDashboard, parseCreateBody } from "@/lib/db/dashboards";
+import { createDashboard } from "@/features/plans/data/dashboards.datasource";
+import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
 import { HttpError } from "@/core/services/http/http.errors";
 import { readBody } from "@/core/services/http/http.utils";
-import { MAX_FLOOR_PHOTO_BYTES, getResource, listResources, putResource } from "@/lib/db/resources";
-import { getPlan, putPlan } from "@/lib/db/plans";
+import { getResource, listResources, putResource } from "@/features/models/data/resources.sqlite.repository";
+import { MAX_FLOOR_PHOTO_BYTES } from "@/lib/floorPhoto";
+import { getPlan, putPlan } from "@/features/plans/data/plans.datasource";
 import { tempDb } from "@test/core/services/db/test-db.harness";
 
 const refused = (status: number, code?: string) => (e: unknown) => e instanceof HttpError && e.status === status && (code === undefined || e.code === code);

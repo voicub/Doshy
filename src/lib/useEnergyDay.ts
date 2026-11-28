@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { kwhSince, type EnergySources } from "./energy";
 import { useEnergySources } from "./useEnergy";
 import { HOUR, fetchHistory } from "./stats";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 const REFRESH_MS = 300_000;
 /** One point every 5 minutes over a day. */

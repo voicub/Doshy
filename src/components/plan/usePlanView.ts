@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
-import { FRAME_PAD, FRAME_PAD_TINY, fitViewFree, growTo, rectOf, selBounds, type View } from "@/lib/planView";
-import type { Sel } from "@/lib/types";
+import { FRAME_PAD, FRAME_PAD_TINY, fitViewFree, growTo, rectOf, selBounds, type View } from "@/features/plans/domain/plan-view.utils";
+import type { Sel } from "@/features/plans/domain/plan.model";
 import { freeArea, panToFree, type Box } from "@/core/lib/view-inset.utils";
 import { useBarInsets, useFreeArea } from "@/components/scene/edit/useFreeArea";
 import { levelBounds, lvPlan } from "./levelPlan";

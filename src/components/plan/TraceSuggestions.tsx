@@ -1,6 +1,6 @@
 "use client";
 import { useMemo } from "react";
-import type { Trace } from "@/lib/designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { toPlanSeg, type PlanSeg } from "@/lib/traceSuggest";
 import { PAPER } from "./BlueprintPaper";
 import { hitOf } from "./hit";

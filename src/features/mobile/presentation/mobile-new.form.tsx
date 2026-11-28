@@ -1,17 +1,17 @@
 'use client';
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
-import { useActivePlan } from '@/lib/activePlan';
-import { useHomes } from '@/lib/homes';
+import { useActivePlan } from '@/features/plans/application/active-plan.store';
+import { useHomes } from '@/features/homes/application/homes.store';
 import { MAX_NAME } from '@/features/mobile/domain/mobile-dashboard.model';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import { useEnergy } from '@/lib/useEnergy';
 import {
   MOBILE_TEMPLATES,
   type MobileTemplateId,
 } from '@/features/mobile/domain/mobile-templates.utils';
 import { useMobile } from '@/features/mobile/application/mobile-dashboards.store';
-import { useHomeId } from '@/lib/useHomeId';
+import { useHomeId } from '@/features/homes/application/use-home-id';
 import MobileTemplateSketch from './mobile-template-sketch';
 import MonoLabel from '@/core/components/ui/mono-label';
 

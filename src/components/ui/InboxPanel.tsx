@@ -1,6 +1,6 @@
 "use client";
 import { updatesAvailable } from "@/lib/haUpdates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import HudPanel from "@/core/components/ui/hud-panel";
 import NotificationsPanel from "./NotificationsPanel";
 import UpdatesPanel from "./UpdatesPanel";

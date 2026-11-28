@@ -2,7 +2,7 @@
 import HudPanel from "@/core/components/ui/hud-panel";
 import { BackupSection, FilesSection, KeptSection, VersionsSection } from "./DataSections";
 import { SyncLine, When, size } from "./DataBits";
-import EverythingSection from "./EverythingSection";
+import EverythingSection from "@/features/devices/presentation/everything-section";
 import MonoLabel from "@/core/components/ui/mono-label";
 import useDataPanel from "./useDataPanel";
 import "./dataPanel.css";

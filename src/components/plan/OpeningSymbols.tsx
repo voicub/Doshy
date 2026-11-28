@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { clamp } from "@/core/utils/math-util.utils";
-import { styleOf } from "@/lib/openings";
-import type { OpeningStyle } from "@/lib/types";
+import { styleOf } from "@/features/plans/domain/openings.utils";
+import type { OpeningStyle } from "@/features/plans/domain/plan.model";
 import { makeKit, type Kit, type Q, type SymbolProps } from "./openingKit";
 
 type Draw = (k: Kit) => ReactNode;

@@ -1,10 +1,10 @@
 "use client";
 import { AppWindowIcon, DoorIcon, DropIcon, FanIcon, GaugeIcon, HouseLineIcon, LightbulbFilamentIcon, LinkBreakIcon, PlugIcon, TelevisionIcon, ThermometerIcon, type Icon } from "@phosphor-icons/react";
-import { CATALOG } from "@/lib/catalog";
-import { useStore } from "@/lib/store";
-import { elevationOf, levelIdOf } from "@/lib/levels";
-import type { Item, Room, Sel } from "@/lib/types";
-import DeviceGlyph from "@/components/ui/DeviceGlyph";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Item, Room, Sel } from "@/features/plans/domain/plan.model";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 import { Marker } from "@/components/scene/DeclutterLayer";
 import { boxOf } from "./Outlines";
 import "./pick.css";

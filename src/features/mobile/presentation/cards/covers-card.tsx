@@ -1,6 +1,6 @@
 'use client';
 import { ArrowDownIcon, ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {
   cardEntities,

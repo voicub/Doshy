@@ -1,7 +1,7 @@
 // What the Map says about each person, from the live states (no extra polling: the dashboard already refreshes them every few seconds).
 // Pure.
-import type { HAState } from '@/lib/ha';
-import { timeAgo } from '@/lib/offlineStatus';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
+import { timeAgo } from '@/features/offline/domain/offline-status.utils';
 
 export type MapPerson = {
   entityId: string;

@@ -2,11 +2,11 @@
 import { useMemo, useState } from "react";
 import { useCarModels } from "@/lib/carModelStore";
 import { creditsOf, LICENSE_SHORT } from "@/lib/carModels";
-import { CATALOG } from "@/lib/catalog";
-import { useCustom } from "@/lib/customStore";
-import { PH_CREDIT } from "@/lib/polyhaven";
-import { creditsOf as phCredits, sourceLink } from "@/lib/polyhavenPiece";
-import PieceDialog from "./PieceDialog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { useCustom } from "@/features/catalog/application/custom.store";
+import { PH_CREDIT } from "@/features/polyhaven/domain/polyhaven.utils";
+import { creditsOf as phCredits, sourceLink } from "@/features/polyhaven/domain/polyhaven-piece.utils";
+import PieceDialog from "@/core/components/ui/piece-dialog";
 import "./carModelFinder.css";
 
 /**

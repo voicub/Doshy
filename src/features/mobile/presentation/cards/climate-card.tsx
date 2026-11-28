@@ -1,8 +1,8 @@
 'use client';
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
-import type { HAState } from '@/lib/ha';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { snapTarget } from '@/lib/climate';
 import { dialAngle, dialFraction, dialOffset } from '@/features/mobile/domain/mobile-dial.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';

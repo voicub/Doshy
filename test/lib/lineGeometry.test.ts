@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { MARK_WHITE, MARK_YELLOW, distinctPoints, faceTris, lineBetween, lineLength, offsetLine, pavementBands, pointAtLength, ribbonTris, roadMarkStrips, smoothLine, stationsAlong, stoneRects } from "@/lib/lineGeometry";
 import type { Tris } from "@/lib/groundGeo";
-import type { Pt, RoadMarks } from "@/lib/types";
+import type { Pt, RoadMarks } from "@/features/plans/domain/plan.model";
 
 const near = (a: number, b: number, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 

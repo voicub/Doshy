@@ -1,10 +1,10 @@
 "use client";
 import type { ReactNode } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { curtainLayers, curtainOpenness, curtainRig, LAYER_NAME, opennessWords, readingOf, type CurtainLayer, type Reading } from "@/lib/curtain";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
-import EntityPicker from "@/components/ui/EntityPicker";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
+import EntityPicker from "@/features/devices/presentation/entity-picker";
 import NumField from "@/components/ui/NumField";
 import { CurtainAutomation } from "./CurtainAutomation";
 import { Group } from "./shared";

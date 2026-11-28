@@ -25,7 +25,7 @@ import {
   type Px,
   type Size,
 } from '@/features/map/domain/map-view.utils';
-import type { TileLayer } from '@/lib/siteTiles';
+import type { TileLayer } from '@/features/site/domain/site-tiles.utils';
 
 /** What a layer drawn on the map needs to place itself and to turn a pointer position into a place. */
 export type MapCtx = { pos: MapPos; size: Size; geoAt: (clientX: number, clientY: number) => Geo };

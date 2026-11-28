@@ -4,9 +4,9 @@ import { fetchGuestPlan, fetchGuestStates, fetchSession, screenAfter } from "@/l
 import type { GuestReply } from "@/lib/guestData";
 import { installGuestFetch } from "@/lib/guestFetch";
 import { GUEST_TOKEN, putGuestDoc } from "@/lib/guestMode";
-import { useCustom } from "@/lib/customStore";
-import { STARTER_VERSION } from "@/lib/starterPlan";
-import { useStore } from "@/lib/store";
+import { useCustom } from "@/features/catalog/application/custom.store";
+import { STARTER_VERSION } from "@/features/plans/domain/starter-plan.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /** What the guest page shows. `ready` has the plan's name and whether read-only live states are on. */
 export type GuestScreen = { kind: "loading" } | { kind: "pin" } | { kind: "gone" } | { kind: "problem"; message: string } | { kind: "ready"; name: string; live: boolean };

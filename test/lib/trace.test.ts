@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import { withDesign } from "@/lib/designFields";
-import type { Trace } from "@/lib/designTypes";
+import { withDesign } from "@/features/plans/domain/design-fields.utils";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { sanitizeTrace, turnOf, withTrace } from "@/lib/trace";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const base: Trace = { resourceId: "trace-abc123", w: 2000, h: 1400, x: 5, y: 4, scale: 0.01, rotation: 12, opacity: 0.5, locked: false };
 const empty = (): Plan => ({ walls: [], openings: [], rooms: [], items: [] });

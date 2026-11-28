@@ -3,16 +3,16 @@ import { useFrame } from "@react-three/fiber";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { memo, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { BoxGeometry, BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Line, LineDashedMaterial, MeshStandardMaterial, SphereGeometry, type Group } from "three";
-import { CATALOG, type Def, type Part } from "@/lib/catalog";
-import type { Placement } from "@/lib/partBake";
-import { canBake, planBake, type BakePlan } from "./partMerge";
+import { CATALOG, type Def, type Part } from "@/features/catalog/domain/catalog.utils";
+import type { Placement } from "@/features/catalog/domain/part-bake.utils";
+import { canBake, planBake, type BakePlan } from "@/features/catalog/domain/part-merge.utils";
 import { BEHAVIOUR, BODY_N, BONE_N, O_BOB, O_BREATH, O_PITCH, O_RX, O_ROLL, O_Y, O_Z, animate, critterParams, initState, outSize, stepCritter, type Cfg, type CritterState } from "@/lib/critters";
 import { buildWorld } from "@/lib/critterWorld";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { useReducedMotion } from "./motion";
 import { useKnobs } from "@/core/lib/quality.store";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 // A living animal: the catalog parts of a Def with `critter`, grouped into bones that move (src/lib/critters.ts). Per-frame work is imperative (refs), nothing re-renders.
 // Wandering is live view only and needs the plan's walls and furniture; the editing views show the animal at its spot, breathing and blinking.

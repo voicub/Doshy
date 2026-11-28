@@ -3,7 +3,7 @@
 // "sun on the ground" into "kW from your panels". Everything from outside is checked; bad entries are dropped. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 import { addDays, dayStart, parseTime } from "./advisorTime";
-import { sunPosition } from "./sky";
+import { sunPosition } from "@/features/sky/domain/sky.utils";
 
 const HOUR_MS = 3_600_000;
 const RAD = Math.PI / 180;

@@ -1,5 +1,5 @@
 import { openingTags, planStats, scaleDenominator } from "@/lib/blueprint";
-import type { Level, Plan } from "@/lib/types";
+import type { Level, Plan } from "@/features/plans/domain/plan.model";
 import "./plan.css";
 
 type Props = {

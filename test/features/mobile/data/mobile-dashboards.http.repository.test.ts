@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, NetError } from '@/lib/dbApi';
+import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import { MobileDashboardsHttpRepository } from '@/features/mobile/data/mobile-dashboards.http.repository';
 import { MobileConflict } from '@/features/mobile/domain/mobile-dashboards.errors';
 import { makeMobileDashboard } from '@test/features/mobile/domain/mobile-dashboard.fixture';

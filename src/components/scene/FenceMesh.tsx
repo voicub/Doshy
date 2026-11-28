@@ -2,8 +2,8 @@
 import { useEffect, useMemo } from "react";
 import { BoxGeometry, Float32BufferAttribute } from "three";
 import { fenceParts } from "@/lib/fences";
-import type { Box } from "@/lib/geometry";
-import type { WallStyle } from "@/lib/types";
+import type { Box } from "@/features/plans/domain/geometry.utils";
+import type { WallStyle } from "@/features/plans/domain/plan.model";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
 import { useKnobs } from "@/core/lib/quality.store";
 

@@ -1,6 +1,6 @@
 import { BackSide, Matrix4, Vector3, type Mesh, type Object3D } from "three";
 import { measureModel, type Measure, type PointCloud } from "./carModels";
-import type { Template } from "./modelLoad";
+import type { Template } from "@/features/models/domain/model-template.model";
 
 /** The two detail levels of a stored real-car template ("near" and "far" groups; a model without them is all "near"). */
 export const lods = (root: Object3D): { near: Object3D; far: Object3D | null } => ({ near: root.getObjectByName("near") ?? root, far: root.getObjectByName("far") ?? null });

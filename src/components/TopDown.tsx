@@ -1,4 +1,4 @@
-import type { Def, Part } from "@/lib/catalog";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
 import { carTopView } from "@/lib/carGeometry";
 import type { CarSpec } from "@/lib/cars";
 

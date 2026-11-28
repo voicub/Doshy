@@ -1,8 +1,10 @@
 "use client";
 import { create } from "zustand";
-import { callService } from "@/lib/ha";
+import { getInjection } from "@/core/di/container";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
+import type { IHaStatesRepository } from "@/features/devices/domain/ha-states.repository.interface";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { haFetch, onHomeChange } from "@/lib/haHome";
+import { haFetch, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { diffNotifications, type Notification } from "@/lib/haNotify";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
 
@@ -86,7 +88,7 @@ export const useInbox = create<Inbox>()((set, get) => {
     dismiss: async (ids) => {
       const localIds = new Set(get().local.map((n) => n.id));
       const remote = ids.filter((id) => !localIds.has(id));
-      const results = await Promise.allSettled(remote.map((id) => callService({ domain: "persistent_notification", service: "dismiss", data: { notification_id: id } })));
+      const results = await Promise.allSettled(remote.map((id) => getInjection<IHaStatesRepository>(DEVICES_TYPES.StatesRepository).callService({ domain: "persistent_notification", service: "dismiss", data: { notification_id: id } })));
       const failed = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
       const gone = new Set([...ids.filter((id) => localIds.has(id)), ...remote.filter((_, i) => results[i].status === "fulfilled")]);
       set((s) => ({ local: s.local.filter((n) => !gone.has(n.id)), notifications: s.notifications.filter((n) => !gone.has(n.id)), error: failed.length ? `Could not dismiss ${failed.length === 1 ? "it" : `${failed.length} of them`}: ${errorMessage(failed[0].reason)}` : null }));

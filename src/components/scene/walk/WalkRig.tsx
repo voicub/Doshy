@@ -6,13 +6,13 @@ import { MathUtils, Vector3, type OrthographicCamera, type PerspectiveCamera as 
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { clamp } from "@/core/utils/math-util.utils";
 import { isLite, useQuality } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { buildWalkWorld, stepWalker, type Walker, type WalkWorld } from "@/lib/walkCollide";
 import { roomNameAt } from "@/lib/walkMap";
 import { approach, headBob, lookStep, wishVelocity, type Vec } from "@/lib/walkMove";
 import { levelSpot, walkStart } from "@/lib/walkStart";
 import { useWalk, useWalkPose } from "@/lib/walkStore";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { isOrtho } from "@/components/scene/camera";
 import { useReducedMotion } from "@/components/scene/motion";
 import { NEAR, WALK_FOV, blendCamera, eyePose, isoPose, newPose, walkLens, type Pose } from "./walkCamera";

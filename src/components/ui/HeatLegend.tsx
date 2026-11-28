@@ -5,7 +5,7 @@ import { analyseHeat, roomExtremes, type RoomStat } from "@/lib/heatmapField";
 import { PALETTES, PALETTE_LABEL, paletteGradient } from "@/lib/heatmapPalette";
 import { useHeatMap, useShownHeat } from "@/lib/heatmapStore";
 import { isLite, useQuality } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useLiveRooms } from "@/lib/useLive";
 import MonoLabel from "@/core/components/ui/mono-label";
 import Segmented from "@/core/components/ui/segmented";

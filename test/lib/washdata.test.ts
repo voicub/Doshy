@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import {
   badgeOf, baseOf, cycleEnded, glanceOf, isWashLike, numberOf, readyAbout, remainingWords, washColor, washdataFamilies, washdataOf, washView, WASH_COLOR,
   type WashState,

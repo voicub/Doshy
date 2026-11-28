@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { AdditiveBlending, BufferGeometry, Color, Euler, Float32BufferAttribute, Matrix4, PlaneGeometry, Quaternion, Vector3, type InstancedMesh } from "three";
 import { glowTexture } from "@/lib/textures";
-import { live } from "@/components/scene/skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 import type { Batch, Piece } from "./batch";
 
 const noRaycast = () => null;

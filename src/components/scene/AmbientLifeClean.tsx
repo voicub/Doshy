@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { MeshBasicMaterial } from "three";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import type { Room } from "@/lib/types";
+import type { Room } from "@/features/plans/domain/plan.model";
 import { Marker } from "./DeclutterLayer";
 import { useIsoZone } from "./isoState";
 import { useReducedMotion } from "./motion";

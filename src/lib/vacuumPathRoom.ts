@@ -1,6 +1,6 @@
 import type { Rect } from "@/features/map/domain/zones.utils";
 import { findPath, makeRoute, type Route, type World } from "./vacuumPath";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 // The cleaning lap of a vacuum cut down to one room: what the robot drives while its own report says which room it is cleaning. Pure.
 

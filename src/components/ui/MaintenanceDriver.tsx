@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useActivePlan } from "@/lib/activePlan";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { useAreas } from "@/lib/haAreas";
 import { isRecord } from "@/core/utils/guards.utils";
 import { buildBoard, reminder, type Reminded } from "@/lib/maintenanceBoard";
 import { dayOf, isDay } from "@/lib/maintenanceDates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useInbox } from "./inboxStore";
 import { useMaintenanceUi } from "./maintenanceUi";
 

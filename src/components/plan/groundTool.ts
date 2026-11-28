@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { MIN_DRAW, movePath, resizeArea, rotationToward, type Corner } from "@/lib/ground";
-import { useStore } from "@/lib/store";
-import type { GroundArea, GroundPath, Pt } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { GroundArea, GroundPath, Pt } from "@/features/plans/domain/plan.model";
 import { useGroundUi } from "./groundUi";
 
 /** How a selected area or path is being changed by the pointer. */

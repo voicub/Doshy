@@ -1,7 +1,7 @@
 // The cost and comfort advisor's engine: from prices, solar and weather forecasts, the sun analysis of each room and what the home measures, it works out a short list of advice
 // cards ("run the dishwasher 13:00-15:00", "close the west curtains at 14:30"). Advisory only: it returns words and numbers; nothing here, or anywhere in the advisor, runs a device.
 // Every card carries the numbers behind it (`why`). Pure: the clock is passed in, nothing reads a store or the network.
-import type { DeviceAction } from "./deviceAction";
+import type { DeviceAction } from "@/features/devices/domain/device-action.utils";
 import { compassWord, kwhWords, kwWords, lengthWords, type Fmt } from "./advisorFormat";
 import { averagePrice, coveredUntil, type PriceSlot } from "./advisorPrices";
 import type { HourPoint, PvSlot } from "./advisorForecast";

@@ -2,8 +2,8 @@
 import { BriefcaseIcon, BuildingsIcon, CarIcon, HouseIcon, MountainsIcon, PaintBrushIcon, StorefrontIcon, TreeIcon, type Icon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { create } from "zustand";
-import { activeDashboard, switchPlan, type PlanProblem } from "@/lib/activePlan";
-import { planLink } from "@/lib/planLabels";
+import { activeDashboard, switchPlan, type PlanProblem } from "@/features/plans/application/active-plan.store";
+import { planLink } from "@/features/plans/domain/plan-labels.utils";
 
 /** What a plan can look like in the lists: a handful of icons and colours, so choosing is a tap, not a search. Keys are what the server stores. */
 export const PLAN_ICONS: { key: string; label: string; Icon: Icon }[] = [

@@ -12,12 +12,12 @@ import {
   Vector4,
   type Mesh,
 } from 'three';
-import { isOutdoorFloor } from '@/lib/materials';
-import { WALL_H } from '@/lib/geometry';
-import { useStore } from '@/lib/store';
+import { isOutdoorFloor } from '@/features/polyhaven/domain/materials.utils';
+import { WALL_H } from '@/features/plans/domain/geometry.utils';
+import { useStore } from '@/features/plans/application/plans.store';
 import { useKnobs } from '@/core/lib/quality.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import { live } from '@/components/scene/skyLive';
+import { live } from '@/features/sky/domain/sky-live.runtime';
 import { isOrtho } from '@/components/scene/camera';
 
 const RAIN_COUNT = 4000;

@@ -4,7 +4,7 @@ import {
   addFlowTo, autoInvert, dropOrphanFlows, flowWatts, formatPower, guessPowerEntity, guessSocEntity, intensity, makePath, patchFlowIn, pointAt, proposeFlows, pulseOf, readWatts, removeFlowFrom, roleOf,
   routeFlow, sankeyOf, smoothTo, summarize, toneOf, wallCrossings, type States,
 } from "@/lib/flows";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 import { removeLevelFrom } from "@/lib/planOps";
 
 const item = (id: string, kind: string, x: number, y: number, extra: Partial<Item> = {}): Item => ({ id, kind, x, y, rot: 0, w: 1, d: 1, h: 1, ...extra });

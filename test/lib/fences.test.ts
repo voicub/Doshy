@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { FENCE_STYLES, fenceDefaults, fenceParts, isFence, isSeeThroughFence, isSolidFence, restyleWall, shellWalls, wallHeight } from "@/lib/fences";
 import { gateFor } from "@/lib/gates";
 import { planStats } from "@/lib/blueprint";
-import { WALL_H, normalizeOpening, planBounds } from "@/lib/geometry";
-import { WALLS, paintLevelWalls, paintWall, type Brush } from "@/lib/materials";
-import { STYLES_OF, styleSize, swings } from "@/lib/openings";
-import type { Plan, Wall } from "@/lib/types";
+import { WALL_H, normalizeOpening, planBounds } from "@/features/plans/domain/geometry.utils";
+import { WALLS, paintLevelWalls, paintWall, type Brush } from "@/features/polyhaven/domain/materials.utils";
+import { STYLES_OF, styleSize, swings } from "@/features/plans/domain/openings.utils";
+import type { Plan, Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, x1: number, y1: number, x2: number, y2: number, extra: Partial<Wall> = {}): Wall => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster", ...extra });
 const brush = (id: Wall["style"], color: string | null = null): Brush => ({ material: { kind: "wall", id }, color });

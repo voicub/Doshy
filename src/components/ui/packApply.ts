@@ -1,10 +1,15 @@
-import type { BundleModel, CustomPiece } from "@/lib/customCatalog";
-import { useCustom } from "@/lib/customStore";
+import type { BundleModel, CustomPiece } from "@/features/catalog/domain/custom-catalog.utils";
+import { useCustom } from "@/features/catalog/application/custom.store";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { deleteModel, fromBase64, getModel, putModel, toBase64 } from "@/lib/modelStore";
-import { buildPack, base64Bytes, packFileName, packFileProblem, parsePack, type BuiltPack, type PackMeta, type PackResult } from "@/lib/pieceShare";
-import type { ImportPlan, ModelState, PackGroup } from "@/lib/pieceShareMerge";
-import { useStore } from "@/lib/store";
+import { fromBase64, toBase64 } from "@/core/utils/base64.utils";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
+import { buildPack, base64Bytes, packFileName, packFileProblem, parsePack, type BuiltPack, type PackMeta, type PackResult } from "@/features/catalog/domain/piece-share.utils";
+import type { ImportPlan, ModelState, PackGroup } from "@/features/catalog/domain/piece-share-merge.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+
+const modelStore = () => getInjection<IModelStore>(MODELS_TYPES.ModelStore);
 
 /** The browser side of furniture packs: read a file, store what an import decided, remove a pack, save one. The decisions themselves are pure (src/lib/pieceShare*.ts). */
 
@@ -19,7 +24,7 @@ export async function readPackFile(file: File): Promise<PackResult> {
 export async function modelStates(models: readonly BundleModel[]): Promise<Map<string, ModelState>> {
   const out = new Map<string, ModelState>();
   for (const m of models) {
-    const have = await getModel(m.id);
+    const have = await modelStore().get(m.id);
     if (!have) continue;
     const same = have.ext === m.ext && have.buf.byteLength === base64Bytes(m.b64) && toBase64(have.buf) === m.b64;
     out.set(m.id, same ? "same" : "other");
@@ -31,7 +36,7 @@ export type Added = { count: number; undo: () => void; commit: () => void };
 
 const stillUsed = (id: string) => useCustom.getState().pieces.some((p) => p.model?.id === id);
 const dropIfUnused = (id: string | undefined) => {
-  if (id && !stillUsed(id)) void deleteModel(id).catch(() => undefined);
+  if (id && !stillUsed(id)) void modelStore().delete(id).catch(() => undefined);
 };
 
 /**
@@ -44,11 +49,11 @@ export async function applyImport(plan: ImportPlan): Promise<Added> {
   try {
     for (const m of plan.models) {
       const name = [...plan.add, ...plan.replace].find((p) => p.model?.id === m.id)?.name;
-      await putModel(m.id, { ext: m.ext, buf: fromBase64(m.b64) }, name);
+      await modelStore().put(m.id, { ext: m.ext, buf: fromBase64(m.b64) }, name);
       written.push(m.id);
     }
   } catch (e) {
-    for (const id of written) void deleteModel(id).catch(() => undefined);
+    for (const id of written) void modelStore().delete(id).catch(() => undefined);
     throw new Error(`Nothing was added: ${errorMessage(e)}`);
   }
   const store = useCustom.getState();
@@ -100,7 +105,7 @@ export async function makePack(meta: PackMeta, pieces: readonly CustomPiece[]): 
   for (const p of pieces) {
     const id = p.model?.id;
     if (!id || models.some((m) => m.id === id)) continue;
-    const stored = await getModel(id);
+    const stored = await modelStore().get(id);
     if (stored) models.push({ id, ext: stored.ext, b64: toBase64(stored.buf) });
   }
   return buildPack(meta, pieces, models, Date.now());

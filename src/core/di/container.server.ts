@@ -1,12 +1,18 @@
 import { ApplicationContainer, getInjection } from '@/core/di/container';
-import { registerDailyTask } from '@/core/services/db/connection.utils';
-import { purgeDashboards } from '@/lib/db/dashboards';
 import { DBModule } from '@/core/services/db/db.module';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { HomeAssistantModule } from '@/core/services/home-assistant/home-assistant.module';
 import { HttpModule } from '@/core/services/http/http.module';
+import { DevicesServerModule } from '@/features/devices/domain/devices.server.module';
+import { HomesServerModule } from '@/features/homes/domain/homes.server.module';
+import { MdiIconsServerModule } from '@/features/mdi-icons/domain/mdi-icons.server.module';
 import { MapServerModule } from '@/features/map/domain/map.server.module';
+import { PlansServerModule } from '@/features/plans/domain/plans.server.module';
 import { MobileServerModule } from '@/features/mobile/domain/mobile.server.module';
+import { ModelsServerModule } from '@/features/models/domain/models.server.module';
+import { SiteServerModule } from '@/features/site/domain/site.server.module';
+import { PolyHavenServerModule } from '@/features/polyhaven/domain/polyhaven.server.module';
+import { SkyServerModule } from '@/features/sky/domain/sky.server.module';
 import { WeatherServerModule } from '@/features/weather/domain/weather.server.module';
 
 /**
@@ -18,12 +24,18 @@ const initializeServerContainer = () => {
   ApplicationContainer.load(DBModule);
   ApplicationContainer.load(HttpModule);
   ApplicationContainer.load(HomeAssistantModule);
-  // Legacy: these tables belong to features that are not migrated yet. A migrated feature binds its own IDatabaseTask instead.
-  registerDailyTask('dashboards', purgeDashboards);
   // Feature server modules (`<feature>.server.module.ts`) are loaded here when a feature is migrated.
   ApplicationContainer.load(WeatherServerModule);
+  ApplicationContainer.load(HomesServerModule);
+  ApplicationContainer.load(MdiIconsServerModule);
   ApplicationContainer.load(MapServerModule);
   ApplicationContainer.load(MobileServerModule);
+  ApplicationContainer.load(PlansServerModule);
+  ApplicationContainer.load(DevicesServerModule);
+  ApplicationContainer.load(ModelsServerModule);
+  ApplicationContainer.load(PolyHavenServerModule);
+  ApplicationContainer.load(SiteServerModule);
+  ApplicationContainer.load(SkyServerModule);
   // The database service takes the daily tasks of the features in its constructor: build it now so they are registered before the first connection opens.
   ApplicationContainer.get(DB_TYPES.DatabaseService);
 };

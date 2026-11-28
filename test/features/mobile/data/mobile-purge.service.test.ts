@@ -6,6 +6,7 @@ import { DBModule } from '@/core/services/db/db.module';
 import { LoggerModule } from '@/core/services/logger/logger.module';
 import { MobilePurgeTask } from '@/features/mobile/data/mobile-purge.service';
 import { MOBILE_UNDO_WINDOW_MS } from '@/features/mobile/domain/mobile-dashboards.constants';
+import { PlansServerModule } from '@/features/plans/domain/plans.server.module';
 import { MobileServerModule } from '@/features/mobile/domain/mobile.server.module';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';
 import type { IMobileDashboardsUseCase } from '@/features/mobile/domain/mobile-dashboards.usecase.interface';
@@ -42,6 +43,7 @@ describe('MobilePurgeTask', () => {
     const container = new Container({ defaultScope: 'Singleton' });
     container.load(LoggerModule);
     container.load(DBModule);
+    container.load(PlansServerModule); // the mobile repository reads plans through their contract
     container.load(MobileServerModule);
     expect(container.get<IMobileDashboardsUseCase>(MOBILE_TYPES.DashboardsUseCase)).toBeDefined();
 

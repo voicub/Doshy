@@ -1,7 +1,7 @@
 'use client';
 import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import { fraction, trendOf } from '@/lib/charts';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import { unitOf } from '@/features/mobile/domain/mobile-history-data.utils';

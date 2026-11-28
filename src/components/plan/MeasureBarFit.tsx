@@ -1,11 +1,12 @@
 "use client";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { WALKWAYS } from "@/lib/fit";
-import { QUICK_SEARCHES, searchPieces } from "@/lib/fitCatalog";
-import { planOfLevel } from "@/lib/levels";
-import { activeLevelId, useStore } from "@/lib/store";
+import { QUICK_SEARCHES, searchPieces } from "@/features/catalog/domain/fit-catalog.utils";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useFitResult } from "./MeasureFit";
 import { useFitUi } from "./fitUi";
 import { useMeasureSettings } from "./measureUi";

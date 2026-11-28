@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { wallCuts, wallOfItem, type WallCut } from "@/lib/wallFacing";
-import type { Item, Plan, Room, Wall } from "@/lib/types";
+import type { Item, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name: id, x, y, w, h, floor: "wood", color: "#fff", ...extra });
 const wall = (id: string, x1: number, y1: number, x2: number, y2: number, extra: Partial<Wall> = {}): Wall => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster", ...extra });

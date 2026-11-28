@@ -3,7 +3,7 @@ import { cleanPoints, pathOutline } from "@/lib/ground";
 import { lineLength, stationsAlong } from "@/lib/lineGeometry";
 import { lightKindOf, pathKindOf } from "@/lib/lineKinds";
 import { lampPreview } from "@/lib/lineLights";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { PAPER } from "./BlueprintPaper";
 import { useLinesDraft } from "./linesTool";
 import { useLinesUi } from "./linesUi";

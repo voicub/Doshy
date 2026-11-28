@@ -9,6 +9,7 @@
 | [server.md](server.md) | How the server talks to Home Assistant: routes, caches, timeouts, background work, deployment notes; how the page stays responsive (deadlines, crash recovery). |
 | [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, one sidebar entry per Doshy dashboard (mobile dashboards and 3D homes) and its configurator, Docker/Portainer, mixed content, what is verified. |
 | [lovelace-card.md](lovelace-card.md) | The `doshy-card` Lovelace card (3D home or a mobile dashboard) and the `?embed=1` mode: options, YAML, embed parameters, https limit, what is verified. |
+| [catalog.md](catalog.md) | The furniture catalog feature: registry, data files, kits, search, custom pieces and the rules that keep saved plans loading. |
 | [site.md](site.md) | Surroundings: real buildings, trees, roads, ground height and satellite photo around the home; data sources and alignment. |
 | [map.md](map.md) | Map: Home Assistant zones and people on a street or satellite map; the zone and person API, safety rules and limits. |
 | [site-data.md](site-data.md) | Surroundings data sources: detailed ground from AWS Terrain Tiles (zoom, tier budgets, resampling, continuity at the home) and Overture Maps buildings (PMTiles reader, mapping, merge with OpenStreetMap); what is sent where, caches, limits. |
@@ -23,6 +24,7 @@
 | [seasons.md](seasons.md) | The garden through the year: real-date season and growth (canopy, blossom, leaf drop, lawn), the "Preview a date" slider, hemisphere, and the cost per tier. |
 | [floor-photo.md](floor-photo.md) | Making a room floor from a photo of the real floor: crop, seamless tile, real-world scale, and how it is stored and exported. |
 | [polyhaven.md](polyhaven.md) | Poly Haven integration: real-sky HDRI lighting, PBR materials for floors, walls and ground, 3D models; what is sent where, the disk cache, offline behaviour, limits and the `DOSHY_EXTERNAL_DATA` opt-out. |
+| [models.md](models.md) | Imported 3D models and the file store: finding real models on Sketchfab (licences, token, limits), importing and keeping them in the browser and on the server, the `/api/db/resources` store. |
 | [cars-design.md](cars-design.md) | The per-model car design data in `src/lib/cars.design*.ts` and how to add a car. |
 | [scenes.md](scenes.md) | Scenes on the model, automations created from a device (needs an admin token), the typed command box, the `/api/ha/scene` and `/api/ha/automation` routes. |
 | [routines.md](routines.md) | The routine finder: habits found in the last weeks of history (same time every night, weekdays, sun-relative, a light left on), how they are detected, the read-only `/api/ha/routines` route, the stored choices and the two automation recipes they create. |
@@ -42,5 +44,6 @@
 | [pressure.md](pressure.md) | Air pressure from a Home Assistant barometer: chip and wall line, units (Auto, hPa, kPa, inHg, mmHg), 3-hour tendency, sea-level correction, Zambretti indication, the analog wall barometer, optional falling-pressure alert, limits. |
 | [night-sky.md](night-sky.md) | The real night sky: stars, planets, Moon and the optional ISS in the 3D view, the Tonight's sky chart and wall slide, quality tiers, the `DOSHY_EXTERNAL_DATA` opt-out; data provenance in [night-sky-data.md](night-sky-data.md). |
 | [weather.md](weather.md) | The weather card's forecast: the read-only `/api/ha/weather` route (`weather.get_forecasts`, REST then WebSocket), the answer shape and condition words, row limits, server and browser caches, what is unverified. |
+| [devices.md](devices.md) | Devices: Home Assistant entities as plan items (cards, entity browser and pickers, media and Plex, camera, the 3D item parts, everything export and import), the `/api/ha` states, toggle, service, areas, camera and media-image routes, the DI symbols and what other features may use. |
 
 Contributor guide: [../CONTRIBUTING.md](../CONTRIBUTING.md). Third-party data: [../CREDITS.md](../CREDITS.md).

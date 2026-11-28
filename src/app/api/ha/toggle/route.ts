@@ -1,25 +1,20 @@
-import { isRecord } from "@/core/utils/guards.utils";
-import { haFailure, haFor, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
-import { ENTITY_ID } from "@/core/services/home-assistant/ha-service-call.utils";
-import { TOGGLEABLE, domainOf } from "@/lib/ha";
-import { forgetStates } from "@/lib/server/haStates";
+import { getInjection } from '@/core/di/container.server';
+import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
+import type { IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
+import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
+import type { IHaStatesUseCase } from '@/features/devices/domain/ha-states.usecase.interface';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 /** Toggles one switchable entity (light, switch, fan ...). Body `{ entity_id }`; replies `{ ok: true }`. */
 export async function POST(req: Request) {
+  const states = getInjection<IHaStatesUseCase>(DEVICES_TYPES.StatesUseCase);
   const body: unknown = await req.json().catch(() => null);
-  const entity_id = isRecord(body) ? body.entity_id : undefined;
-  if (typeof entity_id !== "string" || !ENTITY_ID.test(entity_id) || !TOGGLEABLE.includes(domainOf(entity_id))) {
-    return Response.json({ error: "entity not toggleable" }, { status: 400 });
-  }
   try {
-    const res = await haFor(resolveHa(req))("services/homeassistant/toggle", { method: "POST", body: JSON.stringify({ entity_id }) });
-    forgetStates();
-    if (!res.ok) return Response.json({ error: `Home Assistant HTTP ${res.status}` }, { status: 502 });
-    return Response.json({ ok: true });
+    const r = await states.toggle(req, body);
+    return r.ok ? Response.json({ ok: true }) : Response.json({ error: r.error }, { status: r.status });
   } catch (e) {
-    return haFailure(e);
+    return getInjection<IHomeAssistantService>(HA_TYPES.HomeAssistantService).failure(e);
   }
 }

@@ -7,13 +7,13 @@ import { useRef } from "react";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { BackSide, MathUtils, type DirectionalLight, type Vector2Tuple } from "three";
 import type { OrbitControls } from "three-stdlib";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useKnobs } from "@/core/lib/quality.store";
 import { Grade, type GradeEffectImpl } from "./GradeEffect";
 import Godrays from "./Godrays";
 import { probe } from "./devProbe";
 import { useWalkActive } from "@/lib/walkStore";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const LITE_MSAA = 4; // samples of the Light picture: smooth edges without a separate anti-aliasing pass (cheap on tiled mobile GPUs)
 

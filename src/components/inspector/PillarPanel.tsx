@@ -1,9 +1,9 @@
 "use client";
 import { TrashIcon } from "@phosphor-icons/react";
-import { CATALOG } from "@/lib/catalog";
-import { MIN_PILLAR, fullHeight, isRoundPillar, shapeKind } from "@/lib/pillars";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { MIN_PILLAR, fullHeight, isRoundPillar, shapeKind } from "@/features/plans/domain/pillars.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import HudPanel from "@/core/components/ui/hud-panel";
 import NumField from "@/components/ui/NumField";
 import Segmented from "@/core/components/ui/segmented";

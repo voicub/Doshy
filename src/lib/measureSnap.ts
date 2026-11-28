@@ -1,7 +1,7 @@
 // Where a measuring click lands: on a wall corner, a wall end or a room corner when one is close, else on the grid, and exactly under the pointer with Alt.
 // Pure.
 import { wallFaces } from "./measureWalls";
-import type { Pt, Room, Wall } from "./types";
+import type { Pt, Room, Wall } from "@/features/plans/domain/plan.model";
 
 export type SnapKind = "corner" | "end" | "room" | "grid" | "free";
 /** The points a click can lock onto: the corners of the wall faces (where walls really meet), wall end points on the centre line, room corners. */

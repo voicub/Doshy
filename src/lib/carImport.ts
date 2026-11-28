@@ -3,10 +3,12 @@ import { isRecord } from "@/core/utils/guards.utils";
 import { autoCalibration, type CarModelEntry } from "./carModels";
 import { CURATED_MODELS, applyCurated } from "./carCurated";
 import { DEFAULT_BUDGET, exportGlb, optimiseCar } from "./carOptimise";
-import type { ApiError, ImportReport, ModelAttribution, SearchPage } from "./modelLibrary";
-import { disposeTemplate, parseModel } from "./modelLoad";
+import type { ApiError, ImportReport, ModelAttribution, SearchPage } from "@/features/models/domain/model-library.model";
+import { disposeTemplate, parseModel } from "@/features/models/domain/model-load.utils";
 import { REQUEST_TIMEOUT_MS, TRANSFER_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
-import { putModel } from "./modelStore";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
 import { measureTemplate } from "./carTemplate";
 import { uid as makeId } from "@/core/utils/uid.utils";
 
@@ -70,7 +72,7 @@ export async function downloadModel(uid: string, signal?: AbortSignal): Promise<
 /** One alternative the server ranked below its pick (shown to the user, who can ask for the next one). */
 export type AutoAlt = { uid: string; name: string; author: string; license: { slug: string; label: string }; faces: number; thumb?: string; url: string; score: number };
 
-/** The server picks the best model for a catalogue car itself (src/lib/modelRank.ts), skipping `skip` (models already tried), and sends it back. */
+/** The server picks the best model for a catalogue car itself (src/features/models/domain/model-rank.utils.ts), skipping `skip` (models already tried), and sends it back. */
 export async function autoDownload(carId: string, skip: string[], signal?: AbortSignal) {
   const res = await post("/api/models/auto", { carId, skip: skip.slice(-20) }, signal);
   const meta = decodeMeta<{ attribution: ModelAttribution; report: ImportReport; pick: { uid: string; score: number; heavy: boolean }; alternatives: AutoAlt[] }>(res.headers.get("x-housey-model"));
@@ -113,7 +115,7 @@ export async function keepCarModel(buf: ArrayBuffer, attribution: ModelAttributi
   if (!measure) throw new FinderError("invalid_model", "This model has no car-like shape in it. Try another one.");
   step(0.96, "Saving");
   const resource = `carmodel-${attribution.uid.slice(0, 8)}-${makeId().slice(-6)}`;
-  await putModel(resource, { ext: "glb", buf: optimised });
+  await getInjection<IModelStore>(MODELS_TYPES.ModelStore).put(resource, { ext: "glb", buf: optimised });
   step(1, "Done");
   const entry: CarModelEntry = { resource, calib: autoCalibration(measure), attribution, triangles: report.near, bytes: optimised.byteLength, addedAt: Date.now() };
   return { entry, trianglesBefore: report.trianglesBefore };

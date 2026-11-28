@@ -1,6 +1,6 @@
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { findPath, makeRoute, pathToPark, pointAt, segmentAt, type Route, type World } from "./vacuumPath";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 // What the robot does for each Home Assistant vacuum state, and where it is while it does it. Pure: the 3D component only calls
 // `stepDrive` every frame and copies the pose.

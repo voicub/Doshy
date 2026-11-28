@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { MAX_ANNOTATIONS, addAnnotation, patchAnnotation, removeAnnotation, sanitizeAnnotations } from "@/lib/annotations";
-import { withDesign } from "@/lib/designFields";
-import type { Annotation } from "@/lib/designTypes";
-import type { Plan } from "@/lib/types";
+import { withDesign } from "@/features/plans/domain/design-fields.utils";
+import type { Annotation } from "@/features/plans/domain/design-types.model";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const empty = (): Plan => ({ walls: [], openings: [], rooms: [], items: [] });
 const note: Annotation = { id: "n1", kind: "note", x: 1, y: 2, text: "Radiator here", color: "#ff8800" };

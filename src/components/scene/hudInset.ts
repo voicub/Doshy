@@ -1,4 +1,4 @@
-import type { Inset } from "@/lib/roomIsolate";
+import type { Inset } from "@/features/plans/domain/room-isolate.utils";
 
 const COLUMN = 0.6; // a panel narrower than this share of the screen is a column at one side, a wider one is a row or sheet across it
 const MAX_COVER = 0.6; // the HUD never gets more than this share of an axis: a small room that is whole beats a big one behind a panel

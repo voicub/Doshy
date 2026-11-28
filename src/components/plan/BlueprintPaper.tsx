@@ -1,6 +1,6 @@
 import { gridLevels } from "@/lib/blueprint";
-import type { Frame } from "@/lib/planView";
-import type { FloorKind, WallStyle } from "@/lib/types";
+import type { Frame } from "@/features/plans/domain/plan-view.utils";
+import type { FloorKind, WallStyle } from "@/features/plans/domain/plan.model";
 
 /** Cyanotype blue the plan is drawn on, and the pale line colour of everything drafted on it. */
 export const PAPER = "var(--plan-paper)";

@@ -1,4 +1,5 @@
-import { ApiError, NetError, putResource } from "@/lib/dbApi";
+import { ApiError, NetError } from "@/core/services/db/db-http.utils";
+import { putResource } from "@/core/services/db/db-resources.utils";
 import { MAX_FLOOR_PHOTO_BYTES, floorPhotoIdOf, type FloorPhoto } from "@/lib/floorPhoto";
 import type { Built, Pixels } from "@/lib/floorPhotoPixels";
 import { MAX_SOURCE_BYTES, NOT_A_PICTURE_MESSAGE, PDF_MESSAGE, TOO_BIG_MESSAGE, fitSize } from "@/lib/traceUpload";

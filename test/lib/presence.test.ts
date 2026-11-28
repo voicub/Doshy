@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { PALETTE, colorOf, defaultRoom, letterOf, matchRoom, parseSettings, peopleOf, rememberRooms, resolveAll, type Context, type PresenceSettings } from "@/lib/presence";
-import type { Room } from "@/lib/types";
+import type { Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, name: string, extra: Partial<Room> = {}): Room => ({ id, name, x: 0, y: 0, w: 4, h: 4, floor: "wood", color: "#fff", ...extra });
 const st = (entity_id: string, state: string, friendly_name?: string): HAState => ({ entity_id, state, attributes: friendly_name ? { friendly_name } : {} });

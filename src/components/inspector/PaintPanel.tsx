@@ -1,10 +1,11 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
-import { FLOORS, FLOOR_GROUPS, PALETTE, WALLS, WALL_STYLES, floorsInGroup, paintLevelWalls, parseHex, type Swatch } from "@/lib/materials";
+import { FLOORS, FLOOR_GROUPS, PALETTE, WALLS, WALL_STYLES, floorsInGroup, paintLevelWalls, parseHex, type Swatch } from "@/features/polyhaven/domain/materials.utils";
 import { usePaint } from "@/lib/paintStore";
-import { activeLevelId, useStore } from "@/lib/store";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { swatchUrl } from "@/lib/textures";
-import type { FloorKind, WallStyle } from "@/lib/types";
+import type { FloorKind, WallStyle } from "@/features/plans/domain/plan.model";
 import { useVp } from "@/core/hooks/use-vp";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MonoLabel from "@/core/components/ui/mono-label";

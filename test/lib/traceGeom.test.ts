@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { Trace } from "@/lib/designTypes";
+import type { Trace } from "@/features/plans/domain/design-types.model";
 import { calibrate, dragTrace, fitToView, imageToPlan, imageWidthM, planToImage, straighten, traceCorners, turnedBy, withImageWidth } from "@/lib/traceGeom";
 
 const base: Trace = { resourceId: "trace-a", w: 1000, h: 600, x: 5, y: 3, scale: 0.01, rotation: 0, opacity: 0.5, locked: false };

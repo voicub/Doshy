@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
-import { useStore } from "./store";
-import { useActivePlan } from "./activePlan";
-import { currentHome } from "./haHome";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
+import { currentHome } from "@/core/services/home-assistant/ha-home.utils";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";
 import { analyse, finish, LEARNED } from "./anomaly";
 import { subjectsOf } from "./anomalyPlan";

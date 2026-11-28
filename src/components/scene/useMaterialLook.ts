@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MeshStandardMaterial, Vector2 } from "three";
-import { MATERIAL_ROUGHNESS, materialKey, materialPlan } from "@/lib/materialLook";
-import type { MaterialRef } from "@/lib/materialRef";
+import { MATERIAL_ROUGHNESS, materialKey, materialPlan } from "@/features/polyhaven/domain/material-look.utils";
+import type { MaterialRef } from "@/features/polyhaven/domain/material-ref.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { acquireMaterial, setMaterialKey, type MaterialTextures } from "./materialTextures";
 import { flatMaterial, sharedMaterial, type SurfaceProps } from "./shellMaterials";
@@ -16,7 +16,7 @@ const FLAT_RELIEF = new Vector2(1, 1);
 export const lookKey = (look: Pick<FloorLook, "props"> | null): string => (!look ? "" : !look.props ? "flat" : `p${look.props.roughnessMap ? "r" : ""}${look.props.normalMap ? "n" : ""}`);
 
 /**
- * The look of a PBR material reference (src/lib/materialRef.ts), or null when there is none. Eco and Light get its average colour only and never fetch the file; Balanced and
+ * The look of a PBR material reference (src/features/polyhaven/domain/material-ref.utils.ts), or null when there is none. Eco and Light get its average colour only and never fetch the file; Balanced and
  * above load it lazily and in slices (src/components/scene/materialTextures.ts), sharing one set between every surface that wears it, with a normal map at Detailed and Ultra.
  * `props` is null until the set has loaded, so a surface draws the average colour in the meantime.
  */

@@ -6,8 +6,8 @@ import { addDays, dayStart, offsetMin, partsOf } from "./advisorTime";
 import { dayOfYear, instantOf, sunSamples, type Place } from "./daylight";
 import { SAMPLE_LIFT, buildScene, type Neighbour, type SunScene } from "./daylightRay";
 import { STEP_MIN, drive, gridOf, roomRects, startRun, sunIntervals, type Scheduler } from "./daylightRun";
-import { elevationOf, levelIdOf } from "./levels";
-import type { Plan, Room } from "./types";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 import type { RoomSun } from "./advisor";
 
 /** Most rooms analysed: the biggest ones (a plan with 30 rooms must not cost 30 analyses). */

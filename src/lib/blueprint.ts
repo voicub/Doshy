@@ -1,7 +1,7 @@
-import { isOutdoorFloor } from "./materials";
-import { WALL_T, wallLen } from "./geometry";
+import { isOutdoorFloor } from "@/features/polyhaven/domain/materials.utils";
+import { WALL_T, wallLen } from "@/features/plans/domain/geometry.utils";
 import { shellWalls } from "./fences";
-import type { Plan, Pt, Room, Wall } from "./types";
+import type { Plan, Pt, Room, Wall } from "@/features/plans/domain/plan.model";
 
 /** Millimetre-paper rulings, finest first: every level is a set of lines `step` metres apart. */
 const STEPS = [0.01, 0.05, 0.1, 0.5, 1, 5] as const;

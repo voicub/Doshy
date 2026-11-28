@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { matchRoomName } from "@/lib/ambientNames";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { livePosition } from "@/lib/vacuumDrive";
 import { readVacuumReport } from "@/lib/vacuumReport";
 import MonoLabel from "@/core/components/ui/mono-label";

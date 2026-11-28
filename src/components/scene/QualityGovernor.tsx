@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { createGovernor } from "@/core/lib/quality-governor.utils";
 import { knobsFor, useQuality } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useGraphicsNotice } from "@/components/ui/graphicsUi";
 
 /** Watches frame times and steps the graphics tier down one notch when the machine cannot keep up (decision logic: src/core/lib/quality-governor.utils.ts). Renders nothing. */

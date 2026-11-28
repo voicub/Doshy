@@ -26,3 +26,6 @@ tsconfig.json
 src/proxy.ts
 src/instrumentation.ts
 docs/architecture/feature-map.json
+
+# frozen: sizes and silhouettes of every catalog kind, never edited
+src/features/catalog/domain/catalog-bounds-golden.json

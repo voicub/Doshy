@@ -1,6 +1,6 @@
-import { type HAState } from "@/lib/ha";
-import { roomLightEntities } from "@/lib/rooms";
-import type { Plan } from "@/lib/types";
+import { type HAState } from "@/features/devices/domain/ha-state.model";
+import { roomLightEntities } from "@/features/plans/domain/rooms.utils";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export type Ent = { id: string; label: string; outdoor?: boolean };
 type Consumer = { label: string; power?: string; energy?: string };

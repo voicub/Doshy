@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { sceneDevices } from "@/lib/sceneDevices";
 import { TEMPLATES, templateSteps } from "@/lib/sceneTemplates";
 import type { Scene } from "@/lib/scenes";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { uid } from "@/core/utils/uid.utils";
 import { useAutomationUi } from "./automationUi";
 import { useArrivalUi } from "./arrivalUi";

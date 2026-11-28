@@ -1,13 +1,15 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { cleanMap, nudge, type CarModelEntry } from "./carModels";
-import { dbStorage } from "./dbClient";
-import { deleteModel } from "./modelStore";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
 
 /**
  * Which catalogue car uses which imported real model, and how it is fitted. The plan only stores the catalogue car id, so a plan opened on
  * a device without this mapping (or without the model file) simply draws the built-in car. The model files themselves are kept through
- * src/lib/modelStore (public functions only); this store keeps the small descriptions, re-checked on every load like any stored data.
+ * the model store (`IModelStore`, src/features/models/domain); this store keeps the small descriptions, re-checked on every load like any stored data.
  */
 type State = {
   models: Record<string, CarModelEntry>;
@@ -28,7 +30,7 @@ export const useCarModels = create<State>()(
   persist(
     (set, get) => {
       const drop = (resource: string | undefined) => {
-        if (resource && !Object.values(get().models).some((e) => e.resource === resource)) void deleteModel(resource).catch(() => undefined);
+        if (resource && !Object.values(get().models).some((e) => e.resource === resource)) void getInjection<IModelStore>(MODELS_TYPES.ModelStore).delete(resource).catch(() => undefined);
       };
       return {
         models: {},

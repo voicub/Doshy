@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNow } from '@/core/hooks/use-now';
 import { kioskIdle } from '@/features/mobile/domain/mobile-layout.utils';
 import { isHome, shortNumber, weatherWords } from '@/features/mobile/domain/mobile-view.utils';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import { weatherIcon } from '@/features/mobile/domain/weather-icons.utils';
 
 const CHECK_MS = 5_000;

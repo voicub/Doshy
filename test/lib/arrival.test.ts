@@ -4,7 +4,7 @@ import {
   arrivalStepOf, arrivalStepsOf, choreographiesOf, choreographyOf, duplicateChoreography, MAX_ARRIVAL_STEPS, MAX_CHOREOGRAPHIES, MAX_SEQUENCE_MS, MAX_STEP_DELAY_MS, removeChoreographyFrom,
   saveChoreographyIn, sequenceMs, withChoreographies, type Choreography,
 } from "@/lib/arrival";
-import { checkPlan } from "@/lib/db/planDoc";
+import { checkPlan } from "@/features/plans/domain/plan-doc.utils";
 import { PLAN } from "./scene.fixture";
 
 const welcome = (over: Partial<Choreography> = {}): Choreography => ({

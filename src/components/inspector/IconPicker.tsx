@@ -1,11 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
-import { DEVICE_ICONS, iconLabel, iconOf, mdiOf, searchIcons } from "@/lib/deviceIcons";
-import { withItemIcon } from "@/lib/mdiPlan";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
-import { iconComponent, type IconComponent } from "@/components/ui/deviceIcons";
-import MdiGlyph from "@/components/ui/MdiGlyph";
+import { DEVICE_ICONS, iconLabel, iconOf, mdiOf, searchIcons } from "@/features/devices/domain/device-icons.utils";
+import { withItemIcon } from "@/features/mdi-icons/domain/mdi-plan.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
+import { iconComponent, type IconComponent } from "@/features/devices/presentation/device-icon-components.utils";
+import MdiGlyph from "@/features/mdi-icons/presentation/mdi-glyph";
 import Segmented from "@/core/components/ui/segmented";
 import { useItemIcon } from "@/components/ui/useItemIcon";
 import MdiPicker from "./MdiPicker";

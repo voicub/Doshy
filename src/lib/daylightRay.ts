@@ -8,11 +8,11 @@
 //  * every roofed room has a flat ceiling at its storey's wall height; the roof of a house adds the eave's overhang to the top storey's ceiling (the pitched part above is ignored);
 //  * neighbours are prisms (their eaves height plus half the roof) on flat ground: hills, trees and the city model's meshes are not shaded.
 import { wallHeight, isFence, isSeeThroughFence } from "./fences";
-import { WALL_H } from "./geometry";
-import { elevationOf, groundedWall, levelIdOf, sortedLevels } from "./levels";
-import { roofFootprint, roofOf } from "./roof";
-import { eaves, type PlanBuilding } from "./siteMeshPlan";
-import type { Opening, Plan, Wall } from "./types";
+import { WALL_H } from "@/features/plans/domain/geometry.utils";
+import { elevationOf, groundedWall, levelIdOf, sortedLevels } from "@/features/plans/domain/levels.utils";
+import { roofFootprint, roofOf } from "@/features/plans/domain/roof.utils";
+import { eaves, type PlanBuilding } from "@/features/site/domain/site-mesh-plan.utils";
+import type { Opening, Plan, Wall } from "@/features/plans/domain/plan.model";
 import type { SunDir } from "./daylight";
 
 /** Height above the floor slab's top the sun is sampled at (m). */
@@ -29,7 +29,7 @@ export type SunScene = { panels: readonly Panel[]; slabs: readonly Slab[] };
 /** A building that is not the plan's: its outline in plan axes and the heights its walls cover. */
 export type Neighbour = { ring: readonly (readonly [number, number])[]; bottom: number; top: number };
 
-/** A neighbour from the surroundings data (see src/lib/siteMeshPlan.ts): its walls to the eaves, plus half the roof's rise. */
+/** A neighbour from the surroundings data (see src/features/site/domain/site-mesh-plan.utils.ts): its walls to the eaves, plus half the roof's rise. */
 export function neighbourOf(b: Pick<PlanBuilding, "height" | "minHeight" | "roofHeight"> & Pick<Neighbour, "ring">): Neighbour {
   const { top, bottom } = eaves(b);
   return { ring: b.ring, bottom, top: top + Math.max(0, b.roofHeight || 0) / 2 };

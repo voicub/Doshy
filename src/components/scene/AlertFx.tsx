@@ -5,11 +5,11 @@ import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, M
 import type { Alert } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
-import { elevationOf, levelIdOf } from "@/lib/levels";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { roomGroup } from "@/lib/planOps";
 import { useKnobs } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
-import type { Plan } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { boxOf, type Box } from "./edit/Outlines";
 import { useReducedMotion } from "./motion";
 

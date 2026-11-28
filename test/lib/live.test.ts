@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { houseLive, humidityComfort, initials, pushSample, roomLive, stabilize, tempComfort } from "@/lib/live";
-import type { HAState } from "@/lib/ha";
-import type { Plan, Room } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, extra: Partial<Room> = {}): Room => ({ id, name: id, x: 0, y: 0, w: 1, h: 1, floor: "wood", color: "#fff", ...extra });
 const plan = (rooms: Room[]): Plan => ({ walls: [], openings: [], items: [], rooms });

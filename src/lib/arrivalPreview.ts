@@ -2,12 +2,12 @@
 import { create } from "zustand";
 import type { ArrivalStep } from "./arrival";
 import { previewStates, previewTimes } from "./arrivalPlay";
-import type { HAState } from "./ha";
-import { onHomeChange } from "./haHome";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { useReplay } from "./replay";
 import { isReplaying, setReplaying, takeLatestPoll } from "./replayGate";
 import { mergeStates } from "./statesMerge";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 let saved: Record<string, HAState> | null = null;
 let timers: ReturnType<typeof setTimeout>[] = [];

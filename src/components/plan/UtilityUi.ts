@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import { activeLevelId, useStore } from "@/lib/store";
-import type { Pt } from "@/lib/types";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { KINDS, MAX_POINTS, newLineId, type UtilityKind } from "@/lib/utilities";
 
 type UtilityUi = { kind: UtilityKind; h: number; width: number; points: Pt[]; sel: string | null; vertex: number | null; placing: string | null; edit: boolean; set: (p: Partial<Omit<UtilityUi, "set" | "pick">>) => void; pick: (kind: UtilityKind) => void };

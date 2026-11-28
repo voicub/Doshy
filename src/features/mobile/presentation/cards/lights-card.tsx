@@ -1,5 +1,5 @@
 'use client';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {
   brightnessPct,

@@ -9,11 +9,11 @@ import { useCarModels } from "@/lib/carModelStore";
 import { fitModel, LICENSE_SHORT, nudge, type CarModelEntry } from "@/lib/carModels";
 import { measureTemplate } from "@/lib/carTemplate";
 import type { CarSpec } from "@/lib/cars";
-import type { SearchHit } from "@/lib/modelLibrary";
+import type { SearchHit } from "@/features/models/domain/model-library.model";
 import { AutoButton, AutoStatus, TokenCard } from "./CarAuto";
 import CarModelMesh, { useRealTemplate } from "./scene/CarModelMesh";
 import { Studio } from "./scene/PostFx";
-import PieceDialog from "./PieceDialog";
+import PieceDialog from "@/core/components/ui/piece-dialog";
 import { useCarFinder, type CarFinder } from "./useCarFinder";
 import "./carModelFinder.css";
 

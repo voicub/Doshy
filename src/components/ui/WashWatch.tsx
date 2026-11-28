@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { cycleEnded, finishNote, isWashLike, washdataOf, washView, type WashState } from "@/lib/washdata";
 import { useInbox } from "./inboxStore";
 

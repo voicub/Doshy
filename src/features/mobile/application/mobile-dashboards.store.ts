@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
-import { ApiError, NetError } from '@/lib/dbApi';
+import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import {
   MAX_NAME,
   allCards,

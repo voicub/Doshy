@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useQuality } from "@/core/lib/quality.store";
 import { pendingCount } from "@/lib/routinesPrefs";
 import { useRoutines } from "@/lib/routinesStore";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useRoutinesUi } from "./routinesUi";
 import "./routines.css";
 

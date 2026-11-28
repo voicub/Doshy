@@ -1,8 +1,8 @@
-import { CATALOG } from "@/lib/catalog";
-import { WALL_CUT_H } from "@/lib/geometry";
-import { floorY, levelIdOf } from "@/lib/levels";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
+import { floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { buildEntry, type PickEntry } from "@/lib/pickRank";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 import { clsOf } from "./place";
 
 /** The pick entries of the items the current editing view lets you pick: written by `Proxies`, read by the pointer logic. */

@@ -1,6 +1,6 @@
-import type { Def, Part } from "@/lib/catalog";
-import type { Opt } from "@/lib/partsKit";
-import { b, cy, sp } from "@/lib/partsKit";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
+import type { Opt } from "@/features/catalog/domain/parts-kit.utils";
+import { b, cy, sp } from "@/features/catalog/domain/parts-kit.utils";
 import { cx, cz, rod, el, ring, range, PI, gd, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, CREAM, TERRA, GOLD, SAND, RATTAN, TEAK, GLASS } from "./kit";
 import { FURNITURE2 } from "./furniture2";
 

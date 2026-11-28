@@ -2,7 +2,7 @@
 import { injectable } from 'inversify';
 import { isRecord } from '@/core/utils/guards.utils';
 import { within } from '@/core/utils/request-timeout.utils';
-import { currentHome, haFetch } from '@/lib/haHome';
+import { currentHome, haFetch } from '@/core/services/home-assistant/ha-home.utils';
 import { parseForecastWire, type Forecast, type ForecastType } from '@/features/weather/domain/weather-forecast.model';
 import type { IWeatherRepository } from '@/features/weather/domain/weather.repository.interface';
 

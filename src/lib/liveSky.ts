@@ -1,7 +1,7 @@
 import { isRecord } from "@/core/utils/guards.utils";
-import type { TimeOfDay } from "./store";
-import type { SkyState, Weather, WeatherKind } from "./sky";
-import { moonFromName, type MoonName } from "./moon";
+import type { TimeOfDay } from "@/features/plans/domain/plan-view-state.model";
+import type { SkyState, Weather, WeatherKind } from "@/features/sky/domain/sky.utils";
+import { moonFromName, type MoonName } from "@/features/sky/domain/moon.utils";
 import { windFromSensors, windToMs } from "@/features/weather/domain/wind.utils";
 
 /** Home Assistant states as the sky reads them: attributes are whatever JSON the server sent, so every value is validated before use (a `HAState` fits). */

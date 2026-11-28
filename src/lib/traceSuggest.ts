@@ -2,7 +2,7 @@
 // points a wall being drawn locks onto.
 import type { Seg } from "./traceDetect";
 import { imageToPlan, type Placed } from "./traceGeom";
-import type { Pt } from "./types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 export type PlanSeg = { a: Pt; b: Pt };
 const GRID = 0.05; // the plan's finest grid: a suggested wall lands where a drawn one could

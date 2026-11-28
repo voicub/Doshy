@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { roomArea } from "@/lib/blueprint";
 import { dist, hostOf, keepNewest, polygonArea, polygonPerimeter, rectUnionPerimeter, roomParts, roomPerimeter, roomSpan, spread } from "@/lib/measure";
-import type { Room } from "@/lib/types";
+import type { Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, x: number, y: number, w: number, h: number, parent?: string): Room => ({ id, name: id, x, y, w, h, color: "#fff", floor: "wood", ...(parent ? { parent } : {}) });
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);

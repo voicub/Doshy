@@ -1,12 +1,12 @@
-import { CATALOG } from "./catalog";
-import { WALL_H, WALL_T, normalizeOpening, wallLen } from "./geometry";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { WALL_H, WALL_T, normalizeOpening, wallLen } from "@/features/plans/domain/geometry.utils";
 import { shellWalls, wallHeight } from "./fences";
-import { DEFAULT_LEVEL_HEIGHT, GROUND_ID, RAISED_FLOOR, findLevel, levelIdOf, levelsOf, nextElevation, newLevelId, onLevel, planOfLevel } from "./levels";
-import { swings } from "./openings";
+import { DEFAULT_LEVEL_HEIGHT, GROUND_ID, RAISED_FLOOR, findLevel, levelIdOf, levelsOf, nextElevation, newLevelId, onLevel, planOfLevel } from "@/features/plans/domain/levels.utils";
+import { swings } from "@/features/plans/domain/openings.utils";
 import { classify, clearWalls, doorSwing, settleItem, swingHitsFootprint } from "./placement";
-import type { Building, BuildingEntry, BuildingType, Item, Level, Opening, Plan, Pt, Roof, Room, Wall } from "./types";
+import type { Building, BuildingEntry, BuildingType, Item, Level, Opening, Plan, Pt, Roof, Room, Wall } from "@/features/plans/domain/plan.model";
 import { uid } from "@/core/utils/uid.utils";
-import { withAutoVoids } from "./voids";
+import { withAutoVoids } from "@/features/plans/domain/voids.utils";
 import { dropOrphanFlows } from "./flows";
 
 /**

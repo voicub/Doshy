@@ -1,10 +1,14 @@
 'use client';
 import { create } from 'zustand';
-import { patchState, runService } from '@/components/ui/serviceActions';
+import { getInjection } from '@/core/di/container';
+import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
+import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { runSteps } from '@/components/ui/scenesRun';
-import type { ServiceCall } from '@/lib/ha';
-import { useStore } from '@/lib/store';
+import type { ServiceCall } from '@/features/devices/domain/ha-state.model';
+import { useStore } from '@/features/plans/application/plans.store';
 import { domainOf } from '@/features/mobile/domain/mobile-view.utils';
+
+const actions = () => getInjection<IDeviceActionsService>(DEVICES_TYPES.ActionsService);
 
 // Every write of a mobile card goes through here, so each one starts with assertLive (callService / toggleEntity) and only uses the services src/core/services/home-assistant/ha-service-call.utils.ts allows.
 
@@ -20,7 +24,7 @@ function fail(what: string, reason: string) {
 
 /** Send one service call; an error is shown. Resolves to whether it worked. */
 async function send(what: string, call: ServiceCall): Promise<boolean> {
-  const err = await runService(call);
+  const err = await actions().runService(call);
   if (err) fail(what, err);
   return err === null;
 }
@@ -32,7 +36,7 @@ const FLIPS = ['light', 'switch', 'input_boolean', 'fan', 'automation', 'humidif
 export function toggle(id: string) {
   const st = useStore.getState().states[id];
   if (st && FLIPS.includes(domainOf(id)) && (st.state === 'on' || st.state === 'off'))
-    patchState(id, {}, st.state === 'on' ? 'off' : 'on');
+    actions().patchState(id, {}, st.state === 'on' ? 'off' : 'on');
   void useStore.getState().toggle(id);
 }
 
@@ -40,13 +44,13 @@ export function toggle(id: string) {
 export function toggleAll(ids: string[], on: boolean) {
   const states = useStore.getState().states;
   const todo = ids.filter((id) => (states[id]?.state === 'on') !== on);
-  for (const id of todo) patchState(id, {}, on ? 'on' : 'off');
+  for (const id of todo) actions().patchState(id, {}, on ? 'on' : 'off');
   if (todo.length) void useStore.getState().toggleMany(todo);
 }
 
 export async function setBrightness(id: string, pct: number) {
   const before = useStore.getState().states[id];
-  patchState(id, { brightness: Math.round((pct / 100) * 255) }, 'on');
+  actions().patchState(id, { brightness: Math.round((pct / 100) * 255) }, 'on');
   if (
     !(await send(nameOf(id), {
       domain: 'light',
@@ -65,7 +69,7 @@ export function coverDo(id: string, service: 'open_cover' | 'close_cover' | 'sto
 
 /** Move a blind or curtain to a position (0 closed .. 100 open), shown at once; the next poll confirms it. */
 export function setCoverPosition(id: string, pct: number) {
-  patchState(id, { current_position: pct });
+  actions().patchState(id, { current_position: pct });
   void send(nameOf(id), {
     domain: 'cover',
     service: 'set_cover_position',
@@ -76,7 +80,7 @@ export function setCoverPosition(id: string, pct: number) {
 
 /** Send a thermostat's target (already inside its limits). Resolves to whether Home Assistant took it. */
 export async function sendTarget(id: string, next: number): Promise<boolean> {
-  patchState(id, { temperature: next });
+  actions().patchState(id, { temperature: next });
   return send(nameOf(id), {
     domain: 'climate',
     service: 'set_temperature',
@@ -99,7 +103,7 @@ export function mediaDo(
 }
 
 export function setVolume(id: string, pct: number) {
-  patchState(id, { volume_level: pct / 100 });
+  actions().patchState(id, { volume_level: pct / 100 });
   void send(nameOf(id), {
     domain: 'media_player',
     service: 'volume_set',

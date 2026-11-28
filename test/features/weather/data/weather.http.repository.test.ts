@@ -1,18 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setHome } from '@/lib/haHome';
+import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { WeatherHttpRepository } from '@/features/weather/data/weather.http.repository';
+import { FakeHomeScope } from '@test/core/services/home-assistant/home-scope.fake';
 
 const WIRE = { forecast: [{ time: '2026-11-28T12:00:00+00:00', condition: 'sunny', temperature: 9, templow: 3, precipitation: 0, precipitationProbability: 5, windSpeed: 11 }], unit: '°F' };
 
 describe('WeatherHttpRepository', () => {
   const fetchMock = vi.fn();
+  let scope: FakeHomeScope;
   beforeEach(() => {
+    scope = new FakeHomeScope(null);
+    bindHomeScope(scope);
     vi.useFakeTimers({ toFake: ['Date'] });
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
-    setHome(null);
   });
   afterEach(() => {
+    bindHomeScope(null);
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -48,7 +52,7 @@ describe('WeatherHttpRepository', () => {
     await repo.fetchForecast('weather.home', 'daily');
     await repo.fetchForecast('weather.home', 'hourly');
     await repo.fetchForecast('weather.other', 'daily');
-    setHome('cabin');
+    scope.switchTo('cabin');
     await repo.fetchForecast('weather.home', 'daily');
     await new WeatherHttpRepository().fetchForecast('weather.home', 'daily');
     expect(fetchMock).toHaveBeenCalledTimes(5);

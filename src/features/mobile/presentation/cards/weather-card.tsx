@@ -9,7 +9,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {
   cardEntities,

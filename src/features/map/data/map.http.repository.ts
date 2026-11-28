@@ -16,9 +16,9 @@ import {
   type ZoneRow,
   type ZonesReply,
 } from '@/features/map/domain/map-zones.utils';
-import { haFetch } from '@/lib/haHome';
+import { haFetch } from '@/core/services/home-assistant/ha-home.utils';
 import { assertLive } from '@/lib/replayGate';
-import type { TileLayer } from '@/lib/siteTiles';
+import type { TileLayer } from '@/features/site/domain/site-tiles.utils';
 
 const UNREACHABLE = 'Doshy could not be reached. Check the connection and try again.';
 const UNEXPECTED = 'Home Assistant sent something unexpected.';

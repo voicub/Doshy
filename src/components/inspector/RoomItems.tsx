@@ -2,12 +2,12 @@
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef } from "react";
 import { create } from "zustand";
-import { CATALOG } from "@/lib/catalog";
-import { roomAt } from "@/lib/geometry";
-import { levelIdOf, planOfLevel } from "@/lib/levels";
-import { roomItems } from "@/lib/rooms";
-import { useStore } from "@/lib/store";
-import { useItemFocus } from "@/components/scene/itemFocus";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { roomAt } from "@/features/plans/domain/geometry.utils";
+import { levelIdOf, planOfLevel } from "@/features/plans/domain/levels.utils";
+import { roomItems } from "@/features/plans/domain/rooms.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useItemFocus } from "@/features/devices/application/item-focus.store";
 import { describePick } from "@/components/scene/edit/pickInfo";
 import MonoLabel from "@/core/components/ui/mono-label";
 import "./RoomItems.css";

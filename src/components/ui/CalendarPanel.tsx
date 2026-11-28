@@ -3,7 +3,7 @@ import { PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { calendarColors, daysOf, groupByDay, LOCAL_CALENDAR, LOCAL_NAME, viewRange, viewTitle, type CalEvent } from "@/lib/calendar";
 import HudPanel from "@/core/components/ui/hud-panel";
-import { isTypingTarget } from "@/core/components/ui/is-typing-target.utils";
+import { isTypingTarget } from "@/core/utils/is-typing-target.utils";
 import { CLOCK_TICK_MS, useCalendar, type HaCalendar } from "./calendarStore";
 import { AddForm, EventRow } from "./CalendarParts";
 import { CalendarBar, DaysView, MonthView } from "./CalendarViews";

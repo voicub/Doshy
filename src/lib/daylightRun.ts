@@ -2,7 +2,7 @@
 // fills in the answer. Also the plain-words summary, the colour scale and the pixels the 3D and plan overlays paint. Pure: no React, no browser globals.
 import { planSun, clock, type SunSample } from "./daylight";
 import { relevantPanels, sunReaches, type SunScene } from "./daylightRay";
-import type { Room } from "./types";
+import type { Room } from "@/features/plans/domain/plan.model";
 
 /** Minutes between two sun positions; also the time one sample stands for. */
 export const STEP_MIN = 10;

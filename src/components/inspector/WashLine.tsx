@@ -1,6 +1,6 @@
 "use client";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { washdataOf, washProvides, washView, wordsOf } from "@/lib/washdata";
 import MonoLabel from "@/core/components/ui/mono-label";
 import "@/components/ui/washData.css";

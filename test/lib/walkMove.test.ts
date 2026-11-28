@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { EYE_DEFAULT, EYE_MAX, EYE_MIN, PITCH_LIMIT, SPRINT_FACTOR, WALK_SPEED, approach, clampEye, headBob, joystickIntent, lookStep, wishVelocity, yawToward, type Vec } from "@/lib/walkMove";
 import { buildWalkWorld, standAt, stepWalker } from "@/lib/walkCollide";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not within ${eps} of ${b}`);
 

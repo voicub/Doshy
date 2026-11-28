@@ -2,8 +2,8 @@
 // keep only ideas Doshy could really make, and say in words what could not be checked. Browser only (fetch); the detector itself is src/lib/routines.ts.
 import { validateRecipe } from "./automations";
 import { errorMessage } from "@/core/utils/guards.utils";
-import { haFetch } from "./haHome";
-import type { HAState } from "./ha";
+import { haFetch } from "@/core/services/home-assistant/ha-home.utils";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { finish, prepare, suggestionsFor, type Suggestion } from "./routines";
 import type { RoutinePlan } from "./routinesPlan";
 import { recipeOf } from "./routinesRecipe";

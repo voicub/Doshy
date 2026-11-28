@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, type MeshBasicMaterial } from "three";
 import { glowTexture } from "@/lib/textures";
 import { useKnobs } from "@/core/lib/quality.store";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const ELEVATION = 32 * (Math.PI / 180); // slant of the beams below horizontal
 const SHEET_GAP = 0.3; // metres between parallel sheets

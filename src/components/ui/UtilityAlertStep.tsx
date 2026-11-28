@@ -1,6 +1,6 @@
 "use client";
 import type { Alert } from "@/lib/alerts";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { mediumOfAlert, suggestShutoff } from "@/lib/utilitiesShutoff";
 import { openShutoff } from "./utilitySafetyUi";
 import "./utilitySafety.css";

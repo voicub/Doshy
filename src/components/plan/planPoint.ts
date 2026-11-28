@@ -1,8 +1,8 @@
-import { WALL_H, normalizeOpening, projectOnWall, snap, wallLen } from "@/lib/geometry";
+import { WALL_H, normalizeOpening, projectOnWall, snap, wallLen } from "@/features/plans/domain/geometry.utils";
 import { wallHeight } from "@/lib/fences";
 import { swingFor } from "@/lib/placement";
-import type { OpeningSize } from "@/lib/store";
-import type { Opening, OpeningType, Pt, Wall } from "@/lib/types";
+import type { OpeningSize } from "@/features/plans/domain/plan-view-state.model";
+import type { Opening, OpeningType, Pt, Wall } from "@/features/plans/domain/plan.model";
 
 export const OPENING_SNAP_DIST = 0.5;
 

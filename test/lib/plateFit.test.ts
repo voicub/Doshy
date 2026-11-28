@@ -19,7 +19,7 @@ import {
   type PlateFit,
 } from "@/lib/plateFit";
 import { guestPlan } from "@/lib/guestPlan";
-import { splitPlanFile } from "@/lib/planFile";
+import { splitPlanFile } from "@/features/plans/domain/plan-file.utils";
 
 const front: PlateMount = { end: "front", p: [0, 0.5, 2.2], rot: plateRotation("front", 0) };
 const rear: PlateMount = { end: "rear", p: [0, 0.8, -2.2], rot: plateRotation("rear", 0) };

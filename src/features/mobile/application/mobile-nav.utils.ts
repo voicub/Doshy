@@ -5,8 +5,8 @@ import type {
   MapPersonTarget,
 } from '@/features/map/domain/map-navigator.service.interface';
 import { MAP_TYPES } from '@/features/map/domain/map.types';
-import { DEVICE_EVENT } from '@/components/ui/serviceActions';
-import { homeHref } from '@/lib/homeLink';
+import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
+import { homeHref } from '@/features/homes/domain/home-link.utils';
 import { parseEmbed } from '@/lib/embed';
 import { parseShortcut } from '@/features/mobile/domain/mobile-cards.utils';
 import type { Home } from '@/features/mobile/domain/mobile-view.utils';

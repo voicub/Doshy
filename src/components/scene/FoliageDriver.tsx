@@ -5,12 +5,12 @@ import { foliageLook, foliageLookAt, levelOfFoliage } from "@/lib/vegetation";
 import { useKnobs } from "@/core/lib/quality.store";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { windBend } from "@/features/weather/domain/wind.utils";
-import { useStore } from "@/lib/store";
-import { useSky } from "@/lib/useSky";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useSky } from "@/features/sky/application/use-sky";
 import { FOLIAGE } from "./foliageMaterial";
 import { applyFoliageLook } from "./foliageLookApply";
 import { useReducedMotion } from "./motion";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const CALM_STIR = 0.03; // bend in dead calm so crowns are never perfectly frozen
 

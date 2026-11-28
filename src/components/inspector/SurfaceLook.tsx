@@ -1,13 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
-import { levelIdOf } from "@/lib/levels";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
 import {
   FLOORS, WALLS, faceLabels, floorOf, paintFloor, paintLevelWalls, paintRoomWalls, paintWallId, roomWalls, wallFaces, wallSides,
   type WallTarget,
-} from "@/lib/materials";
-import { useStore } from "@/lib/store";
-import type { Room, Wall } from "@/lib/types";
-import { setFloorMaterial, setWallFaceMaterials } from "@/lib/planMaterials";
+} from "@/features/polyhaven/domain/materials.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Room, Wall } from "@/features/plans/domain/plan.model";
+import { setFloorMaterial, setWallFaceMaterials } from "@/features/plans/domain/plan-materials.utils";
 import { Group } from "./shared";
 import { ColourField, MaterialGrid } from "./PaintPanel";
 import FloorPhotoLook from "./FloorPhotoLook";

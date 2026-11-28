@@ -1,9 +1,9 @@
 'use client';
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { planDirOf, screenAngleOf, useCameraYaw } from '@/lib/cameraYaw';
-import { useStore } from '@/lib/store';
-import type { SkyState } from '@/lib/sky';
-import { useSky } from '@/lib/useSky';
+import { useStore } from '@/features/plans/application/plans.store';
+import type { SkyState } from '@/features/sky/domain/sky.utils';
+import { useSky } from '@/features/sky/application/use-sky';
 import { useClickAway } from '@/core/hooks/use-dismiss';
 import { beaufort, compass8 } from '@/features/weather/domain/wind.utils';
 import MonoLabel from '@/core/components/ui/mono-label';

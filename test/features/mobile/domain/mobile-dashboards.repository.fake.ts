@@ -14,7 +14,7 @@ import type {
 } from '@/features/mobile/domain/mobile-dashboards.repository.interface';
 import { withoutEmbed } from '@/features/mobile/domain/mobile-tabs.utils';
 import { buildTemplate } from '@/features/mobile/domain/mobile-templates.utils';
-import { MAX_NAME, freeName } from '@/lib/planIdentity';
+import { MAX_NAME, freeName } from '@/features/plans/domain/plan-identity.utils';
 import { FakeBase } from '@test/support/fake-base';
 import { makeMobileDashboard, summaryOf } from './mobile-dashboard.fixture';
 

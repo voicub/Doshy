@@ -1,0 +1,304 @@
+/*
+ * Several plans: the corner switcher, the compact sheet, the plan manager (cards and forms) and the messages over the screen.
+ * HUD look: sharp 2px corners, hairline borders, cyan accent, Geist Mono labels. No blur and no animation of its own (Eco looks the same as Full), nothing hover-only.
+ * Finger targets are 44 px under a coarse pointer and on the compact layouts (`html:not([data-vp="regular"])`: a Pi may not report a coarse pointer).
+ */
+
+/* ---------- the chip in the brand corner and in the compact strip ---------- */
+.ps {
+  position: relative;
+}
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  max-width: 200px;
+  margin: -3px 0;
+  padding: 0 8px 0 7px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--glass);
+  color: var(--text);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.ps-chip:hover,
+.ps-chip[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ps-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-caret {
+  flex: none;
+  color: var(--muted);
+}
+/* in the strip the chip is the one item that gives way: an explicit min-width lets a long name shrink instead of pushing the Menu button off the screen */
+.ps-chip.compact {
+  flex: 0 1 auto;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  max-width: 34cqw;
+  padding: 0 8px;
+  overflow: hidden;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+}
+.ps-chip.compact[aria-expanded='true'] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* ---------- the list of plans (popover and sheet) ---------- */
+.ps-pop {
+  position: absolute;
+  z-index: var(--z-menu);
+  top: calc(100% + 10px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  max-height: calc(100 * var(--vh, 1vh) - var(--top) - 70px);
+  padding: 6px;
+  background: rgb(var(--panel-rgb) / 0.96);
+  --l: 6px;
+}
+.ps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ps-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  text-align: left;
+  color: var(--text);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.ps-row:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.ps-row[data-active='true'] {
+  border-color: var(--accent-line);
+  background: rgb(var(--accent-rgb) / 0.05);
+}
+.ps-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ps-thumb {
+  width: 56px;
+}
+.ps-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ps-text b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 500 13px/1.2 var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-text small {
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ps-check {
+  color: var(--accent);
+}
+.ps-note {
+  margin: 0;
+  padding: 12px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ps-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 2px 0;
+  padding: 8px 10px;
+  border: 1px solid rgb(var(--bad-rgb) / 0.4);
+  border-radius: var(--r);
+}
+.ps-error p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--err-text);
+}
+.ps-foot {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--accent-line);
+}
+.ps-act {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+.ps-act:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.ps-act svg {
+  color: var(--accent);
+}
+
+/* the picture of a plan: the saved image, or its icon on a tile */
+.pt {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--bg-2);
+}
+.pt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pt[data-state='tile'] .pg {
+  opacity: 0.85;
+}
+
+/* on a compact screen the list is a sheet: rows are a little taller, the footer stacks */
+html:not([data-vp='regular']) .ps-sheet .ps-row {
+  min-height: 60px;
+}
+html:not([data-vp='regular']) :is(.ps-act, .ps-error .ps-act) {
+  min-height: 44px;
+  font-size: 12px;
+}
+html:not([data-vp='regular']) .ps-text small {
+  font-size: 12px;
+}
+/* the sheet's body scrolls, not the list: the list keeps its full height (a flex child would shrink and overlap the footer), and New plan / Manage plans stay in reach at the bottom */
+html:not([data-vp='regular']) .ps-sheet .csheet-body {
+  padding-bottom: 0;
+  gap: 0;
+}
+html:not([data-vp='regular']) .ps-sheet .ps-list {
+  flex: none;
+  overflow: visible;
+}
+html:not([data-vp='regular']) .ps-sheet .ps-foot {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  flex-wrap: wrap;
+  margin: 6px -12px 0;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgb(var(--panel-rgb) / 0.98);
+}
+@media (pointer: coarse) {
+  .ps-row,
+  .ps-act,
+  .ps-chip {
+    min-height: 44px;
+  }
+}
+
+/* ---------- messages over the screen ---------- */
+.pn-stack {
+  position: absolute;
+  z-index: var(--z-toast);
+  top: calc(var(--top) + 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.pn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 10px 8px 14px;
+  background: rgb(var(--panel-rgb) / 0.96);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: auto;
+  --l: 6px;
+}
+.pn.warn {
+  border-color: rgb(var(--bad-rgb) / 0.6);
+}
+.pn span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.pn .btn {
+  height: 28px;
+}
+html:not([data-vp='regular']) .pn-stack {
+  top: calc(var(--strip-h) + 6px);
+}
+html:not([data-vp='regular']) .pn .btn {
+  min-height: 44px;
+}
+@media (pointer: coarse) {
+  .pn .btn {
+    min-height: 44px;
+  }
+}

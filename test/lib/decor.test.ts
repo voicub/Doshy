@@ -1,10 +1,10 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG, CATEGORIES } from "@/lib/catalog";
-import { DECOR } from "@/lib/catalog.decor";
+import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
+import { DECOR } from "@/features/catalog/domain/catalog-decor.utils";
 import { FLAT_MAX_H, classify } from "@/lib/placement";
-import { halfExtent } from "@/lib/decor/kit";
-import { FLOOR_T } from "@/lib/partKit";
+import { halfExtent } from "@/features/catalog/domain/decor/kit.utils";
+import { FLOOR_T } from "@/features/catalog/domain/part-kit.utils";
 
 const ALLOWED = ["Living", "Bedroom", "Kitchen & dining", "Bathroom", "Office", "Lighting & devices", "Decor"];
 const TOL = 0.03; // metres a part may stick out of its footprint (cushions, handles, tilted backs)

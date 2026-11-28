@@ -1,7 +1,8 @@
-import { planBounds, type Bounds } from "@/lib/geometry";
-import { planOfLevel } from "@/lib/levels";
-import { activeLevelId, useStore } from "@/lib/store";
-import type { Plan } from "@/lib/types";
+import { planBounds, type Bounds } from "@/features/plans/domain/geometry.utils";
+import { planOfLevel } from "@/features/plans/domain/levels.utils";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 /** The active level's plan, read from the store at call time (for event handlers). */
 export const lvPlan = (): Plan => {

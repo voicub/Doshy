@@ -1,7 +1,7 @@
 // What a suggestion says, in plain words: what the household does ("You turn the Hall light off at about 23:10 every night"), how sure that is ("Seen on 19 of the last 21
 // nights") and what Doshy offers ("Turn the Hall light off automatically at 23:10 every night?"). Pure.
 import { sunWords } from "./automationsDevice";
-import { actionWords, type DeviceAction } from "./deviceAction";
+import { actionWords, type DeviceAction } from "@/features/devices/domain/device-action.utils";
 import type { IdleSuggestion, RoutineSuggestion, Suggestion, When } from "./routines";
 import { WEEKDAY_IDS, WEEKDAYS, WEEKEND, daysWords } from "@/core/utils/weekdays.utils";
 

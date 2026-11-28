@@ -1,9 +1,9 @@
 // Sun for the "Sunlight in this room" panel: clock time -> instant, sunrise / sunset, season dates, and the sun's direction in the plan's own frame.
-// The position itself comes from src/lib/sky.ts `sunPosition` (a simple Meeus model: about a quarter of a degree, no refraction). Pure: no React, no browser globals.
-import { sunPosition } from "./sky";
+// The position itself comes from src/features/sky/domain/sky.utils.ts `sunPosition` (a simple Meeus model: about a quarter of a degree, no refraction). Pure: no React, no browser globals.
+import { sunPosition } from "@/features/sky/domain/sky.utils";
 
 export type Place = { lat: number; lon: number };
-/** What src/lib/sky.ts `computeSky` assumes when Home Assistant has no home position. */
+/** What src/features/sky/domain/sky.utils.ts `computeSky` assumes when Home Assistant has no home position. */
 export const DEFAULT_PLACE: Place = { lat: 44.43, lon: 26.1 };
 
 /** A year of the date slider: 29 Feb has no day of its own, the 365 days run 1 Jan to 31 Dec. */
@@ -93,7 +93,7 @@ export function sunSamples(place: Place, year: number, doy: number, offsetMin: n
 /** The sun as a ray direction in plan axes (x east, y south): the horizontal unit vector toward the sun and how many metres it climbs per metre of horizontal travel. */
 export type SunDir = { ux: number; uy: number; slope: number };
 
-/** Compass azimuth -> plan frame (the plan's up points at compass `bearing`, so the angle shrinks by it): the same convention as src/components/scene/SkyDriver.tsx. */
+/** Compass azimuth -> plan frame (the plan's up points at compass `bearing`, so the angle shrinks by it): the same convention as src/features/sky/presentation/sky-driver.tsx. */
 export function planSun(azimuth: number, elevation: number, bearing: number): SunDir {
   const az = (azimuth - bearing) * RAD;
   return { ux: Math.sin(az), uy: -Math.cos(az), slope: Math.tan(elevation * RAD) };

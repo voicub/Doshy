@@ -2,11 +2,11 @@
 import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { ExtrudeGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Path, Shape, type Group } from "three";
-import { FRAME_DARK, FRAME_LIGHT, GLASS_TINTS } from "@/lib/openings";
+import { FRAME_DARK, FRAME_LIGHT, GLASS_TINTS } from "@/features/plans/domain/openings.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type { GlassTint, Opening } from "@/lib/types";
-import { live } from "./skyLive";
+import type { GlassTint, Opening } from "@/features/plans/domain/plan.model";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 export { FRAME_DARK };
 export const FRAME = FRAME_LIGHT;

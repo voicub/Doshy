@@ -1,6 +1,6 @@
 import { shellWalls } from '@/lib/fences';
-import { onLevel } from '@/lib/levels';
-import type { Room, Wall } from '@/lib/types';
+import { onLevel } from '@/features/plans/domain/levels.utils';
+import type { Room, Wall } from '@/features/plans/domain/plan.model';
 
 export type Rect = { x: number; y: number; w: number; h: number };
 

@@ -1,0 +1,52 @@
+import type { Color, Group, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
+import type { CurtainLayer, Drape } from '@/lib/curtain';
+
+export type SpinFx = {
+  kind: 'spin';
+  axis: 'x' | 'y' | 'z';
+  rad: number;
+  swing?: number;
+  pivot?: number;
+};
+export type SwayFx = {
+  kind: 'sway';
+  phase: number;
+  still?: true;
+  drape?: Drape;
+  layer?: CurtainLayer;
+};
+export type Fx = SpinFx | SwayFx | undefined;
+
+/** How an item's parts move: the per-part effects, and for a curtain the openness each layer is heading for and the card its tap opens. */
+export type ItemMotion = {
+  fx: Fx[];
+  /** The openness each curtain layer settles at; undefined = no reading, so that layer keeps the look it was modelled with. */
+  goals: Record<CurtainLayer, number | undefined>;
+  /** A cover is behind either layer: the tap opens the curtain card instead of toggling one entity. */
+  curtainCard: boolean;
+  openCurtain: (x: number, y: number) => void;
+  /** A window beside this curtain is open: it stirs. */
+  nearOpen: boolean;
+  /** Each moving part's own openness, damped toward its layer's goal. */
+  drapeO: { current: Record<number, number> };
+};
+
+/** Everything that changes every frame, kept off React state: refs the render hands to the scene graph, plus the damped values. */
+export type ItemFrame = {
+  /** The glow level now (read by a car's lamps). */
+  level: { current: number };
+  /** Eased 0..1 heat of a radiator (read by its halo). */
+  heat: { current: number };
+  glowMats: { current: (MeshStandardMaterial | null)[] };
+  poolMats: { current: (MeshBasicMaterial | null)[] };
+  partRefs: { current: (Group | null)[] };
+  lightRef: { current: PointLight | null };
+  body: { current: Group | null };
+  target: number;
+  color: Color;
+  work: Color;
+  shadowTick: number;
+  angles: number[];
+  spinK: number;
+  swayK: number;
+};

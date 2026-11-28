@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import { defaultSettings, parseSettings, prefsOf, type PersonPrefs, type PresenceSettings } from "./presence";
 
 type Actions = {

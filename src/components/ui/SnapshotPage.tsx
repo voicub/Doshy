@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useActivePlan } from "@/lib/activePlan";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { useKnobs, useQuality } from "@/core/lib/quality.store";
 import { sceneBridge } from "@/lib/snapshotBridge";
 import { defaultCaption, fileName } from "@/lib/snapshotName";

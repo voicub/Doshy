@@ -2,12 +2,12 @@
 // owner in, and the Home Assistant call that closes (or reopens) it. Nothing here sends anything: the dialog asks, and only an explicit confirm makes the call, through the
 // same validated service route as every other service (src/core/services/home-assistant/ha-service-call.utils.ts). Pure.
 import type { AlertKind } from "./alerts";
-import { domainOf, type HAState, type ServiceCall } from "./ha";
-import { levelIdOf } from "./levels";
-import { roomAtLevel } from "./geometry";
+import { domainOf, type HAState, type ServiceCall } from "@/features/devices/domain/ha-state.model";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { roomAtLevel } from "@/features/plans/domain/geometry.utils";
 import { VALVE_LABEL, valveInfo, type Medium } from "./utilities";
 import { buildGraph, traceFrom, type Target, type Trace, type ValveHit } from "./utilitiesGraph";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export type ValveState = "open" | "closed" | "unknown";
 

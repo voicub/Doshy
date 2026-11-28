@@ -11,11 +11,14 @@ import { assertHostAllowed } from './ha-url.utils';
 // A call that has not answered by then is given up: without a limit a stuck Home Assistant would pile up every browser's polls behind it.
 const DEFAULT_TIMEOUT_MS = 10_000;
 
-/** The request header the dashboard sets from the plan on screen (src/lib/haHome.ts): the id of the extra home to ask. Absent or `main` = the built-in home. */
+/** The request header the dashboard sets from the plan on screen (src/core/services/home-assistant/ha-home.utils.ts): the id of the extra home to ask. Absent or `main` = the built-in home. */
 export const HOME_HEADER = 'x-doshy-home';
 
 /** A Home Assistant to talk to. The token never leaves the server: it is not in anything a route sends, logs or puts in an error. */
 export type HaHome = { id: string; baseUrl: string; token: string };
+
+/** Whether the server was set up with a built-in home (HA_URL and HA_TOKEN, or the add-on's Supervisor proxy). */
+export const mainConfigured = (): boolean => !!process.env.HA_URL && !!process.env.HA_TOKEN;
 
 /** The built-in home: HA_URL / HA_TOKEN from `.env.local`, or the add-on's Supervisor proxy (scripts/addon-env.mjs). Throws when they are not set. */
 export function mainHome(): HaHome {

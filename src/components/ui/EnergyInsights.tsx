@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { formatCost, formatKwh, gridState, batteryState, roomShares, OTHER_ID } from "@/lib/energy";
 import { formatPower, isIdle } from "@/lib/flows";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useEnergyDay } from "@/lib/useEnergyDay";
 import { useLiveRooms } from "@/lib/useLive";

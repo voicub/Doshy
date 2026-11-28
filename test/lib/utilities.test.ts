@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { guestPlan } from "@/lib/guestPlan";
 import { callHaService, type HaFetch } from "@/core/services/home-assistant/ha-call.utils";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@/lib/utilities";
 import { buildGraph, traceFrom } from "@/lib/utilitiesGraph";
 import { closedValves, mediumOfAlert, suggestShutoff, valveCall, valveState } from "@/lib/utilitiesShutoff";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 
 const line = (id: string, kind: UtilityKind, pts: [number, number][], extra: Partial<UtilityLine> = {}): UtilityLine => ({ id, kind, pts: pts.map(([x, y]) => ({ x, y })), ...extra });
 const item = (id: string, kind: string, x: number, y: number, extra: Partial<Item> = {}): Item => ({ id, kind, x, y, rot: 0, w: 0.2, d: 0.2, h: 0.2, ...extra });

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { OpeningStyle } from "@/lib/types";
+import type { OpeningStyle } from "@/features/plans/domain/plan.model";
 
 // Front-elevation blueprint icons, 48x48. Hairline strokes in currentColor;
 // the accent colour marks only the one detail that identifies each style.

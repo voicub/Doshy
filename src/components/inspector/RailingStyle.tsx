@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { CATALOG } from "@/lib/catalog";
-import { levelIdOf } from "@/lib/levels";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { Group } from "./shared";
 import "./railingStyle.css";
 

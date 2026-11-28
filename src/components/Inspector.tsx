@@ -1,5 +1,5 @@
 "use client";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import FurnitureInspector from "./inspector/FurnitureInspector";
 import GroundPanel, { GardenPanel } from "./inspector/GroundPanel";
 import LinesPanel from "./inspector/LinesPanel";

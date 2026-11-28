@@ -1,12 +1,12 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { addTask, MAX_TASKS, patchTask, TASK_ICONS, taskOf, UNITS, type MaintenanceTask } from "@/lib/maintenance";
 import { dayOf } from "@/lib/maintenanceDates";
-import { elevationOf, levelIdOf } from "@/lib/levels";
-import { roomIdAt } from "@/lib/rooms";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import { roomIdAt } from "@/features/plans/domain/rooms.utils";
 import { TEMPLATES, taskFromTemplate } from "@/lib/maintenanceTemplates";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { uid } from "@/core/utils/uid.utils";
 import MaintenanceIcon from "./MaintenanceIcon";
 

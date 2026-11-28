@@ -1,9 +1,9 @@
-import { elevationOf, levelIdOf } from "./levels";
-import { FLOORS } from "./materials";
-import type { Brush } from "./materials";
-import { setGroundMaterial } from "./planMaterials";
+import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
+import { FLOORS } from "@/features/polyhaven/domain/materials.utils";
+import type { Brush } from "@/features/polyhaven/domain/materials.utils";
+import { setGroundMaterial } from "@/features/plans/domain/plan-materials.utils";
 import { lineLength, pointAtLength, smoothLine } from "./lineGeometry";
-import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, Plan, Pt, RoadMarks } from "./types";
+import type { FloorKind, GroundArea, GroundEdge, GroundPath, PavementSides, Plan, Pt, RoadMarks } from "@/features/plans/domain/plan.model";
 
 // ---- what the ground is made of ---------------------------------------------------------------------------------------------
 
@@ -377,7 +377,7 @@ export function paintGround(plan: Plan, hit: GroundHit, brush: Brush): Plan {
   if (g.kind === kind && g.color === color && !g.material) return plan;
   const next = list.map((x) => {
     if (x.id !== hit.id) return x;
-    const { color: _c, material: _m, ...rest } = x; // a Poly Haven texture (src/lib/planMaterials.ts) would hide the paint: painting takes it off, like it does for a floor
+    const { color: _c, material: _m, ...rest } = x; // a Poly Haven texture (src/features/plans/domain/plan-materials.utils.ts) would hide the paint: painting takes it off, like it does for a floor
     return { ...rest, kind, ...(color ? { color } : {}) };
   });
   return { ...plan, [key]: next };

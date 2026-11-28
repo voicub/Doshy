@@ -1,8 +1,8 @@
 "use client";
 import { MapTrifoldIcon, QuestionIcon, SignOutIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
-import { sortedLevels } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { sortedLevels } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { EYE_MAX, EYE_MIN } from "@/lib/walkMove";
 import { useWalk } from "@/lib/walkStore";
 import { walkInput } from "@/components/scene/walk/walkInput";

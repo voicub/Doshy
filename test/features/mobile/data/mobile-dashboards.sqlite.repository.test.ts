@@ -7,8 +7,9 @@ import {
 } from '@/features/mobile/domain/mobile-dashboard-input.utils';
 import { MOBILE_UNDO_WINDOW_MS } from '@/features/mobile/domain/mobile-dashboards.constants';
 import { purgeMobile } from '@/features/mobile/data/mobile-dashboards.sqlite.repository';
-import { createDashboard, parseCreateBody, softDeleteDashboard } from '@/lib/db/dashboards';
-import { putPlan } from '@/lib/db/plans';
+import { createDashboard, softDeleteDashboard } from '@/features/plans/data/dashboards.datasource';
+import { parseCreateBody } from '@/features/plans/domain/dashboard-input.utils';
+import { putPlan } from '@/features/plans/data/plans.datasource';
 import { openMobileRepository } from './mobile-dashboards.sqlite.repository.harness';
 
 const refused = (status: number, code?: string) =>

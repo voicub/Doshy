@@ -1,6 +1,6 @@
 import { annotationLabel } from "@/lib/annotationTools";
-import type { Annotation } from "@/lib/designTypes";
-import type { Pt } from "@/lib/types";
+import type { Annotation } from "@/features/plans/domain/design-types.model";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { DimLine } from "./Dimensions";
 import { Tag } from "./MeasureMarks";
 import { ACCENT, INK } from "./planStyle";

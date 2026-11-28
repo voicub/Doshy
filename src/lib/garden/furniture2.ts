@@ -1,5 +1,5 @@
-import type { Def, Part } from "@/lib/catalog";
-import { b, cy, sp } from "@/lib/partsKit";
+import type { Def, Part } from "@/features/catalog/domain/catalog.utils";
+import { b, cy, sp } from "@/features/catalog/domain/parts-kit.utils";
 import { cx, cz, rod, el, ring, range, gd, lit, flame, swung, gable, mono, plantAt, STEEL, DARK, GREY, OAK, WOOD, WHITE, BLACK, STONE, TERRA, GOLD, SAND, TEAK, GLASS, WATER, ROOFC, FELT, BRICK, DECK } from "./kit";
 
 // Garden furniture, part 2: curtain shelters, heaters and fire, benches, kitchen, ovens, hot tubs, stores and sheds.

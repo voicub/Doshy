@@ -3,9 +3,9 @@ import { useState } from "react";
 import type { ArrivalStep, Choreography } from "@/lib/arrival";
 import { MAX_ARRIVAL_STEPS } from "@/lib/arrival";
 import { entranceChoices, orderArrivalSteps } from "@/lib/arrivalOrder";
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { SceneDevice } from "@/lib/sceneDevices";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 export type ArrivalOption = { entity: string; name: string; room?: string };
 export function ArrivalSelect({ label, value, options, onChange, optional = false }: { label: string; value: string; options: ArrivalOption[]; onChange: (value: string) => void; optional?: boolean }) {

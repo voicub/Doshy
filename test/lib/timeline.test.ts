@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { advance, clampTime, createReplayer, dayMarks, eventTicks, indexAt, parseReplay, replayEntities, stateAt, statesAt, sunTicks, type ReplayWire } from "@/lib/timeline";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 
 const H = 3_600_000;
 const T0 = new Date(2026, 5, 10, 12, 0, 0).getTime(); // local noon

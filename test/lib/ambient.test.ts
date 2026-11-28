@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { DEFAULT_AMBIENT, HEAT_KINDS, MAX_SOURCES, PER_SOURCE, PLUMES, bendOf, burningItems, flicker, heatKindOf, heatPoint, isHeatActive, newPuff, plumeAt, puffAge, restoreAmbient } from "@/lib/ambient";
 
 test("switches, lights, fans, booleans and binary sensors burn when on", () => {

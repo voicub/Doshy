@@ -1,9 +1,9 @@
 import type { MutableRefObject } from "react";
 import type { Corner } from "@/lib/ground";
-import { projectOnWall, wallLen } from "@/lib/geometry";
-import { isRoundPillar, resizePillar } from "@/lib/pillars";
-import { useStore } from "@/lib/store";
-import type { Plan, Pt } from "@/lib/types";
+import { projectOnWall, wallLen } from "@/features/plans/domain/geometry.utils";
+import { isRoundPillar, resizePillar } from "@/features/plans/domain/pillars.utils";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { gsnap } from "./planPoint";
 
 const MIN_VOID = 0.3; // smallest stairs opening a corner drag can make (m)

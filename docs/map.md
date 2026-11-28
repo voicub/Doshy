@@ -37,7 +37,7 @@ Rows come from the live states (`zone.*`, `person.*`, `device_tracker.*`). With 
 
 ## Street map tiles
 
-`layer=streets` serves OpenStreetMap's standard tiles (`https://tile.openstreetmap.org`), the address is fixed in the code and never taken from the request or the environment. Tiles are cached on disk in their own folder, fetched with an identifying User-Agent, up to zoom 19, under the same rate limits as the satellite tiles, and only while `DOSHY_EXTERNAL_DATA` is not switched off. Wherever they are shown the credit "© OpenStreetMap contributors" must be visible (`OSM_CREDIT` in `src/lib/siteTiles.ts`). Please do not use the map for bulk downloads: see the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+`layer=streets` serves OpenStreetMap's standard tiles (`https://tile.openstreetmap.org`), the address is fixed in the code and never taken from the request or the environment. Tiles are cached on disk in their own folder, fetched with an identifying User-Agent, up to zoom 19, under the same rate limits as the satellite tiles, and only while `DOSHY_EXTERNAL_DATA` is not switched off. Wherever they are shown the credit "© OpenStreetMap contributors" must be visible (`OSM_CREDIT` in `src/features/site/domain/site-tiles.utils.ts`). Please do not use the map for bulk downloads: see the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
 ## The map screen (UI)
 

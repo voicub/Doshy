@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import type { CommandContext } from "@/lib/commandParse";
 import { contacts, sceneDevices } from "@/lib/sceneDevices";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 /** What the command box knows about the home: the plan's rooms, linked devices, window sensors and scenes, the states, and the room being looked at. */
 export function useCommandContext(): CommandContext {

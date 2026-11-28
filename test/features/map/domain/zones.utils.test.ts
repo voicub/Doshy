@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { openZone } from '@/features/map/domain/zones.utils';
-import { starterPlan } from '@/lib/starterPlan';
-import { firstLevelId } from '@/lib/levels';
+import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
+import { firstLevelId } from '@/features/plans/domain/levels.utils';
 
 const plan = starterPlan();
 const level = firstLevelId(plan);

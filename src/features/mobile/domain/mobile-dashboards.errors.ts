@@ -1,4 +1,4 @@
-import { ApiError } from '@/lib/dbApi';
+import { ApiError } from '@/core/services/db/db-http.utils';
 import type { MobileDashboard } from './mobile-dashboard.model';
 
 /** Another device saved first. `current` is its copy; nothing was written. */

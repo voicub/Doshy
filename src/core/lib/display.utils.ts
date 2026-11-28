@@ -63,7 +63,7 @@ export type DisplaySettings = {
   /** Minutes; null = follow the default: 15 in a kiosk, off elsewhere. */
   saver: number | null;
   style: SaverStyle;
-  /** Entering a room turns the camera to the side that shows the room best (src/lib/roomView.ts). Off = it only centres and zooms. */
+  /** Entering a room turns the camera to the side that shows the room best (src/features/plans/domain/room-view.utils.ts). Off = it only centres and zooms. */
   faceRoom: boolean;
   /** The unit air pressure is shown in: "auto" = the unit Home Assistant's entity reports in (src/lib/pressure.ts). */
   pressureUnit: PressurePref;

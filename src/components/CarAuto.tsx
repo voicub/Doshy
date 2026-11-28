@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { carsToUpgrade, recheckToken, tryNext, upgradeAll, upgradeCar, useCarJobs } from "@/lib/carAuto";
 import { tokenStatus } from "@/lib/carImport";
 import { useCarModels } from "@/lib/carModelStore";
-import { CATALOG } from "@/lib/catalog";
-import { useStore } from "@/lib/store";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import "./carModelFinder.css";
 
 const ENV_LINE = "SKETCHFAB_TOKEN=paste-your-token-here";

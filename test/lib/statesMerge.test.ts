@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
-import type { HAState } from "@/lib/ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { mergeStates, selectStates } from "@/lib/statesMerge";
 
 const st = (id: string, state: string, attributes: HAState["attributes"] = {}): HAState => ({ entity_id: id, state, attributes, last_changed: "t0" });

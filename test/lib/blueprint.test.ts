@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { gridLevels, openingTags, outsideNormal, planStats, roomArea, scaleDenominator, wallAxes, wallBounds } from "@/lib/blueprint";
-import { starterPlan } from "@/lib/starterPlan";
-import type { Plan, Wall } from "@/lib/types";
+import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
+import type { Plan, Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, x1: number, y1: number, x2: number, y2: number, thickness?: number): Wall => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster", ...(thickness ? { thickness } : {}) });
 const room = (id: string, x: number, y: number, w: number, h: number, parent?: string) => ({ id, name: id, x, y, w, h, floor: "wood" as const, color: "#fff", ...(parent ? { parent } : {}) });

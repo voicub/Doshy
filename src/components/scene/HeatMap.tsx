@@ -7,7 +7,7 @@ import { analyseHeat, type Field } from "@/lib/heatmapField";
 import { paletteStops } from "@/lib/heatmapPalette";
 import { useHeatMap, useShownHeat } from "@/lib/heatmapStore";
 import { isLite, useQuality } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useLiveRooms } from "@/lib/useLive";
 
 const FLOOR_Y = 0.09; // just above the room tints of LiveLayers (0.088), above the floor plate (0.06) and light pools (0.075)

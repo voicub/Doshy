@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG } from "@/lib/catalog";
-import { SEASONAL, holidayOfKind, outOfSeason, twinkleLevel } from "@/lib/catalog.seasonal";
-import { bounds } from "@/lib/partKit";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { SEASONAL, holidayOfKind, outOfSeason, twinkleLevel } from "@/features/catalog/domain/catalog-seasonal.utils";
+import { bounds } from "@/features/catalog/domain/part-kit.utils";
 
 const entries = Object.entries(SEASONAL);
 

@@ -1,8 +1,8 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { autoAreaIds, devicePlacements, entitiesOfRoom, roomAreaIds } from "@/lib/haAreas";
-import type { HAState } from "@/lib/ha";
-import type { Plan, Room } from "@/lib/types";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 const area = (id: string, name: string) => ({ id, name });
 const AREAS = [area("kitchen", "Kitchen"), area("living_room", "Living Room"), area("office", "Office"), area("bathroom", "Bathroom"), area("homelab", "Homelab")];

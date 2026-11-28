@@ -1,11 +1,11 @@
 "use client";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-import type { Trace } from "@/lib/designTypes";
-import { useStore } from "@/lib/store";
+import type { Trace } from "@/features/plans/domain/design-types.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import type { Sensitivity } from "@/lib/traceDetect";
 import { useVp } from "@/core/hooks/use-vp";
-import { Block } from "@/components/ui/SiteBits";
+import { Block } from "@/features/site/presentation/site-bits";
 import { acceptSuggestions } from "./traceAccept";
 import { detectInPicture } from "./traceDetectRun";
 import { useTraceUi } from "./traceUi";

@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, UnsignedByteType, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms } from "three";
-import { fbm } from "@/lib/pbrNoise";
+import { fbm } from "@/features/polyhaven/domain/pbr-noise.utils";
 import { MACRO_SCALES_M } from "@/lib/groundLook";
 
 // Anti-tiling for ground: a procedural tile repeats every 1-3 m and the eye finds the repeat on a big lawn or patio. This adds tone and warm/cool patches from the

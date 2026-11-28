@@ -5,7 +5,7 @@ import { carSoc, carSocEntity } from "@/lib/energyCar";
 import { fillSources, parseEnergyPrefs } from "@/lib/energyPrefs";
 import type { EStates } from "@/lib/energy";
 import type { States } from "@/lib/flows";
-import type { Item, Plan, Room } from "@/lib/types";
+import type { Item, Plan, Room } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, x: number, y: number, w: number, h: number, extra: Partial<Room> = {}): Room => ({ id, name: id, x, y, w, h, color: "#fff", floor: "wood", ...extra });
 const item = (id: string, kind: string, x: number, y: number, extra: Partial<Item> = {}): Item => ({ id, kind, x, y, rot: 0, w: 1, d: 1, h: 1, ...extra });

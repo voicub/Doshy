@@ -1,7 +1,7 @@
 import { useLayoutEffect } from "react";
 import { BoxGeometry, BufferAttribute, BufferGeometry } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { metricUv, wallSlab, type FaceTile, type MeshData } from "@/lib/shellDetail";
+import { metricUv, wallSlab, type FaceTile, type MeshData } from "@/features/plans/domain/shell-detail.utils";
 
 /** Metres of rounding on a wall's top and corner edges (a wall is never rounder than this; thin pieces round less). */
 export const WALL_EDGE = 0.012;

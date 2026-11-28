@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import { Color } from "three";
-import { openingSpans, wallTrims, type TrimFaces } from "@/lib/shellDetail";
-import type { Opening } from "@/lib/types";
+import { openingSpans, wallTrims, type TrimFaces } from "@/features/plans/domain/shell-detail.utils";
+import type { Opening } from "@/features/plans/domain/plan.model";
 import { toGeometry } from "./shellGeometry";
 import { flatMaterial } from "./shellMaterials";
 

@@ -3,11 +3,11 @@
 import { useMemo, useRef } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import { energyNow, parseSources, type EnergyNow, type EnergySources } from "./energy";
 import { isRecord } from "@/core/utils/guards.utils";
 import { stabilize } from "./live";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 type State = {
   sources: EnergySources;

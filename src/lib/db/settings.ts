@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { PLAN_SETTINGS_KEY, requireDashboard } from "./dashboards";
+import { requireDashboard } from "@/features/plans/data/dashboards.datasource";
+import { PLAN_SETTINGS_KEY } from "@/features/plans/domain/plans.constants";
 import { HttpError } from "@/core/services/http/http.errors";
 import { all, run, tx } from "@/core/services/db/sql.utils";
 

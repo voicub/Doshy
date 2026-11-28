@@ -1,5 +1,5 @@
 import { injectable } from 'inversify';
-import { ConflictError, asJson, request, sendJson } from '@/lib/dbApi';
+import { ConflictError, asJson, request, sendJson } from '@/core/services/db/db-http.utils';
 import {
   cleanMobileDashboard,
   cleanMobileIcon,

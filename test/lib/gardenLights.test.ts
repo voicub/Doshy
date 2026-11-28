@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { CATALOG, CATEGORIES } from "@/lib/catalog";
-import { GARDEN } from "@/lib/catalog.garden";
+import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
+import { GARDEN } from "@/features/catalog/domain/catalog-garden.constants";
 import { LIGHTS } from "@/lib/garden/lights";
 import { STREET_LIGHTS } from "@/lib/garden/lights.street";
 import { RAILINGS } from "@/lib/garden/railings";

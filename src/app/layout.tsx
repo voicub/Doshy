@@ -8,7 +8,7 @@ import "./globals.css";
 import "./theme-light.css";
 // The telemetry (.t-*) and device-card (.dc*) rules sit at the same specificity as rules in the inbox, laundry, curtain and compact-chrome sheets that restyle them, so these two must load before every component sheet (the .t-btn / .t-inbox gap, .lc, .dc / .wc gap, ...). Importing them from their components would put them after those sheets.
 import "@/components/ui/TelemetryBar.css";
-import "@/components/ui/deviceCard.css";
+import "@/features/devices/presentation/device-card.css";
 import "./kiosk.css";
 import "./embed.css";
 import { THEME_BOOT_SCRIPT } from "@/core/lib/theme.utils";

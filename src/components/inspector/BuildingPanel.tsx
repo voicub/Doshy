@@ -1,12 +1,13 @@
 "use client";
 import { CopyIcon, TrashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { DEFAULT_LEVEL_HEIGHT, RAISED_FLOOR, sortedLevels } from "@/lib/levels";
+import { DEFAULT_LEVEL_HEIGHT, RAISED_FLOOR, sortedLevels } from "@/features/plans/domain/levels.utils";
 import { MAX_LEVEL_HEIGHT, MIN_LEVEL_HEIGHT, buildingExtent, entryOf, overlappingLevels } from "@/lib/planOps";
-import { MAX_OVERHANG, MAX_PITCH, MIN_PITCH, ROOF_TYPES, roofOf } from "@/lib/roof";
-import { activeLevelId, useStore } from "@/lib/store";
+import { MAX_OVERHANG, MAX_PITCH, MIN_PITCH, ROOF_TYPES, roofOf } from "@/features/plans/domain/roof.utils";
+import { activeLevelId } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useVp } from "@/core/hooks/use-vp";
-import type { BuildingEntry, BuildingType, Level, Roof } from "@/lib/types";
+import type { BuildingEntry, BuildingType, Level, Roof } from "@/features/plans/domain/plan.model";
 import HudPanel from "@/core/components/ui/hud-panel";
 import MonoLabel from "@/core/components/ui/mono-label";
 import NumField from "@/components/ui/NumField";

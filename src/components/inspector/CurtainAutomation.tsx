@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { curtainLayers } from "@/lib/curtain";
 import { isRecord } from "@/core/utils/guards.utils";
-import { domainOf } from "@/lib/ha";
+import { domainOf } from "@/features/devices/domain/ha-state.model";
 import { REQUEST_TIMEOUT_MS, within } from "@/core/utils/request-timeout.utils";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import type { Last } from "@/lib/server/curtainAutomation";
 import "./curtainOptions.css";
 import "./curtainAutomation.css";

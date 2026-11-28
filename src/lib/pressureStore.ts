@@ -2,8 +2,8 @@
 // `homes` holds them all, the flat fields are the ones for the home on screen.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
-import { currentHome, onHomeChange } from "./haHome";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
+import { currentHome, onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
 import { cleanPressureHomes, cleanPressurePrefs, MAIN_HOME, PRESSURE_PREFS_DEFAULTS, type PressureHomes, type PressurePrefs } from "./pressurePrefs";
 
 type State = PressurePrefs & {

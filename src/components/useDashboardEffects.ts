@@ -2,14 +2,14 @@ import { useEffect, useRef } from "react";
 import { newestOpen, othersOf, type PanelKey } from "@/lib/onePanel";
 import { useAreas } from "@/lib/haAreas";
 import { useLiveLayer } from "@/lib/liveLayer";
-import { useStore } from "@/lib/store";
-import { useRoomSheet } from "./ui/roomSheetStore";
+import { useStore } from "@/features/plans/application/plans.store";
+import { useRoomSheet } from "@/core/components/ui/room-sheet.store";
 import { useCalendar } from "./ui/calendarStore";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import { useEnergyUi } from "./ui/energyUi";
 import { useInbox } from "./ui/inboxStore";
-import { isTypingTarget } from "@/core/components/ui/is-typing-target.utils";
-import { useMediaUi } from "./ui/mediaUi";
+import { isTypingTarget } from "@/core/utils/is-typing-target.utils";
+import { useMediaUi } from "@/features/devices/application/media-ui.store";
 
 const POLL_MS = 3000;
 

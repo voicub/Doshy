@@ -1,4 +1,4 @@
-import type { Def } from "@/lib/catalog";
+import type { Def } from "@/features/catalog/domain/catalog.utils";
 import { BLACK, DARK, WARM, b, cy, gd, lit, sp } from "./kit";
 
 // Street lights for src/lib/lineLights.ts: tall on purpose (light.y above 1.78 m), the one documented exception in src/lib/garden/lights.ts.

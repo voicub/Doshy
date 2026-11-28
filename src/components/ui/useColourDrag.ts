@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef } from 'react';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 
 const COMMIT_MS = 600; // a drag in the native colour picker is one undo step: it closes this long after the last change
 

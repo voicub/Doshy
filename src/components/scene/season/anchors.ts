@@ -1,5 +1,5 @@
-import { WALL_T, planBounds, type Bounds } from "@/lib/geometry";
-import type { Plan, Room } from "@/lib/types";
+import { WALL_T, planBounds, type Bounds } from "@/features/plans/domain/geometry.utils";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 /** A door or window seen from outside: centre on the wall (plan metres), the outward unit normal and its size. */
 export type Mount = { x: number; y: number; nx: number; ny: number; w: number; sill: number; h: number };

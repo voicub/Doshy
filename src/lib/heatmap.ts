@@ -1,11 +1,11 @@
 // Heat map layers, pure part 1: what can be mapped (metrics), which sensors feed a map, the colour range and the number formats.
 // Part 2 (the interpolated grid) is src/lib/heatmapField.ts, the colour ramps src/lib/heatmapPalette.ts. No React, no store.
-import type { HAState } from "./ha";
-import { onLevel } from "./levels";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
+import { onLevel } from "@/features/plans/domain/levels.utils";
 import { DEVICE_INTERNAL, type Reading } from "./live";
-import { isOutdoorFloor } from "./materials";
+import { isOutdoorFloor } from "@/features/polyhaven/domain/materials.utils";
 import { isNumeric } from "./stats";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 import type { PaletteName } from "./heatmapPalette";
 
 export const HEAT_METRICS = ["temperature", "humidity", "co2", "light", "noise"] as const;

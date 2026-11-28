@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { checkPlan } from "@/lib/db/planDoc";
+import { checkPlan } from "@/features/plans/domain/plan-doc.utils";
 import { byRoom, contacts, sceneDevices } from "@/lib/sceneDevices";
 import { PLAN, STATES } from "./scene.fixture";
 import { restoreSteps, snapshotFor } from "@/lib/sceneRestore";

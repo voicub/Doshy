@@ -3,9 +3,9 @@ import { CaretLeftIcon, CaretRightIcon, DoorOpenIcon, DropIcon, FireIcon, SirenI
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import type { Alert, AlertKind } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import AlertDriver from "./AlertDriver";
-import { DEVICE_EVENT } from "./serviceActions";
+import { DEVICE_EVENT } from "@/features/devices/domain/service-actions.utils";
 import UtilityAlertStep from "./UtilityAlertStep";
 import UtilityShutoffDialog from "./UtilityShutoffDialog";
 import "./alerts.css";

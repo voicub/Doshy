@@ -1,5 +1,5 @@
 import type { CarSpec } from "./cars";
-import type { ModelAttribution } from "./modelLibrary";
+import type { ModelAttribution } from "@/features/models/domain/model-library.model";
 import { isRecord } from "@/core/utils/guards.utils";
 import { clamp } from "@/core/utils/math-util.utils";
 
@@ -19,7 +19,7 @@ export type Calibration = {
 };
 
 export type CarModelEntry = {
-  resource: string; // id in src/lib/modelStore (an optimised .glb)
+  resource: string; // id in the model store (src/features/models, an optimised .glb)
   calib: Calibration;
   paintKey?: string; // material that takes the paint colour (src/lib/carPaintMap key); undefined = guess
   keepOriginal?: boolean; // keep the model's own paint colour

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import type { BufferAttribute, BufferGeometry } from "three";
-import { metricUv } from "@/lib/shellDetail";
+import { metricUv } from "@/features/plans/domain/shell-detail.utils";
 
 /**
  * Turns a geometry's uvs by `deg` degrees (about the uv origin: the texture repeats, so the pivot only shifts the pattern). A floor photo is turned this way and not with

@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { fetchPlan } from '@/lib/dbApi';
+import { getInjection } from '@/core/di/container';
+import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
+import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import { planViewOf } from '@/features/mobile/domain/mobile-view.utils';
-import type { Plan } from '@/lib/types';
+import type { Plan } from '@/features/plans/domain/plan.model';
 
 // The plan a dashboard is linked to (its rooms and Doshy scenes), read once per page and again after a minute. It is a read of the plan's saved copy on the server, whichever plan this device shows in 3D.
 const FRESH_MS = 60_000;
@@ -18,7 +20,8 @@ export function useLinkedPlan(planId: number | null): Plan | null {
     const hit = cache.get(planId);
     if (hit && Date.now() - hit.at < FRESH_MS) return setPlan(hit.plan);
     let live = true;
-    fetchPlan(planId)
+    getInjection<IPlansClient>(PLANS_TYPES.PlansClient)
+      .fetchPlan(planId)
       .then((r) => {
         const next = 'plan' in r && r.plan ? planViewOf(r.plan) : null;
         cache.set(planId, { at: Date.now(), plan: next });

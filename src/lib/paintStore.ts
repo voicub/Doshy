@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { dbStorage } from "./dbClient";
-import { DEFAULT_BRUSH, mergeBrush, parseHex, pushRecent, type Brush } from "./materials";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
+import { DEFAULT_BRUSH, mergeBrush, parseHex, pushRecent, type Brush } from "@/features/polyhaven/domain/materials.utils";
 
 type PaintState = {
   /** What the paint bucket lays down. Not saved: a new session starts with the default sage. */

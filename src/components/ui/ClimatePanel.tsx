@@ -1,17 +1,22 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { climateIds, climateInfo, roomTemps, snapTarget } from "@/lib/climate";
-import type { ServiceCall } from "@/lib/ha";
+import type { ServiceCall } from "@/features/devices/domain/ha-state.model";
 import { useAreas } from "@/lib/haAreas";
-import { findWeather, useSkySettings } from "@/lib/sky";
-import { useStore } from "@/lib/store";
+import { findWeather } from "@/features/sky/domain/sky.utils";
+import { useSkySettings } from "@/features/sky/application/sky-settings.store";
+import { useStore } from "@/features/plans/application/plans.store";
 import ClimateDial from "./ClimateDial";
 import { ChipSection, OutsideSection, RoomsSection } from "./ClimateSections";
 import HudPanel from "@/core/components/ui/hud-panel";
-import { patchState, runService } from "./serviceActions";
+import { getInjection } from "@/core/di/container";
+import type { IDeviceActionsService } from "@/features/devices/domain/device-actions.service.interface";
+import { DEVICES_TYPES } from "@/features/devices/domain/devices.types";
 import { useSeries } from "./Sparkline";
 import "./ClimatePanel.css";
-import DeviceGlyph from "./DeviceGlyph";
+import DeviceGlyph from "@/features/devices/presentation/device-glyph";
+
+const actions = () => getInjection<IDeviceActionsService>(DEVICES_TYPES.ActionsService);
 
 const DEBOUNCE_MS = 600;
 
@@ -39,7 +44,7 @@ export default function ClimatePanel({ onClose, entity }: { onClose: () => void;
   const target = draft ?? info?.target ?? min;
 
   const send = async (call: ServiceCall) => {
-    const err = await runService(call);
+    const err = await actions().runService(call);
     setError(err);
     return err === null;
   };
@@ -49,7 +54,7 @@ export default function ClimatePanel({ onClose, entity }: { onClose: () => void;
     setDraft(next);
     clearTimeout(timer.current);
     timer.current = window.setTimeout(async () => {
-      if (await send({ domain: "climate", service: "set_temperature", entity_id: id, data: { temperature: next } })) patchState(id, { temperature: next });
+      if (await send({ domain: "climate", service: "set_temperature", entity_id: id, data: { temperature: next } })) actions().patchState(id, { temperature: next });
       setDraft(null);
     }, DEBOUNCE_MS);
   };
@@ -81,10 +86,10 @@ export default function ClimatePanel({ onClose, entity }: { onClose: () => void;
             </p>
 
             {hvacModes.length > 0 && (
-              <ChipSection title="Mode" ariaLabel="HVAC mode" modes={hvacModes} isOn={(m) => st.state === m} onPick={async (m) => (await send({ domain: "climate", service: "set_hvac_mode", entity_id: st.entity_id, data: { hvac_mode: m } })) && patchState(st.entity_id, {}, m)} />
+              <ChipSection title="Mode" ariaLabel="HVAC mode" modes={hvacModes} isOn={(m) => st.state === m} onPick={async (m) => (await send({ domain: "climate", service: "set_hvac_mode", entity_id: st.entity_id, data: { hvac_mode: m } })) && actions().patchState(st.entity_id, {}, m)} />
             )}
             {presets.length > 0 && (
-              <ChipSection title="Preset" ariaLabel="Preset" modes={presets} isOn={(m) => (a?.preset_mode ?? "none") === m} onPick={async (m) => (await send({ domain: "climate", service: "set_preset_mode", entity_id: st.entity_id, data: { preset_mode: m } })) && patchState(st.entity_id, { preset_mode: m })} />
+              <ChipSection title="Preset" ariaLabel="Preset" modes={presets} isOn={(m) => (a?.preset_mode ?? "none") === m} onPick={async (m) => (await send({ domain: "climate", service: "set_preset_mode", entity_id: st.entity_id, data: { preset_mode: m } })) && actions().patchState(st.entity_id, { preset_mode: m })} />
             )}
 
             <OutsideSection weather={wx} indoorHumidity={a?.current_humidity} />

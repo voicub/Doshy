@@ -1,9 +1,9 @@
 // Where a walkthrough begins: just inside the front door looking in, or in the middle of a chosen room. Pure; see src/lib/walkCollide.ts for the world.
-import { levelIdOf, sortedLevels } from "./levels";
-import { entranceDoors } from "./stairs";
+import { levelIdOf, sortedLevels } from "@/features/plans/domain/levels.utils";
+import { entranceDoors } from "@/features/plans/domain/stairs.utils";
 import { yawToward } from "./walkMove";
 import { nearestFree, standAt, type Walker, type WalkWorld } from "./walkCollide";
-import type { Plan, Room } from "./types";
+import type { Plan, Room } from "@/features/plans/domain/plan.model";
 
 export type WalkStart = { walker: Walker; yaw: number };
 

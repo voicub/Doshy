@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo } from "react";
-import { levelsOf } from "@/lib/levels";
-import { useStore } from "@/lib/store";
+import { levelsOf } from "@/features/plans/domain/levels.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import Scene3D from "@/components/Scene3D";
-import Atmosphere from "./Atmosphere";
-import LevelSwitcher from "./LevelSwitcher";
-import LevelViewToggle from "./LevelViewToggle";
-import RoomIsolate from "./RoomIsolate";
+import { useSiteSession } from "@/features/site/application/use-site-session";
+import Atmosphere from "@/features/sky/presentation/atmosphere";
+import LevelSwitcher from "@/features/plans/presentation/level-switcher";
+import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
+import RoomIsolate from "@/features/plans/presentation/room-isolate";
 import WalkButton from "./WalkButton";
 import WalkHud from "./WalkHud";
 
@@ -32,6 +33,7 @@ function GuestRooms() {
 /** The shared home: the 3D scene to turn, zoom and look into, with the name of the plan and the rooms. Nothing here can change the plan or reach a device. */
 export default function GuestScene({ name, live }: { name: string; live: boolean }) {
   const multiLevel = useStore((s) => levelsOf(s.plan).length > 1);
+  useSiteSession();
   useEffect(() => {
     document.title = `${name} - Doshy`;
   }, [name]);

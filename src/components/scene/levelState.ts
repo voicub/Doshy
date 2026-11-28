@@ -1,8 +1,8 @@
 import { createContext, useContext, useMemo } from "react";
-import { useStore } from "@/lib/store";
-import { sortedLevels } from "@/lib/levels";
+import { useStore } from "@/features/plans/application/plans.store";
+import { sortedLevels } from "@/features/plans/domain/levels.utils";
 import { useWalking } from "@/lib/walkStore";
-import type { Level } from "@/lib/types";
+import type { Level } from "@/features/plans/domain/plan.model";
 
 /** Which storey a subtree belongs to: its walls, items and labels read this instead of the whole plan. */
 export const LevelCtx = createContext<{ id: string; elevation: number; active: boolean }>({ id: "L0", elevation: 0, active: true });

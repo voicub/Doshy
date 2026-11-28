@@ -1,6 +1,6 @@
 import type { PointerEvent as RPE, RefObject } from "react";
-import type { Tool } from "@/lib/store";
-import type { View } from "@/lib/planView";
+import type { Tool } from "@/features/plans/domain/plan-view-state.model";
+import type { View } from "@/features/plans/domain/plan-view.utils";
 import type { GroundCtx } from "./groundTool";
 import type { Gesture } from "./useGesture";
 import type { PlanPoint } from "./usePlanPoint";

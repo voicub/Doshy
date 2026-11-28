@@ -1,7 +1,7 @@
 import { CanvasTexture, LinearMipmapLinearFilter, NearestFilter, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
-import { FLOORS, WALLS } from "./materials";
+import { FLOORS, WALLS } from "@/features/polyhaven/domain/materials.utils";
 import { rngOf } from "@/core/utils/math-util.utils";
-import type { FloorKind, WallStyle } from "./types";
+import type { FloorKind, WallStyle } from "@/features/plans/domain/plan.model";
 
 // Procedural low-res "voxel" textures. Drawn in light neutral tones so they can be tinted per room/wall.
 // A floor and a wall style that share a name (brick, concrete) share one texture.

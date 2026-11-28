@@ -1,4 +1,4 @@
-import type { Item, Plan, Pt } from "./types";
+import type { Item, Plan, Pt } from "@/features/plans/domain/plan.model";
 import { valveInfo, type UtilityLine } from "./utilities";
 
 export const utilityLinesOn = (plan: Plan, level: string): UtilityLine[] =>

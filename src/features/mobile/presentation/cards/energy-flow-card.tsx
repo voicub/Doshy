@@ -12,7 +12,7 @@ import {
   type EnergyNode,
 } from '@/features/mobile/domain/mobile-energy.utils';
 import { smartEnergySources } from '@/features/mobile/domain/mobile-smart.utils';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import { useEnergyNow, useEnergySources } from '@/lib/useEnergy';
 import { useEnergyDay } from '@/lib/useEnergyDay';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';

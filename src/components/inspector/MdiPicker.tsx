@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { mdiOf } from "@/lib/deviceIcons";
-import { MAX_PLAN_ICONS, mdiRef, searchTerm, type MdiIcon } from "@/lib/mdi";
-import { MDI_CATEGORIES } from "@/lib/mdiCategories";
-import { withItemIcon } from "@/lib/mdiPlan";
-import { searchMdi, useIconSettings, useMdiIcon, useMdiIcons } from "@/lib/mdiStore";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
-import MdiGlyph from "@/components/ui/MdiGlyph";
+import { mdiOf } from "@/features/devices/domain/device-icons.utils";
+import { MAX_PLAN_ICONS, mdiRef, searchTerm, type MdiIcon } from "@/features/mdi-icons/domain/mdi.utils";
+import { MDI_CATEGORIES } from "@/features/mdi-icons/domain/mdi-categories.constants";
+import { withItemIcon } from "@/features/mdi-icons/domain/mdi-plan.utils";
+import { searchMdi, useIconSettings, useMdiIcons } from "@/features/mdi-icons/application/mdi.store";
+import { useMdiIcon } from "@/features/mdi-icons/application/use-mdi-icon";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
+import MdiGlyph from "@/features/mdi-icons/presentation/mdi-glyph";
 import "./mdiPicker.css";
 
 const SEARCH_DELAY_MS = 300;

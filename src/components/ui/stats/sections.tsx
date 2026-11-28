@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
-import { isOpenState, type HAState } from "@/lib/ha";
-import { useStore } from "@/lib/store";
+import { isOpenState, type HAState } from "@/features/devices/domain/ha-state.model";
+import { useStore } from "@/features/plans/application/plans.store";
 import {
   dutyPct, energyDelta, fmtDuration, fmtNum, fmtStamp, kwhFactor, minMaxAvg, numericSteps, onIntervals, totalMs, type Interval, type Series,
 } from "@/lib/stats";

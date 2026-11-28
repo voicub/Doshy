@@ -1,5 +1,5 @@
 import type { PersonRow, PersonsReply, ZoneRow, ZonesReply } from './map-zones.utils';
-import type { TileLayer } from '@/lib/siteTiles';
+import type { TileLayer } from '@/features/site/domain/site-tiles.utils';
 
 export type LayerInfo = { ok: boolean; credit: string; maxZoom: number; message: string };
 

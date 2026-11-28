@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { useStore, VIEWS } from '@/lib/store';
-import { findLevel, sortedLevels } from '@/lib/levels';
-import { TOOLS } from './Dock';
-import { isTypingTarget } from '@/core/components/ui/is-typing-target.utils';
-import { cycleTime, cycleWeather, setTimeChoice } from './skyControls';
+import { VIEWS } from '@/features/plans/domain/plan-view-state.model';
+import { useStore } from '@/features/plans/application/plans.store';
+import { findLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
+import { TOOLS } from '@/app/_shell/dock';
+import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
+import { cycleTime, cycleWeather, setTimeChoice } from '@/features/sky/application/sky-controls.utils';
 
 type Handlers = { palette: () => void; help: () => void; catalog: () => void; modalOpen: boolean };
 

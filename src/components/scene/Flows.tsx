@@ -7,9 +7,9 @@ import {
   effectiveRoles, flowColor, flowsOf, flowWatts, formatPower, isIdle, itemById, itemLabel, makePath, pointAt, pulseOf, roleOf, routeFlow, smoothTo, socOf, toneOf, type Path, type Pulse,
 } from "@/lib/flows";
 import type { V3 } from "@/core/utils/math-util.utils";
-import { useStore } from "@/lib/store";
-import { levelIdOf } from "@/lib/levels";
-import type { Flow, Item, Plan } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import { levelIdOf } from "@/features/plans/domain/levels.utils";
+import type { Flow, Item, Plan } from "@/features/plans/domain/plan.model";
 import { boxOf } from "./edit/Outlines";
 import { useFlowUi } from "./edit/flowUi";
 import { useLevelVisibility } from "./levelState";

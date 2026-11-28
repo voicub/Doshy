@@ -2,7 +2,7 @@
 // owner's, classic and new key names) and keeps only: which device, which verbs, at which times or sun offsets, and which sensors start it. Pure: no fetch (the route does that).
 import { ENTITY_ID } from "@/lib/timeline";
 import { isRecord } from "@/core/utils/guards.utils";
-import { DOMAIN_VERBS, domainOf, type Verb } from "@/lib/deviceAction";
+import { DOMAIN_VERBS, domainOf, type Verb } from "@/features/devices/domain/device-action.utils";
 import { verbsOfService } from "@/lib/routinesCovered";
 import type { Covered } from "@/lib/routinesWire";
 

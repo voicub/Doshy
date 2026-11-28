@@ -1,7 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import type { Placement, Species } from "@/lib/vegetation";
-import type { Plan } from "@/lib/types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { shellWalls } from "@/lib/fences";
 import { keepPlantable } from "@/lib/ground";
 import FoliageInstances from "./FoliageInstances";

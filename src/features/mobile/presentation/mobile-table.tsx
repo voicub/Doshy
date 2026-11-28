@@ -6,7 +6,7 @@ import {
   SlidersHorizontalIcon,
 } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import { useNow } from '@/core/hooks/use-now';
 import {
   agoWords,

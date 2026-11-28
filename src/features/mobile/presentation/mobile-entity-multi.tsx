@@ -1,9 +1,9 @@
 'use client';
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { domainLabel, stateText } from '@/lib/entitySuggest';
+import { domainLabel, stateText } from '@/features/devices/domain/entity-suggest.utils';
 import { useAreas } from '@/lib/haAreas';
-import { useStore } from '@/lib/store';
+import { useStore } from '@/features/plans/application/plans.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 const MAX_LISTED = 30;

@@ -1,13 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { useActivePlan } from "./activePlan";
-import { dbStorage } from "./dbClient";
+import { useActivePlan } from "@/features/plans/application/active-plan.store";
+import { dbStorage } from "@/core/services/db/db-storage.utils";
 import { errorMessage } from "@/core/utils/guards.utils";
 import type { Suggestion } from "./routines";
 import { routinePlan, type RoutinePlan } from "./routinesPlan";
 import { EMPTY_PREFS, dismiss, parsePrefs, restore, restoreAll, snooze, withScan, type RoutinePrefs } from "./routinesPrefs";
 import { scanRoutines } from "./routinesScan";
-import { useStore } from "./store";
+import { useStore } from "@/features/plans/application/plans.store";
 
 const storage = dbStorage("housey-routines", "settings", 0);
 

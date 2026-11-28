@@ -1,13 +1,13 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, RepeatWrapping, SRGBColorSpace, UnsignedByteType, type Texture } from "three";
-import { fetchResourceFile } from "@/lib/dbApi";
+import { fetchResourceFile } from "@/core/services/db/db-resources.utils";
 import { fetchGuestModel } from "@/lib/guestApi";
 import { guestTokenOf, onGuestPage } from "@/lib/guestMode";
 import { disposeLater } from "@/core/utils/dispose-later.utils";
-import { materialKey } from "@/lib/materialLook";
-import { readMaterial } from "@/lib/polyhavenMaterial";
+import { materialKey } from "@/features/polyhaven/domain/material-look.utils";
+import { readMaterial } from "@/features/polyhaven/domain/polyhaven-material.utils";
 import { dropSharedMaterial } from "./shellMaterials";
 
-// The textures of the Poly Haven materials (src/lib/materialRef.ts, stored by src/lib/polyhavenMaterial.ts), one set per stored material and tier size, shared by every floor, wall
+// The textures of the Poly Haven materials (src/features/polyhaven/domain/material-ref.utils.ts, stored by src/features/polyhaven/domain/polyhaven-material.utils.ts), one set per stored material and tier size, shared by every floor, wall
 // and garden surface that wears it. Like src/components/scene/floorPhotoTextures.ts it is lazy and in small steps: fetch, take the file apart, then each JPEG decoded and drawn
 // once at the tier's size (a pause between pictures so a frame draws in between). Sets are counted: the last user to leave frees them. Only Balanced and above ever get
 // here; Eco and Light draw the colour kept in the plan and never fetch the file.

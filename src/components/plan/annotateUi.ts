@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { DEFAULT_COLOR } from "@/lib/annotationTools";
-import type { AnnotationKind } from "@/lib/designTypes";
-import type { Pt } from "@/lib/types";
+import type { AnnotationKind } from "@/features/plans/domain/design-types.model";
+import type { Pt } from "@/features/plans/domain/plan.model";
 
 type AnnotateState = {
   /** What the next click places. */

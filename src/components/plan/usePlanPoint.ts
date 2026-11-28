@@ -1,8 +1,8 @@
 import type { PointerEvent as RPE, RefObject } from "react";
-import { snapPillar } from "@/lib/pillars";
+import { snapPillar } from "@/features/plans/domain/pillars.utils";
 import { clamp } from "@/core/utils/math-util.utils";
-import type { View } from "@/lib/planView";
-import type { Pt } from "@/lib/types";
+import type { View } from "@/features/plans/domain/plan-view.utils";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { lvPlan } from "./levelPlan";
 import { gsnap, planGrid, type Ptr } from "./planPoint";
 import { traceSnapPoint } from "./traceSnap";

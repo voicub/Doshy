@@ -1,6 +1,6 @@
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { nearestPoint, snapPoints } from "@/lib/traceSuggest";
-import type { Pt } from "@/lib/types";
+import type { Pt } from "@/features/plans/domain/plan.model";
 import { useTraceUi } from "./traceUi";
 
 let cache: { from: unknown; trace: unknown; points: Pt[] } | null = null;

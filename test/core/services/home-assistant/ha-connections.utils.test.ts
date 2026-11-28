@@ -24,11 +24,10 @@ import {
 import {
   createDashboard,
   listDashboards,
-  parseCreateBody,
-  parsePatchBody,
   patchDashboard,
   softDeleteDashboard,
-} from '@/lib/db/dashboards';
+} from '@/features/plans/data/dashboards.datasource';
+import { parseCreateBody, parsePatchBody } from '@/features/plans/domain/dashboard-input.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { MIGRATIONS, migrate, userVersion } from '@/core/services/db/migrations.registry';
 import { tempDb, v3Fixture } from '@test/core/services/db/test-db.harness';

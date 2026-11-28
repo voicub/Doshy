@@ -1,9 +1,9 @@
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { snapElev } from "@/lib/editMath";
 import { PLATE_FIT_KEY } from "@/lib/plateFit";
 import { clearWalls, collisionWalls } from "@/lib/placement";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 import { clsOf, fp } from "./place";
 
 export const COPY_OFFSET = 0.3;

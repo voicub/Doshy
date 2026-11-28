@@ -12,8 +12,8 @@ Make a room's floor from a photo of the real floor.
 ## How it is stored
 
 - Pure maths: `src/lib/floorPhoto.ts` (the `room.floorPhoto = { resourceId, scaleM, rotation, avg }` field, validation, scale maths, crop box) and `src/lib/floorPhotoPixels.ts` (crop, lighting flatten, mirror-blend seamless edges, resize 256/512/1024, average colour, roughness and luma-based normal map). Tests: `test/lib/floorPhoto.test.ts`, `test/lib/floorPhotoPixels.test.ts` (tileability on synthetic wood grain and tile patterns), `test/lib/planFloorPhotoFile.test.ts`, `test/lib/db/floorPhoto.test.ts`.
-- The built texture (PNG or WebP, at most 6 MB, 1024 px at most) is a **resource** of kind `floor-photo`, id `floor-` + the first 24 hex digits of its SHA-256, so the same texture is stored once and shared by rooms and duplicated plans. Only the cropped square is kept, never the original photo. The server validates kind, type and size (`src/lib/db/resources.ts`).
-- `src/lib/designFields.ts` scrubs `room.floorPhoto` whenever a plan is loaded; an unusable one is dropped.
+- The built texture (PNG or WebP, at most 6 MB, 1024 px at most) is a **resource** of kind `floor-photo`, id `floor-` + the first 24 hex digits of its SHA-256, so the same texture is stored once and shared by rooms and duplicated plans. Only the cropped square is kept, never the original photo. The server validates kind, type and size (`src/features/models/data/resources.sqlite.repository.ts`).
+- `src/features/plans/domain/design-fields.utils.ts` scrubs `room.floorPhoto` whenever a plan is loaded; an unusable one is dropped.
 - **Plan files** (`src/components/ui/planIO.ts`, `floorPhotoFileIO.ts`, `src/lib/planFloorPhotoFile.ts`) carry the textures in a `floorPhotos` block next to `traceImage`; importing puts them back on this server (never overwriting) and a plan with an unrecoverable photo loads without it, with a plain note.
 
 ## Cost per graphics tier

@@ -2,10 +2,10 @@
 // lifted arc between two points. Pure plan maths (world metres: x = plan x, z = plan y, y = up); the drawing is src/components/scene/EnergyFlow.tsx.
 import { isCarKind } from "./cars";
 import type { Anchors } from "./energy";
-import { planBounds, type Bounds } from "./geometry";
-import { elevationOf, floorY, levelIdOf, sortedLevels } from "./levels";
+import { planBounds, type Bounds } from "@/features/plans/domain/geometry.utils";
+import { elevationOf, floorY, levelIdOf, sortedLevels } from "@/features/plans/domain/levels.utils";
 import type { V3 } from "@/core/utils/math-util.utils";
-import type { Item, Plan } from "./types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 
 type P2 = [number, number];
 

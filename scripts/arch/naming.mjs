@@ -33,6 +33,7 @@ export const INTERFACE_OF = new Set([
   'gateway',
   'datasource',
   'adapter',
+  'guard', // a request guard port (polyhaven-request.guard.interface.ts)
 ]);
 /** Dotted suffixes of a React file: `issue-card.tsx`, `mobile-viewer.screen.tsx`. */
 export const COMPONENT_ROLES = new Set(['screen', 'modal', 'form', 'sheet', 'context']);

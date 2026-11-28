@@ -9,7 +9,7 @@ import {
   windFromSensors,
   windToMs,
 } from '@/features/weather/domain/wind.utils';
-import type { HAState } from '@/lib/ha';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 
 const st = (entity_id: string, state: string, attributes: HAState['attributes'] = {}): HAState => ({
   entity_id,

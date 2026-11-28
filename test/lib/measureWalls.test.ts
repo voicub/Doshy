@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { wallFaces, type WallFace } from "@/lib/measureWalls";
-import type { Wall } from "@/lib/types";
+import type { Wall } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, ax: number, ay: number, bx: number, by: number, thickness?: number): Wall => ({ id, a: { x: ax, y: ay }, b: { x: bx, y: by }, style: "plaster", ...(thickness ? { thickness } : {}) });
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);

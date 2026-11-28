@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { attentionItems, relativeTime, type Notification } from "@/lib/haNotify";
 import type { Block, Inline } from "@/core/utils/safe-markdown.utils";
 import { parseMarkdown } from "@/core/utils/safe-markdown.utils";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useInbox } from "./inboxStore";
 
 function inline(nodes: Inline[]): ReactNode {

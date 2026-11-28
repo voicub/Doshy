@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type PointerEvent as RPE } from "react";
 import { snapPoint, snapPoints, type Snapped } from "@/lib/measureSnap";
-import type { Plan, Pt } from "@/lib/types";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { planGrid } from "./planPoint";
 
 type Ev = RPE<SVGRectElement>;

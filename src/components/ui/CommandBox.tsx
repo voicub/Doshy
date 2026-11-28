@@ -2,7 +2,7 @@
 import { CheckIcon, MicrophoneIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { parseCommand, type Pick, type Reply } from "@/lib/commandParse";
-import { useStore } from "@/lib/store";
+import { useStore } from "@/features/plans/application/plans.store";
 import { useCommandContext } from "./commandContext";
 import { runSteps } from "./scenesRun";
 import { listen, voiceAvailable } from "./voice";

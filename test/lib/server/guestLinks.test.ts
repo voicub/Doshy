@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import type { DatabaseSync } from "node:sqlite";
 import { test } from 'vitest';
-import { purgeDashboards, softDeleteDashboard, createDashboard, parseCreateBody, UNDO_WINDOW_MS } from "@/lib/db/dashboards";
+import { purgeDashboards, softDeleteDashboard, createDashboard } from "@/features/plans/data/dashboards.datasource";
+import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
+import { UNDO_WINDOW_MS } from "@/features/plans/domain/plans.constants";
 import { HttpError } from "@/core/services/http/http.errors";
 import { tempDb } from "@test/core/services/db/test-db.harness";
 import { MAX_LINKS_PER_PLAN, createLink, findLink, isExpired, listLinks, parseNewLink, revokeLink, touchLink, TOUCH_EVERY_MS, type NewLink } from "@/lib/server/guestLinks";

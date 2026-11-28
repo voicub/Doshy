@@ -6,9 +6,9 @@ import {
   SkipBackIcon,
   SkipForwardIcon,
 } from '@phosphor-icons/react';
-import DeviceGlyph from '@/components/ui/DeviceGlyph';
-import { mediaImageUrl } from '@/lib/ha';
-import { featuresOf } from '@/lib/media';
+import DeviceGlyph from '@/features/devices/presentation/device-glyph';
+import { mediaImageUrl } from '@/features/devices/domain/media-image-url.utils';
+import { featuresOf } from '@/features/devices/domain/media.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {
   cardEntities,

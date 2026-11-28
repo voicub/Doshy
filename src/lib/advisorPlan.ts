@@ -1,9 +1,9 @@
 // Adapt the existing device and WashData views; no network, commands, or invented sensor values.
 import type { Appliance, WeatherChange } from "./advisor";
 import type { AdvisorSettings } from "./advisorSettings";
-import type { HAState } from "./ha";
+import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { sceneDevices } from "./sceneDevices";
-import type { Plan } from "./types";
+import type { Plan } from "@/features/plans/domain/plan.model";
 import { numberOf, washdataFamilies, washView } from "./washdata";
 import { stormWarning, type Tendency } from "./pressure";
 

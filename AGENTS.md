@@ -8,7 +8,7 @@ Isometric Home Assistant dashboard and home design tool: Next.js 16, React 19, r
 - Tests live in `test/` and mirror `src/`: `src/features/x/data/y.ts` is tested by `test/features/x/data/y.test.ts`; imports use `@/` (src) and `@test/` (test); fakes `*.fake.ts` and fixtures `*.fixture.ts` sit at the mirror path of what they stand in for.
 - No em or en dashes and no emojis anywhere (code, comments, strings, docs); `npm test` checks it.
 - `data/`, `.env*`, `housey-plan.json` and `ref-img/` are the maintainer's local files and are git-ignored: never edit, commit or delete them. `data/housey.db` is real data: send `X-Housey-Test: <8-32 chars [a-z0-9]>` on every `/api/db/*` request when testing.
-- Do not edit `src/lib/catalogBounds.golden.json`, `STARTER_VERSION` semantics, existing catalog kind ids or `Def` sizes: saved plans depend on them.
+- Do not edit `src/features/catalog/domain/catalog-bounds-golden.json`, `STARTER_VERSION` semantics, existing catalog kind ids or `Def` sizes: saved plans depend on them.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

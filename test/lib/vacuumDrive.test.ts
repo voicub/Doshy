@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { SPEED, livePosition, modeOf, reportedPosition, startDrive, stepDrive, stepLive, type Drive, type Mode } from "@/lib/vacuumDrive";
-import { TEMPLATES } from "@/lib/templates";
+import { TEMPLATES } from "@/features/catalog/domain/templates.utils";
 import { buildWorld, cellOf, type World } from "@/lib/vacuumPath";
-import type { Item } from "@/lib/types";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 function world(): World {
   const plan = TEMPLATES.find((t) => t.id === "two-bedroom")!.build();

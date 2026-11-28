@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
 import { DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Object3D, PlaneGeometry, ShaderMaterial } from "three";
-import { CATALOG } from "@/lib/catalog";
-import { elevationOf, floorY } from "@/lib/levels";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
+import { elevationOf, floorY } from "@/features/plans/domain/levels.utils";
 import { useKnobs } from "@/core/lib/quality.store";
-import { useStore } from "@/lib/store";
-import type { Item } from "@/lib/types";
+import { useStore } from "@/features/plans/application/plans.store";
+import type { Item } from "@/features/plans/domain/plan.model";
 
 const DEG = Math.PI / 180;
 const PAD = 0.14; // how far the soft shadow reaches past the footprint (m)

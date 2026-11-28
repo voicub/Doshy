@@ -2,20 +2,20 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, SRGBColorSpace, type Group, type MeshStandardMaterial } from "three";
-import { WALL_CUT_H, WALL_H } from "@/lib/geometry";
-import { HALL_WALL, hallwayOf, type HallFeature, type Hallway } from "@/lib/hallway";
-import { SLAB_T } from "@/lib/levels";
-import { WALLS, faceTint, wallFaces, wallStyleOf } from "@/lib/materials";
-import { useStore } from "@/lib/store";
+import { WALL_CUT_H, WALL_H } from "@/features/plans/domain/geometry.utils";
+import { HALL_WALL, hallwayOf, type HallFeature, type Hallway } from "@/features/plans/domain/hallway.utils";
+import { SLAB_T } from "@/features/plans/domain/levels.utils";
+import { WALLS, faceTint, wallFaces, wallStyleOf } from "@/features/polyhaven/domain/materials.utils";
+import { useStore } from "@/features/plans/application/plans.store";
 import { tiledTexture } from "@/lib/textures";
 import { useKnobs } from "@/core/lib/quality.store";
-import { FLOOR_SURFACE, WALL_SURFACE, type Surface } from "@/lib/shellLook";
+import { FLOOR_SURFACE, WALL_SURFACE, type Surface } from "@/features/plans/domain/shell-look.utils";
 import BoxInstances, { type BoxSpec } from "./BoxInstances";
 import { WALL_EDGE, shellBox } from "./shellGeometry";
 import { surfaceMaterial } from "./shellMaterials";
 import { useIsoSink, useIsoZone } from "./isoState";
 import { useCutaway } from "./levelState";
-import { live } from "./skyLive";
+import { live } from "@/features/sky/domain/sky-live.runtime";
 
 const FLOOR_T = 0.06; // the flat's floor thickness: the corridor floor lines up with it
 const PAINT = "#ece7dc"; // common-area walls

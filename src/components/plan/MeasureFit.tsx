@@ -1,11 +1,11 @@
 "use client";
 import { useMemo } from "react";
-import { CATALOG } from "@/lib/catalog";
+import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { openingTags } from "@/lib/blueprint";
 import { defaultSwing, doorSector, fitVerdict, snapFlush, wallObstacles, type DoorZone, type Obstacle, type Swing, type Verdict } from "@/lib/fit";
 import { formatGap } from "@/lib/measure";
 import { classify, corners, type Footprint } from "@/lib/placement";
-import type { Plan, Pt } from "@/lib/types";
+import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { Catcher, AMBER, OK, RED, Tag, pointsOf } from "./MeasureMarks";
 import { useLayerPointer } from "./MeasurePointer";
 import type { LayerProps } from "./MeasureLayer";

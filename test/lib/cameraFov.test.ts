@@ -1,7 +1,7 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { FOV_PRESETS, fanArea, fovOf, fovPolygon, presetOf } from "@/lib/cameraFov";
-import type { Item, Plan } from "@/lib/types";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 
 const wall = (id: string, x1: number, y1: number, x2: number, y2: number) => ({ id, a: { x: x1, y: y1 }, b: { x: x2, y: y2 }, style: "plaster" as const });
 /** A 6 x 4 m room walled in on all sides, with a 1 m window in the east wall. */

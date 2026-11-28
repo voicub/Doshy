@@ -3,8 +3,10 @@ import { downloadModel, FinderError, keepCarModel, searchCars } from "@/lib/carI
 import { useCarModels } from "@/lib/carModelStore";
 import { searchWords, type CarModelEntry } from "@/lib/carModels";
 import type { CarSpec } from "@/lib/cars";
-import type { SearchHit } from "@/lib/modelLibrary";
-import { deleteModel } from "@/lib/modelStore";
+import type { SearchHit } from "@/features/models/domain/model-library.model";
+import { getInjection } from "@/core/di/container";
+import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
+import { MODELS_TYPES } from "@/features/models/domain/models.types";
 
 type FinderStep = "search" | "working" | "fit";
 
@@ -13,7 +15,7 @@ type CarSearchWords = { query: string; alternatives: string[] };
 
 const WIDEN_UNTIL = 6; // the first search also tries other names until this many models are found
 const isAbort = (e: unknown) => e instanceof Error && e.name === "AbortError"; // Cancel aborted the download
-const forget = (entry: CarModelEntry) => void deleteModel(entry.resource).catch(() => undefined);
+const forget = (entry: CarModelEntry) => void getInjection<IModelStore>(MODELS_TYPES.ModelStore).delete(entry.resource).catch(() => undefined);
 
 /** Whether the finder is still open, and the download in flight: shared by the search and the import. */
 type Live = { alive: MutableRefObject<boolean>; abort: MutableRefObject<AbortController | null> };

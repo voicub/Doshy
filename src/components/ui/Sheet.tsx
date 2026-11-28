@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type PointerEvent, type RefObject }
 import { insetOf } from '@/core/lib/view-inset.utils';
 import { afterDrag, TAP_PX, type SheetState } from '@/core/utils/sheet.utils';
 import { useInsets } from '@/components/scene/edit/insetStore';
-import { isTypingTarget } from '@/core/components/ui/is-typing-target.utils';
+import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import './sheet.css';
 
 /** Panels that turn into sheets on compact screens (sheet.css styles the same list). A panel can opt in with the `sheet` class. */
