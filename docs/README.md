@@ -8,6 +8,7 @@
 | [home-assistant.md](home-assistant.md) | Installing Doshy from Home Assistant: the add-on, the HACS sidebar panel, Docker/Portainer, mixed content, what is verified. |
 | [lovelace-card.md](lovelace-card.md) | The `doshy-card` Lovelace card and the `?embed=1` mode: options, YAML, embed parameters, https limit, what is verified. |
 | [site.md](site.md) | Surroundings: real buildings, trees, roads, ground height and satellite photo around the home; data sources and alignment. |
+| [map.md](map.md) | Map: Home Assistant zones and people on a street or satellite map; the zone and person API, safety rules and limits. |
 | [site-data.md](site-data.md) | Surroundings data sources: detailed ground from AWS Terrain Tiles (zoom, tier budgets, resampling, continuity at the home) and Overture Maps buildings (PMTiles reader, mapping, merge with OpenStreetMap); what is sent where, caches, limits. |
 | [small-screens.md](small-screens.md) | Compact layout and running a Raspberry Pi 7 inch wall display or a phone. |
 | [wall-display.md](wall-display.md) | The wall display slideshow: slides, alerts pre-empting, touch to leave, night dimming, burn-in shift, Eco cost, switching the screen off on a Pi. |

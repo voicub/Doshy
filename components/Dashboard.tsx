@@ -63,6 +63,7 @@ import { Timeline } from "./lazyPanels";
 import AutomationHost from "./ui/AutomationHost";
 import ArrivalHost from "./ui/ArrivalHost";
 import SkyChartHost from "./ui/SkyChartHost";
+import MapHost from "./ui/MapHost";
 import ShareHost from "./ui/ShareHost";
 import MaintenanceDriver from "./ui/MaintenanceDriver";
 import SceneToast from "./ui/SceneToast";
@@ -206,6 +207,7 @@ export default function Dashboard() {
       <AutomationHost />
       <ArrivalHost />
       <SkyChartHost />
+      <MapHost />
       <ShareHost />
       <MaintenanceDriver />
       <HomeHealthDriver />

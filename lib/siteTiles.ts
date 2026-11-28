@@ -46,6 +46,18 @@ export function tileProvider(env: TileEnv): TileProvider {
   return { template, maxZoom, credit: credit || (template === DEFAULT_TILE_URL ? DEFAULT_TILE_CREDIT : "Satellite imagery: see the provider's terms"), key: shortHash(template) };
 }
 
+export type TileLayer = "satellite" | "streets";
+/** The credit OpenStreetMap's tile policy requires wherever its tiles are shown. */
+export const OSM_CREDIT = "© OpenStreetMap contributors";
+export const STREETS_MAX_ZOOM = 19;
+/** Fixed, never taken from the query string or the environment: the street map is always OpenStreetMap's own standard tiles. */
+const STREETS_PROVIDER: TileProvider = { template: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", maxZoom: STREETS_MAX_ZOOM, credit: OSM_CREDIT, key: "osm-streets" };
+
+/** `layer` is the raw `?layer=` value: only the exact word `streets` selects the street map, anything else is the satellite provider from `env`. */
+export function layerProvider(layer: string | null, env: TileEnv): { layer: TileLayer; provider: TileProvider } {
+  return layer === "streets" ? { layer: "streets", provider: STREETS_PROVIDER } : { layer: "satellite", provider: tileProvider(env) };
+}
+
 export type TileId = { z: number; x: number; y: number };
 
 /** The route's three path segments as a tile, or undefined unless each is a plain decimal integer and the tile exists at that zoom (0 <= z <= maxZoom, 0 <= x,y < 2^z). */

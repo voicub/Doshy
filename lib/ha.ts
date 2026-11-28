@@ -20,6 +20,7 @@ export type HAState = {
     azimuth?: number;
     latitude?: number;
     longitude?: number;
+    gps_accuracy?: number; // person.*: how far off the position may be, in metres (Map)
     temperature?: number;
     humidity?: number;
     wind_speed?: number; // km/h

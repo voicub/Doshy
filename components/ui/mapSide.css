@@ -1,0 +1,68 @@
+/* The Map's side panel (MapSide.tsx): the lists, the zone and person editors. A column at the right of the map; on small screens (including 800x480) a sheet under the map
+   that starts as a bar and opens when something is picked. Controls are 44 px there. */
+
+.map-side { flex: none; width: 360px; display: flex; flex-direction: column; border-width: 0 0 0 1px; border-radius: 0; background: var(--panel-solid); backdrop-filter: none; min-height: 0; }
+.map-side-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--accent-line); }
+.map-side-title { flex: 1; min-width: 0; margin: 0; font: 500 16px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-back, .map-fold { width: 32px; height: 32px; flex: none; }
+.map-fold { display: none; }
+.map-side-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 16px; }
+
+.map-lists section + section { margin-top: 18px; }
+.map-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.map-lists ul, .map-trackers ul { list-style: none; margin: 0; padding: 0; }
+.map-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 8px; border-radius: var(--r); text-align: left; color: var(--text); }
+.map-row:hover { background: var(--accent-soft); }
+.map-row-text { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.map-row-text small { color: var(--muted); font-size: 12px; }
+
+.map-form { display: flex; flex-direction: column; gap: 14px; }
+.map-form .field input[type="text"], .map-form .field input:not([type]), .map-search { min-height: 36px; }
+.map-form input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 24px; }
+.map-search { width: 100%; padding: 7px 9px; border: 1px solid var(--accent-line); border-radius: var(--r); background: var(--shade-35); color: var(--text); font: 400 13px/1.2 var(--sans); }
+.map-num-box { position: relative; display: block; }
+.map-num-box input { width: 100%; padding-right: 30px; }
+.map-unit { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); font: 500 12px/1 var(--mono); pointer-events: none; }
+.map-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.map-adv summary { display: flex; align-items: center; min-height: 32px; color: var(--muted); font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+.map-check label { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; cursor: pointer; }
+.map-check input, .map-trackers input[type="checkbox"] { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.map-check .hint { margin: 2px 0 0 28px; }
+.map-trackers { margin: 0; padding: 0; border: 0; min-width: 0; }
+.map-trackers legend { padding: 0; margin-bottom: 4px; }
+.map-trackers ul { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.map-trackers label { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 4px; font-size: 14px; cursor: pointer; }
+.map-trackers label span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.map-trackers small { color: var(--muted); font-size: 12px; }
+
+.map-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; margin: 0; font-size: 14px; }
+.map-facts dt { color: var(--muted); font: 500 11px/1.6 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.map-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.map-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.map-notice { margin: 0; padding: 8px 10px; border-radius: var(--r); border: 1px solid var(--accent-line); font-size: 13px; line-height: 1.45; }
+.map-notice.ok { border-color: rgb(var(--ok-rgb) / 0.5); color: var(--ok-text); }
+.map-notice.bad { border-color: rgb(var(--bad-rgb) / 0.55); color: var(--bad-text); background: rgb(var(--bad-rgb) / 0.08); }
+.map-notice.info { color: var(--text-2, var(--text)); }
+.map-confirm { padding: 12px; border: 1px solid rgb(var(--bad-rgb) / 0.55); border-radius: var(--r); background: rgb(var(--bad-rgb) / 0.08); }
+.map-confirm p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+
+/* small screens: the panel is a sheet under the map. It is a bar until something is picked (or its arrow is pressed), then at most half the screen, scrolling inside. */
+html:not([data-vp="regular"]) .map-body { flex-direction: column; }
+html:not([data-vp="regular"]) .map-side { width: auto; max-height: 50%; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+html:not([data-vp="regular"]) .map-side[data-open="0"] .map-side-body { display: none; }
+html:not([data-vp="regular"]) .map-fold { display: grid; }
+html:not([data-vp="regular"]) .map-side-head { min-height: 48px; }
+html:not([data-vp="regular"]) .map-back, html:not([data-vp="regular"]) .map-fold { width: 44px; height: 44px; }
+html:not([data-vp="regular"]) .map-side :is(.btn, .map-row) { min-height: 44px; font-size: 12px; }
+html:not([data-vp="regular"]) .map-side .label { font-size: 12px; }
+html:not([data-vp="regular"]) .map-side :is(.hint, .field-note, .map-notice, .map-facts, .map-row-text small, .map-trackers small) { font-size: 13px; }
+html:not([data-vp="regular"]) .map-side :is(input:not([type="checkbox"], [type="range"]), select) { min-height: 44px; font-size: 16px; }
+html:not([data-vp="regular"]) .map-side input[type="range"] { min-height: 44px; }
+html:not([data-vp="regular"]) .map-trackers ul { max-height: none; }
+html:not([data-vp="regular"]) .map-check label, html:not([data-vp="regular"]) .map-trackers label, html:not([data-vp="regular"]) .map-adv summary { min-height: 44px; }
+html:not([data-vp="regular"]) .map-check input, html:not([data-vp="regular"]) .map-trackers input[type="checkbox"] { width: 24px; height: 24px; }
+@media (pointer: coarse) {
+  .map-side :is(.btn, .map-row) { min-height: 44px; }
+  .map-side input[type="range"] { min-height: 44px; }
+}

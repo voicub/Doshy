@@ -17,7 +17,7 @@ const KIND_OF = {
   azimuth: "number", latitude: "number", longitude: "number", temperature: "number", humidity: "number", wind_speed: "number", wind_bearing: "number", cloud_coverage: "number",
   volume_level: "number", media_duration: "number", media_position: "number", supported_features: "number", percentage: "number", current_position: "number",
   target_temp_step: "number", min_temp: "number", max_temp: "number", current_humidity: "number", min_humidity: "number", max_humidity: "number", x: "number", y: "number",
-  battery_level: "number", update_percentage: "number",
+  battery_level: "number", update_percentage: "number", gps_accuracy: "number",
   is_volume_muted: "flag", shuffle: "flag",
   media_season: "textOrNumber", media_episode: "textOrNumber",
   in_progress: "flagOrNumber",

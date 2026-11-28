@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_TILE_URL, evictionPlan, parseTile, sniffImage, tileProvider, tileUrl, windowLimiter } from "./siteTiles.ts";
+import { DEFAULT_TILE_URL, OSM_CREDIT, evictionPlan, layerProvider, parseTile, sniffImage, tileProvider, tileUrl, windowLimiter } from "./siteTiles.ts";
 
 test("the default provider fills the tile in row-first order", () => {
   const p = tileProvider({});
@@ -55,4 +55,19 @@ test("the window limiter allows `max` per window and starts again after it", () 
   const hit = windowLimiter(3, 1000);
   assert.deepEqual([0, 1, 2, 3, 4].map((t) => hit(t)), [true, true, true, false, false]);
   assert.equal(hit(1000), true);
+});
+
+test("the street layer is always OpenStreetMap, whatever the query or environment says", () => {
+  const env = { SITE_TILE_URL: "https://evil.example/{z}/{x}/{y}", SITE_TILE_MAX_ZOOM: "5" };
+  const s = layerProvider("streets", env);
+  assert.equal(s.layer, "streets");
+  assert.equal(tileUrl(s.provider, { z: 3, x: 1, y: 2 }), "https://tile.openstreetmap.org/3/1/2.png");
+  assert.equal(s.provider.credit, OSM_CREDIT);
+  assert.ok(parseTile("19", "1", "1", s.provider.maxZoom));
+  assert.equal(parseTile("20", "1", "1", s.provider.maxZoom), undefined);
+  for (const other of [null, "", "satellite", "STREETS", "https://evil.example/{z}/{x}/{y}"]) assert.equal(layerProvider(other, {}).layer, "satellite", String(other));
+});
+
+test("each layer has its own cache folder", () => {
+  assert.notEqual(layerProvider("streets", {}).provider.key, layerProvider(null, {}).provider.key);
 });

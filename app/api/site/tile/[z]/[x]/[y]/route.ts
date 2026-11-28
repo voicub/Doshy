@@ -3,13 +3,14 @@ import { join } from "node:path";
 import { refuse } from "@/lib/db/http";
 import { errorMessage } from "@/lib/guards";
 import { readCapped } from "@/lib/server/readCapped";
-import { CACHE_CAP_BYTES, MAX_TILE_BYTES, evictionPlan, parseTile, sniffImage, tileProvider, tileUrl, windowLimiter, type CacheFile, type TileId, type TileProvider } from "@/lib/siteTiles";
+import { EXTERNAL_OFF_MESSAGE, externalDataEnabled } from "@/lib/server/externalData";
+import { CACHE_CAP_BYTES, MAX_TILE_BYTES, evictionPlan, layerProvider, parseTile, sniffImage, tileUrl, windowLimiter, type CacheFile, type TileId, type TileProvider } from "@/lib/siteTiles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CACHE_DIR = join(process.cwd(), "data", "site-tiles");
-const USER_AGENT = "doshy/1.0 (+https://github.com/voicub/Doshy; self-hosted home dashboard; satellite backdrop)";
+const USER_AGENT = "doshy/1.0 (+https://github.com/voicub/Doshy; self-hosted home dashboard; map and satellite backdrop)";
 const UPSTREAM_TIMEOUT_MS = 10_000;
 // A scene load is ~10-40 tiles: any request is cheap when cached, so the cap on requests is wide; the cap on upstream fetches protects the provider.
 const anyRequest = windowLimiter(600, 60_000);
@@ -67,16 +68,17 @@ async function fetchAndStore(p: TileProvider, t: TileId, file: string): Promise<
   return bytes;
 }
 
-/** One satellite tile for the Site feature: `GET /api/site/tile/{z}/{x}/{y}` answers the picture. Only integers from the path reach the provider's URL (set by SITE_TILE_URL); pictures are cached on disk. */
+/** One map tile: `GET /api/site/tile/{z}/{x}/{y}[?layer=streets]` answers the picture (default: the satellite provider set by SITE_TILE_URL; `streets` is fixed to OpenStreetMap). Only integers from the path reach the provider's URL; pictures are cached on disk, one folder per provider. */
 export async function GET(req: Request, ctx: { params: Promise<{ z: string; x: string; y: string }> }) {
   const refused = refuse(req);
   if (refused) return refused;
   if (!anyRequest()) return fail(429, "Too many pictures asked for at once. Try again in a moment.");
-  const p = tileProvider({ SITE_TILE_URL: process.env.SITE_TILE_URL, SITE_TILE_MAX_ZOOM: process.env.SITE_TILE_MAX_ZOOM, SITE_TILE_CREDIT: process.env.SITE_TILE_CREDIT });
+  const { layer, provider: p } = layerProvider(new URL(req.url).searchParams.get("layer"), { SITE_TILE_URL: process.env.SITE_TILE_URL, SITE_TILE_MAX_ZOOM: process.env.SITE_TILE_MAX_ZOOM, SITE_TILE_CREDIT: process.env.SITE_TILE_CREDIT });
+  if (layer === "streets" && !externalDataEnabled()) return fail(403, EXTERNAL_OFF_MESSAGE);
   const { z, x, y } = await ctx.params;
   const t = parseTile(z, x, y, p.maxZoom);
   if (!t) return fail(/^\d+$/.test(z) && Number(z) > p.maxZoom ? 404 : 400, "That map tile does not exist.", { "x-tile-max-zoom": String(p.maxZoom) });
-  const file = join(CACHE_DIR, p.key, String(t.z), String(t.x), `${t.y}.jpg`);
+  const file = join(CACHE_DIR, p.key, String(t.z), String(t.x), `${t.y}.jpg`); // the extension is historic: the bytes are sniffed, never the name
   let bytes: Uint8Array | null = await readFile(file).catch(() => null);
   if (bytes && !sniffImage(bytes)) bytes = null; // a damaged cache file is fetched again
   if (!bytes) {

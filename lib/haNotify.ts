@@ -61,7 +61,7 @@ export type SocketFactory = new (url: string) => Socket;
 
 export const socketUrl = (base: string) => `${base.replace(/\/+$/, "").replace(/^http/, "ws")}/api/websocket`;
 
-/** Sends one command over HA's WebSocket API (after the token handshake) and resolves with its `result`. Rejects on auth failure, a failed command (`failure`), error, close or timeout. */
+/** Sends one command over HA's WebSocket API (after the token handshake) and resolves with its `result`. Rejects on auth failure, a failed command (`failure`, with HA's error code as `haCode`), error, close or timeout. */
 export function wsCommand(base: string, token: string, WS: SocketFactory, command: Record<string, unknown>, failure: string, timeoutMs = 5000): Promise<unknown> {
   const { promise, resolve, reject } = Promise.withResolvers<unknown>();
   const ws = new WS(socketUrl(base));
@@ -75,12 +75,12 @@ export function wsCommand(base: string, token: string, WS: SocketFactory, comman
   ws.onerror = () => end(() => reject(new Error("Could not reach Home Assistant")));
   ws.onclose = () => end(() => reject(new Error("Connection closed")));
   ws.onmessage = (e) => {
-    let m: { type?: string; id?: number; success?: boolean; result?: unknown };
+    let m: { type?: string; id?: number; success?: boolean; result?: unknown; error?: { code?: string } };
     try { m = JSON.parse(String(e.data)); } catch { return; }
     if (m.type === "auth_required") ws.send(JSON.stringify({ type: "auth", access_token: token }));
     else if (m.type === "auth_ok") ws.send(JSON.stringify({ id: 1, ...command }));
     else if (m.type === "auth_invalid") end(() => reject(new Error("Home Assistant refused the token")));
-    else if (m.id === 1 && m.type === "result") end(() => (m.success ? resolve(m.result) : reject(new Error(failure))));
+    else if (m.id === 1 && m.type === "result") end(() => (m.success ? resolve(m.result) : reject(Object.assign(new Error(failure), { haCode: m.error?.code }))));
   };
   return promise;
 }

@@ -10,6 +10,8 @@ import { LightbulbFilamentIcon } from "@phosphor-icons/react";
 import { useRoutinesUi } from "./routinesUi";
 import MaintenanceButton from "./MaintenanceButton";
 import { useSkyChartUi } from "./skyChartUi";
+import { useMapUi } from "./mapUi";
+import { MapPinAreaIcon } from "@phosphor-icons/react";
 import { useHealthUi } from "./healthUi";
 import { useAdvisorUi } from "./advisorUi";
 import { HeartbeatIcon } from "@phosphor-icons/react";
@@ -73,6 +75,7 @@ export function LiveActions({ browser, onBrowser, climate, onClimate, plex, onPl
   const mediaPlaying = useStore(anyMediaPlaying);
   const routinesOpen = useRoutinesUi((s) => s.open);
   const skyOpen = useSkyChartUi((s) => s.open);
+  const mapOpen = useMapUi((s) => s.open);
   const healthOpen = useHealthUi((s) => s.open);
   const advisorOpen = useAdvisorUi((s) => s.open);
   return (
@@ -90,6 +93,7 @@ export function LiveActions({ browser, onBrowser, climate, onClimate, plex, onPl
       {!inMenu && <DockButton label="History" shortcut="Y" active={replayOpen} onClick={toggleReplay}><ClockCounterClockwiseIcon size={18} /></DockButton>}
       <DockButton label="Sunlight in this room" text="Sunlight" active={daylight} onClick={onDaylight}><SunHorizonIcon size={18} /></DockButton>
       <DockButton label="Night sky" active={skyOpen} onClick={() => useSkyChartUi.getState().show()}><SparkleIcon size={18} /></DockButton>
+      <DockButton label="Map of zones and people" text="Map" active={mapOpen} onClick={() => useMapUi.getState().show()}><MapPinAreaIcon size={18} /></DockButton>
       <DockButton label="Walk through the home" text="Walk" onClick={() => walkHere()}><PersonSimpleWalkIcon size={18} /></DockButton>
     </>
   );
@@ -155,6 +159,7 @@ export function HaActions({ browser, onBrowser, onAreas }: Pick<DockPanels, "bro
     <>
       <DockButton label="Entities" dev shortcut="E" active={browser} onClick={onBrowser}><ListMagnifyingGlassIcon size={18} /></DockButton>
       <DockButton label="Map areas to rooms" text="Map areas" onClick={onAreas}><MapTrifoldIcon size={18} /></DockButton>
+      <DockButton label="Map of zones and people" text="Map" onClick={() => useMapUi.getState().show()}><MapPinAreaIcon size={18} /></DockButton>
       <DockButton label="Connect energy" active={flowOn} onClick={toggleConnect}><FlowArrowIcon size={18} /></DockButton>
     </>
   );

@@ -29,6 +29,7 @@ import { shareCommands } from "./shareCommands";
 import { themeCommands } from "./themeCommands";
 import { walkCommands } from "./walkCommands";
 import { useSkyChartUi } from "./skyChartUi";
+import { useMapUi } from "./mapUi";
 import { openMaintenance } from "./maintenanceUi";
 import { useHealthUi } from "./healthUi";
 import { useAdvisorUi } from "./advisorUi";
@@ -125,6 +126,7 @@ function actionCommands({ plan, view, focusRoom, time, timeMode, weatherMode, qu
   act("site", "Surroundings: real buildings, trees and ground...", () => { if (store().view === "plan") h.onSite(); else { store().setView("plan"); setTimeout(h.onSite, 0); } }, "Map, satellite, neighbours");
   act("daylight", "Sunlight in this room...", () => { const v = store().view; if (v === "plan" || v === "live") h.onDaylight(); else { store().setView("live"); setTimeout(h.onDaylight, 0); } }, "Sun path, hours of direct sun");
   act("night-sky", "Night sky...", () => useSkyChartUi.getState().show(), "Tonight’s stars, planets, Moon and ISS");
+  act("map", "Open the map", () => useMapUi.getState().show(), "Zones and people on a real map; add and change zones");
   act("trace", "Floor plan image to trace over...", () => { if (store().view === "plan") h.onTrace(); else { store().setView("plan"); setTimeout(h.onTrace, 0); } }, "Photo or scan under the plan");
   act("measure", "Measure on the plan", () => { store().setView("plan"); store().setTool("ruler"); }, "Distances, wall lengths, does it fit");
   act("notes", "Notes on the plan", () => { store().setView("plan"); store().setTool("annotate"); }, "Notes, arrows, zones to remember");
