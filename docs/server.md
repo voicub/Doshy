@@ -27,6 +27,15 @@ Measured on a reference install (1186 entities, a LAN Home Assistant): a states 
 
 Every route above starts with `resolveHa(req)` (`src/core/services/home-assistant/ha-server.utils.ts`): the home is the id in the request header `X-Doshy-Home` (no header, empty or `main` = the one from `HA_URL` / `HA_TOKEN` or the add-on's Supervisor proxy), and `haFor(home)` is the REST call for it. An unknown id answers a plain **404**, a saved token that cannot be read **409**; the header never reaches the guest routes (a guest link uses its own plan's home). All the caches above are keyed by home id (the states ETag also covers it), so two homes never share an answer; `GET /api/ha/states` also records whether each extra home answered, for the Homes list. The browser sets the header through `src/core/services/home-assistant/ha-home.utils.ts` `haFetch`. `src/instrumentation.ts` starts the curtain loop once per server process: a **server restart** is needed for the loop to pick up a change to how it reaches Home Assistant (a hot reload keeps the loop that is already running).
 
+### Calendar code (`src/features/calendar`)
+
+The panel, the HUD chip and the Live card read two sources: Home Assistant's calendars (`/api/ha/calendar/list`, `/events`, `/delete`) and the dashboard's own events (`/api/db/events`, see [database.md](database.md)).
+
+- `domain/`: `calendar.utils.ts` (dates, views, event display, no I/O), `calendar-input.utils.ts` (judging an event, the form, the delete request, calendar entity checks), the interfaces `ICalendarEventsRepository`, `ICalendarGateway`, `ICalendarUseCase` and the browser `ICalendarClient`, the symbols and the two modules.
+- `data/`: `CalendarEventsSqliteRepository`, `CalendarGateway` (20 s cache per home, the field whitelist, the delete over the WebSocket), `CalendarUseCase`, `CalendarHttpRepository` and `CalendarPreferencesLocalRepository`.
+- `application/calendar.store.ts`: `useCalendar`, the one store the shell, the wall slides, the screensaver and the mobile clock card read.
+- The routes only resolve `ICalendarUseCase` and shape the reply: status codes and sentences did not change.
+
 ## Files and models
 
 - `/api/models/import` and `/auto` (a car model, up to 60 MB downloaded, about 40 MB served) and `/api/db/resources/<id>` hand the finished bytes to the socket as one chunk (`src/core/services/http/bytes-response.utils.ts`). `new Response(bytes)` and `new Response(new Blob([bytes]))` both copy them first (about 25 to 35 ms and a second 40 MB in memory per request). A revalidating browser gets its 304 from the stored hash without reading the file.
