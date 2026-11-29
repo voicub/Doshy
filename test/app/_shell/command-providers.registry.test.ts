@@ -101,7 +101,10 @@ describe('COMMAND_PROVIDERS', () => {
 
   it('lists only the plans to switch to when the palette is narrowed to plans', () => {
     const plans = [{ id: 7, name: 'Cabin', description: '' }] as unknown as PaletteContext['plans'];
-    const rows = buildCommandRows(COMMAND_PROVIDERS, makePaletteContext({ mode: 'plans', plans, activePlanId: 7 }));
+    const rows = buildCommandRows(
+      COMMAND_PROVIDERS,
+      makePaletteContext({ mode: 'plans', plans, activePlanId: 7 }),
+    );
     expect(rows.map((r) => [r.id, r.meta])).toEqual([['plan:7', 'Shown now']]);
   });
 

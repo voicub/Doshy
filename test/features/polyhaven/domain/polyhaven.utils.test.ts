@@ -21,7 +21,7 @@ import {
 
 // recorded from api.polyhaven.com (trimmed): listing records and /files answers
 const fixture = JSON.parse(
-  readFileSync(new URL('../../../lib/polyhaven.fixture.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./polyhaven-api.fixture.json', import.meta.url), 'utf8'),
 );
 
 test('asset ids are file-name safe and nothing else gets into a URL', () => {

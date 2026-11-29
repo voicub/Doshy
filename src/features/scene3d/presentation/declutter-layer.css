@@ -1,4 +1,4 @@
-/* Floating device labels of the 3D scene, placed by src/components/scene/DeclutterLayer.tsx. Every position is written to the DOM each frame. */
+/* Floating device labels of the 3D scene, placed by src/features/scene3d/presentation/declutter-layer.tsx. Every position is written to the DOM each frame. */
 .dc-layer {
   position: absolute;
   inset: 0;

@@ -1,5 +1,5 @@
-/* The Presence card (docs/mobile.md, "Presence"). Person colours are data colours (src/lib/presence PALETTE); everything else is a theme token. Motion (the breathing ring,
-   the timeline draw-in) only at the levels components/mobile/mobileMotion.css allows; the 44 px rows are for touch. */
+/* The Presence card (docs/mobile.md, "Presence"). Person colours are data colours (src/features/presence/domain/presence-settings.model PALETTE); everything else is a theme token. Motion (the breathing ring,
+   the timeline draw-in) only at the levels src/features/mobile/presentation/mobile-motion.css allows; the 44 px rows are for touch. */
 
 .mvp {
   display: flex;

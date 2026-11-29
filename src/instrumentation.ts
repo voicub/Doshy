@@ -1,12 +1,12 @@
 // Runs once when the Next server starts (a change here needs a server restart). Starts the dawn rule for sun-blocking curtains
 // (src/features/appliances/data/curtain-automation.service.ts), which keeps working with no browser open. Does nothing without Home Assistant set up or with HOUSEY_AUTOMATION=off.
-import type { ICurtainAutomationService } from "./features/appliances/domain/curtain-automation.service.interface";
+import type { ICurtainAutomationService } from './features/appliances/domain/curtain-automation.service.interface';
 
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
   // Dynamic on purpose: this file is also built for the edge runtime, which has no node:sqlite; only the Node.js runtime may load the composition root.
-  const { getInjection } = await import("./core/di/container.server"); // registers the daily database tasks before the first connection opens
-  if (process.env.DOSHY_GUEST_ONLY === "1") return; // a public guest-only copy shares the database with the owner's Doshy and must not also run its automations
-  const { APPLIANCES_TYPES } = await import("./features/appliances/domain/appliances.types");
+  const { getInjection } = await import('./core/di/container.server'); // registers the daily database tasks before the first connection opens
+  if (process.env.DOSHY_GUEST_ONLY === '1') return; // a public guest-only copy shares the database with the owner's Doshy and must not also run its automations
+  const { APPLIANCES_TYPES } = await import('./features/appliances/domain/appliances.types');
   getInjection<ICurtainAutomationService>(APPLIANCES_TYPES.CurtainAutomationService).start();
 }

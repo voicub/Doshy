@@ -1,15 +1,15 @@
-"use client";
-import { useEffect, useMemo } from "react";
-import { levelsOf } from "@/features/plans/domain/levels.utils";
-import { useStore } from "@/features/plans/application/plans.store";
-import Scene3D from "./scene-3d";
-import { useSiteSession } from "@/features/site/application/use-site-session";
-import Atmosphere from "@/features/sky/presentation/atmosphere";
-import LevelSwitcher from "@/features/plans/presentation/level-switcher";
-import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
-import RoomIsolate from "@/features/plans/presentation/room-isolate";
-import WalkButton from "@/features/walkthrough/presentation/walk-button";
-import WalkHud from "@/features/walkthrough/presentation/walk-hud";
+'use client';
+import { useEffect, useMemo } from 'react';
+import { levelsOf } from '@/features/plans/domain/levels.utils';
+import { useStore } from '@/features/plans/application/plans.store';
+import Scene3D from './scene-3d';
+import { useSiteSession } from '@/features/site/application/use-site-session';
+import Atmosphere from '@/features/sky/presentation/atmosphere';
+import LevelSwitcher from '@/features/plans/presentation/level-switcher';
+import LevelViewToggle from '@/features/plans/presentation/level-view-toggle';
+import RoomIsolate from '@/features/plans/presentation/room-isolate';
+import WalkButton from '@/features/walkthrough/presentation/walk-button';
+import WalkHud from '@/features/walkthrough/presentation/walk-hud';
 
 /** One chip per room (a room's extensions are part of it) and one for the whole home: the guest's way to look at a single room. */
 function GuestRooms() {
@@ -20,9 +20,17 @@ function GuestRooms() {
   const whole = () => useStore.setState({ isolatedRoom: null, focusRoom: null });
   return (
     <nav className="hud guest-rooms" aria-label="Rooms">
-      <button type="button" className="guest-room" aria-pressed={isolated === null} onClick={whole}>Whole home</button>
+      <button type="button" className="guest-room" aria-pressed={isolated === null} onClick={whole}>
+        Whole home
+      </button>
       {rooms.map((r) => (
-        <button key={r.id} type="button" className="guest-room" aria-pressed={isolated === r.id} onClick={() => useStore.getState().setIsolatedRoom(r.id)}>
+        <button
+          key={r.id}
+          type="button"
+          className="guest-room"
+          aria-pressed={isolated === r.id}
+          onClick={() => useStore.getState().setIsolatedRoom(r.id)}
+        >
           {r.name}
         </button>
       ))}
@@ -38,7 +46,7 @@ export default function GuestScene({ name, live }: { name: string; live: boolean
     document.title = `${name} - Doshy`;
   }, [name]);
   return (
-    <div className={`app view-live guest-app ${multiLevel ? "multi-level" : ""}`}>
+    <div className={`app view-live guest-app ${multiLevel ? 'multi-level' : ''}`}>
       <section className="stage">
         <Scene3D />
       </section>

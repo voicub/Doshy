@@ -2,7 +2,7 @@
 // Feed it where every label would naturally sit (px) each frame; it answers how far to nudge each one so nothing overlaps, which labels
 // are piled so tight that they fold into a numbered cluster, and how a tapped cluster fans out. Offsets and clusters are remembered between
 // frames (hysteresis), so a label that has been moved stays moved while the camera orbits, and nothing flickers at a threshold.
-// Rendering: src/components/scene/DeclutterLayer.tsx.
+// Rendering: src/features/scene3d/presentation/declutter-layer.tsx.
 
 export type Anchor = {
   id: string;

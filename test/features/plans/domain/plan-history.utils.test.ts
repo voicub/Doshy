@@ -10,7 +10,7 @@ import {
   undoStep,
   type HistoryState,
 } from '@/features/plans/domain/plan-history.utils';
-import type { Plan } from '@/features/plans/domain/plan.model';
+import type { Item, Plan } from '@/features/plans/domain/plan.model';
 
 const plan = (n: number): Plan => ({
   walls: [],
@@ -114,4 +114,37 @@ test('selection is dropped when undo removes what it points at', () => {
   assert.equal(keepSel({ type: 'item', id: 'gone' }, p), null);
   assert.equal(keepSel({ type: 'wall', id: 'i1' }, p), null);
   assert.equal(keepSel(null, p), null);
+});
+
+const lockItem = (extra: Partial<Item> = {}): Item => ({
+  id: 'rug',
+  kind: 'rug',
+  x: 1,
+  y: 2,
+  rot: 0,
+  w: 2,
+  d: 1.4,
+  h: 0.02,
+  ...extra,
+});
+const lockPlan = (items: Item[]): Plan => ({ walls: [], openings: [], rooms: [], items });
+/** What the store's `patch("item", id, p)` does to the list. */
+const patched = (p: Plan, id: string, change: Partial<Item>): Plan => ({
+  ...p,
+  items: p.items.map((o) => (o.id === id ? { ...o, ...change } : o)),
+});
+
+test('locking is one undo step and undo/redo restore the flag', () => {
+  let s: HistoryState = { plan: lockPlan([lockItem()]), past: [], future: [], gesture: false };
+  s = apply(s, commitPlan(s, patched(s.plan, 'rug', { locked: true })));
+  assert.equal(s.plan.items[0].locked, true);
+  assert.equal(s.past.length, 1);
+  s = apply(s, commitPlan(s, patched(s.plan, 'rug', { locked: undefined })));
+  assert.equal(s.plan.items[0].locked, undefined);
+  s = apply(s, undoStep(s));
+  assert.equal(s.plan.items[0].locked, true);
+  s = apply(s, undoStep(s));
+  assert.equal(s.plan.items[0].locked, undefined);
+  s = apply(s, redoStep(s));
+  assert.equal(s.plan.items[0].locked, true);
 });

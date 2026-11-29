@@ -1,5 +1,5 @@
-// Links from a mobile dashboard into the 3D home (docs/mobile.md): `/` for the home plan, `?plan=<id>` pins one plan (src/lib/dbMerge parsePlanParam),
-// `?room=<id>` opens that room on its own once the plan is on screen. Inside Home Assistant's sidebar (`embed`) the 3D view is the embedded scene (src/lib/embed:
+// Links from a mobile dashboard into the 3D home (docs/mobile.md): `/` for the home plan, `?plan=<id>` pins one plan (src/features/plans/domain/plan-merge.utils parsePlanParam),
+// `?room=<id>` opens that room on its own once the plan is on screen. Inside Home Assistant's sidebar (`embed`) the 3D view is the embedded scene (src/core/utils/embed.utils:
 // `embed=1&interactive=1`, a room by `view=room:<name>`). Pure.
 
 const ROOM_ID = /^[\w.:-]{1,64}$/;

@@ -5,7 +5,7 @@ import {
   routeRequest,
   TEST_SCOPE,
   useRouteDatabase,
-} from '@test/app/api/route-harness';
+} from '@test/app/api/route.harness';
 
 const upload = (headers: Record<string, string>, body: BodyInit = 'x') =>
   routeRequest('/api/db/backup', { method: 'POST', body, headers });

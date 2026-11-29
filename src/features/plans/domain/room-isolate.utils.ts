@@ -1,6 +1,6 @@
 // Pure: Room mode ("enter a room"). Which room, which open-plan space, which items / doors / windows / sensors belong to it, which walls stay up,
 // which room comes next, and how the camera frames it.
-// 3D side: src/components/scene/RoomIsolate.tsx and the small visibility hooks in WallMesh / ItemMesh / Roof / Levels / DeclutterLayer.
+// 3D side: src/features/plans/presentation/room-isolate.tsx and the small visibility hooks in WallMesh / ItemMesh / Roof / Levels / DeclutterLayer.
 import { openingPoint } from './geometry.utils';
 import { isFence } from '@/features/garden/domain/fences.utils';
 import { findLevel, levelIdOf, onLevel } from './levels.utils';

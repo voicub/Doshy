@@ -17,7 +17,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 
 /**
  * The user's own pieces (built from shapes, copied and tweaked, or imported 3D models) and their starred catalog pieces.
- * Each piece is kept as a file in the server database (src/lib/dbClient) with this browser's localStorage as the instant copy; model files go
+ * Each piece is kept as a file in the server database (src/features/plans/application/plan-sync.service) with this browser's localStorage as the instant copy; model files go
  * through the model store (src/features/models/domain/model-store.service.interface.ts). Every change is mirrored into CATALOG before React hears about it, so the 3D scene, plan editor and inspectors
  * see custom pieces exactly like built-in ones.
  */

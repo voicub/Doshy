@@ -1,6 +1,6 @@
 # Scene3D (the react-three-fiber scene)
 
-Code: `src/features/scene3d`. The canvas itself and its composition stay in `src/app/_shell/scene-3d.tsx` (shell, wave 4); this feature owns the pieces it composes: the camera rig, the building (levels, walls, openings, roofs, floors), the lighting looks, the post stack, the quality governor, frame pacing and the floating device labels.
+Code: `src/features/scene3d`. The canvas itself and its composition stay in `src/app/_shell/scene-3d.tsx` (shell); this feature owns the pieces it composes: the camera rig, the building (levels, walls, openings, roofs, floors), the lighting looks, the post stack, the quality governor, frame pacing and the floating device labels.
 
 ## Layers
 
@@ -38,9 +38,9 @@ The function bodies are unchanged by the split; only the module they sit in move
 - SHARED_KERNEL (`scripts/arch/eslint-plugin.mjs`): `declutter-marker`, `scene-html`, `post-fx`, `box-instances`, `use-level`, `facing-state.store`, `iso-state.store`, `declutter-state.store`, `use-material-look`.
 - `useReducedMotion` lives in `src/core/hooks/use-reduced-motion.ts` (it was `scene/motion.ts`).
 
-## Legacy imports that remain (warnings)
+## Pieces of other features it mounts
 
-Levels composes `Dust`, `HeatMap`, `LiveLayers`, the opening mesh `Shafts` and `Stream` and the post stack `Godrays`: features of wave 3. When they move, give `Levels`, `OpeningMesh` and `PostFx` slots filled by `Scene3D` instead of importing them. Also `walkStore`, `light`, `useLive`, `graphicsUi`, `recover`, `wall` (events) until their owners move (the guest model download is `IGuestApiClient` of the guests feature, injected into the material file repository).
+`Levels` mounts `dust` (ambient), `heat-map` and `live-layers` (live) and, through the shell slot, `ItemMesh`; they are allow-listed in `SHARED_KERNEL` (`scripts/arch/eslint-plugin.mjs`). Shrinking that list means handing them in as slots filled by `src/app/_shell/scene-3d.tsx`, the way `ItemMesh` is ([architecture.md](architecture.md)). The guest model download is `IGuestApiClient` of the guests feature, injected into the material file repository.
 
 ## Tests
 

@@ -147,7 +147,7 @@ export type NewPlan =
       switchTo?: boolean;
       /** absent = the copy keeps the source's home */ haConnection?: string | null;
     }
-  /** a plan read from a file (src/components/ui/planIO `readPlanImport`); a name that is taken becomes "name 2" */
+  /** a plan read from a file (src/features/plans/application/plan-file.service `readPlanImport`); a name that is taken becomes "name 2" */
   | ({ from: 'import'; plan: Plan; name: string } & Look);
 
 async function bodyFor(input: NewPlan): Promise<NewPlanBody> {

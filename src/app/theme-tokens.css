@@ -1,11 +1,11 @@
 /*
  * HUD theme tokens. EVERY colour in the HUD comes from a variable below, so a theme is one block of values and nothing else.
- * Docs: docs/themes.md. The contrast of every pair listed there is checked per theme by test/lib/themeContrast.test.ts (it reads this file).
+ * Docs: docs/themes.md. The contrast of every pair listed there is checked per theme by test/app/theme-tokens.test.ts (it reads this file).
  *
  * Which theme is active is the `data-theme` attribute on <html> (written before first paint by the inline script in src/app/layout.tsx, see src/core/lib/theme.utils.ts):
  * "neon" (also what you get with no attribute), "blueprint", "daylight", "amber", "graphite", "contrast".
  * `data-scheme="dark|light"` says whether the theme is a light one; `data-status="redgreen|blueyellow"` swaps the status colours for colour-blind-safe ones.
- * The blocks match any element, not only <html>: a swatch or preview tile with its own data-theme shows that theme whatever the page is using (src/components/ui/ThemePicker).
+ * The blocks match any element, not only <html>: a swatch or preview tile with its own data-theme shows that theme whatever the page is using (src/core/components/ui/theme-picker).
  *
  * HOW TO USE THEM IN NEW CSS (never write a colour literal):
  *   surfaces   var(--bg) page · var(--bg-elev) raised · var(--panel-2) card on a panel · var(--sunken) well · var(--panel-solid) opaque panel
@@ -133,7 +133,7 @@
 }
 
 /* ---------- Colour-blind-safe status colours (independent of the theme; text-safe on every theme of the same scheme) ---------- */
-/* Red-green safe (protanopia, deuteranopia): blue / yellow / pink. Blue-yellow safe (tritanopia): green / pale peach / red. Checked in test/lib/themeContrast.test.ts. */
+/* Red-green safe (protanopia, deuteranopia): blue / yellow / pink. Blue-yellow safe (tritanopia): green / pale peach / red. Checked in test/app/theme-tokens.test.ts. */
 [data-status="redgreen"] {
   --ok: #4aa3ff; --ok-rgb: 74 163 255; --ok-text: #4aa3ff;
   --warn: #ffcf33; --warn-rgb: 255 207 51; --warn-text: #ffcf33; --on-warn: #1a1200;

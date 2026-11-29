@@ -66,23 +66,9 @@ export const TEST_FREE_NAMES = new Set(['setup', 'coverage-exclusions']);
 
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export const LEGACY_ROOTS = [
-  'src/lib/',
-  'src/components/',
-  'src/app/',
-  'test/lib/',
-  'test/components/',
-  'test/app/',
-];
-
-/** `strict` (errors), `legacy` (warnings while it migrates) or `other` (not governed). */
+/** `strict` (errors) for all of src and test, or `other` (not governed). */
 export function areaOf(path) {
-  if (path.startsWith('src/features/') || path.startsWith('src/core/')) return 'strict';
-  if (path.startsWith('test/'))
-    return LEGACY_ROOTS.some((r) => path.startsWith(r)) ? 'legacy' : 'strict';
-  if (path === 'src/proxy.ts' || path === 'src/instrumentation.ts') return 'strict';
-  if (LEGACY_ROOTS.some((r) => path.startsWith(r))) return 'legacy';
-  return 'other';
+  return path.startsWith('src/') || path.startsWith('test/') ? 'strict' : 'other';
 }
 
 /** `{ feature, layer }` of a path under `src/features/<feature>/<layer>/`, else null. */

@@ -33,7 +33,7 @@ const enqueue = (d: Dashboard): Promise<string | null> => {
 
 /**
  * A plan's picture. The server's picture when the plan has one (a small cached image); else, once the tile scrolls into view and only when `draw` is set,
- * the plan is fetched and drawn here (`src/lib/planThumb`), which also works for plans that were never opened on a screen. Otherwise the plan's icon on a tile.
+ * the plan is fetched and drawn here (`src/features/plans/domain/plan-thumb.utils`), which also works for plans that were never opened on a screen. Otherwise the plan's icon on a tile.
  */
 export default function PlanThumb({ d, draw: mayDraw = false }: { d: Dashboard; draw?: boolean }) {
   const box = useRef<HTMLSpanElement>(null);

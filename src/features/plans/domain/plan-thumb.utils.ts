@@ -132,7 +132,7 @@ export function asPlan(v: unknown): Plan | null {
   return lists.every((k) => Array.isArray(v[k])) ? (v as unknown as Plan) : null; // the lists are there; the entries are the same data the editor already loaded
 }
 
-/** The most bytes the server keeps for one thumbnail (src/lib/db/dashboards MAX_THUMB_BYTES, which the browser bundle cannot import). */
+/** The most bytes the server keeps for one thumbnail (src/features/plans/domain/plans.constants MAX_THUMB_BYTES, which the browser bundle cannot import). */
 export const THUMB_MAX_BYTES = 64 * 1024;
 
 /** True for the placeholder an empty plan gets: nothing worth uploading, the plan list shows the plan's icon instead. */

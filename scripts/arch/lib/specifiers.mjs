@@ -1,5 +1,5 @@
 // Finds and resolves module specifiers in TypeScript and JavaScript sources, and writes them back in the canonical
-// form. Shared by move.mjs and feature-map.mjs. Uses the TypeScript compiler API (the `typescript` package in
+// form. Used by move.mjs. Uses the TypeScript compiler API (the `typescript` package in
 // node_modules is the JS API build; the native TypeScript 7 only provides the `tsc` binary).
 import { createRequire } from 'node:module';
 import path from 'node:path';

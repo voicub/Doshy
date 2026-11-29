@@ -1,7 +1,7 @@
 import { isRecord } from '@/core/utils/guards.utils';
 
 /**
- * The pure decisions behind src/lib/dbClient: how a persisted store value is split between the server's tables, and what to do when the
+ * The pure decisions behind src/features/plans/application/plan-sync.service: how a persisted store value is split between the server's tables, and what to do when the
  * server's copy and this device's copy meet. No I/O here, so every branch is testable.
  */
 

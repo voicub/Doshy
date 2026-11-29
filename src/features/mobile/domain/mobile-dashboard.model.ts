@@ -80,7 +80,7 @@ export type MobileView = 'cards' | 'table' | 'both';
 export type MobileDashboard = {
   id: number;
   name: string;
-  /** an id of the plan icon set (src/components/ui/planUi PLAN_ICONS) */
+  /** an id of the plan icon set (src/features/plans/presentation/plan-glyph PLAN_ICONS) */
   icon: string;
   columns: 1 | 2 | 3 | 4;
   /** the plan whose rooms and scenes the cards may use; null = Home Assistant areas only */

@@ -7,7 +7,12 @@ import { spawnSync } from 'node:child_process';
 
 const suites = [
   ['style rules (dashes, emojis, extensions)', 'node', ['scripts/arch/check-style.mjs']],
-  ['arch scripts and add-on scripts', 'node', ['--test', 'scripts/*.test.mjs', 'scripts/arch/*.test.mjs']],
+  ['doc paths exist (docs, README, comments)', 'node', ['scripts/arch/check-docs.mjs']],
+  [
+    'arch scripts and add-on scripts',
+    'node',
+    ['--test', 'scripts/*.test.mjs', 'scripts/arch/*.test.mjs'],
+  ],
   ['integration helper (python)', 'python3', ['-m', 'unittest', 'discover', '-s', 'tests']],
   ['unit tests (vitest)', 'node', ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=4']],
 ];

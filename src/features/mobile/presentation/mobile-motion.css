@@ -1,5 +1,5 @@
 /* The shared motion system of mobile dashboards (docs/mobile.md, "Motion"). Everything here hangs on `data-mlevel`, which CardFrame and Reveal put on what they draw
-   (components/mobile/motion.ts: the lowest of the dashboard's ceiling, the graphics tier and prefers-reduced-motion):
+   (src/features/mobile/domain/mobile-motion.utils.ts: the lowest of the dashboard's ceiling, the graphics tier and prefers-reduced-motion):
      off   nothing moves; no rule below matches, so the final picture is simply there
      calm  one-shot motion: entrances, state changes (bloom, pop), progress, fades, presses
      full  calm plus gentle endless loops (.mv-float, .mv-pulse, .mv-shimmer, .mv-live) and tile entrances

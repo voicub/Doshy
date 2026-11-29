@@ -7,5 +7,7 @@ const GuestScene = dynamic(() => import('./guest-scene'), { ssr: false });
 
 /** `/view/<token>`: the guest entry (PIN, gone, ready) with the shared home drawn by the scene. The guests feature never renders the scene itself, so it is composed here. */
 export default function GuestPage({ token }: { token: string }) {
-  return <GuestEntry token={token} scene={({ name, live }) => <GuestScene name={name} live={live} />} />;
+  return (
+    <GuestEntry token={token} scene={({ name, live }) => <GuestScene name={name} live={live} />} />
+  );
 }

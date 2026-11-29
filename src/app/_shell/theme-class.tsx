@@ -1,8 +1,8 @@
-"use client";
-import { useEffect } from "react";
-import { applyTheme } from "@/core/lib/theme-apply.utils";
-import { loadTheme, useTheme } from "@/core/lib/theme.store";
-import { THEME_STORAGE_KEY } from "@/core/lib/theme.utils";
+'use client';
+import { useEffect } from 'react';
+import { applyTheme } from '@/core/lib/theme-apply.utils';
+import { loadTheme, useTheme } from '@/core/lib/theme.store';
+import { THEME_STORAGE_KEY } from '@/core/lib/theme.utils';
 
 /**
  * Keeps <html data-theme / data-scheme / data-status> and the accent in step with this device's choice (Display settings), follows the system while the choice is Auto,
@@ -17,15 +17,22 @@ export default function ThemeClass() {
       useTheme.getState().applied(r.theme, r.accentError);
     };
     apply();
-    if (settings.theme !== "auto") return;
-    const queries = [matchMedia("(prefers-color-scheme: light)"), matchMedia("(prefers-contrast: more)")];
-    for (const q of queries) q.addEventListener("change", apply);
-    return () => { for (const q of queries) q.removeEventListener("change", apply); };
+    if (settings.theme !== 'auto') return;
+    const queries = [
+      matchMedia('(prefers-color-scheme: light)'),
+      matchMedia('(prefers-contrast: more)'),
+    ];
+    for (const q of queries) q.addEventListener('change', apply);
+    return () => {
+      for (const q of queries) q.removeEventListener('change', apply);
+    };
   }, [settings]);
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => { if (e.key === THEME_STORAGE_KEY) useTheme.getState().set(loadTheme()); };
-    addEventListener("storage", onStorage);
-    return () => removeEventListener("storage", onStorage);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === THEME_STORAGE_KEY) useTheme.getState().set(loadTheme());
+    };
+    addEventListener('storage', onStorage);
+    return () => removeEventListener('storage', onStorage);
   }, []);
   return null;
 }

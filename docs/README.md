@@ -2,7 +2,7 @@
 
 | doc | what it covers |
 |---|---|
-| [architecture.md](architecture.md) | The code architecture: feature folders (domain, data, application, presentation), `src/core`, Inversify dependency injection (browser and server containers), naming and import rules enforced by lint, the testing recipe, how to migrate a feature, the migration waves and the status table. |
+| [architecture.md](architecture.md) | The code architecture: feature folders (domain, data, application, presentation), `src/core`, Inversify dependency injection (browser and server containers), naming and import rules enforced by lint, the testing recipe, the shared kernel policy, coverage and the known backlog, and the feature table. |
 | [database.md](database.md) | The SQLite database: connection, forward-only migrations, tables, `/api/db/*` routes, sync and backup rules. |
 | [mobile.md](mobile.md) | Mobile dashboards: phone-first card dashboards (no 3D): the data model, card kinds, templates, `/api/db/mobile` and `/api/index`, saving and conflicts, viewer and configurator, tabs and layout, charts, energy flow, and the motion levels, presence and clock cards, smart fill (`src/features/mobile/domain/mobile-smart.utils.ts`) and the Command Center flagship. |
 | [plans.md](plans.md) | Using several plans: create, switch, default plan, delete and undo, export and import, pinning a wall display with `?plan=`, what is global and what belongs to a plan. Design: [multi-plan-design.md](multi-plan-design.md). |
@@ -28,7 +28,7 @@
 | [models.md](models.md) | Imported 3D models and the file store: finding real models on Sketchfab (licences, token, limits), importing and keeping them in the browser and on the server, the `/api/db/resources` store. |
 | [cars.md](cars.md) | Cars: layers, the real-model import and its DI contracts, number plates, the stores and what other features may use. |
 | [cars-design.md](cars-design.md) | The per-model car design data in `src/features/cars/domain/cars-design-*.constants.ts` and how to add a car. |
-| [scene3d.md](scene3d.md) | The 3D scene feature: layers, the label layer split, the material file port, contracts and the legacy imports left. |
+| [scene3d.md](scene3d.md) | The 3D scene feature: layers, the label layer split, the material file port, contracts and the pieces of other features it mounts. |
 | [scenes.md](scenes.md) | Scenes on the model, automations created from a device (needs an admin token), the typed command box, the `/api/ha/scene` and `/api/ha/automation` routes. |
 | [commands.md](commands.md) | The command palette and the command box: how a feature adds its rows (`ICommandProvider`, slots), ranking, hotkeys, Ask mode and the Assist hand-off slot. |
 | [routines.md](routines.md) | The routine finder: habits found in the last weeks of history (same time every night, weekdays, sun-relative, a light left on), how they are detected, the read-only `/api/ha/routines` route, the stored choices and the two automation recipes they create. |

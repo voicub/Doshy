@@ -4,7 +4,8 @@ import { Worker } from "node:worker_threads";
 import { createDashboard, softDeleteDashboard } from "@/features/plans/data/dashboards.datasource";
 import { parseCreateBody } from "@/features/plans/domain/dashboard-input.utils";
 import { HttpError } from "@/core/services/http/http.errors";
-import { MAX_PLAN_BYTES } from "@/features/plans/domain/plan-doc.utils";
+import { MAX_PLAN_BYTES, checkPlan } from "@/features/plans/domain/plan-doc.utils";
+import type { Item, Plan } from "@/features/plans/domain/plan.model";
 import { getPlan, listVersions, putPlan, restoreVersion, saveVersion } from "@/features/plans/data/plans.datasource";
 import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS } from "@/features/plans/domain/plans.constants";
 import { parsePlanBody } from "@/features/plans/domain/plan-input.utils";
@@ -290,4 +291,19 @@ test("two writers on separate connections, one per plan and one on the same plan
   assert.equal(marker(getPlan(t.db, b)!.json), per);
   assert.equal(getPlan(t.db, b)!.rev, per + 1);
   t.cleanup();
+});
+
+const lockItem = (extra: Partial<Item> = {}): Item => ({ id: "rug", kind: "rug", x: 1, y: 2, rot: 0, w: 2, d: 1.4, h: 0.02, ...extra });
+
+test("a locked item survives the server round trip, unlocked items carry no flag", () => {
+  const p: Plan = { walls: [], openings: [], rooms: [], items: [lockItem({ locked: true }), lockItem({ id: "sofa", kind: "sofa" })] };
+  const t = tempDb();
+  try {
+    const { json } = checkPlan(p);
+    putPlan(t.db, 1, { json, baseRev: 0, format: 3 });
+    const got = JSON.parse(getPlan(t.db, 1)!.json) as Plan;
+    assert.deepEqual(got.items.map((i) => i.locked), [true, undefined]);
+  } finally {
+    t.cleanup();
+  }
 });

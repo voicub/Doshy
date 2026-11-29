@@ -29,6 +29,9 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['**/*.d.ts', ...COVERAGE_EXCLUSIONS.map(([glob]) => glob)],
       reporter: ['text-summary', 'json-summary', 'lcov'],
+      // A ratchet, not the 100% gate of the issue-tracker yet: set just below the numbers of the migration close-out
+      // (statements and lines 90.4, branches 92.9, functions 92.6). Raise them when the lowest features (docs/architecture.md) improve.
+      thresholds: { statements: 90, lines: 90, branches: 92, functions: 92 },
     },
   },
 });

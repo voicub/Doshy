@@ -48,7 +48,7 @@ Stays literal on purpose: 3D materials, lamp and weather colours, plan photos, c
 
 1. Add the id to `THEME_IDS` (and `LIGHT_THEMES` if light) and its label and note in `src/core/lib/theme.utils.ts`.
 2. Copy a block in `src/app/theme-tokens.css`, set every token.
-3. `npm test`: `test/lib/themeContrast.test.ts` checks each theme (and each status palette on it): text 4.5:1 on every surface (page, raised, sunken, translucent panel and glass), placeholders 3:1, status fills, focus and the strong border 3:1, text on accent/warn/bad fills 4.5:1, plan sheet lines, every accent preset, and that the colour-blind palettes stay distinguishable under simulated colour blindness (Machado 2009, CIE76 difference at least 30).
+3. `npm test`: `test/app/theme-tokens.test.ts` checks each theme (and each status palette on it): text 4.5:1 on every surface (page, raised, sunken, translucent panel and glass), placeholders 3:1, status fills, focus and the strong border 3:1, text on accent/warn/bad fills 4.5:1, plan sheet lines, every accent preset, and that the colour-blind palettes stay distinguishable under simulated colour blindness (Machado 2009, CIE76 difference at least 30).
 
 ## Verified, and limits
 

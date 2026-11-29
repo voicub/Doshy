@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GET, PUT } from '@/app/api/db/dashboards/[id]/plan/route';
-import { routeRequest, useRouteDatabase } from '@test/app/api/route-harness';
+import { routeRequest, useRouteDatabase } from '@test/app/api/route.harness';
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 

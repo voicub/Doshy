@@ -44,6 +44,6 @@ The store, the poll and the per frame code are plain functions and zustand store
 
 Domain tests of the maths (live, stats, heat map, spec), the history repository on a stubbed `fetch`, the gateway on a fake Home Assistant, the use case on fake gateway and Home Assistant (`history.gateway.fake.ts`, `history.repository.fake.ts`), the modules, and the stores (`live.store`, `live-layer.store`, `heatmap.store`) with the database storage stubbed (`stub-storage.harness.ts`).
 
-## Left in the legacy folders
+## Read from outside
 
-Nothing of live. It also reads, from outside: `@/features/devices/application/ha-areas.store` (the area store), `@/core/components/ui/sparkline` (the drawing; the `useSeries` hook that feeds it is `@/features/live/application/use-series`), `@/features/devices/domain/states-merge.utils` and `@/core/hooks/use-report-inset`.
+Live reads, from other areas: `@/features/devices/application/ha-areas.store` (the area store), `@/core/components/ui/sparkline` (the drawing; the `useSeries` hook that feeds it is `@/features/live/application/use-series`), `@/features/devices/domain/states-merge.utils` and `@/core/hooks/use-report-inset`.

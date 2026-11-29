@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GET } from '@/app/api/icons/search/route';
-import { CROSS_SITE, routeRequest } from '@test/app/api/route-harness';
+import { CROSS_SITE, routeRequest } from '@test/app/api/route.harness';
 
 describe('GET /api/icons/search', () => {
   it('asks for at least two letters with 400 and no-store', async () => {

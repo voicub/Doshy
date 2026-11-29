@@ -19,7 +19,7 @@ const deeper = (hex: string, k: number) => `#${new Color(hex).multiplyScalar(k).
 /**
  * The painted trim of one wall in a single draw call per kind: skirting boards and crown moulding on the faces that look into a room, door and window
  * casings on both faces, and a dark base course on the outside of a ground-floor wall. Built once when the wall, its openings or the cut-away change.
- * src/lib/shellDetail's wallTrims lays them out in the wall's own frame (origin at the wall's middle), so the meshes go in place unmoved.
+ * src/features/plans/domain/shell-detail.utils's wallTrims lays them out in the wall's own frame (origin at the wall's middle), so the meshes go in place unmoved.
  */
 export default function WallTrims({
   openings,

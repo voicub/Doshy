@@ -19,8 +19,7 @@
     "check": "npm run typecheck && npm run lint && npm test",
     "arch:status": "node scripts/arch/status.mjs",
     "version": "node scripts/sync-version.mjs && git add doshy/config.yaml custom_components/doshy/manifest.json",
-    "test:watch": "vitest",
-    "arch:map": "node scripts/arch/feature-map.mjs --write"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -18,7 +18,7 @@ import {
 
 type Page = { results: { faceCount: number }[] };
 const recorded: Record<string, Page> = JSON.parse(
-  readFileSync(new URL('../../../lib/fixtures/modelSearch.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./model-search.fixture.json', import.meta.url), 'utf8'),
 );
 const byQuery: Record<string, Page> = {};
 for (const [key, page] of Object.entries(recorded)) {

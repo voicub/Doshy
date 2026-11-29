@@ -6,7 +6,7 @@ import {
   routeRequest,
   TEST_SCOPE,
   useRouteDatabase,
-} from '@test/app/api/route-harness';
+} from '@test/app/api/route.harness';
 
 describe('/api/db/mobile', () => {
   useRouteDatabase();

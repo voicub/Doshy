@@ -1,71 +1,71 @@
-"use client";
-import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { clamp } from "@/core/utils/math-util.utils";
-import { Object3D, Vector3, type DirectionalLight, type HemisphereLight } from "three";
-import { useKnobs, useQuality, reportRenderer, isLite } from "@/core/lib/quality.store";
-import { framePolicy, frameFlags, type FramePolicy } from "@/core/lib/frame-pacer.utils";
-import { useVp } from "@/core/hooks/use-vp";
-import { probe } from "@/features/scene3d/presentation/dev-probe.utils";
-import { planBounds } from "@/features/plans/domain/geometry.utils";
-import type { Environment } from "@/features/plans/domain/plan-view-state.model";
-import { useStore } from "@/features/plans/application/plans.store";
-import Levels from "@/features/scene3d/presentation/levels";
-import ItemMesh from "./item-mesh";
-import { baseElevation } from "@/features/plans/domain/stairs.utils";
-import Scatter from "@/features/scene3d/presentation/scatter";
-import GroundAreas from "@/features/garden/presentation/ground-areas";
-import SeasonGarden from "@/features/vegetation/presentation/season/season-garden";
-import Surroundings from "@/features/site/presentation/surroundings";
-import { useSurroundings } from "@/features/site/application/use-surroundings";
-import FoliageDriver from "@/features/vegetation/presentation/foliage-driver";
-import HolidayDecor from "@/features/vegetation/presentation/season/holiday-decor";
-import { useSkySettings } from "@/features/sky/application/sky-settings.store";
-import CloudShadows from "@/features/weather/presentation/cloud-shadows";
-import SkyDriver from "@/features/sky/presentation/sky-driver";
-import NightSky from "@/features/sky/presentation/night-sky";
-import SkyBackdrop from "@/features/sky/presentation/sky-backdrop";
-import SkyEnv from "@/features/sky/presentation/sky-env";
-import Weather from "@/features/weather/presentation/weather";
-import AmbientLife from "@/features/ambient/presentation/ambient-life";
-import { live } from "@/features/sky/domain/sky-live.runtime";
-import GardenGround from "@/features/garden/presentation/garden-ground";
-import PostFx, { Studio } from "@/features/scene3d/presentation/post-fx";
-import QualityGovernor from "@/features/scene3d/presentation/quality-governor";
-import FrameDriver from "@/features/scene3d/presentation/frame-driver";
-import { GlGuard, GlNotice } from "@/features/scene3d/presentation/gl-status";
-import { useFramePaused } from "@/features/scene3d/application/use-frame-paused";
-import { useFrameWatchdog } from "@/features/scene3d/application/use-frame-watchdog";
-import HdriEnv from "@/features/polyhaven/presentation/hdri-env";
-import Rig from "@/features/scene3d/presentation/rig";
-import SnapshotBridge from "@/features/snapshots/presentation/snapshot-bridge";
-import StudioFloor from "@/features/scene3d/presentation/studio-floor";
-import EditOverlay from "@/features/plan-editor/presentation/edit/edit-overlay";
-import FurnitureEditor3D from "@/features/plan-editor/presentation/edit/furniture-editor-3d";
-import SelectionPicker from "@/features/plan-editor/presentation/edit/selection-picker";
-import Flows from "@/features/energy/presentation/flows";
-import EnergyFlow from "@/features/energy/presentation/energy-flow";
-import PipesLayer from "@/features/utilities/presentation/pipes-layer";
-import { useLiveLayer } from "@/features/live/application/live-layer.store";
-import DeclutterLayer from "@/features/scene3d/presentation/declutter-layer";
-import { FacingDriver } from "@/features/scene3d/presentation/facing-driver";
-import ItemPulse from "@/features/devices/presentation/item-pulse";
-import PresenceAvatars from "@/features/presence/presentation/presence-avatars";
-import AlertFx from "@/features/alerts/presentation/alert-fx";
-import SunHeat from "@/features/daylight/presentation/sun-heat";
-import FootprintHalo from "@/features/scene3d/presentation/footprint-halo";
-import AnnotationPins from "@/features/scene3d/presentation/annotation-pins";
-import MaintenanceMarkers from "@/features/maintenance/presentation/maintenance-markers";
-import { useThemeColors } from "@/core/hooks/use-theme-colors";
-import { STUDIO_BACKDROP } from "@/features/garden/domain/studio-look.utils";
-import { useWalkActive } from "@/features/walkthrough/application/walk.store";
+'use client';
+import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { clamp } from '@/core/utils/math-util.utils';
+import { Object3D, Vector3, type DirectionalLight, type HemisphereLight } from 'three';
+import { useKnobs, useQuality, reportRenderer, isLite } from '@/core/lib/quality.store';
+import { framePolicy, frameFlags, type FramePolicy } from '@/core/lib/frame-pacer.utils';
+import { useVp } from '@/core/hooks/use-vp';
+import { probe } from '@/features/scene3d/presentation/dev-probe.utils';
+import { planBounds } from '@/features/plans/domain/geometry.utils';
+import type { Environment } from '@/features/plans/domain/plan-view-state.model';
+import { useStore } from '@/features/plans/application/plans.store';
+import Levels from '@/features/scene3d/presentation/levels';
+import ItemMesh from './item-mesh';
+import { baseElevation } from '@/features/plans/domain/stairs.utils';
+import Scatter from '@/features/scene3d/presentation/scatter';
+import GroundAreas from '@/features/garden/presentation/ground-areas';
+import SeasonGarden from '@/features/vegetation/presentation/season/season-garden';
+import Surroundings from '@/features/site/presentation/surroundings';
+import { useSurroundings } from '@/features/site/application/use-surroundings';
+import FoliageDriver from '@/features/vegetation/presentation/foliage-driver';
+import HolidayDecor from '@/features/vegetation/presentation/season/holiday-decor';
+import { useSkySettings } from '@/features/sky/application/sky-settings.store';
+import CloudShadows from '@/features/weather/presentation/cloud-shadows';
+import SkyDriver from '@/features/sky/presentation/sky-driver';
+import NightSky from '@/features/sky/presentation/night-sky';
+import SkyBackdrop from '@/features/sky/presentation/sky-backdrop';
+import SkyEnv from '@/features/sky/presentation/sky-env';
+import Weather from '@/features/weather/presentation/weather';
+import AmbientLife from '@/features/ambient/presentation/ambient-life';
+import { live } from '@/features/sky/domain/sky-live.runtime';
+import GardenGround from '@/features/garden/presentation/garden-ground';
+import PostFx, { Studio } from '@/features/scene3d/presentation/post-fx';
+import QualityGovernor from '@/features/scene3d/presentation/quality-governor';
+import FrameDriver from '@/features/scene3d/presentation/frame-driver';
+import { GlGuard, GlNotice } from '@/features/scene3d/presentation/gl-status';
+import { useFramePaused } from '@/features/scene3d/application/use-frame-paused';
+import { useFrameWatchdog } from '@/features/scene3d/application/use-frame-watchdog';
+import HdriEnv from '@/features/polyhaven/presentation/hdri-env';
+import Rig from '@/features/scene3d/presentation/rig';
+import SnapshotBridge from '@/features/snapshots/presentation/snapshot-bridge';
+import StudioFloor from '@/features/scene3d/presentation/studio-floor';
+import EditOverlay from '@/features/plan-editor/presentation/edit/edit-overlay';
+import FurnitureEditor3D from '@/features/plan-editor/presentation/edit/furniture-editor-3d';
+import SelectionPicker from '@/features/plan-editor/presentation/edit/selection-picker';
+import Flows from '@/features/energy/presentation/flows';
+import EnergyFlow from '@/features/energy/presentation/energy-flow';
+import PipesLayer from '@/features/utilities/presentation/pipes-layer';
+import { useLiveLayer } from '@/features/live/application/live-layer.store';
+import DeclutterLayer from '@/features/scene3d/presentation/declutter-layer';
+import { FacingDriver } from '@/features/scene3d/presentation/facing-driver';
+import ItemPulse from '@/features/devices/presentation/item-pulse';
+import PresenceAvatars from '@/features/presence/presentation/presence-avatars';
+import AlertFx from '@/features/alerts/presentation/alert-fx';
+import SunHeat from '@/features/daylight/presentation/sun-heat';
+import FootprintHalo from '@/features/scene3d/presentation/footprint-halo';
+import AnnotationPins from '@/features/scene3d/presentation/annotation-pins';
+import MaintenanceMarkers from '@/features/maintenance/presentation/maintenance-markers';
+import { useThemeColors } from '@/core/hooks/use-theme-colors';
+import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
+import { useWalkActive } from '@/features/walkthrough/application/walk.store';
 
-const WalkRig = lazy(() => import("@/features/walkthrough/presentation/walk-rig")); // the first-person camera: downloaded the first time somebody walks
+const WalkRig = lazy(() => import('@/features/walkthrough/presentation/walk-rig')); // the first-person camera: downloaded the first time somebody walks
 
 const GARDEN_SHADOW_EXTENT = 32; // items on the lawn and drive cast and receive sun shadows this far (m) around the building centre
 const STUDIO_SHADOW_MARGIN = 14; // metres of sun shadow beyond the building's corners on the studio ground
 const WALK_ECO_DPR = 0.85; // Eco draws a walkthrough a little coarser: first person fills the whole screen with near surfaces, which costs more than the isometric view
-const BACKDROP: Record<Environment, string> = { studio: STUDIO_BACKDROP, garden: "#0a0c11" };
+const BACKDROP: Record<Environment, string> = { studio: STUDIO_BACKDROP, garden: '#0a0c11' };
 
 /** How far the sun (directional, so only its shadow camera cares) stands from the flat: casters nearer to the sun than SUN_DISTANCE - 0.5 m (the shadow camera's near plane) cast a shadow, so it must reach past the neighbours that cast shadows (SiteBuildings SHADOW_M plus a block's depth). */
 const SUN_DISTANCE = 60;
@@ -76,15 +76,33 @@ const TIGHT_SHADOW_MARGIN = 9;
 
 const NO_ENV_FILL = 1.45;
 /** Sun (moon at night) and fill follow the live sky: direction, colour and strength are written each frame, never through React. `onSun` hands the sun light to whoever needs its shadow map (the god rays). */
-function Lighting({ cx, cz, extent, garden, onSun }: { cx: number; cz: number; extent: number; garden: boolean; onSun: (light: DirectionalLight | null) => void }) {
+function Lighting({
+  cx,
+  cz,
+  extent,
+  garden,
+  onSun,
+}: {
+  cx: number;
+  cz: number;
+  extent: number;
+  garden: boolean;
+  onSun: (light: DirectionalLight | null) => void;
+}) {
   const { shadowMap, shadowSoft, fx, studioEnv, shadows } = useKnobs();
-  const lazy = fx !== "film"; // Eco and Light redraw the sun's shadow map only when something that casts a shadow may have changed (the camera alone never does); the film tiers redraw it every frame as always
+  const lazy = fx !== 'film'; // Eco and Light redraw the sun's shadow map only when something that casts a shadow may have changed (the camera alone never does); the film tiers redraw it every frame as always
   const gl = useThree((s) => s.gl);
   const radius = clamp((shadowSoft * shadowMap) / (2 * extent), 1, 12); // texels of filter for a constant soft edge in metres
   const target = useMemo(() => new Object3D(), []);
   const hemi = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight | null>(null);
-  const sunRef = useCallback((light: DirectionalLight | null) => { sun.current = light; onSun(light); }, [onSun]);
+  const sunRef = useCallback(
+    (light: DirectionalLight | null) => {
+      sun.current = light;
+      onSun(light);
+    },
+    [onSun],
+  );
   const fill = useRef<DirectionalLight>(null);
   const drawnSun = useRef(new Vector3(Infinity, 0, 0)); // where the sun stood when its shadow map was last drawn
   useEffect(() => {
@@ -101,16 +119,28 @@ function Lighting({ cx, cz, extent, garden, onSun }: { cx: number; cz: number; e
       hemi.current.intensity = L.hemiI * (studioEnv ? 1 : NO_ENV_FILL); // without the soft-box environment the fill light is a little stronger, so shadows do not go dull
     }
     if (sun.current) {
-      sun.current.position.set(cx + d.x * SUN_DISTANCE, d.y * SUN_DISTANCE, cz + d.z * SUN_DISTANCE);
+      sun.current.position.set(
+        cx + d.x * SUN_DISTANCE,
+        d.y * SUN_DISTANCE,
+        cz + d.z * SUN_DISTANCE,
+      );
       sun.current.color.copy(L.sunC);
       sun.current.intensity = L.sunI;
-      if (lazy && (frameFlags.shadowsDirty || drawnSun.current.distanceToSquared(sun.current.position) > SUN_REDRAW_M2)) {
+      if (
+        lazy &&
+        (frameFlags.shadowsDirty ||
+          drawnSun.current.distanceToSquared(sun.current.position) > SUN_REDRAW_M2)
+      ) {
         gl.shadowMap.needsUpdate = true;
         drawnSun.current.copy(sun.current.position);
       }
     }
     if (fill.current) {
-      fill.current.position.set(cx - d.x * SUN_DISTANCE * 0.8, Math.max(0.25, d.y * 0.6) * SUN_DISTANCE, cz - d.z * SUN_DISTANCE * 0.8);
+      fill.current.position.set(
+        cx - d.x * SUN_DISTANCE * 0.8,
+        Math.max(0.25, d.y * 0.6) * SUN_DISTANCE,
+        cz - d.z * SUN_DISTANCE * 0.8,
+      );
       fill.current.color.copy(L.fillC);
       fill.current.intensity = L.fillI;
     }
@@ -156,11 +186,11 @@ function useGlRecovery(direct: boolean) {
     gl.localClippingEnabled = true;
     probe({ gl, scene, camera, store: useStore, sky: useSkySettings, quality: useQuality });
     reportRenderer(gl.getContext());
-    gl.domElement.addEventListener("webglcontextlost", (e) => {
+    gl.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       if (keyRef.current === mine) setLost(true); // a canvas that was replaced (new epoch, tier switch) is thrown away on purpose and releases its context: not a loss
     });
-    gl.domElement.addEventListener("webglcontextrestored", () => {
+    gl.domElement.addEventListener('webglcontextrestored', () => {
       if (keyRef.current === mine) rebuild();
     });
   };
@@ -170,13 +200,23 @@ function useGlRecovery(direct: boolean) {
 type Frame = { cx: number; cz: number; half: number };
 
 /** Everything inside the canvas: sky, lights, ground, the building and its levels, weather, the editors' 3D parts and the post stack. */
-function SceneContents({ frame, extent, pace, direct }: { frame: Frame; extent: number; pace: FramePolicy | null; direct: boolean }) {
+function SceneContents({
+  frame,
+  extent,
+  pace,
+  direct,
+}: {
+  frame: Frame;
+  extent: number;
+  pace: FramePolicy | null;
+  direct: boolean;
+}) {
   const k = useKnobs();
   const plan = useStore((s) => s.plan);
   const environment = useStore((s) => s.environment);
   const view = useStore((s) => s.view);
-  const powerLayer = useLiveLayer((s) => s.layer === "power"); // the power lines (energy flows) belong to the Power layer of the Live view
-  const garden = environment === "garden";
+  const powerLayer = useLiveLayer((s) => s.layer === 'power'); // the power lines (energy flows) belong to the Power layer of the Live view
+  const garden = environment === 'garden';
   const [sun, setSun] = useState<DirectionalLight | null>(null); // the sun's light, once mounted (a new one replaces it when the shadow map is rebuilt)
   const surroundings = useSurroundings() !== null;
   const walking = useWalkActive(); // first person: the isometric view's floating labels are off and the walker's camera is mounted
@@ -189,13 +229,25 @@ function SceneContents({ frame, extent, pace, direct }: { frame: Frame; extent: 
       {garden && <SkyBackdrop cx={frame.cx} cz={frame.cz} covered={surroundings} />}
       {k.nightSky !== 0 && <NightSky level={k.nightSky} />}
       <QualityGovernor />
-      {pace && <FrameDriver capMs={pace.capMs} ambientMs={pace.ambientMs} shadowMs={pace.shadowMs} />}
+      {pace && (
+        <FrameDriver capMs={pace.capMs} ambientMs={pace.ambientMs} shadowMs={pace.shadowMs} />
+      )}
       <Rig />
       <FacingDriver />
       <SnapshotBridge />
-      {walking ? <Suspense fallback={null}><WalkRig /></Suspense> : <DeclutterLayer />}
+      {walking ? (
+        <Suspense fallback={null}>
+          <WalkRig />
+        </Suspense>
+      ) : (
+        <DeclutterLayer />
+      )}
       <Lighting cx={frame.cx} cz={frame.cz} extent={extent} garden={garden} onSun={setSun} />
-      {k.ibl ? <HdriEnv garden={garden} fallback={<SkyEnv garden={garden} />} /> : k.studioEnv && <Studio />}
+      {k.ibl ? (
+        <HdriEnv garden={garden} fallback={<SkyEnv garden={garden} />} />
+      ) : (
+        k.studioEnv && <Studio />
+      )}
       <FoliageDriver />
       {garden ? (
         <>
@@ -217,14 +269,14 @@ function SceneContents({ frame, extent, pace, direct }: { frame: Frame; extent: 
         <HolidayDecor />
       </group>
       <Weather cx={frame.cx} cz={frame.cz} half={frame.half} />
-      {view === "live" && <AmbientLife />}
-      {view === "furniture" && <FurnitureEditor3D />}
-      {view === "ha" && <SelectionPicker />}
-      {(view === "ha" || (view === "live" && powerLayer)) && <Flows interactive={view === "ha"} />}
+      {view === 'live' && <AmbientLife />}
+      {view === 'furniture' && <FurnitureEditor3D />}
+      {view === 'ha' && <SelectionPicker />}
+      {(view === 'ha' || (view === 'live' && powerLayer)) && <Flows interactive={view === 'ha'} />}
       <EnergyFlow />
       <PipesLayer />
       <ItemPulse />
-      {view === "live" && <PresenceAvatars />}
+      {view === 'live' && <PresenceAvatars />}
       <AlertFx />
       <SunHeat />
       {!direct && <PostFx sun={sun} />}
@@ -242,32 +294,51 @@ export default function Scene3D() {
   const plan = useStore((s) => s.plan);
   const environment = useStore((s) => s.environment);
   const view = useStore((s) => s.view);
-  const garden = environment === "garden";
+  const garden = environment === 'garden';
   const walking = useWalkActive();
-  const direct = k.fx === "none"; // drawn straight to the screen: no post stack, so the browser's own multisampling and the materials' tone mapping do the work
+  const direct = k.fx === 'none'; // drawn straight to the screen: no post stack, so the browser's own multisampling and the materials' tone mapping do the work
   const { epoch, lost, rebuild, onCreated } = useGlRecovery(direct);
   useFrameWatchdog(!paused, rebuild); // a view that stops drawing, could not start, or lost its graphics for good is built again by itself
 
   // Frame the building (walls), not the lawn.
   const frame = useMemo(() => {
     const b = planBounds(plan) ?? { x0: 4, y0: 4, x1: 16, y1: 12 };
-    return { cx: (b.x0 + b.x1) / 2, cz: (b.y0 + b.y1) / 2, half: Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 };
+    return {
+      cx: (b.x0 + b.x1) / 2,
+      cz: (b.y0 + b.y1) / 2,
+      half: Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2,
+    };
   }, [plan]);
-  const extent = k.shadowTight ? Math.max(8, Math.ceil(frame.half + TIGHT_SHADOW_MARGIN)) : garden ? GARDEN_SHADOW_EXTENT : Math.max(8, Math.ceil(frame.half + STUDIO_SHADOW_MARGIN));
+  const extent = k.shadowTight
+    ? Math.max(8, Math.ceil(frame.half + TIGHT_SHADOW_MARGIN))
+    : garden
+      ? GARDEN_SHADOW_EXTENT
+      : Math.max(8, Math.ceil(frame.half + STUDIO_SHADOW_MARGIN));
 
   return (
     <>
       <GlGuard key={epoch} onRetry={rebuild}>
         <Canvas
-          key={`${direct ? "direct" : "post"}-${k.antialias ? "aa" : "plain"}-${k.shadows ? "sh" : "flat"}`} // the multisampling is fixed when the GL context is made, and the shadow shaders when the materials compile: a change of either builds the canvas again
-          shadows={k.shadows ? "percentage" : false}
+          key={`${direct ? 'direct' : 'post'}-${k.antialias ? 'aa' : 'plain'}-${k.shadows ? 'sh' : 'flat'}`} // the multisampling is fixed when the GL context is made, and the shadow shaders when the materials compile: a change of either builds the canvas again
+          shadows={k.shadows ? 'percentage' : false}
           flat={!direct}
-          frameloop={paused || lost ? "never" : policy.demand || walking ? "demand" : "always"} // a walker standing still draws nothing, whatever the tier
-          dpr={k.pixelRatio < 1 ? k.pixelRatio : walking && isLite(tier) ? WALK_ECO_DPR : [1, k.pixelRatio]} // below 1 (software drawing) a fixed smaller render size; otherwise the screen's own ratio up to the tier's cap (Eco walks a little coarser)
-          gl={{ antialias: direct && k.antialias, powerPreference: "high-performance" }}
+          frameloop={paused || lost ? 'never' : policy.demand || walking ? 'demand' : 'always'} // a walker standing still draws nothing, whatever the tier
+          dpr={
+            k.pixelRatio < 1
+              ? k.pixelRatio
+              : walking && isLite(tier)
+                ? WALK_ECO_DPR
+                : [1, k.pixelRatio]
+          } // below 1 (software drawing) a fixed smaller render size; otherwise the screen's own ratio up to the tier's cap (Eco walks a little coarser)
+          gl={{ antialias: direct && k.antialias, powerPreference: 'high-performance' }}
           onCreated={onCreated}
         >
-          <SceneContents frame={frame} extent={extent} pace={policy.demand || walking ? policy : null} direct={direct} />
+          <SceneContents
+            frame={frame}
+            extent={extent}
+            pace={policy.demand || walking ? policy : null}
+            direct={direct}
+          />
         </Canvas>
       </GlGuard>
       {lost && (
@@ -278,7 +349,7 @@ export default function Scene3D() {
           onAction={rebuild}
         />
       )}
-      {(view === "furniture" || view === "ha") && <EditOverlay view={view} />}
+      {(view === 'furniture' || view === 'ha') && <EditOverlay view={view} />}
     </>
   );
 }

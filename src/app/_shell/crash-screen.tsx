@@ -1,8 +1,8 @@
-"use client";
-import { useCallback, useEffect, useRef } from "react";
-import { CRASH_QUIET_MS, crashRetryMs, nextStreak, type Streak } from "@/core/lib/recover.utils";
-import { useStore } from "@/features/plans/application/plans.store";
-import { GlNotice } from "@/features/scene3d/presentation/gl-status";
+'use client';
+import { useCallback, useEffect, useRef } from 'react';
+import { CRASH_QUIET_MS, crashRetryMs, nextStreak, type Streak } from '@/core/lib/recover.utils';
+import { useStore } from '@/features/plans/application/plans.store';
+import { GlNotice } from '@/features/scene3d/presentation/gl-status';
 
 let streak: Streak | null = null; // module level: the screen is thrown away and built again on every try
 
@@ -16,14 +16,19 @@ export default function CrashScreen({ error, retry }: { error: unknown; retry: (
     again.current();
   }, []);
   useEffect(() => {
-    console.error("housey: this screen crashed and will start again", error);
+    console.error('housey: this screen crashed and will start again', error);
     streak = nextStreak(streak, Date.now(), CRASH_QUIET_MS);
     const timer = setTimeout(startAgain, crashRetryMs(streak.n));
     return () => clearTimeout(timer);
   }, [error, startAgain]);
   return (
     <div className="crash-screen">
-      <GlNotice title="Something went wrong" text="This screen hit a problem and is starting again by itself. If it keeps coming back, reload the page." action="Start again" onAction={startAgain} />
+      <GlNotice
+        title="Something went wrong"
+        text="This screen hit a problem and is starting again by itself. If it keeps coming back, reload the page."
+        action="Start again"
+        onAction={startAgain}
+      />
     </div>
   );
 }

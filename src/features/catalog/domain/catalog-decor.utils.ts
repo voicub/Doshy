@@ -15,7 +15,7 @@ import { WALLS } from './decor/walls.utils';
 const FLAT = 0.05; // src/features/plan-editor/domain/placement.utils.ts FLAT_MAX_H: pieces this low are placed as flat (rugs, mats, strips)
 
 // Furniture, lighting and decoration for any style of home. Every id starts with "dc_".
-// Pieces are built in src/lib/decor/*.ts (shared part helpers in src/features/catalog/domain/decor/kit.utils.ts, conventions as in src/features/catalog/domain/catalog-home-office.utils.ts).
+// Pieces are built in src/features/catalog/domain/decor/*.ts (shared part helpers in src/features/catalog/domain/decor/kit.utils.ts, conventions as in src/features/catalog/domain/catalog-home-office.utils.ts).
 const ALL: Record<string, Def> = {
   ...SEATING,
   ...TABLES,

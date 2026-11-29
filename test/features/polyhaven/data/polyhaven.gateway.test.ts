@@ -8,8 +8,8 @@ import { readMaterial } from "@/features/polyhaven/domain/polyhaven-material.uti
 import { createPolyHaven } from "@/features/polyhaven/data/polyhaven.gateway";
 import { PhError } from "@/features/polyhaven/domain/polyhaven.errors";
 
-// No network: a fake fetch answers the recorded JSON (test/lib/polyhaven.fixture.json) and small synthetic files.
-const fixture = JSON.parse(readFileSync(new URL("../../../lib/polyhaven.fixture.json", import.meta.url), "utf8"));
+// No network: a fake fetch answers the recorded JSON (test/features/polyhaven/domain/polyhaven-api.fixture.json) and small synthetic files.
+const fixture = JSON.parse(readFileSync(new URL("../domain/polyhaven-api.fixture.json", import.meta.url), "utf8"));
 const dirs: string[] = [];
 const tmp = () => {
   const d = mkdtempSync(join(tmpdir(), "doshy-ph-"));

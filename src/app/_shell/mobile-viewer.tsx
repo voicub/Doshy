@@ -14,10 +14,17 @@ const MobileApp = dynamic(() => import('@/features/mobile/presentation/mobile-ap
  * the Map is laid over the dashboard where the viewer puts its `overlay`.
  */
 export default function MobileViewer({ id }: { id: number }) {
-  return <MobileApp key={id} id={id} panels={<MobilePanels />} overlay={
+  return (
+    <MobileApp
+      key={id}
+      id={id}
+      panels={<MobilePanels />}
+      overlay={
         <>
           <MediaHost />
           <MapHost />
         </>
-      } />;
+      }
+    />
+  );
 }

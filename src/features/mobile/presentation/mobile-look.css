@@ -1,6 +1,6 @@
 /* The look of mobile dashboards (docs/mobile.md): a gradient mesh tied to the accent, the weather and the time of day; glass cards in a bento grid; big numerals;
    neon rims on what is on; springy presses. Colours are theme tokens, except the sky (atmosphere: physical colours). Loaded after mobile.css, so it wins ties.
-   MOTION RULES: transitions, glows that bloom, springs and blur only under [data-motion] (Balanced and up, lib/quality via useMotionLevel); Eco (html[data-lite]) and Light draw
+   MOTION RULES: transitions, glows that bloom, springs and blur only under [data-motion] (Balanced and up, src/core/lib/quality.store via useMotionLevel); Eco (html[data-lite]) and Light draw
    everything still; prefers-reduced-motion switches it all off. Only transform and opacity are animated. */
 
 /* ---------- accent presets (page and grid share them) ---------- */

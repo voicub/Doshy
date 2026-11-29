@@ -86,7 +86,7 @@ function HedgeBlock({ box, len, t, color }: { box: Box; len: number; t: number; 
 
 /**
  * A fence or hedge drawn as real geometry: posts plus pickets, wire or boards (one draw call per colour), or rounded leafy blocks. `boxes` are the
- * wall's solid stretches between its gates (src/lib/geometry `wallBoxes`); the part above a gate is left open on a fence and closed on a hedge.
+ * wall's solid stretches between its gates (src/features/plans/domain/geometry.utils `wallBoxes`); the part above a gate is left open on a fence and closed on a hedge.
  * Inside the wall's local frame: x along the wall, centred on it.
  */
 export default function FenceMesh({

@@ -8,7 +8,7 @@ const ring = (pts: Pt[]) => pts.map((p) => new Vector2(p.x, -p.y));
 
 /**
  * A slab of `rect` with polygon holes, `depth` metres thick, from y = 0 up to y = depth (plan x, y become world x, z). UVs span the rectangle
- * 0..1 like a box top face, so a tiled floor texture lines up with the unholed floor. Holes must lie inside the rectangle (src/lib/voids holesIn).
+ * 0..1 like a box top face, so a tiled floor texture lines up with the unholed floor. Holes must lie inside the rectangle (src/features/plans/domain/voids.utils holesIn).
  */
 export function holedSlabGeometry(rect: Rect, holes: Pt[][], depth: number): BufferGeometry {
   const { x, y, w, h } = rect;

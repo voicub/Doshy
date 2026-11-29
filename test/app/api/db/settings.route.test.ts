@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GET as getInfo } from '@/app/api/db/info/route';
 import { GET, PUT } from '@/app/api/db/settings/route';
-import { CROSS_SITE, routeRequest, useRouteDatabase } from '@test/app/api/route-harness';
+import { CROSS_SITE, routeRequest, useRouteDatabase } from '@test/app/api/route.harness';
 
 describe('/api/db/settings and /api/db/info', () => {
   useRouteDatabase();

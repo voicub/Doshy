@@ -41,7 +41,7 @@ type Entry = {
 const cache = new Map<string, Entry>();
 let nextSet = 1;
 
-/** The shared wall material of a loaded set (src/components/scene/materialSurfaces.ts); it goes when the set does. */
+/** The shared wall material of a loaded set (src/features/scene3d/application/material-textures.runtime.ts); it goes when the set does. */
 export const setMaterialKey = (setId: number): string => `mat|${setId}`;
 
 const pause = (ms = 0) => new Promise<void>((resolve) => setTimeout(resolve, ms));

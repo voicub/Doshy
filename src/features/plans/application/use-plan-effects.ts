@@ -38,7 +38,7 @@ async function toWebp(svg: string): Promise<Blob | null> {
 }
 
 /**
- * Keeps the active plan's picture on the server for the plan list: drawn (src/lib/planThumb) and uploaded 30 s after the last edit, and only when the
+ * Keeps the active plan's picture on the server for the plan list: drawn (src/features/plans/domain/plan-thumb.utils) and uploaded 30 s after the last edit, and only when the
  * picture is not the one already sent. Never while a drag is going, the tab is hidden or the screensaver is up. A plan whose picture the server
  * already has is trusted on first sight, so reloading a wall display uploads nothing.
  */

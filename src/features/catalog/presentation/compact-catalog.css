@@ -1,5 +1,5 @@
 /* Furniture catalog on a finger: card actions always visible under the label, big targets (coarse pointers and compact screens).
-   Compact screens (data-vp not "regular": 800x480, 1024x600, phones): the catalog is a sheet (components/ui/sheet.css) laid out as search, one row of chips, two columns of big cards. Desktop is untouched. */
+   Compact screens (data-vp not "regular": 800x480, 1024x600, phones): the catalog is a sheet (src/core/components/ui/sheet.css) laid out as search, one row of chips, two columns of big cards. Desktop is untouched. */
 
 /* ---------- coarse pointer or compact: actions in a row under the label, never over the thumbnail ---------- */
 html:is([data-coarse='1'], :not([data-vp='regular'])) .cat-card {

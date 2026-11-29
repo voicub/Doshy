@@ -1,5 +1,5 @@
 /**
- * What names a plan, shared by the server (src/lib/db/dashboards) and the browser (src/lib/dbClient, src/lib/planFile) so both enforce the same limits.
+ * What names a plan, shared by the server (src/features/plans/data/dashboards.sqlite.repository) and the browser (src/features/plans/application/plan-sync.service, src/features/plans/domain/plan-file.utils) so both enforce the same limits.
  */
 
 /** The settings row that holds one plan's own view of itself (time of day, cutaway, active level...). */
@@ -20,5 +20,5 @@ export function freeName(base: string, taken: readonly string[]): string {
   }
 }
 
-/** The most plans one install keeps (the server refuses more: src/lib/db/dashboards MAX_DASHBOARDS); the manager uses it to say so before you try. */
+/** The most plans one install keeps (the server refuses more: src/features/plans/domain/plans.constants MAX_DASHBOARDS); the manager uses it to say so before you try. */
 export const MAX_PLANS = 24;

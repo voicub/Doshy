@@ -5,7 +5,11 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { findLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
 import { TOOLS } from './dock';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
-import { cycleTime, cycleWeather, setTimeChoice } from '@/features/sky/application/sky-controls.utils';
+import {
+  cycleTime,
+  cycleWeather,
+  setTimeChoice,
+} from '@/features/sky/application/sky-controls.utils';
 
 type Handlers = { palette: () => void; help: () => void; catalog: () => void; modalOpen: boolean };
 

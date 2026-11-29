@@ -1,20 +1,25 @@
-"use client";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useCustom } from "@/features/catalog/application/custom.store";
-import { ApiError, NetError } from "@/core/services/db/db-http.utils";
-import { deleteResource, fetchInfo, fetchResources, importBackup } from "@/core/services/db/db-resources.utils";
-import type { DbCoreInfo } from "@/core/services/db/info.service.interface";
-import type { PlansDbInfo } from "@/features/plans/domain/plans-db-info.model";
-import type { ResourcesDbInfo } from "@/features/models/domain/resources-db-info.model";
-import type { ResourceList } from "@/core/services/db/db-resources.utils";
-import type { Version } from "@/features/plans/domain/plan-version.model";
-import type { IPlanSync } from "@/features/plans/domain/plan-sync.service.interface";
-import type { IPlansClient } from "@/features/plans/domain/plans.http.repository.interface";
-import { PLANS_TYPES } from "@/features/plans/domain/plans.types";
-import type { StashEntry } from "@/core/services/sync-status.store";
-import { getInjection } from "@/core/di/container";
-import type { IModelStore } from "@/features/models/domain/model-store.service.interface";
-import { MODELS_TYPES } from "@/features/models/domain/models.types";
+'use client';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCustom } from '@/features/catalog/application/custom.store';
+import { ApiError, NetError } from '@/core/services/db/db-http.utils';
+import {
+  deleteResource,
+  fetchInfo,
+  fetchResources,
+  importBackup,
+} from '@/core/services/db/db-resources.utils';
+import type { DbCoreInfo } from '@/core/services/db/info.service.interface';
+import type { PlansDbInfo } from '@/features/plans/domain/plans-db-info.model';
+import type { ResourcesDbInfo } from '@/features/models/domain/resources-db-info.model';
+import type { ResourceList } from '@/core/services/db/db-resources.utils';
+import type { Version } from '@/features/plans/domain/plan-version.model';
+import type { IPlanSync } from '@/features/plans/domain/plan-sync.service.interface';
+import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
+import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
+import type { StashEntry } from '@/core/services/sync-status.store';
+import { getInjection } from '@/core/di/container';
+import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
+import { MODELS_TYPES } from '@/features/models/domain/models.types';
 
 const sync = () => getInjection<IPlanSync>(PLANS_TYPES.PlanSync);
 const plans = () => getInjection<IPlansClient>(PLANS_TYPES.PlansClient);
@@ -24,7 +29,8 @@ const REFRESH_MS = 10_000;
 /** The plan on screen (versions belong to one plan). Null only while Doshy is still loading. */
 const planNow = () => {
   const id = sync().activePlanId();
-  if (id === null) throw new ApiError(409, "loading", "Doshy is still loading. Try again in a moment.");
+  if (id === null)
+    throw new ApiError(409, 'loading', 'Doshy is still loading. Try again in a moment.');
   return id;
 };
 
@@ -35,7 +41,11 @@ type Note = { ok: boolean; text: string };
 
 /** Plain-language reason for a failed call. Only ApiError messages are written for people. */
 const say = (e: unknown) =>
-  e instanceof NetError ? "The server cannot be reached. Your changes are safe on this device and will sync when it is back." : e instanceof ApiError ? e.message : "Something went wrong. Please try again.";
+  e instanceof NetError
+    ? 'The server cannot be reached. Your changes are safe on this device and will sync when it is back.'
+    : e instanceof ApiError
+      ? e.message
+      : 'Something went wrong. Please try again.';
 
 /** The server's numbers, versions and files, refreshed every REFRESH_MS. A slow older answer never overwrites a newer one. `problem` is the last refresh failure. */
 function useServerData() {
@@ -46,7 +56,11 @@ function useServerData() {
   const load = useCallback(async () => {
     const mine = ++seq.current;
     try {
-      const [info, versions, files] = await Promise.all([fetchInfo<DbInfo>(), plans().fetchVersions(planNow()), fetchResources()]);
+      const [info, versions, files] = await Promise.all([
+        fetchInfo<DbInfo>(),
+        plans().fetchVersions(planNow()),
+        fetchResources(),
+      ]);
       if (mine !== seq.current) return;
       setData({ info, versions, files });
       setProblem(null);
@@ -71,13 +85,13 @@ export default function useDataPanel() {
   const { data, problem, load } = useServerData();
   const [kept, setKept] = useState(() => sync().stashEntries()); // plans this device kept (read from localStorage)
   const [note, setNote] = useState<Note | null>(null);
-  const [busy, setBusy] = useState<null | "work" | "import">(null);
-  const [name, setName] = useState("");
+  const [busy, setBusy] = useState<null | 'work' | 'import'>(null);
+  const [name, setName] = useState('');
   const [ask, setAsk] = useState<string | null>(null); // "restore:<id>" or "delete:<id>"
   const [file, setFile] = useState<File | null>(null); // backup waiting for the user's yes
 
   const act = async (fn: () => Promise<string>) => {
-    setBusy("work");
+    setBusy('work');
     setAsk(null);
     try {
       setNote({ ok: true, text: await fn() });
@@ -93,8 +107,8 @@ export default function useDataPanel() {
     void act(async () => {
       await sync().flushNow(); // the version must contain the latest edits
       await plans().saveVersion(planNow(), name.trim());
-      setName("");
-      return "Version saved";
+      setName('');
+      return 'Version saved';
     });
   };
 
@@ -102,20 +116,21 @@ export default function useDataPanel() {
     act(async () => {
       await sync().flushNow(); // so the plan being replaced is kept as a version with the latest edits
       sync().adoptServerPlan(await plans().restoreVersion(planNow(), id));
-      return "Restored";
+      return 'Restored';
     });
 
   const remove = (r: { id: string; kind: string }) =>
     act(async () => {
-      if (r.kind === "piece") useCustom.getState().remove(r.id);
-      else if (r.kind === "model") await getInjection<IModelStore>(MODELS_TYPES.ModelStore).delete(r.id);
+      if (r.kind === 'piece') useCustom.getState().remove(r.id);
+      else if (r.kind === 'model')
+        await getInjection<IModelStore>(MODELS_TYPES.ModelStore).delete(r.id);
       await deleteResource(r.id); // already gone counts as done
-      return "Deleted";
+      return 'Deleted';
     });
 
   const doImport = async (f: File) => {
     setFile(null);
-    setBusy("import");
+    setBusy('import');
     setNote(null);
     try {
       await importBackup(f);
@@ -129,8 +144,26 @@ export default function useDataPanel() {
   const restoreKept = (e: StashEntry) => {
     sync().restoreStash(e);
     setKept(sync().stashEntries());
-    setNote({ ok: true, text: "Restored. The plan you had before is kept too." });
+    setNote({ ok: true, text: 'Restored. The plan you had before is kept too.' });
   };
 
-  return { kept, data, problem, note, busy, name, setName, ask, setAsk, file, setFile, load, save, restore, remove, doImport, restoreKept };
+  return {
+    kept,
+    data,
+    problem,
+    note,
+    busy,
+    name,
+    setName,
+    ask,
+    setAsk,
+    file,
+    setFile,
+    load,
+    save,
+    restore,
+    remove,
+    doImport,
+    restoreKept,
+  };
 }

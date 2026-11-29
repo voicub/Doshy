@@ -1,15 +1,22 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { errorMessage } from "@/core/utils/guards.utils";
-import { useVp } from "@/core/hooks/use-vp";
-import type { View } from "@/features/plans/domain/plan-view-state.model";
-import { useStore } from "@/features/plans/application/plans.store";
-import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
-import CompactMenu from "./compact-menu";
-import { FurnitureActions, HaActions, LiveActions, PlanActions, SettingsActions, type DockPanels } from "./dock-actions";
-import { CompactBar, ModeSwitch, MODES, Sep, TOOLS } from "./dock-parts";
-import { readPlanFile } from "@/features/plans/application/plan-file.service";
-import "./dock.css";
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { errorMessage } from '@/core/utils/guards.utils';
+import { useVp } from '@/core/hooks/use-vp';
+import type { View } from '@/features/plans/domain/plan-view-state.model';
+import { useStore } from '@/features/plans/application/plans.store';
+import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
+import CompactMenu from './compact-menu';
+import {
+  FurnitureActions,
+  HaActions,
+  LiveActions,
+  PlanActions,
+  SettingsActions,
+  type DockPanels,
+} from './dock-actions';
+import { CompactBar, ModeSwitch, MODES, Sep, TOOLS } from './dock-parts';
+import { readPlanFile } from '@/features/plans/application/plan-file.service';
+import './dock.css';
 
 // The tool list is part of the dock's public surface (hotkeys and the compact edit strip read it).
 export { TOOLS };
@@ -25,9 +32,9 @@ const MESSAGE_MS = 6000;
 
 /** The platform's modifier key name, for shortcut hints ("CMD" until mounted, so the server markup is stable). */
 function useModKey() {
-  const [mod, setMod] = useState("CMD");
+  const [mod, setMod] = useState('CMD');
   useEffect(() => {
-    setMod(/Mac|iPhone|iPad/.test(navigator.platform) ? "CMD" : "CTRL");
+    setMod(/Mac|iPhone|iPad/.test(navigator.platform) ? 'CMD' : 'CTRL');
   }, []);
   return mod;
 }
@@ -71,30 +78,37 @@ export default function Dock(props: Props) {
   };
 
   // the 3D edit layer (Furniture and HA modes) draws its own hint line, so only Plan mode and errors toast from here
-  const toolHint = view === "plan" && tool !== "select" ? TOOLS.find((t) => t.tool === tool)?.hint : undefined;
-  const hint = error ?? (view === "plan" ? (toolHint ?? intro) : undefined) ?? undefined;
+  const toolHint =
+    view === 'plan' && tool !== 'select' ? TOOLS.find((t) => t.tool === tool)?.hint : undefined;
+  const hint = error ?? (view === 'plan' ? (toolHint ?? intro) : undefined) ?? undefined;
 
   const actions = (
     <>
-      {view === "live" && <LiveActions {...props} />}
-      {view === "plan" && <PlanActions {...props} mod={mod} onImport={() => file.current?.click()} />}
-      {view === "furniture" && <FurnitureActions {...props} mod={mod} />}
-      {view === "ha" && <HaActions {...props} />}
+      {view === 'live' && <LiveActions {...props} />}
+      {view === 'plan' && (
+        <PlanActions {...props} mod={mod} onImport={() => file.current?.click()} />
+      )}
+      {view === 'furniture' && <FurnitureActions {...props} mod={mod} />}
+      {view === 'ha' && <HaActions {...props} />}
     </>
   );
   const settings = <SettingsActions {...props} mod={mod} onPalette={onPalette} />;
 
   /** On a 7 inch screen the edit modes keep their tools, undo and hints in the EditStrip above this bar: the menu then only carries settings. */
-  const editStrip = useVp().vp !== "regular" && view !== "live";
+  const editStrip = useVp().vp !== 'regular' && view !== 'live';
   return (
     <>
-      {hint && view !== "live" && !editStrip && (
-        <div className={`dock-hint hud ${error ? "err" : ""}`} role={error ? "alert" : "status"}>{hint}</div>
+      {hint && view !== 'live' && !editStrip && (
+        <div className={`dock-hint hud ${error ? 'err' : ''}`} role={error ? 'alert' : 'status'}>
+          {hint}
+        </div>
       )}
       {compact ? (
         <>
           <CompactBar />
-          {menuOpen && <CompactMenu actions={editStrip ? null : actions} settings={settings} onHelp={onHelp} />}
+          {menuOpen && (
+            <CompactMenu actions={editStrip ? null : actions} settings={settings} onHelp={onHelp} />
+          )}
         </>
       ) : (
         <nav className="dock hud brackets" aria-label={`${MODES[view].label} tools`}>
@@ -105,7 +119,17 @@ export default function Dock(props: Props) {
           {settings}
         </nav>
       )}
-      <input ref={file} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void importPlan(f); }} />
+      <input
+        ref={file}
+        type="file"
+        accept="application/json"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void importPlan(f);
+        }}
+      />
     </>
   );
 }

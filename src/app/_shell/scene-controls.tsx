@@ -1,16 +1,16 @@
-"use client";
-import { ClockCounterClockwiseIcon, FilmSlateIcon } from "@phosphor-icons/react";
-import { toggleReplay, useReplay } from "@/features/replay/application/replay.store";
-import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
-import Segmented from "@/core/components/ui/segmented";
-import type { Environment } from "@/features/plans/domain/plan-view-state.model";
-import { useStore } from "@/features/plans/application/plans.store";
-import { useDeclutter } from "@/features/scene3d/application/declutter-state.store";
-import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
-import LiveLayerSwitch from "@/features/live/presentation/live-layer-switch";
-import { Group } from "@/features/sky/presentation/compact-sky";
+'use client';
+import { ClockCounterClockwiseIcon, FilmSlateIcon } from '@phosphor-icons/react';
+import { toggleReplay, useReplay } from '@/features/replay/application/replay.store';
+import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
+import Segmented from '@/core/components/ui/segmented';
+import type { Environment } from '@/features/plans/domain/plan-view-state.model';
+import { useStore } from '@/features/plans/application/plans.store';
+import { useDeclutter } from '@/features/scene3d/application/declutter-state.store';
+import LevelViewToggle from '@/features/plans/presentation/level-view-toggle';
+import LiveLayerSwitch from '@/features/live/presentation/live-layer-switch';
+import { Group } from '@/features/sky/presentation/compact-sky';
 
-const ENVS: readonly Environment[] = ["studio", "garden"];
+const ENVS: readonly Environment[] = ['studio', 'garden'];
 
 /** Scene options of the Live view: layer, levels, environment, cut-away, declutter and cinema. */
 export function SceneControls({ onCinema }: { onCinema: () => void }) {
@@ -23,21 +23,54 @@ export function SceneControls({ onCinema }: { onCinema: () => void }) {
   const setDeclutter = useDeclutter((s) => s.set);
   return (
     <>
-      <div className="cm-embed"><LiveLayerSwitch /></div>
-      <div className="cm-embed"><LevelViewToggle /></div>
+      <div className="cm-embed">
+        <LiveLayerSwitch />
+      </div>
+      <div className="cm-embed">
+        <LevelViewToggle />
+      </div>
       <Group label="Surroundings">
-        <Segmented className="cm-seg" label="Environment" value={environment} options={ENVS} onChange={setEnvironment} />
+        <Segmented
+          className="cm-seg"
+          label="Environment"
+          value={environment}
+          options={ENVS}
+          onChange={setEnvironment}
+        />
       </Group>
       <div className="more-grid">
-        <button type="button" className={`more-row ${cutaway ? "active" : ""}`} aria-pressed={cutaway} onClick={() => setCutaway(!cutaway)}>
-          <span className="more-text">Cut-away walls<small>{cutaway ? "All walls low" : "Auto: walls facing you are cut"}</small></span>
+        <button
+          type="button"
+          className={`more-row ${cutaway ? 'active' : ''}`}
+          aria-pressed={cutaway}
+          onClick={() => setCutaway(!cutaway)}
+        >
+          <span className="more-text">
+            Cut-away walls
+            <small>{cutaway ? 'All walls low' : 'Auto: walls facing you are cut'}</small>
+          </span>
         </button>
-        <button type="button" className={`more-row ${declutter ? "active" : ""}`} aria-pressed={declutter} onClick={() => setDeclutter(!declutter)}>
+        <button
+          type="button"
+          className={`more-row ${declutter ? 'active' : ''}`}
+          aria-pressed={declutter}
+          onClick={() => setDeclutter(!declutter)}
+        >
           <span className="more-text">Tidy labels</span>
         </button>
-        <button type="button" className={`more-row ${replayOpen ? "active" : ""}`} aria-pressed={replayOpen} onClick={() => { toggleReplay(); useChromeUi.getState().setMenu(false); }}>
+        <button
+          type="button"
+          className={`more-row ${replayOpen ? 'active' : ''}`}
+          aria-pressed={replayOpen}
+          onClick={() => {
+            toggleReplay();
+            useChromeUi.getState().setMenu(false);
+          }}
+        >
           <ClockCounterClockwiseIcon size={18} />
-          <span className="more-text">History replay<small>Scrub the last 24 hours or 7 days</small></span>
+          <span className="more-text">
+            History replay<small>Scrub the last 24 hours or 7 days</small>
+          </span>
         </button>
         <button type="button" className="more-row" onClick={onCinema}>
           <FilmSlateIcon size={18} />

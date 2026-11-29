@@ -24,7 +24,7 @@ Routes are thin shells: `src/app/api/models/{search,import,auto,status}` call `I
 
 One table (`resources`, with the contents shared in `blobs`) keeps what the browser sends as files: 3D models (`model`), custom pieces (`piece`), plan pictures (`image`), city models (`city`), floor textures (`floor-photo`), Poly Haven lighting pictures (`hdri`) and textures (`material`). `checkNewResource` (pure) decides what may be stored: id `^[A-Za-z0-9_-]{1,64}$`, the types each kind takes, 25 MB per file (6 MB for a floor texture, checked by its first bytes), 500 MB in all, details (`meta`) a JSON object of at most 8 KB. The same contents under another id are stored once. Reading a file answers with its content hash as ETag and `Content-Security-Policy: sandbox`; `?h=<hash>` pins the URL for a year.
 
-`IResourcesRepository` (SQLite, takes a `DbScope`) is the port; the functions on an open connection (`putResource`, `getResource`, ...) in `resources.sqlite.repository.ts` stay exported for the legacy code that holds a connection (guest handlers, the Data panel numbers) until it migrates.
+`IResourcesRepository` (SQLite, takes a `DbScope`) is the port; the functions on an open connection (`putResource`, `getResource`, ...) in `resources.sqlite.repository.ts` stay exported for the code that holds a connection (guest handlers, the Data panel numbers).
 
 ## In the browser
 

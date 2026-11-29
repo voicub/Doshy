@@ -3,20 +3,24 @@
 //     no /api/db and no /api/ha to find.
 //  2. Every guest page and guest API answer says "do not index" and "do not store", and sends no Referer, whichever mode runs.
 // Everything else passes straight through; the owner's pages and routes are not touched.
-import { NextResponse, type NextRequest } from "next/server";
-import { gateFor } from "./features/guests/domain/guest-only.utils";
+import { NextResponse, type NextRequest } from 'next/server';
+import { gateFor } from './features/guests/domain/guest-only.utils';
 
 export function proxy(req: NextRequest) {
-  const gate = gateFor(req.nextUrl.pathname, process.env.DOSHY_GUEST_ONLY === "1");
-  if (gate === "block") return new NextResponse("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  const gate = gateFor(req.nextUrl.pathname, process.env.DOSHY_GUEST_ONLY === '1');
+  if (gate === 'block')
+    return new NextResponse('Not found', {
+      status: 404,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    });
   const res = NextResponse.next();
-  if (gate === "guest") {
-    res.headers.set("x-robots-tag", "noindex, nofollow");
-    res.headers.set("referrer-policy", "no-referrer");
-    res.headers.set("cache-control", "no-store");
+  if (gate === 'guest') {
+    res.headers.set('x-robots-tag', 'noindex, nofollow');
+    res.headers.set('referrer-policy', 'no-referrer');
+    res.headers.set('cache-control', 'no-store');
   }
   return res;
 }
 
 // Next's static files are always allowed in guest-only mode and never need headers: keep the gate off them.
-export const config = { matcher: ["/((?!_next/).*)"] };
+export const config = { matcher: ['/((?!_next/).*)'] };

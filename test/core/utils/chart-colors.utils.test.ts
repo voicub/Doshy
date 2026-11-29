@@ -1,4 +1,4 @@
-// Every chart colour is a theme token; this reads src/app/theme-tokens.css like test/lib/themeContrast.test.ts and checks the series and zone colours stand out
+// Every chart colour is a theme token; this reads src/app/theme-tokens.css like test/app/theme-tokens.test.ts and checks the series and zone colours stand out
 // (3:1, WCAG 1.4.11) from the surfaces a card sits on, in every theme and status palette.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

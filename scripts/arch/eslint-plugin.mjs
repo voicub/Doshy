@@ -1,5 +1,5 @@
-// Local ESLint plugin: the rules that encode the architecture (docs/architecture.md). Severity is set per area in
-// eslint.config.mjs: errors for src/features, src/core and test, warnings for the legacy folders until they migrate.
+// Local ESLint plugin: the rules that encode the architecture (docs/architecture.md). Both rules are errors for all of
+// src and test (eslint.config.mjs).
 import { areaOf, featureOf, namingProblem, resolveSpecifier } from './naming.mjs';
 
 const toRepoPath = (context) => {
@@ -8,7 +8,7 @@ const toRepoPath = (context) => {
   return file.startsWith(`${cwd}/`) ? file.slice(cwd.length + 1) : file;
 };
 
-/** The plan store is the shared kernel: every feature works on the plan, so every feature may import it (docs/architecture.md, hot spots). */
+/** The plan store is the shared kernel: every feature works on the plan, so every feature may import it (docs/architecture.md, "The shared kernel"). */
 const SHARED_KERNEL = new Set([
   // catalog: the owner's own pieces (read and changed by plan files, sharing, the guest view, credits), a piece thumbnail and the 3D drawing of a piece's parts
   'src/features/catalog/application/custom.store',
@@ -226,12 +226,10 @@ function boundaryProblem(from, spec, { relative }) {
     return 'core never imports a feature: move the shared piece into core or behind a domain interface';
   if (kind === 'repo' && /^src\/core\/di\/container\.server$|\.server\.module$/.test(target)) {
     const browser =
-      /^src\/(core\/(components|hooks)|components)\//.test(from) ||
+      /^src\/core\/(components|hooks)\//.test(from) ||
       ['application', 'presentation'].includes(here?.layer);
     if (browser) return 'browser code never imports the server container or a server module';
   }
-  if (from.startsWith('src/lib/') && kind === 'repo' && /^src\/(components|app)\//.test(target))
-    return 'src/lib never imports src/components or src/app';
   if (!here) return null;
   if (here.layer === 'domain' && kind === 'package' && REACT_LIKE.test(target))
     return `domain is framework free: no "${spec}"`;
@@ -305,31 +303,6 @@ const imports = {
   },
 };
 
-const legacyImports = {
-  meta: { type: 'suggestion', schema: [], messages: { m: '{{ text }}' } },
-  create(context) {
-    const from = toRepoPath(context);
-    if (!/^src\/(features|core)\//.test(from) || from.startsWith('src/core/di/')) return {};
-    const check = (node, spec) => {
-      if (typeof spec !== 'string') return;
-      const { kind, target } = resolveSpecifier(from, spec);
-      if (kind === 'repo' && /^src\/(lib|components|app)\//.test(target))
-        context.report({
-          node,
-          messageId: 'm',
-          data: {
-            text: `depends on legacy code "${spec}": migrate it (docs/architecture/feature-map.json) or invert the dependency`,
-          },
-        });
-    };
-    return {
-      ImportDeclaration: (n) => check(n, n.source.value),
-      ExportNamedDeclaration: (n) => n.source && check(n, n.source.value),
-      ExportAllDeclaration: (n) => check(n, n.source.value),
-    };
-  },
-};
-
 const filename = {
   meta: { type: 'problem', schema: [], messages: { m: '{{ text }}' } },
   create(context) {
@@ -350,4 +323,4 @@ const filename = {
   },
 };
 
-export default { rules: { imports, filename, 'legacy-imports': legacyImports } };
+export default { rules: { imports, filename } };

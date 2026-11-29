@@ -1,6 +1,6 @@
-/* The mobile Energy flow card (src/components/mobile/cards/EnergyFlow*.tsx, src/features/mobile/domain/mobile-energy.utils.ts). Colours: the theme's tokens for everything that is chrome; the line, ring
-   and bar colours are the energy data colours (lib/energy.ts ENERGY_COLORS) set as --fc and mixed with --text so they keep contrast on both themes; every value is also
-   written in words. Motion hangs on data-mlevel (components/mobile/motion.ts): off = the final picture, calm = rings and bars glide, still arrows show the direction,
+/* The mobile Energy flow card (src/features/mobile/presentation/cards/energy-flow-*.tsx, src/features/mobile/domain/mobile-energy.utils.ts). Colours: the theme's tokens for everything that is chrome; the line, ring
+   and bar colours are the energy data colours (src/features/energy/domain/energy.utils.ts ENERGY_COLORS) set as --fc and mixed with --text so they keep contrast on both themes; every value is also
+   written in words. Motion hangs on data-mlevel (src/features/mobile/domain/mobile-motion.utils.ts): off = the final picture, calm = rings and bars glide, still arrows show the direction,
    full = dots run along the lines and live nodes breathe. Only transform, opacity and SVG stroke offsets move. */
 
 .mef {

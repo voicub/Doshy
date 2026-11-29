@@ -12,7 +12,7 @@ export type DeviceSignals = {
   ua?: string;
   /** The WEBGL_debug_renderer_info string once a GL context exists; undefined before that. */
   renderer?: string;
-  /** Installed app window / kiosk mode / ?kiosk=1 (src/lib/viewport attrs: data-kiosk). */
+  /** Installed app window / kiosk mode / ?kiosk=1 (src/core/lib/viewport.utils attrs: data-kiosk). */
   kiosk?: boolean;
 };
 

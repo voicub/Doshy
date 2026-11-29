@@ -6,7 +6,7 @@ import type { Home } from '@/features/mobile/domain/mobile-view.utils';
 /** What every card body gets. */
 export type CardProps = { card: MobileCard };
 
-/** What every card of a mobile dashboard shares: the live home, and the few things a tap can do besides toggling (src/components/mobile, docs/mobile.md). */
+/** What every card of a mobile dashboard shares: the live home, and the few things a tap can do besides toggling (src/features/mobile/presentation, docs/mobile.md). */
 export type MobileCtx = {
   /** The configurator's preview: cards look live but nothing is sent, nothing opens and no page changes. */
   preview: boolean;

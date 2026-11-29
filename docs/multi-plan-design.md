@@ -1,5 +1,7 @@
 # Doshy: multiple plans (dashboards) and the PocketBase question
 
+Paths in this design were written before the clean-architecture migration. Files that exist today are named at their new location (`src/features/<feature>/...`, `src/core/...`); files that only the PocketBase track would create (the `src/core/services/pocketbase` service, `scripts/get-pocketbase.mjs`, the importer, the SSE route) are proposed locations and do not exist. <!-- check-docs:ignore -->
+
 Status: design only. Nothing in the repo was changed. Research date 2026-11-26.
 Sources are named inline; anything not observed is marked **[INFERENCE]** or **[VERIFY]**.
 
@@ -10,7 +12,7 @@ Sources are named inline; anything not observed is marked **[INFERENCE]** or **[
 | Question | Answer |
 |---|---|
 | Multiple plans + switching | Yes. One forward migration (`dashboards` table; today's plan becomes dashboard 1 'Home'), new `/api/db/dashboards/*` routes, per-device active plan, plan switcher in the brand corner, manager panel, palette commands. Same on SQLite or PocketBase. |
-| Replace `node:sqlite` with PocketBase? | **Recommendation: no, not now.** Do multi-plan on the current SQLite layer. Keep PocketBase as a later, contained swap of `src/lib/db/*` if a concrete need appears. |
+| Replace `node:sqlite` with PocketBase? | **Recommendation: no, not now.** Do multi-plan on the current SQLite layer. Keep PocketBase as a later, contained swap of `src/core/services/db/*` if a concrete need appears. |
 | If the owner still wants it | **Full replacement, no hybrid** (Part 5). Never 'PocketBase only for plan metadata' (split brain) and never a dual-engine interface (two engines to test, ship and debug). |
 | Why the recommendation differs from the owner's stated preference | See section 2.3: the feature does not need it, most of its headline features are unused or already solved here, it adds a second process to a server that is 'light on purpose' for a Pi, it is pre-1.0 and its release hosting just moved off GitHub. The owner wrote 'I think PocketBase will be a much better solution', which reads as an opinion, not a requirement: this document gives the evidence and the full PocketBase plan so the owner can still decide. |
 
@@ -76,7 +78,7 @@ Observed: the owner's plan is at rev 414, format 15 (GET /api/db/plan).
 5. **Optimistic concurrency.** Doshy's conflict detection is an atomic `baseRev` compare-and-swap. PocketBase has no conditional update; API rules cannot do arithmetic (`rev = old + 1`), and superusers bypass rules anyway. Options: (a) in-process per-plan mutex in Next (sound only while Next is the single writer: admin-UI edits would bypass it), (b) a `pb_hooks` JS route using `$app.runInTransaction` (a third language/runtime to maintain), (c) one row per revision with a UNIQUE (plan, rev) index (huge storage). Recommended if PB is chosen: (a).
 6. **Plan JSON size.** JSON field default max 1 MB; the app accepts 5 MB (`MAX_PLAN_BYTES`). Must set `maxSize` on `plans.json` and on versions' JSON fields explicitly; body limit grows by the sum of field max sizes. Today the server embeds the stored text as is (`planText`, no parse/stringify of megabytes); with PocketBase Next must `JSON.parse`/`stringify` when reading and writing (a few ms at 250 KB, tens of ms at 5 MB on a Pi **[INFERENCE]**). Snapshots (copy working row to a version) currently happen inside SQLite with zero JS copy; with PocketBase they become read + write through Node.
 7. **Test isolation.** Today `X-Housey-Test: <token>` -> throwaway SQLite file, opened in ~ms, max 4 alive (`getTestDb`). With PocketBase the only hard isolation is a **separate PocketBase process per token** (`--dir` in the temp folder, own loopback port, migrations applied at start: about a second or more per token **[INFERENCE]**, memory per instance). A `tenant` field enforced server-side shares the real instance, so a single missed filter leaks test writes into the owner's data, which violates the project rule 'agents never touch the real database'.
-8. **Dev workflow on the owner's Mac.** `next dev` needs the darwin_arm64 binary downloaded (`scripts/get-pocketbase.mjs`, pinned + checksum), spawned by the dev server; first run needs network. Today it needs nothing.
+8. **Dev workflow on the owner's Mac.** `next dev` needs the darwin_arm64 binary downloaded (`scripts/get-pocketbase.mjs`, pinned + checksum), spawned by the dev server; first run needs network. Today it needs nothing. <!-- check-docs:ignore -->
 9. **Image size and builds.** +~12 MB zipped per arch (**[INFERENCE]** ~30-40 MB unpacked, measure). Multi-arch: Dockerfile must map `TARGETARCH` (amd64/arm64) to `linux_${arch}` zip; `node:24-bookworm-slim` has no `unzip` (add it in a throwaway stage). CI (`.github/workflows/build.yml`, `validate.yml`) gets a binary-verification step.
 10. **Raspberry Pi specifics.** PocketBase writes request logs to its auxiliary DB by default (`settings.logs.maxDays`, `minLevel` exist; see docs js-migrations example). On an SD card the extra write amplification from a 3 s HA poll is NOT through PocketBase (HA polls go to HA), but every plan/settings save, every 15 s list poll and every file GET would be logged unless configured **[VERIFY]**. `GOMEMLIMIT` recommended in constrained environments.
 11. **Backups / `.housey` container.** Needs a redesign: either embed a PocketBase backup zip (format 2, keep reading format 1 forever for old exports) or export collections to JSON + files. Restore through PocketBase's API restarts PocketBase.
@@ -95,7 +97,7 @@ Observed: the owner's plan is at rev 414, format 15 (GET /api/db/plan).
 
 Recommendation rationale in one line: **multi-plan is a product feature, not a storage feature**; the existing `plans` table already models 'working plan + versions' and gains plans with one column and one table.
 
-Path to PocketBase later: because routes, client sync and UI talk only to `/api/db/*` and `src/lib/db/*` hides SQLite, swapping the engine later rewrites `src/lib/db/*`, backup/everything, Docker/add-on plumbing and adds the importer. None of the work in Parts 3-4 is wasted.
+Path to PocketBase later: because routes, client sync and UI talk only to `/api/db/*` and `src/core/services/db/*` hides SQLite, swapping the engine later rewrites `src/core/services/db/*`, backup/everything, Docker/add-on plumbing and adds the importer. None of the work in Parts 3-4 is wasted.
 
 ---
 
@@ -274,7 +276,7 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 - `test/features/plans/data/dashboards.datasource.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
 - `test/features/plans/data/plans.datasource.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
 - `test/features/appliances/data/curtain-automation.service.test.ts`: reads default plan only; changing default invalidates the cache.
-- `test/features/plans/domain/plan-merge.utils.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
+- `test/features/plans/domain/plan-merge.utils.test.ts` / new `test/features/plans/application/active-plan.store.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
 - Backup: v3 `.db` and old `.housey` import -> 'Home'.
 
 ### 4.6 Docs to update
@@ -287,13 +289,13 @@ Contract first: WP-A publishes the function signatures and route payloads in thi
 
 | WP | Scope | Owns (exclusive) | Depends on | Size **[ESTIMATE]** |
 |---|---|---|---|---|
-| A. Data layer | migration 4, safety copy, `dashboards.ts`, `plans.ts` parameterised, settings key rule, info | `src/lib/db/**` (except `http.ts`), their tests | none | M (2 d) |
-| B. Routes + automation | new routes, delete `/api/db/plan*`, curtain automation default plan, daily purge hook | `src/app/api/db/dashboards/**`, `src/app/api/db/plan/**` (delete), `src/lib/server/curtainAutomation*`, `src/app/api/automation/**` | A signatures | S-M (1 d) |
-| C. Client sync | `dbApi`, `dbClient`, `dbMerge`, `planStash`, `activePlan`, URL handling | `src/core/services/db/db-http.utils.ts`, `src/features/plans/application/plan-sync.service.ts`, `src/lib/dbMerge*`, `src/features/plans/domain/plan-stash.utils.ts`, `src/lib/activePlan*` | B payloads | L (3 d, riskiest: sync engine) |
-| D. UI | switcher, manager, edit sheet, palette, thumbs, CSS, a11y/touch targets | `src/app/_shell/brand.tsx`, `PlanSwitcher.tsx`, `PlanManager.tsx`, `PlanEditSheet.tsx`, `paletteCommands.ts`, `src/lib/planThumb*`, `plans.css`, `compactChrome.css` additions, `Dashboard.tsx` + `useLeftPanel.ts` wiring | C store API (`useActivePlan`) | L (3-4 d) |
+| A. Data layer | migration 4, safety copy, `dashboards.ts`, `plans.ts` parameterised, settings key rule, info | `src/core/services/db/**`, `src/features/plans/data/**`, their tests | none | M (2 d) |
+| B. Routes + automation | new routes, delete `/api/db/plan*`, curtain automation default plan, daily purge hook | `src/app/api/db/dashboards/**`, `src/app/api/db/plan/**` (delete), `src/features/appliances/data/curtain-automation*`, `src/app/api/automation/**` | A signatures | S-M (1 d) |
+| C. Client sync | `dbApi`, `dbClient`, `dbMerge`, `planStash`, `activePlan`, URL handling | `src/core/services/db/db-http.utils.ts`, `src/features/plans/application/plan-sync.service.ts`, `src/features/plans/domain/plan-merge.utils.ts`, `src/features/plans/domain/plan-stash.utils.ts`, `src/features/plans/application/active-plan.store.ts` | B payloads | L (3 d, riskiest: sync engine) |
+| D. UI | switcher, manager, edit sheet, palette, thumbs, CSS, a11y/touch targets | `src/app/_shell/brand.tsx`, `PlanSwitcher.tsx`, `PlanManager.tsx`, `PlanEditSheet.tsx`, `paletteCommands.ts`, `src/features/plans/domain/plan-thumb.utils.ts`, `plans.css`, `compactChrome.css` additions, `Dashboard.tsx` + `useLeftPanel.ts` wiring | C store API (`useActivePlan`) | L (3-4 d) |
 | E. Import/export | `planIO.ts`, `NewPlanParts.tsx`, plan file `dashboard` block | those two files | B | S (0.5-1 d) |
 | F. Docs + changelog | section 4.6 | `docs/**`, `README.md`, `CONTRIBUTING.md` | A-E | S (0.5 d) |
-| G. Optional SSE instant sync | `src/app/api/db/stream/route.ts`, emitter in `src/features/plans/data/plans.datasource.ts` hook, client EventSource with poll as fallback | new files only | A-C | S-M (1 d) |
+| G. Optional SSE instant sync | `src/app/api/db/stream/route.ts`, emitter in `src/features/plans/data/plans.datasource.ts` hook, client EventSource with poll as fallback | new files only | A-C | S-M (1 d) | <!-- check-docs:ignore -->
 
 Serial dependency: A -> B -> C -> D; E and F start after B. D can start from a mocked `useActivePlan` once C's store shape is fixed.
 
@@ -317,7 +319,7 @@ Builds on Parts 3-4 (same routes, same client, same UI). Only the storage engine
 ```
 browser --(same-origin /api/db/*)--> Next route handlers --(loopback HTTP, superuser token)--> PocketBase 127.0.0.1:8090
                                           |                                                     pb_data: data.db, auxiliary.db, storage/
-                                          '-- src/lib/server/pocketbase.ts: spawn, health, restart, token
+                                          '-- src/core/services/pocketbase/pocketbase.service.ts: spawn, health, restart, token <!-- check-docs:ignore -->
 ```
 
 - Browsers never talk to PocketBase. Same guards as today stay in `src/core/services/http/http.utils.ts`. PocketBase rules are left at 'null' (superuser only) on every collection, so even a leaked port yields 403 to anonymous users.
@@ -340,7 +342,7 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 
 ### 5.3 Process management
 
-- **Who starts it.** `src/instrumentation.ts` calls `src/lib/server/pocketbase.ts` `startPocketBase()` (same place curtain automation starts), so the SAME code path runs in `next dev` on the Mac, `next start`, the Docker image and the add-on, and the existing 'loop on `globalThis`' pattern guards against hot reload duplicates. Rejected: a shell supervisor in `docker-entrypoint.sh` (only covers Docker; dev would differ) and s6/tini (not in this base image).
+- **Who starts it.** `src/instrumentation.ts` calls `src/core/services/pocketbase/pocketbase.service.ts` `startPocketBase()` (same place curtain automation starts), so the SAME code path runs in `next dev` on the Mac, `next start`, the Docker image and the add-on, and the existing 'loop on `globalThis`' pattern guards against hot reload duplicates. Rejected: a shell supervisor in `docker-entrypoint.sh` (only covers Docker; dev would differ) and s6/tini (not in this base image). <!-- check-docs:ignore -->
 - **Spawn.** `pocketbase serve --http=127.0.0.1:8090 --dir=<HOUSEY_PB_DIR|/data/pocketbase|data/pb_data> --migrationsDir=<repo>/pb_migrations --encryptionEnv=...` (optional) with `GOMEMLIMIT` env (`HOUSEY_PB_MEMLIMIT`, default `128MiB` **[VERIFY]**). Port from `HOUSEY_PB_PORT` (default 8090; tests use free ports).
 - **Readiness.** Poll `GET /api/health` every 200 ms up to 30 s; until ready every `/api/db/*` route answers 503 `{code:'storage_starting'}` (same behaviour the app already has when SQLite cannot open: browsers keep working from localStorage).
 - **Crash.** Restart with backoff 1 s doubling to 30 s; routes 503 meanwhile.
@@ -349,9 +351,9 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 - **Superuser bootstrap.** First start: generate `/data/pocketbase/superuser.secret` (32 random bytes hex, mode 0600, never logged, never in env dumps), then on EVERY start run `pocketbase superuser upsert doshy@doshy.local <secret> --dir=...` before `serve` (idempotent, also repairs a deleted superuser). Known weakness: the secret is visible in the child's argv for the milliseconds the CLI runs (single-user container; **[INFERENCE]** acceptable). Next authenticates via `POST /api/collections/_superusers/auth-with-password`, caches the JWT, re-auths on 401. The secret is inside `/data`, therefore inside HA add-on backups, with the same trust level as the DB.
 - **Admin UI** reachable only if enabled (`HOUSEY_PB_ADMIN=1` binds `0.0.0.0:8090`; add-on option maps it; also set `superuser ips`). Default off.
 
-### 5.4 Storage adapter (replaces `src/lib/db/*`)
+### 5.4 Storage adapter (replaces `src/core/services/db/*`)
 
-- New `src/lib/server/pb/*.ts` with the same exported function names/semantics as today's modules (`getPlan`, `putPlan`, `listVersions`, ...). Routes stay as in 4.3.
+- New `src/core/services/pocketbase/pb/*.ts` with the same exported function names/semantics as today's modules (`getPlan`, `putPlan`, `listVersions`, ...). Routes stay as in 4.3. <!-- check-docs:ignore -->
 - `putPlan` CAS: per-plan in-process async mutex (single Next process is the only writer) + `GET rev` then `PATCH`. Documented ceiling: admin-UI edits and multiple Next instances bypass it. No `pb_hooks`.
 - Versions: snapshot = read working record + `POST` a version record (throttle 5 min, prune to 30+30 by listing ids). Slower than `INSERT ... SELECT` but bounded.
 - Plan JSON passes through `JSON.parse`/`stringify`; reply bodies are built from the parsed value.
@@ -371,7 +373,7 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 
 ### 5.7 Importer for existing `housey.db` files (mandatory, safe by construction)
 
-`scripts/import-housey-db.mjs --from <housey.db> [--dry-run] [--pb-dir ...]`
+`scripts/import-housey-db.mjs --from <housey.db> [--dry-run] [--pb-dir ...]` <!-- check-docs:ignore -->
 1. Opens the source with `new DatabaseSync(file, { readOnly: true })`. Never writes, renames or deletes it (nor its `-wal`/`-shm`). Refuses a source whose `user_version` is newer than the build's list.
 2. **Backup first**: copies the source (with WAL via `VACUUM INTO <data>/backups/housey-pre-pocketbase-<ts>.db`, **[VERIFY]** VACUUM INTO on a read-only connection; fallback: file copy while the server is stopped) and prints its sha256.
 3. **Dry run (default)**: prints per-table counts, the largest plan JSON vs PocketBase `maxSize`, plan revisions, blob bytes, events, settings keys; validates that every plan JSON parses; exits without touching PocketBase. A real run requires `--apply`.
@@ -382,11 +384,11 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 
 ### 5.8 Docker, add-on, dev, CI
 
-- **Dockerfile**: new stage `FROM ${NODE} AS pocketbase` with `ARG TARGETARCH PB_VERSION=0.42.3`; install `unzip` + `ca-certificates`; download `https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip`; `sha256sum -c` against committed `scripts/pocketbase.sha256` (both arches, from section 1, re-verified at implementation); `COPY --from=pocketbase /out/pocketbase /usr/local/bin/pocketbase`; `COPY pb_migrations ./pb_migrations`. Env `HOUSEY_PB_DIR=/data/pocketbase`. Volume `/data` already exists. ENTRYPOINT unchanged (node starts and supervises PocketBase); the chown loop in the entrypoint already covers `/data/pocketbase`.
+- **Dockerfile**: new stage `FROM ${NODE} AS pocketbase` with `ARG TARGETARCH PB_VERSION=0.42.3`; install `unzip` + `ca-certificates`; download `https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip`; `sha256sum -c` against committed `scripts/pocketbase.sha256` (both arches, from section 1, re-verified at implementation); `COPY --from=pocketbase /out/pocketbase /usr/local/bin/pocketbase`; `COPY pb_migrations ./pb_migrations`. Env `HOUSEY_PB_DIR=/data/pocketbase`. Volume `/data` already exists. ENTRYPOINT unchanged (node starts and supervises PocketBase); the chown loop in the entrypoint already covers `/data/pocketbase`. <!-- check-docs:ignore -->
 - **Mirror**: attach the pinned zips to a GitHub release of the Doshy repo and fall back to it if the forge is unreachable (GitHub is archived upstream) so CI never depends on one self-hosted host.
 - **Add-on** (`doshy/config.yaml`): no new options needed; optional `ports: 8090/tcp: null` + `ports_description` for the admin UI **[VERIFY]** HA semantics of a null port; `backup: cold` stays. `scripts/addon-env.mjs` maps an optional `pocketbase_admin` bool to `HOUSEY_PB_ADMIN`. Re-validate on a real Supervisor (add-on is still `stage: experimental`).
-- **Dev on the Mac**: `scripts/get-pocketbase.mjs` (pinned version + sha256, writes `.pocketbase/pocketbase`, git-ignored, skipped when present); `npm run dev` runs it first; `HOUSEY_PB_BIN` overrides. First run needs network. `data/pb_data` replaces `data/housey.db` for dev data.
-- **CI** (`.github/workflows/validate.yml`): run `get-pocketbase.mjs` (cached by version), PocketBase storage tests against the real binary on a temp dir; they FAIL (not skip) when the binary is missing in CI (`CI=true`), and print an explicit 'SKIPPED: no pocketbase binary' line locally so a skip is never silent.
+- **Dev on the Mac**: `scripts/get-pocketbase.mjs` (pinned version + sha256, writes `.pocketbase/pocketbase`, git-ignored, skipped when present); `npm run dev` runs it first; `HOUSEY_PB_BIN` overrides. First run needs network. `data/pb_data` replaces `data/housey.db` for dev data. <!-- check-docs:ignore -->
+- **CI** (`.github/workflows/validate.yml`): run `get-pocketbase.mjs` (cached by version), PocketBase storage tests against the real binary on a temp dir; they FAIL (not skip) when the binary is missing in CI (`CI=true`), and print an explicit 'SKIPPED: no pocketbase binary' line locally so a skip is never silent. <!-- check-docs:ignore -->
 - **Upgrade policy**: bump `PB_VERSION` + hashes only together with reading the changelog; PocketBase `migrate` runs automatically at start, always preceded by the same pre-migration backup (copy of `pb_data` by the supervisor when the binary version changed).
 - **Rollback**: keep the previous image tag and `housey.db` (untouched). Delete `pb_data`, run the old image: it reads `housey.db` as before. Phones keep their localStorage plan and reconcile with the existing conflict UI.
 
@@ -394,11 +396,11 @@ All rules `null`. `autodate` fields are not used (the app's own ms timestamps st
 
 | WP | Scope | Owns | Size **[ESTIMATE]** |
 |---|---|---|---|
-| PB-1 Process + bootstrap | `src/lib/server/pocketbase.ts`, superuser secret, health/503, `src/instrumentation.ts` hook, `scripts/get-pocketbase.mjs`, `pb_migrations/` | those + `src/instrumentation.ts` | M (2 d) |
-| PB-2 Adapter | `src/lib/server/pb/**` replacing `src/lib/db/*` module bodies, route glue, per-plan mutex | `src/lib/server/pb/**`, `src/lib/db/**` (rewritten), `src/app/api/db/**` glue | L (3-4 d); replaces WP-A |
-| PB-3 Importer | `scripts/import-housey-db.mjs` + tests on fixture DBs | new files | M (2 d) |
-| PB-4 Backup/everything | zip backups, `.housey` format 2 (+ reading 1), import via restore | `src/features/devices/domain/everything-file.utils.ts`, `src/features/devices/data/everything-client.repository.ts`, backup route | M (1.5 d) |
-| PB-5 Test infra | per-token instance manager, CI step, storage tests | `src/lib/server/pb/testInstance.ts`, `.github/workflows/validate.yml` | M (1.5 d) |
+| PB-1 Process + bootstrap | `src/core/services/pocketbase/pocketbase.service.ts`, superuser secret, health/503, `src/instrumentation.ts` hook, `scripts/get-pocketbase.mjs`, `pb_migrations/` | those + `src/instrumentation.ts` | M (2 d) | <!-- check-docs:ignore -->
+| PB-2 Adapter | `src/core/services/pocketbase/pb/**` replacing `src/core/services/db/*` module bodies, route glue, per-plan mutex | `src/core/services/pocketbase/pb/**`, `src/core/services/db/**` (rewritten), `src/app/api/db/**` glue | L (3-4 d); replaces WP-A | <!-- check-docs:ignore -->
+| PB-3 Importer | `scripts/import-housey-db.mjs` + tests on fixture DBs | new files | M (2 d) | <!-- check-docs:ignore -->
+| PB-4 Backup/everything | zip backups, `.housey` format 2 (+ reading 1), import via restore | `src/features/devices/domain/everything-file.utils.ts`, `src/features/devices/data/everything-client.repository.ts`, backup route | M (1.5 d) | <!-- check-docs:ignore -->
+| PB-5 Test infra | per-token instance manager, CI step, storage tests | `src/core/services/pocketbase/pb/test-instance.ts`, `.github/workflows/validate.yml` | M (1.5 d) | <!-- check-docs:ignore -->
 | PB-6 Docker/add-on/docs | Dockerfile, entrypoint/healthcheck, add-on, docs rewrite | `Dockerfile`, `docker-entrypoint.sh`, `doshy/config.yaml`, `scripts/addon-env.mjs`, `docs/**` | M (1-1.5 d) |
 
 Rollout: A -> PB-1 -> PB-2 -> (PB-3 rehearsal on a COPY) -> PB-4/PB-5/PB-6 -> product WPs B-F -> hardware verification -> real import (dry run, backup, apply, verify) -> keep `housey.db` for weeks.

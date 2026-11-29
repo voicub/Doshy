@@ -10,7 +10,7 @@ import {
 /** Metres of rounding on a wall's top and corner edges (a wall is never rounder than this; thin pieces round less). */
 export const WALL_EDGE = 0.012;
 
-/** Plain typed arrays from src/lib/shellDetail as a BufferGeometry. The caller disposes it. */
+/** Plain typed arrays from src/features/plans/domain/shell-detail.utils as a BufferGeometry. The caller disposes it. */
 export function toGeometry(m: MeshData): BufferGeometry {
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(m.positions, 3));
@@ -21,7 +21,7 @@ export function toGeometry(m: MeshData): BufferGeometry {
   return g;
 }
 
-/** A wall segment (see src/lib/shellDetail wallSlab: flat ends, rounded top edges, box-order material groups) with uvs in metres, centred on its own origin; `o` is where that origin lies in the wall's frame. */
+/** A wall segment (see src/features/plans/domain/shell-detail.utils wallSlab: flat ends, rounded top edges, box-order material groups) with uvs in metres, centred on its own origin; `o` is where that origin lies in the wall's frame. */
 export function wallBox(
   w: number,
   h: number,

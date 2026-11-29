@@ -30,9 +30,9 @@ import { isRecord } from '@/core/utils/guards.utils';
 const { getSettings, setSettings } = settingsHelpers([new PlanSettingsKeyGuard()]);
 
 /**
- * Test support for src/lib/dbClient: a stand-in browser (localStorage, window, document, location, timers) and a stand-in server that answers /api/db/* with
- * the REAL data layer (src/lib/db) on a temp database, so the client engine is tested against the same rules the routes use. Install it BEFORE importing
- * src/lib/dbClient (the module reads the browser when it starts), and run one scenario per test file: the client keeps its state per process.
+ * Test support for src/features/plans/application/plan-sync.service: a stand-in browser (localStorage, window, document, location, timers) and a stand-in server that answers /api/db/* with
+ * the REAL data layer (src/core/services/db) on a temp database, so the client engine is tested against the same rules the routes use. Install it BEFORE importing
+ * src/features/plans/application/plan-sync.service (the module reads the browser when it starts), and run one scenario per test file: the client keeps its state per process.
  */
 export type Harness = {
   /** localStorage */

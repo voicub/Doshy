@@ -1,4 +1,4 @@
-// Where a Vectiler OBJ sits on Earth, from reading its source (src/projection.cpp, src/geojson.cpp, src/vectiler.cpp):
+// Where a Vectiler OBJ sits on Earth, from reading its source (Vectiler's projection.cpp, geojson.cpp and vectiler.cpp):
 //  - Every point of a vector tile becomes `(mercator - tileCentre) * invScale`, where `invScale = 1 / (half the tile's width in Web-Mercator metres)`. So one OBJ unit
 //    is HALF_CIRCUMFERENCE / 2^z Mercator metres, a whole tile is 2 units wide, x grows EAST and y grows NORTH, z is UP.
 //  - Heights (building height, min_height, terrain elevation) are multiplied by the same `invScale` but they are real metres, while the horizontal Mercator metres

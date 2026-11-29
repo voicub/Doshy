@@ -3,17 +3,8 @@ import nextPlugin from '@next/eslint-plugin-next';
 import reactHooks from 'eslint-plugin-react-hooks';
 import arch from './scripts/arch/eslint-plugin.mjs';
 
-// The architecture rules (docs/architecture.md) are errors in src/features, src/core and test. The folders that still
-// hold unmigrated code (LEGACY) get them as warnings: `npm run lint` hides warnings, `npm run lint:all` shows them.
-const LEGACY = [
-  'src/lib/**',
-  'src/components/**',
-  'src/app/**',
-  'test/lib/**',
-  'test/components/**',
-  'test/app/**',
-];
-const STRICT_LOGIC = ['src/features/**', 'src/core/**'];
+// The architecture rules (docs/architecture.md) are errors everywhere (src and test). Only the size of a file and the
+// hook dependency list are warnings: `npm run lint` hides warnings, `npm run lint:all` shows them.
 
 export default tseslint.config(
   {
@@ -67,38 +58,12 @@ export default tseslint.config(
       ],
       'arch/imports': 'error',
       'arch/filename': 'error',
-      'arch/legacy-imports': 'warn',
     },
   },
   {
-    // files about <= 300 lines: a warning, split by topic when you are in the file anyway
-    files: STRICT_LOGIC,
+    // files of about 300 lines or less: a warning, split by topic when you are in the file anyway
+    files: ['src/**/*.{ts,tsx}'],
     rules: { 'max-lines': ['warn', { max: 300, skipBlankLines: true, skipComments: true }] },
-  },
-  {
-    files: LEGACY,
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/consistent-type-imports': [
-        'warn',
-        { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
-      ],
-      '@typescript-eslint/no-import-type-side-effects': 'warn',
-      'no-restricted-syntax': [
-        'warn',
-        {
-          selector:
-            "TSTypeReference[typeName.name='ReturnType'] > TSTypeParameterInstantiation > TSTypeQuery",
-          message: 'Name the type instead of ReturnType<typeof fn>.',
-        },
-      ],
-      'arch/imports': 'warn',
-      'arch/filename': 'warn',
-      // pre-existing findings of the old code; they are fixed when the feature moves
-      'react-hooks/rules-of-hooks': 'warn',
-      '@next/next/no-html-link-for-pages': 'warn',
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
-    },
   },
   {
     // the logger implementation legitimately uses console as its transport
