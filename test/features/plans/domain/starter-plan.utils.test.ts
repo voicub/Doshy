@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { WALL_T, wallLen } from '@/features/plans/domain/geometry.utils';
-import { classify, corners, hitsWall } from '@/lib/placement';
+import { classify, corners, hitsWall } from '@/features/plan-editor/domain/placement.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 
 const plan = starterPlan();

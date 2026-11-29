@@ -1,4 +1,4 @@
-import { isFence } from '@/lib/fences';
+import { isFence } from '@/features/garden/domain/fences.utils';
 import { wallSides } from '@/features/polyhaven/domain/materials.utils';
 import { styleOf } from './openings.utils';
 import type { Opening, Plan, Wall } from './plan.model';

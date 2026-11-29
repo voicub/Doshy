@@ -1,10 +1,7 @@
 import type { DbScope } from '@/core/services/db/database.service.interface';
-import type { Dashboard, DashboardList } from '@/features/plans/domain/dashboard.model';
-import type { Version } from '@/features/plans/domain/plan-version.model';
-import type {
-  PlanPutResult,
-  WorkingPlan,
-} from '@/features/plans/domain/plans.repository.interface';
+import type { Dashboard, DashboardList } from './dashboard.model';
+import type { Version } from './plan-version.model';
+import type { PlanPutResult, WorkingPlan } from './plans.repository.interface';
 
 /** What a read of the working plan answers: nothing newer than `since`, no plan yet, or the plan. */
 export type PlanRead =

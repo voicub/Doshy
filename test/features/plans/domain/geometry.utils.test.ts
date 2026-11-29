@@ -13,7 +13,7 @@ import {
   openingPoint,
   openingSwing,
 } from '@/features/plans/domain/geometry.utils';
-import { doorSwing } from '@/lib/placement';
+import { doorSwing } from '@/features/plan-editor/domain/placement.utils';
 
 test('door cuts a full-height gap and leaves a lintel', () => {
   const boxes = wallBoxes(4, [{ t: 0.5, width: 1, sill: 0, height: 2.1 }], 2.6);

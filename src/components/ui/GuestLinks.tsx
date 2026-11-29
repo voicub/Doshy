@@ -5,7 +5,7 @@ import { useActivePlan } from "@/features/plans/application/active-plan.store";
 import { ApiError } from "@/core/services/db/db-http.utils";
 import { guestUrl, linkLine } from "@/lib/guestLinkText";
 import { createLink, fetchLinks, revokeLink, type Expiry, type GuestLinkInfo } from "@/lib/guestLinksApi";
-import { copyText } from "./planUi";
+import { copyText } from "@/core/utils/clipboard.utils";
 import type { SharePageProps } from "./sharePages";
 import "./guest.css";
 

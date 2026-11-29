@@ -12,7 +12,7 @@ import {
   type MobileView,
 } from '@/features/mobile/domain/mobile-dashboard.model';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { PLAN_COLORS, PLAN_ICONS, PlanGlyph } from '@/components/ui/planUi';
+import { PLAN_COLORS, PLAN_ICONS, PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 
 type Settings = Pick<
   MobileDashboard,

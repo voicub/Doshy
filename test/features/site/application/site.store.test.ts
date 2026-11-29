@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindFake, resetFakes } from '@test/core/di/container.fake';
-import {
-  poll,
-  reset,
-  setSite,
-  type PlanHarnessStore,
-} from '@test/features/site/application/site-plan.harness';
+import { poll, reset, setSite, type PlanHarnessStore } from './site-plan.harness';
 import {
   makeSiteData,
   makeSiteTree,
@@ -30,7 +25,7 @@ vi.mock(
 );
 vi.mock(
   '@/features/plans/application/plans.store',
-  async () => await import('@test/features/site/application/site-plan.harness'),
+  async () => await import('./site-plan.harness'),
 );
 
 /** A fresh store on fake clients, listening (`init`) to a fresh plan store. */

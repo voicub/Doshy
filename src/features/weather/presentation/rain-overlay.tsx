@@ -4,7 +4,7 @@ import { clamp } from '@/core/utils/math-util.utils';
 import { useSky } from '@/features/sky/application/use-sky';
 import { isLite, useQuality } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useReducedMotion } from '@/components/scene/motion';
+import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { drawScene, type RainSprites } from '@/features/weather/domain/rain-draw.utils';
 import {
   createSim,

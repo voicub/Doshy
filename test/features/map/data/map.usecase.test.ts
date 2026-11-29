@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeHomeAssistantService, MAIN_HA_HOME } from '@test/core/services/home-assistant/home-assistant.service.fake';
 import { FakeLoggerService } from '@test/core/services/logger/logger.service.fake';
-import { FakeMapGateway } from '@test/features/map/data/map.gateway.fake';
-import { FakePersonsGateway } from '@test/features/map/data/persons.gateway.fake';
-import { FakeZonesGateway } from '@test/features/map/data/zones.gateway.fake';
+import { FakeMapGateway } from './map.gateway.fake';
+import { FakePersonsGateway } from './persons.gateway.fake';
+import { FakeZonesGateway } from './zones.gateway.fake';
 import { makePersonRow, makeTrackerRow, makeZoneRow } from '@test/features/map/domain/map-zones.fixture';
 import { MapUseCase } from '@/features/map/data/map.usecase';
 import { HttpError } from '@/core/services/http/http.errors';

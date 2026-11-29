@@ -1,6 +1,6 @@
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
-import TopDown from '@/components/TopDown';
+import TopDown from './top-down';
 
 const PAD = 0.1;
 

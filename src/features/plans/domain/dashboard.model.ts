@@ -1,4 +1,4 @@
-import type { Summary } from '@/features/plans/domain/plan-doc.utils';
+import type { Summary } from './plan-doc.utils';
 
 /** One plan as the plan list shows it ("dashboard" in the API and the database). */
 export type Dashboard = {

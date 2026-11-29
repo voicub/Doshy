@@ -8,7 +8,7 @@ import { isolationOf, within } from "@/features/plans/domain/room-isolate.utils"
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Pt } from "@/features/plans/domain/plan.model";
 import { pointAt, type Grid } from "@/lib/vacuumPath";
-import { Marker } from "./DeclutterLayer";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
 import { FIG_H, discGeometry, figureGeometry, spotMaterial } from "./presenceFigure";
 import "./presence.css";
 

@@ -1,4 +1,4 @@
-import type { HAState, ServiceCall } from '@/features/devices/domain/ha-state.model';
+import type { HAState, ServiceCall } from './ha-state.model';
 
 /** What a device control does: show the change at once, send the service call, refresh the states a moment later. Browser side. */
 export interface IDeviceActionsService {

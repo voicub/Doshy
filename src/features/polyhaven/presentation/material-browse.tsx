@@ -3,9 +3,7 @@ import type { MaterialRef } from '@/features/polyhaven/domain/material-ref.utils
 import { useTexture as downloadTexture } from '@/features/polyhaven/domain/material-apply.utils';
 import { materialDetail } from '@/features/plans/domain/plan-materials.utils';
 import PolyHavenBrowser from './poly-haven-browser';
-
-/** What the texture is for: decides the chip that starts selected and the button's words. */
-export type MaterialUse = 'floor' | 'wall' | 'ground';
+import type { MaterialUse } from '@/features/polyhaven/domain/material-use.model';
 
 const TITLES: Record<MaterialUse, string> = {
   floor: 'Poly Haven textures for floors',

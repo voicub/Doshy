@@ -1,5 +1,5 @@
 import type { HaHome } from '@/core/services/home-assistant/home-assistant.service.interface';
-import type { Forecast, ForecastType } from '@/features/weather/domain/weather-forecast.model';
+import type { Forecast, ForecastType } from './weather-forecast.model';
 
 /** Asks Home Assistant for one weather entity's forecast. Read only; answers are kept 5 (hourly) or 10 minutes per home, entity and type. */
 export interface IWeatherGateway {

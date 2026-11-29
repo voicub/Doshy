@@ -5,7 +5,7 @@ import { DataTexture, MeshBasicMaterial, NearestFilter, PlaneGeometry, RGBAForma
 import { useDaylightPreview } from "@/lib/daylightPreview";
 import { SAMPLE_LIFT } from "@/lib/daylightRay";
 import { heatPixels } from "@/lib/daylightRun";
-import { useLevelVisibility } from "./levelState";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
 
 const LIFT = 0.07; // above the floor plate (0.06), under the light pools (0.075), the live layers (0.088) and the alert outline (0.095)
 

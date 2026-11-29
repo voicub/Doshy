@@ -12,7 +12,7 @@ import {
   pmtilesArchive,
   square,
   type FixtureFeature,
-} from '@test/features/site/domain/site-overture.fixture';
+} from './site-overture.fixture';
 
 export const SITE_CENTER = { lat: 51.4779, lon: -0.0015 };
 export const RELEASE = '2026-11-18.0';

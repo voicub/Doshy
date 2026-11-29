@@ -43,3 +43,12 @@ export function sha256Hex(data: Uint8Array): string {
   }
   return Array.from(h, (v) => v.toString(16).padStart(8, '0')).join('');
 }
+
+/** SHA-256 in hex: the browser's when it has one (https, localhost), else `sha256Hex` (a wall display opened over plain http). Same digest either way. */
+export async function hashOf(bytes: ArrayBuffer): Promise<string> {
+  if (globalThis.crypto?.subtle)
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('');
+  return sha256Hex(new Uint8Array(bytes));
+}

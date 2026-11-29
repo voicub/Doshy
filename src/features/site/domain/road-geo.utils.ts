@@ -1,6 +1,12 @@
 import { Color } from 'three';
-import { PATH_LIFT, marksOf, pathLine, pavementOf, pavementWidthOf } from '@/lib/ground';
-import type { Tris } from '@/lib/groundGeo';
+import {
+  PATH_LIFT,
+  marksOf,
+  pathLine,
+  pavementOf,
+  pavementWidthOf,
+} from '@/features/garden/domain/ground.utils';
+import type { Tris } from '@/features/garden/domain/ground-geo.utils';
 import {
   capTris,
   faceTris,
@@ -10,7 +16,7 @@ import {
   roadMarkStrips,
   stoneRects,
   type Stone,
-} from '@/lib/lineGeometry';
+} from '@/features/garden/domain/line-geometry.utils';
 import type { GroundPath, Pt } from '@/features/plans/domain/plan.model';
 
 // The 3D parts of a road, as flat triangles ready for a merged BufferGeometry (src/features/site/presentation/road-details.tsx, GroundAreas.tsx). Pure, so the winding and the

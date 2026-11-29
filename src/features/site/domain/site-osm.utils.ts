@@ -23,7 +23,7 @@ import type {
   SiteTree,
   XY,
 } from './site.model';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 export const OSM_ATTRIBUTION = '\u00a9 OpenStreetMap contributors (ODbL)';
 export const MAX_BUILDINGS = 1500;

@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from 'vitest';
 import type { HaFetch } from '@/core/services/home-assistant/home-assistant.service.interface';
-import { FakeHomeAssistantService, MAIN } from '@test/features/weather/data/home-assistant.service.fake';
+import { FakeHomeAssistantService, MAIN } from './home-assistant.service.fake';
 import assert from "node:assert/strict";
 import { WeatherForecastGateway, forecastCache, readForecast, type AskHa } from "@/features/weather/data/weather-forecast.gateway";
 import type { Forecast } from "@/features/weather/domain/weather-forecast.model";

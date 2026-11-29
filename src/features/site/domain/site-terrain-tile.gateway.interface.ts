@@ -1,4 +1,4 @@
-import type { TerrainTileId } from '@/features/site/domain/site-terrain-tiles.utils';
+import type { TerrainTileId } from './site-terrain-tiles.utils';
 
 /** AWS Terrain Tiles, the only host the terrain route ever contacts. */
 export interface ISiteTerrainTileGateway {

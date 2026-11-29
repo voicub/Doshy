@@ -3,14 +3,9 @@ import { isHomeId } from '@/core/services/home-assistant/ha-connections.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { cleanText } from '@/core/services/db/text.utils';
 import { badRequest, isCount } from '@/core/services/db/validate.utils';
-import { checkPlan } from '@/features/plans/domain/plan-doc.utils';
-import {
-  COLOR_RE,
-  ICON_RE,
-  MAX_DESCRIPTION,
-  MAX_NAME,
-} from '@/features/plans/domain/plan-identity.utils';
-import { MAX_DASHBOARDS } from '@/features/plans/domain/plans.constants';
+import { checkPlan } from './plan-doc.utils';
+import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME } from './plan-identity.utils';
+import { MAX_DASHBOARDS } from './plans.constants';
 
 export const dashboardNotFound = () =>
   new HttpError(404, 'not_found', 'That plan does not exist (any more).');

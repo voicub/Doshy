@@ -16,7 +16,7 @@ import { Block, Switch } from './site-bits';
 import SitePlace from './site-place';
 import { useSiteAlign } from '@/features/site/application/site-align.store';
 import './site-panel.css';
-import '@/components/ui/compactPanels.css';
+import '@/core/components/ui/compact-panels.css';
 
 /** What is happening with the data, in plain words. */
 function Status({ layers, fromCity }: { layers: SiteLayers; fromCity: boolean }) {

@@ -13,8 +13,8 @@ import { approach, headBob, lookStep, wishVelocity, type Vec } from "@/lib/walkM
 import { levelSpot, walkStart } from "@/lib/walkStart";
 import { useWalk, useWalkPose } from "@/lib/walkStore";
 import type { Plan } from "@/features/plans/domain/plan.model";
-import { isOrtho } from "@/components/scene/camera";
-import { useReducedMotion } from "@/components/scene/motion";
+import { isOrtho } from "@/features/scene3d/domain/camera.utils";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import { NEAR, WALK_FOV, blendCamera, eyePose, isoPose, newPose, walkLens, type Pose } from "./walkCamera";
 import { attachWalkInput } from "./walkEvents";
 import { walkInput } from "./walkInput";

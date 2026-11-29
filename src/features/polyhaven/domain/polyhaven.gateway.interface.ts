@@ -1,4 +1,4 @@
-import type { HdriRes, PhItem, PhType } from '@/features/polyhaven/domain/polyhaven.utils';
+import type { HdriRes, PhItem, PhType } from './polyhaven.utils';
 
 export type DownloadKind = 'hdri' | 'material' | 'model';
 export type Download = { bytes: Uint8Array; mime: string };

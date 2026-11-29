@@ -17,8 +17,8 @@ import { useNightSkySettings } from '@/features/sky/application/nightsky-setting
 import { useNightSky } from '@/features/sky/application/use-night-sky';
 import { DAY_LIMIT, type NightSkyFrame } from '@/features/sky/domain/nightsky-at.utils';
 import { bvToRgb, getStars } from '@/features/sky/domain/stars.utils';
-import { isOrtho } from '@/components/scene/camera';
-import { useReducedMotion } from '@/components/scene/motion';
+import { isOrtho } from '@/features/scene3d/domain/camera.utils';
+import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import NightSkyIss from './night-sky-iss';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 import { lineLayer, makeSkyUniforms, pointLayer, type SkyUniforms } from './night-sky-shader.utils';

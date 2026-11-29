@@ -1,4 +1,4 @@
-import type { IssReading } from '@/features/sky/domain/iss-feed.utils';
+import type { IssReading } from './iss-feed.utils';
 
 /** The browser side of GET /api/sky/iss: one shared reading, asked for at most every 10 seconds however many components want it. */
 export interface IIssClient {

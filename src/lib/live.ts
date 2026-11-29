@@ -3,7 +3,7 @@ import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { HaArea } from "./haAreas";
 import { roomAreaIds } from "./haAreas";
-import { roomGroup } from "./planOps";
+import { roomGroup } from "@/features/plan-editor/domain/plan-ops-scope.utils";
 import { isNumeric, kwhFactor } from "./stats";
 import type { Plan, Room } from "@/features/plans/domain/plan.model";
 

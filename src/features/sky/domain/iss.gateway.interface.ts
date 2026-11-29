@@ -1,4 +1,4 @@
-import type { IssFix } from '@/features/sky/domain/iss.utils';
+import type { IssFix } from './iss.utils';
 
 /** What GET /api/sky/iss answers: the station now and 30 seconds earlier, or why there is none. */
 export type IssFeed =

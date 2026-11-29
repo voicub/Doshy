@@ -27,14 +27,14 @@ import { useContext } from "react";
 import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
 import { useStore } from "@/features/plans/application/plans.store";
 import { selectStates } from "@/lib/statesMerge";
-import { useEditUi } from "@/components/scene/edit/editStore";
-import { useFlowUi } from "@/components/scene/edit/flowUi";
-import { duplicateItem, once, toggleLock, turnItem } from "@/components/scene/edit/itemOps";
+import { useEditUi } from "@/features/plan-editor/application/edit.store";
+import { useFlowUi } from "@/features/plan-editor/application/flow-ui.store";
+import { duplicateItem, once, toggleLock, turnItem } from "@/features/plan-editor/application/item-ops.service";
 import { useEnergyUi } from "@/components/ui/energyUi";
 import { Equaliser } from "@/features/devices/presentation/media-bits";
 import { useMediaUi } from "@/features/devices/application/media-ui.store";
 import { DockButton, PaletteButton, Sep, TOOLS } from "./dock-parts";
-import { exportPlan } from "@/components/ui/planIO";
+import { exportPlan } from "@/features/plans/application/plan-file.service";
 
 const anyMediaPlaying = selectStates((states) => Object.values(states).some((e) => e.entity_id.startsWith("media_player.") && (e.state === "playing" || e.state === "buffering")));
 

@@ -5,8 +5,8 @@ import { elevationOf } from "@/features/plans/domain/levels.utils";
 import { wrenchSpots } from "@/lib/maintenanceBoard";
 import { useStore } from "@/features/plans/application/plans.store";
 import { openMaintenance, useMaintenanceUi } from "@/components/ui/maintenanceUi";
-import { Marker } from "./DeclutterLayer";
-import { useLevelVisibility } from "./levelState";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
 import "@/components/ui/maintenance.css";
 
 /** Static wrench dots in every quality tier. The existing marker layer handles overlap and hidden floors. */

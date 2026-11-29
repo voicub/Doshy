@@ -15,7 +15,7 @@ import {
   setThumb,
   softDeleteDashboard,
   undeleteDashboard,
-} from '@/features/plans/data/dashboards.datasource';
+} from './dashboards.datasource';
 import type { Dashboard, DashboardList } from '@/features/plans/domain/dashboard.model';
 import type {
   DashboardIdentity,

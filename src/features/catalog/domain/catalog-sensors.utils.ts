@@ -4,7 +4,7 @@ import { BLACK, DARK, GREY, LGREY, STEEL, WHITE, WOOD, b, cx, cy, cz, sp } from 
 
 // Home Assistant sensors as small devices, at their real size (3-10 cm). Every one carries a glowing LED (or display) so it stays readable:
 // ItemMesh lights it in the colour of the linked sensor's state (src/features/devices/domain/sensors.utils.ts) and SensorFx adds the badge, radar rings, halo and drips.
-// Wall / ceiling pieces: `wall: true` pieces hang on a wall (h = height of the top edge above the floor); kinds with "ceiling" hang from it (see src/lib/placement.ts).
+// Wall / ceiling pieces: `wall: true` pieces hang on a wall (h = height of the top edge above the floor); kinds with "ceiling" hang from it (see src/features/plan-editor/domain/placement.utils.ts).
 const LED = '#8fdcff'; // idle tint: glow parts are recoloured at run time
 const GLASSY = '#14171d';
 const RADAR = '#2a2d33';

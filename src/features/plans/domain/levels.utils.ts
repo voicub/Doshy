@@ -113,7 +113,7 @@ export function floorY(
 /**
  * Does a garden fence, wall or hedge rest on the ground instead of on its level's floor? Yes when both ends and the middle lie outside the building and the
  * level is the lowest of a raised building, the same rule as a free-standing item (`floorY`): a fence round the garden of a flat lifted one metre must not
- * float at the flat's floor height. The caller checks that the wall is a fence (src/lib/fences.ts `isFence`).
+ * float at the flat's floor height. The caller checks that the wall is a fence (src/features/garden/domain/fences.utils.ts `isFence`).
  */
 export function groundedWall(plan: Plan, w: Wall): boolean {
   const id = levelIdOf(plan, w);

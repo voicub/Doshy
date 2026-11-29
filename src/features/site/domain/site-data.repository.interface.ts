@@ -1,4 +1,4 @@
-import type { SiteData } from '@/features/site/domain/site.model';
+import type { SiteData } from './site.model';
 
 /** What the cache keeps per place: the answer and whether every part of it arrived. */
 export type SiteDataEntry = { complete: boolean; data: SiteData };

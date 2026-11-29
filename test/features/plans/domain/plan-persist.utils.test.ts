@@ -3,7 +3,7 @@ import { OPENING_DEFAULTS } from '@/features/plans/domain/geometry.utils';
 import { migratePlanState } from '@/features/plans/domain/plan-persist.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { STARTER_VERSION, starterPlan } from '@/features/plans/domain/starter-plan.utils';
-import { makeOpening, makePlan, makeWall } from '@test/features/plans/domain/plan.fixture';
+import { makeOpening, makePlan, makeWall } from './plan.fixture';
 
 /** What a plan saved by an older build looks like: lists missing, openings without their own size. */
 type LegacyPlan = {

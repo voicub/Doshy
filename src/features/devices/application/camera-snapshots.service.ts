@@ -1,4 +1,4 @@
-import { useCameraSnapshot } from '@/features/devices/application/use-camera-snapshot';
+import { useCameraSnapshot } from './use-camera-snapshot';
 import type { ICameraRepository } from '@/features/devices/domain/camera.repository.interface';
 import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-snapshots.service.interface';
 

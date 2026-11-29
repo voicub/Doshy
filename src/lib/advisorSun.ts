@@ -1,7 +1,7 @@
 // When does the sun shine into each room? The "Sunlight in this room" analysis (src/lib/daylight*.ts: floor grid, rays through the windows, past walls, roof and neighbours) run for
 // today and tomorrow over the plan's rooms, with a coarse grid and in short time slices so a Raspberry Pi's screen never freezes. The result is the stretches of direct sun per room, on
 // the real time line, for the advisor's "close the curtains" advice. Pure: the scheduler is passed in, so tests run it by hand.
-import { roomArea } from "./blueprint";
+import { roomArea } from "@/features/plan-editor/domain/blueprint.utils";
 import { addDays, dayStart, offsetMin, partsOf } from "./advisorTime";
 import { dayOfYear, instantOf, sunSamples, type Place } from "./daylight";
 import { SAMPLE_LIFT, buildScene, type Neighbour, type SunScene } from "./daylightRay";

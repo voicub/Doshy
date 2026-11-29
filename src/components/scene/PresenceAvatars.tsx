@@ -9,8 +9,8 @@ import { TIER_ORDER, useQuality } from "@/core/lib/quality.store";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Plan } from "@/features/plans/domain/plan.model";
 import { buildGrid, type Grid } from "@/lib/vacuumPath";
-import { useLevelVisibility } from "./levelState";
-import { useReducedMotion } from "./motion";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import PresenceAvatar, { type Placed } from "./PresenceAvatar";
 
 type Located = Resolution & { roomId: string; roomName: string };

@@ -1,11 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindFake, resetFakes } from '@test/core/di/container.fake';
-import {
-  poll,
-  reset,
-  setSite,
-  type PlanHarnessStore,
-} from '@test/features/site/application/site-plan.harness';
+import { poll, reset, setSite, type PlanHarnessStore } from './site-plan.harness';
 import { sitePlanSettings } from '@test/features/site/domain/site-data.fixture';
 import { FakeSiteCityClient } from '@test/features/site/domain/site-city.http.repository.fake';
 import type { ISiteCityClient } from '@/features/site/domain/site-city.http.repository.interface';
@@ -17,7 +12,7 @@ vi.mock(
 );
 vi.mock(
   '@/features/plans/application/plans.store',
-  async () => await import('@test/features/site/application/site-plan.harness'),
+  async () => await import('./site-plan.harness'),
 );
 
 const CITY = { tiles: 3 as const, terrain: false, roads: true };

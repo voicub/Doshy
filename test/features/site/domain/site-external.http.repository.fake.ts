@@ -1,8 +1,5 @@
 import { FakeBase } from '@test/support/fake-base';
-import {
-  makeOvertureAnswer,
-  makeTerrainAnswer,
-} from '@test/features/site/domain/site-external.fixture';
+import { makeOvertureAnswer, makeTerrainAnswer } from './site-external.fixture';
 import type { ISiteExternalClient } from '@/features/site/domain/site-external.http.repository.interface';
 import type {
   Outcome,

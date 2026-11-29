@@ -1,4 +1,4 @@
-import type { CityQuery } from '@/features/site/domain/site-city.utils';
+import type { CityQuery } from './site-city.utils';
 
 /** Vectiler, the native tool that turns Nextzen vector tiles into an OBJ. */
 export interface ISiteCityGateway {

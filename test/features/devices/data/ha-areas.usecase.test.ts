@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FakeHomeAssistantService } from '@test/core/services/home-assistant/home-assistant.service.fake';
-import { FakeHaAreasGateway } from '@test/features/devices/data/ha-areas.gateway.fake';
+import { FakeHaAreasGateway } from './ha-areas.gateway.fake';
 import { HaAreasUseCase } from '@/features/devices/data/ha-areas.usecase';
 
 const req = new Request('http://doshy.test/api/ha/areas');

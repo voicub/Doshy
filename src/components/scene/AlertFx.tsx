@@ -6,12 +6,12 @@ import type { Alert } from "@/lib/alerts";
 import { useAlerts } from "@/lib/alertsStore";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { elevationOf, levelIdOf } from "@/features/plans/domain/levels.utils";
-import { roomGroup } from "@/lib/planOps";
+import { roomGroup } from "@/features/plan-editor/domain/plan-ops-scope.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Plan } from "@/features/plans/domain/plan.model";
-import { boxOf, type Box } from "./edit/Outlines";
-import { useReducedMotion } from "./motion";
+import { boxOf, type Box } from "@/features/plan-editor/domain/selection-box.utils";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 
 const RED = "#ff2d1f";
 const LIFT = 0.095; // above the floor plate (0.06), light pools (0.075) and the live layers (0.088)

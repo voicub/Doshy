@@ -1,5 +1,5 @@
-import type { SiteAnswer } from '@/features/site/domain/site-answer.model';
-import type { CityModel } from '@/features/site/domain/site-city.model';
+import type { SiteAnswer } from './site-answer.model';
+import type { CityModel } from './site-city.model';
 
 export interface ISiteCityUseCase {
   /**

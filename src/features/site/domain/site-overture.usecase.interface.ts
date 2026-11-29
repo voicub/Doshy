@@ -1,5 +1,5 @@
-import type { SiteAnswer } from '@/features/site/domain/site-answer.model';
-import type { OvertureAnswer } from '@/features/site/domain/site-external.utils';
+import type { SiteAnswer } from './site-answer.model';
+import type { OvertureAnswer } from './site-external.utils';
 
 export interface ISiteOvertureUseCase {
   /**

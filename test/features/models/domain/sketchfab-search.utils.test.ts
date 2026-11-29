@@ -8,7 +8,7 @@ import {
   searchQuery,
   shapeSearch,
 } from '@/features/models/domain/sketchfab-search.utils';
-import { hit, LABEL, uid } from '@test/features/models/domain/model-files.fixture';
+import { hit, LABEL, uid } from './model-files.fixture';
 
 test('shapeSearch drops everything that is not clearly allowed and picks a thumbnail', () => {
   const { hits, next } = shapeSearch(

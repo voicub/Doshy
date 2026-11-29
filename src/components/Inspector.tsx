@@ -1,14 +1,14 @@
 "use client";
 import { useStore } from "@/features/plans/application/plans.store";
-import FurnitureInspector from "./inspector/FurnitureInspector";
-import GroundPanel, { GardenPanel } from "./inspector/GroundPanel";
-import LinesPanel from "./inspector/LinesPanel";
-import LinkInspector from "./inspector/LinkInspector";
-import PaintPanel from "./inspector/PaintPanel";
-import PillarPanel from "./inspector/PillarPanel";
-import PlanInspector from "./inspector/PlanInspector";
+import FurnitureInspector from "@/features/plan-editor/presentation/furniture-inspector";
+import GroundPanel, { GardenPanel } from "@/features/garden/presentation/ground-panel";
+import LinesPanel from "@/features/garden/presentation/lines-panel";
+import LinkInspector from "@/features/plan-editor/presentation/link-inspector";
+import PaintPanel from "@/features/plan-editor/presentation/paint-panel";
+import PillarPanel from "@/features/plan-editor/presentation/pillar-panel";
+import PlanInspector from "@/features/plan-editor/presentation/plan-inspector";
 import { useVp } from "@/core/hooks/use-vp";
-import { useEditUi } from "./scene/edit/editStore";
+import { useEditUi } from "@/features/plan-editor/application/edit.store";
 
 /** Routes the selection to the inspector of the current editing mode. The store only lets a view select what belongs to it. */
 export default function Inspector() {

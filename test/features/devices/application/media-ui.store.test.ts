@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindFake, resetFakes } from '@test/core/di/container.fake';
-import { FakeDeviceActionsService } from '@test/features/devices/application/device-actions.service.fake';
+import { FakeDeviceActionsService } from './device-actions.service.fake';
 import { makeHaState } from '@test/features/devices/domain/ha-state.fixture';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';

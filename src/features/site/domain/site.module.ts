@@ -3,11 +3,11 @@ import { SiteCityHttpRepository } from '@/features/site/data/site-city.http.repo
 import { SiteDataHttpRepository } from '@/features/site/data/site-data.http.repository';
 import { SiteExternalHttpRepository } from '@/features/site/data/site-external.http.repository';
 import { SitePhotoHttpRepository } from '@/features/site/data/site-photo.http.repository';
-import type { ISiteCityClient } from '@/features/site/domain/site-city.http.repository.interface';
-import type { ISiteDataClient } from '@/features/site/domain/site-data.http.repository.interface';
-import type { ISiteExternalClient } from '@/features/site/domain/site-external.http.repository.interface';
-import type { ISitePhotoClient } from '@/features/site/domain/site-photo.http.repository.interface';
-import { SITE_TYPES } from '@/features/site/domain/site.types';
+import type { ISiteCityClient } from './site-city.http.repository.interface';
+import type { ISiteDataClient } from './site-data.http.repository.interface';
+import type { ISiteExternalClient } from './site-external.http.repository.interface';
+import type { ISitePhotoClient } from './site-photo.http.repository.interface';
+import { SITE_TYPES } from './site.types';
 
 /** Browser bindings of the site feature: the HTTP clients its stores resolve. */
 export const SiteModule = new ContainerModule((options: ContainerModuleLoadOptions) => {

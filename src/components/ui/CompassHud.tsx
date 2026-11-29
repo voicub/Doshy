@@ -1,6 +1,7 @@
 'use client';
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { planDirOf, screenAngleOf, useCameraYaw } from '@/lib/cameraYaw';
+import { planDirOf, screenAngleOf } from '@/features/scene3d/domain/camera-yaw.utils';
+import { useCameraYaw } from '@/features/scene3d/application/use-camera-yaw';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { SkyState } from '@/features/sky/domain/sky.utils';
 import { useSky } from '@/features/sky/application/use-sky';

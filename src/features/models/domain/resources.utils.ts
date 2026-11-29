@@ -1,7 +1,7 @@
 import { HttpError } from '@/core/services/http/http.errors';
 import { badRequest } from '@/core/services/db/validate.utils';
 import { sniffImage } from '@/core/utils/image-sniff.utils';
-import { MAX_FLOOR_PHOTO_BYTES } from '@/lib/floorPhoto';
+import { MAX_FLOOR_PHOTO_BYTES } from '@/features/floor-photo/domain/floor-photo.model';
 import { readMaterial } from '@/features/polyhaven/domain/polyhaven-material.utils';
 import { PH_LIMITS, isRadiance } from '@/features/polyhaven/domain/polyhaven.utils';
 import { cleanText } from '@/core/services/db/text.utils';

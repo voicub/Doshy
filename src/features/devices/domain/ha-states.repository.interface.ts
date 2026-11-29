@@ -1,4 +1,4 @@
-import type { HAState, ServiceCall } from '@/features/devices/domain/ha-state.model';
+import type { HAState, ServiceCall } from './ha-state.model';
 
 /** The browser side of the app's own /api/ha routes: the entity list, a toggle and an allowlisted service call. The Home Assistant token never reaches the browser. */
 export interface IHaStatesRepository {

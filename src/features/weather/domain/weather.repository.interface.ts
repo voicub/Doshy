@@ -1,4 +1,4 @@
-import type { Forecast, ForecastType } from '@/features/weather/domain/weather-forecast.model';
+import type { Forecast, ForecastType } from './weather-forecast.model';
 
 /** The browser side of GET /api/ha/weather. It never polls: a card asks when it is shown and when the user asks again. */
 export interface IWeatherRepository {

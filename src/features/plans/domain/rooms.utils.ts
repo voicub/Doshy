@@ -2,7 +2,7 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
 import { isOn } from '@/lib/light';
 import { elevationOf, levelIdOf } from './levels.utils';
-import { roomGroup } from '@/lib/planOps';
+import { roomGroup } from '@/features/plan-editor/domain/plan-ops-scope.utils';
 import type { Item, Plan, Room } from './plan.model';
 
 export type RoomSummary = {

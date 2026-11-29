@@ -5,7 +5,7 @@ import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import Segmented from "@/core/components/ui/segmented";
 import type { Environment } from "@/features/plans/domain/plan-view-state.model";
 import { useStore } from "@/features/plans/application/plans.store";
-import { useDeclutter } from "@/components/scene/declutterState";
+import { useDeclutter } from "@/features/scene3d/application/declutter-state.store";
 import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
 import LiveLayerSwitch from "@/components/ui/LiveLayerSwitch";
 import { Group } from "@/features/sky/presentation/compact-sky";

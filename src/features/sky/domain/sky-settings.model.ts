@@ -1,7 +1,13 @@
 import { isRecord } from '@/core/utils/guards.utils';
-import { HOLIDAY_IDS, SEASONS, type EasterRite, type HolidayId, type Season } from '@/lib/season';
+import {
+  HOLIDAY_IDS,
+  SEASONS,
+  type EasterRite,
+  type HolidayId,
+  type Season,
+} from '@/features/vegetation/domain/season.utils';
 import { parsePins, type SkyPins } from '@/lib/liveSky';
-import { WEATHER_KINDS, type WeatherKind } from '@/features/sky/domain/sky.utils';
+import { WEATHER_KINDS, type WeatherKind } from './sky.utils';
 
 /** What the owner chose about the sky, as it is stored (the store adds the setters). */
 export type SkySettingsData = {

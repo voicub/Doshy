@@ -1,5 +1,5 @@
 // The satellite photo of the site, in the browser: fetch the covering tiles from our own tile route (src/app/api/site/tile), stitch them onto one canvas
-// and find the trees in it. The pure parts (which tiles, sizes) are in src/features/site/domain/site-photo-math.utils.ts and the tree finding in src/lib/canopy.ts.
+// and find the trees in it. The pure parts (which tiles, sizes) are in src/features/site/domain/site-photo-math.utils.ts and the tree finding in src/features/vegetation/domain/canopy.utils.ts.
 import { injectable } from 'inversify';
 import { REQUEST_TIMEOUT_MS, within } from '@/core/utils/request-timeout.utils';
 import type { LatLon } from '@/features/site/domain/geo.utils';
@@ -11,7 +11,7 @@ import {
   SITE_TILE_ROUTE,
   type SiteTree,
 } from '@/features/site/domain/site.model';
-import { detectTrees } from '@/lib/canopy';
+import { detectTrees } from '@/features/vegetation/domain/canopy.utils';
 
 const CONCURRENCY = 6;
 const NEUTRAL_GRASS = '#5f7a45';
@@ -109,7 +109,7 @@ export class SitePhotoHttpRepository implements ISitePhotoClient {
     }
   }
 
-  /** Trees found in the photo (source "photo"), strongest first, at most 2500. A heuristic on colour and texture: see src/lib/canopy.ts. Lets the page paint between steps; about half a second for the largest photo. */
+  /** Trees found in the photo (source "photo"), strongest first, at most 2500. A heuristic on colour and texture: see src/features/vegetation/domain/canopy.utils.ts. Lets the page paint between steps; about half a second for the largest photo. */
   async detectTrees(photo: SitePhoto): Promise<SiteTree[]> {
     const { canvas, bounds } = photo;
     const ctx = canvas.getContext('2d');

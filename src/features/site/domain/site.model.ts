@@ -3,7 +3,7 @@
 //
 import { isRecord } from '@/core/utils/guards.utils';
 import { CITY_TILES, DEFAULT_CITY, type CityFile, type SiteCity } from './site-city.model';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 /** What the owner chose. Stored in the plan (`Plan.site`, optional: older plans have none and show no surroundings). */
 export type Site = {

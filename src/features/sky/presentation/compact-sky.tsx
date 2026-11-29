@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { HOLIDAY_IDS, HOLIDAY_LABEL, SEASONS } from '@/lib/season';
+import { HOLIDAY_IDS, HOLIDAY_LABEL, SEASONS } from '@/features/vegetation/domain/season.utils';
 import { useSkySettings } from '@/features/sky/application/sky-settings.store';
 import { useSky } from '@/features/sky/application/use-sky';
 import { useStore } from '@/features/plans/application/plans.store';

@@ -1,6 +1,6 @@
 import type { DbScope } from '@/core/services/db/database.service.interface';
-import type { PlanInput } from '@/features/plans/domain/dashboard-input.utils';
-import type { Version } from '@/features/plans/domain/plan-version.model';
+import type { PlanInput } from './dashboard-input.utils';
+import type { Version } from './plan-version.model';
 
 /** `rev` counts every change of the working plan (optimistic concurrency); `format` is the client's persist version (starter-plan generation). */
 export type WorkingPlan = { rev: number; updatedAt: number; format: number; json: string };

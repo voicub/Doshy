@@ -3,7 +3,8 @@ import { createPlan } from "@/features/plans/application/active-plan.store";
 import type { Dashboard } from "@/features/plans/domain/dashboard.model";
 import { countsText } from "@/features/plans/domain/plan-labels.utils";
 import type { Cmd } from "./paletteCommands";
-import { copyPlanLink, goToPlan, say, type PlansIntent } from "./planUi";
+import { copyPlanLink, goToPlan, say } from "@/features/plans/application/plan-ui.store";
+import type { PlansIntent } from "@/features/plans/domain/plans-intent.model";
 
 type Ctx = { list: Dashboard[] | null; activeId: number | null; onPlans: (intent?: PlansIntent) => void; showPlans: () => void };
 

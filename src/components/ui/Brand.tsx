@@ -2,7 +2,7 @@
 
 import { useHomeLabel } from '@/features/homes/application/homes.store';
 import PlanSwitcher from '@/features/plans/presentation/plan-switcher';
-import type { PlansIntent } from './planUi';
+import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 import './Brand.css';
 import './homeChip.css';
 

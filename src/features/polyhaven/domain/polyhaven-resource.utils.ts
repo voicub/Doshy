@@ -1,5 +1,5 @@
 import { sha256Hex } from '@/core/utils/sha256.utils';
-import type { PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
+import type { PhItem } from './polyhaven.utils';
 
 /** The preview picture's address on this server (kept by the browser and by the server's disk cache). */
 export const thumbSrc = (item: Pick<PhItem, 'id' | 'v'>, size: 128 | 256 = 256): string =>

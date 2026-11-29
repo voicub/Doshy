@@ -16,7 +16,7 @@ import { OpenChip } from "./StatusChips";
 import { PlanChip } from "@/features/plans/presentation/plan-switcher";
 import { PressureStripItem } from "./PressureBits";
 import { WEATHER_ICON } from "./TelemetryBar";
-import "./compactChrome.css";
+import "@/core/components/ui/compact-chrome.css";
 import "./homeChip.css";
 
 const STATUS_TEXT: Record<HaStatus, string> = { loading: "linking", online: "online", offline: "offline" };

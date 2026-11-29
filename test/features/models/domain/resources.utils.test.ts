@@ -6,7 +6,7 @@ import {
   maxBytesOf,
   parseResourceHead,
 } from '@/features/models/domain/resources.utils';
-import { MAX_FLOOR_PHOTO_BYTES } from '@/lib/floorPhoto';
+import { MAX_FLOOR_PHOTO_BYTES } from '@/features/floor-photo/domain/floor-photo.model';
 
 const refused = (status: number, code: string) => expect.objectContaining({ status, code });
 const model = (over: Partial<Parameters<typeof checkNewResource>[0]> = {}) => ({

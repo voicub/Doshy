@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeHaState } from '@test/features/devices/domain/ha-state.fixture';
+import { makeHaState } from './ha-state.fixture';
 import {
   makeItem,
   makeOpening,

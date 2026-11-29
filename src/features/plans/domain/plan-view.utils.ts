@@ -1,5 +1,5 @@
 // The 2D plan editor's camera: a centre and a width in metres (the height follows from the canvas aspect). Pure.
-import { areaCorners } from '@/lib/ground';
+import { areaCorners } from '@/features/garden/domain/ground.utils';
 import type { Bounds } from './geometry.utils';
 import type { Plan, Pt, Sel } from './plan.model';
 import type { Box } from '@/core/lib/view-inset.utils';

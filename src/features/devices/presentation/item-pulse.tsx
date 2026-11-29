@@ -4,9 +4,10 @@ import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useEffect, useRef, useState } from 'react';
 import type { Mesh, MeshBasicMaterial } from 'three';
 import { useStore } from '@/features/plans/application/plans.store';
-import { BoxEdges, CYAN, boxOf } from '@/components/scene/edit/Outlines';
+import { BoxEdges, CYAN } from '@/features/plan-editor/presentation/edit/outlines';
+import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
 import { useItemFocus } from '@/features/devices/application/item-focus.store';
-import { useReducedMotion } from '@/components/scene/motion';
+import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 
 const PING_S = 1.3; // seconds per expanding ring
 const PINGS = 2;

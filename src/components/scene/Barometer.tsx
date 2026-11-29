@@ -5,7 +5,7 @@ import { CanvasTexture, MathUtils, SRGBColorSpace, type Group } from "three";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { DIAL, dialAngle, entityHpa, type PressureEntity } from "@/lib/pressure";
 import { useKnobs, useQuality } from "@/core/lib/quality.store";
-import { useReducedMotion } from "./motion";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 
 const INK = "#302d26";
 const PAPER = "#f4ecd9";

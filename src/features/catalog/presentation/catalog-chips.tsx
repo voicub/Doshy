@@ -1,7 +1,7 @@
 'use client';
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { useState, type ReactNode } from 'react';
-import { CAR_BODY_TYPES } from '@/lib/cars';
+import { CAR_BODY_TYPES } from '@/features/cars/domain/cars.utils';
 import {
   SIZES,
   type CatalogFilter,

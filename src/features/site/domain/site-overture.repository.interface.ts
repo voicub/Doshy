@@ -1,5 +1,5 @@
-import type { OvertureRelease, SavedRelease } from '@/features/site/domain/site-overture.model';
-import type { TileId } from '@/features/site/domain/site-overture.utils';
+import type { OvertureRelease, SavedRelease } from './site-overture.model';
+import type { TileId } from './site-overture.utils';
 
 /** The disk cache of the Overture source: the building tiles (kept a month, 150 MB, oldest first out) and the release that was current last. */
 export interface ISiteOvertureCache {

@@ -18,7 +18,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { useKnobs } from '@/core/lib/quality.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { live } from '@/features/sky/domain/sky-live.runtime';
-import { isOrtho } from '@/components/scene/camera';
+import { isOrtho } from '@/features/scene3d/domain/camera.utils';
 
 const RAIN_COUNT = 4000;
 const RIPPLE_COUNT = 700;

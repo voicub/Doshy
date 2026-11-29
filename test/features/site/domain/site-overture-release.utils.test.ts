@@ -8,7 +8,7 @@ import {
   savedReleaseOf,
   themeCatalogUrl,
 } from '@/features/site/domain/site-overture-release.utils';
-import { ARCHIVE_URL, RELEASE } from '@test/features/site/domain/site-overture-upstream.fixture';
+import { ARCHIVE_URL, RELEASE } from './site-overture-upstream.fixture';
 
 describe('checkedArchiveUrl', () => {
   it('accepts the release archive on both of Overture hosts', () => {

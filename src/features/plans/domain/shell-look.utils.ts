@@ -1,4 +1,4 @@
-// Which procedural PBR texture (src/components/scene/pbr.ts) dresses each wall style and floor kind, how many metres one tile covers and how strong its relief is.
+// Which procedural PBR texture (src/features/scene3d/domain/pbr.utils.ts) dresses each wall style and floor kind, how many metres one tile covers and how strong its relief is.
 // A style missing here keeps today's flat voxel texture at every quality tier (glass, fences, hedges, artificial turf's cousins...).
 import type { PbrKind } from '@/features/polyhaven/domain/materials-pbr.utils';
 import type { TileOpts } from '@/features/polyhaven/domain/pbr-tiles.utils';
@@ -15,7 +15,7 @@ export type Surface = {
   swap?: boolean;
   /** Relief strength of the normal map (1 = as authored). */
   bump?: number;
-  /** Colour map is the striped wallpaper pattern (src/components/scene/shellMaterials.ts) instead of the PBR texture's own. */
+  /** Colour map is the striped wallpaper pattern (src/features/scene3d/domain/shell-materials.utils.ts) instead of the PBR texture's own. */
   stripes?: true;
 };
 

@@ -9,7 +9,7 @@ import { CERAMIC, MATT, WOOD, b, cy, turned } from '@/features/catalog/domain/pa
 
 /**
  * The older plant kinds (ids dc_plant_*, dc_ceiling_hanging_plant, plus the three in other catalog files: kt_plant_trailing, of_wall_plant, FEJKA plant):
- * a turned pot and one procedural plant (src/lib/vegPlants.ts) instead of boxes and spheres. Sizes (w, d, h) are frozen: saved plans keep every piece where it was.
+ * a turned pot and one procedural plant (src/features/vegetation/domain/veg-plants.utils.ts) instead of boxes and spheres. Sizes (w, d, h) are frozen: saved plans keep every piece where it was.
  * The pot and plant helpers are shared with the new pl_ kinds (src/features/catalog/domain/catalog-plants.utils.ts).
  */
 const TERRA = '#b8683f';

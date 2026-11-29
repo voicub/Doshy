@@ -3,10 +3,10 @@ import { useShallow } from 'zustand/react/shallow';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { readInputs, type SkyInputs } from '@/lib/liveSky';
 import { skyFromInputs, type SkyState } from '@/features/sky/domain/sky.utils';
-import { useSkySettings } from '@/features/sky/application/sky-settings.store';
+import { useSkySettings } from './sky-settings.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import { dateOfDay } from '@/lib/seasonYear';
-import { useSeasonPreview } from '@/lib/seasonPreview';
+import { dateOfDay } from '@/features/vegetation/domain/season-year.utils';
+import { useSeasonPreview } from '@/features/vegetation/application/season-preview.store';
 import { usePressure } from '@/lib/usePressure';
 
 // Many components call useSky for the same states object: read it once, not once per component.

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, type RefObject } from 'react';
 import { insetOf } from '@/core/lib/view-inset.utils';
-import { useInsets } from '@/components/scene/edit/insetStore';
+import { useInsets } from '@/features/plan-editor/application/inset.store';
 
 /** Tells the 3D view how much of the canvas this sheet covers (a right edge in landscape, the bottom in portrait), so the scene stays centred in what is left. Clears itself when the sheet goes or `on` is false. */
 export default function useReportInset(ref: RefObject<HTMLElement | null>, on = true) {

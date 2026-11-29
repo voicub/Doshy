@@ -14,22 +14,22 @@ import { SiteTerrainUseCase } from '@/features/site/data/site-terrain.usecase';
 import { SiteTileGateway } from '@/features/site/data/site-tile.gateway';
 import { SiteTileRepository } from '@/features/site/data/site-tile.repository';
 import { SiteTileUseCase } from '@/features/site/data/site-tile.usecase';
-import type { ISiteDataGateway } from '@/features/site/domain/site-data.gateway.interface';
-import type { ISiteDataCache } from '@/features/site/domain/site-data.repository.interface';
-import type { ISiteDataUseCase } from '@/features/site/domain/site-data.usecase.interface';
-import type { ISiteCityGateway } from '@/features/site/domain/site-city.gateway.interface';
-import type { ISiteCityCache } from '@/features/site/domain/site-city.repository.interface';
-import type { ISiteCityUseCase } from '@/features/site/domain/site-city.usecase.interface';
-import type { ISiteOvertureGateway } from '@/features/site/domain/site-overture.gateway.interface';
-import type { ISiteOvertureCache } from '@/features/site/domain/site-overture.repository.interface';
-import type { ISiteOvertureUseCase } from '@/features/site/domain/site-overture.usecase.interface';
-import type { ISiteTerrainTileGateway } from '@/features/site/domain/site-terrain-tile.gateway.interface';
-import type { ISiteTerrainTileCache } from '@/features/site/domain/site-terrain-tile.repository.interface';
-import type { ISiteTerrainUseCase } from '@/features/site/domain/site-terrain.usecase.interface';
-import type { ISiteTileGateway } from '@/features/site/domain/site-tile.gateway.interface';
-import type { ISiteTileCache } from '@/features/site/domain/site-tile.repository.interface';
-import type { ISiteTileUseCase } from '@/features/site/domain/site-tile.usecase.interface';
-import { SITE_TYPES } from '@/features/site/domain/site.types';
+import type { ISiteDataGateway } from './site-data.gateway.interface';
+import type { ISiteDataCache } from './site-data.repository.interface';
+import type { ISiteDataUseCase } from './site-data.usecase.interface';
+import type { ISiteCityGateway } from './site-city.gateway.interface';
+import type { ISiteCityCache } from './site-city.repository.interface';
+import type { ISiteCityUseCase } from './site-city.usecase.interface';
+import type { ISiteOvertureGateway } from './site-overture.gateway.interface';
+import type { ISiteOvertureCache } from './site-overture.repository.interface';
+import type { ISiteOvertureUseCase } from './site-overture.usecase.interface';
+import type { ISiteTerrainTileGateway } from './site-terrain-tile.gateway.interface';
+import type { ISiteTerrainTileCache } from './site-terrain-tile.repository.interface';
+import type { ISiteTerrainUseCase } from './site-terrain.usecase.interface';
+import type { ISiteTileGateway } from './site-tile.gateway.interface';
+import type { ISiteTileCache } from './site-tile.repository.interface';
+import type { ISiteTileUseCase } from './site-tile.usecase.interface';
+import { SITE_TYPES } from './site.types';
 
 /** Server bindings of the site feature: disk caches, upstream gateways and the use case of each route. */
 export const SiteServerModule = new ContainerModule((options: ContainerModuleLoadOptions) => {

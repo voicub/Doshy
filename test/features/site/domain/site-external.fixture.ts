@@ -1,4 +1,4 @@
-import { makeSiteBuilding } from '@test/features/site/domain/site-data.fixture';
+import { makeSiteBuilding } from './site-data.fixture';
 import type { OvertureAnswer, TerrainAnswer } from '@/features/site/domain/site-external.utils';
 
 /** A valid detailed ground answer: a flat 3 x 3 grid. */

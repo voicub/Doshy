@@ -8,7 +8,7 @@ import { iconOf } from "@/features/devices/domain/device-icons.utils";
 import type { Item } from "@/features/plans/domain/plan.model";
 import MdiGlyph from "@/features/mdi-icons/presentation/mdi-glyph";
 import { useItemIcon } from "@/components/ui/useItemIcon";
-import { Marker } from "./DeclutterLayer";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
 import type { WashLive } from "@/features/devices/domain/item-live.model";
 import "./WashFx.css";
 

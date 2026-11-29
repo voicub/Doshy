@@ -9,7 +9,7 @@ import MonoLabel from '@/core/components/ui/mono-label';
 import { ReplaceConfirm, TemplateCard } from './new-plan-parts';
 import '@/core/components/ui/plan-cards.css';
 import './new-plan.css';
-import '@/components/ui/compactPanels.css';
+import '@/core/components/ui/compact-panels.css';
 
 /** Start a new building: pick a template, confirm that it replaces the current plan (with a chance to export it first), done. */
 export default function NewPlanPanel({ onClose }: { onClose: () => void }) {

@@ -7,12 +7,11 @@ import { onLevel, planOfLevel } from '@/features/plans/domain/levels.utils';
 import {
   MAX_LEVEL_HEIGHT,
   MIN_LEVEL_HEIGHT,
-  doorSwingBlockers,
-  openingEnd,
-  openingStart,
   overlappingLevels,
   withDefaultLevels,
-} from '@/lib/planOps';
+} from '@/features/plan-editor/domain/plan-ops-levels.utils';
+import { doorSwingBlockers } from '@/features/plan-editor/domain/plan-ops-items.utils';
+import { openingEnd, openingStart } from '@/features/plan-editor/domain/plan-ops-openings.utils';
 import {
   classify,
   corners,
@@ -20,7 +19,7 @@ import {
   hitsWall,
   separation,
   swingHitsFootprint,
-} from '@/lib/placement';
+} from '@/features/plan-editor/domain/placement.utils';
 import { TEMPLATES, footprintArea } from '@/features/catalog/domain/templates.utils';
 import type { Item, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
 

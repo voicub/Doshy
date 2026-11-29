@@ -1,5 +1,5 @@
-import type { Part } from '@/features/catalog/domain/catalog.utils';
-import { fitParts, MAX_PARTS, partHalf } from '@/features/catalog/domain/custom-catalog.utils';
+import type { Part } from './catalog.utils';
+import { fitParts, MAX_PARTS, partHalf } from './custom-catalog.utils';
 
 export type NewShape = 'box' | 'cyl' | 'sph';
 

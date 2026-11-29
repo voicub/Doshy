@@ -4,10 +4,10 @@ import { useStore } from "@/features/plans/application/plans.store";
 import type { Plan, Pt } from "@/features/plans/domain/plan.model";
 import { KINDS, MAX_POINTS, type UtilityLine } from "@/lib/utilities";
 import { hitUtilityLine, snapUtilityPoint, utilityLinesOn } from "@/lib/utilitiesEditor";
-import type { LayerProps } from "./MeasureLayer";
-import { Catcher } from "./MeasureMarks";
-import { useFinishKeys, useLayerPointer } from "./MeasurePointer";
-import { planGrid } from "./planPoint";
+import type { LayerProps } from "@/features/plan-editor/domain/plan-layer.model";
+import { Catcher } from "@/features/plan-editor/presentation/plan-tool-marks";
+import { useFinishKeys, useLayerPointer } from "@/features/plan-editor/application/use-layer-pointer";
+import { planGrid } from "@/features/plan-editor/domain/plan-point.utils";
 import { deleteUtility, finishUtility, useUtilityUi } from "./UtilityUi";
 
 type Grab = { line: UtilityLine; from: Pt; vertex: number | null; start: Plan };

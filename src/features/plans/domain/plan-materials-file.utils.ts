@@ -1,5 +1,5 @@
 // The Poly Haven textures inside a plan file (`materials`: for each texture id its name and its one file as base64), so a plan exported on one install shows its textured
-// floors, walls and ground on another. Same idea and shape as src/lib/planFloorPhotoFile.ts. This is the checking; reading and writing the bytes is src/features/polyhaven/domain/material-file-io.utils.ts.
+// floors, walls and ground on another. Same idea and shape as src/features/floor-photo/domain/plan-floor-photo-file.utils.ts. This is the checking; reading and writing the bytes is src/features/polyhaven/domain/material-file-io.utils.ts.
 // A block is only trusted after it is opened as a texture file (src/features/polyhaven/domain/polyhaven-material.utils.ts) AND its bytes hash to the id the plan names: a file cannot make one id stand for other
 // pictures. Pure.
 import { isRecord } from '@/core/utils/guards.utils';

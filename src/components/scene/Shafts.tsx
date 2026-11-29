@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, type MeshBasicMaterial } from "three";
-import { glowTexture } from "@/lib/textures";
+import { glowTexture } from "@/features/garden/domain/textures.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { live } from "@/features/sky/domain/sky-live.runtime";
 

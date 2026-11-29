@@ -1,6 +1,11 @@
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { WALL_T } from './geometry.utils';
-import { clearWalls, classify, mountOnWall, snapToWalls } from '@/lib/placement';
+import {
+  clearWalls,
+  classify,
+  mountOnWall,
+  snapToWalls,
+} from '@/features/plan-editor/domain/placement.utils';
 import type { FloorKind, Item, Opening, Plan, Room, Wall } from './plan.model';
 import { uid } from '@/core/utils/uid.utils';
 import { applyAdditions } from '@/features/catalog/domain/additions.utils';

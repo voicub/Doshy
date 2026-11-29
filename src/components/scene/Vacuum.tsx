@@ -12,7 +12,7 @@ import { cleaningLine, readVacuumReport } from "@/lib/vacuumReport";
 import { matchRoomName } from "@/lib/ambientNames";
 import { levelIdOf } from "@/features/plans/domain/levels.utils";
 import CleaningRoom from "./AmbientLifeClean";
-import { useReducedMotion } from "./motion";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 
 const DEG = Math.PI / 180;
 const TRAIL_N = 320; // stamps kept

@@ -1,6 +1,6 @@
 // Pure logic of GET /api/site/city (the Vectiler city model): query, tile range, cache key, the child's arguments and environment, and what a run's
 // output means. No fs, no child_process (see site-city.gateway.ts).
-import { SiteError } from '@/features/site/domain/site.errors';
+import { SiteError } from './site.errors';
 import { tileCorner, tileOf } from './geo.utils';
 import {
   CITY_TERRAIN_SUB,

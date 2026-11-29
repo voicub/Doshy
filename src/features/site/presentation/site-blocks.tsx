@@ -16,7 +16,7 @@ import {
 } from '@/features/site/domain/site.model';
 import { RADIUS_STEPS, clampRadius } from '@/features/site/domain/site-ui.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import NumField from '@/components/ui/NumField';
+import NumField from '@/core/components/ui/num-field';
 import { Block } from './site-bits';
 
 const LAYERS: { key: keyof SiteLayers; label: string; icon: ReactNode }[] = [

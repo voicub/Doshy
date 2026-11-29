@@ -1,4 +1,4 @@
-// Procedural, seamlessly tiling surface patterns for the PBR textures (src/components/scene/pbr.ts uploads them). Pure and deterministic: a recipe turns a point
+// Procedural, seamlessly tiling surface patterns for the PBR textures (src/features/scene3d/domain/pbr.utils.ts uploads them). Pure and deterministic: a recipe turns a point
 // (u, v in 0..1, one tile) into a height, a brightness, a roughness and optionally a warm/cool hue shift; a job fills a whole tile in time slices (so a 512 px
 // texture never blocks a frame for long), then derives the normal map from the heights and rescales colour and roughness to the shared means (ALBEDO_MEAN,
 // ROUGH_MEAN) so the part colour stays the albedo. Every noise is periodic (a whole number of cells per tile), so tiles meet at their edges. Row y = v (row 0 is

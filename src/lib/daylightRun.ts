@@ -14,7 +14,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 /** The floor of a room as rows of square cells. `mask` is 1 where a cell centre lies on the room's floor (an L-shaped room has holes in its bounding box). Row 0 is the north (smallest y). */
 export type Grid = { x0: number; y0: number; cols: number; rows: number; cell: number; z: number; mask: Uint8Array; cells: number };
 
-/** The rectangles of a room: the room, plus its alcoves (the parts that belong to it) that are floor, not door-threshold strips (the same 0.5 m2 rule as src/lib/blueprint.ts roomArea). */
+/** The rectangles of a room: the room, plus its alcoves (the parts that belong to it) that are floor, not door-threshold strips (the same 0.5 m2 rule as src/features/plan-editor/domain/blueprint.utils.ts roomArea). */
 export function roomRects(rooms: readonly Room[], room: Room): Rect[] {
   const host = room.parent ? (rooms.find((r) => r.id === room.parent) ?? room) : room;
   return [host, ...rooms.filter((r) => r.parent === host.id && r.w * r.h >= 0.5)];

@@ -1,6 +1,6 @@
 // The plan's PBR textures (src/features/polyhaven/domain/material-ref.utils.ts): where the references live (`room.floorMaterial`, `wall.material` / `wall.materialB`, a ground area's and a path's
 // `material`), scrubbing them when a plan is loaded, listing the stored textures a plan needs, and the edits the inspectors make. Same job and same rules as
-// src/lib/floorPhoto.ts: every setter gives back the SAME plan when nothing changes (so no empty undo step). Pure.
+// src/features/floor-photo/domain/floor-photo.utils.ts: every setter gives back the SAME plan when nothing changes (so no empty undo step). Pure.
 import { isRecord } from '@/core/utils/guards.utils';
 import {
   MATERIAL_SCALE_M,
@@ -8,11 +8,11 @@ import {
   type MaterialRef,
 } from '@/features/polyhaven/domain/material-ref.utils';
 import type { PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
-import { turnOf } from '@/lib/trace';
+import { turnOf } from '@/features/trace/domain/trace.utils';
 import type { GroundArea, GroundPath, Plan, Room, Wall } from './plan.model';
 
 export type WallFace = 'A' | 'B';
-export type GroundTarget = { type: 'ground' | 'path'; id: string }; // the same shape as src/lib/ground.ts `GroundHit`
+export type GroundTarget = { type: 'ground' | 'path'; id: string }; // the same shape as src/features/garden/domain/ground.utils.ts `GroundHit`
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 

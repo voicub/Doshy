@@ -834,7 +834,8 @@
   "usedBy": [
    "catalog",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/CarCredits.tsx": {
   "feature": "cars",
@@ -846,7 +847,8 @@
   "usedBy": [
    "catalog",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/CarModelFinder.tsx": {
   "feature": "cars",
@@ -857,7 +859,8 @@
   "lines": 209,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/CatalogCard.tsx": {
   "feature": "catalog",
@@ -965,11 +968,12 @@
  "src/components/Editor2D.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/editor2-d.tsx",
+  "newPath": "src/app/_shell/editor-2d.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "composes site, trace and garden pieces with the plan editor: a shell composition",
   "lines": 122,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/EmbedClass.tsx": {
   "feature": "shell",
@@ -1154,15 +1158,16 @@
   "usedBy": []
  },
  "src/components/TopDown.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/top-down.tsx",
+  "feature": "catalog",
+  "layer": "presentation",
+  "newPath": "src/features/catalog/presentation/top-down.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "only the catalog card and pack thumb draw it",
   "lines": 68,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ViewportClass.tsx": {
   "feature": "shell",
@@ -1193,7 +1198,8 @@
   "lines": 109,
   "usedBy": [
    "models"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/catalogDrawer.css": {
   "feature": "catalog",
@@ -1252,22 +1258,24 @@
   ]
  },
  "src/components/inspector/CarPaint.tsx": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/car-paint.tsx",
+  "newPath": "src/features/cars/presentation/car-paint.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 115,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/CarRealModel.tsx": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/car-real-model.tsx",
+  "newPath": "src/features/cars/presentation/car-real-model.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 88,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/CritterOptions.tsx": {
   "feature": "plan-editor",
@@ -1297,13 +1305,14 @@
   "usedBy": []
  },
  "src/components/inspector/FloorPhotoLook.tsx": {
-  "feature": "plan-editor",
+  "feature": "floor-photo",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/floor-photo-look.tsx",
+  "newPath": "src/features/floor-photo/presentation/floor-photo-look.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 55,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/FurnitureInspector.tsx": {
   "feature": "plan-editor",
@@ -1317,24 +1326,26 @@
   ]
  },
  "src/components/inspector/GroundPanel.css": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/ground-panel.css",
+  "newPath": "src/features/garden/presentation/ground-panel.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/GroundPanel.tsx": {
-  "feature": "plan-editor",
-  "layer": "application",
-  "newPath": "src/features/plan-editor/application/ground-panel.store.tsx",
+  "feature": "garden",
+  "layer": "presentation",
+  "newPath": "src/features/garden/presentation/ground-panel.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 192,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/inspector/IconPicker.tsx": {
   "feature": "plan-editor",
@@ -1346,24 +1357,26 @@
   "usedBy": []
  },
  "src/components/inspector/LinesPanel.css": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/lines-panel.css",
+  "newPath": "src/features/garden/presentation/lines-panel.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 10,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/LinesPanel.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/lines-panel.tsx",
+  "newPath": "src/features/garden/presentation/lines-panel.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 108,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/inspector/LinkInspector.tsx": {
   "feature": "plan-editor",
@@ -1436,23 +1449,25 @@
  },
  "src/components/inspector/PlanInspector.tsx": {
   "feature": "plan-editor",
-  "layer": "application",
-  "newPath": "src/features/plan-editor/application/plan-inspector.store.tsx",
+  "layer": "presentation",
+  "newPath": "src/features/plan-editor/presentation/plan-inspector.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 250,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/inspector/PlateFitPanel.tsx": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/plate-fit-panel.tsx",
+  "newPath": "src/features/cars/presentation/plate-fit-panel.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 136,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/PlugLink.css": {
   "feature": "plan-editor",
@@ -1473,13 +1488,14 @@
   "usedBy": []
  },
  "src/components/inspector/RailingStyle.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/railing-style.tsx",
+  "newPath": "src/features/garden/presentation/railing-style.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 49,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/RoomItems.css": {
   "feature": "plan-editor",
@@ -1492,12 +1508,13 @@
  },
  "src/components/inspector/RoomItems.tsx": {
   "feature": "plan-editor",
-  "layer": "application",
-  "newPath": "src/features/plan-editor/application/room-items.store.tsx",
+  "layer": "presentation",
+  "newPath": "src/features/plan-editor/presentation/room-items.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 91,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/SecurityOptions.tsx": {
   "feature": "plan-editor",
@@ -1545,40 +1562,44 @@
   "usedBy": []
  },
  "src/components/inspector/carModel.css": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/car-model.css",
+  "newPath": "src/features/cars/presentation/car-model.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 21,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/carPaint.css": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/car-paint.css",
+  "newPath": "src/features/cars/presentation/car-paint.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 8,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/carPlate.css": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/car-plate.css",
+  "newPath": "src/features/cars/presentation/car-plate.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 19,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/closeInspector.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/close-inspector.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/close-inspector.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 10,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/compactInspector.css": {
   "feature": "plan-editor",
@@ -1653,22 +1674,24 @@
   "usedBy": []
  },
  "src/components/inspector/plateFit.css": {
-  "feature": "plan-editor",
+  "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/plate-fit.css",
+  "newPath": "src/features/cars/presentation/plate-fit.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "car panels belong to cars (reassigned in wave 2)",
   "lines": 34,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/railingStyle.css": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/railing-style.css",
+  "newPath": "src/features/garden/presentation/railing-style.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 4,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/securityOptions.css": {
   "feature": "plan-editor",
@@ -1682,11 +1705,12 @@
  "src/components/inspector/shared.tsx": {
   "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/shared.tsx",
+  "newPath": "src/features/plan-editor/presentation/inspector-shared.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 33,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/lazyPanels.ts": {
   "feature": "shell",
@@ -1797,13 +1821,14 @@
   "usedBy": []
  },
  "src/components/plan/GroundMark.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/ground-mark.tsx",
+  "newPath": "src/features/garden/presentation/ground-mark.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 150,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/HallwayMark.tsx": {
   "feature": "plan-editor",
@@ -1815,33 +1840,36 @@
   "usedBy": []
  },
  "src/components/plan/LampMarks.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/lamp-marks.tsx",
+  "newPath": "src/features/garden/presentation/lamp-marks.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/LineKindIcon.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/line-kind-icon.tsx",
+  "newPath": "src/features/garden/presentation/line-kind-icon.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 133,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/LinesDraft.tsx": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/lines-draft.tsx",
+  "newPath": "src/features/garden/presentation/lines-draft.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 63,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/MeasureBar.tsx": {
   "feature": "measure",
@@ -1852,7 +1880,8 @@
   "lines": 92,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/MeasureBarFit.tsx": {
   "feature": "measure",
@@ -1861,7 +1890,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 98,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/MeasureFit.tsx": {
   "feature": "measure",
@@ -1870,7 +1900,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 143,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/MeasureLabels.tsx": {
   "feature": "measure",
@@ -1881,7 +1912,8 @@
   "lines": 32,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/MeasureLayer.tsx": {
   "feature": "measure",
@@ -1893,31 +1925,34 @@
   "usedBy": [
    "plan-editor",
    "utilities"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/MeasureMarks.tsx": {
-  "feature": "measure",
+  "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/measure/presentation/measure-marks.tsx",
+  "newPath": "src/features/plan-editor/presentation/plan-tool-marks.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 67,
   "usedBy": [
    "plan-editor",
    "utilities"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/MeasurePointer.ts": {
-  "feature": "measure",
-  "layer": "presentation",
-  "newPath": "src/features/measure/presentation/measure-pointer.ts",
+  "feature": "plan-editor",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/use-layer-pointer.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 158,
   "usedBy": [
    "plan-editor",
    "utilities"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/MeasureToggles.tsx": {
   "feature": "measure",
@@ -1928,7 +1963,8 @@
   "lines": 33,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/OpeningMark.tsx": {
   "feature": "plan-editor",
@@ -2052,7 +2088,8 @@
   "lines": 25,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/TraceCalibrate.tsx": {
   "feature": "trace",
@@ -2061,7 +2098,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 80,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceHandles.tsx": {
   "feature": "trace",
@@ -2070,7 +2108,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 78,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceLayer.tsx": {
   "feature": "trace",
@@ -2081,7 +2120,8 @@
   "lines": 72,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/TracePanel.tsx": {
   "feature": "trace",
@@ -2092,7 +2132,8 @@
   "lines": 56,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/TracePick.tsx": {
   "feature": "trace",
@@ -2101,7 +2142,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 101,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TracePlace.tsx": {
   "feature": "trace",
@@ -2110,7 +2152,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 62,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceScale.tsx": {
   "feature": "trace",
@@ -2119,7 +2162,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 62,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceShow.tsx": {
   "feature": "trace",
@@ -2128,7 +2172,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 66,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceSuggestions.tsx": {
   "feature": "trace",
@@ -2137,7 +2182,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 65,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/TraceWalls.tsx": {
   "feature": "trace",
@@ -2146,7 +2192,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 87,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/UtilityBar.tsx": {
   "feature": "utilities",
@@ -2212,52 +2259,57 @@
  },
  "src/components/plan/dragMove.ts": {
   "feature": "plan-editor",
-  "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/drag-move.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/drag-move.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 144,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/fitUi.ts": {
-  "feature": "plan-editor",
+  "feature": "measure",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/fit-ui.store.ts",
+  "newPath": "src/features/measure/application/fit-ui.store.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "fit tool belongs to measure",
   "lines": 43,
   "usedBy": [
    "measure"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/grabs.ts": {
   "feature": "plan-editor",
-  "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/grabs.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/grabs.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 99,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/groundTool.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/ground-tool.store.ts",
+  "newPath": "src/features/garden/application/ground-tool.store.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 79,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/groundUi.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/ground-ui.store.ts",
+  "newPath": "src/features/garden/application/ground-ui.store.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/hit.ts": {
   "feature": "plan-editor",
@@ -2272,44 +2324,48 @@
  },
  "src/components/plan/levelPlan.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/level-plan.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/level-plan.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/lineKindIcon.css": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/line-kind-icon.css",
+  "newPath": "src/features/garden/presentation/line-kind-icon.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 2,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/linesTool.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/lines-tool.store.ts",
+  "newPath": "src/features/garden/application/lines-tool.store.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 77,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/linesUi.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/lines-ui.store.ts",
+  "newPath": "src/features/garden/application/lines-ui.store.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 84,
   "usedBy": [
    "catalog",
    "commands"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/measure.css": {
   "feature": "measure",
@@ -2321,7 +2377,8 @@
   "usedBy": [
    "plan-editor",
    "utilities"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/measureUi.ts": {
   "feature": "measure",
@@ -2330,16 +2387,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 71,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/oneStep.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/one-step.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/one-step.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 11,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/openingKit.tsx": {
   "feature": "plan-editor",
@@ -2379,12 +2438,13 @@
  },
  "src/components/plan/placeWithTool.ts": {
   "feature": "plan-editor",
-  "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/place-with-tool.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/place-with-tool.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 55,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/plan.css": {
   "feature": "plan-editor",
@@ -2422,14 +2482,15 @@
  },
  "src/components/plan/pointerEnv.ts": {
   "feature": "plan-editor",
-  "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/pointer-env.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/pointer-env.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W2Editor2D",
   "lines": 35,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/trace.css": {
   "feature": "trace",
@@ -2438,67 +2499,74 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 34,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/traceAccept.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-accept.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/trace/application/trace-accept.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 29,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/traceDetectRun.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-detect-run.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/trace/data/trace-detect.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 33,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/traceEdit.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-edit.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/trace/application/trace-edit.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 7,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/traceFileIO.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-file-io.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/trace/data/trace-plan-file.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 41,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/traceImage.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-image.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/trace/data/trace-import.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 133,
   "usedBy": [
    "floor-photo"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/traceSnap.ts": {
   "feature": "trace",
-  "layer": "domain",
-  "newPath": "src/features/trace/domain/trace-snap.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/trace/application/trace-snap.selectors.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 19,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/plan/traceSvg.ts": {
   "feature": "trace",
@@ -2507,7 +2575,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 10,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/traceUi.ts": {
   "feature": "trace",
@@ -2516,7 +2585,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 63,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/plan/useGesture.ts": {
   "feature": "plan-editor",
@@ -2639,12 +2709,13 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/annotation-pins.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 80,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Barometer.tsx": {
   "feature": "appliances",
@@ -2661,32 +2732,35 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/box-instances.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 33,
   "usedBy": [
    "garden"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/BuildingHallway.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/building-hallway.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 347,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/CameraFov.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/camera-fov.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 43,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/CarEvRing.tsx": {
   "feature": "cars",
@@ -2697,7 +2771,8 @@
   "lines": 66,
   "usedBy": [
    "energy"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/CarMesh.tsx": {
   "feature": "cars",
@@ -2708,7 +2783,8 @@
   "lines": 87,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/CarModelMesh.tsx": {
   "feature": "cars",
@@ -2719,7 +2795,8 @@
   "lines": 150,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/CarPlate.tsx": {
   "feature": "cars",
@@ -2728,16 +2805,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 59,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/ContactShadows.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/contact-shadows.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 84,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/Critter.tsx": {
   "feature": "ambient",
@@ -2750,44 +2829,25 @@
    "devices"
   ]
  },
- "src/components/scene/DeclutterLayer.tsx": {
-  "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/declutter-layer.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
-  "lines": 598,
-  "usedBy": [
-   "ambient",
-   "appliances",
-   "cars",
-   "devices",
-   "energy",
-   "live",
-   "maintenance",
-   "plan-editor",
-   "presence",
-   "shell"
-  ],
-  "hotspot": true
- },
  "src/components/scene/DoorLeafDetail.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/door-leaf-detail.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 86,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/DoorStyles.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/door-styles.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 495,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/Dust.tsx": {
   "feature": "ambient",
@@ -2820,7 +2880,8 @@
   "lines": 92,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Flows.tsx": {
   "feature": "live",
@@ -2842,7 +2903,8 @@
   "lines": 45,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/FoliageInstances.tsx": {
   "feature": "vegetation",
@@ -2854,7 +2916,8 @@
   "usedBy": [
    "scene3d",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/FoliagePart.tsx": {
   "feature": "vegetation",
@@ -2865,38 +2928,42 @@
   "lines": 25,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/FootprintHalo.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/footprint-halo.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 51,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Foundation.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/foundation.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 213,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/FrameDriver.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/frame-driver.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 104,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/GardenGround.tsx": {
   "feature": "garden",
@@ -2907,18 +2974,20 @@
   "lines": 64,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/GlStatus.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/gl-status.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 41,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Godrays.tsx": {
   "feature": "daylight",
@@ -2934,11 +3003,12 @@
  "src/components/scene/GradeEffect.ts": {
   "feature": "scene3d",
   "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/grade-effect.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "newPath": "src/features/scene3d/presentation/grade-effect.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 69,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/GroundAreas.tsx": {
   "feature": "garden",
@@ -2949,7 +3019,8 @@
   "lines": 140,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/HdriEnv.tsx": {
   "feature": "polyhaven",
@@ -3010,12 +3081,13 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/levels.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 134,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/LiveLayers.tsx": {
   "feature": "live",
@@ -3030,14 +3102,15 @@
  },
  "src/components/scene/Look.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/look.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/look.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 123,
   "usedBy": [
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/MaintenanceMarkers.tsx": {
   "feature": "maintenance",
@@ -3054,12 +3127,13 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/model-mesh.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 40,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/NightSky.tsx": {
   "feature": "sky",
@@ -3087,10 +3161,11 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/opening-mesh.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 324,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/PipesLayer.tsx": {
   "feature": "utilities",
@@ -3107,13 +3182,14 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/post-fx.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 104,
   "usedBy": [
    "cars",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/PresenceAvatar.tsx": {
   "feature": "presence",
@@ -3139,23 +3215,25 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/quality-governor.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 34,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/Rig.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/rig.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 277,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/RoadDetails.tsx": {
   "feature": "site",
@@ -3173,43 +3251,47 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/roof.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 75,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/RoomFloor.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/room-floor.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 135,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/Scatter.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/scatter.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 108,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SceneHtml.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/scene-html.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 65,
   "usedBy": [
    "devices",
    "live",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SeasonalFx.tsx": {
   "feature": "vegetation",
@@ -3220,7 +3302,8 @@
   "lines": 15,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SensorFx.css": {
   "feature": "live",
@@ -3257,10 +3340,11 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/sill-trim.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 29,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/SkyBackdrop.tsx": {
   "feature": "sky",
@@ -3326,12 +3410,13 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/studio-floor.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 133,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/SunHeat.tsx": {
   "feature": "daylight",
@@ -3359,19 +3444,21 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/wall-mesh.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 235,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/WallTrims.tsx": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/wall-trims.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 35,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/WashFx.css": {
   "feature": "appliances",
@@ -3397,26 +3484,28 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/window-styles.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 350,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/annotationPins.css": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/annotation-pins.css",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 3,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/camera.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/camera.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/camera.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 5,
   "usedBy": [
    "other",
@@ -3426,48 +3515,53 @@
    "vegetation",
    "walkthrough"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/scene/carMaterials.ts": {
   "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/cars/presentation/car-materials.ts",
+  "newPath": "src/features/cars/presentation/car-materials.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 47,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/declutter.css": {
   "feature": "scene3d",
   "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/declutter.css",
-  "confidence": "medium",
-  "reason": "name rule",
+  "newPath": "src/features/scene3d/presentation/declutter-layer.css",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 49,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/declutterState.ts": {
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/declutter-state.store.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 12,
   "usedBy": [
    "live",
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/devProbe.ts": {
   "feature": "scene3d",
-  "layer": "domain",
-  "newPath": "src/features/scene3d/domain/dev-probe.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "presentation",
+  "newPath": "src/features/scene3d/presentation/dev-probe.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 13,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/CameraPresets.tsx": {
   "feature": "plan-editor",
@@ -3476,7 +3570,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 90,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/Controller.tsx": {
   "feature": "plan-editor",
@@ -3487,7 +3582,8 @@
   "lines": 208,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/EditOverlay.tsx": {
   "feature": "plan-editor",
@@ -3498,7 +3594,8 @@
   "lines": 65,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/FlowPanel.tsx": {
   "feature": "plan-editor",
@@ -3507,18 +3604,20 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 292,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/FurnitureEditor3D.tsx": {
   "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/edit/furniture-editor3-d.tsx",
+  "newPath": "src/features/plan-editor/presentation/edit/furniture-editor-3d.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 40,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/Ghost.tsx": {
   "feature": "plan-editor",
@@ -3527,7 +3626,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 38,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/Gizmos.tsx": {
   "feature": "plan-editor",
@@ -3536,7 +3636,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 100,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/HaMarkers.tsx": {
   "feature": "plan-editor",
@@ -3545,7 +3646,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 72,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/Highlights.tsx": {
   "feature": "plan-editor",
@@ -3554,7 +3656,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 158,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/Outlines.tsx": {
   "feature": "plan-editor",
@@ -3568,7 +3671,8 @@
    "devices",
    "live",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/PaintPicker.tsx": {
   "feature": "plan-editor",
@@ -3577,7 +3681,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 142,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/PickOverlay.tsx": {
   "feature": "plan-editor",
@@ -3586,7 +3691,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 95,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/Proxies.tsx": {
   "feature": "plan-editor",
@@ -3595,7 +3701,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 65,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/QuickToolbar.tsx": {
   "feature": "plan-editor",
@@ -3606,7 +3713,8 @@
   "lines": 93,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/SelectionPicker.tsx": {
   "feature": "plan-editor",
@@ -3617,16 +3725,18 @@
   "lines": 30,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/SelectionScreen.tsx": {
   "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/edit/selection-screen.screen.tsx",
+  "newPath": "src/features/plan-editor/presentation/edit/selection-screen.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 48,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/ViewInset.tsx": {
   "feature": "plan-editor",
@@ -3635,43 +3745,48 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 74,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/controllerCtx.ts": {
   "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/edit/controller-ctx.ts",
+  "newPath": "src/features/plan-editor/presentation/edit/controller-ctx.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 104,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/controllerGesture.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/controller-gesture.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/plan-editor/presentation/edit/controller-gesture.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 196,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/controllerPick.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/controller-pick.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/plan-editor/presentation/edit/controller-pick.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 132,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/controllerPlace.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/controller-place.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/plan-editor/presentation/edit/controller-place.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 79,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/edit.css": {
   "feature": "plan-editor",
@@ -3682,7 +3797,8 @@
   "lines": 28,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/editStore.ts": {
   "feature": "plan-editor",
@@ -3695,7 +3811,8 @@
    "catalog",
    "devices",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/flowPanel.css": {
   "feature": "plan-editor",
@@ -3704,7 +3821,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 31,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/flowUi.ts": {
   "feature": "plan-editor",
@@ -3717,7 +3835,8 @@
    "devices",
    "live",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/insetStore.ts": {
   "feature": "plan-editor",
@@ -3728,18 +3847,20 @@
   "lines": 29,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/itemOps.ts": {
   "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/item-ops.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/plan-editor/application/item-ops.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 75,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/pick.css": {
   "feature": "plan-editor",
@@ -3748,16 +3869,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/pick.ts": {
   "feature": "plan-editor",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/edit/pick.ts",
+  "newPath": "src/features/plan-editor/presentation/edit/pick.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 43,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/pickBridge.ts": {
   "feature": "plan-editor",
@@ -3768,7 +3891,8 @@
   "lines": 7,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/pickIndex.ts": {
   "feature": "plan-editor",
@@ -3777,7 +3901,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 31,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/pickInfo.ts": {
   "feature": "plan-editor",
@@ -3786,7 +3911,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 20,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/place.ts": {
   "feature": "plan-editor",
@@ -3795,7 +3921,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 57,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/pointerKind.ts": {
   "feature": "plan-editor",
@@ -3804,7 +3931,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 3,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/quick.css": {
   "feature": "plan-editor",
@@ -3813,7 +3941,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/useForceCutaway.ts": {
   "feature": "plan-editor",
@@ -3822,7 +3951,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 23,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/edit/useFreeArea.ts": {
   "feature": "plan-editor",
@@ -3833,7 +3963,8 @@
   "lines": 51,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/edit/useFurnitureKeys.ts": {
   "feature": "plan-editor",
@@ -3842,7 +3973,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 101,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/energyFlow.css": {
   "feature": "energy",
@@ -3859,34 +3991,37 @@
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/facing-state.store.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 118,
   "usedBy": [
    "devices",
    "shell",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/floorPhotoTextures.ts": {
   "feature": "floor-photo",
-  "layer": "presentation",
-  "newPath": "src/features/floor-photo/presentation/floor-photo-textures.ts",
+  "layer": "application",
+  "newPath": "src/features/floor-photo/application/floor-photo-textures.registry.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 111,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/floorPhotoUv.ts": {
   "feature": "floor-photo",
-  "layer": "presentation",
-  "newPath": "src/features/floor-photo/presentation/floor-photo-uv.ts",
+  "layer": "application",
+  "newPath": "src/features/floor-photo/application/use-photo-uv.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/flows.css": {
   "feature": "live",
@@ -3902,11 +4037,12 @@
  "src/components/scene/foliageAtlas.ts": {
   "feature": "vegetation",
   "layer": "presentation",
-  "newPath": "src/features/vegetation/presentation/foliage-atlas.ts",
+  "newPath": "src/features/vegetation/presentation/foliage-atlas.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 258,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageAtlasKit.ts": {
   "feature": "vegetation",
@@ -3915,7 +4051,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 63,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageAtlasLeaf.ts": {
   "feature": "vegetation",
@@ -3924,7 +4061,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 109,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageAtlasPlants.ts": {
   "feature": "vegetation",
@@ -3933,7 +4071,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 301,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageAtlasPlants2.ts": {
   "feature": "vegetation",
@@ -3942,7 +4081,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 350,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageAtlasTrees.ts": {
   "feature": "vegetation",
@@ -3951,34 +4091,38 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 346,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageLookApply.ts": {
   "feature": "vegetation",
-  "layer": "domain",
-  "newPath": "src/features/vegetation/domain/foliage-look-apply.utils.ts",
+  "layer": "presentation",
+  "newPath": "src/features/vegetation/presentation/foliage-look-apply.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/foliageMaterial.ts": {
   "feature": "vegetation",
   "layer": "presentation",
-  "newPath": "src/features/vegetation/presentation/foliage-material.ts",
+  "newPath": "src/features/vegetation/presentation/foliage-material.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 253,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/glStatus.css": {
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/gl-status.css",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 9,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/godraysPatch.ts": {
   "feature": "daylight",
@@ -3999,7 +4143,8 @@
   "usedBy": [
    "scene3d",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/hdriBuild.ts": {
   "feature": "polyhaven",
@@ -4026,32 +4171,35 @@
  "src/components/scene/holedSlab.ts": {
   "feature": "scene3d",
   "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/holed-slab.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "newPath": "src/features/scene3d/presentation/use-holed-slab.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/hudInset.ts": {
   "feature": "scene3d",
-  "layer": "domain",
-  "newPath": "src/features/scene3d/domain/hud-inset.utils.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "presentation",
+  "newPath": "src/features/scene3d/presentation/hud-inset.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 38,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/isoState.ts": {
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/iso-state.store.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 67,
   "usedBy": [
    "ambient",
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/itemDrive.ts": {
   "feature": "devices",
@@ -4123,10 +4271,10 @@
  },
  "src/components/scene/levelState.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/level-state.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "application",
+  "newPath": "src/features/scene3d/application/use-level.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 42,
   "usedBy": [
    "ambient",
@@ -4139,23 +4287,24 @@
    "presence",
    "utilities"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/scene/materialTextures.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/material-textures.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "application",
+  "newPath": "src/features/scene3d/application/material-textures.runtime.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 133,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/motion.ts": {
-  "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/motion.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "feature": "core",
+  "layer": "core",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 14,
   "usedBy": [
    "alerts",
@@ -4174,7 +4323,9 @@
    "vegetation",
    "walkthrough"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true,
+  "newPath": "src/core/hooks/use-reduced-motion.ts"
  },
  "src/components/scene/nightSkyShader.ts": {
   "feature": "sky",
@@ -4190,10 +4341,11 @@
   "feature": "scene3d",
   "layer": "presentation",
   "newPath": "src/features/scene3d/presentation/opening-parts.tsx",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 247,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/partGeometry.ts": {
   "feature": "catalog",
@@ -4226,38 +4378,41 @@
  },
  "src/components/scene/pbr.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/pbr.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/pbr.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 177,
   "usedBy": [
    "catalog",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/plateTexture.ts": {
   "feature": "cars",
   "layer": "presentation",
-  "newPath": "src/features/cars/presentation/plate-texture.ts",
+  "newPath": "src/features/cars/presentation/plate-texture.utils.ts",
   "confidence": "high",
   "reason": "number plates belong with the cars (reviewed by W1Catalog)",
   "lines": 38,
   "usedBy": [
    "cars"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/pointShadow.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/point-shadow.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/point-shadow.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 50,
   "usedBy": [
    "catalog",
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/presence.css": {
   "feature": "presence",
@@ -4284,7 +4439,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 167,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/HolidayDecor.tsx": {
   "feature": "vegetation",
@@ -4295,7 +4451,8 @@
   "lines": 52,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/season/SeasonGarden.tsx": {
   "feature": "vegetation",
@@ -4306,7 +4463,8 @@
   "lines": 135,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/season/Sparks.tsx": {
   "feature": "vegetation",
@@ -4315,16 +4473,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 102,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/anchors.ts": {
   "feature": "vegetation",
   "layer": "domain",
-  "newPath": "src/features/vegetation/domain/anchors.utils.ts",
+  "newPath": "src/features/vegetation/domain/season-anchors.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 64,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/decor/DecorBatch.tsx": {
   "feature": "vegetation",
@@ -4333,65 +4493,72 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 138,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/decor/Effects.tsx": {
   "feature": "vegetation",
   "layer": "presentation",
-  "newPath": "src/features/vegetation/presentation/season/decor/effects.tsx",
+  "newPath": "src/features/vegetation/presentation/season/decor/decor-effects.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 197,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/decor/batch.ts": {
   "feature": "vegetation",
   "layer": "domain",
-  "newPath": "src/features/vegetation/domain/batch.utils.ts",
+  "newPath": "src/features/vegetation/domain/season-decor-batch.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 43,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/decor/builders.ts": {
   "feature": "vegetation",
   "layer": "domain",
-  "newPath": "src/features/vegetation/domain/builders.utils.ts",
+  "newPath": "src/features/vegetation/domain/season-decor-builders.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 319,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/season/layout.ts": {
   "feature": "vegetation",
   "layer": "domain",
-  "newPath": "src/features/vegetation/domain/layout.utils.ts",
+  "newPath": "src/features/vegetation/domain/season-layout.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 222,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/shellGeometry.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/shell-geometry.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/shell-geometry.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 51,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/scene/shellMaterials.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/shell-materials.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/shell-materials.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 69,
   "usedBy": [
    "floor-photo",
    "garden",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/site/SiteBuildings.tsx": {
   "feature": "site",
@@ -4569,29 +4736,32 @@
   "lines": 53,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/useFramePaused.ts": {
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/use-frame-paused.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 21,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/useFrameWatchdog.ts": {
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/use-frame-watchdog.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 39,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/useItemFrame.ts": {
   "feature": "devices",
@@ -4622,17 +4792,18 @@
   "feature": "scene3d",
   "layer": "application",
   "newPath": "src/features/scene3d/application/use-material-look.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 59,
   "usedBy": [
    "garden"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/useWet.ts": {
-  "feature": "vegetation",
-  "layer": "application",
-  "newPath": "src/features/vegetation/application/use-wet.ts",
+  "feature": "weather",
+  "layer": "presentation",
+  "newPath": "src/features/weather/presentation/use-wet.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 25,
@@ -4640,7 +4811,8 @@
    "garden",
    "scene3d",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/scene/walk/WalkCeiling.tsx": {
   "feature": "walkthrough",
@@ -4700,12 +4872,13 @@
  },
  "src/components/scene/wallOrbit.ts": {
   "feature": "scene3d",
-  "layer": "presentation",
-  "newPath": "src/features/scene3d/presentation/wall-orbit.ts",
-  "confidence": "medium",
-  "reason": "name rule",
+  "layer": "domain",
+  "newPath": "src/features/scene3d/domain/wall-orbit.utils.ts",
+  "confidence": "high",
+  "reason": "reviewed in wave 2",
   "lines": 26,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/screensaver.css": {
   "feature": "shell",
@@ -5394,7 +5567,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 113,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/FloorPhotoMaker.css": {
   "feature": "floor-photo",
@@ -5403,7 +5577,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 32,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/FloorPhotoMaker.tsx": {
   "feature": "floor-photo",
@@ -5414,7 +5589,8 @@
   "lines": 201,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/GraphicsNotice.tsx": {
   "feature": "core",
@@ -5887,17 +6063,18 @@
   "usedBy": []
  },
  "src/components/ui/NumField.tsx": {
-  "feature": "plan-editor",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/num-field.tsx",
+  "newPath": "src/core/components/ui/num-field.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number field used by core, site and trace: undo grouping goes through IEditHistory",
   "lines": 166,
   "usedBy": [
    "catalog",
    "site",
    "trace"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/OfflineChip.tsx": {
   "feature": "offline",
@@ -6303,23 +6480,25 @@
   "feature": "vegetation",
   "layer": "presentation",
   "newPath": "src/features/vegetation/presentation/season-controls.tsx",
-  "confidence": "low",
+  "confidence": "high",
   "reason": "import graph (2/5 neighbours)",
   "lines": 77,
   "usedBy": [
    "live"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SeasonPreview.tsx": {
   "feature": "vegetation",
   "layer": "presentation",
   "newPath": "src/features/vegetation/presentation/season-preview.tsx",
-  "confidence": "low",
+  "confidence": "high",
   "reason": "import graph (3/6 neighbours)",
   "lines": 40,
   "usedBy": [
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/ShareHost.tsx": {
   "feature": "sharing",
@@ -6934,41 +7113,44 @@
   "usedBy": []
  },
  "src/components/ui/compactChrome.css": {
-  "feature": "plan-editor",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/compact-chrome.css",
+  "newPath": "src/core/components/ui/compact-chrome.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "shared compact layout css",
   "lines": 220,
   "usedBy": [
    "commands",
    "energy",
    "wall-display"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/compactLink.css": {
-  "feature": "plan-editor",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/compact-link.css",
+  "newPath": "src/core/components/ui/compact-link.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "shared compact layout css",
   "lines": 82,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/compactPanels.css": {
-  "feature": "plan-editor",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/compact-panels.css",
+  "newPath": "src/core/components/ui/compact-panels.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "shared compact layout css",
   "lines": 113,
   "usedBy": [
    "plans",
    "site",
    "trace"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/curtainCard.css": {
   "feature": "appliances",
@@ -7094,23 +7276,25 @@
  },
  "src/components/ui/floorPhotoFileIO.ts": {
   "feature": "floor-photo",
-  "layer": "domain",
-  "newPath": "src/features/floor-photo/domain/floor-photo-file-io.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/floor-photo/data/floor-photo-plan-file.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 50,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/floorPhotoImage.ts": {
   "feature": "floor-photo",
-  "layer": "domain",
-  "newPath": "src/features/floor-photo/domain/floor-photo-image.utils.ts",
+  "layer": "data",
+  "newPath": "src/features/floor-photo/data/floor-photo-image.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 114,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/graphics.css": {
   "feature": "core",
@@ -7319,13 +7503,14 @@
   "usedBy": []
  },
  "src/components/ui/numField.css": {
-  "feature": "plan-editor",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/plan-editor/presentation/num-field.css",
+  "newPath": "src/core/components/ui/num-field.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "number field css",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/offline.css": {
   "feature": "offline",
@@ -7404,11 +7589,11 @@
   "usedBy": []
  },
  "src/components/ui/planIO.ts": {
-  "feature": "plan-editor",
-  "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/plan-io.utils.ts",
+  "feature": "plans",
+  "layer": "application",
+  "newPath": "src/features/plans/application/plan-file.service.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "plan file export and import: plans use case behind IPlanFileService",
   "lines": 93,
   "usedBy": [
    "catalog",
@@ -7417,14 +7602,15 @@
    "plans",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/ui/planUi.tsx": {
-  "feature": "plan-editor",
+  "feature": "plans",
   "layer": "application",
-  "newPath": "src/features/plan-editor/application/plan-ui.store.tsx",
+  "newPath": "src/features/plans/application/plan-ui.store.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "small plan UI state (message, retry) of the plans feature",
   "lines": 103,
   "usedBy": [
    "catalog",
@@ -7436,7 +7622,8 @@
    "plans",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/ui/plans.css": {
   "feature": "plans",
@@ -7601,10 +7788,11 @@
   "feature": "vegetation",
   "layer": "presentation",
   "newPath": "src/features/vegetation/presentation/season-preview.css",
-  "confidence": "low",
+  "confidence": "high",
   "reason": "import graph (1/1 neighbours)",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/serviceActions.ts": {
   "feature": "devices",
@@ -8056,7 +8244,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 170,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/useCatalogList.ts": {
   "feature": "catalog",
@@ -8673,11 +8862,12 @@
   "layer": "domain",
   "newPath": "src/features/scene3d/domain/camera-fov.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed in wave 2",
   "lines": 88,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/cameraProxy.ts": {
   "feature": "devices",
@@ -8694,12 +8884,13 @@
   "layer": "domain",
   "newPath": "src/features/scene3d/domain/camera-yaw.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed in wave 2",
   "lines": 40,
   "usedBy": [
    "core",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/canopy.ts": {
   "feature": "vegetation",
@@ -8710,7 +8901,8 @@
   "lines": 272,
   "usedBy": [
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carAuto.ts": {
   "feature": "cars",
@@ -8719,16 +8911,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 108,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carAutoWatch.ts": {
   "feature": "cars",
-  "layer": "domain",
-  "newPath": "src/features/cars/domain/car-auto-watch.model.ts",
+  "layer": "application",
+  "newPath": "src/features/cars/application/car-auto-watch.runtime.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carBuilder.ts": {
   "feature": "cars",
@@ -8737,7 +8931,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 210,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carCurated.ts": {
   "feature": "cars",
@@ -8746,7 +8941,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 149,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carDesign.ts": {
   "feature": "cars",
@@ -8755,7 +8951,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 91,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carEnds.ts": {
   "feature": "cars",
@@ -8764,7 +8961,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 252,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carFrame.ts": {
   "feature": "cars",
@@ -8773,7 +8971,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 306,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carGeometry.ts": {
   "feature": "cars",
@@ -8784,16 +8983,18 @@
   "lines": 135,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carImport.ts": {
   "feature": "cars",
   "layer": "data",
-  "newPath": "src/features/cars/data/car-import.repository.ts",
+  "newPath": "src/features/cars/data/car-import.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 121,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carModelPlate.ts": {
   "feature": "cars",
@@ -8802,7 +9003,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 109,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carModelStore.ts": {
   "feature": "cars",
@@ -8815,7 +9017,8 @@
    "catalog",
    "models",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carModels.ts": {
   "feature": "cars",
@@ -8827,7 +9030,8 @@
   "usedBy": [
    "models",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carOptimise.ts": {
   "feature": "cars",
@@ -8836,7 +9040,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 355,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carPaintMap.ts": {
   "feature": "cars",
@@ -8847,7 +9052,8 @@
   "lines": 240,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carProfiles.ts": {
   "feature": "cars",
@@ -8856,7 +9062,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 103,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carSurf.ts": {
   "feature": "cars",
@@ -8867,7 +9074,8 @@
   "lines": 239,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/carTemplate.ts": {
   "feature": "cars",
@@ -8876,7 +9084,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 50,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carTrim.ts": {
   "feature": "cars",
@@ -8885,7 +9094,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 291,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/carWheels.ts": {
   "feature": "cars",
@@ -8894,7 +9104,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 97,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.data.ts": {
   "feature": "cars",
@@ -8905,7 +9116,8 @@
   "lines": 243,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/cars.design.asia.ts": {
   "feature": "cars",
@@ -8914,7 +9126,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 312,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.data.ts": {
   "feature": "cars",
@@ -8923,7 +9136,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.frit.ts": {
   "feature": "cars",
@@ -8932,7 +9146,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 439,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.generic.ts": {
   "feature": "cars",
@@ -8941,7 +9156,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 31,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.german.ts": {
   "feature": "cars",
@@ -8950,7 +9166,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 312,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.japan.ts": {
   "feature": "cars",
@@ -8959,7 +9176,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 394,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.mitsubishi.ts": {
   "feature": "cars",
@@ -8968,7 +9186,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 82,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.ts": {
   "feature": "cars",
@@ -8977,7 +9196,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 166,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.vag.ts": {
   "feature": "cars",
@@ -8986,7 +9206,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 355,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.design.western.ts": {
   "feature": "cars",
@@ -8995,7 +9216,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 389,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/cars.ts": {
   "feature": "cars",
@@ -9011,7 +9233,8 @@
    "plan-editor",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/catalog.animals.ts": {
   "feature": "catalog",
@@ -9738,9 +9961,10 @@
   "layer": "domain",
   "newPath": "src/features/scene3d/domain/declutter.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed in wave 2",
   "lines": 302,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/decor/bath.ts": {
   "feature": "catalog",
@@ -9919,7 +10143,8 @@
   "usedBy": [
    "live",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/embed.ts": {
   "feature": "wall-display",
@@ -10038,18 +10263,20 @@
    "trace",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/fit.ts": {
-  "feature": "plan-editor",
+  "feature": "measure",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/fit.utils.ts",
+  "newPath": "src/features/measure/domain/fit.utils.ts",
   "confidence": "medium",
-  "reason": "named by its feature doc",
+  "reason": "fit tool belongs to measure (imports measure, used by the measure bars)",
   "lines": 97,
   "usedBy": [
    "measure"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/fitCatalog.ts": {
   "feature": "catalog",
@@ -10064,13 +10291,14 @@
   ]
  },
  "src/lib/fitGeom.ts": {
-  "feature": "plan-editor",
+  "feature": "measure",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/fit-geom.utils.ts",
+  "newPath": "src/features/measure/domain/fit-geom.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "fit tool belongs to measure",
   "lines": 68,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/floorPhoto.ts": {
   "feature": "floor-photo",
@@ -10084,7 +10312,8 @@
    "plan-editor",
    "plans",
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/floorPhotoPixels.ts": {
   "feature": "floor-photo",
@@ -10095,7 +10324,8 @@
   "lines": 337,
   "usedBy": [
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/flows.ts": {
   "feature": "live",
@@ -10122,7 +10352,8 @@
   "lines": 231,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/garden/features2.ts": {
   "feature": "garden",
@@ -10131,7 +10362,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 128,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/furniture.ts": {
   "feature": "garden",
@@ -10142,7 +10374,8 @@
   "lines": 226,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/garden/furniture2.ts": {
   "feature": "garden",
@@ -10151,7 +10384,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 243,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/kit.ts": {
   "feature": "garden",
@@ -10160,7 +10394,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 85,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/lights.ground.ts": {
   "feature": "garden",
@@ -10169,7 +10404,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 120,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/lights.hang.ts": {
   "feature": "garden",
@@ -10178,7 +10414,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 146,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/lights.street.ts": {
   "feature": "garden",
@@ -10187,7 +10424,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/garden/lights.ts": {
   "feature": "garden",
@@ -10198,7 +10436,8 @@
   "lines": 91,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/garden/play.ts": {
   "feature": "garden",
@@ -10209,7 +10448,8 @@
   "lines": 307,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/garden/railings.ts": {
   "feature": "garden",
@@ -10220,7 +10460,8 @@
   "lines": 86,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/gates.ts": {
   "feature": "garden",
@@ -10231,7 +10472,8 @@
   "lines": 39,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/geo.ts": {
   "feature": "site",
@@ -10284,7 +10526,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 66,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/godrays.ts": {
   "feature": "daylight",
@@ -10312,7 +10555,8 @@
    "site",
    "vegetation"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/groundGeo.ts": {
   "feature": "garden",
@@ -10324,7 +10568,8 @@
   "usedBy": [
    "plan-editor",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/groundLook.ts": {
   "feature": "garden",
@@ -10336,7 +10581,8 @@
   "usedBy": [
    "scene3d",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/guestApi.ts": {
   "feature": "guests",
@@ -10771,45 +11017,49 @@
   ]
  },
  "src/lib/lineDraw.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/line-draw.utils.ts",
+  "newPath": "src/features/garden/domain/line-draw.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 41,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/lineGeometry.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/line-geometry.utils.ts",
+  "newPath": "src/features/garden/domain/line-geometry.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 321,
   "usedBy": [
    "garden",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/lineKinds.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/line-kinds.utils.ts",
+  "newPath": "src/features/garden/domain/line-kinds.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 72,
   "usedBy": [
    "catalog"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/lineLights.ts": {
-  "feature": "plan-editor",
+  "feature": "garden",
   "layer": "domain",
-  "newPath": "src/features/plan-editor/domain/line-lights.utils.ts",
+  "newPath": "src/features/garden/domain/line-lights.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 75,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/live.ts": {
   "feature": "live",
@@ -11073,7 +11323,8 @@
   "lines": 91,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/measureSnap.ts": {
   "feature": "measure",
@@ -11084,7 +11335,8 @@
   "lines": 55,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/measureWalls.ts": {
   "feature": "measure",
@@ -11093,7 +11345,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 134,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/media.ts": {
   "feature": "devices",
@@ -11242,9 +11495,10 @@
   "layer": "domain",
   "newPath": "src/features/scene3d/domain/occlusion.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed in wave 2",
   "lines": 41,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/offlineStatus.ts": {
   "feature": "offline",
@@ -11396,7 +11650,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 43,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/pickRank.ts": {
   "feature": "plan-editor",
@@ -11405,7 +11660,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 353,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/pieceShare.ts": {
   "feature": "catalog",
@@ -11453,7 +11709,8 @@
    "live",
    "measure",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/planFile.ts": {
   "feature": "plans",
@@ -11478,7 +11735,8 @@
   "lines": 55,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/planIdentity.ts": {
   "feature": "plans",
@@ -11628,7 +11886,8 @@
    "cars",
    "devices",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/plateDraw.ts": {
   "feature": "cars",
@@ -11639,7 +11898,8 @@
   "lines": 123,
   "usedBy": [
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/plateEditState.ts": {
   "feature": "cars",
@@ -11652,7 +11912,8 @@
    "cars",
    "devices",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/plateFit.ts": {
   "feature": "cars",
@@ -11665,7 +11926,8 @@
    "cars",
    "devices",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/plateFitStore.ts": {
   "feature": "cars",
@@ -11677,7 +11939,8 @@
   "usedBy": [
    "cars",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/plex.ts": {
   "feature": "devices",
@@ -12256,7 +12519,8 @@
    "site",
    "sky"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/seasonPreview.ts": {
   "feature": "vegetation",
@@ -12267,7 +12531,8 @@
   "lines": 11,
   "usedBy": [
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/seasonYear.ts": {
   "feature": "vegetation",
@@ -12280,7 +12545,8 @@
    "garden",
    "site",
    "sky"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/securityLook.ts": {
   "feature": "devices",
@@ -13274,7 +13540,8 @@
   "usedBy": [
    "scene3d",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/swRules.ts": {
   "feature": "offline",
@@ -13327,7 +13594,8 @@
    "site",
    "vegetation"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/timeline.ts": {
   "feature": "replay",
@@ -13352,7 +13620,8 @@
    "floor-photo",
    "plan-editor",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/traceDetect.ts": {
   "feature": "trace",
@@ -13361,7 +13630,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 263,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/traceDistance.ts": {
   "feature": "trace",
@@ -13370,7 +13640,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 18,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/traceGeom.ts": {
   "feature": "trace",
@@ -13379,7 +13650,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 102,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/traceSuggest.ts": {
   "feature": "trace",
@@ -13388,7 +13660,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 65,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/traceUpload.ts": {
   "feature": "trace",
@@ -13399,7 +13672,8 @@
   "lines": 34,
   "usedBy": [
    "floor-photo"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/types.ts": {
   "feature": "plans",
@@ -13624,7 +13898,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 372,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegGrass.ts": {
   "feature": "vegetation",
@@ -13633,7 +13908,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 74,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlantFamilies.ts": {
   "feature": "vegetation",
@@ -13642,7 +13918,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 323,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlantFamilies2.ts": {
   "feature": "vegetation",
@@ -13651,7 +13928,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 225,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlantFamilies3.ts": {
   "feature": "vegetation",
@@ -13660,7 +13938,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 166,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlantKit.ts": {
   "feature": "vegetation",
@@ -13669,7 +13948,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 102,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlantTiles.ts": {
   "feature": "vegetation",
@@ -13678,7 +13958,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 72,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegPlants.ts": {
   "feature": "vegetation",
@@ -13687,7 +13968,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 80,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegSpecies.ts": {
   "feature": "vegetation",
@@ -13696,7 +13978,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 809,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/vegetation.ts": {
   "feature": "vegetation",
@@ -13710,7 +13993,8 @@
    "garden",
    "scene3d",
    "site"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/voids.ts": {
   "feature": "plans",
@@ -13792,27 +14076,29 @@
   ]
  },
  "src/lib/wallCamera.ts": {
-  "feature": "wall-display",
+  "feature": "scene3d",
   "layer": "domain",
-  "newPath": "src/features/wall-display/domain/wall-camera.utils.ts",
+  "newPath": "src/features/scene3d/domain/wall-camera.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "what the wall display asks of the camera: the rig reads it; reassigned from wall-display in wave 2",
   "lines": 12,
   "usedBy": [
    "scene3d",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/wallFacing.ts": {
-  "feature": "wall-display",
+  "feature": "scene3d",
   "layer": "domain",
-  "newPath": "src/features/wall-display/domain/wall-facing.utils.ts",
+  "newPath": "src/features/scene3d/domain/wall-facing.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "the cut-away facing rule is the scene walls and labels; reassigned from wall-display in wave 2",
   "lines": 139,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/wallFacts.ts": {
   "feature": "wall-display",

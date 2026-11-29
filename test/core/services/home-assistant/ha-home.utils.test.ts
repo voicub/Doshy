@@ -8,7 +8,7 @@ import {
   onHomeChange,
   pinHome,
 } from '@/core/services/home-assistant/ha-home.utils';
-import { FakeHomeScope } from '@test/core/services/home-assistant/home-scope.fake';
+import { FakeHomeScope } from './home-scope.fake';
 
 type Sent = { url: string; init: RequestInit };
 

@@ -1,4 +1,4 @@
-import { ApplicationContainer, getInjection } from '@/core/di/container';
+import { ApplicationContainer, getInjection } from './container';
 import { DBModule } from '@/core/services/db/db.module';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { HomeAssistantModule } from '@/core/services/home-assistant/home-assistant.module';

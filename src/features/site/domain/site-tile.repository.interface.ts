@@ -1,4 +1,4 @@
-import type { TileId, TileProvider } from '@/features/site/domain/site-tiles.utils';
+import type { TileId, TileProvider } from './site-tiles.utils';
 
 /** The disk cache of map pictures: `data/site-tiles/<provider key>/<z>/<x>/<y>.jpg` (the extension is historic: the bytes are sniffed, never the name), bounded by size. */
 export interface ISiteTileCache {

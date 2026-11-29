@@ -1,7 +1,7 @@
 // "Light my way": put the plan's linked lights in the order somebody walking in from the entrance meets them. The walk is measured through the doors with the floor grid of the
 // robot vacuum (src/lib/vacuumPath.ts), so a light behind a wall is "far" even when it is a metre away on the map. Pure.
 import { DEFAULT_GAP_MS, MAX_ARRIVAL_STEPS, type ArrivalStep, type Entrance } from "./arrival";
-import { isFence } from "./fences";
+import { isFence } from "@/features/garden/domain/fences.utils";
 import { openingPoint, planBounds, roomAtLevel } from "@/features/plans/domain/geometry.utils";
 import { levelIdOf, levelsOf } from "@/features/plans/domain/levels.utils";
 import { isOpenAir } from "@/features/plans/domain/stairs.utils";

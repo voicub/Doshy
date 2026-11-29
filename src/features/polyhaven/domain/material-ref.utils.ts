@@ -1,6 +1,6 @@
 // A reference from the plan to a stored PBR texture (a resource of kind "material", src/features/polyhaven/domain/polyhaven-material.utils.ts, usually from Poly Haven): which texture, how wide
 // one repeat is in real life, its turn, and its average colour (what Eco and Light draw instead of the picture). The same shape as a floor photo
-// (src/lib/floorPhoto.ts) on purpose, so the plan, the plan file and the renderers treat them alike. Used by `room.floorMaterial`, `wall.material` / `wall.materialB`,
+// (src/features/floor-photo/domain/floor-photo.utils.ts) on purpose, so the plan, the plan file and the renderers treat them alike. Used by `room.floorMaterial`, `wall.material` / `wall.materialB`,
 // `ground area.material` and `path.material`. Pure.
 import { isRecord } from '@/core/utils/guards.utils';
 

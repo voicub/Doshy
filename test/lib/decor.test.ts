@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
 import { DECOR } from "@/features/catalog/domain/catalog-decor.utils";
-import { FLAT_MAX_H, classify } from "@/lib/placement";
+import { FLAT_MAX_H, classify } from "@/features/plan-editor/domain/placement.utils";
 import { halfExtent } from "@/features/catalog/domain/decor/kit.utils";
 import { FLOOR_T } from "@/features/catalog/domain/part-kit.utils";
 

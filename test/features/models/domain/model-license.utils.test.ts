@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { attributionLine, isUid, licenseSlug } from '@/features/models/domain/model-license.utils';
-import { uid } from '@test/features/models/domain/model-files.fixture';
+import { uid } from './model-files.fixture';
 
 test('uid validation', () => {
   assert.ok(isUid(uid(1)));

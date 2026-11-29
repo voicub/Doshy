@@ -1,5 +1,5 @@
-import type { SiteAnswer } from '@/features/site/domain/site-answer.model';
-import type { SiteData } from '@/features/site/domain/site.model';
+import type { SiteAnswer } from './site-answer.model';
+import type { SiteData } from './site.model';
 
 export interface ISiteDataUseCase {
   /**

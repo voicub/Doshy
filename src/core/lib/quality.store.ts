@@ -347,7 +347,7 @@ const browserDevice = (renderer?: string): DeviceClass =>
     ? DEFAULT_DEVICE
     : classifyDevice(readSignals(renderer ?? savedRenderer()));
 
-/** Automatic starts from what the device is (a Raspberry Pi starts on Eco, a phone on Light, a desktop on Detailed); the governor (src/components/scene/QualityGovernor.tsx)
+/** Automatic starts from what the device is (a Raspberry Pi starts on Eco, a phone on Light, a desktop on Detailed); the governor (src/features/scene3d/presentation/quality-governor.tsx)
  *  steps down when frames are slow unless the owner chose the tier. Persisted per device; a saved automatic tier that is heavier than the device allows is lowered at load. */
 export const useQuality = create<QualityState>()(
   persist(

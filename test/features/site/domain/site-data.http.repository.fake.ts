@@ -1,5 +1,5 @@
 import { FakeBase } from '@test/support/fake-base';
-import { makeSiteData } from '@test/features/site/domain/site-data.fixture';
+import { makeSiteData } from './site-data.fixture';
 import type { ISiteDataClient } from '@/features/site/domain/site-data.http.repository.interface';
 import type { SiteData } from '@/features/site/domain/site.model';
 

@@ -4,9 +4,9 @@ import { MeshBasicMaterial } from "three";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import type { Room } from "@/features/plans/domain/plan.model";
-import { Marker } from "./DeclutterLayer";
-import { useIsoZone } from "./isoState";
-import { useReducedMotion } from "./motion";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
+import { useIsoZone } from "@/features/scene3d/application/iso-state.store";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 
 const FLOOR_TOP = 0.06; // top of the floor slab (RoomFloor's FLOOR_T)
 const LIFT = 0.003; // above the floor, under the robot's trail

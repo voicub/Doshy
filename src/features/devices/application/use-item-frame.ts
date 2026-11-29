@@ -9,7 +9,7 @@ import type { RGB } from '@/lib/light';
 import type { Look as GlowLook } from '@/features/devices/domain/security-look.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 import type { ItemFrame, ItemMotion } from '@/features/devices/domain/item-frame.model';
-import { SHADOW_EVERY, SHADOW_EVERY_EDIT } from '@/components/scene/pointShadow';
+import { SHADOW_EVERY, SHADOW_EVERY_EDIT } from '@/features/scene3d/domain/point-shadow.utils';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 import type { ItemLive } from '@/features/devices/domain/item-live.model';
 

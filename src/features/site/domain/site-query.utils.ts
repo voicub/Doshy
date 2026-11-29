@@ -1,4 +1,4 @@
-import { SITE_RADIUS } from '@/features/site/domain/site.model';
+import { SITE_RADIUS } from './site.model';
 
 export type SiteQuery = { lat: number; lon: number; radius: number; fresh: boolean };
 

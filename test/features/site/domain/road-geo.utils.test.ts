@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { PATH_LIFT } from '@/lib/ground';
-import type { Tris } from '@/lib/groundGeo';
+import { PATH_LIFT } from '@/features/garden/domain/ground.utils';
+import type { Tris } from '@/features/garden/domain/ground-geo.utils';
 import {
   PAVEMENT_RISE,
   STONE_HEIGHT,

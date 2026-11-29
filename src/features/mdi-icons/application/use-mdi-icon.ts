@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useMdiIcons } from '@/features/mdi-icons/application/mdi.store';
+import { useMdiIcons } from './mdi.store';
 import type { MdiIcon } from '@/features/mdi-icons/domain/mdi.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 

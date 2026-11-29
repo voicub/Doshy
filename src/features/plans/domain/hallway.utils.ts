@@ -1,7 +1,7 @@
-import { shellWalls } from '@/lib/fences';
+import { shellWalls } from '@/features/garden/domain/fences.utils';
 import { WALL_T } from './geometry.utils';
 import { onLevel } from './levels.utils';
-import { entryOf } from '@/lib/planOps';
+import { entryOf } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import {
   entranceDoors,
   entranceStairs,

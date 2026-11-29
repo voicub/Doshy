@@ -11,7 +11,7 @@ import type { SitePhoto } from '@/features/site/domain/site-photo.model';
 import { useSiteState } from '@/features/site/application/site.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useSiteAlign } from '@/features/site/application/site-align.store';
-import { LINE } from '@/components/plan/BlueprintPaper';
+import { LINE } from '@/features/plan-editor/domain/blueprint-paper.utils';
 
 const ring = (pts: XY[]) =>
   `M${pts.map(([x, y]) => `${+x.toFixed(2)} ${+y.toFixed(2)}`).join('L')}Z`;

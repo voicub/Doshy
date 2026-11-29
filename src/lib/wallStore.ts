@@ -1,4 +1,4 @@
-// Wall display store: the settings, kept on this device like the other display settings. Pure rules: src/lib/wall.ts, src/lib/rotation.ts.
+// Wall display store: the settings, kept on this device like the other display settings. Pure rules: src/lib/wall.ts, src/features/plan-editor/domain/rotation.utils.ts.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { cleanWall, WALL_DEFAULTS, type SlideKind, type WallSettings } from "./wall";

@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  makeCustomPiece,
-  makeModelPiece,
-} from '@test/features/catalog/domain/custom-piece.fixture';
+import { makeCustomPiece, makeModelPiece } from './custom-piece.fixture';
 import {
   findConflicts,
   packGroups,

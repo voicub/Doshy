@@ -5,7 +5,7 @@ import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import PlanPicker from './plan-picker';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from './plan-glyph';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import { useClickAway } from '@/core/hooks/use-dismiss';
 import useReportInset from '@/components/ui/useReportInset';

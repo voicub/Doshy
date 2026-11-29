@@ -1,10 +1,10 @@
 import { withChoreographies } from '@/lib/arrival';
 import { withScenes } from '@/lib/scenes';
 import { withSite } from '@/features/site/domain/site-ui.utils';
-import { withOpeningDims } from '@/features/plans/domain/geometry.utils';
-import { withDesign } from '@/features/plans/domain/design-fields.utils';
-import type { Plan } from '@/features/plans/domain/plan.model';
-import { STARTER_VERSION, starterPlan } from '@/features/plans/domain/starter-plan.utils';
+import { withOpeningDims } from './geometry.utils';
+import { withDesign } from './design-fields.utils';
+import type { Plan } from './plan.model';
+import { STARTER_VERSION, starterPlan } from './starter-plan.utils';
 
 /** What the persist `migrate` step of the plan store works on: the saved state, of which only the plan matters here. */
 type SavedPlanState = { plan?: Plan };

@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  FORMAT,
-  bootEngine,
-  markerOf,
-  planOf,
-} from '@test/features/plans/application/plan-sync-engine.harness';
+import { FORMAT, bootEngine, markerOf, planOf } from './plan-sync-engine.harness';
 
 // Unit scenarios of the plan sync engine on FakePlansClient and a stand-in browser. The two integration scenarios against the real data layer are
 // plan-sync.service.test.ts and plan-sync.service.pinned.test.ts; these cover the timing and the decisions with no database.

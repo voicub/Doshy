@@ -1,4 +1,4 @@
-import type { Forecast } from '@/features/weather/domain/weather-forecast.model';
+import type { Forecast } from './weather-forecast.model';
 
 export type ForecastAnswer = { ok: true; forecast: Forecast } | { ok: false; error: string };
 

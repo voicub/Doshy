@@ -13,7 +13,7 @@ import { useVp } from '@/core/hooks/use-vp';
 import { ARROWS, TURN_DEG } from './site-align-controls';
 import { useSiteAlign } from '@/features/site/application/site-align.store';
 import './site-panel.css';
-import '@/components/ui/compactPanels.css';
+import '@/core/components/ui/compact-panels.css';
 
 /** Compact screens: one finger-sized row above the edit strip. Arrows nudge the map 1 m, the turn buttons rotate the plan, Settings brings the panel back, Done closes it. Dragging the canvas still works. */
 function TouchBar() {

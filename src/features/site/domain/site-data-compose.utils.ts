@@ -1,8 +1,8 @@
-import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE } from '@/features/site/domain/site-elevation.utils';
-import { SiteError } from '@/features/site/domain/site.errors';
-import { OSM_ATTRIBUTION, parseOverpass } from '@/features/site/domain/site-osm.utils';
-import type { SiteData, SiteTerrain } from '@/features/site/domain/site.model';
-import type { SiteDataEntry } from '@/features/site/domain/site-data.repository.interface';
+import { ELEVATION_ATTRIBUTION, TERRAIN_NOTE } from './site-elevation.utils';
+import { SiteError } from './site.errors';
+import { OSM_ATTRIBUTION, parseOverpass } from './site-osm.utils';
+import type { SiteData, SiteTerrain } from './site.model';
+import type { SiteDataEntry } from './site-data.repository.interface';
 
 const OSM_FAILED_NOTE =
   'Buildings, roads and trees could not be loaded from OpenStreetMap just now, so none are drawn. Try again in a few minutes.';

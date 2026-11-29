@@ -6,7 +6,7 @@ import {
   resolveMat,
 } from '@/features/polyhaven/domain/materials-pbr.utils';
 import { useQuality, knobsOf, type Knobs } from '@/core/lib/quality.store';
-import { applyWorldUV, pbrTexture } from '@/components/scene/pbr';
+import { applyWorldUV, pbrTexture } from '@/features/scene3d/domain/pbr.utils';
 import { disposePartGeometries } from './part-geometry.utils';
 import { disposeBaked } from './part-merge.utils';
 import { disposeLater } from '@/core/utils/dispose-later.utils';

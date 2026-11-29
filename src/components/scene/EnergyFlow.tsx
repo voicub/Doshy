@@ -14,10 +14,10 @@ import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useEnergy, useEnergyNow, useEnergySources } from "@/lib/useEnergy";
 import { useLiveRooms } from "@/lib/useLive";
-import CarEvRing from "./CarEvRing";
-import { Marker } from "./DeclutterLayer";
-import { useLevelVisibility } from "./levelState";
-import { useReducedMotion } from "./motion";
+import CarEvRing from "@/features/cars/presentation/car-ev-ring";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import "./flows.css";
 import "./energyFlow.css";
 

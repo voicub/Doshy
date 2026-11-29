@@ -34,7 +34,7 @@ export type CritterSpec = {
 /** A critter kind is any catalog id starting an_ ; houses and structures share the prefix, only `Def.critter` ones live. */
 export const isAnimalKind = (kind: string) => kind.startsWith("an_");
 
-/** An animal linked to a pet tracker (device_tracker / person): "home" or "away" (shown as a ghost). Same rule as a car (src/lib/cars.ts carPresence). */
+/** An animal linked to a pet tracker (device_tracker / person): "home" or "away" (shown as a ghost). Same rule as a car (src/features/cars/domain/cars.utils.ts carPresence). */
 export function critterPresence(kind: string, entity: string | undefined, state: string | undefined): "home" | "away" | undefined {
   if (!isAnimalKind(kind) || !entity || !/^(device_tracker|person)\./.test(entity)) return undefined;
   return state === "home" ? "home" : state === "not_home" ? "away" : undefined;

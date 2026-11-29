@@ -4,7 +4,7 @@ import { firstLevelId, levelsOf, onLevel } from '@/features/plans/domain/levels.
 import { useStore } from '@/features/plans/application/plans.store';
 import { footprintArea, type Template } from '@/features/catalog/domain/templates.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
-import { exportPlan } from '@/components/ui/planIO';
+import { exportPlan } from '@/features/plans/application/plan-file.service';
 
 const PAD = 0.5; // metres of paper around the drawing
 

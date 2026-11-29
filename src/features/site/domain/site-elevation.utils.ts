@@ -1,7 +1,7 @@
 // Ground height for the Site: a grid of elevations from Open-Meteo's elevation API (Copernicus 90 m DEM, no key), smoothed into a gentle surface.
 // Pure: the gateway (data/site-data.gateway.ts) does the asking.
-import { siteToLatLon, type LatLon } from '@/features/site/domain/geo.utils';
-import type { SiteTerrain } from '@/features/site/domain/site.model';
+import { siteToLatLon, type LatLon } from './geo.utils';
+import type { SiteTerrain } from './site.model';
 
 const ELEVATION_URL = 'https://api.open-meteo.com/v1/elevation';
 export const ELEVATION_ATTRIBUTION = 'Elevation: Copernicus DEM via Open-Meteo';

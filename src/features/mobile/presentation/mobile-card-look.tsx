@@ -10,7 +10,7 @@ import {
 } from '@/features/mobile/domain/mobile-dashboard.model';
 import MobileSlider from './mobile-slider';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { PLAN_COLORS } from '@/components/ui/planUi';
+import { PLAN_COLORS } from '@/features/plans/presentation/plan-glyph';
 
 const SWATCH: Record<string, string | undefined> = Object.fromEntries(
   PLAN_COLORS.map((c) => [c.label.toLowerCase(), c.value]),

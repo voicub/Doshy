@@ -54,7 +54,7 @@ The feature is `src/features/mdi-icons` (clean architecture, see `docs/architect
 - `domain/`: `mdi.utils.ts` pure rules (name regex, `cleanMdiBody`, `cleanMdiIcon`, Iconify answer readers, cache helpers), `mdi-auto.utils.ts` automatic icon table, `mdi-plan.utils.ts` `plan.icons` (`iconsFor`, `withMdiIcons`, `withItemIcon`), `mdi-categories.constants.ts`, `mdi-icons.constants.ts` (limits, cache headers), `mdi-icons.errors.ts` (`MdiError`). Interfaces: `IMdiClient` (browser, `/api/icons` over HTTP), `IMdiCacheRepository` (browser, the icons kept for next time), `IMdiIconifyGateway` (server, the Iconify API), `IMdiIconsUseCase` (server, the request gate and the error reply). Modules: `mdi-icons.module.ts`, `mdi-icons.server.module.ts`.
 - `data/`: `mdi.http.repository.ts`, `mdi-cache.repository.ts` (localStorage `housey-mdi-cache`), `mdi-iconify.gateway.ts` (injected fetch and folder, fixed host), `mdi-icons.usecase.ts` (guest-only, same origin, `DOSHY_EXTERNAL_DATA`, rate limit) for `src/app/api/icons/**`.
 - `application/`: `mdi.store.ts` (`useIconSettings`, `useMdiIcons` with `actions.init/want/destroy`, `searchMdi`), `use-mdi-icon.ts` (`useMdiIcon`: the plan's drawing first).
-- `presentation/`: `icon-settings.tsx`, `mdi-glyph.tsx`. The pickers `src/components/inspector/IconPicker.tsx` and `MdiPicker.tsx` belong to the plan editor.
+- `presentation/`: `icon-settings.tsx`, `mdi-glyph.tsx`. The pickers `src/features/plan-editor/presentation/icon-picker.tsx` and `MdiPicker.tsx` belong to the plan editor.
 - Invariants: every body goes through `cleanMdiIcon`; plans keep only icons some item names; the guest page makes no icon requests.
 
 ## Not verified

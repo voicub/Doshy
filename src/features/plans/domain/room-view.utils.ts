@@ -1,8 +1,8 @@
 // Pure: from which side to look at a room when it is entered. Each candidate azimuth is scored by what the picture would show (walls in front of the room, furniture and devices hidden
 // behind them or behind taller furniture, the room's doors on the walls that face the camera) and by how far the camera must turn to get there; the best one wins, with the room
 // framed in the free part of the screen.
-// 3D side: src/components/scene/Rig.tsx turns the camera there, src/components/scene/isoState.ts hands the azimuth to the walls (which stand and which are cut depends on it).
-import { wallHeight } from '@/lib/fences';
+// 3D side: src/features/scene3d/presentation/rig.tsx turns the camera there, src/features/scene3d/application/iso-state.store.ts hands the azimuth to the walls (which stand and which are cut depends on it).
+import { wallHeight } from '@/features/garden/domain/fences.utils';
 import { WALL_CUT_H, WALL_H } from './geometry.utils';
 import {
   DEFAULT_ELEVATION,

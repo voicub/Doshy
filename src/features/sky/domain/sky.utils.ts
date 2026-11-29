@@ -1,7 +1,13 @@
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { TimeOfDay } from '@/features/plans/domain/plan-view-state.model';
-import { holidayOn, nextSeason, seasonBlend, type Holiday, type SeasonBlend } from '@/lib/season';
-import { forcedYear, yearAt, type YearLook } from '@/lib/seasonYear';
+import {
+  holidayOn,
+  nextSeason,
+  seasonBlend,
+  type Holiday,
+  type SeasonBlend,
+} from '@/features/vegetation/domain/season.utils';
+import { forcedYear, yearAt, type YearLook } from '@/features/vegetation/domain/season-year.utils';
 import { moonFromName, moonPhase, type Moon } from './moon.utils';
 import {
   findWeatherId,
@@ -10,7 +16,7 @@ import {
   type RawStates,
   type SkyInputs,
 } from '@/lib/liveSky';
-import type { SkySettingsData } from '@/features/sky/domain/sky-settings.model';
+import type { SkySettingsData } from './sky-settings.model';
 
 /**
  * Sun position, daylight phase, moon and weather for the scene and the HUD.
@@ -57,7 +63,7 @@ export type SkyState = {
   now: Date;
   /** season for the garden: the real one (with the cross-fade into the next) or the one forced from the HUD */
   season: SeasonBlend;
-  /** the garden's continuous year (canopy, leaf colour, blossom, leaf litter, lawn, snow): by the day, hemisphere from the home's latitude (see src/lib/seasonYear.ts) */
+  /** the garden's continuous year (canopy, leaf colour, blossom, leaf litter, lawn, snow): by the day, hemisphere from the home's latitude (see src/features/vegetation/domain/season-year.utils.ts) */
   year: YearLook;
   /** the active holiday decoration, or null */
   holiday: Holiday | null;

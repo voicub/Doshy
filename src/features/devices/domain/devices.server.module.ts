@@ -5,13 +5,13 @@ import { HaAreasUseCase } from '@/features/devices/data/ha-areas.usecase';
 import { HaStatesGateway } from '@/features/devices/data/ha-states.gateway';
 import { HaStatesUseCase } from '@/features/devices/data/ha-states.usecase';
 import { MediaArtworkUseCase } from '@/features/devices/data/media-artwork.usecase';
-import type { ICameraUseCase } from '@/features/devices/domain/camera.usecase.interface';
-import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
-import type { IHaAreasGateway } from '@/features/devices/domain/ha-areas.gateway.interface';
-import type { IHaAreasUseCase } from '@/features/devices/domain/ha-areas.usecase.interface';
-import type { IHaStatesGateway } from '@/features/devices/domain/ha-states.gateway.interface';
-import type { IHaStatesUseCase } from '@/features/devices/domain/ha-states.usecase.interface';
-import type { IMediaArtworkUseCase } from '@/features/devices/domain/media-artwork.usecase.interface';
+import type { ICameraUseCase } from './camera.usecase.interface';
+import { DEVICES_TYPES } from './devices.types';
+import type { IHaAreasGateway } from './ha-areas.gateway.interface';
+import type { IHaAreasUseCase } from './ha-areas.usecase.interface';
+import type { IHaStatesGateway } from './ha-states.gateway.interface';
+import type { IHaStatesUseCase } from './ha-states.usecase.interface';
+import type { IMediaArtworkUseCase } from './media-artwork.usecase.interface';
 
 export const DevicesServerModule = new ContainerModule((options: ContainerModuleLoadOptions) => {
   options.bind<IHaStatesGateway>(DEVICES_TYPES.StatesGateway).to(HaStatesGateway);

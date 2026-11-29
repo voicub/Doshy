@@ -5,7 +5,7 @@ import {
   routeFlow, sankeyOf, smoothTo, summarize, toneOf, wallCrossings, type States,
 } from "@/lib/flows";
 import type { Item, Plan } from "@/features/plans/domain/plan.model";
-import { removeLevelFrom } from "@/lib/planOps";
+import { removeLevelFrom } from "@/features/plan-editor/domain/plan-ops-levels.utils";
 
 const item = (id: string, kind: string, x: number, y: number, extra: Partial<Item> = {}): Item => ({ id, kind, x, y, rot: 0, w: 1, d: 1, h: 1, ...extra });
 const plan = (items: Item[], extra: Partial<Plan> = {}): Plan => ({ walls: [], openings: [], rooms: [], items, ...extra });

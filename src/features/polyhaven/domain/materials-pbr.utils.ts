@@ -1,5 +1,5 @@
 // What things are made of, as numbers: the material classes of furniture parts (roughness, metalness, sheen, how big one texture tile is), the guess of a
-// class from a colour, the edge-rounding rule and the profiles of turned (lathe) shapes. Pure: the browser side (src/components/scene/pbr.ts, partGeometry.ts,
+// class from a colour, the edge-rounding rule and the profiles of turned (lathe) shapes. Pure: the browser side (src/features/scene3d/domain/pbr.utils.ts, partGeometry.ts,
 // partMaterials.ts) turns these into textures, geometries and materials.
 import type { Part } from '@/features/catalog/domain/catalog.utils';
 

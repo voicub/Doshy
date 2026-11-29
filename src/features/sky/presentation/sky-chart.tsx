@@ -24,7 +24,7 @@ import {
 import { getStars } from '@/features/sky/domain/stars.utils';
 import { useSky } from '@/features/sky/application/use-sky';
 import HudPanel from '@/core/components/ui/hud-panel';
-import SeasonPreview from '@/components/ui/SeasonPreview';
+import SeasonPreview from '@/features/vegetation/presentation/season-preview';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import './sky-chart.css';
 

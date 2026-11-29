@@ -8,7 +8,7 @@ import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import CompactMenu from "@/components/ui/CompactMenu";
 import { FurnitureActions, HaActions, LiveActions, PlanActions, SettingsActions, type DockPanels } from "./dock-actions";
 import { CompactBar, ModeSwitch, MODES, Sep, TOOLS } from "./dock-parts";
-import { readPlanFile } from "@/components/ui/planIO";
+import { readPlanFile } from "@/features/plans/application/plan-file.service";
 import "./dock.css";
 
 // The tool list is part of the dock's public surface (hotkeys and the compact edit strip read it).

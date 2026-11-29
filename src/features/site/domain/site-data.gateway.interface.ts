@@ -1,4 +1,4 @@
-import type { SiteDataEntry } from '@/features/site/domain/site-data.repository.interface';
+import type { SiteDataEntry } from './site-data.repository.interface';
 
 /** OpenStreetMap (Overpass) and Open-Meteo elevation, the two third parties behind GET /api/site/data. */
 export interface ISiteDataGateway {

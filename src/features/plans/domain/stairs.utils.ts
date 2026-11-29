@@ -1,7 +1,7 @@
-import { isFence } from '@/lib/fences';
+import { isFence } from '@/features/garden/domain/fences.utils';
 import { isOutdoorFloor } from '@/features/polyhaven/domain/materials.utils';
 import { onLevel, planOfLevel, sortedLevels } from './levels.utils';
-import { outwardFacing } from '@/lib/planOps';
+import { outwardFacing } from '@/features/plan-editor/domain/plan-ops-walls.utils';
 import type { Level, Opening, Plan, Room, Wall } from './plan.model';
 
 /** Building-code-ish stair geometry for the entrance steps of a raised ground floor. */

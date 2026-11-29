@@ -10,7 +10,7 @@ import { BEHAVIOUR, BODY_N, BONE_N, O_BOB, O_BREATH, O_PITCH, O_RX, O_ROLL, O_Y,
 import { buildWorld } from "@/lib/critterWorld";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Item } from "@/features/plans/domain/plan.model";
-import { useReducedMotion } from "./motion";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import { useKnobs } from "@/core/lib/quality.store";
 import { live } from "@/features/sky/domain/sky-live.runtime";
 

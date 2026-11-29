@@ -1,4 +1,4 @@
-import type { Dashboard } from '@/features/plans/domain/dashboard.model';
+import type { Dashboard } from './dashboard.model';
 
 /** A one-time message for the screen: the plan asked for (`?plan=`, or this device's last choice) does not exist any more / the plan on screen was deleted elsewhere. */
 export type PlanNotice = 'plan-missing' | 'plan-removed';

@@ -1,7 +1,7 @@
 import type { ServerPlan } from '@/core/services/db/db-http.utils';
 import type { ResourceInfo, ResourceList } from '@/core/services/db/db-resources.utils';
-import type { Dashboard, DashboardList } from '@/features/plans/domain/dashboard.model';
-import type { Version } from '@/features/plans/domain/plan-version.model';
+import type { Dashboard, DashboardList } from './dashboard.model';
+import type { Version } from './plan-version.model';
 
 /** The settings rows of the server: one JSON value per store name, with when it last changed. */
 export type ServerSettings = Record<string, { value: unknown; updatedAt: number }>;

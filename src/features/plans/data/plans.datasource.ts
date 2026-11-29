@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { HttpError } from '@/core/services/http/http.errors';
 import { all, one, run, tx, type Row } from '@/core/services/db/sql.utils';
 import { cleanText } from '@/core/services/db/text.utils';
-import { insertWorkingPlan, requireDashboard } from '@/features/plans/data/dashboards.datasource';
+import { insertWorkingPlan, requireDashboard } from './dashboards.datasource';
 import type { PlanInput } from '@/features/plans/domain/dashboard-input.utils';
 import { MAX_PLAN_BYTES, parseSummary, tooBigPlan } from '@/features/plans/domain/plan-doc.utils';
 import type { Version } from '@/features/plans/domain/plan-version.model';

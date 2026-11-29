@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { CATALOG } from "@/features/catalog/domain/catalog.utils";
 import { firstLevelId, onLevel } from "@/features/plans/domain/levels.utils";
-import { classify, corners } from "@/lib/placement";
+import { classify, corners } from "@/features/plan-editor/domain/placement.utils";
 import { starterPlan } from "@/features/plans/domain/starter-plan.utils";
 import { TEMPLATES } from "@/features/catalog/domain/templates.utils";
 import { CELL, ROBOT_R, buildGrid, buildWorld, cellOf, coverage, findPath, makeRoute, nearestFree, pathToPark, pointAt, type World } from "@/lib/vacuumPath";

@@ -1,7 +1,7 @@
 'use client';
 import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
-import { copyText } from '@/components/ui/planUi';
+import { copyText } from '@/core/utils/clipboard.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 /** The address that opens a mobile dashboard full screen (`/m/<id>`) on this server, with how to keep it on a phone's home screen. */

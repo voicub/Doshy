@@ -11,7 +11,7 @@ export const RESOURCE_MIMES: Record<string, readonly string[]> = {
   image: ['image/png', 'image/jpeg', 'image/webp', 'image/gif'],
   // a Vectiler city model (Wavefront OBJ, gzip-compressed by the browser: a 3 x 3 tile export is tens of MB of text)
   city: ['application/octet-stream'],
-  // a seamless floor texture made from the owner's photo (src/lib/floorPhoto.ts): PNG, or WebP where the browser can encode it
+  // a seamless floor texture made from the owner's photo (src/features/floor-photo/domain/floor-photo.utils.ts): PNG, or WebP where the browser can encode it
   'floor-photo': ['image/png', 'image/webp'],
   // Poly Haven (docs/polyhaven.md): a Radiance .hdr lighting picture, and a PBR texture as one file (colour, roughness, normal JPEGs behind a header)
   hdri: ['application/octet-stream'],

@@ -10,10 +10,10 @@ import { floorY, levelIdOf } from "@/features/plans/domain/levels.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { stayingItems } from "@/features/plans/domain/room-isolate.utils";
 import { useStore } from "@/features/plans/application/plans.store";
-import { glowTexture } from "@/lib/textures";
-import { useIsoZone } from "./isoState";
-import { useLevelVisibility } from "./levelState";
-import { useReducedMotion } from "./motion";
+import { glowTexture } from "@/features/garden/domain/textures.utils";
+import { useIsoZone } from "@/features/scene3d/application/iso-state.store";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import { live } from "@/features/sky/domain/sky-live.runtime";
 
 // Smoke and flames of the stoves, fireplaces and fire pits that are burning (src/lib/ambient.ts decides which). Balanced and above, live view only; nothing is mounted

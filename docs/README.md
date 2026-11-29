@@ -21,11 +21,14 @@
 | [studio-garden.md](studio-garden.md) | The Studio floor, footprint shadow and the garden's procedural ground (lawn, paving, gravel, water ...) per quality tier. |
 | [garden-lines.md](garden-lines.md) | The Garden lines tool: roads, walkways, fences and lamp lines, their plan fields, 3D cost and gates. |
 | [design-tools.md](design-tools.md) | Measure and annotate the plan (ruler, wall lengths, room areas, notes, 3D pins, 'Does it fit here?'), the Sunlight in this room preview, and tracing a floor plan from a picture. |
+| [plan-editor.md](plan-editor.md) | The 2D plan editor: its layers (domain, application, presentation), the inspector panels, what other features import from it and where the pieces it used to own went. |
 | [seasons.md](seasons.md) | The garden through the year: real-date season and growth (canopy, blossom, leaf drop, lawn), the "Preview a date" slider, hemisphere, and the cost per tier. |
 | [floor-photo.md](floor-photo.md) | Making a room floor from a photo of the real floor: crop, seamless tile, real-world scale, and how it is stored and exported. |
 | [polyhaven.md](polyhaven.md) | Poly Haven integration: real-sky HDRI lighting, PBR materials for floors, walls and ground, 3D models; what is sent where, the disk cache, offline behaviour, limits and the `DOSHY_EXTERNAL_DATA` opt-out. |
 | [models.md](models.md) | Imported 3D models and the file store: finding real models on Sketchfab (licences, token, limits), importing and keeping them in the browser and on the server, the `/api/db/resources` store. |
-| [cars-design.md](cars-design.md) | The per-model car design data in `src/lib/cars.design*.ts` and how to add a car. |
+| [cars.md](cars.md) | Cars: layers, the real-model import and its DI contracts, number plates, the stores and what other features may use. |
+| [cars-design.md](cars-design.md) | The per-model car design data in `src/features/cars/domain/cars-design-*.constants.ts` and how to add a car. |
+| [scene3d.md](scene3d.md) | The 3D scene feature: layers, the label layer split, the material file port, contracts and the legacy imports left. |
 | [scenes.md](scenes.md) | Scenes on the model, automations created from a device (needs an admin token), the typed command box, the `/api/ha/scene` and `/api/ha/automation` routes. |
 | [routines.md](routines.md) | The routine finder: habits found in the last weeks of history (same time every night, weekdays, sun-relative, a light left on), how they are detected, the read-only `/api/ha/routines` route, the stored choices and the two automation recipes they create. |
 | [live-life.md](live-life.md) | Overview of the "live life" features and their costs per graphics tier: [presence.md](presence.md) (people as avatars), [alerts.md](alerts.md) (alarm focus), [live-sky.md](live-sky.md) (real sky and weather), [ambient-life.md](ambient-life.md) (vacuum map, pets, smoke). |

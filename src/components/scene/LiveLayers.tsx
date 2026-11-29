@@ -25,12 +25,12 @@ import { useHouseLive, useLiveRooms } from "@/lib/useLive";
 import { useLiveLayer } from "@/lib/liveLayer";
 import { planBounds } from "@/features/plans/domain/geometry.utils";
 import { planOfLevel } from "@/features/plans/domain/levels.utils";
-import { roomGroup } from "@/lib/planOps";
+import { roomGroup } from "@/features/plan-editor/domain/plan-ops-scope.utils";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Plan, Room } from "@/features/plans/domain/plan.model";
-import { useReducedMotion } from "./motion";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import { useNow } from "@/core/hooks/use-now";
-import SceneHtml from "./SceneHtml";
+import SceneHtml from "@/features/scene3d/presentation/scene-html";
 import Stream, { type StreamDrive, type StreamShape } from "./Stream";
 
 const { damp, clamp } = MathUtils;

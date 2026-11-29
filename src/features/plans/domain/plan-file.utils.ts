@@ -1,4 +1,4 @@
-import type { Dashboard } from '@/features/plans/domain/dashboard.model';
+import type { Dashboard } from './dashboard.model';
 import { isRecord } from '@/core/utils/guards.utils';
 import { COLOR_RE, ICON_RE, MAX_DESCRIPTION, MAX_NAME } from './plan-identity.utils';
 import type { Plan } from './plan.model';
@@ -57,7 +57,7 @@ export type PlanFileParts = {
   identity: PlanIdentity | null;
   /** The floor plan image block, unchecked (src/features/plans/domain/plan-trace-file.utils.ts `readTraceImage` checks it); only present when the file has one. */
   traceImage?: unknown;
-  /** The floor photo textures block, unchecked (src/lib/planFloorPhotoFile.ts `readFloorPhotos` checks it); only present when the file has one. */
+  /** The floor photo textures block, unchecked (src/features/floor-photo/domain/plan-floor-photo-file.utils.ts `readFloorPhotos` checks it); only present when the file has one. */
   floorPhotos?: unknown;
   /** The Poly Haven textures block, unchecked (src/features/plans/domain/plan-materials-file.utils.ts `readMaterials` checks it); only present when the file has one. */
   materials?: unknown;

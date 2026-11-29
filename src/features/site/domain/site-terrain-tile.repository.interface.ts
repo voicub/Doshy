@@ -1,4 +1,4 @@
-import type { TerrainTileId } from '@/features/site/domain/site-terrain-tiles.utils';
+import type { TerrainTileId } from './site-terrain-tiles.utils';
 
 /** The disk cache of AWS Terrarium PNG tiles (one file per tile, the folder capped at 150 MB, oldest tile out first). */
 export interface ISiteTerrainTileCache {

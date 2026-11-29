@@ -5,9 +5,9 @@ import { useKnobs } from '@/core/lib/quality.store';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, type Group, type MeshBasicMaterial } from 'three';
 import { live } from '@/features/sky/domain/sky-live.runtime';
-import type { Season } from '@/lib/season';
+import type { Season } from '@/features/vegetation/domain/season.utils';
 import { useSky } from '@/features/sky/application/use-sky';
-import { useReducedMotion } from '@/components/scene/motion';
+import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 
 const COUNT = 4;
 const AREA = 60; // wrap-around square side, metres

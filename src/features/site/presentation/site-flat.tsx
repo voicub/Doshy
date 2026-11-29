@@ -11,7 +11,7 @@ import {
   terrainBlend,
   type Buf,
 } from '@/features/site/domain/site-mesh.model';
-import { useReducedMotion } from '@/components/scene/motion';
+import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { patchSiteMaterial } from './site-shader.utils';
 import type { SiteWorld } from '@/features/site/domain/site-world.model';
 

@@ -1,6 +1,6 @@
-import type { GroundFn } from '@/features/site/domain/site-mesh.model';
-import type { Rect } from '@/features/site/domain/site-geom.utils';
-import type { Site, SiteData, XY } from '@/features/site/domain/site.model';
+import type { GroundFn } from './site-mesh.model';
+import type { Rect } from './site-geom.utils';
+import type { Site, SiteData, XY } from './site.model';
 
 /** Everything the surroundings' parts agree on: where the plan sits in the site, how to move points between the two, and the ground height. All in plan axes (x east, z south). */
 export type SiteWorld = {

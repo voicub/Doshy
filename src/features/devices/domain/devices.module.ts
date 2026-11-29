@@ -6,14 +6,14 @@ import { CameraHttpRepository } from '@/features/devices/data/camera.http.reposi
 import { EverythingHttpRepository } from '@/features/devices/data/everything.http.repository';
 import { HaStatesHttpRepository } from '@/features/devices/data/ha-states.http.repository';
 import { RecentEntitiesLocalRepository } from '@/features/devices/data/recent-entities.local.repository';
-import type { ICameraRepository } from '@/features/devices/domain/camera.repository.interface';
-import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-snapshots.service.interface';
-import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
-import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
-import type { IEverythingRepository } from '@/features/devices/domain/everything.repository.interface';
-import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
-import type { IMediaUiService } from '@/features/devices/domain/media-ui.service.interface';
-import type { IRecentEntitiesRepository } from '@/features/devices/domain/recent-entities.repository.interface';
+import type { ICameraRepository } from './camera.repository.interface';
+import type { ICameraSnapshotsService } from './camera-snapshots.service.interface';
+import type { IDeviceActionsService } from './device-actions.service.interface';
+import { DEVICES_TYPES } from './devices.types';
+import type { IEverythingRepository } from './everything.repository.interface';
+import type { IHaStatesRepository } from './ha-states.repository.interface';
+import type { IMediaUiService } from './media-ui.service.interface';
+import type { IRecentEntitiesRepository } from './recent-entities.repository.interface';
 
 export const DevicesModule = new ContainerModule((options: ContainerModuleLoadOptions) => {
   options.bind<IHaStatesRepository>(DEVICES_TYPES.StatesRepository).to(HaStatesHttpRepository);

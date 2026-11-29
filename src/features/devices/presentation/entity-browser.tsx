@@ -24,7 +24,7 @@ import {
 } from '@/features/devices/domain/entity-browser-model.utils';
 import { BrowserToolbar, EntityRow, GroupHead, MapSheet } from './entity-browser-rows';
 import './entity-browser.css';
-import '@/components/ui/compactLink.css';
+import '@/core/components/ui/compact-link.css';
 
 const ARM_MS = 4000;
 const SCROLL_STEP_PX = 48; // the window of mounted rows reaches at least six rows (> 200 px) past the view, so a scroll position up to this stale shows no gap; a finger scroll fires an event per frame, each used to re-render the list (158 -> 53 renders for a 1300 px scroll)

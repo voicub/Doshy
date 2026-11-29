@@ -151,7 +151,7 @@ Path to PocketBase later: because routes, client sync and UI talk only to `/api/
 - **Blank**: client sends an empty `Plan` (`{walls:[],openings:[],rooms:[],items:[]}` plus defaults).
 - **Starter flat**: client sends `starterPlan()` (`src/features/plans/domain/starter-plan.utils.ts`, `STARTER_VERSION` as `format`).
 - **Duplicate**: `fromId` -> server copies the working row inside SQLite (`INSERT ... SELECT`, no JS copy), not the versions; name '<name> copy'; also copies the `housey-plan.<id>` settings row.
-- **Import**: client sends the parsed file (`readPlanFile`, `src/components/ui/planIO.ts`); the plan file gains an optional `dashboard: {name, icon, color, description}` block so an exported plan re-imports with its identity. Existing import behaviour ('replace current plan') stays available, offered second.
+- **Import**: client sends the parsed file (`readPlanFile`, `src/features/plans/application/plan-file.service.ts`); the plan file gains an optional `dashboard: {name, icon, color, description}` block so an exported plan re-imports with its identity. Existing import behaviour ('replace current plan') stays available, offered second.
 
 ### 3.6 Export / import
 
@@ -265,7 +265,7 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 | `src/features/plans/application/plans.store.ts` | no change to the persisted shape; `persist` name stays `housey-plan` (the localStorage doc is 'the plan on screen') |
 | `src/features/plans/domain/plan-thumb.utils.ts` (new) | pure 2D thumbnail drawer + scheduler |
 | `src/components/ui/Brand.tsx`, `PlanSwitcher.tsx` (new), `PlanManager.tsx` (new), `PlanEditSheet.tsx` (new), `paletteCommands.ts`, `useLeftPanel.ts`, `Dashboard.tsx`, `lazyPanels.ts`, CSS (`plans.css`, `compactChrome.css`) | UI (3.7) |
-| `src/components/ui/planIO.ts`, `NewPlanParts.tsx` | create/import flows, `dashboard` block |
+| `src/features/plans/application/plan-file.service.ts`, `NewPlanParts.tsx` | create/import flows, `dashboard` block |
 | `src/lib/everything.ts` | no format change; `housey-active-plan` is deliberately NOT a device key |
 
 ### 4.5 Tests (all node tests on temp DB files; no network)

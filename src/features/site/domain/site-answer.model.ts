@@ -1,4 +1,4 @@
-import { SiteError } from '@/features/site/domain/site.errors';
+import { SiteError } from './site.errors';
 
 /** What a server use case hands its route: the value, or the status and plain sentence of the refusal. Routes shape the reply, never decide it. */
 export type SiteAnswer<T> = { ok: true; value: T } | { ok: false; status: number; error: string };

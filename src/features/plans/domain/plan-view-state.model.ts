@@ -1,4 +1,4 @@
-import type { GlassTint, OpeningStyle, SelType } from '@/features/plans/domain/plan.model';
+import type { GlassTint, OpeningStyle, SelType } from './plan.model';
 
 export type Tool =
   | 'select'

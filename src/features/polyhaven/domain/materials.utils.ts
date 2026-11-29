@@ -1,5 +1,6 @@
-import { isFence, restyleWall } from '@/lib/fences';
-import { setFloorPhoto, type FloorPhoto } from '@/lib/floorPhoto';
+import { isFence, restyleWall } from '@/features/garden/domain/fences.utils';
+import type { FloorPhoto } from '@/features/floor-photo/domain/floor-photo.model';
+import { setFloorPhoto } from '@/features/floor-photo/domain/floor-photo.utils';
 import type { MaterialRef } from './material-ref.utils';
 import {
   setFloorMaterial,
@@ -123,7 +124,7 @@ export const WALLS: Record<WallStyle, WallDef> = {
   batten: w('Board and batten', '#e6e3dc', 1.2, 0.8),
   glass: w('Glass', '#bfe2f0', 1, 0.05, { plain: true, glass: true }),
   paint: w('Plain paint', '#f1efea', 1, 0.9, { plain: true }),
-  // garden boundaries (src/lib/fences.ts): drawn as real geometry in 3D, the texture only paints swatches and the 2D look
+  // garden boundaries (src/features/garden/domain/fences.utils.ts): drawn as real geometry in 3D, the texture only paints swatches and the 2D look
   fence_picket: w('Picket fence', '#f4f1ea', 1, 0.8),
   fence_wire: w('Wire / chain-link fence', '#8f969d', 1, 0.5),
   fence_panel: w('Privacy fence', '#b08a5e', 1.2, 0.8),

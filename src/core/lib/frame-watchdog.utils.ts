@@ -1,5 +1,5 @@
 // Has the 3D view stopped drawing? A throw inside a frame callback makes the render loop skip its draw on every screen refresh: the picture freezes for good while the rest of
-// the page keeps working (measured: 2 frames in 8 s, 480 uncaught errors). Pure decisions; src/components/scene/useFrameWatchdog.ts owns the timer.
+// the page keeps working (measured: 2 frames in 8 s, 480 uncaught errors). Pure decisions; src/features/scene3d/application/use-frame-watchdog.ts owns the timer.
 
 /** The timer that looks fires this often. */
 export const CHECK_MS = 1_000;

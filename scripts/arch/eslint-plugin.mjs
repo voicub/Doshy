@@ -21,8 +21,16 @@ const SHARED_KERNEL = new Set([
   'src/features/plans/presentation/level-view-toggle',
   'src/features/plans/presentation/plan-switcher',
   'src/features/plans/presentation/room-isolate',
+  // plans: the one line message the plan UI says (homes, mobile) and the plan icon in its colour
+  'src/features/plans/application/plan-ui.store',
+  // plans: export and import of a plan file (the dock, the plan manager, the catalog drawer, the command box and the edit strip call it)
+  'src/features/plans/application/plan-file.service',
+  'src/features/plans/presentation/plan-glyph',
   // devices: the icon of a device (the manual, Home Assistant or domain choice) is the same on cards, markers, room rows and the mobile cards
   'src/features/devices/presentation/device-glyph',
+  // devices: the icon component of a device kind (marker pins, the icon picker) and the recent watts of a plug (the plug link graph)
+  'src/features/devices/presentation/device-icon-components.utils',
+  'src/features/devices/application/use-item-live',
   // sky: the live sky (useSky) and the owner's sky choices are read by the scene, vegetation, weather, daylight and the HUD
   'src/features/sky/application/use-sky',
   'src/features/sky/application/sky-settings.store',
@@ -39,6 +47,85 @@ const SHARED_KERNEL = new Set([
   'src/features/site/application/site.store',
   'src/features/site/application/site-align.store',
   'src/features/site/application/site-block.store',
+  // site: the road details (markings, pavements) a garden path draws on top of its surface
+  'src/features/site/presentation/road-details',
+  // garden: the plan's drawing tools (ground areas, paths, fence and lamp lines: stores and plan marks) the 2D editor embeds, the line picker of the catalog drawer, the fence mesh walls draw, the railing style of the furniture inspector
+  'src/features/garden/application/ground-tool.store',
+  'src/features/garden/application/ground-ui.store',
+  'src/features/garden/application/lines-tool.store',
+  'src/features/garden/application/lines-ui.store',
+  'src/features/garden/presentation/ground-mark',
+  'src/features/garden/presentation/lines-draft',
+  'src/features/garden/presentation/lamp-marks',
+  'src/features/garden/presentation/railing-style',
+  'src/features/garden/presentation/fence-mesh',
+  'src/features/garden/presentation/catalog-lines',
+  // vegetation: the previewed day of the garden's year (the live sky reads it), the preview slider (the sky chart embeds it) and the trees and plants the catalog parts and the site draw
+  'src/features/vegetation/application/season-preview.store',
+  'src/features/vegetation/presentation/season-preview',
+  'src/features/vegetation/presentation/foliage-instances',
+  'src/features/vegetation/presentation/foliage-part',
+  // weather: rain and snow darken and whiten the surfaces of the scene, the garden and the site roads (a per frame hook)
+  'src/features/weather/presentation/use-wet',
+  // plan-editor (3D overlay): the catalog cards and drawer set the card being dragged and read the recent kinds; a device's pulse draws the oriented box outline of its piece
+  'src/features/plan-editor/application/edit.store',
+  'src/features/plan-editor/presentation/edit/outlines',
+  // plan-editor (inspector): the shared controls (Group, ColorPicker, ...) every inspector section is built from, the car sections included
+  'src/features/plan-editor/presentation/inspector-shared',
+  // plan-editor (inspector): material and colour fields, the material look and the inspector close action the garden panels embed
+  'src/features/plan-editor/presentation/material-fields',
+  'src/features/plan-editor/presentation/material-look',
+  'src/features/plan-editor/application/close-inspector.utils',
+  // devices: the entity picker of the Connect panel in the Home Assistant view
+  'src/features/devices/presentation/entity-picker',
+  // cars: the real-model choices (the catalog drawer and the car inspector read them), the number plate stores the inspector and the 3D scene share, and the car pieces the catalog drawer, card badge and furniture inspector embed
+  'src/features/cars/application/car-model.store',
+  'src/features/cars/application/plate-edit-state.store',
+  'src/features/cars/application/plate-fit.store',
+  'src/features/cars/presentation/car-auto',
+  'src/features/cars/presentation/car-ev-ring',
+  'src/features/cars/presentation/car-credits',
+  'src/features/cars/presentation/car-model-finder',
+  'src/features/cars/presentation/car-model-mesh',
+  'src/features/cars/presentation/car-paint',
+  'src/features/cars/presentation/car-real-model',
+  'src/features/cars/presentation/plate-fit-panel',
+  'src/features/cars/presentation/real-model-badge',
+  // scene3d: the label every floating device marker is, the scene's DOM label, the post stack of the car finder preview, the storey the scene part belongs to, the camera facing and room isolation state, the declutter switch and the material look garden surfaces wear
+  'src/features/scene3d/presentation/declutter-marker',
+  'src/features/scene3d/presentation/scene-html',
+  'src/features/scene3d/presentation/post-fx',
+  'src/features/scene3d/presentation/box-instances',
+  'src/features/scene3d/application/use-level',
+  'src/features/scene3d/application/facing-state.store',
+  'src/features/scene3d/application/iso-state.store',
+  'src/features/scene3d/application/declutter-state.store',
+  'src/features/scene3d/application/use-material-look',
+  // devices: the item the owner focuses (the camera rig frames it)
+  'src/features/devices/application/item-focus.store',
+  // plan-editor: the plan tool kit measure and trace build on (the dimension line, the marks and pointer hooks of a tool layer, the Wall tool's style new walls take)
+  'src/features/plan-editor/presentation/dimensions',
+  'src/features/plan-editor/presentation/plan-tool-marks',
+  'src/features/plan-editor/application/use-layer-pointer',
+  'src/features/plan-editor/application/wall-ui.store',
+  // site: the Surroundings panel frame (Block, Switch and its .sp-* styles) the floor plan image panel reuses
+  'src/features/site/presentation/site-bits',
+  'src/features/site/presentation/site-panel.css',
+  // measure: the ruler layer, the wall length labels and switches, the two corner switches' styles, the snap of a tool click and the room label's way round (the plan editor draws them)
+  'src/features/measure/presentation/measure-layer',
+  'src/features/measure/presentation/measure-labels',
+  'src/features/measure/presentation/measure-toggles',
+  'src/features/measure/presentation/measure.css',
+  'src/features/measure/application/use-measure-snap',
+  'src/features/measure/application/use-room-around',
+  // trace: the floor plan image under the plan and the snap of a wall to its suggestions
+  'src/features/trace/presentation/trace-layer',
+  'src/features/trace/application/trace-snap.selectors',
+  // floor-photo: the maker dialog and the room's photo controls (the paint panel and the inspector embed them), the photo look and uv turn of a floor in the 3D scene
+  'src/features/floor-photo/presentation/floor-photo-maker',
+  'src/features/floor-photo/presentation/floor-photo-look',
+  'src/features/floor-photo/application/use-floor-photo',
+  'src/features/floor-photo/application/use-photo-uv',
 ]);
 
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;

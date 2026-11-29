@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { isRecord } from '@/core/utils/guards.utils';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import type { SkyPins } from '@/lib/liveSky';
-import type { EasterRite, HolidayId, Season } from '@/lib/season';
+import type { EasterRite, HolidayId, Season } from '@/features/vegetation/domain/season.utils';
 import { migrateSky, type SkySettingsData } from '@/features/sky/domain/sky-settings.model';
 import type { WeatherKind } from '@/features/sky/domain/sky.utils';
 

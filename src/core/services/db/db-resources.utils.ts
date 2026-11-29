@@ -1,6 +1,6 @@
 import { TRANSFER_TIMEOUT_MS } from '@/core/utils/request-timeout.utils';
 import type { DbInfo } from '@/lib/db/info';
-import { ApiError, asJson, request } from '@/core/services/db/db-http.utils';
+import { ApiError, asJson, request } from './db-http.utils';
 
 /** Typed calls to the generic tables of /api/db: resources (files and pieces kept by the server), the info panel and the backup. */
 

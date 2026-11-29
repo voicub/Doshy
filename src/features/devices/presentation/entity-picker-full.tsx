@@ -27,7 +27,7 @@ import {
   type Candidate,
 } from '@/features/devices/domain/entity-suggest.utils';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
-import '@/components/ui/compactLink.css';
+import '@/core/components/ui/compact-link.css';
 
 const recents = () =>
   getInjection<IRecentEntitiesRepository>(DEVICES_TYPES.RecentEntitiesRepository);

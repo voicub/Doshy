@@ -8,7 +8,7 @@ import {
   SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 import { useClickAway } from '@/core/hooks/use-dismiss';
 import { homeHref } from '@/features/homes/domain/home-link.utils';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';

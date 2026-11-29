@@ -2,15 +2,15 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
 import { GARDEN } from "@/features/catalog/domain/catalog-garden.constants";
-import { LIGHTS } from "@/lib/garden/lights";
-import { STREET_LIGHTS } from "@/lib/garden/lights.street";
-import { RAILINGS } from "@/lib/garden/railings";
-import { bounds, sagAt, shellPoints, strand, b } from "@/lib/garden/kit";
+import { LIGHTS } from "@/features/garden/domain/garden/lights.utils";
+import { STREET_LIGHTS } from "@/features/garden/domain/garden/lights-street.utils";
+import { RAILINGS } from "@/features/garden/domain/garden/railings.utils";
+import { bounds, sagAt, shellPoints, strand, b } from "@/features/garden/domain/garden/kit.utils";
 
 const entries = Object.entries(GARDEN);
 /** Glowing pieces that are status LEDs of an appliance, not lights: they glow while their switch is on and cast no light. */
 const GLOW_ONLY: Record<string, true> = { gd_light_controller: true };
-const MAX_LIGHT_Y = 1.78; // above this a lamp counts as a ceiling fixture (src/components/scene/pointShadow.ts) unless it is a Garden piece
+const MAX_LIGHT_Y = 1.78; // above this a lamp counts as a ceiling fixture (src/features/scene3d/domain/point-shadow.utils.ts) unless it is a Garden piece
 
 test("every garden piece is registered once, in the Garden category, with sane dimensions and plain unique labels", () => {
   assert.ok(CATEGORIES.includes("Garden"));

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { injectable } from 'inversify';
 import type { IDatabaseTask } from '@/core/services/db/database.service.interface';
-import { purgeDashboards } from '@/features/plans/data/dashboards.datasource';
+import { purgeDashboards } from './dashboards.datasource';
 
 /**
  * The daily purge of plans deleted more than a week ago (after the backup, which still holds them). It works on the connection the database service hands

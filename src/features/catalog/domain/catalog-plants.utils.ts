@@ -1,9 +1,9 @@
 import type { Def, Part } from './catalog.utils';
 import { CERAMIC, MATT, PLASTIC, STONE, WOOD, cy, turned, type Opt } from './parts-kit.utils';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 /**
- * Houseplants and artificial plants of the catalog (ids start with "pl_"): a lathe-turned pot or vase plus one procedural plant (src/lib/vegPlants.ts) that the
+ * Houseplants and artificial plants of the catalog (ids start with "pl_"): a lathe-turned pot or vase plus one procedural plant (src/features/vegetation/domain/veg-plants.utils.ts) that the
  * item's finish tints. Also the building blocks (`plantOn`, `potParts`, `PLANT_GREEN`) src/features/catalog/domain/decor/plants.utils.ts uses to upgrade the older blocky plant kinds.
  * Labels carry the height; local coordinates are metres from the footprint centre, y up, front = +z.
  */

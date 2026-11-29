@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FakeBase } from '@test/support/fake-base';
+import { FakeBase } from './fake-base';
 
 class FakeThing extends FakeBase<'load' | 'save'> {
   async load(id: number): Promise<number> {

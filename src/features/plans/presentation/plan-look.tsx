@@ -1,6 +1,6 @@
 'use client';
 import { CheckIcon } from '@phosphor-icons/react';
-import { PLAN_COLORS, PLAN_ICONS, PlanGlyph } from '@/components/ui/planUi';
+import { PLAN_COLORS, PLAN_ICONS, PlanGlyph } from './plan-glyph';
 
 /** Icon and colour pickers for a plan: big, tappable swatches, with the current choice marked. Nothing chosen = the default house in plain colours. */
 export default function PlanLook({

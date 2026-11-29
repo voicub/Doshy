@@ -4,7 +4,7 @@ import { thumbUrl } from '@/features/plans/domain/plan-urls.utils';
 import type { Dashboard } from '@/features/plans/domain/dashboard.model';
 import { fetchPlanDrawing } from '@/features/plans/application/plan-drawing.service';
 import { thumbSvg } from '@/features/plans/domain/plan-thumb.utils';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from './plan-glyph';
 
 /** Pictures drawn from a plan's JSON, by plan id and revision: a plan that did not change is never fetched or drawn twice. */
 const drawn = new Map<string, string>();

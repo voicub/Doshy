@@ -55,7 +55,7 @@ import {
 } from './catalog-outdoor-kit.utils';
 import { F } from './catalog-outdoor-furniture.utils';
 import { vegPart } from './catalog-vegetation.utils';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 // Outdoor catalog: pools, fences, shelters, garden furniture, plants, lights, utilities. Plain-word labels, sizes in the label.
 // Structures, plants, paths and lights live here; furniture, grills, play and utilities in catalog.outdoor-furniture.ts. Helpers: catalog.outdoor-kit.ts.

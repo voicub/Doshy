@@ -11,7 +11,7 @@ import {
   snapPillar,
   viewPicksItem,
 } from '@/features/plans/domain/pillars.utils';
-import { withDefaultLevels } from '@/lib/planOps';
+import { withDefaultLevels } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import type { Item, Wall } from '@/features/plans/domain/plan.model';
 

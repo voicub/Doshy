@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WeatherUseCase } from '@/features/weather/data/weather.usecase';
 import { FakeWeatherGateway } from '@test/features/weather/domain/weather.gateway.fake';
 import { makeForecast } from '@test/features/weather/domain/weather-forecast.fixture';
-import { FakeHomeAssistantService, MAIN } from '@test/features/weather/data/home-assistant.service.fake';
+import { FakeHomeAssistantService, MAIN } from './home-assistant.service.fake';
 
 const request = (headers: Record<string, string> = {}) => new Request('http://doshy.local/api/ha/weather', { headers });
 

@@ -10,12 +10,12 @@ import type { V3 } from "@/core/utils/math-util.utils";
 import { useStore } from "@/features/plans/application/plans.store";
 import { levelIdOf } from "@/features/plans/domain/levels.utils";
 import type { Flow, Item, Plan } from "@/features/plans/domain/plan.model";
-import { boxOf } from "./edit/Outlines";
-import { useFlowUi } from "./edit/flowUi";
-import { useLevelVisibility } from "./levelState";
-import { useReducedMotion } from "./motion";
-import SceneHtml from "./SceneHtml";
-import { Marker } from "./DeclutterLayer";
+import { boxOf } from "@/features/plan-editor/domain/selection-box.utils";
+import { useFlowUi } from "@/features/plan-editor/application/flow-ui.store";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
+import SceneHtml from "@/features/scene3d/presentation/scene-html";
+import { Marker } from "@/features/scene3d/presentation/declutter-marker";
 import "./flows.css";
 
 /** Pulses of every flow share one instanced mesh. */

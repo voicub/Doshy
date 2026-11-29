@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { CRASH_QUIET_MS, crashRetryMs, nextStreak, type Streak } from "@/lib/recover";
 import { useStore } from "@/features/plans/application/plans.store";
-import { GlNotice } from "./scene/GlStatus";
+import { GlNotice } from "@/features/scene3d/presentation/gl-status";
 
 let streak: Streak | null = null; // module level: the screen is thrown away and built again on every try
 

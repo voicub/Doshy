@@ -1,4 +1,4 @@
-import type { PhFailure } from '@/features/polyhaven/domain/polyhaven.usecase.interface';
+import type { PhFailure } from './polyhaven.usecase.interface';
 
 /** The server wide gate in front of every /api/polyhaven request (the same origin check is the route's). */
 export interface IPolyHavenRequestGuard {

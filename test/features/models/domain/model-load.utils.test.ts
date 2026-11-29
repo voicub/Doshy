@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { disposeTemplate, instanceOf, parseModel } from '@/features/models/domain/model-load.utils';
-import { glb } from '@test/features/models/domain/model-files.fixture';
+import { glb } from './model-files.fixture';
 
 // the file fixture is a one triangle GLB (points (0,0,0), (1,0,0), (0,1,0)) that also carries a camera, a light, an animation and extras
 const bufferOf = (u8: Uint8Array): ArrayBuffer => u8.slice().buffer;

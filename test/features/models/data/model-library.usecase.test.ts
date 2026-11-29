@@ -7,7 +7,7 @@ import { FakeSketchfabGateway } from '@test/features/models/domain/sketchfab.gat
 import { shapeSearch } from '@/features/models/domain/sketchfab-search.utils';
 import { makeImportOk } from '@test/features/models/domain/model-library.fixture';
 import { validateGlb } from '@/features/models/domain/glb.utils';
-import { ASX_ID, asxHits, autoFake, autoImport, failOf, importsOf, metaOf, okAuto } from '@test/features/models/data/sketchfab.harness';
+import { ASX_ID, asxHits, autoFake, autoImport, failOf, importsOf, metaOf, okAuto } from './sketchfab.harness';
 import { hit, LABEL, uid } from '@test/features/models/domain/model-files.fixture';
 
 test('auto: needs a token before anything else, rejects unknown cars', async () => {

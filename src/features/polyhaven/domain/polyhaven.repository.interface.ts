@@ -1,4 +1,4 @@
-import type { HdriRes, PhItem, PhPage, PhType } from '@/features/polyhaven/domain/polyhaven.utils';
+import type { HdriRes, PhItem, PhPage, PhType } from './polyhaven.utils';
 
 /** The browser side of Poly Haven: asks this app's own /api/polyhaven routes (never Poly Haven directly). Failures are `PhRequestError`s (an abort stays an AbortError). */
 export interface IPolyHavenClient {

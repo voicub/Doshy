@@ -9,7 +9,7 @@ import {
   restoreVersion,
   saveVersion,
   saveVersionOf,
-} from '@/features/plans/data/plans.datasource';
+} from './plans.datasource';
 import type { PlanInput } from '@/features/plans/domain/dashboard-input.utils';
 import type { Version } from '@/features/plans/domain/plan-version.model';
 import type {

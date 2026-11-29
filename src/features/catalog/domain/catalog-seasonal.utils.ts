@@ -1,7 +1,11 @@
 import type { Def } from './catalog.utils';
 import { HOLIDAYS } from './catalog-seasonal-holidays.utils';
 import { XMAS } from './catalog-seasonal-xmas.utils';
-import { holidayStrength, type EasterRite, type HolidayId } from '@/lib/season';
+import {
+  holidayStrength,
+  type EasterRite,
+  type HolidayId,
+} from '@/features/vegetation/domain/season.utils';
 
 // Seasonal and holiday decoration (Christmas trees and lights, wreaths, pumpkins ...), linkable to Home Assistant lights.
 // Every kind is `sz_<holiday>_<name>`. Light-bearing pieces have glow parts and a `light`, so a linked light or switch turns them on and off,
@@ -9,7 +13,7 @@ import { holidayStrength, type EasterRite, type HolidayId } from '@/lib/season';
 // catalog.seasonal-holidays.ts (everything else), catalog.seasonal-kit.ts (shared helpers).
 export const SEASONAL: Record<string, Def> = { ...XMAS, ...HOLIDAYS };
 
-/** Which of src/lib/season.ts's holiday windows a kind belongs to; Thanksgiving, Diwali, Eid, Hanukkah, Lunar New Year, birthday and the flags have none. */
+/** Which of src/features/vegetation/domain/season.utils.ts's holiday windows a kind belongs to; Thanksgiving, Diwali, Eid, Hanukkah, Lunar New Year, birthday and the flags have none. */
 const HOLIDAY_OF: Record<string, HolidayId> = {
   xm: 'CHRISTMAS',
   hw: 'HALLOWEEN',

@@ -16,7 +16,7 @@ import {
   outsideRooms,
   sortedLevels,
 } from '@/features/plans/domain/levels.utils';
-import { withDefaultLevels } from '@/lib/planOps';
+import { withDefaultLevels } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
 

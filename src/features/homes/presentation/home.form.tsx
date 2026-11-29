@@ -5,7 +5,7 @@ import { homesChanged, useHomes } from '@/features/homes/application/homes.store
 import { HomesError } from '@/features/homes/domain/homes.errors';
 import type { Home } from '@/features/homes/domain/homes.model';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { say } from '@/components/ui/planUi';
+import { say } from '@/features/plans/application/plan-ui.store';
 import './homes.css';
 
 /** What the form is for: a new home, a new name or address for a saved home, or only a new token for it. */

@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import { useMediaUi } from '@/features/devices/application/media-ui.store';
 
-const MediaPanel = dynamic(() => import('@/features/devices/presentation/media-panel'), {
+const MediaPanel = dynamic(() => import('./media-panel'), {
   ssr: false,
 });
 

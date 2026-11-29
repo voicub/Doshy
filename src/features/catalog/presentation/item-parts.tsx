@@ -4,7 +4,7 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { placementOf } from '@/features/catalog/domain/part-bake.utils';
 import type { Knobs } from '@/core/lib/quality.store';
 import type { Item } from '@/features/plans/domain/plan.model';
-import FoliagePart from '@/components/scene/FoliagePart';
+import FoliagePart from '@/features/vegetation/presentation/foliage-part';
 import type { Fx, ItemFrame } from '@/features/devices/domain/item-frame.model';
 import { partGeometry } from '@/features/catalog/domain/part-geometry.utils';
 import {
@@ -13,7 +13,7 @@ import {
   partMaterial,
 } from '@/features/catalog/domain/part-materials.utils';
 import { canBake, planBake, type BakePlan } from '@/features/catalog/domain/part-merge.utils';
-import { NO_SHADOW } from '@/components/scene/pointShadow';
+import { NO_SHADOW } from '@/features/scene3d/domain/point-shadow.utils';
 
 const NO_BAKE: BakePlan = { baked: [], covered: [] };
 

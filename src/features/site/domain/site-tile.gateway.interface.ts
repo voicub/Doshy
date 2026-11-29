@@ -1,4 +1,4 @@
-import type { TileId, TileProvider } from '@/features/site/domain/site-tiles.utils';
+import type { TileId, TileProvider } from './site-tiles.utils';
 
 /** The satellite or street picture provider. */
 export interface ISiteTileGateway {

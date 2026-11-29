@@ -17,7 +17,7 @@ import { agoText, countsText } from '@/features/plans/domain/plan-labels.utils';
 import { Confirm } from '@/components/ui/DataBits';
 import { HomeTag } from '@/features/homes/presentation/home-pick';
 import PlanThumb from './plan-thumb';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from './plan-glyph';
 import { useShareUi } from '@/components/ui/shareUi';
 
 /** What a card's buttons do. Each returns when it is done; the manager decides what to show after. */

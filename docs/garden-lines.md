@@ -6,11 +6,11 @@ What a line becomes depends on its family. Nothing new is stored beyond optional
 
 | family | becomes | where it lives |
 |---|---|---|
-| Roads, Walkways | a ground path (`plan.paths`) with optional road fields | `src/lib/ground.ts`, `src/lib/lineGeometry.ts`, `src/features/site/domain/road-geo.utils.ts`, `src/features/site/presentation/road-details.tsx` |
-| Fences | one garden wall per segment (`plan.walls`, a fence style) | `src/lib/fences.ts`, `src/lib/lineDraw.ts`, `src/components/scene/FenceMesh.tsx` |
-| Lights | ordinary catalog lamps spaced evenly along the line (`plan.items`) | `src/lib/lineLights.ts`, `src/lib/garden/lights.street.ts` |
+| Roads, Walkways | a ground path (`plan.paths`) with optional road fields | `src/features/garden/domain/ground.utils.ts`, `src/features/garden/domain/line-geometry.utils.ts`, `src/features/site/domain/road-geo.utils.ts`, `src/features/site/presentation/road-details.tsx` |
+| Fences | one garden wall per segment (`plan.walls`, a fence style) | `src/features/garden/domain/fences.utils.ts`, `src/features/garden/domain/line-draw.utils.ts`, `src/features/garden/presentation/fence-mesh.tsx` |
+| Lights | ordinary catalog lamps spaced evenly along the line (`plan.items`) | `src/features/garden/domain/line-lights.utils.ts`, `src/features/garden/domain/garden/lights-street.utils.ts` |
 
-The menu of kinds (names, widths, spacing) is `src/lib/lineKinds.ts`; the tool's remembered choices are `src/components/plan/linesUi.ts`.
+The menu of kinds (names, widths, spacing) is `src/features/garden/domain/line-kinds.utils.ts`; the tool's remembered choices are `src/features/garden/application/lines-ui.store.ts`.
 
 ## Roads and walkways
 
@@ -28,8 +28,20 @@ A fence, wall or hedge entirely outside the building on the lowest level of a ra
 
 ## Lights
 
-A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in HA mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`src/components/plan/LampMarks.tsx`).
+A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in HA mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`src/features/garden/presentation/lamp-marks.tsx`).
 
 ## Not included
 
 Curved fences, one-entity linking of a whole lamp line, kerb-only lines and water channels. A drawn lamp line can be edited only lamp by lamp afterwards.
+
+## Code layout (`src/features/garden`)
+
+The garden feature has no server code and no I/O, so it has no DI module: everything pure is a plain function in `domain`, and the react-three-fiber meshes take their data through props and stores (nothing resolves from the container per frame).
+
+| layer | what |
+|---|---|
+| `domain` | fences, gates, ground areas and paths (`ground.utils.ts`, `ground-geo.utils.ts`, `ground-look.utils.ts`, `ground-macro.utils.ts` anti-tiling shader helpers), the line kinds, geometry, drawing and lamp placement (`line-*.utils.ts`), the studio look, the procedural voxel textures (`textures.utils.ts` caches the canvases, `texture-painters.utils.ts` draws them), and the garden catalog pieces (`garden/*.utils.ts`, bound into the catalog by `catalog-garden.constants.ts`) |
+| `application` | the tool stores of the plan: `lines-ui.store.ts` (what the lines tool draws next, `openLines`), `lines-tool.store.ts` (the line being clicked out), `ground-ui.store.ts`, `ground-tool.store.ts` (the area being dragged or grabbed) |
+| `presentation` | the plan marks (`ground-mark.tsx`, `lines-draft.tsx`, `lamp-marks.tsx`, `line-kind-icon.tsx`), the inspector sections (`ground-panel.tsx`, `lines-panel.tsx`, `railing-style.tsx`), the catalog drawer fold (`catalog-lines.tsx`) and the 3D parts (`fence-mesh.tsx`, `garden-ground.tsx`, `ground-areas.tsx`) |
+
+Other features reach the garden through `domain` (the maths and kinds) and through the files allow-listed in `scripts/arch/eslint-plugin.mjs` (`SHARED_KERNEL`): the tool stores, the plan marks, `railing-style`, `fence-mesh` and `catalog-lines`. Tests mirror the layers under `test/features/garden`.

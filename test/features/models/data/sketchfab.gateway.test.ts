@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { validateGlb } from '@/features/models/domain/glb.utils';
-import { authOf, bytes, failOf, fake, FILES, glbFile, importFake, importModel, json, metaFor, searchModels, SIGNED, SIGNED_ZIP } from '@test/features/models/data/sketchfab.harness';
+import { authOf, bytes, failOf, fake, FILES, glbFile, importFake, importModel, json, metaFor, searchModels, SIGNED, SIGNED_ZIP } from './sketchfab.harness';
 import { glb, gltfDoc, gltfZip, hit, LABEL, parts, uid, type Hit } from '@test/features/models/domain/model-files.fixture';
 
 test('search merges the three licence queries, interleaved by rank then likes', async () => {

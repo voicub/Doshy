@@ -1,4 +1,4 @@
-import type { Opened } from '@/features/devices/domain/everything.model';
+import type { Opened } from './everything.model';
 
 /** Everything of this app in one file: the server database plus this device's settings (the Data panel and the command palette). Browser side. */
 export interface IEverythingRepository {

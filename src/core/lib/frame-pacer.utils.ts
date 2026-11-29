@@ -1,4 +1,4 @@
-// Frame pacing for a 3D view that may stay on for months (a wall display) on a small computer. Pure decisions, no timers and no browser: src/components/scene/FrameDriver.tsx
+// Frame pacing for a 3D view that may stay on for months (a wall display) on a small computer. Pure decisions, no timers and no browser: src/features/scene3d/presentation/frame-driver.tsx
 // owns the timers. The scene does not draw at the screen's speed all the time: while the owner touches it it draws at the tier's rate (30 per second in the light tiers on a
 // kiosk or small screen); something that moves on its own (a fan, rain, a glow pulse) while nobody touches draws at the slower "ambient" rate of the tier, and not at all while a
 // finger scrolls a HUD panel; when nothing moves it draws one frame every couple of seconds (so the sun and the clock still creep along) and nothing in between, so a wall display

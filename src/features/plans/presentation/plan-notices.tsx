@@ -5,7 +5,7 @@ import {
   clearError,
   undoDeletePlan,
 } from '@/features/plans/application/active-plan.store';
-import { problemText, usePlanUi } from '@/components/ui/planUi';
+import { problemText, usePlanUi } from '@/features/plans/application/plan-ui.store';
 import '@/core/components/ui/plan-cards.css';
 import './plans.css';
 

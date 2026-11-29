@@ -1,14 +1,14 @@
 // The browser's half of "use a Poly Haven texture": fetch the chosen texture through this server, keep it as a resource and make the plan's reference to it. The reference
 // carries the colour Eco and Light draw instead of the picture, worked out ONCE here (the stored file is never decoded again for it). Browser module (canvas, fetch);
-// the maths it uses is tested (src/lib/floorPhotoPixels.ts `averageColour`, src/features/plans/domain/plan-materials.utils.ts `initialScaleM`).
+// the maths it uses is tested (src/features/floor-photo/domain/floor-photo-pixels.utils.ts `averageColour`, src/features/plans/domain/plan-materials.utils.ts `initialScaleM`).
 import { fetchResources } from '@/core/services/db/db-resources.utils';
-import { averageColour } from '@/lib/floorPhotoPixels';
+import { averageColour } from '@/features/floor-photo/domain/floor-photo-pixels.utils';
 import { MATERIAL_DEFAULT_AVG, type MaterialRef } from './material-ref.utils';
 import { initialScaleM } from '@/features/plans/domain/plan-materials.utils';
 import type { PhItem } from './polyhaven.utils';
 import { getInjection } from '@/core/di/container';
-import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';
-import type { IPolyHavenClient } from '@/features/polyhaven/domain/polyhaven.repository.interface';
+import { POLYHAVEN_TYPES } from './polyhaven.types';
+import type { IPolyHavenClient } from './polyhaven.repository.interface';
 import { readMaterial } from './polyhaven-material.utils';
 
 /** The colour picture is shrunk to this many pixels a side before it is averaged: a 1k JPEG averaged pixel by pixel costs a megapixel loop for the same colour. */

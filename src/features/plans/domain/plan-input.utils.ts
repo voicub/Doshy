@@ -1,8 +1,8 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import { badRequest, isCount } from '@/core/services/db/validate.utils';
-import { checkPlan } from '@/features/plans/domain/plan-doc.utils';
-import type { PlanInput } from '@/features/plans/domain/dashboard-input.utils';
-import type { WorkingPlan } from '@/features/plans/domain/plans.repository.interface';
+import { checkPlan } from './plan-doc.utils';
+import type { PlanInput } from './dashboard-input.utils';
+import type { WorkingPlan } from './plans.repository.interface';
 
 export type PlanBody = PlanInput & { baseRev: number; overwrite: boolean };
 

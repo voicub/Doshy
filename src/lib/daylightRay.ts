@@ -7,7 +7,7 @@
 //  * glass walls and see-through fences (wire, bars, rails) pass the sun, every other fence, wall and hedge stops it below its height;
 //  * every roofed room has a flat ceiling at its storey's wall height; the roof of a house adds the eave's overhang to the top storey's ceiling (the pitched part above is ignored);
 //  * neighbours are prisms (their eaves height plus half the roof) on flat ground: hills, trees and the city model's meshes are not shaded.
-import { wallHeight, isFence, isSeeThroughFence } from "./fences";
+import { wallHeight, isFence, isSeeThroughFence } from "@/features/garden/domain/fences.utils";
 import { WALL_H } from "@/features/plans/domain/geometry.utils";
 import { elevationOf, groundedWall, levelIdOf, sortedLevels } from "@/features/plans/domain/levels.utils";
 import { roofFootprint, roofOf } from "@/features/plans/domain/roof.utils";

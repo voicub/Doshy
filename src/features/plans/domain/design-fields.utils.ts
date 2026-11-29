@@ -1,11 +1,11 @@
 // Keeps the optional design fields of a plan (`annotations`, `trace`, and each room's `floorPhoto`) valid when a plan is loaded from storage, the server or a file. Same job as `withSite`.
-import { sanitizeAnnotations } from '@/lib/annotations';
-import { withFloorPhotos } from '@/lib/floorPhoto';
+import { sanitizeAnnotations } from '@/features/plan-editor/domain/annotations.utils';
+import { withFloorPhotos } from '@/features/floor-photo/domain/floor-photo.utils';
 import { withMaterials } from './plan-materials.utils';
 import type { Plan } from './plan.model';
 import { withMaintenance } from '@/lib/maintenance';
 import { withUtilities } from '@/lib/utilities';
-import { sanitizeTrace } from '@/lib/trace';
+import { sanitizeTrace } from '@/features/trace/domain/trace.utils';
 
 /** The plan with `annotations`, `trace` and the rooms' `floorPhoto` made valid. The same object when there is nothing to fix (nearly always); a plan without either stays without it. */
 export function withDesign(plan: Plan): Plan {

@@ -1,7 +1,7 @@
 export type Pt = { x: number; y: number };
 import type { Scene } from '@/lib/scenes';
 import type { Choreography } from '@/lib/arrival';
-import type { FloorPhoto } from '@/lib/floorPhoto';
+import type { FloorPhoto } from '@/features/floor-photo/domain/floor-photo.model';
 import type { MaterialRef } from '@/features/polyhaven/domain/material-ref.utils';
 import type { Annotation, Trace } from './design-types.model';
 import type { Maintenance } from '@/lib/maintenance';
@@ -55,7 +55,7 @@ export type Wall = {
   materialB?: MaterialRef;
   /** Slab thickness in metres (default WALL_T). Used by the collision slabs of solid items (columns), which are modelled as one short thick wall. */
   thickness?: number;
-  /** Height in metres (src/lib/fences.ts `wallHeight`). Absent = the storey's wall height. Fences, garden walls and hedges are low and set it. */
+  /** Height in metres (src/features/garden/domain/fences.utils.ts `wallHeight`). Absent = the storey's wall height. Fences, garden walls and hedges are low and set it. */
   height?: number;
   level?: string;
 };
@@ -165,7 +165,7 @@ export type Room = {
   powerEntities?: string[]; // power sensors (W) that belong to the room, summed for the room's live consumption
   areas?: string[]; // Home Assistant area ids whose entities belong to this room
   parent?: string; // id of the room this one is a part of (e.g. an alcove): shares its chip, entities and lights
-  floorPhoto?: FloorPhoto; // a photo of the real floor, drawn instead of `floor` at Balanced and above (src/lib/floorPhoto.ts); the colour only at Eco and Light
+  floorPhoto?: FloorPhoto; // a photo of the real floor, drawn instead of `floor` at Balanced and above (src/features/floor-photo/domain/floor-photo.model.ts); the colour only at Eco and Light
   floorMaterial?: MaterialRef; // a PBR texture from Poly Haven on the floor (src/features/polyhaven/domain/material-ref.utils.ts); never together with floorPhoto
   level?: string;
 };
@@ -199,7 +199,7 @@ export type RoofType = 'gable' | 'hip' | 'shed' | 'flat';
 export type Roof = { type: RoofType; pitch: number; overhang: number };
 /**
  * How the front door meets the world: onto the building's shared corridor ("hallway"), with steps or stairs up from outside ("stairs", only
- * generated when the floor is raised), or just the door in the wall ("door"). Absent = hallway for an apartment, stairs for a house (src/lib/planOps.ts entryOf).
+ * generated when the floor is raised), or just the door in the wall ("door"). Absent = hallway for an apartment, stairs for a house (src/features/plan-editor/domain/plan-ops-levels.utils.ts entryOf).
  * "street" is what "stairs" was first called: still read from saved plans, never written.
  */
 export type BuildingEntry = 'hallway' | 'stairs' | 'door';
@@ -258,7 +258,7 @@ export type PavementSides = 'none' | 'left' | 'right' | 'both';
  * A strip of ground drawn as a line of points: a garden path, a drive, a road, a river of gravel. `width` in metres. Every option below is optional, so
  * plans saved before roads existed keep their round-ended path:
  * `ends` = how the two ends finish (default round); `smooth` = the points are control points of a curve; `marks` / `pavement` / `pavementWidth` make it a road;
- * `stones` lays separate stepping stones along the line instead of a continuous surface (src/lib/ground.ts, src/lib/lineGeometry.ts).
+ * `stones` lays separate stepping stones along the line instead of a continuous surface (src/features/garden/domain/ground.utils.ts, src/features/garden/domain/line-geometry.utils.ts).
  */
 export type GroundPath = {
   id: string;
@@ -307,8 +307,8 @@ export type Plan = {
   added?: string[]; // keys of src/features/catalog/domain/additions.utils.ts already merged into this plan
   scenes?: Scene[]; // named sets of device targets, run from the HUD (src/lib/scenes.ts)
   choreographies?: Choreography[]; // arrival and departure choreographies: lights that welcome you home, what goodbye switches off (src/lib/arrival.ts); never in a guest link
-  annotations?: Annotation[]; // notes, arrows, dimension lines and zones to remember (src/lib/annotations.ts)
-  trace?: Trace; // a floor plan image shown under the plan to trace over (src/lib/trace.ts)
+  annotations?: Annotation[]; // notes, arrows, dimension lines and zones to remember (src/features/plan-editor/domain/annotations.utils.ts)
+  trace?: Trace; // a floor plan image shown under the plan to trace over (src/features/trace/domain/trace.utils.ts)
   maintenance?: Maintenance; // recurring upkeep tasks and what was snoozed on the maintenance board (src/lib/maintenance.ts); never in a guest link
   utilities?: UtilityLine[]; // drawn water, gas, drain and heating pipes, traced from a leak or gas alarm to the valve that stops them (src/lib/utilities.ts)
   icons?: Record<string, MdiIcon>; // Material Design icons chosen by hand for devices (`item.params.icon` = `mdi:name`), kept so the plan shows them offline and in guest links (src/features/mdi-icons/domain/mdi-plan.utils.ts)

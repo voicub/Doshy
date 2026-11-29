@@ -9,7 +9,11 @@ import {
   hallwayToPlan,
   type Hallway,
 } from '@/features/plans/domain/hallway.utils';
-import { setEntryIn, setBuildingTypeIn, withDefaultLevels } from '@/lib/planOps';
+import {
+  setEntryIn,
+  setBuildingTypeIn,
+  withDefaultLevels,
+} from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import { entranceStairs, type Rect } from '@/features/plans/domain/stairs.utils';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { useStore } from "@/features/plans/application/plans.store";
 import "./Letterbox.css";
-import "./compactChrome.css";
+import "@/core/components/ui/compact-chrome.css";
 
 const IDLE_MS = 3000;
 // Keys that move the camera or are modifiers: they must not end cinema mode.

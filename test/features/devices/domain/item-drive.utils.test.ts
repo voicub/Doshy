@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Color } from 'three';
-import { makeHaState } from '@test/features/devices/domain/ha-state.fixture';
+import { makeHaState } from './ha-state.fixture';
 import { makeItem } from '@test/features/plans/domain/plan.fixture';
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { deviceDrive } from '@/features/devices/domain/item-drive.utils';

@@ -20,8 +20,8 @@ import type { Plan } from '@/features/plans/domain/plan.model';
 import HomePick from '@/features/homes/presentation/home-pick';
 import PlanLook from './plan-look';
 import PlanThumb from './plan-thumb';
-import { readPlanImport } from '@/components/ui/planIO';
-import { problemText, say } from '@/components/ui/planUi';
+import { readPlanImport } from '@/features/plans/application/plan-file.service';
+import { problemText, say } from '@/features/plans/application/plan-ui.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 type Start = 'blank' | 'starter' | 'duplicate' | 'import';

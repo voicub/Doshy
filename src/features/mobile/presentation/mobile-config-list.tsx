@@ -17,7 +17,7 @@ import { useMobile } from '@/features/mobile/application/mobile-dashboards.store
 import { agoText } from '@/features/plans/domain/plan-labels.utils';
 import { Confirm } from '@/components/ui/DataBits';
 import MobileLink from './mobile-link';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 
 const UNDO_MS = 10_000;
 

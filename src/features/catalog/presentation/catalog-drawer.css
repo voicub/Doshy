@@ -1,4 +1,43 @@
-/* Furniture catalog: two-level browsing, lazy thumbnails, favourites, "My pieces". Base card / tab styles live in globals.css and edit.css. */
+/* Furniture catalog: two-level browsing, lazy thumbnails, favourites, "My pieces". Base card / tab styles live in globals.css. */
+/* the drawer in the furniture view */
+.drawer.dock-left {
+  width: 320px;
+}
+.card[draggable='true'] {
+  cursor: grab;
+}
+.card[draggable='true']:active {
+  cursor: grabbing;
+}
+.card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.drawer .cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.drawer .card {
+  min-width: 0;
+}
+.drawer .card-meta {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.drag-ghost {
+  position: fixed;
+  top: -200px;
+  left: -200px;
+  width: 96px;
+  height: 72px;
+  pointer-events: none;
+}
+.drag-ghost svg {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+}
 .drawer.catalog {
   width: 372px;
   gap: 10px;

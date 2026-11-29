@@ -12,8 +12,8 @@ import type { Plan } from "@/features/plans/domain/plan.model";
 import { heightOf, KINDS, widthOf, type UtilityKind } from "@/lib/utilities";
 import { mediumOfAlert, suggestShutoff, type ShutoffTarget } from "@/lib/utilitiesShutoff";
 import { useUtilitySafety } from "@/components/ui/utilitySafetyUi";
-import { useLevelVisibility } from "./levelState";
-import { useReducedMotion } from "./motion";
+import { useLevelVisibility } from "@/features/scene3d/application/use-level";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 
 type Segment = { ax: number; az: number; bx: number; bz: number; y: number; width: number; kind: UtilityKind };
 const NO_PICK = () => null;

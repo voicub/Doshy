@@ -22,8 +22,8 @@ import {
   withMaterials,
   withoutMaterials,
 } from '@/features/plans/domain/plan-materials.utils';
-import { paintGround } from '@/lib/ground';
-import { setFloorPhoto } from '@/lib/floorPhoto';
+import { paintGround } from '@/features/garden/domain/ground.utils';
+import { setFloorPhoto } from '@/features/floor-photo/domain/floor-photo.utils';
 import type { GroundArea, GroundPath, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
 
 const ref = (n: string, over: Partial<MaterialRef> = {}): MaterialRef => ({

@@ -1,5 +1,5 @@
 import { CATALOG, isPillar } from '@/features/catalog/domain/catalog.utils';
-import { snapTo } from '@/lib/editMath';
+import { snapTo } from '@/features/plan-editor/domain/edit-math.utils';
 import { findLevel, SLAB_T } from './levels.utils';
 import type { Item, Plan, Pt, Wall } from './plan.model';
 

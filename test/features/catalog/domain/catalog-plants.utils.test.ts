@@ -4,8 +4,8 @@ import { CATALOG, KINDS } from '@/features/catalog/domain/catalog.utils';
 import { PLANTS_V2 } from '@/features/catalog/domain/catalog-plants.utils';
 import { searchKinds } from '@/features/catalog/domain/catalog-search.utils';
 import { halfExtent } from '@/features/catalog/domain/decor/kit.utils';
-import { classify } from '@/lib/placement';
-import { isSpecies } from '@/lib/vegetation';
+import { classify } from '@/features/plan-editor/domain/placement.utils';
+import { isSpecies } from '@/features/vegetation/domain/vegetation.utils';
 
 const TOL = 0.03; // metres a part may stick out of the footprint
 const entries = Object.entries(PLANTS_V2);

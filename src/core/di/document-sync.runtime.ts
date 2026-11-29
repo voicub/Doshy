@@ -1,4 +1,4 @@
-import { getInjection } from '@/core/di/container';
+import { getInjection } from './container';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import type { IPendingUploads } from '@/core/services/db/pending-uploads.service.interface';
 import { PlansHttpRepository } from '@/features/plans/data/plans.http.repository';

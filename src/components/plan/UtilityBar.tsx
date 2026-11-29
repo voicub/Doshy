@@ -3,7 +3,7 @@ import { useStore } from "@/features/plans/application/plans.store";
 import { KINDS, UTILITY_KINDS, VALVE_LABEL, VALVE_KINDS, duplicateLine, newLineId, splitSegment, type UtilityKind } from "@/lib/utilities";
 import { levelsOf } from "@/features/plans/domain/levels.utils";
 import { deleteUtility, finishUtility, useUtilityUi } from "./UtilityUi";
-import "./measure.css";
+import "@/features/measure/presentation/measure.css";
 
 export default function UtilityBar() {
   const ui = useUtilityUi();

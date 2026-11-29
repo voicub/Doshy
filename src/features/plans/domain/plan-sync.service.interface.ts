@@ -1,7 +1,7 @@
 import type { ServerPlan } from '@/core/services/db/db-http.utils';
 import type { IDocumentSync } from '@/core/services/db/document-sync.service.interface';
 import type { StashEntry } from '@/core/services/sync-status.store';
-import type { DashboardList } from '@/features/plans/domain/dashboard.model';
+import type { DashboardList } from './dashboard.model';
 
 /**
  * The browser's plan sync engine (docs/database.md, docs/multi-plan-design.md): it keeps every persisted store's local copy in step with the server,

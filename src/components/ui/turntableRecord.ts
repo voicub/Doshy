@@ -3,7 +3,7 @@
 // per drawn frame, from inside the frame loop): Rig's own goal tween is a fixed 0.65 s move, too short for a spin, and a second controller is not wanted.
 import { Vector3, type EventDispatcher, type OrthographicCamera } from "three";
 import type { OrbitControls } from "three-stdlib";
-import { isOrtho } from "@/components/scene/camera";
+import { isOrtho } from "@/features/scene3d/domain/camera.utils";
 import { keepAlive } from "@/core/lib/frame-pacer.utils";
 import { sceneBridge } from "@/lib/snapshotBridge";
 import { planSnapshotSize } from "@/lib/snapshotSize";

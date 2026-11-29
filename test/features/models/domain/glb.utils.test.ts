@@ -1,16 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { gltfZipToGlb, readZip, stripGlb, validateGlb } from '@/features/models/domain/glb.utils';
-import {
-  enc,
-  glb,
-  gltfDoc,
-  gltfZip,
-  parts,
-  PNG,
-  TRIANGLE,
-  zip,
-} from '@test/features/models/domain/model-files.fixture';
+import { enc, glb, gltfDoc, gltfZip, parts, PNG, TRIANGLE, zip } from './model-files.fixture';
 
 test('readZip reads stored and deflated entries', () => {
   const files = readZip(

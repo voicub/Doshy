@@ -5,7 +5,7 @@ import { securityLook, type Look as GlowLook } from './security-look.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { ledOf, modeOf } from '@/lib/vacuumDrive';
 import { isVacuumKind } from '@/lib/vacuumPath';
-import type { ItemLive } from '@/features/devices/domain/item-live.model';
+import type { ItemLive } from './item-live.model';
 
 const RUNNING = [
   'on',

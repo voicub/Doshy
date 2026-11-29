@@ -1,15 +1,15 @@
 # Car design data
 
-`src/lib/cars.design.ts` describes what makes each catalogue car recognisable, as parameters for the 3D generator (`designOf(id)`). Nothing in it is geometry. Facts are public specifications and our own descriptions; no images or text are copied and no logos are drawn.
+`src/features/cars/domain/cars-design.utils.ts` describes what makes each catalogue car recognisable, as parameters for the 3D generator (`designOf(id)`). Nothing in it is geometry. Facts are public specifications and our own descriptions; no images or text are copied and no logos are drawn.
 
 ## How it is organised
 
 | file | content |
 | --- | --- |
-| `src/lib/cars.design.ts` | the schema (`CarDesign`, `DesignRow`, enums with a mapping guide), `designOf(id)`, `isResearched(id)`, `tyreDiameter()` |
-| `src/lib/cars.design.data.ts` | merges the part files, fails on duplicate keys |
-| `src/lib/cars.design.<group>.ts` | `BRANDS` (brand-wide defaults) and `ROWS` (one entry per catalogue id); groups: `mitsubishi`, `vag`, `german`, `frit`, `japan`, `asia`, `western`, `generic` |
-| `test/lib/cars.design.test.ts` | every id has a design, enums and ranges valid, ASX entry complete |
+| `src/features/cars/domain/cars-design.utils.ts` | the schema (`CarDesign`, `DesignRow`, enums with a mapping guide), `designOf(id)`, `isResearched(id)`, `tyreDiameter()` |
+| `src/features/cars/domain/cars-design-data.utils.ts` | merges the part files, fails on duplicate keys |
+| `src/features/cars/domain/cars-design-<group>.constants.ts` | `BRANDS` (brand-wide defaults) and `ROWS` (one entry per catalogue id); groups: `mitsubishi`, `vag`, `german`, `frit`, `japan`, `asia`, `western`, `generic` |
+| `test/features/cars/domain/cars-design.utils.test.ts` | every id has a design, enums and ranges valid, ASX entry complete |
 
 Resolution order, later wins: GENERIC, body style, brand, EV rule (closed grille, no intake, hidden exhaust), model row. A new car is one object in its group's `ROWS`. Each part file carries its own `// sources:` block (`code = URL`, the code is what a row's `source` field holds) and, for the photo pass, a `// photos:` list of the Wikimedia Commons file titles that were looked at.
 
@@ -24,7 +24,7 @@ Weak spots, as reported by the checkers: Porsche Cayenne E3 (no matching photo, 
 
 ## Mitsubishi ASX 2016
 
-The older face, before Dynamic Shield, original 4.295 m body. Verified against photos of a 2016 UK ASX and a 2017 RVR (Commons titles in `src/lib/cars.design.mitsubishi.ts`):
+The older face, before Dynamic Shield, original 4.295 m body. Verified against photos of a 2016 UK ASX and a 2017 RVR (Commons titles in `src/features/cars/domain/cars-design-mitsubishi.constants.ts`):
 
 - Front: chrome-framed trapezoid grille with an upper black louvre (bars 2) and a lower black mesh, wedge-shaped headlamps with an amber indicator, fog lamp pods low in the bumper corners with a chrome strip beside them (the LED daytime lamp is in the bumper), black lower bumper edge. No shark-fin aerial (that came with the facelift).
 - Side: short snub bonnet, steep windscreen, flat roof with black rails and a roof-end spoiler, high beltline that kicks up at the C pillar, body-colour pillars, black window frames, black sills and wheel-arch surrounds, ground clearance about 0.19 m (190 mm; CarsGuide lists 195 mm for the 4WD diesel on 18").
@@ -42,11 +42,11 @@ Not verified: the exact wheel spoke count (five twin-spokes is read from photos 
 
 Mitsubishi Dynamic Shield (chrome clasps either side of a black grille), BMW twin kidney grille and L-shaped lamps (framed and closed on EVs), Audi octagonal singleframe with honeycomb or bars and LED signatures, Mercedes star grille (diamond mesh on A/GLA, vertical bars on AMG GT), VW thin bar fused with the lamps (ID. series closed nose with light bar), Skoda crystal grille, Seat shield, Renault C-shaped lamp signature, Dacia Y-shaped signature, Peugeot upright dark mesh grille with fang DRL and claw tail lamps, Citroen split lamps and Airbumps, Opel Vizor, Fiat round lamps (500), Alfa scudetto, Toyota/Lexus-style lower grilles, Honda, Mazda KODO (wingless dark grille on the Mazda3), Nissan V-motion, Hyundai/Kia tiger nose and parametric lamps, Ford trapezoid grille and tri-bar tail lamps (Mustang), Volvo Thor's-hammer lamps, Tesla and Polestar closed nose, Jeep seven slots, Land Rover Defender box shape. Each part file's header says which grille/lamp enum a brand feature was mapped to.
 
-## Dimension check (src/lib/cars.data.ts)
+## Dimension check (src/features/cars/domain/cars-data.constants.ts)
 
 Compared length, width without mirrors, height and wheelbase of every row with published data of the generation the row means (Wikipedia infoboxes, auto-data.net, manufacturer press kits, CarsGuide). ASX 2016 confirmed: 4.295 x 1.770 x 1.625 m, wheelbase 2.670 m, ground clearance 0.19 to 0.195 m (CarsGuide, Wikipedia).
 
-Changes made to `src/lib/cars.data.ts`:
+Changes made to `src/features/cars/domain/cars-data.constants.ts`:
 
 | row | field | old | new | source |
 | --- | --- | --- | --- | --- |
@@ -72,14 +72,14 @@ Rows that describe a facelift different from what the dimensions suggest are not
 
 ## Number plate position
 
-The plate is put where the car's own geometry has its plate holder (built-in cars, `src/lib/carEnds.ts`) or where a ray-cast finds the flattest stretch of a real model's bumper or tailgate (`src/lib/carModelPlate.ts`, cached per model and fit). Models that carry a plate mesh of their own keep it where the model puts it (the inspector says so); the curated ASX drops its mesh and gets ours.
+The plate is put where the car's own geometry has its plate holder (built-in cars, `src/features/cars/domain/car-ends.utils.ts`) or where a ray-cast finds the flattest stretch of a real model's bumper or tailgate (`src/features/cars/domain/car-model-plate.utils.ts`, cached per model and fit). Models that carry a plate mesh of their own keep it where the model puts it (the inspector says so); the curated ASX drops its mesh and gets ours.
 
-The owner can nudge that automatic place (`src/lib/plateFit.ts`, pure). A **fit** is `{ dx, dy, dz, tilt, yaw, scale, hidden }`: metres sideways, up the plate and out of the car, degrees about the plate's horizontal axis (positive: top leans out) and its vertical axis, a size factor 0.5 to 1.6 and a hide flag. The directions are the plate's own as seen looking at it from outside, so front and back read the same, and "up" follows a leaning tailgate. Every field is clamped and rounded by `cleanPlateFit`; a fit that changes nothing does not exist.
+The owner can nudge that automatic place (`src/features/cars/domain/plate-fit.utils.ts`, pure). A **fit** is `{ dx, dy, dz, tilt, yaw, scale, hidden }`: metres sideways, up the plate and out of the car, degrees about the plate's horizontal axis (positive: top leans out) and its vertical axis, a size factor 0.5 to 1.6 and a hide flag. The directions are the plate's own as seen looking at it from outside, so front and back read the same, and "up" follows a leaning tailgate. Every field is clamped and rounded by `cleanPlateFit`; a fit that changes nothing does not exist.
 
 - **Where it is kept.** A car stores `params.plateFront` and `params.plateRear` as one short text of whole numbers (`dx mm, dy mm, dz mm, tilt deg, yaw deg, size %, hidden 0/1`, for example `-10 150 0 -15 0 135 0`): `params` hold only plain values and a guest link keeps only short plain words, and this is both. It is cosmetic, so the guest sanitiser keeps it, and it travels with the plan (export, import, versions, undo, duplicate and copy-paste: `cloneItem` carries the car's look options `finish`, `plate`, `plateStyle` and the two fits, nothing that could name a device).
-- **Resolution order, per end:** the car's own fit, else the one remembered for its model, else the automatic place. **Remember for this model** stores the car's effective fits under the model's key in the `housey-plate-fits` setting (`src/lib/plateFitStore.ts`, at most 64 models, a few hundred bytes; the key is the real model's resource id, or the catalogue id while the car is the built-in shape, because their geometry differs) and clears the car's own, so later changes to the model's place reach every car. **Reset to automatic** clears the car's own fit (it then shows the model's, labelled "Back to the saved position"); **Forget the saved position** clears the model's.
+- **Resolution order, per end:** the car's own fit, else the one remembered for its model, else the automatic place. **Remember for this model** stores the car's effective fits under the model's key in the `housey-plate-fits` setting (`src/features/cars/application/plate-fit.store.ts`, at most 64 models, a few hundred bytes; the key is the real model's resource id, or the catalogue id while the car is the built-in shape, because their geometry differs) and clears the car's own, so later changes to the model's place reach every car. **Reset to automatic** clears the car's own fit (it then shows the model's, labelled "Back to the saved position"); **Forget the saved position** clears the model's.
 - **Drawing.** `CarPlate` applies the fit as one transform of the cached mount (`applyPlateFit`); the texture, material cache and geometry are untouched, so an edit is one React commit and one frame. A polygon offset keeps a plate laid on a baked-in one from flickering. A procedural car's dark plate holder is part of its body mesh: once the plate leaves it (`holderStays`) the body is rebuilt without that holder (cached like any variant, `buildCar(spec, lod, holders)`).
-- **The inspector** (`src/components/inspector/PlateFitPanel.tsx`): front / back, a nudge button on each side of a slider per move (44 px on touch layouts), hide, reset, remember, forget. While the section is open the plate is outlined in the 3D view (`src/lib/plateEditState.ts`). One slider drag is one undo step; a button press is one. There is no picture-covering option: move and scale the plate over the one in the model's picture. Dragging the plate in the 3D view is not built (it would fight the move and orbit gestures); the sliders and buttons do the job.
+- **The inspector** (`src/features/cars/presentation/plate-fit-panel.tsx`): front / back, a nudge button on each side of a slider per move (44 px on touch layouts), hide, reset, remember, forget. While the section is open the plate is outlined in the 3D view (`src/features/cars/application/plate-edit-state.store.ts`). One slider drag is one undo step; a button press is one. There is no picture-covering option: move and scale the plate over the one in the model's picture. Dragging the plate in the 3D view is not built (it would fight the move and orbit gestures); the sliders and buttons do the job.
 
 ## Could not find / open questions
 

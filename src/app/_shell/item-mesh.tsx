@@ -3,15 +3,15 @@ import { SpeakerHighIcon } from "@phosphor-icons/react";
 import { memo, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Color, type Group } from "three";
 import { CATALOG, type Def } from "@/features/catalog/domain/catalog.utils";
-import { finishOf, carPresence } from "@/lib/cars";
+import { finishOf, carPresence } from "@/features/cars/domain/cars.utils";
 import { critterPresence } from "@/lib/critters";
 import { iconOf, mdiOf } from "@/features/devices/domain/device-icons.utils";
 import { WALL_CUT_H } from "@/features/plans/domain/geometry.utils";
 import { TOGGLEABLE, domainOf } from "@/features/devices/domain/ha-state.model";
 import { lightInfo } from "@/lib/light";
-import { plateOf } from "@/lib/plate";
-import { usePlateEdit } from "@/lib/plateEditState";
-import { itemPlateFits } from "@/lib/plateFit";
+import { plateOf } from "@/features/cars/domain/plate.utils";
+import { usePlateEdit } from "@/features/cars/application/plate-edit-state.store";
+import { itemPlateFits } from "@/features/cars/domain/plate-fit.utils";
 import { useKnobs } from "@/core/lib/quality.store";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Item } from "@/features/plans/domain/plan.model";
@@ -21,9 +21,9 @@ import { useItemIcon } from "@/components/ui/useItemIcon";
 import { domainIcon } from "@/features/devices/domain/domain-icon.utils";
 import DeviceGlyph from "@/features/devices/presentation/device-glyph";
 import Barometer from "@/components/scene/Barometer";
-import CameraFov from "@/components/scene/CameraFov";
-import CarMesh from "@/components/scene/CarMesh";
-import { Marker as DeviceMarker } from "@/components/scene/DeclutterLayer";
+import CameraFov from "@/features/scene3d/presentation/camera-fov";
+import CarMesh from "@/features/cars/presentation/car-mesh";
+import { Marker as DeviceMarker } from "@/features/scene3d/presentation/declutter-marker";
 import Critter from "@/components/scene/Critter";
 import { HeatFx, ItemBadge, LampLight, useFloorPool } from "@/features/devices/presentation/item-extras";
 import { deviceDrive } from "@/features/devices/domain/item-drive.utils";
@@ -31,14 +31,14 @@ import { useDeviceGesture } from "@/features/devices/presentation/item-gesture.u
 import { useItemMotion } from "@/features/devices/presentation/item-motion.utils";
 import { ItemParts, usePartDraw } from "@/features/catalog/presentation/item-parts";
 import { itemPointerProps } from "@/features/devices/presentation/item-pointer.utils";
-import { useIsoItemGone, useIsoSink, useIsoZone } from "@/components/scene/isoState";
-import { useCutaway } from "@/components/scene/levelState";
-import { useAutoCut, useSquash, useWallPieceCut } from "@/components/scene/facingState";
-import { useModelNode } from "@/components/scene/ModelMesh";
-import { useReducedMotion } from "@/components/scene/motion";
-import { emitsLight, lampRank, pointShadowIds } from "@/components/scene/pointShadow";
-import SceneHtml from "@/components/scene/SceneHtml";
-import { useOutOfSeason } from "@/components/scene/SeasonalFx";
+import { useIsoItemGone, useIsoSink, useIsoZone } from "@/features/scene3d/application/iso-state.store";
+import { useCutaway } from "@/features/scene3d/application/use-level";
+import { useAutoCut, useSquash, useWallPieceCut } from "@/features/scene3d/application/facing-state.store";
+import { useModelNode } from "@/features/scene3d/presentation/model-mesh";
+import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
+import { emitsLight, lampRank, pointShadowIds } from "@/features/scene3d/domain/point-shadow.utils";
+import SceneHtml from "@/features/scene3d/presentation/scene-html";
+import { useOutOfSeason } from "@/features/vegetation/presentation/seasonal-fx";
 import SensorFx, { RunFx, SensorStub } from "@/components/scene/SensorFx";
 import { useItemFrame } from "@/features/devices/application/use-item-frame";
 import { useItemLive } from "@/features/devices/application/use-item-live";
@@ -141,7 +141,7 @@ function ItemInner({ item, def, cut, rootRef }: { item: Item; def: Def; cut: boo
 
 /**
  * A pillar (column, riser) is part of the building shell, so it is lowered like the walls: always with Cut-away on, and with it off while the pillar stands on the camera's
- * side of the building (src/lib/wallFacing.ts). Same mesh, scaled from the floor (no geometry rebuilt), eased like the walls; the dark cap sits at the cut height once it is low.
+ * side of the building (src/features/scene3d/domain/wall-facing.utils.ts). Same mesh, scaled from the floor (no geometry rebuilt), eased like the walls; the dark cap sits at the cut height once it is low.
  */
 function PillarSquash({ item, def, low, children }: { item: Item; def: Def; low: boolean; children: ReactNode }) {
   const ref = useRef<Group>(null);

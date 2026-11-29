@@ -22,9 +22,9 @@ import { SENSORS } from './catalog-sensors.utils';
 import { STAIRS } from './catalog-stairs.utils';
 import { VEGETATION, vegPart } from './catalog-vegetation.utils';
 import { UTILITIES } from './catalog-utilities.utils';
-import type { CarSpec } from '@/lib/cars';
+import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import type { CritterSpec } from '@/lib/critters';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 // Furniture is built from boxes/cylinders/spheres so no model files are needed.
 // Part coords are metres, local to the footprint centre; y is the part's centre height above the floor.
 // Back of furniture is -z, front is +z. `m` parts are recoloured by the user's finish choice.
@@ -55,7 +55,7 @@ export type Part = {
   s: [number, number, number]; // box: x,y,z. cyl: diameter=s[0], height=s[1]. sph: diameter=s[0]
   c: string;
   shape?: 'box' | 'cyl' | 'sph' | 'lathe';
-  veg?: { species: Species; seed?: number }; // a procedural plant (src/lib/vegetation.ts) instead of a solid: its mesh is stretched to the box `s` standing on y = p[1] - s[1] / 2; `seed` picks the variant (0..3); `c` is only the top-down colour; `m` tints its leaves by the item's finish
+  veg?: { species: Species; seed?: number }; // a procedural plant (src/features/vegetation/domain/vegetation.utils.ts) instead of a solid: its mesh is stretched to the box `s` standing on y = p[1] - s[1] / 2; `seed` picks the variant (0..3); `c` is only the top-down colour; `m` tints its leaves by the item's finish
   m?: true;
   glow?: true;
   glass?: true; // see-through reflective glass (tempered railing panels, picture windows): drawn transparent, casts no shadow
@@ -108,7 +108,7 @@ export type Def = {
   /** A staircase: "up" climbs to the level above and cuts a hole in its floor, "down" goes to the level below through its own floor (the basement stair), "step" is a few steps outdoors or at a door (no hole). The item is as tall as the storey it spans (src/features/plans/domain/voids.utils.ts stairRise). */
   stair?: 'up' | 'down' | 'step';
   model?: { id: string; missing?: true }; // a piece the user imported as a 3D model (id = a file of the model store, src/features/models/domain/model-store.service.interface.ts); `missing` marks a stand-in box for a custom piece this device does not have
-  car?: CarSpec; // a car: drawn as procedural bodywork (src/components/scene/CarMesh.tsx) instead of `parts`, which are then only a coarse stand-in
+  car?: CarSpec; // a car: drawn as procedural bodywork (src/features/cars/presentation/car-mesh.tsx) instead of `parts`, which are then only a coarse stand-in
   tags?: string; // extra words the catalog search matches (cars: body style, fuel)
   wind?: true; // its `spin` parts are driven by the weather (live wind) instead of the linked entity: windmills, spinners, hanging swings and chimes
   critter?: CritterSpec; // a living animal (src/lib/critters.ts): `parts` is its standing pose, drawn instead as bones that breathe, wag, peck and (when the user lets it) wander (src/components/scene/Critter.tsx)

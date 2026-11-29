@@ -428,7 +428,7 @@ export const HOTSPOTS = {
     'W2',
     '598 lines used by ten features: split in W2 by the scene3d agent into one layer per concern.',
   ],
-  'src/components/scene/motion.ts': [
+  'src/core/hooks/use-reduced-motion.ts': [
     'scene3d',
     'W2',
     'Easing helpers for the scene: scene3d presentation utils.',
@@ -456,7 +456,7 @@ export const CORE_LEFTOVERS = [
   ],
   ['src/components/ui/Sparkline.tsx', 'tiny chart; fetches history through live/stats'],
   [
-    'src/components/ui/useColourDrag.ts, useReportInset.ts',
+    'src/features/plan-editor/application/use-colour-drag.ts, useReportInset.ts',
     'hooks bound to the plan store and the insets store',
   ],
   [

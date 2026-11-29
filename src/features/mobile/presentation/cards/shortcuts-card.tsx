@@ -1,6 +1,6 @@
 'use client';
 import { HouseIcon, MapPinAreaIcon, SquaresFourIcon, type Icon } from '@phosphor-icons/react';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 import { parseShortcut } from '@/features/mobile/domain/mobile-cards.utils';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Empty, Tile, Tiles } from '@/features/mobile/presentation/tile';

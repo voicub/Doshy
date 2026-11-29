@@ -1,5 +1,5 @@
-import type { Download } from '@/features/polyhaven/domain/polyhaven.gateway.interface';
-import type { PhItem, PhPage } from '@/features/polyhaven/domain/polyhaven.utils';
+import type { Download } from './polyhaven.gateway.interface';
+import type { PhItem, PhPage } from './polyhaven.utils';
 
 /** What a route answers with when a request is refused or fails: a plain sentence and, for the failures, a `code` the browser reads. */
 export type PhFailure = { ok: false; status: number; body: { error: string; code?: string } };

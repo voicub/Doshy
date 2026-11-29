@@ -20,15 +20,15 @@ import HomesManager from '@/features/homes/presentation/homes-manager';
 import MonoLabel from '@/core/components/ui/mono-label';
 import PlanCard, { type CardActions } from './plan-card';
 import { EditPlanForm, NewPlanForm } from './plan-form.form';
-import { exportPlan } from '@/components/ui/planIO';
+import { exportPlan } from '@/features/plans/application/plan-file.service';
 import {
   copyPlanLink,
   goToPlan,
   problemText,
   say,
   useShowsErrors,
-  type PlansIntent,
-} from '@/components/ui/planUi';
+} from '@/features/plans/application/plan-ui.store';
+import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 import { getInjection } from '@/core/di/container';
 import type { IMobileConfigurator } from '@/features/mobile/domain/mobile-configurator.service.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';

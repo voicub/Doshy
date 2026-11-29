@@ -1,21 +1,21 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferGeometry, Float32BufferAttribute, type MeshStandardMaterial } from 'three';
-import { marksOf, pavementOf, pavementWidthOf } from '@/lib/ground';
-import type { Tris } from '@/lib/groundGeo';
-import { groundGain, groundSurface, scaleColor } from '@/lib/groundLook';
+import { marksOf, pavementOf, pavementWidthOf } from '@/features/garden/domain/ground.utils';
+import type { Tris } from '@/features/garden/domain/ground-geo.utils';
+import { groundGain, groundSurface, scaleColor } from '@/features/garden/domain/ground-look.utils';
 import { FLOORS } from '@/features/polyhaven/domain/materials.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { kerbTris, markTris, pavementTris } from '@/features/site/domain/road-geo.utils';
 import type { GroundPath } from '@/features/plans/domain/plan.model';
-import { surfaceProps } from '@/components/scene/shellMaterials';
-import { useWetSurface } from '@/components/scene/useWet';
+import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
+import { useWetSurface } from '@/features/weather/presentation/use-wet';
 
 const PAVEMENT_KIND = 'slabs' as const; // pale paving slabs: reads as a pavement against any road surface
 const KERB_COLOR = '#a09d96';
 const MARK_LIFT = 0.003; // over the road surface (itself polygon-offset against the lawn): paint never fights it
 
-/** Flat triangles (see src/lib/groundGeo.ts Tris) as a geometry: normals computed per face, uvs when the part has them. */
+/** Flat triangles (see src/features/garden/domain/ground-geo.utils.ts Tris) as a geometry: normals computed per face, uvs when the part has them. */
 export function trisGeometry(t: Tris): BufferGeometry {
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(t.pos, 3));

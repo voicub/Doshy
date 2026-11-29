@@ -5,7 +5,8 @@ import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { countsText } from '@/features/plans/domain/plan-labels.utils';
 import { HomeTag } from '@/features/homes/presentation/home-pick';
 import PlanThumb from './plan-thumb';
-import { PlanGlyph, goToPlan, problemText, useShowsErrors } from '@/components/ui/planUi';
+import { PlanGlyph } from './plan-glyph';
+import { goToPlan, problemText, useShowsErrors } from '@/features/plans/application/plan-ui.store';
 
 /**
  * The list of plans with one tap to switch, shared by the corner popover and the compact sheet. A listbox: Up / Down / Home / End move between plans,

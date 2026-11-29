@@ -8,7 +8,7 @@ import { useCalendar } from "./calendarStore";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import useRestoreFocus from "@/core/hooks/use-restore-focus";
 import { SceneControls } from "@/app/_shell/scene-controls";
-import SeasonPreview from "@/components/ui/SeasonPreview";
+import SeasonPreview from "@/features/vegetation/presentation/season-preview";
 import { SkyControls } from "@/features/sky/presentation/compact-sky";
 import DisplaySettings from "./DisplaySettings";
 import { useInbox } from "./inboxStore";
@@ -16,7 +16,7 @@ import MonoLabel from "@/core/components/ui/mono-label";
 import { RowsCtx } from "@/core/components/ui/rows-ctx.utils";
 import useReportInset from "./useReportInset";
 import useSwipeClose from "@/core/hooks/use-swipe-close";
-import "./compactChrome.css";
+import "@/core/components/ui/compact-chrome.css";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 

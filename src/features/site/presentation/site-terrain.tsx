@@ -8,18 +8,18 @@ import {
   MeshStandardMaterial,
   SRGBColorSpace,
 } from 'three';
-import { yearPalette } from '@/lib/seasonYear';
+import { yearPalette } from '@/features/vegetation/domain/season-year.utils';
 import { terrainGrid } from '@/features/site/domain/site-mesh.model';
 import { meshCell } from '@/features/site/domain/site-terrain-shape.utils';
-import { groundTexture } from '@/features/site/presentation/ground-texture.utils';
+import { groundTexture } from './ground-texture.utils';
 import type { SitePhoto } from '@/features/site/domain/site-photo.model';
-import { mottleTexture, tileM, tiledTexture } from '@/lib/textures';
+import { mottleTexture, tileM, tiledTexture } from '@/features/garden/domain/textures.utils';
 import { useSky } from '@/features/sky/application/use-sky';
 import { PAINT_PX, paintAreas } from './ground-paint.utils';
 import { useKnobs, useQuality } from '@/core/lib/quality.store';
-import { groundGain, groundSurface } from '@/lib/groundLook';
-import { macroTexture } from '@/components/scene/groundMacro';
-import { pbrTexture } from '@/components/scene/pbr';
+import { groundGain, groundSurface } from '@/features/garden/domain/ground-look.utils';
+import { macroTexture } from '@/features/garden/domain/ground-macro.utils';
+import { pbrTexture } from '@/features/scene3d/domain/pbr.utils';
 import { groundUniforms, patchSiteMaterial } from './site-shader.utils';
 import type { SiteWorld } from '@/features/site/domain/site-world.model';
 

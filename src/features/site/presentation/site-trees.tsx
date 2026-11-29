@@ -15,9 +15,9 @@ import {
 import type { Rect } from '@/features/site/domain/site-geom.utils';
 import type { XY } from '@/features/site/domain/site.model';
 import { useStore } from '@/features/plans/application/plans.store';
-import { speciesDef, type Placement } from '@/lib/vegetation';
-import FoliageInstances from '@/components/scene/FoliageInstances';
-import { useAzimuthBucket } from '@/components/scene/facingState';
+import { speciesDef, type Placement } from '@/features/vegetation/domain/vegetation.utils';
+import FoliageInstances from '@/features/vegetation/presentation/foliage-instances';
+import { useAzimuthBucket } from '@/features/scene3d/application/facing-state.store';
 import { clamp } from '@/core/utils/math-util.utils';
 
 /** Trees closer than this to the plan are drawn in full detail and cast shadows; the rest use the cheaper geometry and cast none (they are beyond the sun's shadow frustum). */

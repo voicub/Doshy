@@ -3,10 +3,10 @@ import { CopyIcon, PencilSimpleIcon, StarIcon, TrashIcon } from '@phosphor-icons
 import { memo, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
-import RealModelBadge from '@/components/RealModelBadge';
-import { KIND_MIME } from '@/components/scene/edit/Controller';
-import { useEditUi } from '@/components/scene/edit/editStore';
-import TopDown from '@/components/TopDown';
+import RealModelBadge from '@/features/cars/presentation/real-model-badge';
+import { KIND_MIME } from '@/features/plan-editor/domain/edit-drag.constants';
+import { useEditUi } from '@/features/plan-editor/application/edit.store';
+import TopDown from './top-down';
 
 const PAD = 0.1;
 const MARGIN = '240px'; // thumbnails are drawn this far before they scroll into view and dropped again once they are this far away

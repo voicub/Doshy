@@ -22,7 +22,7 @@ import {
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import MonoLabel from '@/core/components/ui/mono-label';
-import NumField from '@/components/ui/NumField';
+import NumField from '@/core/components/ui/num-field';
 import { Block, Switch } from './site-bits';
 import { useSiteAlign } from '@/features/site/application/site-align.store';
 

@@ -3,7 +3,7 @@ import { DesktopIcon, DeviceMobileIcon, DeviceTabletIcon } from '@phosphor-icons
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
-import { PlanGlyph } from '@/components/ui/planUi';
+import { PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 
 // The same body the phone shows (tab bar, active tab or side-by-side columns), so the preview cannot drift from the real thing. Loaded here, not at the top, so the list view never downloads it.
 const MobileGrid = dynamic(() => import('./mobile-grid'), {

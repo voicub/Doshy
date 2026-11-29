@@ -191,46 +191,46 @@ The plan for the remaining migration: the final feature list, DI modules, depend
 | assist | legacy | 0 | 6 | 493 | Assist voice and text conversation. |
 | automations | legacy | 0 | 10 | 1012 | Creating Home Assistant automations from the plan. |
 | calendar | legacy | 0 | 8 | 1403 | The calendar panel and its events. |
-| cars | legacy | 0 | 48 | 7709 | Procedural cars: designs, builder, models, paint, energy ring. |
-| catalog | migrated | 91 | 0 | 15266 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
+| cars | migrated | 65 | 0 | 8130 | Procedural cars: designs, builder, models, paint, energy ring. |
+| catalog | migrated | 90 | 0 | 15334 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
 | commands | legacy | 0 | 14 | 1226 | The command box and the command palette. |
-| core | in progress | 109 | 43 | 8919 | Cross-cutting services, libs and UI primitives (src/core). |
+| core | in progress | 118 | 42 | 9538 | Cross-cutting services, libs and UI primitives (src/core). |
 | daylight | legacy | 0 | 15 | 1475 | Daylight study: sun path, rays, preview. |
 | devices | migrated | 86 | 0 | 5244 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
 | energy | legacy | 0 | 16 | 1400 | Energy flow, energy insights and sources. |
-| floor-photo | legacy | 0 | 11 | 1211 | Making a floor from a photo. |
-| garden | legacy | 0 | 22 | 3379 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
+| floor-photo | migrated | 23 | 0 | 1266 | Making a floor from a photo. |
+| garden | migrated | 44 | 0 | 4911 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
 | guests | legacy | 0 | 20 | 1658 | Guest links, guest view and the guest API. |
 | homes | migrated | 21 | 0 | 623 | Several Home Assistant homes: connections, home switcher, home names. |
 | live | legacy | 0 | 33 | 4443 | The Live view: layers, live bar, live data, heat map, statistics. |
 | maintenance | legacy | 0 | 13 | 993 | Maintenance board and reminders. |
 | map | migrated | 34 | 0 | 1989 | Zones and persons map. |
 | mdi-icons | migrated | 21 | 0 | 773 | The Material Design icon library. |
-| measure | legacy | 0 | 13 | 1266 | Measuring on the plan. |
+| measure | migrated | 25 | 0 | 1249 | Measuring on the plan. |
 | mobile | migrated | 138 | 0 | 10011 | Mobile dashboards: model, cards, templates, viewer and configurator. |
 | models | migrated | 37 | 0 | 1466 | Imported 3D models: search, import, library, rank. |
 | offline | migrated | 11 | 0 | 318 | Offline worker, offline chip and cache. |
-| plan-editor | legacy | 0 | 169 | 14167 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
-| plans | migrated | 84 | 0 | 7864 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
-| polyhaven | migrated | 35 | 0 | 3228 | Poly Haven: HDRI, materials and models. |
+| plan-editor | migrated | 177 | 0 | 11375 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
+| plans | migrated | 88 | 0 | 8060 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
+| polyhaven | migrated | 36 | 0 | 3228 | Poly Haven: HDRI, materials and models. |
 | presence | legacy | 0 | 12 | 945 | People as avatars on the plan. |
 | replay | in progress | 1 | 9 | 1050 | History replay and the timeline. |
 | routines | legacy | 0 | 22 | 1702 | The routine finder: habits found in history and their recipes. |
-| scene3d | legacy | 0 | 55 | 6172 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
+| scene3d | migrated | 84 | 0 | 5711 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
 | scenes | legacy | 0 | 16 | 1160 | Scenes and the scene editor. |
 | sharing | legacy | 0 | 14 | 869 | Sharing plans and packs: export, import, preview. |
-| shell | legacy | 0 | 31 | 2954 | Composition components where features meet (src/app/_shell). |
+| shell | legacy | 0 | 27 | 2886 | Composition components where features meet (src/app/_shell). |
 | site | migrated | 123 | 0 | 7919 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
 | sky | migrated | 47 | 0 | 3405 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
 | snapshots | legacy | 0 | 10 | 855 | Snapshots, images and turntable video. |
-| trace | legacy | 0 | 26 | 1651 | Tracing a floor plan from an image. |
+| trace | migrated | 38 | 0 | 1651 | Tracing a floor plan from an image. |
 | utilities | legacy | 0 | 12 | 1246 | Utility lines (water, power, gas) and shut-off safety. |
-| vegetation | legacy | 0 | 40 | 6619 | Plants, trees, lawns, foliage atlases and the seasons. |
+| vegetation | migrated | 46 | 0 | 6594 | Plants, trees, lawns, foliage atlases and the seasons. |
 | walkthrough | legacy | 0 | 18 | 1724 | Walking through the home in first person. |
-| wall-display | legacy | 0 | 14 | 702 | Wall display, kiosk and embed shells. |
-| weather | migrated | 18 | 0 | 1273 | Forecast, wind, rain and the weather presentation. |
+| wall-display | legacy | 0 | 12 | 551 | Wall display, kiosk and embed shells. |
+| weather | migrated | 19 | 0 | 1298 | Forecast, wind, rain and the weather presentation. |
 
-Total: 856 migrated, 830 remaining.
+Total: 1372 migrated, 439 remaining.
 <!-- STATUS:END -->
 
 ## Commands

@@ -1,4 +1,4 @@
-import { shellWalls } from '@/lib/fences';
+import { shellWalls } from '@/features/garden/domain/fences.utils';
 import { onLevel } from '@/features/plans/domain/levels.utils';
 import type { Room, Wall } from '@/features/plans/domain/plan.model';
 

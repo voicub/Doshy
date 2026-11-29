@@ -2,7 +2,7 @@ import type { Def, Part } from './catalog.utils';
 import type { V3 } from '@/core/utils/math-util.utils';
 import { b, type Opt } from './parts-kit.utils';
 import { vegPart } from './catalog-vegetation.utils';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 // Shared helpers and colours for the outdoor catalogs (catalog.outdoor.ts, catalog.outdoor-furniture.ts). Conventions as src/features/catalog/domain/part-kit.utils.ts:
 // local to the footprint centre, y = part centre height, front = +z. The material presets (WOOD, STEEL, STONE ...) come from src/features/catalog/domain/parts-kit.utils.ts;

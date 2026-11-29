@@ -1,4 +1,4 @@
-import type { Summary } from '@/features/plans/domain/plan-doc.utils';
+import type { Summary } from './plan-doc.utils';
 
 /** A saved version of a plan: the automatic snapshots and the ones a person saved by hand. */
 export type Version = {

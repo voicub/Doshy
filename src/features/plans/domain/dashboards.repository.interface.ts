@@ -1,9 +1,6 @@
 import type { DbScope } from '@/core/services/db/database.service.interface';
-import type { Dashboard, DashboardList } from '@/features/plans/domain/dashboard.model';
-import type {
-  DashboardIdentity,
-  NewDashboard,
-} from '@/features/plans/domain/dashboard-input.utils';
+import type { Dashboard, DashboardList } from './dashboard.model';
+import type { DashboardIdentity, NewDashboard } from './dashboard-input.utils';
 
 /**
  * The server's storage of dashboards (the UI calls them plans): identity, order, the home plan and thumbnails (docs/plans.md). Deleting is soft for a week.

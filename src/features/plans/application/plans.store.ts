@@ -8,7 +8,7 @@ import {
   wallLen,
   withOpeningDims,
 } from '@/features/plans/domain/geometry.utils';
-import { fenceDefaults, isFence, wallHeight } from '@/lib/fences';
+import { fenceDefaults, isFence, wallHeight } from '@/features/garden/domain/fences.utils';
 import { getInjection } from '@/core/di/container';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
@@ -17,24 +17,27 @@ import { currentHome, homeKnown, onHomeChange } from '@/core/services/home-assis
 import { mergeStates } from '@/lib/statesMerge';
 import { isReplaying, rememberPoll } from '@/lib/replayGate';
 import { onGuestPage } from '@/lib/guestMode';
+import { bindEditHistory } from '@/core/services/edit-history/edit-history.runtime';
 import { singleFlight } from '@/core/utils/single-flight.utils';
 import { createChangeOnlyStorage } from '@/core/lib/persist-stable.store';
 import { FLOOR_COLORS } from '@/lib/palette';
 import { beginEdit, commitPlan, endEdit, keepSel, redoStep, undoStep } from '@/lib/history';
 import {
   addLevelTo,
-  createRoomWalls,
-  moveRoomWithContents,
   removeLevelFrom,
-  resizeRoom,
-  resizeWall,
   setBuildingTypeIn,
   setEntryIn,
   setRoofIn,
   updateLevelIn,
   withDefaultLevels,
   type NewLevel,
-} from '@/lib/planOps';
+} from '@/features/plan-editor/domain/plan-ops-levels.utils';
+import {
+  createRoomWalls,
+  resizeRoom,
+} from '@/features/plan-editor/domain/plan-ops-room-shape.utils';
+import { moveRoomWithContents } from '@/features/plan-editor/domain/plan-ops-room-move.utils';
+import { resizeWall } from '@/features/plan-editor/domain/plan-ops-walls.utils';
 import { addFlowTo, dropOrphanFlows, patchFlowIn, removeFlowFrom } from '@/lib/flows';
 import { applyAdditions } from '@/features/catalog/domain/additions.utils';
 import { STARTER_VERSION, starterPlan } from '@/features/plans/domain/starter-plan.utils';
@@ -82,7 +85,12 @@ import type {
   Wall,
   WallStyle,
 } from '@/features/plans/domain/plan.model';
-import { addGroundTo, addPathTo, type NewArea, type NewPath } from '@/lib/ground';
+import {
+  addGroundTo,
+  addPathTo,
+  type NewArea,
+  type NewPath,
+} from '@/features/garden/domain/ground.utils';
 import { uid } from '@/core/utils/uid.utils';
 import { setSiteIn, withSite, type SitePatch } from '@/features/site/domain/site-ui.utils';
 import { withScenes } from '@/lib/scenes';
@@ -134,7 +142,7 @@ type State = {
   /** Change where the plan stands and which real surroundings are drawn (src/features/site/domain/site.model.ts). One undo step; inside a gesture (a drag) it joins that gesture. */
   setSite: (patch: SitePatch) => void;
   select: (s: Sel) => void;
-  /** Draw a wall; `style` defaults to plaster. A fence style (src/lib/fences.ts) also sets the wall's height and thickness. */
+  /** Draw a wall; `style` defaults to plaster. A fence style (src/features/garden/domain/fences.utils.ts) also sets the wall's height and thickness. */
   addWall: (a: Wall['a'], b: Wall['b'], style?: WallStyle) => void;
   /** Add a room rectangle. With `parent` it extends that room instead (an L, T or U shaped room is rectangles joined under one host). */
   addRoom: (r: Pick<Room, 'x' | 'y' | 'w' | 'h'> & Partial<Pick<Room, 'parent'>>) => void;
@@ -627,3 +635,14 @@ onHomeChange(() => {
   void useStore.getState().refreshStates();
 });
 storage.bind(() => void useStore.persist.rehydrate());
+
+// Core controls (the number field's held stepper) group their changes into one undo step through the plan store.
+bindEditHistory({
+  begin: () => {
+    const s = useStore.getState();
+    if (s.gesture) return false;
+    s.beginEdit();
+    return true;
+  },
+  end: () => useStore.getState().endEdit(),
+});

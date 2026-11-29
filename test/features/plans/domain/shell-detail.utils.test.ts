@@ -22,7 +22,7 @@ import {
   type TrimFaces,
 } from '@/features/plans/domain/shell-detail.utils';
 import { WALL_CUT_H, WALL_H, WALL_T, wallLen } from '@/features/plans/domain/geometry.utils';
-import { isFence, wallHeight } from '@/lib/fences';
+import { isFence, wallHeight } from '@/features/garden/domain/fences.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import { TEMPLATES } from '@/features/catalog/domain/templates.utils';
 import type { Opening, Plan, Wall } from '@/features/plans/domain/plan.model';

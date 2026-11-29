@@ -1,4 +1,4 @@
-import type { CameraStill } from '@/features/devices/domain/camera-snapshot.model';
+import type { CameraStill } from './camera-snapshot.model';
 
 /** The browser side of GET /api/ha/camera: one still of a camera of the home on screen. Read only. */
 export interface ICameraRepository {

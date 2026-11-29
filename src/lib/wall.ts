@@ -1,4 +1,4 @@
-// Wall display: settings and the small pure rules around them (night dimming, burn-in pixel shift). The slide scheduler is src/lib/rotation.ts; the store that
+// Wall display: settings and the small pure rules around them (night dimming, burn-in pixel shift). The slide scheduler is src/features/plan-editor/domain/rotation.utils.ts; the store that
 // persists the settings is src/lib/wallStore.ts. Pure.
 import { isRecord } from "@/core/utils/guards.utils";
 
@@ -11,7 +11,7 @@ export const SLIDE_KINDS = ["overview", "rooms", "clock", "house", "sky", "advis
 export type SlideKind = (typeof SLIDE_KINDS)[number];
 export const SLIDE_LABEL: Record<SlideKind, string> = { overview: "The whole home, turning slowly", rooms: "A tour of the rooms", clock: "Clock and weather", house: "House now", sky: "Tonight’s sky", advisor: "Advisor Today" };
 
-/** Seconds a slide stays (a room never stays shorter than 8 or longer than 12: see src/lib/rotation.ts). */
+/** Seconds a slide stays (a room never stays shorter than 8 or longer than 12: see src/features/plan-editor/domain/rotation.utils.ts). */
 export const SECONDS_CHOICES: readonly number[] = [8, 12, 20, 30, 60];
 /** Minutes without a touch before it starts; 0 = always on: it starts at once and comes back a minute after each touch. */
 export const START_CHOICES: readonly number[] = [0, 1, 2, 5, 15];

@@ -1,4 +1,4 @@
-import { MAX_PLANS } from '@/features/plans/domain/plan-identity.utils';
+import { MAX_PLANS } from './plan-identity.utils';
 
 export const MAX_DASHBOARDS = MAX_PLANS;
 export const UNDO_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;

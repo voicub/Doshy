@@ -1,7 +1,7 @@
 // The floor plan image inside a plan file (`traceImage`: its type and bytes as base64), so a plan exported on one install shows its underlay on another.
-// This is the checking; reading and writing the bytes is src/components/ui/planIO.ts.
+// This is the checking; reading and writing the bytes is src/features/plans/application/plan-file.service.ts.
 import { isRecord } from '@/core/utils/guards.utils';
-import { sanitizeTrace } from '@/lib/trace';
+import { sanitizeTrace } from '@/features/trace/domain/trace.utils';
 
 /** What the resource store accepts for an image (src/features/models/data/resources.sqlite.repository.ts), which is also what the editor stores. */
 export const TRACE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;

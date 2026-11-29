@@ -1,6 +1,6 @@
 // Ranks Sketchfab search hits against a catalogue car so the app can pick a model automatically.
 // Pure: no node imports, safe for the browser. Hits come from shapeSearch (src/features/models/domain/sketchfab-search.utils.ts).
-import { ALSO_SOLD_AS, GENERATIONS } from '@/lib/carModels';
+import { ALSO_SOLD_AS, GENERATIONS } from '@/features/cars/domain/car-models.utils';
 import type { SearchHit } from './model-library.model';
 
 export type Target = { id: string; label: string; brand: string; bodyStyle: string };
@@ -17,7 +17,7 @@ export const MIN_SCORE = 45;
 export const MIN_HEAVY = 35;
 const HEAVY_FACES = 200000;
 
-/** Models somebody checked by eye, per catalogue car. They win the automatic pick. Rips with every variant stacked also need an entry in src/lib/carCurated.ts. */
+/** Models somebody checked by eye, per catalogue car. They win the automatic pick. Rips with every variant stacked also need an entry in src/features/cars/domain/car-curated.utils.ts. */
 export const CURATED: Record<string, string[]> = {
   // Mitsubishi ASX MK1 (Merc_TV, 970k faces): exact 2013-2016 face; carCurated.ts keeps one of each part and builds the missing wheels
   car_mitsubishi_asx_2016: ['b654aeee32064a3ca3b4693fa65bb09a'],

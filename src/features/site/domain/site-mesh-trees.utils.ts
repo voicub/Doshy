@@ -3,7 +3,7 @@ import { hashStr, rngOf } from '@/core/utils/math-util.utils';
 import { pointInShape, polygonBounds } from './site-geom.utils';
 import { clean } from './site-mesh-buf.utils';
 import type { SiteArea, SiteTree, XY } from './site.model';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 export type PlanTree = {
   x: number;

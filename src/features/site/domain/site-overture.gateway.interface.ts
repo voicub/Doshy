@@ -1,4 +1,4 @@
-import type { OvertureRelease } from '@/features/site/domain/site-overture.model';
+import type { OvertureRelease } from './site-overture.model';
 
 /**
  * Overture Maps itself: the STAC catalogue and the PMTiles archive. Only the three fixed hosts are contacted, at most 120 requests a minute for the whole

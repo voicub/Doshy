@@ -1,4 +1,4 @@
-import { shellWalls } from '@/lib/fences';
+import { shellWalls } from '@/features/garden/domain/fences.utils';
 import { levelIdOf } from './levels.utils';
 import { clamp } from '@/core/utils/math-util.utils';
 import type { Opening, Plan, Pt, Room, Wall } from './plan.model';

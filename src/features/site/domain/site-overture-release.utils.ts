@@ -1,8 +1,8 @@
 // How the current Overture Maps release is found and trusted: pure checks of what the STAC catalogue (and the file remembered on disk) say.
 // SSRF: only three fixed hosts are ever contacted; the archive URL comes from the catalogue only after its host, path shape and release name were checked.
 import { isRecord } from '@/core/utils/guards.utils';
-import { OvertureError } from '@/features/site/domain/site-overture.errors';
-import type { OvertureRelease, SavedRelease } from '@/features/site/domain/site-overture.model';
+import { OvertureError } from './site-overture.errors';
+import type { OvertureRelease, SavedRelease } from './site-overture.model';
 
 export const STAC_ROOT = 'https://stac.overturemaps.org/catalog.json';
 const STAC_HOST = 'stac.overturemaps.org';

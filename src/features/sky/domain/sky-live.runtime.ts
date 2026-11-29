@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three';
-import { makeLook } from '@/components/scene/Look';
+import { makeLook } from '@/features/scene3d/domain/look.utils';
 
 /**
  * The sky as the renderer sees it this frame: a mutable singleton written once per frame by SkyDriver

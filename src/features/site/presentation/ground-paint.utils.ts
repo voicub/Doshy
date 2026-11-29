@@ -1,4 +1,4 @@
-import { mixHex, type SeasonPalette } from '@/lib/season';
+import { mixHex, type SeasonPalette } from '@/features/vegetation/domain/season.utils';
 import type { AreaKind, SiteArea, XY } from '@/features/site/domain/site.model';
 
 /** Pixels along one side of the painted ground (it covers the site's square, 2 x radius). */

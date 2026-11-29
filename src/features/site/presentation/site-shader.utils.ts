@@ -7,7 +7,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { FACE_FROM, FACE_TO, HOME_FLAT_M } from '@/features/site/domain/site-mesh.model';
-import { MACRO_GLSL } from '@/components/scene/groundMacro';
+import { MACRO_GLSL } from '@/features/garden/domain/ground-macro.utils';
 
 /**
  * What the surroundings' materials share: one set of uniforms written once per frame by Surroundings (sky, weather) or when the layout changes,
@@ -48,7 +48,7 @@ type GroundUniforms = {
   uMacroMap: { value: Texture };
   /** how strongly the world-space tone / hue patches of groundMacro.ts apply to the lawn (0 = none: Eco and Light) */
   uMacroK: { value: number };
-  /** brightness of the detail texture over the voxel one it replaced (src/lib/groundLook.ts groundGain): the far ground the detail also dresses keeps the brightness it had */
+  /** brightness of the detail texture over the voxel one it replaced (src/features/garden/domain/ground-look.utils.ts groundGain): the far ground the detail also dresses keeps the brightness it had */
   uDetailGain: { value: number };
 };
 

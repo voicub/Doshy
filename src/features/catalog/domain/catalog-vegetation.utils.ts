@@ -1,8 +1,8 @@
 import type { Def, Part } from './catalog.utils';
-import type { Species } from '@/lib/vegetation';
+import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 /**
- * Organic plants for the catalog. A plant is ONE `foliage` part: the procedural mesh of a species (src/lib/vegetation.ts) stretched to the
+ * Organic plants for the catalog. A plant is ONE `foliage` part: the procedural mesh of a species (src/features/vegetation/domain/vegetation.utils.ts) stretched to the
  * part's box, recoloured by the item's finish, following the season, snow and wind like the garden's own plants.
  * `vegPart` is the helper every catalog file uses to put such a plant into a def. Ids start with "veg_".
  */
