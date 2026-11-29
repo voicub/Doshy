@@ -58,6 +58,7 @@ export default tseslint.config(
       ],
       'arch/imports': 'error',
       'arch/filename': 'error',
+      'arch/no-di-in-render': 'error',
     },
   },
   {

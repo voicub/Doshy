@@ -79,10 +79,10 @@ When a feature needs a piece of another feature, the shell hands it in (a slot) 
 
 Anything with side effects or I/O (database, fetch, Home Assistant, files, timers, the clock when it matters) sits behind an interface in `domain/` and an `@injectable` class in `data/` (or `application/` for store backed services), bound in the feature's module. Pure computation stays a pure function in `domain/*.utils.ts`: no class, no DI.
 
-There is one container, singleton scope (`src/core/di/container.ts`). Two files compose it because the browser must never bundle `node:sqlite`:
+There is one container, singleton scope, composed lazily (`src/core/di/container.ts`). Two files front it because the browser must never bundle `node:sqlite`:
 
-- `container.ts`: browser safe. Loads the modules that bind HTTP repositories and the services stores need. Stores import `getInjection` from here.
-- `container.server.ts`: loads the server modules (`<feature>.server.module.ts`: SQLite repositories, gateways, use cases) into the same container and re-exports `getInjection`. Only `route.ts`, server pages and `instrumentation.ts` import it (the `arch/imports` rule refuses it elsewhere).
+- `container.ts`: browser safe. Binds only the logger and the home scope, and exports `registerModule` and `getInjection`. A feature module (`<feature>.module.ts`) calls `registerModule(...)` when its file is evaluated; the container loads queued modules on the next `getInjection`. Stores import `getInjection` from here.
+- `container.server.ts`: loads the core services (database, http, Home Assistant) and the database ports of the features (`plans-db`, `mobile-db`, `models-db` modules: daily tasks, the setting key rule, the Data panel numbers) and re-exports `getInjection`. Only `route.ts`, server pages and `instrumentation.ts` import it (the `arch/imports` rule refuses it elsewhere). A route also imports the `<feature>.server.module` of every feature it resolves.
 
 Recipe for a feature, using the mobile dashboards as the example (`src/features/mobile`):
 
@@ -97,7 +97,7 @@ Recipe for a feature, using the mobile dashboards as the example (`src/features/
    ```
 3. Implementations in `data/`: `@injectable()` classes that take their collaborators with `@inject(SYMBOL)`; the SQLite repository gets the connection from `IDatabaseService.open(scope)`.
 4. Modules in `domain/`: `mobile.module.ts` (browser: the HTTP repository) and `mobile.server.module.ts` (server: the SQLite repository, the use case, a daily purge task for `DB_TYPES.DailyTask`).
-5. Register: one `ApplicationContainer.load(...)` line in `container.ts` and in `container.server.ts`.
+5. Register: end each module file with `registerModule(MobileModule);` (and `registerModule(MobileServerModule);`). Import the module of any other feature whose symbol your classes inject (`import '@/features/plans/domain/plans.server.module';`), and every file that resolves a symbol imports the module that binds it, listed before the code that resolves at import time. `node scripts/arch/check-di.mjs` (part of `npm test`) fails when one is missing.
 6. Store in `application/`: resolves its repository when created, exposes `init()` and `destroy()` actions.
 7. Route in `src/app/api/...`: thin.
 
@@ -108,6 +108,17 @@ Stores call `getInjection` while their module loads (`create(...)(getInjection(.
 - A store must not resolve at import time when a container import can cycle back to it. Resolve lazily (inside an action or a function the first call runs) or compose the dependency without the container.
 - A service that every persisted store needs while loading is composed in a runtime in `src/core/di`, not resolved: `document-sync.runtime.ts` builds the one `PlanSyncService` with `new`, and `PlansModule` binds that same instance for code that resolves it. Optional collaborators (the pending uploads) are looked up when needed, inside a `try`.
 - Lint cannot see this: when a store fails at start with "no matching binding" or an undefined import, look for the cycle first.
+
+### Performance rules
+
+The refactor once made every file that called `getInjection` (every thin route, every hook) drag the whole application into its compile unit: an API route went from 24 to 616 modules, its first dev compile from 0.3 s to 1.5 to 12 s, and the production server read 3x more JavaScript. The rules that keep it fast (measured in `docs/performance.md`):
+
+- The container is lazy: never `load` a feature module from `container.ts` or `container.server.ts`. A route or a store pulls in only the modules it imports.
+- A route imports `container.server` plus the `.server.module` of the features it uses, nothing else from the other features.
+- A core port that takes `@multiInject @optional` adapters (daily tasks, setting key guards, info contributors) is fed by a small `<feature>-db.module.ts` that `container.server.ts` loads with the core, never by the feature's big server module: an optional port with no adapter fails silently.
+- No `getInjection` in a component body, a hook body, a `useFrame` callback or a store selector (`arch/no-di-in-render`, an error): resolve at module scope, in an action, an effect or an event handler, or cache the service in a module level variable.
+- Keep heavy panels behind `dynamic()` in `src/app/_shell/lazy-panels.tsx`; do not import a panel statically from the shell.
+- Check a new module with `esbuild` or `next build`: the modules reachable from one route should stay in the low hundreds.
 
 ### A server route
 

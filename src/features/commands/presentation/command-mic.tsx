@@ -6,12 +6,15 @@ import '@/features/assist/domain/assist.module';
 import { ASSIST_TYPES } from '@/features/assist/domain/assist.types';
 import type { IVoiceService } from '@/features/assist/domain/voice.service.interface';
 
+let voiceService: IVoiceService | undefined;
+const voiceOf = () => (voiceService ??= getInjection<IVoiceService>(ASSIST_TYPES.Voice));
+
 /** The microphone button (only where the browser can listen on this device): fills the box with what was heard. */
 export function Mic({ onText }: { onText: (text: string) => void }) {
   const [stop, setStop] = useState<(() => void) | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [can, setCan] = useState(false);
-  const voice = getInjection<IVoiceService>(ASSIST_TYPES.Voice);
+  const voice = voiceOf();
   useEffect(() => setCan(voice.available()), [voice]);
   useEffect(() => () => stop?.(), [stop]);
   if (!can) return null;

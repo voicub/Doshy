@@ -323,4 +323,55 @@ const filename = {
   },
 };
 
-export default { rules: { imports, filename } };
+/** The function a node sits in, and the one name it is known by (a declaration's, or the variable a (memo wrapped) arrow is assigned to). */
+const enclosingFunction = (ancestors) => {
+  for (let i = ancestors.length - 1; i >= 0; i--)
+    if (
+      /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(ancestors[i].type)
+    )
+      return { fn: ancestors[i], parents: ancestors.slice(0, i) };
+  return null;
+};
+const nameOf = (fn, parents) => {
+  if (fn.id) return fn.id.name;
+  let p = parents.length - 1;
+  while (
+    p >= 0 &&
+    parents[p].type === 'CallExpression' &&
+    /^(memo|forwardRef)$/.test(calleeName(parents[p]))
+  )
+    p--; // memo(() => ...)
+  return parents[p]?.type === 'VariableDeclarator' ? parents[p].id.name : '';
+};
+const calleeName = (call) => (call.callee.type === 'Identifier' ? call.callee.name : '');
+
+/** Resolving from the container costs a map lookup per call: fine once (module scope, an action, an effect, an event handler), wrong for every render or every frame. */
+const noDiInRender = {
+  meta: { type: 'problem', schema: [], messages: { m: '{{ text }}' } },
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (calleeName(node) !== 'getInjection') return;
+        const ancestors = context.sourceCode.getAncestors(node);
+        const here = enclosingFunction(ancestors);
+        if (!here) return;
+        const name = nameOf(here.fn, here.parents);
+        const parent = here.parents.at(-1);
+        const argOf = parent?.type === 'CallExpression' ? calleeName(parent) : '';
+        const text =
+          !here.fn.async &&
+          /^(use[A-Z0-9]|[A-Z][a-z0-9])/.test(name) &&
+          !/^(use(Effect|LayoutEffect|Callback)|set|on)/.test(argOf)
+            ? `getInjection inside "${name}" runs on every render: resolve it at module scope or inside an action, effect or event handler`
+            : argOf === 'useFrame'
+              ? 'getInjection inside a useFrame callback runs every frame: resolve it once outside the callback'
+              : /^use\w*Store$|^useSelector$/.test(argOf)
+                ? 'getInjection inside a store selector runs on every store change: resolve it outside the selector'
+                : '';
+        if (text) context.report({ node, messageId: 'm', data: { text } });
+      },
+    };
+  },
+};
+
+export default { rules: { imports, filename, 'no-di-in-render': noDiInRender } };

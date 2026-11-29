@@ -12,12 +12,14 @@ import { Empty, Tiles } from '@/features/mobile/presentation/tile';
 
 const SECOND = 1000;
 
+let snapshotService: ICameraSnapshotsService | undefined;
+const snapshotsOf = () =>
+  (snapshotService ??= getInjection<ICameraSnapshotsService>(DEVICES_TYPES.CameraSnapshotsService));
+
 /** One camera: the newest picture (asked for only while the page is visible), tap for the big one. The picture fades in when it has arrived. */
 function Snapshot({ id, name, every }: { id: string; name: string; every: number }) {
   const { openDevice } = useMobile();
-  const { src, status } = getInjection<ICameraSnapshotsService>(
-    DEVICES_TYPES.CameraSnapshotsService,
-  ).useSnapshot(id, every);
+  const { src, status } = snapshotsOf().useSnapshot(id, every);
   const [loaded, setLoaded] = useState(false);
   return (
     <button
