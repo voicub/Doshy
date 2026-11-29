@@ -1,0 +1,148 @@
+/* The Ticker card (docs/mobile.md): severity colours are the status tokens. The scrolling line is a transform loop and only runs at data-mlevel='full'; the
+   one-line view only fades at calm and full; nothing moves at off. */
+
+.mvtick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mvtick-row {
+  --t-rgb: var(--info-rgb);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid rgb(var(--t-rgb) / 0.45);
+  border-radius: var(--r);
+  background: rgb(var(--t-rgb) / 0.12);
+  color: var(--text);
+  text-align: left;
+}
+.mvtick-row[data-sev='critical'],
+.mvtick-chip[data-sev='critical'] {
+  --t-rgb: var(--bad-rgb);
+}
+.mvtick-row[data-sev='warning'],
+.mvtick-chip[data-sev='warning'] {
+  --t-rgb: var(--warn-rgb);
+}
+.mvtick-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(var(--t-rgb) / 0.22);
+}
+.mvtick-row[data-sev='critical'] .mvtick-ico {
+  color: var(--bad-text);
+}
+.mvtick-row[data-sev='warning'] .mvtick-ico {
+  color: var(--warn-text);
+}
+.mvtick-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mvtick-txt b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 14px/1.2 var(--sans);
+}
+.mvtick-txt small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font: 400 12px/1.3 var(--sans);
+}
+.mvtick-calm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--sans);
+}
+.mvtick-calm svg {
+  flex: none;
+  color: var(--ok);
+}
+.mvtick-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mvtick-count {
+  align-self: flex-end;
+  color: var(--muted);
+  font: 500 11px/1.2 var(--sans);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvtick-swap {
+  animation: mvtick-in 0.45s var(--mv-ease) backwards;
+}
+@keyframes mvtick-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the scrolling line */
+.mvtick-marquee {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.mvtick-belt {
+  display: flex;
+  width: max-content;
+}
+.mvtick-run {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding-right: 8px;
+}
+.mvtick-chip {
+  --t-rgb: var(--info-rgb);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--t-rgb) / 0.5);
+  border-radius: 999px;
+  background: rgb(var(--t-rgb) / 0.14);
+  color: var(--text);
+  white-space: nowrap;
+  font: 500 13px/1 var(--sans);
+}
+.mvtick-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(var(--t-rgb));
+}
+.mv-card[data-mlevel='full'] .mvtick-belt {
+  animation: mvtick-run 28s linear infinite;
+}
+@keyframes mvtick-run {
+  to {
+    transform: translateX(-50%);
+  }
+}

@@ -295,6 +295,40 @@ const ART: Record<string, ReactNode> = {
       {tile(12, 32, 72, 12)}
     </>
   ),
+  quick: (
+    <>
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          {tile(8 + i * 30, 8, 26, 40, i === 1)}
+          {dot(21 + i * 30, 24, 7, i === 1 ? A : L)}
+          {bar(14 + i * 30, 38, 14)}
+        </g>
+      ))}
+    </>
+  ),
+  floorplan: (
+    <>
+      <rect x="8" y="6" width="80" height="44" rx="4" fill="none" stroke={L} strokeWidth="1.6" />
+      <rect x="10" y="8" width="40" height="26" rx="2" fill={F} />
+      <path d="M50 8v26M10 34h78M62 34v14" fill="none" stroke={L} strokeWidth="1.2" />
+      {dot(30, 21, 4)}
+      {dot(74, 20, 3, M)}
+      {dot(74, 42, 3, A)}
+    </>
+  ),
+  ticker: (
+    <>
+      {tile(8, 8, 80, 12, true)}
+      {dot(15, 14, 2.5)}
+      {bar(22, 12, 40, A)}
+      {tile(8, 24, 80, 12)}
+      {dot(15, 30, 2.5, M)}
+      {bar(22, 28, 52)}
+      {tile(8, 40, 80, 10)}
+      {dot(15, 45, 2.5, M)}
+      {bar(22, 43, 32)}
+    </>
+  ),
 };
 
 /** The picture for `kind` in the card gallery (decorative: the name and hint next to it say everything). */

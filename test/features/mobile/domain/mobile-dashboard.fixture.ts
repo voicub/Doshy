@@ -1,3 +1,4 @@
+import type { MobilePatch } from '@/features/mobile/domain/mobile-dashboard-input.utils';
 import {
   allCards,
   cleanMobileDashboard,
@@ -40,4 +41,10 @@ export function summaryOf(d: MobileDashboard): MobileSummary {
     updatedAt: d.updatedAt,
     cards: allCards(d).length,
   };
+}
+
+/** A save patch as a dashboard change: `look: null` (remove the look) becomes an absent look, like the repository does. */
+export function patchAsChange(patch: MobilePatch): Partial<MobileDashboard> {
+  const { look, ...rest } = patch;
+  return look === null ? { ...rest, look: undefined } : { ...rest, ...(look ? { look } : {}) };
 }

@@ -1,0 +1,96 @@
+/*
+ * The configurator's phone preview extras (MobilePreview): the theme and motion switches, the stage that holds the page, and the margin guide that outlines the page
+ * padding while it is being changed. Theme tokens only; no animation of its own.
+ */
+
+.mc-pv-opts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.mc-pv-opts .mc-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mc-pv-opts .mc-seg button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--text);
+}
+@media (max-width: 1100px) {
+  .mc-pv-opts .mc-seg button span {
+    display: none;
+  }
+}
+
+.mc-phone-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mc-phone-stage > .mc-phone-body {
+  flex: 1;
+}
+
+/* the margin guide: the band is the page padding, the dashed line is where the cards start */
+.mc-guide {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--guide) solid rgb(var(--accent-rgb) / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.7);
+  pointer-events: none;
+}
+.mc-guide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  outline: 1px dashed rgb(var(--accent-rgb) / 0.9);
+  outline-offset: -1px;
+}
+.mc-guide span {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font: 600 11px/1 var(--mono);
+  white-space: nowrap;
+}
+html:not([data-vp='regular']) .mc .mc-pv-opts .mc-seg button {
+  min-height: 44px;
+}
+@media (pointer: coarse) {
+  .mc .mc-pv-opts .mc-seg button {
+    min-height: 44px;
+  }
+}
+
+/* a forced theme: the block redefines the tokens, but the inherited text colour still has to be taken from them */
+.mc-screen[data-theme] {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* the size, theme and motion switches share one wrapping row */
+.mc-pv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-height: 520px) {
+  .mc-phone-note {
+    display: none;
+  }
+}

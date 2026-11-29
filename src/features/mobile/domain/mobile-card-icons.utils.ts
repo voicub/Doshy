@@ -8,9 +8,12 @@ import {
   GaugeIcon,
   LightbulbIcon,
   LightningIcon,
+  MapTrifoldIcon,
   MusicNotesIcon,
   NoteIcon,
+  RocketLaunchIcon,
   RowsIcon,
+  SirenIcon,
   SparkleIcon,
   SpeedometerIcon,
   SquaresFourIcon,
@@ -46,6 +49,9 @@ const BY_NAME: Record<string, Icon> = {
   'users-three': UsersThreeIcon,
   clock: ClockIcon,
   browsers: BrowsersIcon,
+  'rocket-launch': RocketLaunchIcon,
+  siren: SirenIcon,
+  'map-trifold': MapTrifoldIcon,
 };
 
 export const cardIcon = (name: string): Icon => BY_NAME[name] ?? SquaresFourIcon;

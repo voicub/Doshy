@@ -4,6 +4,7 @@ import {
   DIAL_ARC,
   dialAngle,
   dialFraction,
+  dialFractionAt,
   dialOffset,
 } from '@/features/mobile/domain/mobile-dial.utils';
 
@@ -30,4 +31,16 @@ test('the marker runs from the lower left over the top to the lower right', () =
   assert.equal(dialAngle(0), 135);
   assert.equal(dialAngle(0.5), 270);
   assert.equal(dialAngle(1), 405);
+});
+
+test('a pointer on the dial reads as a fraction of the arc', () => {
+  assert.equal(dialFractionAt(0, 0, -10, 10), 0); // lower left end
+  assert.ok(Math.abs(dialFractionAt(0, 0, 0, -10) - 0.5) < 1e-9); // straight up
+  assert.ok(Math.abs(dialFractionAt(0, 0, 10, 10) - 1) < 1e-9); // lower right end
+  assert.ok(Math.abs(dialFractionAt(0, 0, -10, 0) - 1 / 6) < 1e-9); // 9 o'clock
+});
+
+test('the gap at the bottom snaps to the nearer end', () => {
+  assert.equal(dialFractionAt(0, 0, -2, 10), 0);
+  assert.equal(dialFractionAt(0, 0, 2, 10), 1);
 });

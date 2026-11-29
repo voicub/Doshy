@@ -1,0 +1,28 @@
+/* The new look of the charts: thicker rounded lines, a bigger scrub marker, legend pills and a soft glow. The glow only exists inside a card whose quality tier is
+   calm or full (Eco, Light and reduced motion are 'off': no filter at all). */
+
+.mvc-line {
+  stroke-width: 3;
+}
+.mvc-dot {
+  stroke-width: 2.5;
+}
+.mvc-legend {
+  gap: 6px;
+}
+.mvc-legend button {
+  padding: 0 12px;
+  background: rgb(var(--text-rgb) / 0.06);
+}
+.mvc-legend button[aria-pressed='true'] {
+  border-color: rgb(var(--text-rgb) / 0.22);
+}
+
+.mv-card[data-mlevel='calm'] .mvc[data-glow] .mvc-line,
+.mv-card[data-mlevel='full'] .mvc[data-glow] .mvc-line {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.mv-card[data-mlevel='calm'] .mvc[data-glow] .mvc-dot,
+.mv-card[data-mlevel='full'] .mvc[data-glow] .mvc-dot {
+  filter: drop-shadow(0 0 6px rgb(var(--text-rgb) / 0.35));
+}

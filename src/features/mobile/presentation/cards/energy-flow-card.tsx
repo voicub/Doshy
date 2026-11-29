@@ -21,7 +21,9 @@ import { useMotionLevel } from '@/features/mobile/presentation/motion.context';
 import { Empty } from '@/features/mobile/presentation/tile';
 import { DayBars, SupplyUse } from './energy-flow-bars';
 import EnergyFlowDiagram from './energy-flow-diagram';
+import EnergyOrbit from './energy-orbit';
 import './mobile-energy.css';
+import './mobile-energy-orbit.css';
 
 /** Card widths: under NARROW_PX the diagram's labels would collide, so the card shows the bars instead; from WIDE_PX (a tablet, the 800x480 display) the diagram stretches sideways. */
 const NARROW_PX = 280;
@@ -144,14 +146,24 @@ export default function EnergyFlowCard({ card }: CardProps) {
         </>
       ) : (
         <>
-          <EnergyFlowDiagram
-            model={model}
-            wide={band === 'wide'}
-            level={level}
-            summary={summary}
-            selected={open}
-            onOpen={preview ? undefined : (n) => setOpen(open === n.id ? null : n.id)}
-          />
+          {cardOption(card, 'variant') === 'orbit' ? (
+            <EnergyOrbit
+              model={model}
+              level={level}
+              summary={summary}
+              selected={open}
+              onOpen={preview ? undefined : (n) => setOpen(open === n.id ? null : n.id)}
+            />
+          ) : (
+            <EnergyFlowDiagram
+              model={model}
+              wide={band === 'wide'}
+              level={level}
+              summary={summary}
+              selected={open}
+              onOpen={preview ? undefined : (n) => setOpen(open === n.id ? null : n.id)}
+            />
+          )}
           {picked && (
             <Detail
               node={picked}

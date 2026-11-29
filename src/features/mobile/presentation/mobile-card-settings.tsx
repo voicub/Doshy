@@ -38,6 +38,8 @@ export type CardSettingsProps = {
   onChange: (next: MobileCard) => void;
   onDuplicate: () => void;
   onRemove: () => void;
+  /** copy this card's own look to every card of its tab (the Look section of the card) */
+  onApplyLookToTab?: () => void;
 };
 
 /** A number is applied when you leave the box: applying it on every key would clamp "3" up to the minimum before "30" could be typed. */
@@ -236,6 +238,7 @@ export default function MobileCardSettings({
   onChange,
   onDuplicate,
   onRemove,
+  onApplyLookToTab,
 }: CardSettingsProps) {
   const spec = MOBILE_CARDS[card.kind];
   const titleId = useId();
@@ -344,6 +347,7 @@ export default function MobileCardSettings({
         dashboardPad={dashboardPad}
         onChange={onChange}
         onMoveToTab={onMoveToTab}
+        onApplyLookToTab={onApplyLookToTab}
       />
       <div className="mc-actions">
         <button type="button" className="btn" onClick={onDuplicate}>

@@ -1,0 +1,116 @@
+/* The hero of a look (mobile-hero.tsx): a big greeting, the date, who is home and the weather chip. Only the non-Classic looks (`data-ml-theme='0'`) restyle it, so Classic keeps the
+   old hero of mobile-look.css. Colours are the look's tokens (mobile-skin.css). Drift on scroll is transform and opacity of one element. */
+
+.mv-date {
+  display: none;
+}
+.mv-app[data-ml-theme='0'] .mv-date {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 600 12px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.mv-app[data-ml-theme='0'] .mv-hero {
+  margin: 2px 0 calc(var(--mv-gap, 10px) + 6px);
+  align-items: flex-end;
+  gap: 14px;
+}
+.mv-app[data-ml-theme='0'] .mv-hello {
+  font-size: calc(clamp(34px, 11.5vw, 56px) * var(--ml-type-scale));
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.mv-app[data-ml-theme='0'] .mv-faces {
+  margin-top: 14px;
+}
+.mv-app[data-ml-theme='0'] .mv-face {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--ml-bg1);
+  background: linear-gradient(
+    135deg,
+    rgb(var(--ml-accent-rgb) / 0.5),
+    rgb(var(--ml-accent2-rgb) / 0.5)
+  );
+  box-shadow: 0 0 0 1px rgb(var(--ml-accent-rgb) / 0.55);
+  color: var(--text);
+}
+.mv-app[data-ml-theme='0'] .mv-hero-r {
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--mv-r, 22px) + 2px);
+  background: rgb(var(--ml-veil-rgb) / var(--ml-card-a));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.mv-app[data-ml-theme='0'][data-ml-lite='0'] .mv-hero-r {
+  -webkit-backdrop-filter: blur(calc(var(--ml-card-blur) * 0.7)) saturate(150%);
+  backdrop-filter: blur(calc(var(--ml-card-blur) * 0.7)) saturate(150%);
+}
+.mv-app[data-ml-theme='0'] .mv-hero-r b {
+  font-family: var(--ml-num-font);
+  font-size: calc(30px * var(--ml-type-scale));
+}
+
+/* compact: one tight row */
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='compact'] {
+  align-items: center;
+  margin-bottom: var(--mv-gap, 10px);
+}
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='compact'] .mv-hello {
+  font-size: calc(24px * var(--ml-type-scale));
+}
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='compact'] .mv-faces {
+  margin-top: 8px;
+}
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='compact'] .mv-hero-r {
+  padding: 6px 12px 6px 8px;
+}
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='compact'] .mv-hero-r svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* glass: the whole hero is one card */
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='glass'] {
+  padding: var(--mv-pad, 14px) calc(var(--mv-pad, 14px) + 4px);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--mv-r, 22px) + 4px);
+  background: rgb(var(--ml-veil-rgb) / var(--ml-card-a));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 22px 38px -26px rgb(0 0 0 / calc(0.7 * var(--ml-card-shadow)));
+}
+.mv-app[data-ml-theme='0'][data-ml-lite='0'] .mv-hero[data-style='glass'] {
+  -webkit-backdrop-filter: blur(var(--ml-card-blur)) saturate(165%);
+  backdrop-filter: blur(var(--ml-card-blur)) saturate(165%);
+}
+.mv-app[data-ml-theme='0'] .mv-hero[data-style='glass'] .mv-hero-r {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* scrolling: the hero drifts up slower than the page and fades (the look's parallax) */
+.mv-hero[data-drift] {
+  transform: translate3d(0, calc(var(--sp, 0) * 26px), 0);
+  opacity: calc(1 - var(--sp, 0) * 0.85);
+  will-change: transform, opacity;
+}
+
+/* a phone on its side and the 800x480 display: the hero would eat the screen */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mv-hero {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-hero[data-drift] {
+    transform: none;
+    opacity: 1;
+  }
+}

@@ -2,6 +2,7 @@
 import {
   ArrowsClockwiseIcon,
   CheckIcon,
+  DeviceMobileIcon,
   HouseIcon,
   MapPinAreaIcon,
   PencilSimpleIcon,
@@ -13,6 +14,7 @@ import { useClickAway } from '@/core/hooks/use-dismiss';
 import { homeHref } from '@/features/homes/domain/home-link.utils';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
 import { useMobileList } from '@/features/mobile/application/use-mobile-list';
+import { setHaptics, useHaptics } from '@/features/mobile/application/use-haptics';
 
 type Props = {
   dashboard: MobileDashboard;
@@ -28,6 +30,7 @@ export default function MobileHeader({ dashboard, onEdit, onMap, onRefresh }: Pr
   const list = useMobileList();
   useClickAway(root, () => setOpen(false), open);
   const others = list.filter((d) => d.id !== dashboard.id);
+  const haptics = useHaptics();
   const run = (fn: () => void) => () => {
     setOpen(false);
     fn();
@@ -92,6 +95,20 @@ export default function MobileHeader({ dashboard, onEdit, onMap, onRefresh }: Pr
                 Refresh
               </button>
             </li>
+            {haptics.supported && (
+              <li>
+                <button
+                  type="button"
+                  className="mv-menu-row"
+                  aria-pressed={haptics.on}
+                  onClick={() => setHaptics(!haptics.on)}
+                >
+                  <DeviceMobileIcon size={18} aria-hidden />
+                  Buzz on tap
+                  <b className="mv-menu-v">{haptics.on ? 'On' : 'Off'}</b>
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
       )}

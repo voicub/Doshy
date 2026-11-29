@@ -81,7 +81,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     emptyMeans: 'all your rooms',
     options: [
       { key: 'allLights', label: "Show an 'all lights' switch", type: 'toggle', default: true },
-      variant(['tiles', 'Tiles'], ['strip', 'Slim strip']),
+      variant(['tiles', 'Tiles'], ['strip', 'Slim strip'], ['orbs', 'Glowing orbs']),
     ],
   },
   lights: {
@@ -95,7 +95,11 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     needs: 'entities',
     domains: ['light'],
     emptyMeans: 'all your lights',
-    options: [{ key: 'slider', label: 'Brightness slider', type: 'toggle', default: true }, layout],
+    options: [
+      { key: 'slider', label: 'Brightness slider', type: 'toggle', default: true },
+      layout,
+      variant(['tiles', 'Tiles'], ['orbs', 'Glowing orbs']),
+    ],
   },
   climate: {
     kind: 'climate',
@@ -108,7 +112,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     needs: 'entities',
     domains: ['climate'],
     emptyMeans: 'all your thermostats',
-    options: [variant(['dial', 'Dial'], ['compact', 'Compact'])],
+    options: [variant(['dial', 'Dial'], ['compact', 'Compact'], ['ring', 'Big ring'])],
   },
   covers: {
     kind: 'covers',
@@ -136,6 +140,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     emptyMeans: 'all your scenes',
     options: [
       { key: 'doshyScenes', label: 'Include scenes made in Doshy', type: 'toggle', default: true },
+      variant(['tiles', 'Tiles'], ['posters', 'Posters'], ['carousel', 'Swipe through']),
     ],
   },
   people: {
@@ -187,7 +192,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     emptyMeans: 'all your players',
     options: [
       { key: 'volume', label: 'Volume slider', type: 'toggle', default: true },
-      variant(['full', 'Full'], ['compact', 'Compact']),
+      variant(['full', 'Full'], ['compact', 'Compact'], ['now', 'Now playing']),
     ],
   },
   sensors: {
@@ -203,7 +208,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     emptyMeans: null,
     options: [
       { key: 'trend', label: 'Small trend line', type: 'toggle', default: true },
-      variant(['tiles', 'Tiles'], ['rings', 'Rings'], ['list', 'List']),
+      variant(['tiles', 'Tiles'], ['rings', 'Rings'], ['list', 'List'], ['wall', 'Number wall']),
     ],
   },
   energy: {
@@ -244,7 +249,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
       },
       { key: 'days', label: 'Days to show', type: 'number', min: 3, max: 7, default: 5 },
       { key: 'detail', label: 'Wind, humidity, pressure and UV', type: 'toggle', default: true },
-      variant(['full', 'Full'], ['compact', 'Compact']),
+      variant(['full', 'Full'], ['compact', 'Compact'], ['orb', 'Orb'], ['week', '7 day graph']),
     ],
   },
   entities: {
@@ -375,6 +380,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
       },
       { key: 'smooth', label: 'Smooth curves', type: 'toggle', default: true },
       { key: 'stack', label: 'Stack the series', type: 'toggle', default: false },
+      { key: 'glow', label: 'Soft glow', type: 'toggle', default: true },
     ],
   },
   gauge: {
@@ -446,6 +452,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
     maxEntities: 1,
     emptyMeans: null,
     options: [
+      variant(['number', 'Number'], ['huge', 'Huge'], ['backdrop', 'Trend behind']),
       { key: 'delta', label: 'Change since yesterday', type: 'toggle', default: true },
       { key: 'spark', label: 'Small trend line', type: 'toggle', default: true },
     ],
@@ -468,6 +475,7 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
         choices: [
           { value: 'diagram', label: 'Flow diagram' },
           { value: 'bars', label: 'Bars' },
+          { value: 'orbit', label: 'Orbit' },
         ],
         default: 'diagram',
       },
@@ -525,6 +533,57 @@ export const MOBILE_CARDS: Record<MobileCardKind, CardSpec> = {
         default: '',
       },
       { key: 'event', label: 'Next calendar event', type: 'toggle', default: false },
+    ],
+  },
+  quick: {
+    kind: 'quick',
+    label: 'Quick actions',
+    hint: 'Big one-tap buttons for the lights, scenes and devices you use every day.',
+    icon: 'rocket-launch',
+    defaultTitle: 'Quick actions',
+    defaultSize: 2,
+    sizes: S1234,
+    needs: 'entities',
+    emptyMeans: null,
+    options: [
+      { key: 'labels', label: 'Show the names', type: 'toggle', default: true },
+      { key: 'doshyScenes', label: 'Include scenes made in Doshy', type: 'toggle', default: false },
+      variant(['grid', 'Grid'], ['row', 'One row, swipe']),
+    ],
+  },
+  ticker: {
+    kind: 'ticker',
+    label: 'Alerts and news',
+    hint: 'What needs attention: leaks, open doors, notifications and unusual readings.',
+    icon: 'siren',
+    defaultTitle: 'Alerts',
+    defaultSize: 2,
+    sizes: S1234,
+    needs: 'none',
+    emptyMeans: null,
+    options: [
+      variant(['feed', 'List'], ['line', 'One at a time'], ['marquee', 'Scrolling line']),
+      { key: 'alerts', label: 'Home alerts (leaks, open doors)', type: 'toggle', default: true },
+      { key: 'notes', label: 'Home Assistant notifications', type: 'toggle', default: true },
+      { key: 'anomalies', label: 'Unusual readings', type: 'toggle', default: true },
+      { key: 'max', label: 'Show at most', type: 'number', min: 1, max: 20, default: 5 },
+    ],
+  },
+  floorplan: {
+    kind: 'floorplan',
+    label: 'Floor plan',
+    hint: 'Your home from above: rooms glow when their lights are on, with live readings and tappable devices.',
+    icon: 'map-trifold',
+    defaultTitle: 'Floor plan',
+    defaultSize: 4,
+    sizes: S1234,
+    needs: 'none',
+    emptyMeans: null,
+    options: [
+      { key: 'labels', label: 'Room names', type: 'toggle', default: true },
+      { key: 'readings', label: 'Temperature and humidity', type: 'toggle', default: true },
+      { key: 'devices', label: 'Device dots', type: 'toggle', default: true },
+      { key: 'glow', label: 'Glow rooms with lights on', type: 'toggle', default: true },
     ],
   },
   embed: {

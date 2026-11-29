@@ -1,0 +1,157 @@
+/* Big-number looks: the Stat card's huge and trend-behind styles and the Sensors "number wall". Colours are theme tokens; at tier 'off' nothing moves and nothing blurs. */
+
+/* ---------- stat: huge ---------- */
+.mvstat[data-variant='huge'],
+.mvstat[data-variant='backdrop'] {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+}
+.mvstat[data-variant='huge'] .mvstat-num {
+  font-size: clamp(44px, 30cqw, 132px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.mvstat[data-variant='huge'] .mvstat-unit {
+  margin-left: 0.08em;
+  font-size: clamp(16px, 7cqw, 30px);
+  font-weight: 600;
+}
+.mvstat[data-variant='huge'] .mvstat-delta {
+  justify-self: start;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgb(var(--text-rgb) / 0.06);
+  color: var(--text);
+}
+.mvstat[data-variant='huge'] .mvstat-delta span {
+  color: var(--muted);
+}
+
+/* ---------- stat: the trend behind the number ---------- */
+.mvstat-back {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 72%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.mvstat-back .mvs {
+  height: 100%;
+}
+.mvstat-back .mvs-line {
+  stroke-width: 3;
+}
+.mvstat-back::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel-solid) 78%, transparent),
+    transparent 85%
+  );
+}
+.mvstat[data-variant='backdrop'] > :not(.mvstat-back) {
+  position: relative;
+  z-index: 1;
+}
+.mvstat[data-variant='backdrop'] .mvstat-num {
+  font-size: clamp(38px, 24cqw, 104px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.mvstat[data-variant='backdrop'] .mvstat-name,
+.mvstat[data-variant='backdrop'] .mvstat-delta {
+  color: var(--text);
+}
+
+/* ---------- sensors: number wall ---------- */
+.mvwall {
+  container-type: inline-size;
+}
+.mvwall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mv-gap, 10px);
+}
+@container (max-width: 200px) {
+  .mvwall-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (min-width: 440px) {
+  .mvwall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (min-width: 640px) {
+  .mvwall-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.mvwall-cell {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: rgb(var(--text-rgb) / 0.04);
+  color: var(--text);
+  text-align: left;
+}
+.mvwall-cell:focus-visible {
+  outline: var(--focus-w, 2px) solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.mvwall-cell:disabled {
+  cursor: default;
+}
+.mvwall-val {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+  font: 800 calc(2rem * var(--fit, 1)) / 1.05 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.mvwall-unit {
+  color: var(--muted);
+  font: 500 0.8rem/1 var(--sans);
+  letter-spacing: 0;
+}
+.mvwall-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mvwall-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.mvwall-cell[data-on='true'] .mvwall-dot {
+  background: var(--mv-a, var(--accent));
+  box-shadow: 0 0 0 3px rgb(var(--mv-a-rgb, var(--accent-rgb)) / 0.25);
+}
+.mvwall-name {
+  overflow: hidden;
+  color: var(--muted);
+  font: 500 12px/1.2 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvwall-cell[data-gone='true'] .mvwall-val {
+  color: var(--muted);
+}

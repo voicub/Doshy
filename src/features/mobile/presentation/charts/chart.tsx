@@ -27,6 +27,7 @@ import Bars, { barsPath } from './bars';
 import ScrubTip, { type ScrubRow } from './scrub';
 import { useWidth } from '@/features/mobile/application/use-width';
 import './mobile-charts.css';
+import './mobile-charts-polish.css';
 
 export type ChartKind = 'line' | 'area' | 'bars' | 'steps';
 export type ChartLine = {
@@ -52,6 +53,8 @@ type Props = {
   summary: string;
   /** ids of lines the viewer switched off in the legend */
   hidden?: ReadonlySet<string>;
+  /** a soft glow on the lines (drawn only when the card's motion level is calm or full) */
+  glow?: boolean;
 };
 
 const PAD = { top: 8, bottom: 20, left: 38 };
@@ -92,6 +95,7 @@ export default function Chart({
   height = 168,
   summary,
   hidden,
+  glow = true,
 }: Props) {
   const [box, width] = useWidth<HTMLDivElement>();
   const level = useMotionLevel();
@@ -207,7 +211,13 @@ export default function Chart({
   const draw = level !== 'off';
   const label = (s: ScrubRow) => `${s.name} ${s.value}`;
   return (
-    <div ref={box} className="mvc" data-mlevel={level} style={{ height }}>
+    <div
+      ref={box}
+      className="mvc"
+      data-mlevel={level}
+      data-glow={glow || undefined}
+      style={{ height }}
+    >
       {model && (
         <div
           className="mvc-focus"
@@ -230,7 +240,7 @@ export default function Chart({
                   <stop
                     offset="0"
                     style={{ stopColor: d.line.color }}
-                    stopOpacity={lines.length > 1 ? 0.2 : 0.38}
+                    stopOpacity={lines.length > 1 ? 0.26 : 0.5}
                   />
                   <stop offset="1" style={{ stopColor: d.line.color }} stopOpacity="0" />
                 </linearGradient>
@@ -306,7 +316,7 @@ export default function Chart({
                       className="mvc-dot"
                       cx={model.x(scrub)}
                       cy={model.yFor(d.slot)(top)}
-                      r={4}
+                      r={6}
                       fill={d.line.color}
                     />
                   );
@@ -372,7 +382,13 @@ function SeriesLayer({
   return (
     <g>
       {area && <path className={draw ? 'mvc-fill mvc-fade' : 'mvc-fill'} d={area} fill={fill} />}
-      <path className={cls} d={top} pathLength={1} stroke={d.line.color} />
+      <path
+        className={cls}
+        d={top}
+        pathLength={1}
+        stroke={d.line.color}
+        style={{ color: d.line.color }}
+      />
     </g>
   );
 }

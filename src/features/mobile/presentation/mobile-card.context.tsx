@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext } from 'react';
 import type { MobileCard } from '@/features/mobile/domain/mobile-dashboard.model';
+import type { ResolvedLook } from '@/features/mobile/domain/mobile-look-resolve.utils';
 import type { Home } from '@/features/mobile/domain/mobile-view.utils';
 
 /** What every card body gets. */
@@ -24,4 +25,13 @@ export function useMobile(): MobileCtx {
   const ctx = useContext(MobileContext);
   if (!ctx) throw new Error('A mobile card was drawn outside MobileGrid.');
   return ctx;
+}
+
+/** The look the dashboard is drawn in (resolved for the scheme and tier of this screen): card frames, the nav and the backdrop read it. A separate context, so a card that only needs the home does not redraw when the look changes. */
+export const MobileLookContext = createContext<ResolvedLook | null>(null);
+
+export function useResolvedLook(): ResolvedLook {
+  const look = useContext(MobileLookContext);
+  if (!look) throw new Error('A mobile card was drawn outside MobileGrid.');
+  return look;
 }

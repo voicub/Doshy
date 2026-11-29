@@ -255,6 +255,8 @@ test('lists: playing media first, working cameras only, room lights without devi
   assert.deepEqual(smartFill('cameras', ctx())?.entities, ['camera.garden']);
   assert.deepEqual(smartFill('scenes', ctx())?.entities, ['scene.movie']);
   assert.deepEqual(smartFill('lights', ctx())?.entities, ['light.sofa']);
+  assert.deepEqual(smartFill('quick', ctx())?.entities, ['scene.movie', 'light.sofa']);
+  assert.equal(smartFill('quick', { states: {} }), null);
   assert.deepEqual(smartFill('sensors-security', ctx())?.entities, [
     'binary_sensor.entry_door_contact',
     'binary_sensor.patio_window',

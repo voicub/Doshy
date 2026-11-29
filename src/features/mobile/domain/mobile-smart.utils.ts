@@ -54,6 +54,7 @@ export type SmartRole =
   | 'media'
   | 'scenes'
   | 'lights'
+  | 'quick'
   | 'shortcuts';
 
 /** What a role decides about a card: its title, entities, shortcut targets and kind options. */
@@ -604,6 +605,16 @@ function listFor(role: SmartRole, ctx: SmartContext, list: Sensor[]): SmartFill 
         byRank(states, (st) => stateRank(st, { on: 0 })),
       );
       return cap(ids.length ? FILL('Lights', ids) : null);
+    }
+    case 'quick': {
+      // the daily buttons: a few scenes, the lights that are on (or the first ones), a couple of scripts
+      const scenes = idsOf(states, 'scene').sort(byRank(states, () => 0));
+      const lights = idsOf(states, 'light', (id, st) => !DEVICE_LIGHT.test(hayOf(id, st))).sort(
+        byRank(states, (st) => stateRank(st, { on: 0 })),
+      );
+      const scripts = idsOf(states, 'script').sort(byRank(states, () => 0));
+      const ids = [...scenes.slice(0, 3), ...lights.slice(0, 3), ...scripts.slice(0, 2)];
+      return ids.length ? FILL('Quick actions', ids) : null;
     }
     default: {
       // shortcuts: the 3D home, the map, then the other dashboards

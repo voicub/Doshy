@@ -17,6 +17,7 @@ import { sendTarget } from '@/features/mobile/application/mobile-actions.store';
 import { useTween } from '@/features/mobile/presentation/motion.context';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Empty } from '@/features/mobile/presentation/tile';
+import ThermostatRing from './climate-ring';
 
 const SEND_MS = 700;
 
@@ -185,12 +186,17 @@ export default function ClimateCard({ card }: CardProps) {
   const { home } = useMobile();
   const ids = cardEntities(card, home);
   const dial = cardOption(card, 'variant') !== 'compact';
+  const ring = cardOption(card, 'variant') === 'ring';
   if (!ids.length) return <Empty>No thermostat found.</Empty>;
   return (
     <div className="mv-tiles" data-n="1">
-      {ids.map((id) => (
-        <Thermostat key={id} id={id} st={home.states[id]} dial={dial} />
-      ))}
+      {ids.map((id) =>
+        ring ? (
+          <ThermostatRing key={id} id={id} st={home.states[id]} />
+        ) : (
+          <Thermostat key={id} id={id} st={home.states[id]} dial={dial} />
+        ),
+      )}
     </div>
   );
 }

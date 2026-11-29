@@ -33,6 +33,8 @@ import { useForecast } from '@/features/mobile/application/use-forecast';
 import { useNowTick } from '@/features/mobile/application/use-now-tick';
 import WeatherBackdrop from '@/features/mobile/presentation/weather-backdrop';
 import { weatherIcon } from '@/features/mobile/domain/weather-icons.utils';
+import WeatherOrb from '@/features/mobile/presentation/cards/weather-orb';
+import WeatherWeek from '@/features/mobile/presentation/cards/weather-week';
 
 const HOURS = 12;
 
@@ -175,10 +177,14 @@ export default function WeatherCard({ card }: CardProps) {
   const now = useNowTick();
   const id = cardEntities(card, home)[0];
   const st = id ? home.states[id] : undefined;
-  const compact = cardOption(card, 'variant') === 'compact';
-  const kind = compact ? 'none' : String(cardOption(card, 'forecast') ?? 'daily');
+  const variant = cardOption(card, 'variant');
+  const compact = variant === 'compact';
+  const orb = variant === 'orb';
+  const week = variant === 'week';
+  const full = !compact && !orb && !week;
+  const kind = compact ? 'none' : full ? String(cardOption(card, 'forecast') ?? 'daily') : 'daily';
   const wantDaily = kind === 'daily' || kind === 'both';
-  const wantHourly = kind === 'hourly' || kind === 'both';
+  const wantHourly = full && (kind === 'hourly' || kind === 'both');
   const days = Math.max(3, Math.min(7, Number(cardOption(card, 'days')) || 5));
   const daily = useForecast(id, wantDaily ? ('daily' satisfies ForecastType) : null);
   const hourly = useForecast(id, wantHourly ? ('hourly' satisfies ForecastType) : null);
@@ -191,7 +197,26 @@ export default function WeatherCard({ card }: CardProps) {
   const Glyph = weatherIcon(night && st.state === 'sunny' ? 'clear-night' : st.state);
   const unit = a.temperature_unit ?? '°C';
   const note = [wantDaily && daily.note, wantHourly && hourly.note].find(Boolean);
-  const body: ReactNode = (
+  const temp =
+    a.temperature !== undefined ? <Tween value={a.temperature} format={degrees} /> : 'n/a';
+  const feels =
+    a.apparent_temperature !== undefined
+      ? `feels like ${shortNumber(a.apparent_temperature)}°`
+      : undefined;
+  const noteP = note && <p className="mv-empty">{note}</p>;
+  const body: ReactNode = orb ? (
+    <>
+      <WeatherOrb
+        mood={mood}
+        Glyph={Glyph}
+        temp={temp}
+        condition={weatherWords(st.state)}
+        feels={feels}
+        attributes={a}
+      />
+      {noteP}
+    </>
+  ) : (
     <>
       <div className="mvw-now">
         <Glyph className="mvw-glyph" size={64} weight="duotone" aria-hidden />
@@ -204,7 +229,7 @@ export default function WeatherCard({ card }: CardProps) {
                 : 'No temperature'
             }
           >
-            {a.temperature !== undefined ? <Tween value={a.temperature} format={degrees} /> : 'n/a'}
+            {temp}
           </p>
           <p className="mvw-cond">
             {weatherWords(st.state)}
@@ -214,7 +239,7 @@ export default function WeatherCard({ card }: CardProps) {
           </p>
         </div>
       </div>
-      {!compact && cardOption(card, 'detail') !== false && (
+      {full && cardOption(card, 'detail') !== false && (
         <ul className="mvw-tiles" aria-label="Details">
           {details(st, daily.rows[0]?.precipitationProbability ?? null).map((d) => (
             <li key={d.key}>
@@ -230,8 +255,9 @@ export default function WeatherCard({ card }: CardProps) {
         </ul>
       )}
       {wantHourly && <Hourly rows={hourly.rows} unit={hourly.unit} now={now} />}
-      {wantDaily && <Daily rows={daily.rows} days={days} now={now} />}
-      {note && <p className="mv-empty">{note}</p>}
+      {wantDaily && full && <Daily rows={daily.rows} days={days} now={now} />}
+      {week && <WeatherWeek rows={daily.rows} now={now} />}
+      {noteP}
     </>
   );
   return (

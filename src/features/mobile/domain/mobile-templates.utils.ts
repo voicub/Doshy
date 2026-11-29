@@ -13,6 +13,7 @@ import {
 } from './mobile-dashboard.model';
 import { smartFill, type SmartContext, type SmartRole } from './mobile-smart.utils';
 import { STYLE_PRESETS } from './mobile-tabs.utils';
+import type { LookPresetId } from './mobile-look.model';
 
 /**
  * Starting points for a new mobile dashboard. A card with no entities shows everything of its kind ("all your lights", src/features/mobile/domain/mobile-cards.utils.ts `emptyMeans`), so a
@@ -117,13 +118,15 @@ const HOME: Layout = [
   ['clock', 1],
   ['weather', 1, { options: { variant: 'compact' } }],
   ['presence', 2, { title: 'Who is home', options: { variant: 'compact' } }],
-  ['scenes', 2, { role: 'scenes' }],
-  ['lights', 2, { role: 'lights' }],
+  ['ticker', 2, { title: 'Needs attention', options: { variant: 'line' } }],
+  ['scenes', 2, { role: 'scenes', options: { variant: 'carousel' } }],
+  ['quick', 2, { role: 'quick' }],
+  ['lights', 2, { role: 'lights', options: { variant: 'orbs' } }],
   ['rooms', 2],
   ['media', 2, { role: 'media', options: { variant: 'compact' } }],
 ];
 const ENERGY: Layout = [
-  ['energyflow', 2],
+  ['energyflow', 2, { options: { variant: 'orbit' } }],
   ['stat', 1, { role: 'stat-power', accent: AMBER }],
   ['stat', 1, { role: 'stat-cost', accent: AMBER }],
   ['graph', 2, { role: 'graph-power', accent: AMBER }],
@@ -139,11 +142,11 @@ const PEOPLE: Layout = [
   ['shortcuts', 2, { role: 'shortcuts' }],
 ];
 const CLIMATE: Layout = [
-  ['climate', 2, { role: 'climate', accent: CYAN }],
+  ['climate', 2, { role: 'climate', accent: CYAN, options: { variant: 'ring' } }],
   ['gauge', 1, { role: 'gauge-temperature', accent: CYAN }],
   ['gauge', 1, { role: 'gauge-humidity', accent: CYAN }],
   ['graph', 2, { role: 'graph-climate', accent: CYAN }],
-  ['weather', 2, { options: { forecast: 'daily' } }],
+  ['weather', 2, { options: { variant: 'week' } }],
   ['stat', 1, { role: 'stat-outdoor', accent: CYAN }],
   ['stat', 1, { role: 'stat-air', accent: GREEN }],
   ['graph', 2, { role: 'graph-pressure', accent: CYAN }],
@@ -176,9 +179,9 @@ const PLANS: Record<MobileTemplateId, TabPlan[]> = {
         ['people', 2],
         ['weather', 2],
         ['rooms', 2],
-        ['scenes', 2],
-        ['lights', 2],
-        ['climate', 2],
+        ['scenes', 2, { options: { variant: 'carousel' } }],
+        ['lights', 2, { options: { variant: 'orbs' } }],
+        ['climate', 2, { options: { variant: 'ring' } }],
         ['table', 4],
       ],
     ],
@@ -188,8 +191,8 @@ const PLANS: Record<MobileTemplateId, TabPlan[]> = {
       'Lights',
       'lightbulb',
       [
-        ['scenes', 2],
-        ['lights', 2],
+        ['scenes', 2, { options: { variant: 'posters' } }],
+        ['lights', 2, { options: { variant: 'orbs' } }],
         ['rooms', 2],
       ],
     ],
@@ -199,7 +202,7 @@ const PLANS: Record<MobileTemplateId, TabPlan[]> = {
       'Rooms',
       'squares-four',
       [
-        ['rooms', 2],
+        ['rooms', 2, { options: { variant: 'orbs' } }],
         ['lights', 2],
         ['climate', 2],
         ['covers', 2],
@@ -249,6 +252,20 @@ const BOLD: ReadonlySet<MobileTemplateId> = new Set(['energy', 'presence']);
 const preset = (id: 'airy' | 'balanced' | 'neon'): MobileStyle =>
   STYLE_PRESETS.find((p) => p.id === id)?.style ?? STYLE_PRESETS[1].style;
 
+/** The look each template starts with (the Look studio changes it afterwards). */
+const TEMPLATE_LOOK: Record<MobileTemplateId, LookPresetId> = {
+  blank: 'aurora',
+  'command-center': 'cyber-neon',
+  energy: 'synthwave',
+  presence: 'holo-glass',
+  overview: 'aurora',
+  lights: 'candy-pop',
+  rooms: 'paper-light',
+  climate: 'sunset-mesh',
+  security: 'midnight-ink',
+  'sensors-table': 'terminal-green',
+};
+
 /** `parent`: an alcove or threshold of another room; it counts as part of that room, so the Rooms card does not list it again. */
 export type TemplateRoom = { id: string; name: string; parent?: string };
 
@@ -296,7 +313,7 @@ function cardOf(
 /** What a template starts a dashboard from. */
 export type BuiltTemplate = Pick<
   MobileDashboard,
-  'name' | 'icon' | 'columns' | 'tabs' | 'layout' | 'style' | 'motion' | 'view' | 'accent'
+  'name' | 'icon' | 'columns' | 'tabs' | 'layout' | 'style' | 'motion' | 'view' | 'accent' | 'look'
 >;
 
 /**
@@ -331,5 +348,6 @@ export function buildTemplate(
     motion: 'full',
     view: meta.id === 'sensors-table' ? 'table' : meta.id === 'overview' ? 'both' : 'cards',
     accent: meta.id === 'command-center' ? 'cyan' : '',
+    look: { preset: TEMPLATE_LOOK[meta.id] },
   };
 }

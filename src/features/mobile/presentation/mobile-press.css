@@ -1,0 +1,127 @@
+/* Touch feedback and loading (docs/mobile.md, "Look"): the halo that spreads from the point a finger pressed (use-press-halo.ts), the magnetic press of the nav buttons,
+   and the skeleton shimmer shown while a dashboard loads. Only transform and opacity move, and only under [data-motion] (Balanced and up) at full motion; Eco and reduced motion get
+   a plain pressed state. `--mv-hr` is a registered length so the ring can grow; the ring is a tiny repaint inside one tile. */
+
+@property --mv-hr {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.mv-tile::after,
+.mv-tablist [role='tab']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle var(--mv-hr) at var(--hx, 50%) var(--hy, 50%),
+    transparent 62%,
+    rgb(var(--mv-a-rgb) / 0.42) 80%,
+    transparent 100%
+  );
+}
+.mv[data-mlevel='full'] [data-halo='a']::after {
+  animation: mvp-halo-a 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mv[data-mlevel='full'] [data-halo='b']::after {
+  animation: mvp-halo-b 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes mvp-halo-a {
+  from {
+    --mv-hr: 0px;
+    opacity: 1;
+  }
+  to {
+    --mv-hr: 260px;
+    opacity: 0;
+  }
+}
+@keyframes mvp-halo-b {
+  from {
+    --mv-hr: 0px;
+    opacity: 1;
+  }
+  to {
+    --mv-hr: 260px;
+    opacity: 0;
+  }
+}
+
+/* the nav buttons give under a thumb and spring back (a magnet toward the press) */
+.mv[data-motion] .mv-tablist [role='tab']:active {
+  transform: scale(0.92);
+}
+.mv[data-motion] .mv-tablist [role='tab'] {
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    color 0.25s;
+}
+.mv[data-motion] .mv-tablist [role='tab'][aria-selected='true'] svg {
+  animation: mvp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes mvp-pop {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+/* ---------- skeleton: placeholders while the dashboard loads ---------- */
+.mv-skel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mv-gap, 10px);
+}
+.mv-skel i {
+  display: block;
+  height: 120px;
+  border-radius: var(--mv-r, 20px);
+  background: rgb(var(--text-rgb) / 0.07);
+  position: relative;
+  overflow: hidden;
+}
+.mv-skel i:first-child {
+  grid-column: span 2;
+  height: 84px;
+}
+.mv-skel i:nth-child(4) {
+  grid-column: span 2;
+  height: 150px;
+}
+.mv-app[data-motion] .mv-skel i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(var(--text-rgb) / 0.09) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: mvp-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes mvp-shimmer {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+html[data-lite] .mv-tile::after,
+html[data-lite] .mv-tablist [role='tab']::after,
+html[data-lite] .mv-skel i::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-tile::after,
+  .mv-tablist [role='tab']::after,
+  .mv-skel i::after {
+    display: none;
+  }
+  .mv-tablist [role='tab'] {
+    transform: none !important;
+  }
+}

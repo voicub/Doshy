@@ -20,6 +20,7 @@ export type Draft = Pick<
   | 'layout'
   | 'style'
   | 'motion'
+  | 'look'
 >;
 export const DRAFT_KEYS: readonly (keyof Draft)[] = [
   'name',
@@ -34,6 +35,7 @@ export const DRAFT_KEYS: readonly (keyof Draft)[] = [
   'layout',
   'style',
   'motion',
+  'look',
 ];
 
 export const MAX_STEPS = 50;
@@ -59,13 +61,14 @@ export const draftOf = (d: MobileDashboard): Draft => ({
   layout: d.layout,
   style: d.style,
   motion: d.motion,
+  look: d.look,
 });
 
-/** The fields of `b` that differ from `a`: what a save has to send. Empty = nothing to save. */
+/** The fields of `b` that differ from `a`: what a save has to send. Empty = nothing to save. A look removed is sent as `null` (JSON drops undefined). */
 export function diffDraft(a: Draft, b: Draft): Partial<Draft> {
   const out: Record<string, unknown> = {};
   for (const k of DRAFT_KEYS)
-    if (a[k] !== b[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k])) out[k] = b[k];
+    if (a[k] !== b[k] && JSON.stringify(a[k]) !== JSON.stringify(b[k])) out[k] = b[k] ?? null;
   return out as Partial<Draft>;
 }
 

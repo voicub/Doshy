@@ -1,12 +1,15 @@
 'use client';
-import { Component, type ErrorInfo, type KeyboardEvent, type ReactNode } from 'react';
+import { Component, useMemo, type ErrorInfo, type KeyboardEvent, type ReactNode } from 'react';
 import { cardIcon } from '@/features/mobile/domain/mobile-card-icons.utils';
 import type { MobileCard } from '@/features/mobile/domain/mobile-dashboard.model';
 import { cardCssVars, cardTitle } from '@/features/mobile/domain/mobile-dashboard.model';
 import { MOBILE_CARDS } from '@/features/mobile/domain/mobile-cards.utils';
+import { cardLookProps } from '@/features/mobile/domain/mobile-look-css.utils';
+import { useResolvedLook } from './mobile-card.context';
 import { useMotionLevel } from './motion.context';
 import './mobile-motion.css';
 import './mobile-variants.css';
+import './mobile-skin-cards.css';
 
 /** One card that cannot be drawn (a hand-edited or newer saved card) must not blank the whole dashboard. */
 class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -38,6 +41,21 @@ type Props = {
 export default function CardFrame({ card, span, preview, onTap, children }: Props) {
   const title = cardTitle(card);
   const level = useMotionLevel();
+  const look = useResolvedLook();
+  // Classic cards keep the old stylesheets; a card with its own style override takes the new chrome even there
+  const { vars, skin } = useMemo(() => {
+    const own = cardLookProps(look, card.look);
+    const accent = own.vars['--ml-accent'];
+    return {
+      vars: accent
+        ? { ...own.vars, '--mv-a': accent, '--mv-a-rgb': own.vars['--ml-accent-rgb'] }
+        : own.vars,
+      skin:
+        look.inheritTheme && !card.look?.style
+          ? undefined
+          : (own.attrs['data-ml-card'] ?? look.card.style),
+    };
+  }, [look, card.look]);
   const Glyph = cardIcon(MOBILE_CARDS[card.kind].icon);
   const select = () => onTap?.(card.id);
   const key = (e: KeyboardEvent) => {
@@ -52,7 +70,9 @@ export default function CardFrame({ card, span, preview, onTap, children }: Prop
       data-kind={card.kind}
       data-accent={card.accent}
       data-mlevel={level}
-      style={{ gridColumn: `span ${span}`, ...cardCssVars(card) }}
+      data-ml-card={skin}
+      data-card-id={card.id}
+      style={{ gridColumn: `span ${span}`, ...cardCssVars(card), ...vars }}
       {...(preview
         ? {
             role: 'button',

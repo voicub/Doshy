@@ -1,0 +1,316 @@
+/*
+ * The Look studio (MobileLookPane and its parts): the preset strip, folds, picture tiles, colour fields, the contrast notes and the copy/paste box. Theme tokens only
+ * (the small samples draw from the look's own `--ml-*` variables, mobile-look-mini.css); the only motion is a 0.15 s colour fade, off under reduced motion. Finger targets
+ * are 44 px on the compact layouts (`html:not([data-vp="regular"])`: a Pi may not report a coarse pointer) and under a coarse pointer, as in mobile-config.css.
+ */
+
+.ml-pane {
+  gap: 10px;
+}
+.ml-pane .mc-seg {
+  flex-wrap: wrap;
+}
+.ml-pane .mc-seg button {
+  flex: 1 0 auto;
+}
+
+/* the strip of ready-made looks: one row you swipe sideways, each stops in place */
+.ml-gallery {
+  display: flex;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 2px 14px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 14px;
+  scrollbar-width: thin;
+}
+.ml-preset {
+  flex: none;
+  width: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+  scroll-snap-align: start;
+  text-align: left;
+  border: 1px solid var(--accent-line);
+  border-radius: 14px;
+  background: var(--shade-30);
+  color: var(--text);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.ml-preset b {
+  padding: 0 4px 3px;
+  font: 600 12px/1.2 var(--sans);
+}
+.ml-preset:hover {
+  border-color: var(--accent);
+}
+.ml-preset[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.ml-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ml-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ml-mix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--shade-30);
+}
+
+/* the folds */
+.ml-sec {
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--shade-30);
+}
+.ml-sec > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.ml-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.ml-sec > summary::after {
+  content: '';
+  grid-column: 2;
+  grid-row: 1;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  rotate: 45deg;
+  justify-self: end;
+}
+.ml-sec[open] > summary::after {
+  rotate: -135deg;
+}
+.ml-sec-t {
+  grid-column: 1;
+  font: 600 13px/1.2 var(--sans);
+}
+.ml-sec-n {
+  grid-column: 1;
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font: 500 10px/1.4 var(--mono);
+  color: var(--accent);
+}
+.ml-sec > summary small {
+  grid-column: 1 / -1;
+  font: 400 11px/1.35 var(--sans);
+  color: var(--muted);
+}
+.ml-sec-b {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 12px 12px;
+}
+.ml-sec-reset {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* picture tiles (background kinds, card styles) */
+.ml-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.ml-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 3px;
+  text-align: center;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--shade-30);
+  color: var(--text);
+  transition: border-color 0.15s;
+}
+.ml-tile span {
+  padding: 0 2px 3px;
+  font: 500 11px/1.2 var(--sans);
+}
+.ml-tile[aria-checked='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+.ml-tile .ml-mini {
+  border-radius: 9px;
+}
+
+/* a colour field: picker swatch, hex box, quick swatches */
+.mc-color {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mc-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mc-color-pick {
+  flex: none;
+  width: 40px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+.mc-color-hex {
+  width: 92px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 9px;
+  background: var(--shade-35);
+  color: var(--text);
+  font: 500 13px/1 var(--mono);
+}
+.mc-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mc-color-swatch {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgb(var(--line-rgb) / 0.4);
+  border-radius: 50%;
+}
+.mc-color-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* readability notes */
+.ml-ok,
+.ml-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font: 400 12px/1.4 var(--sans);
+}
+.ml-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--ok-rgb, var(--accent-rgb)) / 0.5);
+  color: var(--ok-text, var(--text));
+}
+.ml-warn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  border: 1px solid rgb(var(--warn-rgb, var(--bad-rgb)) / 0.6);
+  background: rgb(var(--warn-rgb, var(--bad-rgb)) / 0.08);
+  color: var(--warn-text, var(--err-text));
+}
+.ml-warn p {
+  margin: 0;
+}
+.ml-warn ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.ml-warn .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ml-photo,
+.ml-share {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ml-photo .btn,
+.ml-share .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ml-photo label[aria-disabled='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.ml-share textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--shade-35);
+  color: var(--text);
+  font: 400 12px/1.4 var(--mono);
+  resize: vertical;
+}
+
+html:not([data-vp='regular'])
+  .mc
+  :is(.ml-preset, .ml-tile, .ml-sec > summary, .ml-actions .btn, .mc-color-hex, .mc-color-pick) {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .mc .mc-color-swatch {
+  width: 32px;
+  height: 32px;
+}
+@media (pointer: coarse) {
+  .mc
+    :is(.ml-preset, .ml-tile, .ml-sec > summary, .ml-actions .btn, .mc-color-hex, .mc-color-pick) {
+    min-height: 44px;
+  }
+  .mc .mc-color-swatch {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-preset,
+  .ml-tile {
+    transition: none;
+  }
+}
+
+.ml-cardlook .mc-seg {
+  flex-wrap: wrap;
+}
+.ml-cardlook .mc-seg button {
+  flex: 1 0 auto;
+}

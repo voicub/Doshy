@@ -15,6 +15,7 @@ import {
   cleanView,
   type MobileConfig,
 } from './mobile-dashboard.model';
+import { MAX_LOOK_BYTES, cleanLook } from './mobile-look.model';
 import { MOBILE_TEMPLATES, isTemplateId, type MobileTemplateId } from './mobile-templates.utils';
 
 /** What the requests of /api/db/mobile may carry (docs/mobile.md): pure checks, so the use case and its tests need no database. */
@@ -79,9 +80,11 @@ export type MobilePatch = {
   layout?: MobileConfig['layout'];
   style?: MobileConfig['style'];
   motion?: MobileConfig['motion'];
+  /** `null` = remove the look (back to the default preset) */
+  look?: MobileConfig['look'] | null;
 };
 
-/** PUT body `{ baseRev, name?, icon?, columns?, planId?, haConnection?, accent?, density?, view?, tabs?, layout?, style?, motion? }`. Wrong shapes are refused; `tabs` is cleaned (unknown kinds dropped, lists bounded, at least one tab). */
+/** PUT body `{ baseRev, name?, icon?, columns?, planId?, haConnection?, accent?, density?, view?, tabs?, layout?, style?, motion?, look? (null removes it) }`. Wrong shapes are refused; `tabs` is cleaned (unknown kinds dropped, lists bounded, at least one tab). */
 export function parseMobilePatch(body: unknown): { baseRev: number; patch: MobilePatch } {
   if (!isRecord(body) || !isCount(body.baseRev, Number.MAX_SAFE_INTEGER))
     throw badRequest('Send the revision you last saw (baseRev).');
@@ -130,6 +133,15 @@ export function parseMobilePatch(body: unknown): { baseRev: number; patch: Mobil
     if (typeof body.style !== 'object' || body.style === null || Array.isArray(body.style))
       throw badRequest('Style must be an object.');
     patch.style = cleanMobileStyle(body.style);
+  }
+  if (body.look !== undefined) {
+    if (body.look === null) patch.look = null;
+    else {
+      if (!isRecord(body.look)) throw badRequest('Look must be an object.');
+      if (JSON.stringify(body.look).length > MAX_LOOK_BYTES * 2)
+        throw badRequest('That look is too big.');
+      patch.look = cleanLook(body.look);
+    }
   }
   return { baseRev: body.baseRev, patch };
 }

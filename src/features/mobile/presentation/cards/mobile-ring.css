@@ -1,0 +1,156 @@
+/* The thermostat ring (docs/mobile.md: the Climate card, style "Big ring"). Heating glows with the warning token, cooling with the info token, anything else
+   with the card accent. Only the SVG strokes, a transform and an opacity move, and nothing at data-mlevel='off'. */
+
+.mvring {
+  --mvring-rgb: var(--mv-a-rgb);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mvring[data-tone='warn'] {
+  --mvring-rgb: var(--warn-rgb);
+}
+.mvring[data-tone='info'] {
+  --mvring-rgb: var(--info-rgb);
+}
+.mvring[data-gone] {
+  opacity: 0.6;
+}
+.mvring-name {
+  max-width: 100%;
+  min-height: 32px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font: 600 14px/1.2 var(--sans);
+}
+.mvring-dial {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.mvring-dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mvring-glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(var(--mvring-rgb) / 0) 42%,
+    rgb(var(--mvring-rgb) / 0.32) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+.mvring[data-tone='warn'] .mvring-glow,
+.mvring[data-tone='info'] .mvring-glow {
+  opacity: 1;
+}
+.mvring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  touch-action: none;
+}
+.mvring-track,
+.mvring-fill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.mvring-track {
+  stroke: rgb(var(--text-rgb) / 0.12);
+}
+.mvring-fill {
+  stroke: rgb(var(--mvring-rgb));
+}
+.mvring:not([data-on]) .mvring-fill {
+  stroke: rgb(var(--text-rgb) / 0.4);
+}
+.mvring:not([data-on]) .mvring-mid em {
+  color: var(--muted);
+}
+.mvring-now {
+  fill: var(--text);
+}
+.mvring-handle {
+  fill: var(--text);
+  stroke: rgb(var(--mvring-rgb));
+  stroke-width: 3;
+}
+.mvring-hit {
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: grab;
+  touch-action: none;
+}
+.mvring[data-gone] .mvring-hit,
+.mv[data-preview] .mvring-hit {
+  pointer-events: none;
+}
+.mvring-mid {
+  position: absolute;
+  inset: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+}
+.mvring-target {
+  color: var(--text);
+  font: 700 clamp(16px, 13cqw, 40px) / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.mvring-mid small {
+  color: var(--muted);
+  font: 400 12px/1.2 var(--sans);
+}
+.mvring-mid em {
+  color: rgb(var(--mvring-rgb));
+  font: 600 12px/1.2 var(--sans);
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.mvring-step {
+  display: flex;
+  gap: 14px;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvring-handle,
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvring-now {
+  transition: transform 0.25s var(--mv-ease);
+}
+.mv-card[data-mlevel='full'] .mvring[data-tone='warn'] .mvring-glow,
+.mv-card[data-mlevel='full'] .mvring[data-tone='info'] .mvring-glow {
+  animation: mvring-breathe 3.6s ease-in-out infinite;
+}
+@keyframes mvring-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@container (max-width: 150px) {
+  .mvring-mid small {
+    display: none;
+  }
+}

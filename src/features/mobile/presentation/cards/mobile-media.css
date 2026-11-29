@@ -1,0 +1,206 @@
+/* The now-playing panel of the media card (media-now.tsx). The cover is blurred behind it only where the card's motion level is calm or full (data-mlevel on .mv-card);
+   at "off" (Eco, Light, reduced motion) it is a plain dark overlay: no blur, no transition. With art the text sits on a dark scrim and is light on purpose (contrast
+   over any cover); without art it uses the theme's own colours. Only transform and opacity move. */
+
+.mvm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: var(--r);
+  isolation: isolate;
+}
+.mvm-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mvm-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.3);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvm-bg img {
+  filter: blur(26px) saturate(1.2);
+}
+.mvm-bg i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.72));
+}
+.mvm:not([data-art]) .mvm-bg i {
+  background: transparent;
+}
+.mvm[data-art] {
+  color: rgb(255 255 255 / 0.96);
+}
+
+.mvm-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.mvm[data-big] .mvm-top {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+.mvm-cover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(var(--text-rgb) / 0.14);
+  border-radius: 18px;
+  background: rgb(var(--text-rgb) / 0.08);
+  color: var(--muted);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
+}
+.mvm[data-big] .mvm-cover {
+  width: min(70%, 260px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 24px;
+}
+.mvm-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvm[data-art] .mvm-cover img {
+  animation: mvm-cover 0.45s var(--mv-ease) backwards;
+}
+@keyframes mvm-cover {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.mvm-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mvm-txt b {
+  font: 700 18px/1.2 var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mvm[data-big] .mvm-txt b {
+  font-size: 22px;
+}
+.mvm-txt span {
+  font: 500 15px/1.3 var(--sans);
+  opacity: 0.88;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvm-txt small {
+  font: 500 12px/1.3 var(--sans);
+  opacity: 0.78;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mvm-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(var(--text-rgb) / 0.2);
+}
+.mvm[data-art] .mvm-bar {
+  background: rgb(255 255 255 / 0.28);
+}
+.mvm-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--mv-a);
+  transform-origin: left center;
+}
+.mvm[data-art] .mvm-bar i {
+  background: rgb(255 255 255 / 0.95);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvm-bar i {
+  transition: transform 1s linear;
+}
+.mvm-time {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.mvm-time small {
+  font: 500 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.mvm-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+}
+.mvm-btn {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--text-rgb) / 0.1);
+  color: inherit;
+}
+.mvm[data-art] .mvm-btn {
+  background: rgb(255 255 255 / 0.16);
+}
+.mvm-play {
+  min-width: 72px;
+  height: 72px;
+  background: var(--text);
+  color: var(--bg);
+}
+.mvm[data-art] .mvm-play {
+  background: rgb(255 255 255 / 0.96);
+  color: rgb(0 0 0 / 0.9);
+}
+.mvm[data-big] .mvm-play {
+  min-width: 84px;
+  height: 84px;
+}
+.mvm-btn:disabled {
+  opacity: 0.5;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvm-btn {
+  transition: transform 0.15s var(--mv-ease);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvm-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.mvm .mv-slider {
+  padding: 0;
+}
+.mvm[data-art] .mv-slider input {
+  accent-color: #fff;
+}

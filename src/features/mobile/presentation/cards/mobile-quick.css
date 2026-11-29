@@ -1,0 +1,85 @@
+/* Quick actions (docs/mobile.md: the Quick actions card): big icon buttons. Theme tokens and the card accent only; a lit button takes the accent. */
+
+.mvq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--mv-gap);
+}
+.mvq-grid[data-row] {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.mvq-grid[data-row]::-webkit-scrollbar {
+  display: none;
+}
+.mvq-grid[data-row] > .mvq {
+  flex: 0 0 88px;
+}
+.mvq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 12px 6px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--r) * 1.5);
+  background: rgb(var(--text-rgb) / 0.05);
+  color: var(--text);
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.mvq-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(var(--text-rgb) / 0.08);
+  color: var(--muted);
+}
+.mvq[data-on] {
+  border-color: rgb(var(--mv-a-rgb) / 0.6);
+  background: rgb(var(--mv-a-rgb) / 0.18);
+}
+.mvq[data-on] .mvq-ico {
+  background: rgb(var(--mv-a-rgb) / 0.3);
+  color: var(--text);
+}
+.mvq-name {
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 600 12px/1.2 var(--sans);
+}
+.mvq:disabled {
+  opacity: 0.55;
+}
+.mvq:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mvq-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 400 11px/1.3 var(--sans);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvq {
+  transition:
+    transform 0.2s var(--mv-spring),
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvq:active:not(:disabled) {
+  transform: scale(0.94);
+}

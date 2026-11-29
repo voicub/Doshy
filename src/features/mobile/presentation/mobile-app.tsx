@@ -16,12 +16,19 @@ import MobileHero from './mobile-hero';
 import MobileKiosk from './mobile-kiosk';
 import { useMotionLevel } from './motion.context';
 import { useNowTick } from '@/features/mobile/application/use-now-tick';
+import { useMobileLook } from '@/features/mobile/application/use-mobile-look';
+import { useMobile as useMobileDashboards } from '@/features/mobile/application/mobile-dashboards.store';
+import { DEFAULT_STYLE } from '@/features/mobile/domain/mobile-dashboard.model';
+import MobileBackdrop from './mobile-backdrop';
 import { useMobileDashboard } from '@/features/mobile/application/use-mobile-dashboard';
 import './mobile.css';
 import './mobile-look.css';
+import './mobile-skin.css';
 
 /** Scrolled this far (px), the header counts as "over the content". */
 const SCROLLED_PX = 12;
+/** The page counts as still this long (ms) after the last scroll event. */
+const SCROLL_IDLE_MS = 160;
 
 const onlineNow = () => navigator.onLine;
 const subscribeOnline = (cb: () => void) => {
@@ -68,10 +75,19 @@ export default function MobileApp({
   const embed = parseEmbed(location.search).embed;
   const haError = useStore((s) => s.haError);
   const sky = useStore((s) => skyKey(s.states)).split('|');
-  const level = useMotionLevel(dashboard?.motion);
+  // while the in-place editor is open the viewer draws the configurator's draft, so every change shows at once
+  const inPlace = useMobileConfigUi((s) => s.inPlace);
+  const draft = useMobileDashboards((s) => s.current);
+  const shown = inPlace && draft?.id === id ? draft : dashboard;
+  const level = useMotionLevel(shown?.motion);
   const kiosk = parseKiosk(location.search);
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  const { look, vars, attrs } = useMobileLook(
+    { look: shown?.look, style: shown?.style ?? DEFAULT_STYLE },
+    root,
+  );
   const hour = new Date(useNowTick()).getHours();
   const online = useSyncExternalStore(subscribeOnline, onlineNow, () => true);
   const note = useMobileNote((s) => s.error);
@@ -86,6 +102,10 @@ export default function MobileApp({
   }, [dashboard]);
 
   const edit = useCallback(() => useMobileConfigUi.getState().show({ do: 'edit', id }), [id]);
+  const editInPlace = useCallback(
+    () => useMobileConfigUi.getState().show({ do: 'inplace', id }),
+    [id],
+  );
   // `?edit=1` opens the configurator once; the address is cleaned so closing it and reloading does not open it again
   const asked = useRef(false);
   useEffect(() => {
@@ -106,27 +126,37 @@ export default function MobileApp({
     );
     edit();
   }, [dashboard, embed, edit]);
-  // the header is bare at the top and turns to glass once the page moves: one attribute, flipped only when it crosses the line
+  // the header is bare at the top and turns to glass once the page moves: one attribute, flipped only when it crosses the line.
+  // While the page is being scrolled the travelling card rims stand still (`data-scrolling`), so scrolling gets the whole frame budget.
+  const parallax = look.fx.parallax && level !== 'off';
   useEffect(() => {
     const el = scroller.current;
     const app = root.current;
     if (!el || !app) return;
     let frame = 0;
+    let idle = 0;
     const read = () => {
       frame = 0;
+      if (parallax)
+        backdrop.current?.style.setProperty('--mv-sy', String(Math.round(el.scrollTop)));
       if (el.scrollTop > SCROLLED_PX === (app.dataset.scrolled === '1')) return;
       if (el.scrollTop > SCROLLED_PX) app.dataset.scrolled = '1';
       else delete app.dataset.scrolled;
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(read);
+      app.dataset.scrolling = '1';
+      clearTimeout(idle);
+      idle = window.setTimeout(() => delete app.dataset.scrolling, SCROLL_IDLE_MS);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       el.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
+      clearTimeout(idle);
+      delete app.dataset.scrolling;
     };
-  }, []);
+  }, [parallax]);
   // whatever was changed in the configurator is shown the moment it closes
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -146,17 +176,20 @@ export default function MobileApp({
     <div
       ref={root}
       className="app mv-app"
-      style={dashboard ? styleVars(dashboard.style, dashboard.density) : undefined}
+      style={shown ? { ...styleVars(shown.style, shown.density), ...vars } : vars}
+      {...attrs}
       data-embed-shell={embed ? '1' : undefined}
-      data-accent={dashboard?.accent || undefined}
+      data-accent={shown?.accent || undefined}
       data-mood={weatherMood(sky[0] || undefined, sky[1] === '1')}
       data-part={dayPart(hour)}
       data-motion={level !== 'off' ? '1' : undefined}
+      data-mlevel={level}
     >
-      {dashboard && !embed && (
+      <MobileBackdrop look={look} ref={backdrop} />
+      {shown && !embed && (
         <MobileHeader
-          dashboard={dashboard}
-          onEdit={edit}
+          dashboard={shown}
+          onEdit={editInPlace}
           onMap={openMap}
           onRefresh={() => {
             reload();
@@ -172,9 +205,12 @@ export default function MobileApp({
           </p>
         )}
         {loaded.status === 'loading' && (
-          <p className="mv-wait" role="status">
-            Loading...
-          </p>
+          <div className="mv-skel" role="status" aria-label="Loading the dashboard">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
         )}
         {loaded.status === 'missing' && (
           <State title="This dashboard is gone">
@@ -194,8 +230,8 @@ export default function MobileApp({
             </button>
           </State>
         )}
-        {dashboard && !embed && <MobileHero />}
-        {dashboard && <MobileGrid dashboard={dashboard} />}
+        {shown && !embed && <MobileHero look={look} />}
+        {shown && <MobileGrid dashboard={shown} />}
       </main>
       {panels}
       <SceneToast />

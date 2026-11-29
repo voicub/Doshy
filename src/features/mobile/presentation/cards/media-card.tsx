@@ -19,12 +19,15 @@ import {
 import { mediaDo, setVolume } from '@/features/mobile/application/mobile-actions.store';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Empty, Slider } from '@/features/mobile/presentation/tile';
+import MediaNow from '@/features/mobile/presentation/cards/media-now';
 
 /** Players: what is playing, previous / play-pause / next, an on button for a player that is off, and a volume slider. The name opens the full player. */
 export default function MediaCard({ card }: CardProps) {
   const { home, preview, openDevice } = useMobile();
   const ids = cardEntities(card, home);
-  const compact = cardOption(card, 'variant') === 'compact';
+  const variant = cardOption(card, 'variant');
+  const compact = variant === 'compact';
+  const now = variant === 'now';
   const volume = !compact && cardOption(card, 'volume') === true;
   if (!ids.length) return <Empty>No players found.</Empty>;
   return (
@@ -40,6 +43,22 @@ export default function MediaCard({ card }: CardProps) {
           !preview && st?.attributes.entity_picture && playing
             ? mediaImageUrl(id, st.attributes.entity_picture)
             : null;
+        const live = playing || st?.state === 'paused';
+        const rich =
+          st &&
+          !gone &&
+          (now || (variant !== 'compact' && !preview && live && st.attributes.entity_picture));
+        if (rich)
+          return (
+            <MediaNow
+              key={id}
+              id={id}
+              st={st}
+              states={home.states}
+              big={now}
+              volume={cardOption(card, 'volume') === true}
+            />
+          );
         return (
           <div
             key={id}

@@ -8,7 +8,7 @@ import type {
 } from '@/features/mobile/domain/mobile-dashboards.http.repository.interface';
 import { buildTemplate } from '@/features/mobile/domain/mobile-templates.utils';
 import { FakeBase } from '@test/support/fake-base';
-import { makeMobileDashboard, summaryOf } from './mobile-dashboard.fixture';
+import { makeMobileDashboard, patchAsChange, summaryOf } from './mobile-dashboard.fixture';
 
 /**
  * In-memory `IMobileDashboardsClient`: it plays the server's side of /api/db/mobile for the store, a revision that moves on a change, a
@@ -77,9 +77,9 @@ export class FakeMobileDashboardsClient
     await this.enter('save', [id, baseRev, patch, keepalive]);
     const cur = this.find(id);
     if (cur.rev !== baseRev) throw new MobileConflict(cur);
-    const next = { ...cur, ...patch };
+    const next = { ...cur, ...patchAsChange(patch) };
     if (JSON.stringify(next) === JSON.stringify(cur)) return cur;
-    return this.serverEdit(id, patch);
+    return this.serverEdit(id, patchAsChange(patch));
   }
 
   async remove(id: number) {

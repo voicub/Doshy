@@ -17,3 +17,14 @@ export const dialOffset = (fraction: number): number => DIAL_ARC * (1 - fraction
 
 /** Rotation in degrees of a marker that starts at 3 o'clock to put it at `fraction` of the arc. */
 export const dialAngle = (fraction: number): number => DIAL_START_DEG + 270 * fraction;
+
+/**
+ * Where a pointer at (x, y), relative to the dial's centre (cx, cy) in the same pixels, sits on the arc: 0 at the lower left end, 1 at the lower right end. The
+ * 90 degree gap at the bottom snaps to the nearer end, so dragging through it never jumps from one end to the other.
+ */
+export function dialFractionAt(cx: number, cy: number, x: number, y: number): number {
+  const deg = (Math.atan2(y - cy, x - cx) * 180) / Math.PI; // -180..180, 0 = 3 o'clock, clockwise
+  const rel = (((deg - DIAL_START_DEG) % 360) + 360) % 360; // 0..360 from the arc's start
+  if (rel <= 270) return rel / 270;
+  return rel > 315 ? 0 : 1;
+}

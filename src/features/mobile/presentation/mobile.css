@@ -20,8 +20,9 @@
   align-items: center;
   gap: 4px;
   height: var(--strip-h);
-  padding: env(safe-area-inset-top, 0px) calc(6px + env(safe-area-inset-right, 0px)) 0
-    calc(6px + env(safe-area-inset-left, 0px));
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  padding-inline: max(2px, calc(var(--mv-side) - 10px + env(safe-area-inset-left, 0px)))
+    max(2px, calc(var(--mv-side) - 10px + env(safe-area-inset-right, 0px)));
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
@@ -69,7 +70,7 @@
 .mv-menu {
   position: absolute;
   top: calc(100% + 4px);
-  left: calc(6px + env(safe-area-inset-left, 0px));
+  left: max(2px, calc(var(--mv-side) - 10px + env(safe-area-inset-left, 0px)));
   width: min(340px, calc(100% - 12px));
   max-height: min(70dvh, 520px);
   overflow-y: auto;
@@ -112,14 +113,38 @@
   margin-left: auto;
 }
 
+/* The page's OUTER padding has exactly one owner: this rule (test/features/mobile/presentation/mobile-page-padding.test.ts fails when another stylesheet sets padding on
+   .mv-scroll). `--mv-page` (the dashboard's Page padding, 0..40 px, cssVarsOf) is the gutter on every screen; on a wide screen the page is also centred, `--mv-max`
+   wide, and the page padding sits INSIDE that width, so every pixel of it shows (before, the centring swallowed it). `--mv-side` is the one inline gutter the header,
+   the cards and the nav dock share, so they line up. Percentages resolve against the element's own full-width parent. */
+.mv-app {
+  --mv-max: 1124px; /* 1100 px of cards at the default 12 px page padding */
+  --mv-side: calc(var(--mv-page, 12px) + max(0px, (100% - var(--mv-max)) / 2));
+}
 .mv-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  padding: 10px calc(12px + env(safe-area-inset-right, 0px))
-    calc(24px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  --mv-top: max(6px, calc(var(--mv-page, 12px) * 0.7));
+  --mv-bot: calc(max(16px, var(--mv-page, 12px) * 2) + env(safe-area-inset-bottom, 0px));
+  padding-block: var(--mv-top) var(--mv-bot);
+  padding-inline: calc(var(--mv-side) + env(safe-area-inset-left, 0px))
+    calc(var(--mv-side) + env(safe-area-inset-right, 0px));
+}
+/* The configurator's phone preview has no .mv-scroll: its grid root takes the same Page padding (sides, and the same top and bottom as the viewer), so the margin guide of
+   the Look studio lines up with what the phone really shows. */
+.mv[data-preview] {
+  position: relative;
+  min-height: 100%;
+  padding-block: max(6px, calc(var(--mv-page, 12px) * 0.7))
+    max(16px, calc(var(--mv-page, 12px) * 2));
+  padding-inline: var(--mv-page, 12px);
+}
+.mv[data-preview] > :not(.mvb) {
+  position: relative;
+  z-index: 1;
 }
 .mv-banner {
   margin: 0 0 10px;
@@ -655,13 +680,9 @@ html:not([data-vp='regular']) .mv-tiles[data-n='1'] .mv-tile:has(.mv-more) .mv-m
   padding-right: 46px;
 }
 
-/* a wide screen (desktop, a wall display): the cards do not stretch edge to edge */
-@media (min-width: 900px) {
-  .mv-scroll > * {
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
-  }
+/* a wide screen (desktop, a wall display): the page is centred and capped by --mv-max (see .mv-scroll above); the split layout lifts the cap */
+.mv-app:has(.mv-pages[data-split]) {
+  --mv-max: 1864px;
 }
 
 /* Eco and reduced motion: no animation, no blur (lite.css strips the blur of every element already) */

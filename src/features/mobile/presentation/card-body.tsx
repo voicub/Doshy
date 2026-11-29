@@ -6,6 +6,7 @@ import CoversCard from './cards/covers-card';
 import EmbedCard from './cards/embed-card';
 import EnergyCard from './cards/energy-card';
 import EnergyFlowCard from './cards/energy-flow-card';
+import FloorplanCard from './cards/floorplan-card';
 import EntitiesCard from './cards/entities-card';
 import GaugeCard from './cards/gauge-card';
 import GraphCard from './cards/graph-card';
@@ -14,10 +15,12 @@ import MediaCard from './cards/media-card';
 import NoteCard from './cards/note-card';
 import PeopleCard from './cards/people-card';
 import PresenceCard from './cards/presence-card';
+import QuickCard from './cards/quick-card';
 import RoomsCard from './cards/rooms-card';
 import ScenesCard from './cards/scenes-card';
 import SensorsCard from './cards/sensors-card';
 import ShortcutsCard from './cards/shortcuts-card';
+import TickerCard from './cards/ticker-card';
 import TableCard from './cards/table-card';
 import StatCard from './cards/stat-card';
 import WeatherCard from './cards/weather-card';
@@ -70,5 +73,11 @@ export default function CardBody(p: CardProps) {
       return <PresenceCard {...p} />;
     case 'clock':
       return <ClockCard {...p} />;
+    case 'quick':
+      return <QuickCard {...p} />;
+    case 'ticker':
+      return <TickerCard {...p} />;
+    case 'floorplan':
+      return <FloorplanCard {...p} />;
   }
 }

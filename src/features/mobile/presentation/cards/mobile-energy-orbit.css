@@ -1,0 +1,59 @@
+/* Energy flow: the Orbit look and the refresh of the diagram and the bars. Everything decorative (gradients on the lines, glows, the breathing core) exists only at the
+   calm and full tiers; at 'off' (Eco, Light, reduced motion) none of it is drawn. Only transform, opacity and stroke offsets move, and only at full. */
+
+/* ---------- orbit ---------- */
+.mef-orbit {
+  max-width: 420px;
+}
+.mef-orbit-ring {
+  fill: none;
+  stroke: rgb(var(--text-rgb) / 0.12);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.mef-orbit .mef-home {
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.22), transparent 72%);
+}
+.mef-orbit .mef-home .mef-hval {
+  font-size: max(17px, calc(22 / var(--vw) * 100cqw));
+}
+.mef-orb-lab b {
+  font: 700 max(12px, calc(13 / var(--vw) * 100cqw)) / 1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- calm and full: glows and gradients ---------- */
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-edge[data-active] .mef-base {
+  filter: drop-shadow(0 0 4px var(--fx));
+}
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-home .mef-ring {
+  filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.55));
+}
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-orbit .mef-home {
+  box-shadow: 0 0 36px -6px rgb(var(--accent-rgb) / 0.45);
+}
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-stack {
+  filter: drop-shadow(0 0 6px rgb(var(--text-rgb) / 0.14));
+}
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-bar i {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fc) 85%, var(--text)),
+    color-mix(in srgb, var(--fc) 45%, var(--accent))
+  );
+}
+.mef:is([data-mlevel='calm'], [data-mlevel='full']) .mef-legend i {
+  box-shadow: 0 0 6px color-mix(in srgb, var(--fc) 70%, transparent);
+}
+
+/* full: the core breathes (opacity and scale of one layer behind it) */
+.mef[data-mlevel='full'] .mef-orbit .mef-home::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.4), transparent 68%);
+  animation: mef-breathe 4s ease-in-out infinite;
+}

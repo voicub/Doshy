@@ -20,6 +20,7 @@ import Ring from '@/features/mobile/presentation/charts/ring';
 import Sparkline from '@/features/mobile/presentation/charts/sparkline';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { AutoNote, Empty, Tile, Tiles } from '@/features/mobile/presentation/tile';
+import StatWall from './stat-wall';
 import { useHistorySeries } from '@/features/mobile/application/use-history-series';
 
 const MAX_TRENDS = 24;
@@ -43,7 +44,7 @@ function Trend({ line }: { line: Line }) {
 
 /** Readings: the value in words and units, and for numbers a trend arrow and a small sparkline of the last 6 hours (variants: tiles, rings, list). A tap opens the device card. */
 export default function SensorsCard({ card: own }: CardProps) {
-  const { home, openDevice } = useMobile();
+  const { home, preview, openDevice } = useMobile();
   const { card, auto } = autoCard(own, home);
   const ids = cardEntities(card, home);
   const numeric = useMemo(
@@ -69,6 +70,22 @@ export default function SensorsCard({ card: own }: CardProps) {
     [history],
   );
   if (!ids.length) return <Empty>Pick the sensors to show in this card.</Empty>;
+
+  if (cardOption(card, 'variant') === 'wall') {
+    return (
+      <>
+        <StatWall
+          ids={ids}
+          states={home.states}
+          lines={lines}
+          trend={want}
+          preview={preview}
+          onOpen={openDevice}
+        />
+        {auto && <AutoNote />}
+      </>
+    );
+  }
 
   if (cardOption(card, 'variant') === 'rings') {
     return (

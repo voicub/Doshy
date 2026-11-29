@@ -109,7 +109,7 @@ test('style: clamped, defaults, CSS variables', () => {
   assert.deepEqual(cleanMobileStyle(null), DEFAULT_STYLE);
   assert.deepEqual(
     cleanMobileStyle({ padding: 999, gap: -4, radius: 12.6, cardPad: 'x', glass: 'yes', glow: 7 }),
-    { padding: 32, gap: 0, radius: 13, cardPad: DEFAULT_STYLE.cardPad, glass: false, glow: 0 },
+    { padding: 40, gap: 0, radius: 13, cardPad: DEFAULT_STYLE.cardPad, glass: false, glow: 0 },
   );
   assert.deepEqual(cleanMobileStyle({ glass: true, glow: 2 }).glow, 2);
   assert.deepEqual(

@@ -1,0 +1,218 @@
+/* The SKIN of a mobile dashboard (docs/mobile.md, "Look"): what a look (src/features/mobile/domain/mobile-look.model.ts) does to the viewer. The root carries the look as
+   `--ml-*` custom properties and `data-ml-*` attributes (lookCssVars, lookAttrs); this file re-points the app's theme tokens at the look's palette, so every card, tile
+   and chart that already uses `var(--text)`, `var(--mv-a)` or `var(--border)` takes the look's colours with no change of its own, and sets type, shape and effects.
+   Nothing here names a colour: the palette is DATA (mobile-look-presets.utils.ts). The Classic preset (`data-ml-theme='1'`) keeps the old stylesheets untouched.
+   Every rule that depends on a look is scoped to `[data-ml-theme='0']`, so it wins over the older stylesheets by specificity, whatever the bundle order. */
+
+/* ---------- colours: the app theme's tokens, pointed at the palette ---------- */
+:is(.mv-app, .mv)[data-ml-theme='0'] {
+  color-scheme: dark;
+  --bg: var(--ml-bg1);
+  --bg-elev: var(--ml-bg2);
+  --panel-2: var(--ml-bg3);
+  --sunken: var(--ml-bg1);
+  --panel-solid: var(--ml-bg2);
+  --panel-rgb: var(--ml-bg2-rgb);
+  --panel-k: 1;
+  --panel: rgb(var(--ml-bg2-rgb) / 0.94);
+  --glass: rgb(var(--ml-bg2-rgb) / 0.55);
+  --text: var(--ml-text);
+  --text-rgb: var(--ml-text-rgb);
+  --text-2: var(--ml-text);
+  --text-3: color-mix(in srgb, var(--ml-text) calc(var(--ml-text-dim-a) * 100%), transparent);
+  --text-dim: color-mix(in srgb, var(--ml-text) calc(var(--ml-text-dim-a) * 100%), transparent);
+  --muted: var(--text-dim);
+  --text-faint: color-mix(in srgb, var(--ml-text) 62%, transparent);
+  --border: rgb(var(--ml-text-rgb) / 0.14);
+  --border-strong: rgb(var(--ml-text-rgb) / 0.34);
+  --accent: var(--ml-accent);
+  --accent-rgb: var(--ml-accent-rgb);
+  --accent-hi: var(--ml-accent2);
+  --accent-hi-rgb: var(--ml-accent2-rgb);
+  --accent-ink: var(--ml-ink);
+  --accent-soft: rgb(var(--ml-accent-rgb) / 0.12);
+  --focus: var(--ml-accent);
+  --scrim: rgb(var(--ml-bg1-rgb) / 0.72);
+  --shade-rgb: 0 0 0;
+  --shade-40: rgb(0 0 0 / 0.4);
+  --shade-20: rgb(0 0 0 / 0.2);
+  /* status colours follow the palette's scheme, not the app theme: a light look inside a dark app (or the other way round) must stay readable */
+  --ok: #4fe3a1;
+  --ok-rgb: 79 227 161;
+  --ok-text: #4fe3a1;
+  --warn: #ffb020;
+  --warn-rgb: 255 176 32;
+  --warn-text: #ffb066;
+  --bad: #ff6a3d;
+  --bad-rgb: 255 106 61;
+  --bad-text: #ff9a78;
+  --info: #9fd4ff;
+  --info-rgb: 159 212 255;
+  --info-text: #9fd4ff;
+  --sans: var(--ml-font);
+  color: var(--ml-text);
+}
+.mv-app[data-ml-theme='0'],
+.mv[data-ml-theme='0'][data-preview] {
+  background: var(--ml-bg1);
+}
+:is(.mv-app, .mv)[data-ml-theme='0'][data-ml-scheme='light'] {
+  color-scheme: light;
+  --shade-rgb: 24 33 43;
+  --shade-40: rgb(24 33 43 / 0.16);
+  --shade-20: rgb(24 33 43 / 0.08);
+  --ok: #0a7a4b;
+  --ok-rgb: 10 122 75;
+  --ok-text: #0a6e43;
+  --warn: #8a5a00;
+  --warn-rgb: 138 90 0;
+  --warn-text: #7a4f00;
+  --bad: #b42318;
+  --bad-rgb: 180 35 24;
+  --bad-text: #b42318;
+  --info: #0a58b8;
+  --info-rgb: 10 88 184;
+  --info-text: #0a58b8;
+}
+/* the dashboard's own accent choice (Style) still wins over the palette's accent */
+:is(.mv-app, .mv)[data-ml-theme='0']:not([data-accent]) {
+  --mv-a: var(--ml-accent);
+  --mv-a-rgb: var(--ml-accent-rgb);
+}
+
+/* ---------- type: family, scale, weight, numerals ---------- */
+.mv[data-ml-theme='0'] {
+  font-family: var(--ml-font);
+  --mv-r: var(--ml-radius);
+}
+.mv[data-ml-theme='0'] .mv-card-h h2 {
+  font-size: calc(12px * var(--ml-type-scale));
+  font-weight: var(--ml-weight);
+}
+.mv[data-ml-theme='0'] .mv-txt b,
+.mv[data-ml-theme='0'] .mv-card :is(h3, h4) {
+  font-weight: var(--ml-weight);
+}
+.mv[data-ml-theme='0'] .mv-txt b,
+.mv[data-ml-theme='0'] .mv-txt small {
+  font-size: calc(1em * var(--ml-type-scale));
+}
+.mv[data-ml-theme='0'] .mv-val,
+.mv[data-ml-theme='0'] .mv-big,
+.mv[data-ml-theme='0'] .mv-target {
+  font-family: var(--ml-num-font);
+  font-variant-numeric: var(--ml-num-variant);
+  font-weight: var(--ml-weight);
+  font-size-adjust: none;
+}
+.mv-app[data-ml-theme='0'] .mv-hello {
+  font-weight: var(--ml-weight);
+}
+
+/* ---------- icons: the look's weight and size ---------- */
+.mv[data-ml-theme='0'] .mv-ico > svg,
+.mv[data-ml-theme='0'] .mv-card-h > svg {
+  scale: var(--ml-icon-size);
+}
+.mv[data-ml-theme='0'][data-ml-icons='bold'] :is(.mv-ico, .mv-card-h, .mv-title-ico) svg {
+  stroke: currentColor;
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+.mv[data-ml-theme='0'][data-ml-icons='light'] :is(.mv-ico, .mv-card-h) svg {
+  opacity: 0.85;
+}
+.mv[data-ml-theme='0'][data-ml-icons='fill'] .mv-card-h > svg {
+  background: var(--mv-a);
+  color: var(--accent-ink);
+}
+.mv[data-ml-theme='0'][data-ml-icons='fill'] .mv-tile[data-on] .mv-ico {
+  background: var(--mv-a);
+  color: var(--accent-ink);
+}
+
+/* ---------- shape: corners ---------- */
+.mv[data-ml-theme='0'] :is(.mv-card, .mv-tile, .mv-hero-r) {
+  border-radius: var(--mv-r);
+}
+.mv[data-ml-theme='0'] .mv-tile {
+  border-radius: calc(var(--mv-r) * 0.7);
+}
+.mv[data-ml-theme='0'][data-ml-corners='squircle'] :is(.mv-card, .mv-tile, .mv-hero-r) {
+  corner-shape: squircle;
+}
+/* cut corners: a bevel where supported, else a clipped polygon (the clip also trims the card's outer glow, which is the point of a hard-edged look) */
+.mv[data-ml-theme='0'][data-ml-corners='cut'] :is(.mv-card, .mv-tile, .mv-hero-r) {
+  border-radius: 0;
+  clip-path: polygon(
+    var(--ml-cut) 0,
+    calc(100% - var(--ml-cut)) 0,
+    100% var(--ml-cut),
+    100% calc(100% - var(--ml-cut)),
+    calc(100% - var(--ml-cut)) 100%,
+    var(--ml-cut) 100%,
+    0 calc(100% - var(--ml-cut)),
+    0 var(--ml-cut)
+  );
+}
+.mv[data-ml-theme='0'][data-ml-corners='cut'] .mv-tile {
+  --ml-cut: 6px;
+}
+@supports (corner-shape: bevel) {
+  .mv[data-ml-theme='0'][data-ml-corners='cut'] :is(.mv-card, .mv-tile, .mv-hero-r) {
+    border-radius: calc(var(--ml-cut) * 1.4);
+    corner-shape: bevel;
+    clip-path: none;
+  }
+}
+
+/* ---------- fx: scanlines over the page (a still picture, never animated; the grain is drawn by the backdrop) ---------- */
+.mv-app[data-ml-theme='0'][data-ml-scanlines='1']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.mv-app[data-ml-theme='0'][data-ml-scanlines='1']::after {
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+  opacity: 0.55;
+}
+
+/* ---------- the page chrome: the backdrop replaces the old mesh; the header is bare at the top and turns to glass once the page moves ---------- */
+/* (.app is position: fixed, which already contains the backdrop) */
+.mv-app[data-ml-theme='0']::before {
+  display: none;
+}
+.mv-app[data-ml-theme='0'] .mv-head {
+  border-bottom-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.mv-app[data-ml-theme='0'][data-scrolled] .mv-head {
+  border-bottom-color: var(--border);
+  background: rgb(var(--ml-bg1-rgb) / 0.86);
+}
+.mv-app[data-ml-theme='0'][data-ml-lite='0'][data-scrolled] .mv-head {
+  background: rgb(var(--ml-bg1-rgb) / 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.mv-app[data-ml-theme='0'][data-motion] .mv-head {
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.mv-app[data-ml-theme='0'] .mv-title-ico {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--ml-accent-rgb) / 0.3),
+    rgb(var(--ml-accent2-rgb) / 0.3)
+  );
+  color: var(--ml-accent);
+}
+.mv-app[data-ml-theme='0'] .mv-menu {
+  background: rgb(var(--ml-bg2-rgb) / 0.97);
+  border-color: var(--border-strong);
+}

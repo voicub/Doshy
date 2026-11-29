@@ -12,6 +12,7 @@ import {
 import { setBrightness, toggle } from '@/features/mobile/application/mobile-actions.store';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Empty, Slider, Tile, Tiles } from '@/features/mobile/presentation/tile';
+import { LightOrbs } from './light-orbs';
 
 /** Lights: tap to switch, a slider to dim. A light that is off or cannot dim shows no slider. */
 export default function LightsCard({ card }: CardProps) {
@@ -19,6 +20,7 @@ export default function LightsCard({ card }: CardProps) {
   const ids = cardEntities(card, home);
   const slider = cardOption(card, 'slider') === true;
   if (!ids.length) return <Empty>No lights found.</Empty>;
+  if (cardOption(card, 'variant') === 'orbs') return <LightOrbs ids={ids} />;
   return (
     <Tiles list={cardOption(card, 'layout') === 'list'}>
       {ids.map((id) => {

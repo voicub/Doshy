@@ -16,7 +16,7 @@ import { withoutEmbed } from '@/features/mobile/domain/mobile-tabs.utils';
 import { buildTemplate } from '@/features/mobile/domain/mobile-templates.utils';
 import { MAX_NAME, freeName } from '@/features/plans/domain/plan-identity.utils';
 import { FakeBase } from '@test/support/fake-base';
-import { makeMobileDashboard, summaryOf } from './mobile-dashboard.fixture';
+import { makeMobileDashboard, patchAsChange, summaryOf } from './mobile-dashboard.fixture';
 
 type Stored = { dashboard: MobileDashboard; deletedAt: number | null };
 
@@ -129,7 +129,7 @@ export class FakeMobileDashboardsRepository
     this.record('put', [scope, id, baseRev, patch, now]);
     const cur = this.get(scope, id);
     if (cur.rev !== baseRev) return { ok: false, server: cur };
-    const next = { ...cur, ...patch };
+    const next = { ...cur, ...patchAsChange(patch) };
     if (patch.tabs) next.tabs = withoutEmbed(patch.tabs, id);
     if (JSON.stringify(next) === JSON.stringify(cur))
       return { ok: true, dashboard: cur, changed: false };

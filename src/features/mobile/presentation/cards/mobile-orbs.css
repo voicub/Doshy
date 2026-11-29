@@ -1,0 +1,117 @@
+/* Light orbs (docs/mobile.md: the Lights and Rooms cards, style "Glowing orbs"). The colour is data: the card sets --l-rgb (the light's real colour as "r g b")
+   and --l-level (brightness 0..1) on each orb. Everything else is theme tokens. No blur: the glow is a plain box-shadow; the breathing ring moves with
+   transform and opacity and only at data-mlevel='full'. */
+
+.mvl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--mv-gap);
+}
+.mvl {
+  --l-rgb: 255 196 120;
+  --l-level: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 2px 4px;
+  text-align: center;
+}
+.mvl[data-gone] {
+  opacity: 0.55;
+}
+.mvl-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: rgb(var(--text-rgb) / 0.06);
+  color: var(--muted);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.mvl-orb::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px solid rgb(var(--l-rgb) / 0.5);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.mvl[data-on] .mvl-orb {
+  border-color: rgb(var(--l-rgb) / 0.9);
+  color: rgb(18 18 24);
+  background: radial-gradient(
+    circle at 34% 28%,
+    rgb(255 255 255 / 0.7),
+    rgb(var(--l-rgb) / calc(0.7 + var(--l-level) * 0.3)) 42%,
+    rgb(var(--l-rgb) / calc(0.3 + var(--l-level) * 0.4)) 100%
+  );
+  box-shadow:
+    0 0 calc(8px + var(--l-level) * 28px) rgb(var(--l-rgb) / calc(0.2 + var(--l-level) * 0.45)),
+    inset 0 -6px 14px rgb(0 0 0 / 0.18);
+}
+.mvl-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font: 600 13px/1.2 var(--sans);
+}
+.mvl-sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font: 400 12px/1.2 var(--sans);
+}
+.mvl[data-drag] .mvl-sub {
+  color: var(--text);
+  font-weight: 700;
+}
+.mvl-orb:focus-visible,
+.mvl:has(.mv-sr:focus-visible) .mvl-orb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvl-orb {
+  transition:
+    box-shadow 0.35s var(--mv-ease),
+    background-color 0.35s,
+    transform 0.2s var(--mv-spring);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvl-orb:active {
+  transform: scale(0.94);
+}
+.mv-card:is([data-mlevel='calm'], [data-mlevel='full']) .mvl[data-drag] .mvl-orb {
+  transition: none;
+}
+.mv-card[data-mlevel='full'] .mvl[data-on] .mvl-orb::after {
+  animation: mvl-breathe 3.4s ease-in-out infinite;
+}
+@keyframes mvl-breathe {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+html:not([data-vp='regular']) .mvl-orb {
+  min-width: 44px;
+  min-height: 44px;
+}

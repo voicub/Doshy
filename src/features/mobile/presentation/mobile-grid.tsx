@@ -8,7 +8,7 @@ import MobileScope, { type GridDashboard } from './mobile-scope';
 import MobileTable from './mobile-table';
 import MobileTabs from './mobile-tabs';
 import TabGrid from './tab-grid';
-import { useMobile } from './mobile-card.context';
+import { useMobile, useResolvedLook } from './mobile-card.context';
 import { Empty } from './tile';
 import { useActiveTab } from '@/features/mobile/application/use-active-tab';
 import { useBoxWidth } from '@/features/mobile/application/use-box-width';
@@ -56,6 +56,7 @@ function Body({
   width,
 }: Props & { preview: boolean; width: number }) {
   const { home } = useMobile();
+  const look = useResolvedLook();
   const tabs = dashboard.tabs;
   const view = dashboard.view ?? 'cards';
   const [table, setTable] = useState(view === 'table');
@@ -131,24 +132,29 @@ function Body({
   }
 
   const open = tabs.find((t) => t.id === active) ?? tabs[0];
+  // a dock, pill or rail at the bottom comes after the cards, so it can stick to the bottom of the screen (mobile-nav.css)
+  const atEnd =
+    look.nav.position === 'bottom' && look.nav.kind !== 'bar' && look.nav.kind !== 'top';
   const shown = splitWindow(tabs, active, columns);
   // narrow columns hold narrower grids: about 320 px a column
   const gridColumns =
     columns > 1
       ? Math.max(1, Math.min(dashboard.columns, Math.floor(width / columns / 320)))
       : dashboard.columns;
+  const nav =
+    tabs.length > columns ? (
+      <MobileTabs
+        tabs={tabs}
+        active={active}
+        shown={shown.map((t) => t.id)}
+        onSelect={go}
+        idBase={idBase}
+      />
+    ) : null;
   return (
     <>
       {view === 'both' && <Switch table={table} onChange={setTable} />}
-      {tabs.length > columns && (
-        <MobileTabs
-          tabs={tabs}
-          active={active}
-          shown={shown.map((t) => t.id)}
-          onSelect={go}
-          idBase={idBase}
-        />
-      )}
+      {!atEnd && nav}
       <div
         ref={pages}
         className="mv-pages"
@@ -183,6 +189,7 @@ function Body({
           </div>
         )}
       </div>
+      {atEnd && nav}
     </>
   );
 }

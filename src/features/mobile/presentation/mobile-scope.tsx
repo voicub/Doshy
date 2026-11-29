@@ -1,5 +1,13 @@
 'use client';
-import { createContext, useEffect, useMemo, type ReactNode, type Ref } from 'react';
+import {
+  createContext,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
 import {
   DEFAULT_STYLE,
@@ -13,13 +21,19 @@ import {
 import { styleVars } from '@/features/mobile/domain/mobile-layout.utils';
 import type { Home } from '@/features/mobile/domain/mobile-view.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { MobileContext, type MobileCtx } from './mobile-card.context';
+import { MobileContext, MobileLookContext, type MobileCtx } from './mobile-card.context';
 import { goTo, openDeviceCard } from '@/features/mobile/application/mobile-nav.utils';
 import { MotionProvider, useMotionLevel } from './motion.context';
 import { useLinkedPlan } from '@/features/mobile/application/use-linked-plan';
+import { useMobileLook } from '@/features/mobile/application/use-mobile-look';
+import { useCardLight } from '@/features/mobile/application/use-card-light';
+import { usePressHalo } from '@/features/mobile/application/use-press-halo';
+import MobileBackdrop from './mobile-backdrop';
 import './mobile.css';
 import './mobile-look.css';
 import './mobile-layout.css';
+import './mobile-skin.css';
+import './mobile-press.css';
 
 export type GridDashboard = Pick<
   MobileDashboard,
@@ -33,6 +47,7 @@ export type GridDashboard = Pick<
   accent?: MobileAccent;
   density?: MobileDensity;
   view?: MobileDashboard['view'];
+  look?: MobileDashboard['look'];
 };
 
 /** The dashboards the one being drawn sits inside (outermost first), so an Embed card can refuse a loop and too deep a stack (`embedAllowed`). */
@@ -90,24 +105,39 @@ export default function MobileScope({
     [embedChain, dashboard.id],
   );
   const vars = useMemo(() => styleVars(style, density), [style, density]);
+  const own = useRef<HTMLDivElement>(null);
+  useImperativeHandle(rootRef, () => own.current as HTMLDivElement, []);
+  const {
+    look,
+    vars: lookVars,
+    attrs: lookAttrs,
+  } = useMobileLook({ look: dashboard.look, style }, own);
+  const rootVars = useMemo(() => ({ ...vars, ...lookVars }), [vars, lookVars]);
+  useCardLight(own, look.fx.cursorLight);
+  usePressHalo(own, level === 'full');
 
   return (
     <MotionProvider ceiling={ceiling}>
       <EmbedChain value={chain}>
         <MobileContext value={ctx}>
-          <div
-            ref={rootRef}
-            className="mv"
-            style={vars}
-            data-accent={dashboard.accent || undefined}
-            data-density={density}
-            data-preview={preview ? '1' : undefined}
-            data-motion={level !== 'off' ? '1' : undefined}
-            data-glass={style.glass ? '1' : '0'}
-            data-glow={style.glow}
-          >
-            {children}
-          </div>
+          <MobileLookContext value={look}>
+            <div
+              ref={own}
+              className="mv"
+              style={rootVars}
+              {...lookAttrs}
+              data-accent={dashboard.accent || undefined}
+              data-density={density}
+              data-preview={preview ? '1' : undefined}
+              data-motion={level !== 'off' ? '1' : undefined}
+              data-mlevel={level}
+              data-glass={style.glass ? '1' : '0'}
+              data-glow={style.glow}
+            >
+              {preview && <MobileBackdrop look={look} />}
+              {children}
+            </div>
+          </MobileLookContext>
         </MobileContext>
       </EmbedChain>
     </MotionProvider>

@@ -10,7 +10,7 @@ import {
   SunIcon,
   type Icon,
 } from '@phosphor-icons/react';
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { formatPower } from '@/features/energy/domain/flows.utils';
 import {
   edgeLook,
@@ -29,7 +29,7 @@ const RING = 24;
 const HOME_RING = 43;
 
 /** The battery glyph follows the charge and shows the plug while it charges. */
-function iconOf(n: EnergyNode): Icon {
+export function iconOf(n: EnergyNode): Icon {
   if (n.id === 'solar') return SunIcon;
   if (n.id === 'grid') return PlugsConnectedIcon;
   if (n.id === 'ev') return CarSimpleIcon;
@@ -39,13 +39,13 @@ function iconOf(n: EnergyNode): Icon {
   return level < 0.2 ? BatteryLowIcon : level < 0.6 ? BatteryMediumIcon : BatteryFullIcon;
 }
 
-const pos = (l: Layout, x: number, y: number): CSSProperties => ({
+export const pos = (l: Layout, x: number, y: number): CSSProperties => ({
   left: `${(x / l.w) * 100}%`,
   top: `${(y / l.h) * 100}%`,
 });
 
 /** A ring `r` units wide that fills to `fill` (0..1); the arc starts at the top. pathLength 100 keeps the dash maths in percent. */
-function Arc({
+export function Arc({
   r,
   size,
   fill,
@@ -75,9 +75,14 @@ function Arc({
   );
 }
 
-function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel }) {
+/** A line from a source to its target; at calm and full it is a gradient (the data colour toward the accent along the way) with a soft glow (CSS). */
+export function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel }) {
   const look = edgeLook(e.watts);
   const p = pathOfEdge(e, l);
+  const gid = `mefg${useId().replace(/:/g, '')}`;
+  const a = e.from === 'home' ? l.centre : l.slots[e.from];
+  const b = e.to === 'home' ? l.centre : l.slots[e.to];
+  const paint = level === 'off' ? undefined : ({ stroke: `url(#${gid})` } as CSSProperties);
   const dots = { '--period': look.dot + look.gap, '--dur': `${look.dur}s` } as CSSProperties;
   const dash = `${look.dot} ${look.gap}`;
   return (
@@ -86,11 +91,30 @@ function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel })
       style={{ '--fc': e.color } as CSSProperties}
       data-active={e.active ? '1' : undefined}
     >
+      {paint && (
+        <defs>
+          <linearGradient
+            id={gid}
+            gradientUnits="userSpaceOnUse"
+            x1={a.x}
+            y1={a.y}
+            x2={b.x}
+            y2={b.y}
+          >
+            <stop offset="0" style={{ stopColor: 'var(--fx)' }} />
+            <stop
+              offset="1"
+              style={{ stopColor: 'color-mix(in srgb, var(--fx) 45%, var(--accent))' }}
+            />
+          </linearGradient>
+        </defs>
+      )}
       <path
         className="mef-base"
         d={p.d}
         strokeWidth={e.active ? look.width * 0.55 : look.width}
         opacity={e.active ? 0.3 : look.alpha}
+        style={paint}
       />
       {e.active && level === 'full' && (
         <path
@@ -98,7 +122,7 @@ function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel })
           d={p.d}
           strokeWidth={look.width * 2.6}
           strokeDasharray={dash}
-          style={dots}
+          style={{ ...dots, ...paint }}
         />
       )}
       {e.active && (
@@ -108,7 +132,7 @@ function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel })
           strokeWidth={look.width}
           strokeDasharray={dash}
           opacity={look.alpha}
-          style={dots}
+          style={{ ...dots, ...paint }}
         />
       )}
       {e.active && (
@@ -122,7 +146,7 @@ function Edge({ e, l, level }: { e: EnergyEdge; l: Layout; level: MotionLevel })
   );
 }
 
-type NodeProps = {
+export type NodeProps = {
   n: EnergyNode;
   l: Layout;
   label: 'above' | 'below';
@@ -179,7 +203,15 @@ function SourceNode({ n, l, label, selected, onOpen }: NodeProps) {
 }
 
 /** The middle: what the house uses, ringed by how much of it did not come from the grid. */
-function HomeNode({ n, l, sufficiency }: { n: EnergyNode; l: Layout; sufficiency?: number }) {
+export function HomeNode({
+  n,
+  l,
+  sufficiency,
+}: {
+  n: EnergyNode;
+  l: Layout;
+  sufficiency?: number;
+}) {
   return (
     <div
       className="mef-home"

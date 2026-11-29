@@ -8,6 +8,7 @@ import {
   type MobileCard,
   type MobileTab,
 } from '@/features/mobile/domain/mobile-dashboard.model';
+import MobileCardLookSheet from './mobile-card-look-sheet';
 import MobileSlider from './mobile-slider';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { PLAN_COLORS } from '@/features/plans/presentation/plan-glyph';
@@ -35,6 +36,7 @@ export default function MobileCardLook({
   dashboardPad,
   onChange,
   onMoveToTab,
+  onApplyLookToTab,
 }: {
   card: MobileCard;
   tabs: readonly MobileTab[];
@@ -42,6 +44,7 @@ export default function MobileCardLook({
   dashboardPad: number;
   onChange: (next: MobileCard) => void;
   onMoveToTab: (tabId: string) => void;
+  onApplyLookToTab?: () => void;
 }) {
   const tabSel = useId();
   const own = card.pad !== undefined;
@@ -81,37 +84,41 @@ export default function MobileCardLook({
           onChange={(pad) => onChange({ ...card, pad })}
         />
       )}
-      <div className="mc-size" role="radiogroup" aria-label="Accent colour of this card">
-        <MonoLabel>Accent colour</MonoLabel>
-        <div className="pl-grid">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!card.accent}
-            aria-label="Same as the dashboard"
-            title="Same as the dashboard"
-            className="pl-swatch none"
-            onClick={() => onChange(without(card, 'accent'))}
-          >
-            {!card.accent && <CheckIcon size={14} weight="bold" aria-hidden />}
-          </button>
-          {MOBILE_ACCENTS.filter((a) => a !== '').map((a) => (
+      {/* only a card that already has one of the old named accents shows them: new accents are any colour (Own accent colour below) */}
+      {card.accent && (
+        <div className="mc-size" role="radiogroup" aria-label="Accent colour of this card">
+          <MonoLabel>Accent colour</MonoLabel>
+          <div className="pl-grid">
             <button
-              key={a}
               type="button"
               role="radio"
-              aria-checked={card.accent === a}
-              aria-label={NAME(a)}
-              title={NAME(a)}
-              className="pl-swatch"
-              style={{ background: SWATCH[a] }}
-              onClick={() => onChange({ ...card, accent: a })}
+              aria-checked={!card.accent}
+              aria-label="Same as the dashboard"
+              title="Same as the dashboard"
+              className="pl-swatch none"
+              onClick={() => onChange(without(card, 'accent'))}
             >
-              {card.accent === a && <CheckIcon size={14} weight="bold" aria-hidden />}
+              {!card.accent && <CheckIcon size={14} weight="bold" aria-hidden />}
             </button>
-          ))}
+            {MOBILE_ACCENTS.filter((a) => a !== '').map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={card.accent === a}
+                aria-label={NAME(a)}
+                title={NAME(a)}
+                className="pl-swatch"
+                style={{ background: SWATCH[a] }}
+                onClick={() => onChange({ ...card, accent: a })}
+              >
+                {card.accent === a && <CheckIcon size={14} weight="bold" aria-hidden />}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+      <MobileCardLookSheet card={card} onChange={onChange} onApplyToTab={onApplyLookToTab} />
     </div>
   );
 }

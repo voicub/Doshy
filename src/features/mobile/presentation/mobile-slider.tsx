@@ -12,14 +12,20 @@ export default function MobileSlider({
   min,
   max,
   unit = 'px',
+  step = 1,
   onChange,
+  onActive,
 }: {
   label: string;
   value: number;
   min: number;
   max: number;
   unit?: string;
+  /** how far one notch of the slider moves (the number box takes any whole number) */
+  step?: number;
   onChange: (v: number) => void;
+  /** true while the slider or its number box is being used (finger down or focus), false after: the editor shows a guide on the preview meanwhile */
+  onActive?: (active: boolean) => void;
 }) {
   const id = useId();
   const [text, setText] = useState(String(value));
@@ -44,10 +50,15 @@ export default function MobileSlider({
         type="range"
         min={min}
         max={max}
-        step={1}
+        step={step}
         value={value}
         aria-valuetext={`${value} ${unit}`}
         onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={() => onActive?.(true)}
+        onKeyDown={() => onActive?.(true)}
+        onFocus={() => onActive?.(true)}
+        onBlur={() => onActive?.(false)}
+        onPointerUp={() => onActive?.(false)}
       />
       <span className="mc-slider-num">
         <input
@@ -58,7 +69,11 @@ export default function MobileSlider({
           value={text}
           aria-label={`${label}, exact value in ${unit}`}
           onChange={(e) => setText(e.target.value)}
-          onBlur={commit}
+          onFocus={() => onActive?.(true)}
+          onBlur={() => {
+            commit();
+            onActive?.(false);
+          }}
           onKeyDown={(e) => e.key === 'Enter' && commit()}
         />
         <small>{unit}</small>

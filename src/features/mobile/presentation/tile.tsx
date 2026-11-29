@@ -13,7 +13,7 @@ import { useMobile } from './mobile-card.context';
 const LONG_MS = 500;
 
 /** Tap plus long press: a long press opens the device card (the "..." button is the same thing for a keyboard or a screen reader). */
-function usePress(onTap?: () => void, onLong?: () => void) {
+export function usePress(onTap?: () => void, onLong?: () => void) {
   const timer = useRef(0);
   const long = useRef(false);
   const stop = () => clearTimeout(timer.current);

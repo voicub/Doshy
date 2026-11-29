@@ -1,0 +1,271 @@
+/* The living page behind a dashboard (mobile-backdrop.tsx). Colours come from the look (`--ml-*`), the weather and the time of day from the `--sky-*` tokens of mobile-look.css.
+   Only transform and opacity move, in a few large layers the compositor keeps: cheap enough for a Pi at Balanced, and Eco, Light and reduced motion draw one still
+   picture (`[data-ml-still='1']`, no `[data-motion]`, or the media query below). The page text and the cards never sit on more than the soft tint the blobs add: their alpha is
+   capped, and the contrast checks of the look model already assume the three background stops. */
+
+.mvb {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background: linear-gradient(
+    var(--ml-bg-angle, 160deg),
+    var(--ml-bg1),
+    var(--ml-bg2) 55%,
+    var(--ml-bg3)
+  );
+}
+.mvb[data-kind='solid'] {
+  background: var(--ml-bg1);
+}
+.mvb-in {
+  position: absolute;
+  inset: -4% 0;
+}
+.mvb > i,
+.mvb-in > i {
+  position: absolute;
+  display: block;
+}
+/* the page is 'moving under your thumb' when the look asks for parallax: --mv-sy is the scroll in px, written on .mvb by the viewer */
+[data-ml-parallax='1'][data-motion] .mvb-in {
+  transform: translate3d(0, calc(var(--mv-sy, 0) * -0.1px), 0);
+  will-change: transform;
+}
+
+/* ---- mesh and weather: colour blobs that drift ---- */
+.mvb-blob {
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--c) / calc(var(--ml-bg-intensity, 0.6) * 0.62)),
+    transparent
+  );
+}
+.mvb-blob[data-tone='0'] {
+  --c: var(--ml-accent-rgb);
+}
+.mvb-blob[data-tone='1'] {
+  --c: var(--ml-accent2-rgb);
+}
+.mvb-blob[data-tone='2'] {
+  --c: var(--ml-bg3-rgb);
+}
+.mvb[data-kind='weather'] .mvb-blob {
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--c) / calc(var(--ml-bg-intensity, 0.6) * 0.5)),
+    transparent
+  );
+}
+.mvb[data-kind='weather'] .mvb-blob[data-tone='0'] {
+  --c: var(--sky-a, 130 160 200);
+}
+.mvb[data-kind='weather'] .mvb-blob[data-tone='1'] {
+  --c: var(--sky-c, 120 190 255);
+}
+.mvb[data-kind='weather'] .mvb-blob[data-tone='2'] {
+  --c: var(--sky-b, 100 120 160);
+}
+[data-motion][data-ml-still='0'] .mvb-blob {
+  animation: mvb-drift calc(var(--ml-bg-dur, 60s) * var(--pace, 1)) ease-in-out var(--delay, 0s)
+    infinite alternate;
+}
+@keyframes mvb-drift {
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) scale(1.14);
+  }
+}
+
+/* ---- aurora: soft ribbons of light ---- */
+.mvb-rib {
+  left: -30%;
+  width: 160%;
+  height: 44%;
+  top: calc(4% + var(--i, 0) * 22%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--ml-accent-rgb) / 0.85) 28%,
+    rgb(var(--ml-accent2-rgb) / 0.75) 62%,
+    transparent
+  );
+  opacity: calc(var(--ml-bg-intensity, 0.6) * 0.5);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 15%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 15%, transparent 72%);
+  transform: rotate(calc(-9deg + var(--i, 0) * 8deg)) translate3d(0, 0, 0);
+}
+.mvb-rib:nth-child(2) {
+  opacity: calc(var(--ml-bg-intensity, 0.6) * 0.38);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--ml-accent2-rgb) / 0.8) 30%,
+    rgb(var(--ml-accent-rgb) / 0.7) 70%,
+    transparent
+  );
+}
+[data-motion][data-ml-still='0'] .mvb-rib {
+  animation: mvb-sway calc(var(--ml-bg-dur, 60s) * (0.7 + var(--i, 0) * 0.25)) ease-in-out infinite
+    alternate;
+  animation-delay: calc(var(--i, 0) * -9s);
+}
+@keyframes mvb-sway {
+  to {
+    transform: rotate(calc(-3deg + var(--i, 0) * 5deg)) translate3d(7%, 4%, 0) scaleY(1.25);
+  }
+}
+
+/* ---- grid: a perspective floor running toward the horizon ---- */
+.mvb-horizon {
+  left: 0;
+  right: 0;
+  top: 34%;
+  height: 40%;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgb(var(--ml-accent2-rgb) / calc(var(--ml-bg-intensity, 0.6) * 0.45)),
+    transparent 75%
+  );
+}
+.mvb-floor {
+  --cell: 52px;
+  left: -60%;
+  right: -60%;
+  bottom: -2%;
+  height: 70%;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgb(var(--ml-accent-rgb) / 0.55) 0 1px,
+      transparent 1px var(--cell)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(var(--ml-accent-rgb) / 0.55) 0 1px,
+      transparent 1px var(--cell)
+    );
+  opacity: calc(var(--ml-bg-intensity, 0.6) * 0.55);
+  mask-image: linear-gradient(transparent 0%, #000 55%);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 55%);
+  transform: perspective(360px) rotateX(64deg);
+  transform-origin: 50% 100%;
+}
+[data-motion][data-ml-still='0'] .mvb-floor {
+  animation: mvb-run calc(var(--ml-bg-dur, 60s) * 0.07) linear infinite;
+}
+@keyframes mvb-run {
+  to {
+    transform: perspective(360px) rotateX(64deg) translate3d(0, var(--cell), 0);
+  }
+}
+
+/* ---- stars ---- */
+.mvb-stars {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--ml-text);
+}
+[data-motion][data-ml-still='0'] .mvb-twinkle {
+  animation: mvb-blink calc(var(--ml-bg-dur, 60s) * 0.12) ease-in-out infinite alternate;
+}
+[data-motion][data-ml-still='0'] .mvb-twinkle[data-g='1'] {
+  animation-delay: -3s;
+}
+[data-motion][data-ml-still='0'] .mvb-twinkle[data-g='2'] {
+  animation-delay: -6s;
+}
+@keyframes mvb-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- photo: the picture under a scrim that keeps the text readable ---- */
+.mvb-photo {
+  inset: 0;
+  background: var(--ml-photo, none) center / cover no-repeat;
+}
+.mvb[data-kind='photo']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(var(--ml-bg1-rgb) / 0.5), rgb(var(--ml-bg1-rgb) / 0.82));
+}
+
+/* ---- weather: rain and snow fall over the sky ---- */
+.mvb-fall {
+  inset: -40px 0;
+  display: none;
+}
+:is([data-mood='rain'], [data-mood='storm']) .mvb-fall {
+  display: block;
+  background: repeating-linear-gradient(
+    104deg,
+    rgb(190 215 255 / 0.16) 0 1px,
+    transparent 1px 16px
+  );
+  opacity: calc(var(--ml-bg-intensity, 0.6));
+}
+[data-mood='snow'] .mvb-fall {
+  display: block;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.55) 0 1.4px, transparent 2px) 0 0 / 46px
+    46px;
+  opacity: calc(var(--ml-bg-intensity, 0.6));
+}
+[data-motion][data-ml-still='0']:is([data-mood='rain'], [data-mood='storm']) .mvb-fall {
+  animation: mvb-rain 0.9s linear infinite;
+}
+[data-motion][data-ml-still='0'][data-mood='snow'] .mvb-fall {
+  animation: mvb-snow 7s linear infinite;
+}
+@keyframes mvb-rain {
+  to {
+    transform: translate3d(-16px, 40px, 0);
+  }
+}
+@keyframes mvb-snow {
+  to {
+    transform: translate3d(12px, 46px, 0);
+  }
+}
+
+/* ---- time of day, and film grain ---- */
+.mvb-tint {
+  inset: 0;
+  background: radial-gradient(
+    120% 55% at 50% 0%,
+    rgb(var(--sky-c, 120 190 255) / 0.1),
+    transparent 70%
+  );
+}
+.mvb-grain {
+  inset: 0;
+  opacity: calc(var(--ml-grain, 0) * 0.42);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.mvb[data-kind='noise'] .mvb-grain {
+  opacity: calc(var(--ml-bg-intensity, 0.6) * 0.5 + var(--ml-grain, 0) * 0.2);
+}
+[data-ml-scheme='light'] .mvb-grain {
+  filter: invert(1);
+}
+[data-ml-lite='1'] .mvb-grain {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mvb *,
+  .mvb-in {
+    animation: none !important;
+    transition: none !important;
+  }
+}

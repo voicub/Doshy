@@ -197,12 +197,15 @@
 .mv-card {
   position: relative;
   border-radius: var(--mv-r);
+}
+/* the Classic surface; cards with `data-ml-card` take theirs from mobile-skin-cards.css */
+.mv-card:not([data-ml-card]) {
   border-color: var(--border);
   background:
     linear-gradient(180deg, rgb(var(--text-rgb) / 0.05), transparent 38%),
     rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k)));
 }
-.mv[data-motion] .mv-card {
+.mv[data-motion] .mv-card:not([data-ml-card]) {
   background:
     linear-gradient(180deg, rgb(var(--text-rgb) / 0.07), transparent 38%),
     rgb(var(--panel-rgb) / calc(0.58 * var(--panel-k)));
@@ -456,11 +459,4 @@ html[data-lite] .mv-head {
   }
 }
 
-/* a wide screen: the hero lines up with the cards */
-@media (min-width: 900px) {
-  .mv-scroll > .mv-hero {
-    max-width: 1100px;
-    margin: 4px auto 14px;
-    padding: 0 2px;
-  }
-}
+/* a wide screen: the hero lines up with the cards (the page width cap and padding live on .mv-scroll in mobile.css) */

@@ -63,6 +63,7 @@ const configOf = (d: MobileConfig): MobileConfig => ({
   accent: d.accent,
   density: d.density,
   view: d.view,
+  look: d.look,
 });
 
 // A row saved before tabs existed has `cards` in its config: `cleanMobileConfig` turns them into one tab named after the dashboard (the next save writes tabs).
@@ -225,6 +226,7 @@ export class MobileDashboardsSqliteRepository implements IMobileDashboardsReposi
             accent: start.accent,
             density: 'comfortable',
             view: start.view,
+            look: start.look,
           },
         },
         now,
@@ -268,7 +270,8 @@ export class MobileDashboardsSqliteRepository implements IMobileDashboardsReposi
       if (cur.rev !== baseRev) return { ok: false, server: cur };
       if (patch.planId) this.plans.require(scope, patch.planId);
       if (patch.haConnection) requireHome(db, patch.haConnection);
-      const next = { ...cur, ...patch };
+      const { look, ...rest } = patch;
+      const next: MobileDashboard = { ...cur, ...rest, look: look === undefined ? cur.look : (look ?? undefined) }; // null removes the look
       if (patch.tabs) next.tabs = withoutEmbed(patch.tabs, id); // a dashboard never shows itself
       const fields = (d: MobileDashboard) =>
         JSON.stringify([d.name, d.icon, d.columns, d.planId, d.haConnection, configOf(d)]);

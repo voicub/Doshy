@@ -36,15 +36,17 @@ import MobileAddCard from './mobile-add-card';
 import MobileCardList from './mobile-card-list';
 import MobileCardSettings from './mobile-card-settings';
 import MobileLink from './mobile-link';
+import MobileLookPane from './mobile-look-pane';
 import MobilePreview from './mobile-preview';
 import MobileSettings from './mobile-settings';
 import MobileStylePane from './mobile-style-pane';
 import MobileTabBar from './mobile-tab-bar';
 import MobileTabsPane from './mobile-tabs-pane';
+import { applyCardLook } from '@/features/mobile/domain/mobile-look-edit.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 
-type Tab = 'cards' | 'tabs' | 'style' | 'settings' | 'phone';
+type Tab = 'cards' | 'tabs' | 'look' | 'style' | 'settings' | 'phone';
 /** What the side column shows: a tab, the kind chooser, or one card's settings. */
 type Side = { v: Tab } | { v: 'add' } | { v: 'card'; id: string };
 
@@ -85,6 +87,7 @@ export default function MobileConfigEditor({
   const list = useMobile((s) => s.list);
   const [side, setSide] = useState<Side>({ v: 'cards' });
   const [pane, setPane] = useState<'edit' | 'preview'>('edit');
+  const [guide, setGuide] = useState(false); // a spacing slider is being used: the preview outlines the page padding
   const [loadFailed, setLoadFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const loaded = d !== null;
@@ -159,6 +162,10 @@ export default function MobileConfigEditor({
       tabs: setTabCards(tabs, t.id, [...t.cards.slice(0, i + 1), copy, ...t.cards.slice(i + 1)]),
     });
     setSide({ v: 'card', id: copy.id });
+  };
+  const applyLookToTab = (card: MobileCard) => {
+    const t = tabOfCard(tabs, card.id);
+    if (t) edit({ tabs: setTabCards(tabs, t.id, applyCardLook(t.cards, card.look)) });
   };
   const nameOf = (id: string) => tabs.find((t) => t.id === id)?.name ?? '';
   const sendCard = (cardId: string, toTab: string, follow: boolean) => {
@@ -325,6 +332,7 @@ export default function MobileConfigEditor({
         <section className="mc-side" aria-label="Edit">
           {(sideNow.v === 'cards' ||
             sideNow.v === 'tabs' ||
+            sideNow.v === 'look' ||
             sideNow.v === 'style' ||
             sideNow.v === 'settings' ||
             sideNow.v === 'phone') && (
@@ -333,7 +341,8 @@ export default function MobileConfigEditor({
                 [
                   ['cards', `Cards (${everyCard.length})`],
                   ['tabs', `Tabs (${tabs.length})`],
-                  ['style', 'Style'],
+                  ['look', 'Look'],
+                  ['style', 'Spacing'],
                   ['settings', 'Settings'],
                   ['phone', 'Phone'],
                 ] as const
@@ -432,6 +441,7 @@ export default function MobileConfigEditor({
                 onChange={patchCard}
                 onDuplicate={() => duplicateCard(selected)}
                 onRemove={() => removeCard(selected.id)}
+                onApplyLookToTab={() => applyLookToTab(selected)}
               />
             </div>
           )}
@@ -446,12 +456,19 @@ export default function MobileConfigEditor({
               />
             </div>
           )}
+          {sideNow.v === 'look' && (
+            <div className="mc-pane">
+              <MobileLookPane dashboard={d} onChange={(patch) => edit(patch)} />
+            </div>
+          )}
           {sideNow.v === 'style' && (
             <div className="mc-pane">
               <MobileStylePane
                 style={d.style}
                 motion={d.motion}
+                look={d.look}
                 onChange={(patch) => edit(patch)}
+                onGuide={setGuide}
               />
             </div>
           )}
@@ -472,6 +489,7 @@ export default function MobileConfigEditor({
             tabId={active?.id ?? ''}
             onTab={setTabId}
             onCardTap={showCard}
+            guide={guide ? d.style.padding : null}
           />
         </section>
       </div>

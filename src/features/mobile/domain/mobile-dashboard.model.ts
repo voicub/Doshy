@@ -1,6 +1,7 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import { MOBILE_CARDS, isMobileKind, type CardOption } from './mobile-cards.utils';
 import { ICON_RE, MAX_NAME } from '@/features/plans/domain/plan-identity.utils';
+import { cleanCardLook, cleanLook, type CardLook, type MobileLook } from './mobile-look.model';
 
 /**
  * Mobile dashboards: a phone-first grid of cards with live Home Assistant states, no 3D (docs/mobile.md). This module is the one definition of what a saved
@@ -30,6 +31,9 @@ export type MobileCardKind =
   | 'energyflow'
   | 'presence'
   | 'clock'
+  | 'quick'
+  | 'ticker'
+  | 'floorplan'
   | 'embed';
 export type MobileOption = string | number | boolean;
 
@@ -47,6 +51,8 @@ export type MobileCard = {
   pad?: number;
   /** this card's own accent; absent = the dashboard's */
   accent?: Exclude<MobileAccent, ''>;
+  /** this card's own look: card style, tint, accent, glow, radius over the dashboard's look */
+  look?: CardLook;
 };
 
 /** One tab of a dashboard: its own list of cards. `embed` cards show a tab (or all tabs) of another dashboard. */
@@ -96,6 +102,8 @@ export type MobileDashboard = {
   layout: MobileLayout;
   style: MobileStyle;
   motion: MobileMotion;
+  /** colours, background, card style, type...: a preset plus the person's changes (mobile-look.model.ts); absent = the default preset */
+  look?: MobileLook;
   rev: number;
   sort: number;
   createdAt: number;
@@ -219,6 +227,7 @@ export function cleanMobileCard(raw: unknown): MobileCard | null {
       ? clamp(raw.pad, 0, MAX_CARD_PAD)
       : undefined;
   const accent = cleanAccent(raw.accent);
+  const look = cleanCardLook(raw.look);
   return {
     id: typeof raw.id === 'string' && CARD_ID_RE.test(raw.id) ? raw.id : '',
     kind: raw.kind,
@@ -229,6 +238,7 @@ export function cleanMobileCard(raw: unknown): MobileCard | null {
     ...(options ? { options } : {}),
     ...(pad !== undefined ? { pad } : {}),
     ...(accent ? { accent } : {}),
+    ...(look ? { look } : {}),
   };
 }
 
@@ -285,7 +295,7 @@ const clamp = (v: number, lo: number, hi: number): number =>
 const num = (v: unknown, lo: number, hi: number, dflt: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : dflt;
 
-export const STYLE_LIMITS = { padding: 32, gap: 28, radius: 32, cardPad: MAX_CARD_PAD } as const;
+export const STYLE_LIMITS = { padding: 40, gap: 28, radius: 32, cardPad: MAX_CARD_PAD } as const;
 /** What every dashboard looked like before there was a style (docs/mobile.md): a new dashboard starts here too. */
 export const DEFAULT_STYLE: MobileStyle = {
   padding: 12,
@@ -316,7 +326,7 @@ export const cleanMotion = (raw: unknown): MobileMotion =>
 /** What goes in the `config` column next to the plain columns: everything that is not worth its own column. */
 export type MobileConfig = Pick<
   MobileDashboard,
-  'tabs' | 'layout' | 'style' | 'motion' | 'accent' | 'density' | 'view'
+  'tabs' | 'layout' | 'style' | 'motion' | 'accent' | 'density' | 'view' | 'look'
 >;
 
 /**
@@ -327,6 +337,7 @@ export const cleanMobileConfig = (
   fallback: { name: string; icon: string } = { name: 'Home', icon: DEFAULT_ICON },
 ): MobileConfig => {
   const r = isRecord(raw) ? raw : {};
+  const look = cleanLook(r.look);
   const name = cleanTabName(fallback.name) || 'Home';
   let tabs = cleanMobileTabs(r.tabs, name);
   if (!tabs.length)
@@ -341,6 +352,7 @@ export const cleanMobileConfig = (
     accent: cleanAccent(r.accent),
     density: cleanDensity(r.density),
     view: cleanView(r.view),
+    ...(look ? { look } : {}),
   };
 };
 

@@ -41,13 +41,16 @@ export const LAYOUT_CHOICES: { value: 'tabs' | 'split'; label: string; hint: str
 const GROUPS: { title: string; kinds: string[] }[] = [
   {
     title: 'Control',
-    kinds: ['lights', 'scenes', 'climate', 'covers', 'media', 'shortcuts', 'entities'],
+    kinds: ['lights', 'scenes', 'quick', 'climate', 'covers', 'media', 'shortcuts', 'entities'],
   },
   {
     title: 'Live and charts',
-    kinds: ['graph', 'gauge', 'stat', 'energyflow', 'energy', 'sensors', 'table'],
+    kinds: ['graph', 'gauge', 'stat', 'energyflow', 'energy', 'sensors', 'table', 'ticker'],
   },
-  { title: 'People and places', kinds: ['presence', 'people', 'rooms', 'cameras', 'weather'] },
+  {
+    title: 'People and places',
+    kinds: ['presence', 'people', 'rooms', 'floorplan', 'cameras', 'weather'],
+  },
   { title: 'Extras', kinds: ['clock', 'note', 'embed'] },
 ];
 

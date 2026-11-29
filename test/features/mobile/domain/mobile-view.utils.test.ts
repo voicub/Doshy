@@ -158,6 +158,46 @@ test('a saved plan is read defensively', () => {
   assert.deepEqual([p?.rooms.length, p?.items.length], [1, 0]);
 });
 
+test('a linked plan carries walls, doors and windows, furniture sizes and room sensors for the floor plan', () => {
+  const p = planViewOf({
+    rooms: [{ id: 'r', name: 'R', presenceEntities: ['binary_sensor.p', 3], powerEntities: 'x' }],
+    items: [{ id: 'i', kind: 'sofa', x: 1, y: 2, rot: 90, w: 2, d: -1, entity: 'light.a' }],
+    walls: [
+      { id: 'w1', a: { x: 0, y: 0 }, b: { x: 4, y: 0 }, thickness: 0.2, height: 0.9, level: 'L1' },
+      { id: 'w2', a: { x: 0, y: 0 }, b: { x: 'x', y: 0 } },
+      { id: 'w3', a: { x: 0, y: 0 }, b: { x: Infinity, y: 0 } },
+    ],
+    openings: [
+      { id: 'o1', wallId: 'w1', t: 2, width: 0.9, type: 'door', sill: 5, height: 9 },
+      { id: 'o2', wallId: 'w1', t: 0.5, width: 1, type: 'garage' },
+    ],
+  });
+  assert.ok(p);
+  assert.deepEqual(p.rooms[0].presenceEntities, ['binary_sensor.p']);
+  assert.equal(p.rooms[0].powerEntities, undefined);
+  assert.deepEqual([p.items[0].rot, p.items[0].w, p.items[0].d], [90, 2, 0]);
+  assert.deepEqual(
+    p.walls.map((w) => [w.id, w.style, w.thickness, w.height, w.level]),
+    [['w1', 'plaster', 0.2, 0.9, 'L1']],
+  );
+  assert.deepEqual(
+    p.openings.map((o) => [o.id, o.t, o.type, o.sill, o.height]),
+    [['o1', 1, 'door', 0, 0]],
+  );
+  assert.deepEqual(planViewOf({ rooms: [], items: [] })?.walls, []);
+});
+
+test('a huge plan is cut to a size a phone can draw', () => {
+  const walls = Array.from({ length: 2500 }, (_, n) => ({
+    id: `w${n}`,
+    a: { x: 0, y: 0 },
+    b: { x: 1, y: 1 },
+  }));
+  const items = Array.from({ length: 4500 }, (_, n) => ({ id: `i${n}`, kind: 'lamp' }));
+  const p = planViewOf({ rooms: [], items, walls });
+  assert.deepEqual([p?.walls.length, p?.items.length], [2000, 4000]);
+});
+
 test('states are said in plain words', () => {
   assert.equal(stateWords(st('binary_sensor.d', 'on', { device_class: 'door' })), 'Open');
   assert.equal(stateWords(st('binary_sensor.d', 'off', { device_class: 'window' })), 'Closed');

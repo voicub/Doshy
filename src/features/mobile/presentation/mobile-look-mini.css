@@ -1,0 +1,217 @@
+/*
+ * The small look samples of the Look studio (MobileLookMini): preset gallery, card style tiles. Everything comes from the `--ml-*` custom properties of
+ * `lookCssVars`; static (no animation, no blur) so a dozen of them stay cheap on a Raspberry Pi.
+ */
+
+.ml-mini {
+  --mini-r: calc(var(--ml-radius, 16px) * 0.35);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  padding: 7px 7px 20px;
+  border-radius: 12px;
+  isolation: isolate;
+  color: var(--ml-text);
+  font-family: var(--ml-font);
+}
+.ml-mini[data-only='1'] {
+  aspect-ratio: 4 / 3;
+  padding: 10px;
+  justify-content: center;
+}
+.ml-mini[data-nav='top'] {
+  padding: 20px 7px 7px;
+}
+.ml-mini-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ml-bg1);
+}
+.ml-mini[data-bg='gradient'] .ml-mini-bg,
+.ml-mini[data-bg='photo'] .ml-mini-bg {
+  background: linear-gradient(var(--ml-bg-angle), var(--ml-bg1), var(--ml-bg2) 55%, var(--ml-bg3));
+}
+.ml-mini[data-bg='mesh'] .ml-mini-bg {
+  background:
+    radial-gradient(60% 50% at 15% 10%, rgb(var(--ml-accent-rgb) / 0.55), transparent 70%),
+    radial-gradient(55% 50% at 90% 35%, rgb(var(--ml-accent2-rgb) / 0.5), transparent 70%),
+    radial-gradient(70% 50% at 40% 100%, rgb(var(--ml-bg3-rgb) / 0.9), transparent 70%),
+    var(--ml-bg1);
+}
+.ml-mini[data-bg='aurora'] .ml-mini-bg {
+  background:
+    radial-gradient(90% 30% at 30% 22%, rgb(var(--ml-accent-rgb) / 0.4), transparent 70%),
+    radial-gradient(80% 30% at 75% 40%, rgb(var(--ml-accent2-rgb) / 0.35), transparent 70%),
+    linear-gradient(180deg, var(--ml-bg1), var(--ml-bg2) 60%, var(--ml-bg3));
+}
+.ml-mini[data-bg='grid'] .ml-mini-bg {
+  background:
+    repeating-linear-gradient(0deg, rgb(var(--ml-accent-rgb) / 0.22) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgb(var(--ml-accent-rgb) / 0.22) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, var(--ml-bg1), var(--ml-bg3));
+}
+.ml-mini[data-bg='noise'] .ml-mini-bg {
+  background:
+    radial-gradient(rgb(var(--ml-text-rgb) / 0.14) 1px, transparent 1px) 0 0 / 4px 4px,
+    linear-gradient(var(--ml-bg-angle), var(--ml-bg1), var(--ml-bg2));
+}
+.ml-mini[data-bg='stars'] .ml-mini-bg {
+  background:
+    radial-gradient(1px 1px at 12% 20%, var(--ml-text) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 12%, var(--ml-text) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 55%, var(--ml-accent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 62%, var(--ml-text) 50%, transparent 51%),
+    radial-gradient(1px 1px at 25% 85%, var(--ml-text) 50%, transparent 51%),
+    linear-gradient(180deg, var(--ml-bg1), var(--ml-bg3));
+}
+.ml-mini[data-bg='weather'] .ml-mini-bg {
+  background:
+    radial-gradient(28% 22% at 75% 14%, rgb(var(--ml-accent2-rgb) / 0.7), transparent 70%),
+    linear-gradient(180deg, var(--ml-bg3), var(--ml-bg2) 55%, var(--ml-bg1));
+}
+
+.ml-mini-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 2px 0;
+}
+.ml-mini-hero[data-hero='none'] {
+  display: none;
+}
+.ml-mini-hero b {
+  width: 55%;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--ml-text);
+}
+.ml-mini-hero u {
+  width: 35%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(var(--ml-text-rgb) / 0.55);
+}
+.ml-mini-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.ml-mini[data-only='1'] .ml-mini-grid {
+  grid-template-columns: 1fr;
+  flex: none;
+  height: 100%;
+}
+.ml-mini-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 6px;
+  border-radius: var(--mini-r);
+  background: rgb(var(--ml-veil-rgb) / var(--ml-card-a));
+}
+.ml-mini[data-corners='cut'] .ml-mini-card {
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.ml-mini-card u {
+  width: 60%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ml-text);
+}
+.ml-mini-card s {
+  width: 38%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ml-accent);
+  text-decoration: none;
+}
+.ml-mini-card[data-cs='glass'] {
+  border: 1px solid rgb(var(--ml-text-rgb) / 0.2);
+  box-shadow: inset 0 1px 0 rgb(var(--ml-text-rgb) / 0.25);
+}
+.ml-mini-card[data-cs='outline'] {
+  background: transparent;
+  border: 1.5px solid rgb(var(--ml-text-rgb) / 0.55);
+}
+.ml-mini-card[data-cs='neon'] {
+  border: 1px solid var(--ml-accent);
+  box-shadow:
+    0 0 7px rgb(var(--ml-accent-rgb) / 0.7),
+    inset 0 0 6px rgb(var(--ml-accent-rgb) / 0.25);
+}
+.ml-mini-card[data-cs='neumorph'] {
+  box-shadow:
+    3px 3px 6px rgb(0 0 0 / 0.45),
+    -2px -2px 5px rgb(var(--ml-text-rgb) / 0.1);
+}
+.ml-mini-card[data-cs='brutal'] {
+  border: 2px solid rgb(var(--ml-text-rgb));
+  box-shadow: 3px 3px 0 rgb(var(--ml-text-rgb));
+}
+.ml-mini-card[data-cs='paper'] {
+  border: 1px solid rgb(var(--ml-text-rgb) / 0.22);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.25);
+}
+.ml-mini-card[data-cs='holo'] {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(
+        rgb(var(--ml-veil-rgb) / var(--ml-card-a)),
+        rgb(var(--ml-veil-rgb) / var(--ml-card-a))
+      )
+      padding-box,
+    linear-gradient(var(--ml-bg2), var(--ml-bg2)) padding-box,
+    linear-gradient(135deg, var(--ml-accent), var(--ml-accent2), var(--ml-accent)) border-box;
+}
+
+.ml-mini-nav {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  translate: -50% 0;
+  display: flex;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(var(--ml-veil-rgb) / calc(var(--ml-card-a) + 0.06));
+  border: 1px solid rgb(var(--ml-text-rgb) / 0.2);
+}
+.ml-mini-nav s {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--ml-text-rgb) / 0.55);
+  text-decoration: none;
+}
+.ml-mini-nav s:first-child {
+  background: var(--ml-accent);
+}
+.ml-mini[data-nav='bar'] .ml-mini-nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  translate: none;
+  justify-content: space-around;
+  border-radius: 0;
+  border-width: 1px 0 0;
+}
+.ml-mini[data-nav='top'] .ml-mini-nav {
+  bottom: auto;
+  top: 5px;
+}
+.ml-mini[data-nav='rail'] .ml-mini-nav {
+  left: 4px;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  flex-direction: column;
+  padding: 7px 3px;
+}

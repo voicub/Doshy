@@ -10,6 +10,9 @@ import {
 } from 'react';
 import type { MobileTab } from '@/features/mobile/domain/mobile-dashboard.model';
 import { tabIcon } from '@/features/mobile/domain/mobile-tab-icons.utils';
+import { buzz } from '@/features/mobile/application/use-haptics';
+import { useResolvedLook } from './mobile-card.context';
+import './mobile-nav.css';
 
 type Props = {
   tabs: MobileTab[];
@@ -29,6 +32,7 @@ const EDGE = 3;
  * keyboard pattern of a tablist (arrows, Home, End). Sticky at the top of the page (mobileLayout.css).
  */
 export default function MobileTabs({ tabs, active, shown, onSelect, idBase }: Props) {
+  const look = useResolvedLook();
   const scroller = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edges>({ left: false, right: false });
@@ -97,6 +101,8 @@ export default function MobileTabs({ tabs, active, shown, onSelect, idBase }: Pr
   return (
     <div
       className="mv-tabs"
+      data-nav={look.nav.kind}
+      data-labels={look.nav.labels ? '1' : '0'}
       data-fade-l={edges.left ? '1' : undefined}
       data-fade-r={edges.right ? '1' : undefined}
     >
@@ -107,7 +113,9 @@ export default function MobileTabs({ tabs, active, shown, onSelect, idBase }: Pr
           aria-label="Tabs"
           ref={list}
           onKeyDown={onKey}
-          style={{ '--ix': `${ind.x}px`, '--iw': ind.w / 100 } as CSSProperties}
+          style={
+            { '--ix': `${ind.x}px`, '--iw': ind.w / 100, '--iwpx': `${ind.w}px` } as CSSProperties
+          }
         >
           {tabs.map((t) => {
             const Glyph = tabIcon(t.icon);
@@ -123,7 +131,10 @@ export default function MobileTabs({ tabs, active, shown, onSelect, idBase }: Pr
                 aria-controls={`${idBase}-panel`}
                 tabIndex={on ? 0 : -1}
                 data-shown={!on && shown?.includes(t.id) ? '1' : undefined}
-                onClick={() => onSelect(t.id)}
+                onClick={() => {
+                  if (!on) buzz();
+                  onSelect(t.id);
+                }}
               >
                 <Glyph size={18} weight={on ? 'fill' : 'regular'} aria-hidden />
                 <span>{t.name}</span>

@@ -1,0 +1,268 @@
+/* The Floor plan card (docs/mobile.md). Colours are theme tokens; the only data colour is a room's or light's own, set inline as --gl / --dc ("r g b").
+   Labels, dots and the stroke minimum stay one size on screen through --k (pixels per metre, written by use-floorplan-view.ts). Motion hangs on the card's
+   data-mlevel: off nothing moves, calm a one-shot fade of a room's glow, full the glow also breathes. Only opacity moves; there is no filter or blur. */
+
+.mvf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- the viewport: a fixed 4:3 that fits a phone, an 800x480 landscape screen and a desktop ---------- */
+.mvf-stage {
+  position: relative;
+  width: min(100%, calc(70dvh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgb(var(--text-rgb) / 0.04);
+  overflow: hidden;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .mvf-stage {
+    width: min(100%, calc(60dvh * 4 / 3));
+  }
+}
+.mvf-stage:focus-visible {
+  outline: 2px solid var(--mv-a);
+  outline-offset: 2px;
+}
+.mvf-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* a swipe on a plan that fits scrolls the page; once zoomed in, a drag moves the plan */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mvf-svg[data-zoomed] {
+  touch-action: none;
+  cursor: grab;
+}
+.mvf-svg[data-zoomed]:active {
+  cursor: grabbing;
+}
+
+/* ---------- the plan ---------- */
+.mvf-floor {
+  fill: rgb(var(--text-rgb) / 0.06);
+  stroke: rgb(var(--text-rgb) / 0.14);
+  stroke-width: max(0.04px, calc(1px / var(--k)));
+  cursor: pointer;
+}
+.mvf-room[data-sel] .mvf-floor {
+  stroke: var(--mv-a);
+  stroke-width: max(0.08px, calc(2px / var(--k)));
+}
+.mvf-glow {
+  fill: rgb(var(--gl, var(--mv-a-rgb)) / calc(0.16 + 0.36 * var(--lv, 1)));
+  stroke: rgb(var(--gl, var(--mv-a-rgb)) / 0.75);
+  stroke-width: max(0.05px, calc(1.5px / var(--k)));
+  opacity: 0;
+  pointer-events: none;
+}
+.mvf-glow[data-on] {
+  opacity: 1;
+}
+.mvf-items {
+  fill: rgb(var(--text-rgb) / 0.05);
+  stroke: rgb(var(--text-rgb) / 0.28);
+  stroke-width: max(0.03px, calc(1px / var(--k)));
+  pointer-events: none;
+}
+.mvf-wall,
+.mvf-fence,
+.mvf-window,
+.mvf-door {
+  fill: none;
+  pointer-events: none;
+}
+.mvf-wall {
+  stroke: rgb(var(--text-rgb) / 0.8);
+  stroke-width: max(0.14px, calc(1.8px / var(--k)));
+  stroke-linecap: square;
+}
+.mvf-fence {
+  stroke: rgb(var(--text-rgb) / 0.4);
+  stroke-width: max(0.05px, calc(1px / var(--k)));
+  stroke-dasharray: 0.3 0.2;
+}
+.mvf-window {
+  stroke: rgb(var(--text-rgb) / 0.6);
+  stroke-width: max(0.05px, calc(1.2px / var(--k)));
+}
+.mvf-door {
+  stroke: rgb(var(--mv-a-rgb) / 0.9);
+  stroke-width: max(0.05px, calc(1.2px / var(--k)));
+}
+
+/* ---------- room names and readings ---------- */
+.mvf-chip {
+  outline: none;
+}
+.mvf-chip-hit {
+  fill: transparent;
+}
+.mvf-name,
+.mvf-read {
+  text-anchor: middle;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.mvf-name {
+  font: 600 11px/1 var(--sans);
+}
+.mvf-read {
+  fill: var(--muted);
+  font: 500 10px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.mvf-chip[role='button']:focus-visible .mvf-chip-hit {
+  stroke: var(--mv-a);
+  stroke-width: 2px;
+}
+.mvf-chip[role='button'] {
+  cursor: pointer;
+}
+
+/* ---------- device dots ---------- */
+.mvf-dot {
+  outline: none;
+}
+.mvf-dot[role='button'] {
+  cursor: pointer;
+}
+.mvf-dotbg {
+  fill: var(--panel);
+  stroke: rgb(var(--text-rgb) / 0.6);
+  stroke-width: 1.5px;
+}
+.mvf-dot[data-lit] .mvf-dotbg {
+  fill: rgb(var(--dc, var(--mv-a-rgb)));
+  stroke: rgb(var(--dc, var(--mv-a-rgb)) / 0.9);
+}
+.mvf-halo {
+  fill: rgb(var(--dc, var(--mv-a-rgb)) / 0.28);
+  pointer-events: none;
+}
+.mvf-hit {
+  r: 13px;
+  fill: transparent;
+}
+.mvf-dot[role='button']:focus-visible .mvf-dotbg {
+  stroke: var(--text);
+  stroke-width: 3px;
+}
+html:not([data-vp='regular']) .mvf-hit {
+  r: 24px;
+}
+@media (pointer: coarse) {
+  .mvf-hit {
+    r: 24px;
+  }
+}
+
+/* ---------- floor buttons and zoom buttons ---------- */
+.mvf-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.mvf-level {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgb(var(--text-rgb) / 0.06);
+  color: var(--text);
+  font: 600 13px/1 var(--sans);
+}
+.mvf-level[aria-pressed='true'] {
+  border-color: transparent;
+  background: rgb(var(--mv-a-rgb) / 0.22);
+  box-shadow: inset 0 0 0 1.5px var(--mv-a);
+}
+.mvf-zooms {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+.mvf-zoom {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+.mvf-zoom:disabled {
+  opacity: 0.4;
+}
+.mvf-level:focus-visible,
+.mvf-zoom:focus-visible {
+  outline: 2px solid var(--mv-a);
+  outline-offset: 2px;
+}
+html:not([data-vp='regular']) :is(.mvf-level, .mvf-zoom) {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .mvf-zoom {
+  min-width: 44px;
+}
+@media (pointer: coarse) {
+  .mvf-level,
+  .mvf-zoom {
+    min-height: 44px;
+  }
+  .mvf-zoom {
+    min-width: 44px;
+  }
+}
+.mvf-caption {
+  margin: 0;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--sans);
+  text-align: center;
+}
+.mvf-caption b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------- motion ---------- */
+.mv-card[data-mlevel='calm'] .mvf-glow,
+.mv-card[data-mlevel='full'] .mvf-glow {
+  transition: opacity 0.5s var(--mv-ease);
+}
+.mv-card[data-mlevel='full'] .mvf-glow[data-on] {
+  animation: mvf-breathe 4.5s ease-in-out infinite;
+}
+.mv-card[data-mlevel='full'] .mvf-dot[data-lit] .mvf-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mvf-halo 3s ease-in-out infinite;
+}
+@keyframes mvf-breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes mvf-halo {
+  50% {
+    opacity: 0.5;
+    transform: scale(1.25);
+  }
+}

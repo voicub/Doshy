@@ -1,0 +1,237 @@
+/* The card styles of a look (`card.style`): glass, solid, outline, neon, neumorph, brutal, paper, holo. A card's surface is the page colour under a veil, exactly what the
+   contrast checks of the look model measure (mobile-look-contrast.utils.ts): `rgb(var(--ml-veil-rgb) / var(--ml-card-a))`. Decoration (specular edge, neon ring, holo
+   sheen) lives in the card's pseudo elements BEHIND its content (z-index -1 inside an isolated card), so it can never lower the contrast of what is written on it.
+   Blur only where the tier allows (`data-ml-lite='0'`); the neon ring and the holo sheen move only at full motion (`data-mlevel='full'`, still when the look's speed is 0);
+   Eco and reduced motion draw them still. The frame (card-frame.tsx) sets `data-ml-card` per card, a card's own override included; Classic cards have none. */
+
+@property --mv-ang {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.mv-card[data-ml-card] {
+  position: relative;
+  isolation: isolate;
+  border: var(--ml-card-border) solid transparent;
+  background: rgb(var(--ml-veil-rgb) / var(--ml-card-a));
+  color: var(--text);
+  --ml-sh: var(--ml-card-shadow);
+}
+.mv-card[data-ml-card]::before,
+.mv-card[data-ml-card]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  clip-path: inherit;
+  pointer-events: none;
+}
+/* ::before is the surface sheen: the style's own (--mv-spec) under the light that follows a finger or pointer over the card (--mx/--my, set by use-card-light, only when the look asks) */
+.mv-card[data-ml-card]::before {
+  background:
+    var(--ml-cursor-layer, linear-gradient(transparent, transparent)),
+    var(--mv-spec, linear-gradient(transparent, transparent));
+}
+.mv[data-ml-cursor='1'][data-ml-lite='0'] .mv-card[data-ml-card] {
+  --ml-cursor-layer: radial-gradient(
+    220px circle at var(--mx, -999px) var(--my, -999px),
+    rgb(var(--ml-accent-rgb) / 0.18),
+    transparent 70%
+  );
+}
+
+/* ---- glass: depth, a specular edge and frost ---- */
+.mv-card[data-ml-card='glass'] {
+  border-color: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 22px 38px -24px rgb(0 0 0 / calc(0.75 * var(--ml-sh))),
+    0 2px 6px -2px rgb(0 0 0 / calc(0.3 * var(--ml-sh)));
+}
+.mv[data-ml-scheme='light'] .mv-card[data-ml-card='glass'] {
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 18px 34px -22px rgb(24 33 43 / calc(0.4 * var(--ml-sh))),
+    0 2px 6px -2px rgb(24 33 43 / calc(0.12 * var(--ml-sh)));
+}
+.mv-card[data-ml-card='glass'] {
+  --mv-spec:
+    radial-gradient(120% 70% at 0% 0%, rgb(255 255 255 / 0.14), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 30%);
+}
+[data-ml-lite='0'] .mv-card[data-ml-card='glass'],
+[data-ml-lite='0'] .mv-card[data-ml-card='holo'] {
+  -webkit-backdrop-filter: blur(var(--ml-card-blur)) saturate(165%);
+  backdrop-filter: blur(var(--ml-card-blur)) saturate(165%);
+}
+
+/* ---- solid: a plain lifted panel ---- */
+.mv-card[data-ml-card='solid'] {
+  border-color: rgb(var(--ml-text-rgb) / 0.12);
+  box-shadow: 0 12px 26px -18px rgb(0 0 0 / calc(0.7 * var(--ml-sh)));
+}
+.mv[data-ml-scheme='light'] .mv-card[data-ml-card='solid'] {
+  box-shadow: 0 10px 24px -16px rgb(24 33 43 / calc(0.35 * var(--ml-sh)));
+}
+
+/* ---- outline: nothing but an edge ---- */
+.mv-card[data-ml-card='outline'] {
+  border-color: rgb(var(--ml-text-rgb) / 0.3);
+  background: transparent;
+}
+.mv-card[data-ml-card='outline']:hover {
+  border-color: rgb(var(--ml-accent-rgb) / 0.7);
+}
+
+/* ---- neon: a lit rim that travels around the card ---- */
+.mv-card[data-ml-card='neon'] {
+  border-color: rgb(var(--ml-accent-rgb) / 0.55);
+  box-shadow:
+    inset 0 0 28px rgb(var(--ml-accent-rgb) / calc(0.1 * var(--ml-glow))),
+    0 0 calc(26px * var(--ml-glow)) -4px rgb(var(--ml-accent-rgb) / calc(0.55 * var(--ml-glow))),
+    0 16px 30px -22px rgb(0 0 0 / calc(0.8 * var(--ml-sh)));
+}
+.mv-card[data-ml-card='neon']::after {
+  z-index: 0;
+  inset: -1px;
+  padding: max(1.5px, var(--ml-card-border));
+  background: conic-gradient(
+    from var(--mv-ang),
+    var(--ml-accent),
+    var(--ml-accent2) 25%,
+    transparent 45% 70%,
+    var(--ml-accent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.9;
+}
+.mv[data-mlevel='full'][data-ml-still='0'] .mv-card[data-ml-card='neon']::after {
+  animation: mvs-spin calc(var(--ml-bg-dur) * 0.2) linear infinite;
+}
+@keyframes mvs-spin {
+  to {
+    --mv-ang: 360deg;
+  }
+}
+
+/* ---- neumorph: soft, pressed out of the page ---- */
+.mv-card[data-ml-card='neumorph'] {
+  border-color: transparent;
+  box-shadow:
+    9px 9px 20px rgb(0 0 0 / calc(0.4 * var(--ml-sh))),
+    -7px -7px 16px rgb(255 255 255 / calc(0.07 * var(--ml-sh)));
+}
+.mv[data-ml-scheme='light'] .mv-card[data-ml-card='neumorph'] {
+  box-shadow:
+    9px 9px 20px rgb(24 33 43 / calc(0.16 * var(--ml-sh))),
+    -8px -8px 18px rgb(255 255 255 / calc(0.9 * var(--ml-sh)));
+}
+
+/* ---- brutal: hard edge, hard shadow ---- */
+.mv-card[data-ml-card='brutal'] {
+  border-color: var(--ml-text);
+  box-shadow: calc(6px * var(--ml-sh) + 2px) calc(6px * var(--ml-sh) + 2px) 0 var(--ml-accent);
+}
+
+/* ---- paper: a sheet with a faint grain ---- */
+.mv-card[data-ml-card='paper'] {
+  border-color: rgb(var(--ml-text-rgb) / 0.16);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 14px 26px -18px rgb(24 33 43 / calc(0.45 * var(--ml-sh))),
+    0 1px 2px rgb(24 33 43 / 0.12);
+}
+.mv-card[data-ml-card='paper'] {
+  --mv-spec: repeating-linear-gradient(
+    0deg,
+    rgb(var(--ml-text-rgb) / 0.025) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+/* ---- holo: an iridescent edge and sheen ---- */
+.mv-card[data-ml-card='holo'] {
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 20px 36px -24px rgb(0 0 0 / calc(0.7 * var(--ml-sh)));
+}
+.mv-card[data-ml-card='holo'] {
+  --mv-spec: linear-gradient(
+    115deg,
+    rgb(255 110 220 / 0.16),
+    rgb(120 150 255 / 0.14) 28%,
+    rgb(90 240 255 / 0.14) 50%,
+    rgb(140 255 160 / 0.12) 72%,
+    rgb(255 230 120 / 0.14)
+  );
+}
+.mv-card[data-ml-card='holo']::after {
+  z-index: 0;
+  inset: -1px;
+  padding: max(1px, var(--ml-card-border));
+  background: conic-gradient(
+    from var(--mv-ang),
+    #ff6edc,
+    #7896ff,
+    #5af0ff,
+    #8cffa0,
+    #ffe678,
+    #ff6edc
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.55;
+}
+.mv[data-mlevel='full'][data-ml-still='0'] .mv-card[data-ml-card='holo']::after {
+  animation: mvs-spin calc(var(--ml-bg-dur) * 0.35) linear infinite;
+}
+
+/* ---- what is on glows by the look's glow (the tiles inside a card) ---- */
+.mv[data-ml-theme='0'] .mv-tile[data-on] {
+  box-shadow:
+    0 0 0 1px rgb(var(--mv-a-rgb) / 0.3),
+    0 8px calc(26px * var(--ml-glow)) -8px rgb(var(--mv-a-rgb) / calc(0.7 * var(--ml-glow)));
+}
+[data-ml-lite='1'] .mv-card[data-ml-card]::before {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-card[data-ml-card]::before,
+  .mv-card[data-ml-card]::after {
+    animation: none !important;
+  }
+}
+
+/* the rims stand still while the page is scrolled (mobile-app.tsx sets data-scrolling) */
+[data-scrolling] .mv-card[data-ml-card]::after {
+  animation-play-state: paused;
+}
+
+/* a dashboard inside an Embed card keeps its colours but sits flat on the card around it (mobile-layout.css gives its cards a faint panel and no shadow) */
+.mv-embed .mv .mv-card[data-ml-card] {
+  border-color: var(--border);
+  clip-path: none;
+  --ml-sh: 0;
+}
+.mv-embed .mv .mv-card[data-ml-card]::before,
+.mv-embed .mv .mv-card[data-ml-card]::after {
+  display: none;
+}

@@ -196,6 +196,7 @@ export default function GraphCard({ card: own }: CardProps) {
             to={history?.to ?? 1}
             summary={summary}
             hidden={hidden}
+            glow={cardOption(card, 'glow') !== false}
           />
           {single && m ? (
             <p className="mvg-read">

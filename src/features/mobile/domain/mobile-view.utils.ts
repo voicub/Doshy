@@ -7,7 +7,15 @@ import { MOBILE_CARDS } from './mobile-cards.utils';
 import { autoFill } from './mobile-smart.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { scenesOf } from '@/features/scenes/domain/scenes.utils';
-import type { Item, Level, Plan, Room } from '@/features/plans/domain/plan.model';
+import type {
+  Item,
+  Level,
+  Opening,
+  Plan,
+  Pt,
+  Room,
+  Wall,
+} from '@/features/plans/domain/plan.model';
 
 // ---- the plan a dashboard is linked to -------------------------------------------------------------------------------------
 
@@ -15,6 +23,13 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const strings = (v: unknown): string[] | undefined =>
+  Array.isArray(v) ? v.filter((a): a is string => typeof a === 'string') : undefined;
+/** How much of a plan the viewer reads: a hand-edited or huge file must not stall a phone. */
+const MAX_ROOMS = 500;
+const MAX_WALLS = 2000;
+const MAX_OPENINGS = 2000;
+const MAX_ITEMS = 4000;
 
 function roomOf(r: unknown): Room | null {
   if (!isObj(r) || !str(r.id) || typeof r.name !== 'string') return null;
@@ -31,9 +46,9 @@ function roomOf(r: unknown): Room | null {
     humidityEntity: str(r.humidityEntity),
     parent: str(r.parent),
     level: str(r.level),
-    areas: Array.isArray(r.areas)
-      ? r.areas.filter((a): a is string => typeof a === 'string')
-      : undefined,
+    areas: strings(r.areas),
+    presenceEntities: strings(r.presenceEntities),
+    powerEntities: strings(r.powerEntities),
   };
 }
 const itemOf = (i: unknown): Item | null =>
@@ -43,30 +58,69 @@ const itemOf = (i: unknown): Item | null =>
         kind: String(i.kind),
         x: num(i.x),
         y: num(i.y),
-        rot: 0,
-        w: 0,
-        d: 0,
+        rot: num(i.rot),
+        w: Math.max(0, num(i.w)),
+        d: Math.max(0, num(i.d)),
         h: 0,
         entity: str(i.entity),
         level: str(i.level),
       }
     : null;
+const ptOf = (p: unknown): Pt | null =>
+  isObj(p) && typeof p.x === 'number' && typeof p.y === 'number'
+    ? Number.isFinite(p.x + p.y)
+      ? { x: p.x, y: p.y }
+      : null
+    : null;
+/** A wall as the floor plan draws it: its two ends, its thickness and height when set, and its level. */
+function wallOf(w: unknown): Wall | null {
+  if (!isObj(w) || !str(w.id)) return null;
+  const a = ptOf(w.a);
+  const b = ptOf(w.b);
+  if (!a || !b) return null;
+  const thickness = num(w.thickness);
+  const height = num(w.height);
+  return {
+    id: String(w.id),
+    a,
+    b,
+    style: 'plaster',
+    ...(thickness > 0 ? { thickness } : {}),
+    ...(height > 0 ? { height } : {}),
+    level: str(w.level),
+  };
+}
+/** A door or window as a gap or tick on its wall. Other kinds of opening are dropped. */
+function openingOf(o: unknown): Opening | null {
+  if (!isObj(o) || !str(o.id) || !str(o.wallId) || (o.type !== 'door' && o.type !== 'window'))
+    return null;
+  return {
+    id: String(o.id),
+    wallId: String(o.wallId),
+    t: Math.min(1, Math.max(0, num(o.t))),
+    width: Math.max(0, num(o.width)),
+    type: o.type,
+    sill: 0,
+    height: 0,
+    level: str(o.level),
+  };
+}
 const levelOf = (l: unknown): Level | null =>
   isObj(l) && str(l.id) && typeof l.name === 'string'
     ? { id: String(l.id), name: l.name, elevation: num(l.elevation), height: num(l.height) }
     : null;
-const list = <T>(raw: unknown, f: (v: unknown) => T | null): T[] =>
-  Array.isArray(raw) ? raw.flatMap((v) => f(v) ?? []) : [];
+const list = <T>(raw: unknown, f: (v: unknown) => T | null, max = Infinity): T[] =>
+  Array.isArray(raw) ? raw.slice(0, max).flatMap((v) => f(v) ?? []) : [];
 
-/** The parts of a saved plan the viewer reads (rooms, linked furniture, levels, Doshy scenes), from the server's JSON. Null when it is not a plan. */
+/** The parts of a saved plan the viewer reads (rooms, walls, doors and windows, furniture, levels, Doshy scenes), from the server's JSON. Null when it is not a plan. */
 export function planViewOf(raw: unknown): Plan | null {
   if (!isObj(raw) || !Array.isArray(raw.rooms) || !Array.isArray(raw.items)) return null;
   const levels = list(raw.levels, levelOf);
   return {
-    walls: [],
-    openings: [],
-    rooms: list(raw.rooms, roomOf),
-    items: list(raw.items, itemOf),
+    walls: list(raw.walls, wallOf, MAX_WALLS),
+    openings: list(raw.openings, openingOf, MAX_OPENINGS),
+    rooms: list(raw.rooms, roomOf, MAX_ROOMS),
+    items: list(raw.items, itemOf, MAX_ITEMS),
     ...(levels.length ? { levels } : {}),
     scenes: scenesOf(raw.scenes),
   };
