@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { MobileConfigurator } from '@/features/mobile/application/mobile-configurator.service';
 import { MobileDashboardsHttpRepository } from '@/features/mobile/data/mobile-dashboards.http.repository';
 import type { IMobileConfigurator } from './mobile-configurator.service.interface';
@@ -11,3 +12,4 @@ export const MobileModule = new ContainerModule((options: ContainerModuleLoadOpt
     .to(MobileDashboardsHttpRepository);
   options.bind<IMobileConfigurator>(MOBILE_TYPES.Configurator).to(MobileConfigurator);
 });
+registerModule(MobileModule);

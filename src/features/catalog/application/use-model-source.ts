@@ -14,6 +14,7 @@ import {
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
 import { disposeTemplate, parseModel } from '@/features/models/domain/model-load.utils';
 import type { Template } from '@/features/models/domain/model-template.model';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';

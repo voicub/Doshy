@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { isRecord, errorMessage } from '@/core/utils/guards.utils';
 import { onGuestPage } from '@/core/lib/guest-mode.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/utilities/domain/utilities.module';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { onPlanState } from '@/features/plans/domain/plan-state.utils';
 import { useReplay } from '@/features/replay/application/replay.store';

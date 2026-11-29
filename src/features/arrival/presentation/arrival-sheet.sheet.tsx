@@ -25,6 +25,7 @@ import { automationChoices } from '@/features/automations/domain/automation-choi
 import { errorMessage } from '@/core/utils/guards.utils';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/automations/domain/automations.module';
 import type { IAutomationsClient } from '@/features/automations/domain/automations.http.repository.interface';
 import { AUTOMATIONS_TYPES } from '@/features/automations/domain/automations.types';
 import { sceneDevices } from '@/features/scenes/domain/scene-devices.utils';

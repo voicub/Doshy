@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/plans/domain/plans.server.module';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IPlansUseCase } from '@/features/plans/domain/plans.usecase.interface';

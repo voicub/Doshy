@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { externalCacheDir } from '@/core/utils/external-data.utils';
 import { windowLimiter } from '@/core/utils/window-limiter.utils';
 import { MdiIconifyGateway } from '@/features/mdi-icons/data/mdi-iconify.gateway';
@@ -21,3 +22,4 @@ export const MdiIconsServerModule = new ContainerModule((options: ContainerModul
   options.bind<IMdiIconifyGateway>(MDI_TYPES.Gateway).to(MdiIconifyGateway);
   options.bind<IMdiIconsUseCase>(MDI_TYPES.UseCase).to(MdiIconsUseCase);
 });
+registerModule(MdiIconsServerModule);

@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { IssGateway } from '@/features/sky/data/iss.gateway';
 import { IssUseCase } from '@/features/sky/data/iss.usecase';
 import type { IIssGateway } from './iss.gateway.interface';
@@ -9,3 +10,4 @@ export const SkyServerModule = new ContainerModule((options: ContainerModuleLoad
   options.bind<IIssGateway>(SKY_TYPES.IssGateway).to(IssGateway);
   options.bind<IIssUseCase>(SKY_TYPES.IssUseCase).to(IssUseCase);
 });
+registerModule(SkyServerModule);

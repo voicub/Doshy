@@ -4,6 +4,7 @@
 // `actions.init()` starts listening to the plan (src/features/site/application/use-site-session.ts calls it once for the app), `actions.destroy()` stops.
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/site/domain/site.module';
 import { useStore } from '@/features/plans/application/plans.store';
 import type {
   CityLoaded,

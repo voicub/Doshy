@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { CalendarEventsSqliteRepository } from '@/features/calendar/data/calendar-events.sqlite.repository';
 import { CalendarGateway } from '@/features/calendar/data/calendar.gateway';
 import { CalendarUseCase } from '@/features/calendar/data/calendar.usecase';
@@ -14,3 +15,4 @@ export const CalendarServerModule = new ContainerModule((options: ContainerModul
   options.bind<ICalendarGateway>(CALENDAR_TYPES.Gateway).to(CalendarGateway);
   options.bind<ICalendarUseCase>(CALENDAR_TYPES.UseCase).to(CalendarUseCase);
 });
+registerModule(CalendarServerModule);

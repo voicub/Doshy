@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/models/domain/models.server.module';
 import type { IModelLibraryUseCase } from '@/features/models/domain/model-library.usecase.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 

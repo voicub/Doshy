@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection as getBrowser } from '@/core/di/container';
+import '@/features/advisor/domain/advisor.module';
+import '@/features/advisor/domain/advisor.server.module';
 import { getInjection as getServer } from '@/core/di/container.server';
 import { AdvisorAwattarGateway } from '@/features/advisor/data/advisor-awattar.gateway';
 import { AdvisorDataUseCase } from '@/features/advisor/data/advisor-data.usecase';

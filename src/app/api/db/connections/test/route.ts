@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/homes/domain/homes.server.module';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import { MAX_HOME_BODY } from '@/features/homes/domain/homes.constants';

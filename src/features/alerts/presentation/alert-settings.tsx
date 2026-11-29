@@ -6,6 +6,7 @@ import {
 } from '@/features/alerts/domain/alerts.utils';
 import { useAlerts } from '@/features/alerts/application/alerts.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/alerts/domain/alerts.module';
 import { ALERTS_TYPES } from '@/features/alerts/domain/alerts.types';
 import type { IAlertBeepService } from '@/features/alerts/domain/alert-beep.service.interface';
 import Segmented from '@/core/components/ui/segmented';

@@ -4,6 +4,7 @@
 // and the graphics tier (src/features/site/application/use-site-session.ts calls it once for the app), `actions.destroy()` stops.
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/site/domain/site.module';
 import { useQuality } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { ISiteDataClient } from '@/features/site/domain/site-data.http.repository.interface';

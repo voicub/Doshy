@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/site/domain/site.server.module';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import { SITE_TYPES } from '@/features/site/domain/site.types';

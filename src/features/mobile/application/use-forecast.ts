@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/weather/domain/weather.module';
 import type { ForecastRow, ForecastType } from '@/features/weather/domain/weather-forecast.model';
 import type { IWeatherRepository } from '@/features/weather/domain/weather.repository.interface';
 import { WEATHER_TYPES } from '@/features/weather/domain/weather.types';

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/core/services/db/db-http.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/mobile/domain/mobile.module';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
 import type { IMobileDashboardsClient } from '@/features/mobile/domain/mobile-dashboards.http.repository.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';

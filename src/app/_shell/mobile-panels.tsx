@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IMediaUiService } from '@/features/devices/domain/media-ui.service.interface';
 import { useStore } from '@/features/plans/application/plans.store';

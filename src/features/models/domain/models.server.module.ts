@@ -1,7 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
-import { DB_TYPES } from '@/core/services/db/db.types';
-import type { IDbInfoContributor } from '@/core/services/db/info.service.interface';
-import { ResourcesDbInfoAdapter } from '@/features/models/data/resources-db-info.adapter';
+import { registerModule } from '@/core/di/container';
 import { ModelLibraryUseCase } from '@/features/models/data/model-library.usecase';
 import { ResourcesSqliteRepository } from '@/features/models/data/resources.sqlite.repository';
 import { ResourcesUseCase } from '@/features/models/data/resources.usecase';
@@ -22,5 +20,5 @@ export const ModelsServerModule = new ContainerModule((options: ContainerModuleL
     .bind<IResourcesRepository>(MODELS_TYPES.ResourcesRepository)
     .to(ResourcesSqliteRepository);
   options.bind<IResourcesUseCase>(MODELS_TYPES.ResourcesUseCase).to(ResourcesUseCase);
-  options.bind<IDbInfoContributor>(DB_TYPES.InfoContributor).to(ResourcesDbInfoAdapter);
 });
+registerModule(ModelsServerModule);

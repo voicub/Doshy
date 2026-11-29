@@ -9,6 +9,11 @@ const suites = [
   ['style rules (dashes, emojis, extensions)', 'node', ['scripts/arch/check-style.mjs']],
   ['doc paths exist (docs, README, comments)', 'node', ['scripts/arch/check-docs.mjs']],
   [
+    'DI imports (lazy container: modules imported where resolved)',
+    'node',
+    ['scripts/arch/check-di.mjs'],
+  ],
+  [
     'arch scripts and add-on scripts',
     'node',
     ['--test', 'scripts/*.test.mjs', 'scripts/arch/*.test.mjs'],

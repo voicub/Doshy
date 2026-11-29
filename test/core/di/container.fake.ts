@@ -30,6 +30,8 @@ export function resetFakes(): void {
 }
 
 export const containerModule = {
+  /** Modules register themselves when evaluated; with the fake container nothing is loaded, the tests bind fakes instead. */
+  registerModule(): void {},
   getInjection<T>(token: unknown): T {
     if (!registry.has(token))
       throw new Error(`No fake bound for ${String(token)}; call bindFake first`);

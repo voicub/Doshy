@@ -18,6 +18,8 @@ import type { IPlansClient } from '@/features/plans/domain/plans.http.repository
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import type { StashEntry } from '@/core/services/sync-status.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
+import '@/features/plans/domain/plans.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 

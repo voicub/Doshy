@@ -30,6 +30,7 @@ import {
 } from '@/features/plans/application/plan-ui.store';
 import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 import { getInjection } from '@/core/di/container';
+import '@/features/mobile/domain/mobile.module';
 import type { IMobileConfigurator } from '@/features/mobile/domain/mobile-configurator.service.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';
 import '@/core/components/ui/data-bits.css';

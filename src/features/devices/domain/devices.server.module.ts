@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { CameraUseCase } from '@/features/devices/data/camera.usecase';
 import { HaAreasGateway } from '@/features/devices/data/ha-areas.gateway';
 import { HaAreasUseCase } from '@/features/devices/data/ha-areas.usecase';
@@ -21,3 +22,4 @@ export const DevicesServerModule = new ContainerModule((options: ContainerModule
   options.bind<ICameraUseCase>(DEVICES_TYPES.CameraUseCase).to(CameraUseCase);
   options.bind<IMediaArtworkUseCase>(DEVICES_TYPES.MediaArtworkUseCase).to(MediaArtworkUseCase);
 });
+registerModule(DevicesServerModule);

@@ -8,6 +8,9 @@ import {
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { fromBase64, toBase64 } from '@/core/utils/base64.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/floor-photo/domain/floor-photo.module';
+import '@/features/models/domain/models.module';
+import '@/features/trace/domain/trace.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import {

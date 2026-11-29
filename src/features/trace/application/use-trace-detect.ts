@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/trace/domain/trace.module';
 import type { Trace } from '@/features/plans/domain/design-types.model';
 import type { ITraceDetectUseCase } from '@/features/trace/domain/trace-detect.usecase.interface';
 import { TRACE_TYPES } from '@/features/trace/domain/trace.types';

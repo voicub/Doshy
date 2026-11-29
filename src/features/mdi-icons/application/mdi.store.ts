@@ -4,6 +4,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { getInjection } from '@/core/di/container';
+import '@/features/mdi-icons/domain/mdi-icons.module';
 import type { IMdiCacheRepository } from '@/features/mdi-icons/domain/mdi-cache.repository.interface';
 import { MDI_TYPES } from '@/features/mdi-icons/domain/mdi-icons.types';
 import type { IMdiClient } from '@/features/mdi-icons/domain/mdi.http.repository.interface';

@@ -17,6 +17,7 @@ import {
 import { classifySensor } from '@/features/devices/domain/sensors.utils';
 import { useStore, usePoll } from '@/features/plans/application/plans.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 import type { Item } from '@/features/plans/domain/plan.model';

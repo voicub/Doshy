@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/mobile/domain/mobile.module';
 import type { MobileDashboard } from '@/features/mobile/domain/mobile-dashboard.model';
 import type { IMobileDashboardsClient } from '@/features/mobile/domain/mobile-dashboards.http.repository.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';

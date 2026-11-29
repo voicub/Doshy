@@ -1,5 +1,6 @@
 'use client';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IRecentEntitiesRepository } from '@/features/devices/domain/recent-entities.repository.interface';
 import {

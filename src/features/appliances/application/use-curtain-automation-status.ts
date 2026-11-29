@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/appliances/domain/appliances.module';
 import { APPLIANCES_TYPES } from '@/features/appliances/domain/appliances.types';
 import { STATUS_POLL_MS } from '@/features/appliances/domain/curtain-automation.constants';
 import type { ICurtainAutomationClient } from '@/features/appliances/domain/curtain-automation.http.repository.interface';

@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/replay/domain/replay.server.module';
 import type { IReplayHistoryUseCase } from '@/features/replay/domain/replay-history.usecase.interface';
 import { REPLAY_TYPES } from '@/features/replay/domain/replay.types';
 

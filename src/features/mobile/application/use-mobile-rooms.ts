@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import { useAreas } from '@/features/devices/application/ha-areas.store';

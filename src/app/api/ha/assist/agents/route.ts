@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/assist/domain/assist.server.module';
 import { ASSIST_TYPES } from '@/features/assist/domain/assist.types';
 import type { IAssistUseCase } from '@/features/assist/domain/assist.usecase.interface';
 

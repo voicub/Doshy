@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/replay/domain/replay.module';
 import { replayStateService } from '@/features/replay/application/replay-state.service';
 import { ReplayHistoryHttpRepository } from '@/features/replay/data/replay-history.http.repository';
 import { REPLAY_TYPES } from '@/features/replay/domain/replay.types';

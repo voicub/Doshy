@@ -11,6 +11,7 @@ import {
 } from '@/features/energy/domain/energy.utils';
 import { fillSources } from '@/features/energy/domain/energy-prefs.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/energy/domain/energy.module';
 import type { IEnergyPrefsRepository } from '@/features/energy/domain/energy-prefs.repository.interface';
 import { ENERGY_TYPES } from '@/features/energy/domain/energy.types';
 import { isPowerSensor, type StateLike } from '@/features/energy/domain/flows.utils';

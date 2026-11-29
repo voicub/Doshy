@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/guests/domain/guests.module';
 import { GUEST_TOKEN, putGuestDoc } from '@/core/lib/guest-mode.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { installGuestFetch } from '@/features/guests/application/guest-fetch.runtime';

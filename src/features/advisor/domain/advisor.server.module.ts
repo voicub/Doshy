@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { AdvisorAwattarGateway } from '@/features/advisor/data/advisor-awattar.gateway';
 import { AdvisorDataUseCase } from '@/features/advisor/data/advisor-data.usecase';
 import { AdvisorEntsoeGateway } from '@/features/advisor/data/advisor-entsoe.gateway';
@@ -31,3 +32,4 @@ export const AdvisorServerModule = new ContainerModule((options: ContainerModule
   options.bind<IAdvisorSettingsUseCase>(ADVISOR_TYPES.SettingsUseCase).to(AdvisorSettingsUseCase);
   options.bind<IAdvisorDataUseCase>(ADVISOR_TYPES.DataUseCase).to(AdvisorDataUseCase);
 });
+registerModule(AdvisorServerModule);

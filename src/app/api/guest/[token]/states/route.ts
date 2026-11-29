@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/guests/domain/guests.server.module';
 import type { IGuestAccessUseCase } from '@/features/guests/domain/guest-access.usecase.interface';
 import type { IGuestHttpService } from '@/features/guests/domain/guest-http.service.interface';
 import { GUESTS_TYPES } from '@/features/guests/domain/guests.types';

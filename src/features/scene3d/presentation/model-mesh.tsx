@@ -4,6 +4,7 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { kindLabel } from '@/features/catalog/domain/custom-catalog.utils';
 import '@/features/catalog/application/custom.store'; // registers the user's pieces in CATALOG before any item draws
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
 import { instanceOf } from '@/features/models/domain/model-load.utils';
 import type { Template } from '@/features/models/domain/model-template.model';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';

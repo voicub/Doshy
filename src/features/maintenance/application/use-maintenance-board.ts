@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/maintenance/domain/maintenance.module';
 import { useInbox } from '@/features/alerts/application/inbox.store';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useStore } from '@/features/plans/application/plans.store';

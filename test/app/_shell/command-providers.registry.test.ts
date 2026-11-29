@@ -13,7 +13,7 @@ import { COMMAND_PROVIDERS } from '@/app/_shell/command-providers.registry';
 // Every store resolves its repositories when it loads; the rows never call them, so an inert stand-in is enough here.
 vi.mock('@/core/di/container', () => {
   const inert: unknown = new Proxy(() => undefined, { get: () => inert, apply: () => inert });
-  return { getInjection: () => inert };
+  return { getInjection: () => inert, registerModule: () => undefined };
 });
 
 /** The order the palette had when one file built the whole list (equal scores rank by it), for an empty plan with one level in Live mode. */

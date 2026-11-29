@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/models/domain/models.server.module';
 import { ModelLibraryUseCase } from '@/features/models/data/model-library.usecase';
 import { ResourcesSqliteRepository } from '@/features/models/data/resources.sqlite.repository';
 import { ResourcesUseCase } from '@/features/models/data/resources.usecase';

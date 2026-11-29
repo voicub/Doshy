@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { FloorPhotoImageService } from '@/features/floor-photo/data/floor-photo-image.service';
 import { FloorPhotoPlanFileUseCase } from '@/features/floor-photo/data/floor-photo-plan-file.usecase';
 import { FloorPhotoTexturesHttpRepository } from '@/features/floor-photo/data/floor-photo-textures.http.repository';
@@ -16,3 +17,4 @@ export const FloorPhotoModule = new ContainerModule((options: ContainerModuleLoa
     .bind<IFloorPhotoPlanFileUseCase>(FLOOR_PHOTO_TYPES.PlanFileUseCase)
     .to(FloorPhotoPlanFileUseCase);
 });
+registerModule(FloorPhotoModule);

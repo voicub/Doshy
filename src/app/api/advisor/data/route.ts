@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/advisor/domain/advisor.server.module';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IAdvisorDataUseCase } from '@/features/advisor/domain/advisor-data.usecase.interface';

@@ -1,6 +1,7 @@
 'use client';
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/advisor/domain/advisor.module';
 import { advise, type AdvisorResult } from '@/features/advisor/domain/advisor.utils';
 import {
   advisorAppliances,

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 import type { Series } from '@/features/live/domain/stats.utils';

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent, type RefObject } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/trace/domain/trace.module';
 import type { ITraceImportService } from '@/features/trace/domain/trace-import.service.interface';
 import { TRACE_TYPES } from '@/features/trace/domain/trace.types';
 import { putTrace } from './trace-edit.service';

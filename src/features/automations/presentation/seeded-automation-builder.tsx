@@ -9,6 +9,7 @@ import {
 } from '@/features/automations/domain/automations.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/automations/domain/automations.module';
 import type { IAutomationsClient } from '@/features/automations/domain/automations.http.repository.interface';
 import { AUTOMATIONS_TYPES } from '@/features/automations/domain/automations.types';
 import { useStore } from '@/features/plans/application/plans.store';

@@ -20,6 +20,7 @@ import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import type { DeviceTarget, ServiceData } from '@/features/devices/domain/service-actions.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useDismiss } from '@/core/hooks/use-dismiss';

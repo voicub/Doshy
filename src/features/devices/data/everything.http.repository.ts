@@ -1,5 +1,6 @@
 import { injectable } from 'inversify';
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import { BACKUP_URL, importBackup } from '@/core/services/db/db-resources.utils';
 import { TRANSFER_TIMEOUT_MS, within } from '@/core/utils/request-timeout.utils';

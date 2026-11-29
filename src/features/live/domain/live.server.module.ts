@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { HistoryGateway } from '@/features/live/data/history.gateway';
 import { HistoryUseCase } from '@/features/live/data/history.usecase';
 import type { IHistoryGateway } from './history.gateway.interface';
@@ -9,3 +10,4 @@ export const LiveServerModule = new ContainerModule((options: ContainerModuleLoa
   options.bind<IHistoryGateway>(LIVE_TYPES.HistoryGateway).to(HistoryGateway);
   options.bind<IHistoryUseCase>(LIVE_TYPES.HistoryUseCase).to(HistoryUseCase);
 });
+registerModule(LiveServerModule);

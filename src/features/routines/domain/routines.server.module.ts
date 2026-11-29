@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { RoutinesGateway } from '@/features/routines/data/routines.gateway';
 import { RoutinesUseCase } from '@/features/routines/data/routines.usecase';
 import type { IRoutinesGateway } from './routines.gateway.interface';
@@ -9,3 +10,4 @@ export const RoutinesServerModule = new ContainerModule((options: ContainerModul
   options.bind<IRoutinesGateway>(ROUTINES_TYPES.Gateway).to(RoutinesGateway);
   options.bind<IRoutinesUseCase>(ROUTINES_TYPES.UseCase).to(RoutinesUseCase);
 });
+registerModule(RoutinesServerModule);

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/guests/domain/guests.module';
+import '@/features/guests/domain/guests.server.module';
 import { GuestAccessUseCase } from '@/features/guests/data/guest-access.usecase';
 import { GuestApiHttpRepository } from '@/features/guests/data/guest-api.http.repository';
 import { GuestHttpService } from '@/features/guests/data/guest-http.service';

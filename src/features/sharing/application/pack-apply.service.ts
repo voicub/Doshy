@@ -3,6 +3,7 @@ import { useCustom } from '@/features/catalog/application/custom.store';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { fromBase64, toBase64 } from '@/core/utils/base64.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import {

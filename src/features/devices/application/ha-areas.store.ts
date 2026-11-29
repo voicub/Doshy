@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';

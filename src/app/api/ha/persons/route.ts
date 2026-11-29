@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/map/domain/map.server.module';
 import type { IMapUseCase } from '@/features/map/domain/map.usecase.interface';
 import { MAP_TYPES } from '@/features/map/domain/map.types';
 

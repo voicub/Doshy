@@ -3,6 +3,7 @@ import { XIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/automations/domain/automations.module';
 import type {
   AutomationList,
   DoshyAutomation,

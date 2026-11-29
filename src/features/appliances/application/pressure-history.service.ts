@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import { pressureSamples } from '@/features/appliances/domain/pressure-history.utils';
 import type { Sample } from '@/features/appliances/domain/pressure-trend.utils';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';

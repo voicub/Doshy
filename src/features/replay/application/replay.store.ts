@@ -3,6 +3,7 @@
 // Nothing here is persisted and nothing here touches Home Assistant: the only request is the read-only GET /api/ha/history/replay.
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/replay/domain/replay.module';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';

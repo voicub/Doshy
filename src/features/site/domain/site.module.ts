@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { SiteCityHttpRepository } from '@/features/site/data/site-city.http.repository';
 import { SiteDataHttpRepository } from '@/features/site/data/site-data.http.repository';
 import { SiteExternalHttpRepository } from '@/features/site/data/site-external.http.repository';
@@ -16,3 +17,4 @@ export const SiteModule = new ContainerModule((options: ContainerModuleLoadOptio
   options.bind<ISiteCityClient>(SITE_TYPES.CityClient).to(SiteCityHttpRepository);
   options.bind<ISitePhotoClient>(SITE_TYPES.PhotoClient).to(SitePhotoHttpRepository);
 });
+registerModule(SiteModule);

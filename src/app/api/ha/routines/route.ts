@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/routines/domain/routines.server.module';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
 import { ROUTINES_TYPES } from '@/features/routines/domain/routines.types';

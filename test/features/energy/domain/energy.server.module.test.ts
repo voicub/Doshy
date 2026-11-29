@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/energy/domain/energy.server.module';
 import { EnergyPrefsGateway } from '@/features/energy/data/energy-prefs.gateway';
 import { EnergyPrefsUseCase } from '@/features/energy/data/energy-prefs.usecase';
 import { ENERGY_TYPES } from '@/features/energy/domain/energy.types';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/maintenance/domain/maintenance.module';
 import { MaintenanceReminderLocalRepository } from '@/features/maintenance/data/maintenance-reminder.local.repository';
 import { MAINTENANCE_TYPES } from '@/features/maintenance/domain/maintenance.types';
 

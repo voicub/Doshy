@@ -1,89 +1,47 @@
 import 'reflect-metadata';
-import { Container } from 'inversify';
-import { AppliancesModule } from '@/features/appliances/domain/appliances.module';
-import { AutomationsModule } from '@/features/automations/domain/automations.module';
-import { CarsModule } from '@/features/cars/domain/cars.module';
-import { CatalogModule } from '@/features/catalog/domain/catalog.module';
-import { DevicesModule } from '@/features/devices/domain/devices.module';
-import { FloorPhotoModule } from '@/features/floor-photo/domain/floor-photo.module';
-import { HomesModule } from '@/features/homes/domain/homes.module';
-import { MdiIconsModule } from '@/features/mdi-icons/domain/mdi-icons.module';
-import { OfflineModule } from '@/features/offline/domain/offline.module';
+import { Container, type ContainerModule } from 'inversify';
 import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { IHomeScope } from '@/core/services/home-assistant/home-scope.service.interface';
 import { LoggerModule } from '@/core/services/logger/logger.module';
-import { AnomalyModule } from '@/features/anomaly/domain/anomaly.module';
-import { LiveModule } from '@/features/live/domain/live.module';
-import { ReplayModule } from '@/features/replay/domain/replay.module';
-import { AssistModule } from '@/features/assist/domain/assist.module';
-import { MapModule } from '@/features/map/domain/map.module';
-import { MobileModule } from '@/features/mobile/domain/mobile.module';
-import { ModelsModule } from '@/features/models/domain/models.module';
-import { Scene3dModule } from '@/features/scene3d/domain/scene3d.module';
-import { SiteModule } from '@/features/site/domain/site.module';
-import { PlansModule } from '@/features/plans/domain/plans.module';
-import { PolyHavenModule } from '@/features/polyhaven/domain/polyhaven.module';
-import { SkyModule } from '@/features/sky/domain/sky.module';
-import { TraceModule } from '@/features/trace/domain/trace.module';
-import { UtilitiesModule } from '@/features/utilities/domain/utilities.module';
-import { AdvisorModule } from '@/features/advisor/domain/advisor.module';
-import { CalendarModule } from '@/features/calendar/domain/calendar.module';
-import { WeatherModule } from '@/features/weather/domain/weather.module';
-import { EnergyModule } from '@/features/energy/domain/energy.module';
-import { AlertsModule } from '@/features/alerts/domain/alerts.module';
-import { ScenesModule } from '@/features/scenes/domain/scenes.module';
-import { RoutinesModule } from '@/features/routines/domain/routines.module';
-import { MaintenanceModule } from '@/features/maintenance/domain/maintenance.module';
-import { GuestsModule } from '@/features/guests/domain/guests.module';
+import { HomesModule } from '@/features/homes/domain/homes.module';
 
 /**
- * The composition root. One container, singleton scope. This file is what the BROWSER gets: only modules that are safe to bundle
- * for it (HTTP clients, stores' dependencies). Server only modules (SQLite repositories, Home Assistant gateways, use cases) are
- * loaded into the same container by `container.server.ts`, which only routes, pages and `instrumentation.ts` import.
- * Resolve with `getInjection<T>(SYMBOL)`; each feature exposes its symbols in `<feature>/domain/<feature>.types.ts`.
+ * The composition root. One container, singleton scope, composed LAZILY: this file binds only what every page needs (the logger and the home
+ * scope that core code asks for). A feature's module (`<feature>.module.ts` for the browser, `<feature>.server.module.ts` for the server) calls
+ * `registerModule` when it is evaluated, and the container loads it when something is first resolved. So a file that calls `getInjection` for a
+ * feature's symbol imports that feature's module (a side-effect import, listed before anything that resolves at import time), and a route or a
+ * page only ever evaluates the modules it imports: it never drags in the rest of the application. `docs/architecture.md` has the rules and
+ * `scripts/arch/check-di.mjs` enforces the imports.
+ * The browser must never bundle `node:sqlite`: only `container.server.ts` (routes, server pages, `instrumentation.ts`) registers the server modules.
  */
 const ApplicationContainer = new Container({ defaultScope: 'Singleton' });
+const pending: ContainerModule[] = [];
 
-const initializeContainer = () => {
-  ApplicationContainer.load(LoggerModule);
-  ApplicationContainer.load(HomesModule);
-  // ha-home.utils (haFetch, currentHome, ...) cannot import this file: stores call it while modules load. Hand it the adapter the homes module bound.
-  bindHomeScope(ApplicationContainer.get<IHomeScope>(HA_TYPES.HomeScope));
-  ApplicationContainer.load(MdiIconsModule);
-  ApplicationContainer.load(OfflineModule);
-  ApplicationContainer.load(CalendarModule);
-  ApplicationContainer.load(WeatherModule);
-  ApplicationContainer.load(AdvisorModule);
-  ApplicationContainer.load(MapModule);
-  ApplicationContainer.load(MobileModule);
-  ApplicationContainer.load(PlansModule);
-  ApplicationContainer.load(DevicesModule);
-  ApplicationContainer.load(CatalogModule);
-  ApplicationContainer.load(ModelsModule);
-  ApplicationContainer.load(PolyHavenModule);
-  ApplicationContainer.load(SiteModule);
-  ApplicationContainer.load(CarsModule);
-  ApplicationContainer.load(SkyModule);
-  ApplicationContainer.load(FloorPhotoModule);
-  ApplicationContainer.load(Scene3dModule);
-  ApplicationContainer.load(TraceModule);
-  ApplicationContainer.load(UtilitiesModule);
-  ApplicationContainer.load(LiveModule);
-  ApplicationContainer.load(ReplayModule);
-  ApplicationContainer.load(EnergyModule);
-  ApplicationContainer.load(AnomalyModule);
-  ApplicationContainer.load(AlertsModule);
-  ApplicationContainer.load(ScenesModule);
-  ApplicationContainer.load(AutomationsModule);
-  ApplicationContainer.load(AssistModule);
-  ApplicationContainer.load(AppliancesModule);
-  // Feature modules (browser side) are loaded here, one line each, when a feature is migrated.
-  ApplicationContainer.load(RoutinesModule);
-  ApplicationContainer.load(MaintenanceModule);
-  ApplicationContainer.load(GuestsModule);
+/** Queues a module; it is loaded on the next `getInjection`, once every import of the file that registered it has finished evaluating. */
+export function registerModule(...modules: ContainerModule[]): void {
+  for (const m of modules) if (!pending.includes(m)) pending.push(m);
+}
+
+/** Loads the queued modules. One that fails stays queued (its classes may still be mid-import when a cycle resolves early), the error surfaces on resolve. */
+function loadPending(): void {
+  for (let m = pending.shift(); m; m = pending.shift()) {
+    try {
+      ApplicationContainer.loadSync(m);
+    } catch (error) {
+      pending.unshift(m);
+      throw error;
+    }
+  }
+}
+
+ApplicationContainer.loadSync(LoggerModule);
+ApplicationContainer.loadSync(HomesModule);
+// ha-home.utils (haFetch, currentHome, ...) cannot import this file: stores call it while modules load. Hand it the adapter the homes module bound.
+bindHomeScope(ApplicationContainer.get<IHomeScope>(HA_TYPES.HomeScope));
+
+export const getInjection = <T>(symbol: symbol): T => {
+  loadPending();
+  return ApplicationContainer.get<T>(symbol);
 };
-initializeContainer();
-
-export const getInjection = <T>(symbol: symbol) => ApplicationContainer.get<T>(symbol);
 export { ApplicationContainer };

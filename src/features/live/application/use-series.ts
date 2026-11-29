@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import type { Line } from '@/core/utils/trend-line.model';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';

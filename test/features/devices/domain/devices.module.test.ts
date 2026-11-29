@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { CameraHttpRepository } from '@/features/devices/data/camera.http.repository';
 import { EverythingHttpRepository } from '@/features/devices/data/everything.http.repository';
 import { HaStatesHttpRepository } from '@/features/devices/data/ha-states.http.repository';

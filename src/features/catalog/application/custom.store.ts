@@ -11,6 +11,8 @@ import {
 import { CATALOG_TYPES } from '@/features/catalog/domain/catalog.types';
 import type { ICustomCatalogRepository } from '@/features/catalog/domain/custom-catalog.repository.interface';
 import { getInjection } from '@/core/di/container';
+import '@/features/catalog/domain/catalog.module';
+import '@/features/models/domain/models.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { useStore } from '@/features/plans/application/plans.store';

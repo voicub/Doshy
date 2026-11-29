@@ -2,6 +2,7 @@
 // Every write goes through the IMapRepository, which starts with assertLive and sends only what src/features/map/domain/map-zones.utils.ts allows.
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/map/domain/map.module';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { draftAt, fieldsOf, zoneChanges } from '@/features/map/domain/map-zone-edit.utils';
 import type { IMapRepository, LayerInfo } from '@/features/map/domain/map.repository.interface';

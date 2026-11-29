@@ -1,6 +1,7 @@
 'use client';
 import type { PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/polyhaven/domain/polyhaven.module';
 import { modelDetail } from '@/features/polyhaven/domain/polyhaven-piece.utils';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';
 import type { IPolyHavenClient } from '@/features/polyhaven/domain/polyhaven.repository.interface';

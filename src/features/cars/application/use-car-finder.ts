@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/cars/domain/cars.module';
+import '@/features/models/domain/models.module';
 import { useCarModels } from './car-model.store';
 import { FinderError } from '@/features/cars/domain/car-import.errors';
 import type { ICarImportClient } from '@/features/cars/domain/car-import.http.repository.interface';

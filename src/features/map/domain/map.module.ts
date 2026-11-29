@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { MapNavigator } from '@/features/map/application/map-navigator.service';
 import { MapHttpRepository } from '@/features/map/data/map.http.repository';
 import type { IMapNavigator } from './map-navigator.service.interface';
@@ -9,3 +10,4 @@ export const MapModule = new ContainerModule((options: ContainerModuleLoadOption
   options.bind<IMapRepository>(MAP_TYPES.MapRepository).to(MapHttpRepository);
   options.bind<IMapNavigator>(MAP_TYPES.MapNavigator).to(MapNavigator);
 });
+registerModule(MapModule);

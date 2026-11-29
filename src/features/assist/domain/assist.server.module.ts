@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { HaWebSocket } from '@/core/services/home-assistant/ha-server.utils';
 import { AssistGateway } from '@/features/assist/data/assist.gateway';
 import { AssistUseCase } from '@/features/assist/data/assist.usecase';
@@ -12,3 +13,4 @@ export const AssistServerModule = new ContainerModule((options: ContainerModuleL
   options.bind<IAssistGateway>(ASSIST_TYPES.Gateway).to(AssistGateway);
   options.bind<IAssistUseCase>(ASSIST_TYPES.UseCase).to(AssistUseCase);
 });
+registerModule(AssistServerModule);

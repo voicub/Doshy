@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/floor-photo/domain/floor-photo.module';
 import { SCALE_RANGE_M, type FloorPhoto } from '@/features/floor-photo/domain/floor-photo.model';
 import {
   cropBox,

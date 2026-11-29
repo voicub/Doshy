@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { cleanMap, nudge, type CarModelEntry } from '@/features/cars/domain/car-models.utils';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 

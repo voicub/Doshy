@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import { useHomeId } from '@/features/homes/application/use-home-id';
 import { useHouseEnergyKwh } from './live.store';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';

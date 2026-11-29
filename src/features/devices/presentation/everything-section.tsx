@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { Opened } from '@/features/devices/domain/everything.model';
 import type { IEverythingRepository } from '@/features/devices/domain/everything.repository.interface';

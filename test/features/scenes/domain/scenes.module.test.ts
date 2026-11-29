@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/scenes/domain/scenes.module';
+import '@/features/scenes/domain/scenes.server.module';
 import { getInjection as getServerInjection } from '@/core/di/container.server';
 import { HaScenesGateway } from '@/features/scenes/data/ha-scenes.gateway';
 import { ScenesHttpRepository } from '@/features/scenes/data/scenes.http.repository';

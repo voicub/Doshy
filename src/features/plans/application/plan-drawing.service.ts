@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { asPlan } from '@/features/plans/domain/plan-thumb.utils';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';

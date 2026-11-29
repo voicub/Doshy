@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { RoutinesScanService } from '@/features/routines/application/routines-scan.service';
 import { RoutinesHttpRepository } from '@/features/routines/data/routines.http.repository';
 import type { IRoutinesClient } from './routines.repository.interface';
@@ -9,3 +10,4 @@ export const RoutinesModule = new ContainerModule((options: ContainerModuleLoadO
   options.bind<IRoutinesClient>(ROUTINES_TYPES.Client).to(RoutinesHttpRepository);
   options.bind<IRoutinesScanService>(ROUTINES_TYPES.ScanService).to(RoutinesScanService);
 });
+registerModule(RoutinesModule);

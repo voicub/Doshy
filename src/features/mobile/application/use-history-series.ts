@@ -10,6 +10,7 @@ import {
   type RangeId,
 } from '@/features/mobile/domain/mobile-history-data.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 

@@ -7,6 +7,7 @@ import { DBModule } from '@/core/services/db/db.module';
 import { LoggerModule } from '@/core/services/logger/logger.module';
 import { PlansPurgeTask } from '@/features/plans/data/plans-purge.service';
 import { UNDO_WINDOW_MS } from '@/features/plans/domain/plans.constants';
+import { PlansDbModule } from '@/features/plans/domain/plans-db.module';
 import { PlansServerModule } from '@/features/plans/domain/plans.server.module';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import type { IPlansUseCase } from '@/features/plans/domain/plans.usecase.interface';
@@ -42,6 +43,7 @@ describe('PlansPurgeTask', () => {
     const container = new Container({ defaultScope: 'Singleton' });
     container.load(LoggerModule);
     container.load(DBModule);
+    container.load(PlansDbModule); // the daily task, which the database service picks up
     container.load(PlansServerModule);
     expect(container.get<IPlansUseCase>(PLANS_TYPES.PlansUseCase)).toBeDefined();
     const t = tempDb();

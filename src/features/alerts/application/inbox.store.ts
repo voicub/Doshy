@@ -1,6 +1,8 @@
 'use client';
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/alerts/domain/alerts.module';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { errorMessage } from '@/core/utils/guards.utils';

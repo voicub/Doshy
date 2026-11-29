@@ -10,6 +10,7 @@ import {
   sanitizeHdri,
 } from '@/features/polyhaven/domain/polyhaven-env.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/polyhaven/domain/polyhaven.module';
 import { thumbSrc } from '@/features/polyhaven/domain/polyhaven-resource.utils';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';
 import type { IPolyHavenClient } from '@/features/polyhaven/domain/polyhaven.repository.interface';

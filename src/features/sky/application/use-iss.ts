@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/sky/domain/sky.module';
 import { issAt, issCouldBeUp } from '@/features/sky/domain/iss.utils';
 import type { IssReading } from '@/features/sky/domain/iss-feed.utils';
 import type { IIssClient } from '@/features/sky/domain/iss.http.repository.interface';

@@ -15,6 +15,7 @@ import type { Suggestion } from '@/features/routines/domain/routines.utils';
 import { recipeOf } from '@/features/routines/domain/routines-recipe.utils';
 import { wordsOf } from '@/features/routines/domain/routines-words.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/automations/domain/automations.module';
 import type { IAutomationsClient } from '@/features/automations/domain/automations.http.repository.interface';
 import { AUTOMATIONS_TYPES } from '@/features/automations/domain/automations.types';
 import type { SceneDevice } from '@/features/scenes/domain/scene-devices.utils';

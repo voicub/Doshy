@@ -1,4 +1,6 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import { createCameraSnapshotsService } from '@/features/devices/application/camera-snapshots.service';
 import { DeviceActionsService } from '@/features/devices/application/device-actions.service';
 import { mediaUiService } from '@/features/devices/application/media-ui.service';
@@ -35,3 +37,4 @@ export const DevicesModule = new ContainerModule((options: ContainerModuleLoadOp
     .bind<IEverythingRepository>(DEVICES_TYPES.EverythingRepository)
     .to(EverythingHttpRepository);
 });
+registerModule(DevicesModule);

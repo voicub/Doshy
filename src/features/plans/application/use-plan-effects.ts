@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useActivePlan } from './active-plan.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import {

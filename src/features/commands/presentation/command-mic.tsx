@@ -2,6 +2,7 @@
 import { MicrophoneIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/assist/domain/assist.module';
 import { ASSIST_TYPES } from '@/features/assist/domain/assist.types';
 import type { IVoiceService } from '@/features/assist/domain/voice.service.interface';
 

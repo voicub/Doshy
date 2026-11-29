@@ -22,6 +22,7 @@ import { all, one, run, tx, type Row } from '@/core/services/db/sql.utils';
 import type { DbScope, IDatabaseService } from '@/core/services/db/database.service.interface';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { MOBILE_UNDO_WINDOW_MS } from '@/features/mobile/domain/mobile-dashboards.constants';
+import { purgeMobile } from './mobile-purge.service';
 import {
   mobileNotFound,
   type MobilePatch,
@@ -155,17 +156,6 @@ const insert = (db: DatabaseSync, v: NewRow, now: number): number =>
       now,
     ).lastInsertRowid,
   );
-
-/** Really remove dashboards deleted more than a week ago. Returns how many went. Free of the container so the daily task can run it on the connection it is handed. */
-export function purgeMobile(db: DatabaseSync, now = Date.now()): number {
-  return Number(
-    run(
-      db,
-      'DELETE FROM mobile_dashboards WHERE deleted_at IS NOT NULL AND deleted_at < ?',
-      now - MOBILE_UNDO_WINDOW_MS,
-    ).changes,
-  );
-}
 
 @injectable()
 export class MobileDashboardsSqliteRepository implements IMobileDashboardsRepository {

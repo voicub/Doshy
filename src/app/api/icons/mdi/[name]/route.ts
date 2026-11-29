@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/mdi-icons/domain/mdi-icons.server.module';
 import { ICON_CACHE, NO_STORE } from '@/features/mdi-icons/domain/mdi-icons.constants';
 import { MDI_TYPES } from '@/features/mdi-icons/domain/mdi-icons.types';
 import type { IMdiIconsUseCase } from '@/features/mdi-icons/domain/mdi-icons.usecase.interface';

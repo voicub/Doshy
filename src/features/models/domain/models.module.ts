@@ -1,4 +1,6 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
+import '@/features/guests/domain/guests.module';
 import type { IPendingUploads } from '@/core/services/db/pending-uploads.service.interface';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { ModelStoreService } from '@/features/models/application/model-store.service';
@@ -24,3 +26,4 @@ export const ModelsModule = new ContainerModule((options: ContainerModuleLoadOpt
   // the plan sync engine sends what was waiting for the server through the model store
   options.bind<IPendingUploads>(DB_TYPES.PendingUploads).toService(MODELS_TYPES.ModelStore);
 });
+registerModule(ModelsModule);

@@ -2,6 +2,7 @@
 // Fetched from Home Assistant's history only while `enabled` (the Energy panel is open), then every 5 minutes.
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 import { useStore } from '@/features/plans/application/plans.store';

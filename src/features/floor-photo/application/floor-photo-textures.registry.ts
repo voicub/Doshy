@@ -9,6 +9,7 @@ import {
   type Texture,
 } from 'three';
 import { getInjection } from '@/core/di/container';
+import '@/features/floor-photo/domain/floor-photo.module';
 import { disposeLater } from '@/core/utils/dispose-later.utils';
 import { FLOOR_PHOTO_TYPES } from '@/features/floor-photo/domain/floor-photo.types';
 import type { IFloorPhotoImageService } from '@/features/floor-photo/domain/floor-photo-image.service.interface';

@@ -1,5 +1,6 @@
 'use client';
 import { getInjection } from '@/core/di/container';
+import '@/features/map/domain/map.module';
 import type {
   IMapNavigator,
   MapPersonTarget,

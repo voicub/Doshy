@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/mdi-icons/domain/mdi-icons.server.module';
 import {
   MAX_SEARCH,
   NO_STORE,

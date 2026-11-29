@@ -13,6 +13,7 @@ import {
   type HdriSetting,
 } from '@/features/polyhaven/domain/polyhaven-env.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/polyhaven/domain/polyhaven.module';
 import { PhRequestError } from '@/features/polyhaven/domain/polyhaven.errors';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';
 import type { IPolyHavenClient } from '@/features/polyhaven/domain/polyhaven.repository.interface';

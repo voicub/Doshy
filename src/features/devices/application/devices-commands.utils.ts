@@ -1,5 +1,6 @@
 'use client';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { Cmd, PaletteHandlers } from '@/features/commands/domain/command.model';
 import type { ICommandProvider } from '@/features/commands/domain/command-provider.service.interface';

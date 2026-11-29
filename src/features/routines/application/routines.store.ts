@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { getInjection } from '@/core/di/container';
+import '@/features/routines/domain/routines.module';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import { errorMessage } from '@/core/utils/guards.utils';

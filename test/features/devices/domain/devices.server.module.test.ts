@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/devices/domain/devices.server.module';
 import { CameraUseCase } from '@/features/devices/data/camera.usecase';
 import { HaAreasGateway } from '@/features/devices/data/ha-areas.gateway';
 import { HaAreasUseCase } from '@/features/devices/data/ha-areas.usecase';

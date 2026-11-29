@@ -21,6 +21,7 @@ import {
   VolumeRow,
 } from './plex-parts';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import usePlexCommands from '@/features/devices/application/use-plex-commands';

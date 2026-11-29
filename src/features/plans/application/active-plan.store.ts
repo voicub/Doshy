@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import type { Dashboard } from '@/features/plans/domain/dashboard.model';
 import type {

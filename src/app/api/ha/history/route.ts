@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/live/domain/live.server.module';
 import type { IHistoryUseCase } from '@/features/live/domain/history.usecase.interface';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 

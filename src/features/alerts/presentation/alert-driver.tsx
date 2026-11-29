@@ -6,6 +6,7 @@ import { startAlertEngine, useAlerts } from '@/features/alerts/application/alert
 import { WAKE_EVENT } from '@/core/lib/display.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/alerts/domain/alerts.module';
 import { ALERTS_TYPES } from '@/features/alerts/domain/alerts.types';
 import type { IAlertBeepService } from '@/features/alerts/domain/alert-beep.service.interface';
 import { useInbox } from '@/features/alerts/application/inbox.store';

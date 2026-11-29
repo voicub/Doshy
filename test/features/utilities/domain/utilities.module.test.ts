@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/utilities/domain/utilities.module';
 import { UtilityShutoffService } from '@/features/utilities/application/utility-shutoff.service';
 import { UTILITIES_TYPES } from '@/features/utilities/domain/utilities.types';
 

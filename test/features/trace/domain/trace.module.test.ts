@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/trace/domain/trace.module';
 import { TraceDetectUseCase } from '@/features/trace/data/trace-detect.usecase';
 import { TraceImagesHttpRepository } from '@/features/trace/data/trace-images.http.repository';
 import { TraceImportService } from '@/features/trace/data/trace-import.service';

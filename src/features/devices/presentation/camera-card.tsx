@@ -3,6 +3,7 @@ import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { lastMotion } from '@/features/devices/domain/security-look.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-snapshots.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useStore } from '@/features/plans/application/plans.store';

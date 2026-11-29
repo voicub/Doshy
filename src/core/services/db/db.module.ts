@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { DatabaseAdminUseCase } from './database-admin.usecase';
 import type { IDatabaseAdminUseCase } from './database-admin.usecase.interface';
 import { DatabaseService } from './database.service';
@@ -15,3 +16,4 @@ export const DBModule = new ContainerModule((options: ContainerModuleLoadOptions
   options.bind<IDbInfoService>(DB_TYPES.InfoService).to(DbInfoService);
   options.bind<IDatabaseAdminUseCase>(DB_TYPES.AdminUseCase).to(DatabaseAdminUseCase);
 });
+registerModule(DBModule);

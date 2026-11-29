@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/cars/domain/cars.module';
 import { useCarModels } from './car-model.store';
 import { carKindsToUpgrade } from '@/features/cars/domain/car-auto.utils';
 import { FinderError } from '@/features/cars/domain/car-import.errors';

@@ -8,6 +8,8 @@ import { SCENES_TYPES } from '@/features/scenes/domain/scenes.types';
 import { sceneActions, type Scene, type SceneStep } from '@/features/scenes/domain/scenes.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
+import '@/features/scenes/domain/scenes.module';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 

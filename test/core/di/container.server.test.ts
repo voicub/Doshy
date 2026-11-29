@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/sky/domain/sky.server.module';
 import { DatabaseService } from '@/core/services/db/database.service';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';

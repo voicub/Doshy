@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { CalendarHttpRepository } from '@/features/calendar/data/calendar.http.repository';
 import { CalendarPreferencesLocalRepository } from '@/features/calendar/data/calendar-preferences.local.repository';
 import type { ICalendarClient } from './calendar.http.repository.interface';
@@ -11,3 +12,4 @@ export const CalendarModule = new ContainerModule((options: ContainerModuleLoadO
     .bind<ICalendarPreferencesRepository>(CALENDAR_TYPES.Preferences)
     .to(CalendarPreferencesLocalRepository);
 });
+registerModule(CalendarModule);

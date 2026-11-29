@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/guests/domain/guests.module';
 import type { IGuestApiClient } from '@/features/guests/domain/guest-api.http.repository.interface';
 import { PIN_RE } from '@/features/guests/domain/guest-links.constants';
 import { GUESTS_TYPES } from '@/features/guests/domain/guests.types';

@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { SiteDataGateway } from '@/features/site/data/site-data.gateway';
 import { SiteDataRepository } from '@/features/site/data/site-data.repository';
 import { SiteDataUseCase } from '@/features/site/data/site-data.usecase';
@@ -50,3 +51,4 @@ export const SiteServerModule = new ContainerModule((options: ContainerModuleLoa
   options.bind<ISiteTileGateway>(SITE_TYPES.TileGateway).to(SiteTileGateway);
   options.bind<ISiteTileUseCase>(SITE_TYPES.TileUseCase).to(SiteTileUseCase);
 });
+registerModule(SiteServerModule);

@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { AlertBeepService } from '@/features/alerts/data/alert-beep.service';
 import { NotificationsHttpRepository } from '@/features/alerts/data/notifications.http.repository';
 import { NotificationsSeenLocalRepository } from '@/features/alerts/data/notifications-seen.local.repository';
@@ -16,3 +17,4 @@ export const AlertsModule = new ContainerModule((options: ContainerModuleLoadOpt
     .bind<INotificationsSeenRepository>(ALERTS_TYPES.NotificationsSeenRepository)
     .to(NotificationsSeenLocalRepository);
 });
+registerModule(AlertsModule);

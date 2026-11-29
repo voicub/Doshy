@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/calendar/domain/calendar.server.module';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { CALENDAR_TYPES } from '@/features/calendar/domain/calendar.types';

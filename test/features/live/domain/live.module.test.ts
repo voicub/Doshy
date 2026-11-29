@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/live/domain/live.module';
 import { HistoryHttpRepository } from '@/features/live/data/history.http.repository';
 import { LIVE_TYPES } from '@/features/live/domain/live.types';
 

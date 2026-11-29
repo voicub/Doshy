@@ -1,4 +1,8 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
+import '@/features/plans/domain/plans.server.module';
+import '@/features/models/domain/models.server.module';
+import '@/features/devices/domain/devices.server.module';
 import { GuestAccessUseCase } from '@/features/guests/data/guest-access.usecase';
 import { GuestHttpService } from '@/features/guests/data/guest-http.service';
 import { GuestLimitsService } from '@/features/guests/data/guest-limits.service';
@@ -29,3 +33,4 @@ export const GuestsServerModule = new ContainerModule((options: ContainerModuleL
   options.bind<IGuestLinksUseCase>(GUESTS_TYPES.LinksUseCase).to(GuestLinksUseCase);
   options.bind<IGuestAccessUseCase>(GUESTS_TYPES.AccessUseCase).to(GuestAccessUseCase);
 });
+registerModule(GuestsServerModule);

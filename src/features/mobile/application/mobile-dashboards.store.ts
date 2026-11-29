@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/mobile/domain/mobile.module';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import {
   MAX_NAME,

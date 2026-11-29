@@ -15,6 +15,7 @@ import ClimateDial from './climate-dial';
 import { ChipSection, OutsideSection, RoomsSection } from './climate-sections';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useSeries } from '@/features/live/application/use-series';

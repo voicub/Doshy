@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { TraceDetectUseCase } from '@/features/trace/data/trace-detect.usecase';
 import { TraceImagesHttpRepository } from '@/features/trace/data/trace-images.http.repository';
 import { TraceImportService } from '@/features/trace/data/trace-import.service';
@@ -15,3 +16,4 @@ export const TraceModule = new ContainerModule((options: ContainerModuleLoadOpti
   options.bind<ITraceDetectUseCase>(TRACE_TYPES.DetectUseCase).to(TraceDetectUseCase);
   options.bind<ITracePlanFileUseCase>(TRACE_TYPES.PlanFileUseCase).to(TracePlanFileUseCase);
 });
+registerModule(TraceModule);

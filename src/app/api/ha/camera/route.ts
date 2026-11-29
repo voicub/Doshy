@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/devices/domain/devices.server.module';
 import { bytesResponse } from '@/core/services/http/bytes-response.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import type { ICameraUseCase } from '@/features/devices/domain/camera.usecase.interface';

@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { HaWebSocket } from '@/core/services/home-assistant/ha-server.utils';
 import { NotificationsGateway } from '@/features/alerts/data/notifications.gateway';
 import { NotificationsUseCase } from '@/features/alerts/data/notifications.usecase';
@@ -11,3 +12,4 @@ export const AlertsServerModule = new ContainerModule((options: ContainerModuleL
   options.bind<INotificationsGateway>(ALERTS_TYPES.NotificationsGateway).to(NotificationsGateway);
   options.bind<INotificationsUseCase>(ALERTS_TYPES.NotificationsUseCase).to(NotificationsUseCase);
 });
+registerModule(AlertsServerModule);

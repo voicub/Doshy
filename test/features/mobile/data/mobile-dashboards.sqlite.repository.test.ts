@@ -6,7 +6,7 @@ import {
   type MobilePatch,
 } from '@/features/mobile/domain/mobile-dashboard-input.utils';
 import { MOBILE_UNDO_WINDOW_MS } from '@/features/mobile/domain/mobile-dashboards.constants';
-import { purgeMobile } from '@/features/mobile/data/mobile-dashboards.sqlite.repository';
+import { purgeMobile } from '@/features/mobile/data/mobile-purge.service';
 import { createDashboard, softDeleteDashboard } from '@/features/plans/data/dashboards.datasource';
 import { parseCreateBody } from '@/features/plans/domain/dashboard-input.utils';
 import { putPlan } from '@/features/plans/data/plans.datasource';

@@ -25,6 +25,8 @@ import type { HaCalendar } from '@/features/calendar/domain/calendar.model';
 import type { ICalendarPreferencesRepository } from '@/features/calendar/domain/calendar-preferences.repository.interface';
 import { CALENDAR_TYPES } from '@/features/calendar/domain/calendar.types';
 import { getInjection } from '@/core/di/container';
+import '@/features/calendar/domain/calendar.module';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { errorMessage } from '@/core/utils/guards.utils';

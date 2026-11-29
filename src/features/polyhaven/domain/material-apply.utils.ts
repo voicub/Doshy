@@ -7,6 +7,7 @@ import { MATERIAL_DEFAULT_AVG, type MaterialRef } from './material-ref.utils';
 import { initialScaleM } from '@/features/plans/domain/plan-materials.utils';
 import type { PhItem } from './polyhaven.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/polyhaven/domain/polyhaven.module';
 import { POLYHAVEN_TYPES } from './polyhaven.types';
 import type { IPolyHavenClient } from './polyhaven.repository.interface';
 import { readMaterial } from './polyhaven-material.utils';

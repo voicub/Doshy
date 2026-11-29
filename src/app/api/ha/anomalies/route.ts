@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/anomaly/domain/anomaly.server.module';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
 import { ANOMALY_TYPES } from '@/features/anomaly/domain/anomaly.types';

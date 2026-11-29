@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/plans/domain/plans.module';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import { planViewOf } from '@/features/mobile/domain/mobile-view.utils';

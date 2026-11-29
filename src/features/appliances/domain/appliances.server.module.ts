@@ -1,4 +1,6 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
+import '@/features/plans/domain/plans.server.module';
 import { CurtainAutomationService } from '@/features/appliances/data/curtain-automation.service';
 import { CurtainAutomationSqliteRepository } from '@/features/appliances/data/curtain-automation.sqlite.repository';
 import { CurtainAutomationUseCase } from '@/features/appliances/data/curtain-automation.usecase';
@@ -22,3 +24,4 @@ export const AppliancesServerModule = new ContainerModule((options: ContainerMod
     .bind<ICurtainAutomationUseCase>(APPLIANCES_TYPES.CurtainAutomationUseCase)
     .to(CurtainAutomationUseCase);
 });
+registerModule(AppliancesServerModule);

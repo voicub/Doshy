@@ -10,6 +10,7 @@ import {
 } from '@/features/cars/domain/car-paint-map.utils';
 import type { CarSpec, Finish } from '@/features/cars/domain/cars.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
 import { instanceOf } from '@/features/models/domain/model-load.utils';
 import type { Template } from '@/features/models/domain/model-template.model';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';

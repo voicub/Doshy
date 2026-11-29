@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/appliances/domain/appliances.server.module';
 import { CurtainAutomationService } from '@/features/appliances/data/curtain-automation.service';
 import { CurtainAutomationSqliteRepository } from '@/features/appliances/data/curtain-automation.sqlite.repository';
 import { CurtainAutomationUseCase } from '@/features/appliances/data/curtain-automation.usecase';

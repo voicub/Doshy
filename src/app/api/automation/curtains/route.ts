@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container.server';
+import '@/features/appliances/domain/appliances.server.module';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { APPLIANCES_TYPES } from '@/features/appliances/domain/appliances.types';

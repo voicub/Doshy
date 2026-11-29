@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { AutomationsGateway } from '@/features/automations/data/automations.gateway';
 import { AutomationsUseCase } from '@/features/automations/data/automations.usecase';
 import type { IAutomationsGateway } from './automations.gateway.interface';
@@ -15,3 +16,4 @@ export const AutomationsServerModule = new ContainerModule(
     options.bind<IAutomationsUseCase>(AUTOMATIONS_TYPES.UseCase).to(AutomationsUseCase);
   },
 );
+registerModule(AutomationsServerModule);

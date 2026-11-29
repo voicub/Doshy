@@ -2,6 +2,7 @@
 // ask. Kept apart from src/features/site/application/site.store.ts, which calls `startExternal` / `externalOutcomes` / `cancelExternal` and re-publishes when a job finishes.
 // A failed answer is kept (and not asked again by itself) until the place changes or the owner presses Refresh, like the OpenStreetMap data.
 import { getInjection } from '@/core/di/container';
+import '@/features/site/domain/site.module';
 import { useQuality } from '@/core/lib/quality.store';
 import {
   radiusBucket,

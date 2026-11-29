@@ -11,6 +11,7 @@ import {
   type PhType,
 } from '@/features/polyhaven/domain/polyhaven.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/polyhaven/domain/polyhaven.module';
 import { PhRequestError } from '@/features/polyhaven/domain/polyhaven.errors';
 import { thumbSrc } from '@/features/polyhaven/domain/polyhaven-resource.utils';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';

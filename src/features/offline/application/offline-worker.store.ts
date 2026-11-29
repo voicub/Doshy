@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import '@/features/offline/domain/offline.module';
 import type { IOfflineWorker } from '@/features/offline/domain/offline-worker.service.interface';
 import { OFFLINE_TYPES } from '@/features/offline/domain/offline.types';
 

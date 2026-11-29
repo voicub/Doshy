@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/guests/domain/guests.module';
 import { ApiError } from '@/core/services/db/db-http.utils';
 import type { GuestLinkInfo, NewLinkInput } from '@/features/guests/domain/guest-link.model';
 import type { IGuestLinksClient } from '@/features/guests/domain/guest-links.http.repository.interface';

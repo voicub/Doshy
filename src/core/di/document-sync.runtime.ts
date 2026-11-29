@@ -1,4 +1,5 @@
 import { getInjection } from './container';
+import '@/features/models/domain/models.module'; // binds the pending uploads the engine looks up when needed
 import { DB_TYPES } from '@/core/services/db/db.types';
 import type { IPendingUploads } from '@/core/services/db/pending-uploads.service.interface';
 import { PlansHttpRepository } from '@/features/plans/data/plans.http.repository';

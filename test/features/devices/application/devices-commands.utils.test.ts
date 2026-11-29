@@ -9,7 +9,7 @@ const getInjection = vi.hoisted(() => vi.fn());
 vi.mock('@/features/plans/application/plans.store', () => ({
   useStore: { getState: () => ({ toggle }) },
 }));
-vi.mock('@/core/di/container', () => ({ getInjection }));
+vi.mock('@/core/di/container', () => ({ getInjection, registerModule: () => undefined }));
 
 import { devicesCommandProvider } from '@/features/devices/application/devices-commands.utils';
 

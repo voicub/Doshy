@@ -1,5 +1,6 @@
 import { bytesResponse } from '@/core/services/http/bytes-response.utils';
 import { getInjection } from '@/core/di/container.server';
+import '@/features/polyhaven/domain/polyhaven.server.module';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';

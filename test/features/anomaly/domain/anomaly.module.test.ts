@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getInjection } from '@/core/di/container';
+import '@/features/anomaly/domain/anomaly.module';
 import { AnomalyHistoryHttpRepository } from '@/features/anomaly/data/anomaly-history.http.repository';
 import { AnomalyScanUseCase } from '@/features/anomaly/data/anomaly-scan.usecase';
 import { ANOMALY_TYPES } from '@/features/anomaly/domain/anomaly.types';

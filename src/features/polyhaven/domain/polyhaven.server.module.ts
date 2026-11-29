@@ -1,4 +1,5 @@
 import { ContainerModule, type ContainerModuleLoadOptions } from 'inversify';
+import { registerModule } from '@/core/di/container';
 import { PolyHavenGateway } from '@/features/polyhaven/data/polyhaven.gateway';
 import { PolyHavenRequestGuard } from '@/features/polyhaven/data/polyhaven-request.guard';
 import { PolyHavenUseCase } from '@/features/polyhaven/data/polyhaven.usecase';
@@ -12,3 +13,4 @@ export const PolyHavenServerModule = new ContainerModule((options: ContainerModu
   options.bind<IPolyHavenRequestGuard>(POLYHAVEN_TYPES.RequestGuard).to(PolyHavenRequestGuard);
   options.bind<IPolyHavenUseCase>(POLYHAVEN_TYPES.UseCase).to(PolyHavenUseCase);
 });
+registerModule(PolyHavenServerModule);

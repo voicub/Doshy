@@ -2,6 +2,7 @@
 import { CameraIcon } from '@phosphor-icons/react';
 import { useRef, useState, type ReactNode } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-snapshots.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';

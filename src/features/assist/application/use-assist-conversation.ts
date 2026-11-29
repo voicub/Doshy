@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { getInjection } from '@/core/di/container';
+import '@/features/assist/domain/assist.module';
 import { currentHome, onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { useAssistSettings } from '@/features/assist/application/assist.store';
 import { watchAssistChanges } from './assist-watch.utils';

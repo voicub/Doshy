@@ -1,4 +1,5 @@
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import type { ServiceData } from '@/features/devices/domain/service-actions.utils';

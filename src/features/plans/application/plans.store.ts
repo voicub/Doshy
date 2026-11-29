@@ -10,6 +10,7 @@ import {
 } from '@/features/plans/domain/geometry.utils';
 import { fenceDefaults, isFence, wallHeight } from '@/features/garden/domain/fences.utils';
 import { getInjection } from '@/core/di/container';
+import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
