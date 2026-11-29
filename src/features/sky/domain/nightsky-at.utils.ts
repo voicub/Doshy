@@ -1,5 +1,5 @@
 // The sky above a place for one instant, ready for the dome in the scene and the chart (the reading is shared by both). Pure; the hook that feeds it is application/use-night-sky.ts.
-import type { Place } from '@/lib/daylight';
+import type { Place } from '@/features/daylight/domain/daylight.utils';
 import { bodiesAt, limitingMagnitude, type SkyBody } from './nightsky.utils';
 import { equatorialToScene, type Mat3 } from './nightsky-frame.utils';
 

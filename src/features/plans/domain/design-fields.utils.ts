@@ -3,13 +3,13 @@ import { sanitizeAnnotations } from '@/features/plan-editor/domain/annotations.u
 import { withFloorPhotos } from '@/features/floor-photo/domain/floor-photo.utils';
 import { withMaterials } from './plan-materials.utils';
 import type { Plan } from './plan.model';
-import { withMaintenance } from '@/lib/maintenance';
-import { withUtilities } from '@/lib/utilities';
+import { withMaintenance } from '@/features/maintenance/domain/maintenance.utils';
+import { withUtilities } from '@/features/utilities/domain/utilities.utils';
 import { sanitizeTrace } from '@/features/trace/domain/trace.utils';
 
 /** The plan with `annotations`, `trace` and the rooms' `floorPhoto` made valid. The same object when there is nothing to fix (nearly always); a plan without either stays without it. */
 export function withDesign(plan: Plan): Plan {
-  return withUtilities(withMaintenance(withMaterials(withFloorPhotos(withNotesAndTrace(plan))))); // photos first: a floor whose photo is unusable keeps its material; the upkeep tasks and the pipes (src/lib/maintenance.ts, src/lib/utilities.ts) ride along
+  return withUtilities(withMaintenance(withMaterials(withFloorPhotos(withNotesAndTrace(plan))))); // photos first: a floor whose photo is unusable keeps its material; the upkeep tasks and the pipes (src/features/maintenance/domain/maintenance.utils.ts, src/features/utilities/domain/utilities.utils.ts) ride along
 }
 
 function withNotesAndTrace(plan: Plan): Plan {

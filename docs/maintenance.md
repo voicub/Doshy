@@ -14,7 +14,7 @@ A list of the upkeep your home needs. It has two kinds of items: **your own recu
 
 ## Templates
 
-Fourteen ready-made tasks (`src/lib/maintenanceTemplates.ts`): HVAC filter (90 days), smoke alarm test (6 months), smoke alarm batteries (1 year), descale kettle or coffee machine (3 months), dryer lint trap (1 month), water softener salt (1 month), boiler service (1 year), gutters (every autumn), fridge water filter (6 months), vacuum filter (1 month), cooker hood filter (3 months), windows (3 months), plants (6 months), dishwasher filter (1 month). The first due date is one interval from today. Gutters is seasonal: first due on the 1st of October (next one after today).
+Fourteen ready-made tasks (`src/features/maintenance/domain/maintenance-templates.utils.ts`): HVAC filter (90 days), smoke alarm test (6 months), smoke alarm batteries (1 year), descale kettle or coffee machine (3 months), dryer lint trap (1 month), water softener salt (1 month), boiler service (1 year), gutters (every autumn), fridge water filter (6 months), vacuum filter (1 month), cooker hood filter (3 months), windows (3 months), plants (6 months), dishwasher filter (1 month). The first due date is one interval from today. Gutters is seasonal: first due on the 1st of October (next one after today).
 
 ## Due dates
 
@@ -22,11 +22,11 @@ A day is a plain calendar date (`YYYY-MM-DD`, 2000 to 2100), never a time, so a 
 
 ## Automatic checks
 
-Derived each time from Home Assistant's states (`src/lib/maintenanceAuto.ts`); nothing is stored for them, so an item vanishes when the problem goes away.
+Derived each time from Home Assistant's states (`src/features/maintenance/domain/maintenance-auto.utils.ts`); nothing is stored for them, so an item vanishes when the problem goes away.
 
 - **Batteries**: sensors with device class `battery`. At or below the threshold is "due", within 10 points above is "soon", else healthy ("Battery 12%"). A binary battery sensor that is `on` is "Battery is low". Phones, tablets, watches, laptops, earbuds and companion-app battery levels are skipped. The threshold is set in "Automatic checks & battery threshold" (5% to 50%, default 20%).
 - **Filters and consumables**: sensors with filter, brush, mop, dust bag, cartridge and similar in the name plus life/left/remaining, and the matching attributes of fans, humidifiers, vacuums, air purifiers and water heaters. Percent: due at 10% or less, soon at 20%. Hours: 20 and 50. Days: 3 and 14. Minutes and seconds are converted to hours.
-- **Washers**: from the washer data (`src/lib/washdata.ts`): "Maintenance due, N cycles so far" when its `maintenance_due` sensor is on.
+- **Washers**: from the washer data (`src/features/appliances/domain/washdata.utils.ts`): "Maintenance due, N cycles so far" when its `maintenance_due` sensor is on.
 - **Offline**: a device linked on the plan (furniture, doors and windows, room sensors) that has been unavailable or unknown for 24 hours or more ("Offline for 3 days"), or a working one with no report for 24 hours ("No reading for N days").
 - **Updates**: pending Home Assistant updates, status "soon" ("Update available: ...").
 - **Where it sits**: on the linked furniture, else the room a plan sensor belongs to, else a room whose Home Assistant area matches the entity. Else "Whole home".
@@ -39,15 +39,12 @@ In the plan itself as `plan.maintenance`: `{ tasks, snoozed, ignored, batteryBel
 
 ## For contributors
 
-- `src/lib/maintenanceDates.ts`: calendar-day arithmetic (UTC maths on year/month/day numbers). `src/lib/maintenance.ts`: types, `sanitizeMaintenance`/`withMaintenance` (run on every load, in `src/features/plans/domain/design-fields.utils.ts`), and pure edits (`addTask`, `patchTask`, `markDone`, `snoozeTask`, `snoozeAuto`, `ignoreAuto`, `restoreAuto`, `setBatteryBelow`). Each returns a new plan, or the same one when nothing changes.
-- `src/lib/maintenanceAuto.ts`: `deriveAutoItems`; ids are `auto:<kind>:<entity>` and must stay stable. `src/lib/maintenanceBoard.ts`: `buildBoard`, `dueWords`, `wrenchSpots`, `reminder`. `src/lib/maintenanceTemplates.ts`: `TEMPLATES`.
-- UI: `src/components/ui/MaintenancePanel.tsx`, `MaintenanceEditor.tsx`, `MaintenanceButton.tsx`, `MaintenanceDriver.tsx` (one 60-second clock, hidden tabs skip it; builds the board into `maintenanceUi.ts`), `src/components/scene/MaintenanceMarkers.tsx` (dots only for "Due now" items, hidden on hidden floors, not in walk mode).
+Layers (`src/features/maintenance/`):
+
+- `domain/`: pure code, no DI. `maintenance-dates.utils.ts` (calendar-day arithmetic, UTC maths on year/month/day numbers), `maintenance.utils.ts` (types, `sanitizeMaintenance`/`withMaintenance`, run on every load in `src/features/plans/domain/design-fields.utils.ts`, and the pure edits `addTask`, `patchTask`, `markDone`, `snoozeTask`, `snoozeAuto`, `ignoreAuto`, `restoreAuto`, `setBatteryBelow`; each returns a new plan, or the same one when nothing changes), `maintenance-auto.utils.ts` (`deriveAutoItems`; ids are `auto:<kind>:<entity>` and must stay stable), `maintenance-board.utils.ts` (`buildBoard`, `dueWords`, `wrenchSpots`, `reminder`), `maintenance-templates.utils.ts` (`TEMPLATES`), `maintenance-draft.utils.ts` (the task form: `blankTask`, `withItem`, `checkDraft`, `applyDraft`), `maintenance-place.utils.ts` (`roomOfItem`, `modelTarget` for "Show on the model").
+- `domain/` contracts: `IMaintenanceReminderRepository` (`maintenance-reminder.repository.interface.ts`: `read(planId)`, `write(planId, reminded)`), the symbol `MAINTENANCE_TYPES.ReminderRepository` (`maintenance.types.ts`) and `maintenance.module.ts` (browser only; there is no server code), registered with one line in `src/core/di/container.ts`.
+- `data/`: `maintenance-reminder.local.repository.ts`, the only I/O: the once-a-day memory in `localStorage` under `housey-maintenance-reminded.<plan id>` (private or full storage is ignored).
+- `application/`: `maintenance-ui.store.ts` (`useMaintenanceUi`, `openMaintenance`, `MAINTENANCE_EVENT`; a shared kernel file, the command box and the inbox toast open the board through it), `use-maintenance-board.ts` (the one 60-second clock, hidden tabs skip it; builds the board into the ui store and runs the reminder), `maintenance-reminder.service.ts` (`watchClock`, `remindDue`: the reminder with its in-memory guard, no toast while another one is up), `use-maintenance-plan.ts` (the plan, undo and redo, `showOnModel`, `saveTaskDraft`: what the panel and the editor ask of the plans store).
+- `presentation/`: `maintenance-panel.tsx`, `maintenance-editor.tsx`, `maintenance-button.tsx`, `maintenance-driver.tsx` (a thin component around `useMaintenanceBoard`), `maintenance-markers.tsx` (dots only for "Due now" items, hidden on hidden floors, not in walk mode), `maintenance-icon.tsx`, `maintenance.css`.
 - Invariants: days are text, never timestamps; edits go through `editPlan`; the board never writes to Home Assistant; automatic items hold no stored state except snooze/ignore by id.
-- Tests: `test/lib/maintenance.test.ts` (dates, edits, sanitising, templates, automatic items, board, dots, reminder).
-
-## Not verified
-
-- I did not run the app or the tests; everything above is read from the code.
-- Whether the compact menu also lists the Maintenance button (only the dock's `SettingsActions` was read).
-- How the panel looks and behaves in a browser, including the model dots and the toast timing.
-- The `test/lib/db/careUtilityPlan.test.ts` file was not read; it is not part of this feature as far as I could tell.
+- Tests (`test/features/maintenance/`): `domain/` (dates, templates, edits and sanitising, automatic items, board, dots, reminder rule, task form, places), `data/` (the reminder repository on a stubbed `localStorage`, its fake, and `maintenance-plan.test.ts`: maintenance and utilities survive save, duplicate, file import and the guest scrub), `application/` (the ui store, the clock and the reminder on fakes, the plan actions).

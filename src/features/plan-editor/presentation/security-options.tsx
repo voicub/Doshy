@@ -10,7 +10,7 @@ import {
 } from '@/features/scene3d/domain/camera-fov.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
-import { calibrationOf, reportedPosition } from '@/lib/vacuumDrive';
+import { calibrationOf, reportedPosition } from '@/features/ambient/domain/vacuum-drive.utils';
 import NumField from '@/core/components/ui/num-field';
 import { Group } from './inspector-shared';
 import './security-options.css';

@@ -6,7 +6,8 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { deviceDrive } from '@/features/devices/domain/item-drive.utils';
 import type { ItemLive, WashLive } from '@/features/devices/domain/item-live.model';
 import type { SensorInfo } from '@/features/devices/domain/sensors.utils';
-import { badgeOf, washView } from '@/lib/washdata';
+import { badgeOf } from '@/features/appliances/domain/wash-words.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 
 const def = (cat: Def['cat'] = 'Living'): Def => ({
   label: 'Thing',

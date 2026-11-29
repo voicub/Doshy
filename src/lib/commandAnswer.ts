@@ -2,7 +2,7 @@
 // Nothing is sent anywhere. Pure.
 import { isOpenState, type HAState } from "@/features/devices/domain/ha-state.model";
 import { KIND_NOUN, KIND_WORDS, pluralise } from "./commandWords";
-import type { Contact, DeviceKind, SceneDevice } from "./sceneDevices";
+import type { Contact, DeviceKind, SceneDevice } from "@/features/scenes/domain/scene-devices.utils";
 
 export type AnswerContext = {
   states: Record<string, HAState>;

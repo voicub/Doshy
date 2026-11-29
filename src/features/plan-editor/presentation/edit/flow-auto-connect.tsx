@@ -10,7 +10,7 @@ import {
   roleOf,
   wordsFor,
   type Proposal,
-} from '@/lib/flows';
+} from '@/features/energy/domain/flows.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { batch, endLabel, nameOf, valueOf, useTapWord } from './flow-parts';

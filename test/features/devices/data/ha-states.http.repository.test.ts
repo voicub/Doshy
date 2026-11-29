@@ -3,7 +3,7 @@ import { FakeHomeScope } from '@test/core/services/home-assistant/home-scope.fak
 import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { HOME_HEADER } from '@/core/services/home-assistant/ha.types';
 import { HaStatesHttpRepository } from '@/features/devices/data/ha-states.http.repository';
-import { REPLAY_OFF, setReplaying } from '@/lib/replayGate';
+import { REPLAY_OFF, setReplaying } from '@/features/replay/domain/replay-gate.utils';
 
 const list = [{ entity_id: 'light.a', state: 'on', attributes: {} }];
 const realFetch = globalThis.fetch;

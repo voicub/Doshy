@@ -1,5 +1,5 @@
 import type { Color, Group, MeshBasicMaterial, MeshStandardMaterial, PointLight } from 'three';
-import type { CurtainLayer, Drape } from '@/lib/curtain';
+import type { CurtainLayer, Drape } from '@/features/appliances/domain/curtain.utils';
 
 export type SpinFx = {
   kind: 'spin';

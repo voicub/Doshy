@@ -23,7 +23,7 @@ import { STAIRS } from './catalog-stairs.utils';
 import { VEGETATION, vegPart } from './catalog-vegetation.utils';
 import { UTILITIES } from './catalog-utilities.utils';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
-import type { CritterSpec } from '@/lib/critters';
+import type { CritterSpec } from '@/features/ambient/domain/critters.utils';
 import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 // Furniture is built from boxes/cylinders/spheres so no model files are needed.
 // Part coords are metres, local to the footprint centre; y is the part's centre height above the floor.
@@ -84,7 +84,7 @@ export type Part = {
   lathe?: [number, number][];
   /** Detail level this part belongs to: 1 = trims and mouldings, 2 = small details (stitching, handles, buttons, knobs). Shown only when the quality tier's `detail` knob (src/core/lib/quality.store.ts) is at least this; absent = always shown. Keep every part that defines the silhouette and footprint WITHOUT this flag. */
   detail?: 1 | 2;
-  /** Window curtains only: which cloth layer this part is. "sheer" = the light see-through curtain (net, voile), "blackout" = the heavy sun-blocking one (velvet, dark pleats). Each layer opens and closes by its own Home Assistant entity (src/lib/curtain.ts). A curtain part without it is hardware (rod, rings, tie-backs) and never moves. */
+  /** Window curtains only: which cloth layer this part is. "sheer" = the light see-through curtain (net, voile), "blackout" = the heavy sun-blocking one (velvet, dark pleats). Each layer opens and closes by its own Home Assistant entity (src/features/appliances/domain/curtain.utils.ts). A curtain part without it is hardware (rod, rings, tie-backs) and never moves. */
   layer?: 'sheer' | 'blackout';
 };
 export type Def = {
@@ -111,7 +111,7 @@ export type Def = {
   car?: CarSpec; // a car: drawn as procedural bodywork (src/features/cars/presentation/car-mesh.tsx) instead of `parts`, which are then only a coarse stand-in
   tags?: string; // extra words the catalog search matches (cars: body style, fuel)
   wind?: true; // its `spin` parts are driven by the weather (live wind) instead of the linked entity: windmills, spinners, hanging swings and chimes
-  critter?: CritterSpec; // a living animal (src/lib/critters.ts): `parts` is its standing pose, drawn instead as bones that breathe, wag, peck and (when the user lets it) wander (src/components/scene/Critter.tsx)
+  critter?: CritterSpec; // a living animal (src/features/ambient/domain/critters.utils.ts): `parts` is its standing pose, drawn instead as bones that breathe, wag, peck and (when the user lets it) wander (src/features/ambient/presentation/critter.tsx)
 };
 
 type Opt = {

@@ -12,7 +12,7 @@ import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IMediaUiService } from '@/features/devices/domain/media-ui.service.interface';
 import MobileConfigHost from './mobile-config-host';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
-import SceneToast from '@/components/ui/SceneToast';
+import SceneToast from '@/features/scenes/presentation/scene-toast';
 import { DeviceCardPanels } from '@/components/DashboardPanels';
 import { ClimatePanel } from '@/components/lazyPanels';
 import { useHaAreas, useHaPolling } from '@/components/useDashboardEffects';

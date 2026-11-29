@@ -1,15 +1,15 @@
 'use client';
 import { useMemo, type CSSProperties } from 'react';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
-import { carSoc } from '@/lib/energyCar';
-import { evCar } from '@/lib/energyLayout';
-import { isIdle, formatPower } from '@/lib/flows';
+import { carSoc } from '@/features/energy/domain/energy-car.utils';
+import { evCar } from '@/features/energy/domain/energy-layout.utils';
+import { isIdle, formatPower } from '@/features/energy/domain/flows.utils';
 import { floorY, levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useEnergyNow, useEnergySources } from '@/lib/useEnergy';
+import { useEnergyNow, useEnergySources } from '@/features/energy/application/use-energy';
 import { Marker } from '@/features/scene3d/presentation/declutter-marker';
 import { useLevelVisibility } from '@/features/scene3d/application/use-level';
-import '@/components/scene/energyFlow.css';
+import './car-ev-ring.css';
 
 const RING_R = 16;
 const LOW_PCT = 20;

@@ -2,7 +2,7 @@
 import { BellIcon, CalendarBlankIcon, KeyboardIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { chipText, nextUp } from "@/lib/calendar";
-import { updatesAvailable } from "@/lib/haUpdates";
+import { updatesAvailable } from "@/features/alerts/domain/updates.utils";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useCalendar } from "./calendarStore";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
@@ -11,7 +11,7 @@ import { SceneControls } from "@/app/_shell/scene-controls";
 import SeasonPreview from "@/features/vegetation/presentation/season-preview";
 import { SkyControls } from "@/features/sky/presentation/compact-sky";
 import DisplaySettings from "./DisplaySettings";
-import { useInbox } from "./inboxStore";
+import { useInbox } from "@/features/alerts/application/inbox.store";
 import MonoLabel from "@/core/components/ui/mono-label";
 import { RowsCtx } from "@/core/components/ui/rows-ctx.utils";
 import useReportInset from "./useReportInset";

@@ -1,5 +1,7 @@
-import type { PressurePref, PressureReading, Tendency } from "./pressure";
-import { pressureSentence } from "./pressureText";
+import type { PressurePref } from "@/core/lib/pressure-unit.utils";
+import type { PressureReading } from "@/features/appliances/domain/pressure.utils";
+import type { Tendency } from "@/features/appliances/domain/pressure-trend.utils";
+import { pressureSentence } from "@/features/appliances/domain/pressure-text.utils";
 
 // Plain-English sentences for the wall display's "House now" and room slides. Pure.
 

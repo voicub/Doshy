@@ -3,7 +3,7 @@ import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { snapTarget } from '@/lib/climate';
+import { snapTarget } from '@/features/appliances/domain/climate.utils';
 import { dialAngle, dialFraction, dialOffset } from '@/features/mobile/domain/mobile-dial.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {

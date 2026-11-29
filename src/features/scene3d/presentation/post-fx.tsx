@@ -26,9 +26,9 @@ import type { OrbitControls } from 'three-stdlib';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useKnobs } from '@/core/lib/quality.store';
 import { Grade, type GradeEffectImpl } from './grade-effect.utils';
-import Godrays from '@/components/scene/Godrays';
+import Godrays from '@/features/daylight/presentation/godrays';
 import { probe } from './dev-probe.utils';
-import { useWalkActive } from '@/lib/walkStore';
+import { useWalkActive } from '@/features/walkthrough/application/walk.store';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 
 const LITE_MSAA = 4; // samples of the Light picture: smooth edges without a separate anti-aliasing pass (cheap on tiled mobile GPUs)

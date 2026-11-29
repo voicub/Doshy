@@ -20,7 +20,7 @@ import {
   shortNumber,
   withUnit,
 } from '@/features/mobile/domain/mobile-view.utils';
-import { fmtStamp } from '@/lib/stats';
+import { fmtStamp } from '@/features/live/domain/stats.utils';
 import MobileTable from '@/features/mobile/presentation/mobile-table';
 import Chart, { type ChartKind, type ChartLine } from '@/features/mobile/presentation/charts/chart';
 import Legend from '@/features/mobile/presentation/charts/legend';

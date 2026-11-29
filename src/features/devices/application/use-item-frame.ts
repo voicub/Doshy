@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Color, MathUtils, type Group } from 'three';
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { twinkleLevel } from '@/features/catalog/domain/catalog-seasonal.utils';
-import { drapeAt } from '@/lib/curtain';
+import { drapeAt } from '@/features/appliances/domain/curtain.utils';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import type { RGB } from '@/lib/light';
 import type { Look as GlowLook } from '@/features/devices/domain/security-look.utils';

@@ -30,7 +30,7 @@ The crosshair names the device it is on (any piece, linked or not). A click or E
 
 ## Cost per tier
 
-First person always draws on demand (nothing is drawn while nothing moves, apart from what moves by itself: rain, people). Eco draws a little coarser (0.85 pixel ratio) with a shorter far plane (32 m instead of 60), no floating labels and no post stack. Balanced and up keep sun shadows; the depth-of-field blur is switched off in first person. God rays use the library's own perspective camera (`src/components/scene/godraysPatch.ts` patches only the volume).
+First person always draws on demand (nothing is drawn while nothing moves, apart from what moves by itself: rain, people). Eco draws a little coarser (0.85 pixel ratio) with a shorter far plane (32 m instead of 60), no floating labels and no post stack. Balanced and up keep sun shadows; the depth-of-field blur is switched off in first person. God rays use the library's own perspective camera (`src/features/daylight/presentation/godrays-patch.utils.ts` patches only the volume).
 
 ## What was checked
 
@@ -55,4 +55,4 @@ Not checked: stairs between two storeys (only the node tests; no two-storey plan
 - Looking with the mouse alone (no click) was exercised in the headless browser only through synthetic moves; real mouse capture (pointer lock) was reviewed by reading only. A key press or click requests the lock; while a card or dialog is open the mouse is left alone (no turning, no capture); after Esc lets go of the mouse only a click captures it again; where the browser refuses the lock, moving the mouse still turns the head, but the cursor can reach the screen edge.
 - Not tested on a Raspberry Pi.
 
-Code: `src/lib/walkCollide.ts` (collision), `src/lib/walkMove.ts`, `src/lib/walkMap.ts`, `src/lib/walkStart.ts`, `src/lib/walkStore.ts`, `src/components/scene/walk/`, `src/components/ui/Walk*`.
+Code, in `src/features/walkthrough/`: `domain/` (`walk-collide.utils.ts` collision, `walk-move.utils.ts`, `walk-map.utils.ts`, `walk-start.utils.ts`, `walk-input.utils.ts` the plain mutable input the frame reads), `application/` (`walk.store.ts` the phases and the remembered settings, `walk-commands.utils.ts` the palette rows), `presentation/` (`walk-rig.tsx` the camera and the frame loop, `walk-events.utils.ts` the mouse, touch and keys, `walk-pick.utils.ts` what a tap reaches, `walk-camera.utils.ts`, `walk-ceiling.tsx`, and the HUD: `walk-hud.tsx`, `walk-help.tsx`, `walk-joystick.tsx`, `walk-mini-map.tsx`, `walk-button.tsx`). Tests: `test/features/walkthrough/`.

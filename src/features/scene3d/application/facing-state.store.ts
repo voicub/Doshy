@@ -8,7 +8,7 @@ import { DEFAULT_AZIMUTH } from '@/features/plans/domain/room-isolate.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
 import { wallCuts, wallOfItem, type WallCut } from '@/features/scene3d/domain/wall-facing.utils';
-import { useWalking } from '@/lib/walkStore';
+import { useWalking } from '@/features/walkthrough/application/walk.store';
 import { useLevel } from './use-level';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 

@@ -1,4 +1,4 @@
-import { fmtStamp } from '@/lib/stats';
+import { fmtStamp } from '@/features/live/domain/stats.utils';
 
 export type ScrubRow = { id: string; name: string; color: string; value: string };
 

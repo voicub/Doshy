@@ -16,9 +16,13 @@ import {
 } from '@/features/devices/domain/running.utils';
 import { classifySensor } from '@/features/devices/domain/sensors.utils';
 import { useStore, usePoll } from '@/features/plans/application/plans.store';
-import { fetchHistory } from '@/lib/stats';
+import { getInjection } from '@/core/di/container';
+import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
+import { LIVE_TYPES } from '@/features/live/domain/live.types';
 import type { Item } from '@/features/plans/domain/plan.model';
-import { badgeOf, isWashLike, washColor, washdataOf, washView } from '@/lib/washdata';
+import { badgeOf, washColor } from '@/features/appliances/domain/wash-words.utils';
+import { isWashLike, washdataOf } from '@/features/appliances/domain/washdata.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 
 const KEEP_MS = 3 * 3_600_000; // how much power history the run detector keeps and fetches
 const HISTORY_POINTS = 400;
@@ -55,7 +59,8 @@ function track(entity: string) {
   const mine = epoch;
   const unit = useStore.getState().states[entity]?.attributes.unit_of_measurement;
   // History is an extra: without it (no recorder, request failed) the live buffer alone still detects a run, just from "now" on.
-  fetchHistory([entity], KEEP_MS / 3_600_000, { points: HISTORY_POINTS })
+  getInjection<IHistoryRepository>(LIVE_TYPES.HistoryRepository)
+    .fetchHistory([entity], KEEP_MS / 3_600_000, { points: HISTORY_POINTS })
     .then((r) => {
       const s = r.series[entity];
       if (s?.kind !== 'num' || mine !== epoch) return;
@@ -102,7 +107,7 @@ export function useRecentWatts(entity?: string): Sample[] | undefined {
 /**
  * What an item's Home Assistant link means beyond on / off: a sensor reading (item.entity is a sensor), or "is it running"
  * for an appliance on a smart plug (item.params.powerEntity, plus plugEntity and runAbove), worked out from the power draw. An item linked to any entity of a
- * WashData device (src/lib/washdata.ts) gets that device's own view instead, which wins over a plug.
+ * WashData device (src/features/appliances/domain/washdata.utils.ts) gets that device's own view instead, which wins over a plug.
  */
 export function useItemLive(item: Item): ItemLive {
   const powerId = text(item.params?.powerEntity);

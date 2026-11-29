@@ -27,7 +27,7 @@ export default function SceneHtml({
   const gl = useThree((s) => s.gl);
   const host = useMemo(() => {
     const el = document.createElement('div');
-    el.className = 'scene-html'; // the walkthrough hides these floating labels (src/components/ui/WalkHud.css)
+    el.className = 'scene-html'; // the walkthrough hides these floating labels (src/features/walkthrough/presentation/walk-hud.css)
     el.style.cssText = `position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:${HTML_Z};visibility:hidden`;
     return el;
   }, []);

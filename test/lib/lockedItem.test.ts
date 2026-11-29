@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
-import { commitPlan, undoStep, redoStep, type HistoryState } from "@/lib/history";
+import { commitPlan, undoStep, redoStep, type HistoryState } from "@/features/plans/domain/plan-history.utils";
 import { checkPlan } from "@/features/plans/domain/plan-doc.utils";
 import { getPlan, putPlan } from "@/features/plans/data/plans.datasource";
 import { tempDb } from "@test/core/services/db/test-db.harness";

@@ -1,6 +1,6 @@
 'use client';
 import type { CSSProperties } from 'react';
-import { formatPower } from '@/lib/flows';
+import { formatPower } from '@/features/energy/domain/flows.utils';
 import type { DayBar, Seg } from '@/features/mobile/domain/mobile-energy.utils';
 
 /** One whole drawn as side-by-side pieces. Each piece is a full-width rect moved and scaled, so a new reading only changes transforms. */

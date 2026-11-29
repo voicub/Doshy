@@ -10,7 +10,7 @@ import {
   readingOf,
   type CurtainLayer,
   type Reading,
-} from '@/lib/curtain';
+} from '@/features/appliances/domain/curtain.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import EntityPicker from '@/features/devices/presentation/entity-picker';

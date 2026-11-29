@@ -1,7 +1,8 @@
 import type { Color } from 'three';
 import type { Family, RunStatus } from './running.utils';
 import type { SensorInfo } from './sensors.utils';
-import type { WashBadge, WashView } from '@/lib/washdata';
+import type { WashBadge } from '@/features/appliances/domain/wash-words.utils';
+import type { WashView } from '@/features/appliances/domain/wash-view.utils';
 
 export type RunLive = {
   family: Family;

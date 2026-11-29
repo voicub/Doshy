@@ -29,7 +29,7 @@ export type HAState = {
     wind_gust_speed?: number;
     wind_speed_unit?: string;
     precipitation_unit?: string;
-    pressure?: number; // weather.*: air pressure in `pressure_unit` (src/lib/pressure.ts)
+    pressure?: number; // weather.*: air pressure in `pressure_unit` (src/features/appliances/domain/pressure.utils.ts)
     pressure_unit?: string;
     // light
     supported_color_modes?: string[];

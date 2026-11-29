@@ -6,7 +6,7 @@ import { isFence } from '@/features/garden/domain/fences.utils';
 import { GATE_KINDS, gateFor, type GateKind } from '@/features/garden/domain/gates.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useShallow } from 'zustand/react/shallow';
-import { walkHere } from '@/lib/walkStore';
+import { walkHere } from '@/features/walkthrough/application/walk.store';
 import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import VoidPanel from './void-panel';

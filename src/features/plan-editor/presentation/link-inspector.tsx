@@ -7,7 +7,7 @@ import { useAreas } from '@/lib/haAreas';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import EntityPicker from '@/features/devices/presentation/entity-picker';
-import MakeItButton from '@/components/ui/MakeItButton';
+import { MakeItButton } from '@/features/automations/presentation/make-it-button';
 import '@/core/components/ui/compact-link.css';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { closeInspector } from '@/features/plan-editor/application/close-inspector.utils';

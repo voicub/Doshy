@@ -1,13 +1,20 @@
 // Pure: the Home Assistant devices linked to a room, as plain-word rows grouped by type (src/features/devices/presentation/room-devices.tsx).
 //
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
-import { curtainRig, isWindowCurtain, LAYER_ROW, type CurtainLayer } from '@/lib/curtain';
+import {
+  curtainRig,
+  isWindowCurtain,
+  LAYER_ROW,
+  type CurtainLayer,
+} from '@/features/appliances/domain/curtain.utils';
 import { domainOf, isActive, TOGGLEABLE, type HAState } from './ha-state.model';
 import { isOn, lightInfo } from '@/lib/light';
 import { lightOf, roomItems } from '@/features/plans/domain/rooms.utils';
 import { classifySensor } from './sensors.utils';
 import { itemsIn, type Zone } from '@/features/plans/domain/room-isolate.utils';
-import { rowWords, washdataOf, washView, type WashKind } from '@/lib/washdata';
+import { rowWords } from '@/features/appliances/domain/wash-words.utils';
+import { washdataOf, type WashKind } from '@/features/appliances/domain/washdata.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 import type { Item, Plan, Room } from '@/features/plans/domain/plan.model';
 
 export const DEVICE_TYPES = [

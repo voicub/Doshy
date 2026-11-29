@@ -1,7 +1,9 @@
 import type { HAState } from './ha-state.model';
-import { isPressureEntity } from '@/lib/pressure';
+import { isPressureEntity } from '@/features/appliances/domain/pressure.utils';
 import { familyOf, type Family } from './running.utils';
-import { KIND_LABEL, washdataFamilies, washView, wordsOf, type WashKind } from '@/lib/washdata';
+import { KIND_LABEL, wordsOf } from '@/features/appliances/domain/wash-words.utils';
+import { washdataFamilies, type WashKind } from '@/features/appliances/domain/washdata.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 
 // Ordering for the full-screen entity picker (compact screens): "Recently used", then "Suggested for this item", then the rest.
 // Pure, so the ranking is tested without a browser; the last few picks are kept by the recent entities repository (data/recent-entities.local.repository.ts).

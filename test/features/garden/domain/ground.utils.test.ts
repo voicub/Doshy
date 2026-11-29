@@ -42,7 +42,13 @@ import {
   pathSurface,
   type Tris,
 } from '@/features/garden/domain/ground-geo.utils';
-import { commitPlan, keepSel, undoStep, redoStep, type HistoryState } from '@/lib/history';
+import {
+  commitPlan,
+  keepSel,
+  undoStep,
+  redoStep,
+  type HistoryState,
+} from '@/features/plans/domain/plan-history.utils';
 import { FLOORS, FLOOR_KINDS, isOutdoorFloor } from '@/features/polyhaven/domain/materials.utils';
 import type { GroundArea, GroundPath, Plan, Pt } from '@/features/plans/domain/plan.model';
 

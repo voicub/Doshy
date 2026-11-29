@@ -1,4 +1,4 @@
-import { fmtAxisTime } from '@/lib/stats';
+import { fmtAxisTime } from '@/features/live/domain/stats.utils';
 import { tickLabel, type Scale } from '@/lib/charts';
 
 /** Horizontal guide lines with their values, left (`side` 0) or right (`side` 1) of the plot. `labels` off draws only the lines. */

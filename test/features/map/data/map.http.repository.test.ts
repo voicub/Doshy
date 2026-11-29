@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { MapHttpRepository } from '@/features/map/data/map.http.repository';
-import { setReplaying } from '@/lib/replayGate';
+import { setReplaying } from '@/features/replay/domain/replay-gate.utils';
 import { FakeHomeScope } from '@test/core/services/home-assistant/home-scope.fake';
 import { makePersonRow, makeTrackerRow, makeZoneRow } from '@test/features/map/domain/map-zones.fixture';
 

@@ -8,8 +8,8 @@ import Atmosphere from "@/features/sky/presentation/atmosphere";
 import LevelSwitcher from "@/features/plans/presentation/level-switcher";
 import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
 import RoomIsolate from "@/features/plans/presentation/room-isolate";
-import WalkButton from "./WalkButton";
-import WalkHud from "./WalkHud";
+import WalkButton from "@/features/walkthrough/presentation/walk-button";
+import WalkHud from "@/features/walkthrough/presentation/walk-hud";
 
 /** One chip per room (a room's extensions are part of it) and one for the whole home: the guest's way to look at a single room. */
 function GuestRooms() {

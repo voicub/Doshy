@@ -438,7 +438,7 @@ export const HOTSPOTS = {
     'W4',
     'Lazy imports of every panel: stays in the shell.',
   ],
-  'src/lib/replay.ts': [
+  'src/features/replay/application/replay.store.ts': [
     'replay',
     'W3',
     'History replay state: other features read the replay mode through IReplayState in replay/domain (replayGate).',

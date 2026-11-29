@@ -9,17 +9,23 @@ import {
   type History,
   type RangeId,
 } from '@/features/mobile/domain/mobile-history-data.utils';
-import { fetchHistory } from '@/lib/stats';
+import { getInjection } from '@/core/di/container';
+import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
+import { LIVE_TYPES } from '@/features/live/domain/live.types';
 
 /** One cache for every chart on the page: two cards asking for the same sensors share one request, and none asks again within a minute. */
 const cache = createHistoryCache(async (ids, range, signal) =>
   shapeHistory(
     ids,
-    await fetchHistory(ids, RANGES[range].hours, {
-      points: HISTORY_POINTS,
-      attrs: attrsFor(ids),
-      signal,
-    }),
+    await getInjection<IHistoryRepository>(LIVE_TYPES.HistoryRepository).fetchHistory(
+      ids,
+      RANGES[range].hours,
+      {
+        points: HISTORY_POINTS,
+        attrs: attrsFor(ids),
+        signal,
+      },
+    ),
   ),
 );
 

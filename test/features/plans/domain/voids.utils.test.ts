@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
-import { commitPlan } from '@/lib/history';
+import { commitPlan } from '@/features/plans/domain/plan-history.utils';
 import { addLevelTo, removeLevelFrom } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import type { Item, Plan, SlabVoid } from '@/features/plans/domain/plan.model';
 import {

@@ -1,7 +1,7 @@
 'use client';
 import { PlayIcon, SparkleIcon } from '@phosphor-icons/react';
-import { SCENE_ICON } from '@/components/ui/sceneIcons';
-import { runScene } from '@/components/ui/scenesRun';
+import { SCENE_ICON } from '@/features/scenes/presentation/scene-icons';
+import { runScene } from '@/features/scenes/application/scenes-run.store';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import { cardEntities, nameOf } from '@/features/mobile/domain/mobile-view.utils';
 import { runHaScene } from '@/features/mobile/application/mobile-actions.store';

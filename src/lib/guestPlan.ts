@@ -7,7 +7,7 @@ import { mdiName } from "@/features/mdi-icons/domain/mdi.utils";
 import { iconsFor } from "@/features/mdi-icons/domain/mdi-plan.utils";
 import type { Building, GroundArea, GroundPath, Item, Level, Opening, Plan, Room, SlabVoid, Wall } from "@/features/plans/domain/plan.model";
 import type { Site } from "@/features/site/domain/site.model";
-import { sanitizeUtilities } from "./utilities";
+import { sanitizeUtilities } from "@/features/utilities/domain/utilities.utils";
 
 export type GuestOptions = {
   /** Keep where the home really is (coordinates, which way it faces, the real surroundings). Off by default. */

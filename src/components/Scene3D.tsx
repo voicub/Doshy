@@ -26,7 +26,7 @@ import NightSky from "@/features/sky/presentation/night-sky";
 import SkyBackdrop from "@/features/sky/presentation/sky-backdrop";
 import SkyEnv from "@/features/sky/presentation/sky-env";
 import Weather from "@/features/weather/presentation/weather";
-import AmbientLife from "./scene/AmbientLife";
+import AmbientLife from "@/features/ambient/presentation/ambient-life";
 import { live } from "@/features/sky/domain/sky-live.runtime";
 import GardenGround from "@/features/garden/presentation/garden-ground";
 import PostFx, { Studio } from "@/features/scene3d/presentation/post-fx";
@@ -42,24 +42,24 @@ import StudioFloor from "@/features/scene3d/presentation/studio-floor";
 import EditOverlay from "@/features/plan-editor/presentation/edit/edit-overlay";
 import FurnitureEditor3D from "@/features/plan-editor/presentation/edit/furniture-editor-3d";
 import SelectionPicker from "@/features/plan-editor/presentation/edit/selection-picker";
-import Flows from "./scene/Flows";
-import EnergyFlow from "./scene/EnergyFlow";
-import PipesLayer from "./scene/PipesLayer";
-import { useLiveLayer } from "@/lib/liveLayer";
+import Flows from "@/features/energy/presentation/flows";
+import EnergyFlow from "@/features/energy/presentation/energy-flow";
+import PipesLayer from "@/features/utilities/presentation/pipes-layer";
+import { useLiveLayer } from "@/features/live/application/live-layer.store";
 import DeclutterLayer from "@/features/scene3d/presentation/declutter-layer";
 import { FacingDriver } from "@/features/scene3d/presentation/facing-driver";
 import ItemPulse from "@/features/devices/presentation/item-pulse";
-import PresenceAvatars from "./scene/PresenceAvatars";
-import AlertFx from "./scene/AlertFx";
-import SunHeat from "./scene/SunHeat";
+import PresenceAvatars from "@/features/presence/presentation/presence-avatars";
+import AlertFx from "@/features/alerts/presentation/alert-fx";
+import SunHeat from "@/features/daylight/presentation/sun-heat";
 import FootprintHalo from "@/features/scene3d/presentation/footprint-halo";
 import AnnotationPins from "@/features/scene3d/presentation/annotation-pins";
-import MaintenanceMarkers from "./scene/MaintenanceMarkers";
+import MaintenanceMarkers from "@/features/maintenance/presentation/maintenance-markers";
 import { useThemeColors } from "@/core/hooks/use-theme-colors";
 import { STUDIO_BACKDROP } from "@/features/garden/domain/studio-look.utils";
-import { useWalkActive } from "@/lib/walkStore";
+import { useWalkActive } from "@/features/walkthrough/application/walk.store";
 
-const WalkRig = lazy(() => import("./scene/walk/WalkRig")); // the first-person camera: downloaded the first time somebody walks
+const WalkRig = lazy(() => import("@/features/walkthrough/presentation/walk-rig")); // the first-person camera: downloaded the first time somebody walks
 
 const GARDEN_SHADOW_EXTENT = 32; // items on the lawn and drive cast and receive sun shadows this far (m) around the building centre
 const STUDIO_SHADOW_MARGIN = 14; // metres of sun shadow beyond the building's corners on the studio ground

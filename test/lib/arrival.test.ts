@@ -5,7 +5,7 @@ import {
   saveChoreographyIn, sequenceMs, withChoreographies, type Choreography,
 } from "@/lib/arrival";
 import { checkPlan } from "@/features/plans/domain/plan-doc.utils";
-import { PLAN } from "./scene.fixture";
+import { PLAN } from "@test/features/scenes/domain/scene.fixture";
 
 const welcome = (over: Partial<Choreography> = {}): Choreography => ({
   id: "c1",

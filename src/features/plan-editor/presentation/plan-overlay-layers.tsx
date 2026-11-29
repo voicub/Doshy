@@ -19,7 +19,7 @@ import TraceLayer from '@/features/trace/presentation/trace-layer';
 import { PlanAnnotations } from './annotate-layer';
 import WallLengthLabels from '@/features/measure/presentation/measure-labels';
 import MeasureLayer from '@/features/measure/presentation/measure-layer';
-import { PlanUtilities } from '@/components/plan/UtilityLayer';
+import { PlanUtilities } from '@/features/utilities/presentation/utility-layer';
 import DevicePins from './device-pins';
 import type { PlanLayersProps } from './plan-layer-props.model';
 

@@ -3,19 +3,19 @@ import { HouseIcon, LightbulbIcon, ListIcon, MoonIcon } from "@phosphor-icons/re
 import { useEffect, useState } from "react";
 import { useHomeLabel } from "@/features/homes/application/homes.store";
 import { useStore } from "@/features/plans/application/plans.store";
-import { useHouseLive } from "@/lib/useLive";
+import { useHouseLive } from "@/features/live/application/live.store";
 import { useSky } from "@/features/sky/application/use-sky";
 import type { HaStatus } from "./Brand";
 import CalendarChip from "./CalendarChip";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
-import InboxChip from "./InboxChip";
+import InboxChip from "@/features/alerts/presentation/inbox-chip";
 import LaundryChip from "@/features/devices/presentation/laundry-chip";
 import { Equaliser } from "@/features/devices/presentation/media-bits";
 import { useMediaUi } from "@/features/devices/application/media-ui.store";
-import { OpenChip } from "./StatusChips";
+import { OpenChip } from "@/features/live/presentation/status-chips";
 import { PlanChip } from "@/features/plans/presentation/plan-switcher";
-import { PressureStripItem } from "./PressureBits";
-import { WEATHER_ICON } from "./TelemetryBar";
+import { PressureStripItem } from "@/features/appliances/presentation/pressure-bits";
+import { WEATHER_ICON } from "@/app/_shell/telemetry-bar";
 import "@/core/components/ui/compact-chrome.css";
 import "./homeChip.css";
 

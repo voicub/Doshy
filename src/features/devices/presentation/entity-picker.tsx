@@ -9,8 +9,8 @@ import { useVp } from '@/core/hooks/use-vp';
 import type { Family } from '@/features/devices/domain/running.utils';
 import EntityPickerFull from './entity-picker-full';
 import MonoLabel from '@/core/components/ui/mono-label';
-import WashLinkGroup from '@/components/ui/WashLinkGroup';
-import PressureLinkGroup from '@/components/ui/PressureLinkGroup';
+import WashLinkGroup from '@/features/appliances/presentation/wash-link-group';
+import PressureLinkGroup from '@/features/appliances/presentation/pressure-link-group';
 
 const MAX_OPTIONS = 40;
 const NO_AREAS: readonly string[] = [];

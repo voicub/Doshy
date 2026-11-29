@@ -19,7 +19,7 @@ import type {
 } from '@/features/plans/domain/plan.model';
 import { uid } from '@/core/utils/uid.utils';
 import { withAutoVoids } from '@/features/plans/domain/voids.utils';
-import { dropOrphanFlows } from '@/lib/flows';
+import { dropOrphanFlows } from '@/features/energy/domain/flows.utils';
 
 // ---- levels and building ----
 

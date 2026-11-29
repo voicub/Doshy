@@ -1,6 +1,6 @@
 // The word-level helpers of the typed-command parser: cleaning the text, words for each kind of device, fuzzy name matching and number reading.
 // Deterministic and offline (no model, no network). Pure.
-import type { DeviceKind } from "./sceneDevices";
+import type { DeviceKind } from "@/features/scenes/domain/scene-devices.utils";
 
 /** Lower case, accents dropped, punctuation gone, `%` and `°` spelled out, numbers like 22.5 kept. */
 export function normalise(text: string): string {

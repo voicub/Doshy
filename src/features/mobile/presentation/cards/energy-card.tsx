@@ -1,8 +1,8 @@
 'use client';
-import { formatCost, formatKwh, hasLiveSources } from '@/lib/energy';
+import { formatCost, formatKwh, hasLiveSources } from '@/features/energy/domain/energy.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
-import { useEnergyNow, useEnergySources } from '@/lib/useEnergy';
-import { useEnergyDay } from '@/lib/useEnergyDay';
+import { useEnergyNow, useEnergySources } from '@/features/energy/application/use-energy';
+import { useEnergyDay } from '@/features/energy/application/use-energy-day';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Tween } from '@/features/mobile/presentation/reveal';
 import { Empty } from '@/features/mobile/presentation/tile';

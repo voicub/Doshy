@@ -17,7 +17,7 @@ import {
   swings,
 } from '@/features/plans/domain/openings.utils';
 import { WALL_H } from '@/features/plans/domain/geometry.utils';
-import { snapTarget } from '@/lib/climate';
+import { snapTarget } from '@/features/appliances/domain/climate.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Plan } from '@/features/plans/domain/plan.model';
 

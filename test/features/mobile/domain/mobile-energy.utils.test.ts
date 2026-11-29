@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { energyNow, type EStates, type EnergySources } from '@/lib/energy';
+import { energyNow, type EStates, type EnergySources } from '@/features/energy/domain/energy.utils';
 import {
   breakdown,
   dayBars,

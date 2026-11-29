@@ -6,7 +6,7 @@ import {
   type HolidayId,
   type Season,
 } from '@/features/vegetation/domain/season.utils';
-import { parsePins, type SkyPins } from '@/lib/liveSky';
+import { parsePins, type SkyPins } from './live-sky.utils';
 import { WEATHER_KINDS, type WeatherKind } from './sky.utils';
 
 /** What the owner chose about the sky, as it is stored (the store adds the setters). */

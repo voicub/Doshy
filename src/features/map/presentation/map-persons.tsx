@@ -2,8 +2,8 @@
 import { useMemo } from 'react';
 import { mapPeople, whereWord, type MapPerson } from '@/features/map/domain/map-people.utils';
 import { project, radiusPx } from '@/features/map/domain/map-view.utils';
-import { colorOf, letterOf, prefsOf } from '@/lib/presence';
-import { usePresence } from '@/lib/presenceStore';
+import { colorOf, letterOf, prefsOf } from '@/features/presence/domain/presence-settings.model';
+import { usePresence } from '@/features/presence/application/presence.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { MapCtx } from './map-view';
 import { useMapUi } from '@/features/map/application/map.store';

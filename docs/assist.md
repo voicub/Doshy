@@ -42,10 +42,16 @@ Errors you may see: Home Assistant refused the token; Assist or that agent is no
 
 ## For contributors
 
-- `src/lib/assist.ts`: pure rules (limits, `parseAssistRequest`, `parseConversation`, `parseAgents`, `offersAssist`, `conversationFor`, `changedEntities`). Node tests in `test/lib/assist.test.ts`.
-- `src/lib/server/haAssist.ts`: `processAssist` posts to HA `conversation/process` with a 60 s timeout and a 128 KiB cap; `assistHandler` does same-origin, guest-only, body cap (4096 bytes), token bucket.
-- `src/app/api/ha/assist/route.ts` (POST) uses `haFetchFor(req)` (per-home token) and calls `forgetStates()` after success so the next poll is fresh. `src/app/api/ha/assist/agents/route.ts` (GET) lists agents over the HA WebSocket (`conversation/agent/list`) plus HA's configured language.
-- `src/components/ui/CommandAssist.tsx` (hand-off, consent, conversation, change toast; calls `assertLive()` first), `AssistSettings.tsx`, `src/lib/assistStore.ts`, mounted from `CommandBox.tsx` and `DisplayPanel.tsx`.
+### Architecture
+
+Clean architecture, as in `docs/architecture.md`. Browser: `IAssistClient` (`agents(signal)`, `ask(request, signal)`, bound as `ASSIST_TYPES.Client`, implemented by `AssistHttpRepository`) and `IVoiceService` (`available()`, `listen()`, `speak()`, bound as `ASSIST_TYPES.Voice`, implemented by `VoiceService`) are registered in `assist.module.ts`. Server: `IAssistGateway` (`process`, `agents`; `ASSIST_TYPES.Gateway`) and `IAssistUseCase` (`ask`, `listAgents`; `ASSIST_TYPES.UseCase`) are registered in `assist.server.module.ts` together with the `SocketFactory` (the WebSocket class of the agent list) and the `Clock` of the token bucket, so tests inject both.
+
+### Files
+
+- `src/features/assist/domain/assist.utils.ts`: pure rules (limits, `parseAssistRequest`, `parseConversation`, `parseAgents`, `offersAssist`, `conversationFor`, `changedEntities`). `voice.utils.ts`: reading a recogniser event (`transcript`, `voiceProblem`). Interfaces `assist.repository.interface.ts` (the browser client), `assist.gateway.interface.ts`, `assist.usecase.interface.ts`, `voice.service.interface.ts`; symbols in `assist.types.ts`. Node tests in `test/features/assist/domain/`.
+- `src/features/assist/data/assist.gateway.ts`: `process` posts to HA `conversation/process` with a 60 s timeout and a 128 KiB cap (HTTP errors become `ha_auth`, `assist_missing`, `assist_failed`, `assist_bad_reply`); `agents` asks `conversation/agent/list` over the HA WebSocket plus HA's configured language. `assist.usecase.ts`: same-origin, guest-only, body cap (4096 bytes), token bucket (20), the plain error replies. Tested on fake gateways and a fake `IHomeAssistantService` (`test/features/assist/data/`).
+- `src/app/api/ha/assist/route.ts` (POST) and `src/app/api/ha/assist/agents/route.ts` (GET) are thin shells over `IAssistUseCase`; the POST calls the devices states gateway `forget()` after success so the next poll is fresh. The per-home token comes from `IHomeAssistantService`.
+- `src/features/assist/application/use-assist-conversation.ts` (hand-off, consent, conversation, 60 s wait with Cancel; resolves `IAssistClient`, whose `ask` calls `assertLive()` first), `assist-watch.utils.ts` (watches the normal polls for 10 s, toast and pulse), `assist.store.ts` (settings, persisted as `housey-assist`); presentation `command-assist.tsx` and `assist-settings.tsx`, mounted from `CommandBox.tsx` and `DisplayPanel.tsx`. `CommandBox.tsx` resolves `IVoiceService` for the microphone button.
 - Invariants: never send without a deliberate tap; `confirm: true` required server side; `assertLive()` before any write; no logging of text or tokens; stored settings re-checked by `cleanAssistSettings`.
 
 ## Not verified

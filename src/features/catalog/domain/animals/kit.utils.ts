@@ -1,9 +1,9 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
-import type { Bone, CritterSpec, Role } from '@/lib/critters';
+import type { Bone, CritterSpec, Role } from '@/features/ambient/domain/critters.utils';
 import type { V3 } from '@/core/utils/math-util.utils';
 import { b, bounds, cy, sp } from '@/features/catalog/domain/part-kit.utils';
 
-// Building blocks for animals: a rig collects parts and the bones that move them (src/lib/critters.ts), `limb` draws a round bar between two points,
+// Building blocks for animals: a rig collects parts and the bones that move them (src/features/ambient/domain/critters.utils.ts), `limb` draws a round bar between two points,
 // `animal` fits the footprint round the result. Left (L) is +x, right (R) is -x, front is +z.
 
 export const M = { m: true } as const;

@@ -233,7 +233,7 @@ Notes: `dashboard_id` stays nullable for SQLite reasons; the code treats NULL as
 | `src/features/plans/data/plans.datasource.ts` | every function takes `dashboardId` (`getPlan`, `getPlanRev`, `putPlan`, `listVersions`, `saveVersion(Of)`, `restoreVersion`, `prune`, `snapshot`); the 5-min throttle and 30+30 pruning apply per plan |
 | `src/lib/db/settings.ts` | allow key pattern `housey-plan.<id>` (still `^[a-z0-9._-]{1,64}$`); `deleteSettingsFor(id)` on purge |
 | `src/lib/db/info.ts` | per-plan counts/bytes |
-| `src/lib/server/curtainAutomation.ts` | `tick` reads `getPlan(db, defaultDashboardId(db))`; cache keyed by `{id, rev}` so changing the default invalidates it |
+| `src/features/appliances/data/curtain-automation.service.ts` | `tick` reads `getPlan(db, defaultDashboardId(db))`; cache keyed by `{id, rev}` so changing the default invalidates it |
 | `src/core/services/db/connection.utils.ts` | pre-migration safety copy; daily tick also calls `purge` |
 
 ### 4.3 Routes (clean cutover; `/api/db/plan*` deleted)
@@ -273,7 +273,7 @@ All keep `src/core/services/http/http.utils.ts` guards (same-origin, content typ
 - `test/core/services/db/migrations.registry.test.ts`: v3 fixture -> v4: counts equal, rev unchanged, plan JSON byte-identical (sha256 before/after), versions preserved, settings row renamed, `default_dashboard = 1`; v4 file refused by a v3 migrator list; safety copy exists.
 - `test/features/plans/data/dashboards.datasource.test.ts`: create/duplicate (copy is inside SQL, versions not copied), name uniqueness, limits, soft delete/undelete/purge, refuse default/last, order, thumb.
 - `test/features/plans/data/plans.datasource.test.ts`: existing cases parameterised by dashboard; throttle/prune per plan; conflict 409 per plan; two writers on separate connections.
-- `test/lib/server/curtainAutomation.test.ts`: reads default plan only; changing default invalidates the cache.
+- `test/features/appliances/data/curtain-automation.service.test.ts`: reads default plan only; changing default invalidates the cache.
 - `test/features/plans/domain/plan-merge.utils.test.ts` / new `src/lib/activePlan.test.ts`: resolution order, deleted-id fallback, refuse-switch-when-dirty, URL rewrite.
 - Backup: v3 `.db` and old `.housey` import -> 'Home'.
 

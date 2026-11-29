@@ -126,6 +126,75 @@ const SHARED_KERNEL = new Set([
   'src/features/floor-photo/presentation/floor-photo-look',
   'src/features/floor-photo/application/use-floor-photo',
   'src/features/floor-photo/application/use-photo-uv',
+  // scenes: running a scene (mobile actions and the command box call it), the scene icons, the run toast and the pinned scenes of a room (the mobile app and the room devices embed them)
+  'src/features/scenes/application/scenes-run.store',
+  'src/features/scenes/presentation/scene-icons',
+  'src/features/scenes/presentation/scene-toast',
+  'src/features/scenes/presentation/pinned-scenes',
+  // automations: the Make it do something button (device cards and link inspectors embed it) and the sheet's open state (scenes, the arrival scene and the command box open it)
+  'src/features/automations/presentation/make-it-button',
+  'src/features/automations/application/automation-ui.store',
+  // automations: the builder with a seeded draft (the advisor card turns a tip into an automation)
+  'src/features/automations/presentation/seeded-automation-builder',
+  // automations: the sheet's styles (am-preview, am-confirm, am-field) that the routine card's confirmation reuses
+  'src/features/automations/presentation/automation.css',
+  // routines: the routines chip other panels embed and the panel's open state (the dock, the palette and other panels ask for it)
+  'src/features/routines/presentation/routines-chip',
+  'src/features/routines/application/routines-ui.store',
+  // presence: who shows up in the home and how (the map, the mobile cards and the live bar read it), the People sheet switch and its styles (the live bar chips share people.css)
+  'src/features/presence/application/presence.store',
+  'src/features/presence/application/people-ui.store',
+  'src/features/presence/presentation/people.css',
+  // ambient: the particle stream (draughts, rain in, radiator heat), the dust motes of a lit room and the vacuum note of a device card
+  'src/features/ambient/presentation/stream',
+  'src/features/ambient/presentation/dust',
+  'src/features/ambient/presentation/vacuum-note',
+  // walkthrough: whether a first person walk is on (the scene, the roof and the storeys read it) and the start of a walk (the room rail and the inspector call it)
+  'src/features/walkthrough/application/walk.store',
+  // daylight: the previewed sun the live sky follows, the floor overlay the plan draws, and the god rays and light shafts the scene's post stack and openings draw
+  'src/features/daylight/application/daylight-preview.store',
+  'src/features/daylight/presentation/daylight-overlay',
+  'src/features/daylight/presentation/godrays',
+  'src/features/daylight/presentation/shafts',
+  // utilities: the pipe layer of the plan editor, and the alert banner's valve step and shut-off dialog
+  'src/features/utilities/presentation/utility-layer',
+  'src/features/utilities/presentation/utility-alert-step',
+  'src/features/utilities/presentation/utility-shutoff-dialog',
+  // alerts: the inbox (toast, open state, tabs) every feature posts to or toggles, the alert queue other surfaces read (the pipe layer, the command box) and the inbox chip the live bar and energy panel embed
+  'src/features/alerts/application/inbox.store',
+  'src/features/alerts/application/alerts.store',
+  'src/features/alerts/presentation/inbox-chip',
+  // anomaly: the home health scan the alert queue reads and the panel's open switch (the command box and the device cards ask for it)
+  'src/features/anomaly/application/anomaly.store',
+  'src/features/anomaly/application/health-ui.store',
+  // maintenance: the board's open state (the command box and the inbox toast open it)
+  'src/features/maintenance/application/maintenance-ui.store',
+  // appliances: the barometer the alert queue turns into a storm note, and its alert switch
+  'src/features/appliances/application/use-pressure',
+  'src/features/appliances/application/pressure-prefs.store',
+  // appliances: the pressure chips and settings (the live bars and the display panel embed them), the pressure card of a device, the entity pickers of the pressure and laundry links,
+  // the laundry card styles (the laundry chip, the room devices and the wash line share wash-data.css) and the dawn rule status the curtain inspector reads
+  'src/features/appliances/presentation/pressure-bits',
+  'src/features/appliances/presentation/pressure-settings',
+  'src/features/appliances/presentation/pressure-card',
+  'src/features/appliances/presentation/pressure-link-group',
+  'src/features/appliances/presentation/wash-link-group',
+  'src/features/appliances/presentation/wash-data.css',
+  'src/features/appliances/application/use-curtain-automation-status',
+  // energy: the saved energy sources, the live figures and today's totals (the mobile energy cards, the car's charge ring and the new mobile dashboard read them)
+  'src/features/energy/application/energy-sources.store',
+  'src/features/energy/application/use-energy',
+  'src/features/energy/application/use-energy-day',
+  // plan-editor: the energy flow the owner has selected or is drawing (the flow lines in the scene and the live views read it)
+  'src/features/plan-editor/application/flow-ui.store',
+  // live: the live figures per room, house and history (the room rail, the room floor tint, the energy views, the wall slides), the layer switch state the pipes layer follows, the scene layers the 3D levels draw, and the live bar styles the room rail shares
+  'src/features/live/application/live.store',
+  'src/features/live/application/live-layer.store',
+  'src/features/live/presentation/heat-map',
+  'src/features/live/presentation/live-layers',
+  'src/features/live/presentation/live.css',
+  // replay: whether a past moment is on screen (the valve dialog says why its controls are off); every write guard reads the gate in replay/domain
+  'src/features/replay/application/replay.store',
 ]);
 
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;

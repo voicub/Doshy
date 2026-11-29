@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Change } from '@/features/mobile/domain/mobile-presence.utils';
-import { fetchHistory } from '@/lib/stats';
+import { getInjection } from '@/core/di/container';
+import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
+import { LIVE_TYPES } from '@/features/live/domain/live.types';
 
 /** The window the timeline and the feed show. */
 export const PRESENCE_HOURS = 24;
@@ -19,14 +21,16 @@ function load(ids: string[]): Promise<Record<string, Change[]>> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < FRESH_MS) return hit.pending;
   // shared by every card that asks, so it carries no signal of its own: a card that leaves just ignores the answer
-  const pending = fetchHistory(ids, PRESENCE_HOURS).then((res) => {
-    const out: Record<string, Change[]> = {};
-    for (const id of ids) {
-      const s = res.series[id];
-      out[id] = s?.kind === 'state' ? s.changes : [];
-    }
-    return out;
-  });
+  const pending = getInjection<IHistoryRepository>(LIVE_TYPES.HistoryRepository)
+    .fetchHistory(ids, PRESENCE_HOURS)
+    .then((res) => {
+      const out: Record<string, Change[]> = {};
+      for (const id of ids) {
+        const s = res.series[id];
+        out[id] = s?.kind === 'state' ? s.changes : [];
+      }
+      return out;
+    });
   cache.set(key, { at: Date.now(), pending });
   pending.catch(() => cache.delete(key));
   return pending;

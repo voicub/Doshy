@@ -1,10 +1,10 @@
 "use client";
 import type { HAState } from "@/features/devices/domain/ha-state.model";
 import type { Plan } from "@/features/plans/domain/plan.model";
-import { useAutomationUi } from "./automationUi";
+import { useAutomationUi } from "@/features/automations/application/automation-ui.store";
 import type { Cmd } from "./paletteCommands";
-import { runScene } from "./scenesRun";
-import { useRoutinesUi } from "./routinesUi";
+import { runScene } from "@/features/scenes/application/scenes-run.store";
+import { useRoutinesUi } from "@/features/routines/application/routines-ui.store";
 import { useArrivalUi } from "./arrivalUi";
 
 /** The palette entries of this feature: ask in plain words, open Scenes, run each scene, open the automations. `ask` narrows the palette to the command box. */

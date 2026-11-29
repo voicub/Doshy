@@ -1,11 +1,11 @@
 export type Pt = { x: number; y: number };
-import type { Scene } from '@/lib/scenes';
+import type { Scene } from '@/features/scenes/domain/scenes.utils';
 import type { Choreography } from '@/lib/arrival';
 import type { FloorPhoto } from '@/features/floor-photo/domain/floor-photo.model';
 import type { MaterialRef } from '@/features/polyhaven/domain/material-ref.utils';
 import type { Annotation, Trace } from './design-types.model';
-import type { Maintenance } from '@/lib/maintenance';
-import type { UtilityLine } from '@/lib/utilities';
+import type { Maintenance } from '@/features/maintenance/domain/maintenance.utils';
+import type { UtilityLine } from '@/features/utilities/domain/utilities.utils';
 import type { MdiIcon } from '@/features/mdi-icons/domain/mdi.utils';
 import type { Site } from '@/features/site/domain/site.model';
 /**
@@ -305,12 +305,12 @@ export type Plan = {
   site?: Site; // where the plan stands on Earth and which real surroundings to draw (src/features/site/domain/site.model.ts); absent = no surroundings
   flows?: Flow[];
   added?: string[]; // keys of src/features/catalog/domain/additions.utils.ts already merged into this plan
-  scenes?: Scene[]; // named sets of device targets, run from the HUD (src/lib/scenes.ts)
+  scenes?: Scene[]; // named sets of device targets, run from the HUD (src/features/scenes/domain/scenes.utils.ts)
   choreographies?: Choreography[]; // arrival and departure choreographies: lights that welcome you home, what goodbye switches off (src/lib/arrival.ts); never in a guest link
   annotations?: Annotation[]; // notes, arrows, dimension lines and zones to remember (src/features/plan-editor/domain/annotations.utils.ts)
   trace?: Trace; // a floor plan image shown under the plan to trace over (src/features/trace/domain/trace.utils.ts)
-  maintenance?: Maintenance; // recurring upkeep tasks and what was snoozed on the maintenance board (src/lib/maintenance.ts); never in a guest link
-  utilities?: UtilityLine[]; // drawn water, gas, drain and heating pipes, traced from a leak or gas alarm to the valve that stops them (src/lib/utilities.ts)
+  maintenance?: Maintenance; // recurring upkeep tasks and what was snoozed on the maintenance board (src/features/maintenance/domain/maintenance.utils.ts); never in a guest link
+  utilities?: UtilityLine[]; // drawn water, gas, drain and heating pipes, traced from a leak or gas alarm to the valve that stops them (src/features/utilities/domain/utilities.utils.ts)
   icons?: Record<string, MdiIcon>; // Material Design icons chosen by hand for devices (`item.params.icon` = `mdi:name`), kept so the plan shows them offline and in guest links (src/features/mdi-icons/domain/mdi-plan.utils.ts)
 };
 

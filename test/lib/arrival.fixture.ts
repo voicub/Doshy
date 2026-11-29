@@ -2,7 +2,7 @@
 // A front door in the west wall of the hall, a living room east of the hall, a kitchen east of that, and a study south of the hall that is NOT connected to the hall: its only door
 // opens into the living room. So the study is close on the map and far on foot. Garden lamps stand west of the front door. Coordinates are plan metres.
 import type { HAState } from "@/features/devices/domain/ha-state.model";
-import { STATES as BASE } from "./scene.fixture";
+import { STATES as BASE } from "@test/features/scenes/domain/scene.fixture";
 import type { Item, Opening, Plan, Room, Wall } from "@/features/plans/domain/plan.model";
 
 const room = (id: string, name: string, x: number, y: number, w: number, h: number): Room => ({ id, name, x, y, w, h, color: "#888888", floor: "wood" });

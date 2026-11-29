@@ -11,7 +11,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react';
 import type { CSSProperties } from 'react';
-import { formatPower } from '@/lib/flows';
+import { formatPower } from '@/features/energy/domain/flows.utils';
 import {
   edgeLook,
   layoutOf,

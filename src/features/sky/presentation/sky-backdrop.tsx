@@ -23,7 +23,7 @@ import {
   type IUniform,
   type WebGLRenderer,
 } from 'three';
-import { usePreviewSky } from '@/lib/daylightPreview';
+import { usePreviewSky } from '@/features/daylight/application/daylight-preview.store';
 import { useNightSky } from '@/features/sky/application/use-night-sky';
 import { useKnobs } from '@/core/lib/quality.store';
 import {

@@ -1,8 +1,8 @@
 // What the mobile Energy flow card draws: the nodes (solar, grid, battery, home, car) with their live watts, which way power runs between them,
 // where each sits in the diagram and how a line of a given power looks (thickness, dot gap, speed), plus the self-sufficiency figure, the supply / use
-// breakdown for the bar variant and today's bars. All the numbers come from src/lib/energy.ts (the same model as the 3D lines); this adds only the layout
+// breakdown for the bar variant and today's bars. All the numbers come from src/features/energy/domain/energy.utils.ts (the same model as the 3D lines); this adds only the layout
 // and the words. Pure: no React, no Home Assistant.
-import { carSoc } from '@/lib/energyCar';
+import { carSoc } from '@/features/energy/domain/energy-car.utils';
 import {
   ENERGY_COLORS,
   batteryState,
@@ -13,8 +13,8 @@ import {
   type EnergySources,
   type EStates,
   type SourceKey,
-} from '@/lib/energy';
-import { TONE_COLOR, formatPower, intensity, isIdle } from '@/lib/flows';
+} from '@/features/energy/domain/energy.utils';
+import { TONE_COLOR, formatPower, intensity, isIdle } from '@/features/energy/domain/flows.utils';
 
 export type NodeId = SourceKey | 'home';
 

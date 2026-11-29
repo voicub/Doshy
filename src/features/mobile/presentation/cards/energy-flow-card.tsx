@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import Sparkline, { useSeries } from '@/components/ui/Sparkline';
-import { energyNow, formatCost, hasLiveSources } from '@/lib/energy';
-import { evCar } from '@/lib/energyLayout';
+import { energyNow, formatCost, hasLiveSources } from '@/features/energy/domain/energy.utils';
+import { evCar } from '@/features/energy/domain/energy-layout.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {
   breakdown,
@@ -13,8 +13,8 @@ import {
 } from '@/features/mobile/domain/mobile-energy.utils';
 import { smartEnergySources } from '@/features/mobile/domain/mobile-smart.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useEnergyNow, useEnergySources } from '@/lib/useEnergy';
-import { useEnergyDay } from '@/lib/useEnergyDay';
+import { useEnergyNow, useEnergySources } from '@/features/energy/application/use-energy';
+import { useEnergyDay } from '@/features/energy/application/use-energy-day';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { useMotionLevel } from '@/features/mobile/presentation/motion.context';
 import { Empty } from '@/features/mobile/presentation/tile';

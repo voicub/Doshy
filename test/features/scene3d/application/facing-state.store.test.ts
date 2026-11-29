@@ -8,7 +8,7 @@ vi.mock('@/features/plans/application/plans.store', async () => {
   const { create } = await import('zustand');
   return { useStore: create(() => ({ plan: {}, cutaway: false })) };
 });
-vi.mock('@/lib/walkStore', () => ({ useWalking: () => false }));
+vi.mock('@/features/walkthrough/application/walk.store', () => ({ useWalking: () => false }));
 
 const square = makePlan({
   rooms: [makeRoom({ id: 'A', x: 0, y: 0, w: 4, h: 4 })],

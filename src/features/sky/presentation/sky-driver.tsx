@@ -15,7 +15,7 @@ import type { OrbitControls } from 'three-stdlib';
 import type { SkyState } from '@/features/sky/domain/sky.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useSky } from '@/features/sky/application/use-sky';
-import { usePreviewSky } from '@/lib/daylightPreview';
+import { usePreviewSky } from '@/features/daylight/application/daylight-preview.store';
 import { blendLook } from '@/features/scene3d/domain/look.utils';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
@@ -269,7 +269,7 @@ export default function SkyDriver({
   backdrop: string;
   sky: boolean;
 }) {
-  const sky = usePreviewSky(useSky()); // the day-lighting panel's sun while it is open (src/lib/daylightPreview.ts), else the real sky
+  const sky = usePreviewSky(useSky()); // the day-lighting panel's sun while it is open (src/features/daylight/application/daylight-preview.store.ts), else the real sky
   const target = useRef(sky);
   target.current = sky;
   const weather = useMemo(() => weatherTargets(sky), [sky]); // once per sky change, not once per frame

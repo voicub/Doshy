@@ -1,14 +1,14 @@
 'use client';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { BEHAVIOUR } from '@/features/ambient/domain/critter-behaviour.constants';
 import {
-  BEHAVIOUR,
   ROAM_MAX,
   SCALE_MAX,
   SCALE_MIN,
   coatSwatches,
   critterParams,
   type Pose,
-} from '@/lib/critters';
+} from '@/features/ambient/domain/critters.utils';
 import { clamp } from '@/core/utils/math-util.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';

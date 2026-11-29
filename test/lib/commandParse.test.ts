@@ -1,9 +1,9 @@
 import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { parseCommand, type CommandContext, type Reply } from "@/lib/commandParse";
-import { contacts, sceneDevices } from "@/lib/sceneDevices";
-import { PLAN, STATES } from "./scene.fixture";
-import { checkBatch } from "@/lib/sceneRun";
+import { contacts, sceneDevices } from "@/features/scenes/domain/scene-devices.utils";
+import { PLAN, STATES } from "@test/features/scenes/domain/scene.fixture";
+import { checkBatch } from "@/features/scenes/domain/scene-run.utils";
 import type { HAState } from "@/features/devices/domain/ha-state.model";
 
 const ctx = (over: Partial<CommandContext> = {}, states: Record<string, HAState> = STATES): CommandContext => ({

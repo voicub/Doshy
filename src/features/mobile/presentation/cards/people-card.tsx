@@ -6,8 +6,8 @@ import {
   sinceWords,
   type PresencePerson,
 } from '@/features/mobile/domain/mobile-presence.utils';
-import { colorOf, letterOf, prefsOf } from '@/lib/presence';
-import { usePresence } from '@/lib/presenceStore';
+import { colorOf, letterOf, prefsOf } from '@/features/presence/domain/presence-settings.model';
+import { usePresence } from '@/features/presence/application/presence.store';
 import {
   cardEntities,
   initials,

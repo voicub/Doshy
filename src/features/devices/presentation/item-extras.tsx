@@ -17,7 +17,7 @@ import { openDevice, type DeviceGesture } from './item-gesture.utils';
 import { useLevel } from '@/features/scene3d/application/use-level';
 import { SHADOW_MAP } from '@/features/scene3d/domain/point-shadow.utils';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
-import Stream, { type StreamDrive, type StreamShape } from '@/components/scene/Stream';
+import Stream, { type StreamDrive, type StreamShape } from '@/features/ambient/presentation/stream';
 import type { ItemFrame } from '@/features/devices/domain/item-frame.model';
 
 /** A device reporting one of these is an alert: never folded into a cluster, always on top. */

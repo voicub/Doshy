@@ -4,22 +4,26 @@ import { arrivalStepsOf, choreographyOf, duplicateChoreography, MAX_CHOREOGRAPHI
 import { defaultEntrance } from "@/lib/arrivalOrder";
 import { useArrivalPreview } from "@/lib/arrivalPreview";
 import { choreographyRecipe } from "@/lib/automationsArrival";
-import { automationId, buildAutomation, describeRecipe, toYaml, validateRecipe } from "@/lib/automations";
-import { automationChoices } from "@/lib/automationChoices";
+import { automationId, buildAutomation, describeRecipe, toYaml, validateRecipe } from "@/features/automations/domain/automations.utils";
+import { automationChoices } from "@/features/automations/domain/automation-choices.utils";
 import { errorMessage } from "@/core/utils/guards.utils";
 import { onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
-import { createAutomation, loadAutomations } from "@/lib/sceneApi";
-import { sceneDevices } from "@/lib/sceneDevices";
-import { NAME_MAX } from "@/lib/scenes";
+import { getInjection } from "@/core/di/container";
+import type { IAutomationsClient } from "@/features/automations/domain/automations.http.repository.interface";
+import { AUTOMATIONS_TYPES } from "@/features/automations/domain/automations.types";
+import { sceneDevices } from "@/features/scenes/domain/scene-devices.utils";
+import { NAME_MAX } from "@/features/scenes/domain/scenes.utils";
 import { useStore } from "@/features/plans/application/plans.store";
 import type { Plan } from "@/features/plans/domain/plan.model";
 import { uid } from "@/core/utils/uid.utils";
 import { ArrivalNumber, ArrivalSelect, ArrivalToggle, GoodbyeFields, WelcomeFields } from "./ArrivalFields";
 import { useArrivalUi } from "./arrivalUi";
-import { useAutomationUi } from "./automationUi";
+import { useAutomationUi } from "@/features/automations/application/automation-ui.store";
 import useRestoreFocus from "@/core/hooks/use-restore-focus";
-import "./automation.css";
+import "@/features/automations/presentation/automation.css";
 import "./arrival.css";
+
+const client = getInjection<IAutomationsClient>(AUTOMATIONS_TYPES.Client);
 
 function blank(kind: Choreography["kind"], plan: Plan): Choreography {
   const states = useStore.getState().states;
@@ -63,7 +67,7 @@ export default function ArrivalSheet() {
   useEffect(() => {
     dialog.current?.showModal();
     let alive = true;
-    void loadAutomations().then((data) => { if (alive) setNotify(data.notify); }, (e: unknown) => { if (alive) setLoadError(errorMessage(e)); });
+    void client.loadAutomations().then((data) => { if (alive) setNotify(data.notify); }, (e: unknown) => { if (alive) setLoadError(errorMessage(e)); });
     const unsubscribe = onHomeChange(close);
     return () => { alive = false; unsubscribe(); useArrivalPreview.getState().stop(); };
   }, [close]);
@@ -74,7 +78,7 @@ export default function ArrivalSheet() {
     if (!checked.ok || !fieldsValid || !confirming) return;
     setBusy(true); setError(null);
     try {
-      await createAutomation(checked.recipe);
+      await client.createAutomation(checked.recipe);
       setMessage("Created in Home Assistant. It works even with this browser closed.");
       setConfirming(false);
     } catch (e) { setError(errorMessage(e)); setConfirming(false); }

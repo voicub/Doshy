@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useAlerts } from "@/lib/alertsStore";
+import { useAlerts } from "@/features/alerts/application/alerts.store";
 import { createIdle, type Idle } from "@/core/utils/idle.utils";
 import { dueAt, showsScene, slideKey, start, step, tourRooms, type Cursor, type RotationInput, type Slide } from "@/features/plan-editor/domain/rotation.utils";
 import { useStore } from "@/features/plans/application/plans.store";
@@ -12,7 +12,7 @@ import { useSky } from "@/features/sky/application/use-sky";
 import { useReducedMotion } from "@/core/hooks/use-reduced-motion";
 import { AlertSlide, ClockSlide, HouseSlide, SceneCaption } from "./wall/WallSlides";
 import { SkyTonight } from "@/features/sky/presentation/sky-chart";
-import { AdvisorToday } from "./ui/AdvisorToday";
+import { AdvisorToday } from "@/features/advisor/presentation/advisor-today";
 import "./wall/wallDisplay.css";
 
 const CARD_DIM_SHARE = 0.5;

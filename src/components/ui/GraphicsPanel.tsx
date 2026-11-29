@@ -1,6 +1,6 @@
 'use client';
 import { gpuName } from '@/core/lib/device-class.utils';
-import { useAmbient } from '@/lib/ambientSettings';
+import { useAmbient } from '@/features/ambient/application/ambient-settings.store';
 import {
   knobsFor,
   knobsOf,
@@ -10,7 +10,7 @@ import {
   useQuality,
   type QualityChoice,
 } from '@/core/lib/quality.store';
-import { GODRAYS_CHOICES, GODRAYS_LABEL, type GodraysChoice } from '@/lib/godrays';
+import { GODRAYS_CHOICES, GODRAYS_LABEL, type GodraysChoice } from '@/core/lib/godrays.utils';
 import { useGraphicsNotice } from './graphicsUi';
 import HudPanel from '@/core/components/ui/hud-panel';
 import HdriPicker from '@/features/polyhaven/presentation/hdri-picker';

@@ -1,13 +1,13 @@
 // The command box's brain: typed words in, "what I understood" out. Deterministic and offline: synonyms, fuzzy room names, numbers and percents, no model and no network.
 // It never sends anything: it returns the service calls it would make (or an answer, a question back, or a refusal) and the box asks for a confirmation first.
-// Every call passes the same validation as the server (src/lib/sceneRun.ts), so nothing outside the allowlist can come out. Pure.
+// Every call passes the same validation as the server (src/features/scenes/domain/scene-run.utils.ts), so nothing outside the allowlist can come out. Pure.
 import { answerContacts, answerState, answerTemperature, isKindWord, type Scope } from "./commandAnswer";
 import { findRooms, wholeHome, type RoomRef } from "./commandRooms";
 import { amountOf, FILLER, KIND_NOUN, kindsIn, normalise, onOffOf, pluralise, sameWord, stem, wordsOf, type Amount } from "./commandWords";
 import type { HAState } from "@/features/devices/domain/ha-state.model";
-import type { Contact, DeviceKind, SceneDevice } from "./sceneDevices";
-import { checkBatch } from "./sceneRun";
-import { inBatches, sceneActions, type SceneAction, type SceneStep } from "./scenes";
+import type { Contact, DeviceKind, SceneDevice } from "@/features/scenes/domain/scene-devices.utils";
+import { checkBatch } from "@/features/scenes/domain/scene-run.utils";
+import { inBatches, sceneActions, type SceneAction, type SceneStep } from "@/features/scenes/domain/scenes.utils";
 
 export type CommandContext = {
   /** The plan's own rooms (alcoves count with their host). `tempEntity` is the room's temperature sensor, when it has one. */

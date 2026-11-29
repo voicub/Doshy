@@ -1,7 +1,7 @@
 // Pure helpers behind the Surroundings panel and the Plan-mode map underlay: reading coordinates people paste, nudging and dragging the
 // alignment, turning the plan, and keeping `plan.site` valid. No DOM.
 import { planToSite, validLatLon, type LatLon } from './geo.utils';
-import { commitPlan, type HistoryState } from '@/lib/history';
+import { commitPlan, type HistoryState } from '@/features/plans/domain/plan-history.utils';
 import type { SiteCity } from './site-city.model';
 import {
   SITE_RADIUS,

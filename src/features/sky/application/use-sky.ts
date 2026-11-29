@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { readInputs, type SkyInputs } from '@/lib/liveSky';
+import { readInputs, type SkyInputs } from '@/features/sky/domain/live-sky.utils';
 import { skyFromInputs, type SkyState } from '@/features/sky/domain/sky.utils';
 import { useSkySettings } from './sky-settings.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { dateOfDay } from '@/features/vegetation/domain/season-year.utils';
 import { useSeasonPreview } from '@/features/vegetation/application/season-preview.store';
-import { usePressure } from '@/lib/usePressure';
+import { usePressure } from '@/features/appliances/application/use-pressure';
 
 // Many components call useSky for the same states object: read it once, not once per component.
 let last: { states: Record<string, HAState>; choice: string; inputs: SkyInputs } | null = null;

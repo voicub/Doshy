@@ -51,7 +51,12 @@ With **reduced motion** on, nobody walks, grows in, bobs or sways at any tier. S
 
 ## For developers
 
-- Pure logic with tests: `src/lib/presence.ts` (settings validation, name and area matching, sensor discovery, the home/away and room answer, last known room), `src/lib/presenceWalk.ts` (standing spots and walks on the vacuum floor grid, `src/lib/vacuumPath.ts`). Tests: `test/lib/presence.test.ts`, `test/lib/presenceWalk.test.ts`.
-- `src/lib/presenceStore.ts` (persisted zustand store), `src/lib/presenceHooks.ts` (`usePresenceView`: the answer for everybody, a new array only when something changed).
-- 3D: `src/components/scene/PresenceAvatars.tsx` (placement, one floor grid per storey), `PresenceAvatar.tsx` (one person; moves its group from `useFrame` and calls `keepAlive` only during a walk or grow-in), `presenceFigure.ts` (shared geometry). The letter is a declutter marker (`kind="badge"`).
-- UI: `src/components/ui/PeopleSheet.tsx` (lazy, opened through `peopleUi.ts`), `PeopleSwitch.tsx` (the Display row), the chips in `LiveBarParts.tsx`; styles in `people.css` and `src/components/scene/presence.css`.
+The feature lives in `src/features/presence/` (layers as in `docs/architecture.md`). There is no server code and no I/O of its own: the settings persist through the core `dbStorage` like the other display settings, everything else is plain functions and components.
+
+- `domain/presence-settings.model.ts`: the stored shape (`PresenceSettings`, `PersonPrefs`), its sanitiser (`parseSettings`, anything unreadable gives the defaults), the palette and the default colour and letter (`colorOf`, `letterOf`).
+- `domain/presence.utils.ts`: who exists (`peopleOf`), name and area matching, sensor discovery, the home/away and room answer (`resolveAll`), last known room (`rememberRooms`). `domain/presence-walk.utils.ts`: standing spots and walks on the vacuum floor grid (`src/features/ambient/domain/vacuum-grid.utils.ts`, `vacuum-search.utils.ts`).
+- `application/presence.store.ts`: persisted zustand store `usePresence` (`housey-presence`, version 1). `application/use-presence-view.ts`: `usePresenceView`, the answer for everybody, a new array only when something changed. `application/people-ui.store.ts`: whether the People sheet is open.
+- 3D: `presentation/presence-avatars.tsx` (placement, one floor grid per storey), `presence-avatar.tsx` (one person; moves its group from `useFrame` and calls `keepAlive` only during a walk or grow-in, no DI in the frame loop), `presence-figure.utils.ts` (shared geometry). The letter is a declutter marker (`kind="badge"`).
+- UI: `presentation/people.sheet.tsx` (lazy, opened through `people-ui.store.ts`), `people-switch.tsx` (the Display row), the chips in the live bar (`src/features/live/presentation/live-bar-parts.tsx`); styles in `people.css` and `presence-avatar.css`.
+- Other features read the settings through `presence.store`, `people-ui.store` and `people.css` (shared kernel entries in `scripts/arch/eslint-plugin.mjs`): the map, the mobile people and presence cards, the live bar.
+- Tests: `test/features/presence/domain/` (`presence.utils`, `presence-settings.model`, `presence-walk.utils`), `test/features/presence/application/` (`presence.store` on a stubbed `dbStorage`, `people-ui.store`).

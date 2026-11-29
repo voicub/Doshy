@@ -804,7 +804,7 @@ export const HOME_LIVING: Record<string, Def> = {
     ],
   },
 
-  // curtain rule: the sheer and velvet panels keep their order, size and place (partEffects/lib/curtain.ts); rings are appended at the end
+  // curtain rule: the sheer and velvet panels keep their order, size and place (partEffects, src/features/appliances/domain/curtain.utils.ts); rings are appended at the end
   lv_sheer_curtain_door: {
     label: 'Sheer curtain with grey velvet side panels',
     brand: 'Generic',

@@ -7,18 +7,18 @@ import {
 } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { fmtRh, fmtTemp, sinceLabel, type RoomLive } from '@/lib/live';
+import { fmtRh, fmtTemp, sinceLabel, type RoomLive } from '@/features/live/domain/live.utils';
 import { levelIdOf, sortedLevels } from '@/features/plans/domain/levels.utils';
-import { walkHere } from '@/lib/walkStore';
+import { walkHere } from '@/features/walkthrough/application/walk.store';
 import { openOpenings } from '@/features/plans/domain/openings.utils';
 import { lightInfo, rgbCss } from '@/lib/light';
 import { roomSummary, type RoomSummary } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useLiveRooms } from '@/lib/useLive';
+import { useLiveRooms } from '@/features/live/application/live.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import './room-rail.css';
-import '@/components/ui/live.css';
+import '@/features/live/presentation/live.css';
 import './room-isolate.css';
 
 const MAX_BARS = 8;

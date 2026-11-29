@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import golden from '@/features/catalog/domain/catalog-bounds-golden.json' with { type: 'json' };
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
-import { dialAngle, entityHpa, type PressureEntity } from '@/lib/pressure';
-import { createReplayer, parseReplay } from '@/lib/timeline';
+import {
+  dialAngle,
+  entityHpa,
+  type PressureEntity,
+} from '@/features/appliances/domain/pressure.utils';
+import { createReplayer, parseReplay } from '@/features/replay/domain/timeline.utils';
 
 const sensor = (state: string, unit = 'hPa'): PressureEntity => ({
   entity_id: 'sensor.atmospheric_pressure',

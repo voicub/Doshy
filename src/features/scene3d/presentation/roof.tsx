@@ -12,7 +12,7 @@ import type { Surface } from '@/features/plans/domain/shell-look.utils';
 import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
 import { useLevel } from '@/features/scene3d/application/use-level';
 import { isolationOf } from '@/features/plans/domain/room-isolate.utils';
-import { useWalking } from '@/lib/walkStore';
+import { useWalking } from '@/features/walkthrough/application/walk.store';
 
 const FADE_RATE = 5; // the roof lifts off / settles onto the wall tops, like the storeys do
 const HIDE_BELOW = 0.02;

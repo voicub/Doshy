@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
-import { toggleReplay, useReplay } from '@/lib/replay';
+import { toggleReplay, useReplay } from './replay.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 

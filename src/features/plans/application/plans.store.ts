@@ -15,13 +15,20 @@ import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { currentHome, homeKnown, onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { mergeStates } from '@/lib/statesMerge';
-import { isReplaying, rememberPoll } from '@/lib/replayGate';
+import { isReplaying, rememberPoll } from '@/features/replay/domain/replay-gate.utils';
 import { onGuestPage } from '@/lib/guestMode';
 import { bindEditHistory } from '@/core/services/edit-history/edit-history.runtime';
 import { singleFlight } from '@/core/utils/single-flight.utils';
 import { createChangeOnlyStorage } from '@/core/lib/persist-stable.store';
 import { FLOOR_COLORS } from '@/lib/palette';
-import { beginEdit, commitPlan, endEdit, keepSel, redoStep, undoStep } from '@/lib/history';
+import {
+  beginEdit,
+  commitPlan,
+  endEdit,
+  keepSel,
+  redoStep,
+  undoStep,
+} from '@/features/plans/domain/plan-history.utils';
 import {
   addLevelTo,
   removeLevelFrom,
@@ -38,7 +45,12 @@ import {
 } from '@/features/plan-editor/domain/plan-ops-room-shape.utils';
 import { moveRoomWithContents } from '@/features/plan-editor/domain/plan-ops-room-move.utils';
 import { resizeWall } from '@/features/plan-editor/domain/plan-ops-walls.utils';
-import { addFlowTo, dropOrphanFlows, patchFlowIn, removeFlowFrom } from '@/lib/flows';
+import {
+  addFlowTo,
+  dropOrphanFlows,
+  patchFlowIn,
+  removeFlowFrom,
+} from '@/features/energy/domain/flows.utils';
 import { applyAdditions } from '@/features/catalog/domain/additions.utils';
 import { STARTER_VERSION, starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
@@ -93,12 +105,17 @@ import {
 } from '@/features/garden/domain/ground.utils';
 import { uid } from '@/core/utils/uid.utils';
 import { setSiteIn, withSite, type SitePatch } from '@/features/site/domain/site-ui.utils';
-import { withScenes } from '@/lib/scenes';
+import { withScenes } from '@/features/scenes/domain/scenes.utils';
 import { withChoreographies } from '@/lib/arrival';
 import { withMdiIcons } from '@/features/mdi-icons/domain/mdi-plan.utils';
 import { withDesign } from '@/features/plans/domain/design-fields.utils';
 import { placedHeight } from '@/features/plans/domain/voids.utils';
-import { addLine, patchLine, removeLine, type UtilityLine } from '@/lib/utilities';
+import {
+  addLine,
+  patchLine,
+  removeLine,
+  type UtilityLine,
+} from '@/features/utilities/domain/utilities.utils';
 
 const statesRepository = () => getInjection<IHaStatesRepository>(DEVICES_TYPES.StatesRepository);
 

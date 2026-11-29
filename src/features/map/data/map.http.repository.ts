@@ -17,7 +17,7 @@ import {
   type ZonesReply,
 } from '@/features/map/domain/map-zones.utils';
 import { haFetch } from '@/core/services/home-assistant/ha-home.utils';
-import { assertLive } from '@/lib/replayGate';
+import { assertLive } from '@/features/replay/domain/replay-gate.utils';
 import type { TileLayer } from '@/features/site/domain/site-tiles.utils';
 
 const UNREACHABLE = 'Doshy could not be reached. Check the connection and try again.';

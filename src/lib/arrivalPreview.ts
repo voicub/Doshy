@@ -4,8 +4,8 @@ import type { ArrivalStep } from "./arrival";
 import { previewStates, previewTimes } from "./arrivalPlay";
 import type { HAState } from "@/features/devices/domain/ha-state.model";
 import { onHomeChange } from "@/core/services/home-assistant/ha-home.utils";
-import { useReplay } from "./replay";
-import { isReplaying, setReplaying, takeLatestPoll } from "./replayGate";
+import { useReplay } from "@/features/replay/application/replay.store";
+import { isReplaying, setReplaying, takeLatestPoll } from "@/features/replay/domain/replay-gate.utils";
 import { mergeStates } from "./statesMerge";
 import { useStore } from "@/features/plans/application/plans.store";
 

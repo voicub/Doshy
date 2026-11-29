@@ -1,9 +1,11 @@
 'use client';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
-import { washdataOf, washProvides, washView, wordsOf } from '@/lib/washdata';
+import { washdataOf } from '@/features/appliances/domain/washdata.utils';
+import { washProvides, wordsOf } from '@/features/appliances/domain/wash-words.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
-import '@/components/ui/washData.css';
+import '@/features/appliances/presentation/wash-data.css';
 
 /** "WashData: Washing Machine", its state now, what linking it gives (little chips), and whether to say so when a cycle finishes (item.params.washNotify, on unless switched off). */
 export default function WashLine({ item }: { item: Item }) {

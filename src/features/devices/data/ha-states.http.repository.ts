@@ -6,7 +6,7 @@ import { noteStaleAnswer } from '@/features/offline/domain/offline-status.utils'
 import { cachedAtOf } from '@/core/services/http/stale-answer.utils';
 import type { HAState, ServiceCall } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
-import { assertLive } from '@/lib/replayGate';
+import { assertLive } from '@/features/replay/domain/replay-gate.utils';
 
 /** The refusal Home Assistant (or our server) gave, as a plain sentence. */
 async function failure(res: Response): Promise<Error> {

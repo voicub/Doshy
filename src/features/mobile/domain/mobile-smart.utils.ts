@@ -2,8 +2,8 @@
 // temperature gauge") and this module picks the entities for it from the live states and the owner's energy sources; the viewer uses the same picks for a graph,
 // gauge, stat or sensors card that has nothing picked. Never invents an entity: no match gives null. Pure: no React, no Home Assistant; deterministic (the same
 // states always give the same picks, in the same order).
-import type { EnergySources } from '@/lib/energy';
-import type { EnergyGuess } from '@/lib/energyPrefs';
+import type { EnergySources } from '@/features/energy/domain/energy.utils';
+import type { EnergyGuess } from '@/features/energy/domain/energy-prefs.utils';
 import type { MobileCard, MobileOption } from './mobile-dashboard.model';
 
 /** The bits of a Home Assistant state this module reads (a `HAState` fits). */

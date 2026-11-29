@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { fetchHistory } from '@/lib/stats';
+import { getInjection } from '@/core/di/container';
+import type { IHistoryRepository } from '@/features/live/domain/history.repository.interface';
+import { LIVE_TYPES } from '@/features/live/domain/live.types';
 
 export type Line = { t: number[]; v: number[] };
 
@@ -13,7 +15,7 @@ export function useSeries(entities: string[], hours: number): Record<string, Lin
     const ctl = new AbortController();
     const load = async () => {
       try {
-        const r = await fetchHistory(key.split(','), hours, { points: 60, signal: ctl.signal });
+        const r = await getInjection<IHistoryRepository>(LIVE_TYPES.HistoryRepository).fetchHistory(key.split(','), hours, { points: 60, signal: ctl.signal });
         const next: Record<string, Line> = {};
         for (const [id, s] of Object.entries(r.series))
           if (s.kind === 'num' && s.v.length > 1) next[id] = { t: s.t, v: s.v };

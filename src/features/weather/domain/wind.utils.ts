@@ -1,4 +1,4 @@
-import type { RawStates } from '@/lib/liveSky';
+import type { RawStates } from '@/features/sky/domain/live-sky.utils';
 
 /** Beaufort scale: lower bound (m/s) and the plain name of each force 0..12. */
 const BEAUFORT: [number, string][] = [

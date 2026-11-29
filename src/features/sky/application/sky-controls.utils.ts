@@ -1,4 +1,9 @@
-import { REAL_PINS, followsReality, pinsWhenOff, type SkyPins } from '@/lib/liveSky';
+import {
+  REAL_PINS,
+  followsReality,
+  pinsWhenOff,
+  type SkyPins,
+} from '@/features/sky/domain/live-sky.utils';
 import { WEATHER_KINDS, type SkyState, type WeatherKind } from '@/features/sky/domain/sky.utils';
 import { useSkySettings } from './sky-settings.store';
 import type { TimeOfDay } from '@/features/plans/domain/plan-view-state.model';

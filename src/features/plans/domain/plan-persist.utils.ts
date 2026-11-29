@@ -1,5 +1,5 @@
 import { withChoreographies } from '@/lib/arrival';
-import { withScenes } from '@/lib/scenes';
+import { withScenes } from '@/features/scenes/domain/scenes.utils';
 import { withSite } from '@/features/site/domain/site-ui.utils';
 import { withOpeningDims } from './geometry.utils';
 import { withDesign } from './design-fields.utils';

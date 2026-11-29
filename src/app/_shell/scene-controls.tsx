@@ -1,13 +1,13 @@
 "use client";
 import { ClockCounterClockwiseIcon, FilmSlateIcon } from "@phosphor-icons/react";
-import { toggleReplay, useReplay } from "@/lib/replay";
+import { toggleReplay, useReplay } from "@/features/replay/application/replay.store";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import Segmented from "@/core/components/ui/segmented";
 import type { Environment } from "@/features/plans/domain/plan-view-state.model";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useDeclutter } from "@/features/scene3d/application/declutter-state.store";
 import LevelViewToggle from "@/features/plans/presentation/level-view-toggle";
-import LiveLayerSwitch from "@/components/ui/LiveLayerSwitch";
+import LiveLayerSwitch from "@/features/live/presentation/live-layer-switch";
 import { Group } from "@/features/sky/presentation/compact-sky";
 
 const ENVS: readonly Environment[] = ["studio", "garden"];

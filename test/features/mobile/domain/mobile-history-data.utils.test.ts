@@ -14,7 +14,7 @@ import {
   type History,
   type RangeId,
 } from '@/features/mobile/domain/mobile-history-data.utils';
-import { HOUR } from '@/lib/stats';
+import { HOUR } from '@/features/live/domain/stats.utils';
 
 const T0 = 1_000_000_000_000;
 const hist = (n = 1): History => ({

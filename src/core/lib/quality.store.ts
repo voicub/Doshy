@@ -10,7 +10,7 @@ import {
   resolveGodrays,
   type GodraysChoice,
   type GodraysMode,
-} from '@/lib/godrays';
+} from './godrays.utils';
 
 export type Tier = 'eco' | 'low' | 'medium' | 'high' | 'ultra';
 export const TIER_ORDER: readonly Tier[] = ['eco', 'low', 'medium', 'high', 'ultra'];
@@ -78,7 +78,7 @@ export type Knobs = {
   antialias: boolean;
   /** Sunbeams made visible in the air (the godrays pass): the tier's own default. The film tiers only; Eco and Light have no post stack to run it in. See `resolveGodrays` for what the owner's choice and a software-drawn view do to it. */
   godrays: GodraysMode;
-  /** Day-lighting preview: most cells along the long side of the room when the floor is sampled for sun hours (src/lib/daylightRun.ts). Eco 24 .. Ultra 80 keeps the time-sliced run short on a Raspberry Pi. */
+  /** Day-lighting preview: most cells along the long side of the room when the floor is sampled for sun hours (src/features/daylight/domain/daylight-run.utils.ts). Eco 24 .. Ultra 80 keeps the time-sliced run short on a Raspberry Pi. */
   sunGrid: number;
   /** The real night sky behind the building (src/features/sky/domain/stars.utils.ts, docs/night-sky.md): 0 none (Eco, Light: today's sky), 1 stars, planets and moon, 2 also constellation lines and the space station, 3 also a gentle twinkle (only drawn when the frame loop is awake anyway). */
   nightSky: 0 | 1 | 2 | 3;

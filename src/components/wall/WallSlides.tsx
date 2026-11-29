@@ -1,18 +1,19 @@
 "use client";
 import { HouseIcon, MoonIcon, WarningIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo } from "react";
-import type { Alert } from "@/lib/alerts";
+import type { Alert } from "@/features/alerts/domain/alerts.utils";
 import { chipText, fmtDay, hm, nextUp } from "@/lib/calendar";
 import { openOpenings } from "@/features/plans/domain/openings.utils";
 import { roomSummary } from "@/features/plans/domain/rooms.utils";
 import { useStore } from "@/features/plans/application/plans.store";
-import { useHouseDay, useHouseLive, useLiveRooms } from "@/lib/useLive";
+import { useHouseLive, useLiveRooms } from "@/features/live/application/live.store";
+import { useHouseDay } from "@/features/live/application/use-house-day";
 import { useDisplay } from "@/core/lib/display.store";
-import { usePressure } from "@/lib/usePressure";
+import { usePressure } from "@/features/appliances/application/use-pressure";
 import { useSky } from "@/features/sky/application/use-sky";
 import { homeText, openText, powerText, pressureLine, weatherText } from "@/lib/wallFacts";
 import { useCalendar } from "@/components/ui/calendarStore";
-import { WEATHER_ICON } from "@/components/ui/TelemetryBar";
+import { WEATHER_ICON } from "@/app/_shell/telemetry-bar";
 import { useNow } from "@/core/hooks/use-now";
 
 const CLOCK_TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second

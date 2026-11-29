@@ -83,7 +83,7 @@ export function noteHome(req: Request, home: HaHome, problem: unknown): void {
 }
 
 /**
- * `haFor(resolveHa(req))` for routes that hand the fetch to a helper which turns a failed call into its own plain reply (src/core/services/home-assistant/ha-call.utils.ts, haBatch.ts, haAutomation.ts).
+ * `haFor(resolveHa(req))` for routes that hand the fetch to a helper which turns a failed call into its own plain reply (src/core/services/home-assistant/ha-call.utils.ts, the scenes gateway, the automations use case).
  * An unknown home or a token to enter again throws (the route answers 404 / 409); a missing HA_URL / HA_TOKEN fails on the first call instead, as it always has.
  */
 export function haFetchFor(req: Request): HaFetch {

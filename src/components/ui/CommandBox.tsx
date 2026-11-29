@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { parseCommand, type Pick, type Reply } from "@/lib/commandParse";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useCommandContext } from "./commandContext";
-import { runSteps } from "./scenesRun";
-import { listen, voiceAvailable } from "./voice";
+import { runSteps } from "@/features/scenes/application/scenes-run.store";
+import { getInjection } from "@/core/di/container";
+import { ASSIST_TYPES } from "@/features/assist/domain/assist.types";
+import type { IVoiceService } from "@/features/assist/domain/voice.service.interface";
 import "./commandBox.css";
-import CommandAssist from "./CommandAssist";
-import { offersAssist } from "@/lib/assist";
-import { useAssistSettings } from "@/lib/assistStore";
+import { CommandAssist } from "@/features/assist/presentation/command-assist";
+import { offersAssist } from "@/features/assist/domain/assist.utils";
+import { useAssistSettings } from "@/features/assist/application/assist.store";
 
 type Understood = {
   text: string;
@@ -53,13 +55,14 @@ export function Mic({ onText }: { onText: (text: string) => void }) {
   const [stop, setStop] = useState<(() => void) | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [can, setCan] = useState(false);
-  useEffect(() => setCan(voiceAvailable()), []);
+  const voice = getInjection<IVoiceService>(ASSIST_TYPES.Voice);
+  useEffect(() => setCan(voice.available()), [voice]);
   useEffect(() => () => stop?.(), [stop]);
   if (!can) return null;
   const toggle = () => {
     if (stop) return stop();
     setProblem(null);
-    const stopper = listen(onText, (p) => {
+    const stopper = voice.listen(onText, (p) => {
       setStop(null);
       if (p) setProblem(p);
     });

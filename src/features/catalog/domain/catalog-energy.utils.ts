@@ -18,7 +18,7 @@ import {
 } from './part-kit.utils';
 
 // Energy: solar panels, inverters, batteries, meters, grid connection, distribution board, generators and a small wind turbine.
-// Kind ids keep the words solar / inverter / battery / meter / grid / board / generator so the live power lines (src/lib/liveLayer) find them.
+// Kind ids keep the words solar / inverter / battery / meter / grid / board / generator so the live power lines (src/features/live/application/live-layer.store.ts) find them.
 const FRAME = '#c4c8ce';
 const CELL = '#1d2a4a';
 const BUS = '#5a6d96';

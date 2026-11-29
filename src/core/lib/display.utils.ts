@@ -1,7 +1,7 @@
 // Display settings for small and always-on screens (Raspberry Pi wall display, phone): interface size, wake lock, screensaver. Pure.
 // The layout choice (auto / compact / regular) lives in src/core/lib/viewport.utils.ts; the store that persists the rest is src/core/lib/display.store.ts.
 import { isRecord } from '@/core/utils/guards.utils';
-import { isPressurePref, type PressurePref } from '@/lib/pressure';
+import { isPressurePref, type PressurePref } from '@/core/lib/pressure-unit.utils';
 
 /** Window events: the screensaver started or stopped (`detail: { idle: boolean }`, for the 3D view to pause drawing); asking to open the Display settings; asking for the screensaver now / for waking it. */
 export const IDLE_EVENT = 'housey:idle';
@@ -65,7 +65,7 @@ export type DisplaySettings = {
   style: SaverStyle;
   /** Entering a room turns the camera to the side that shows the room best (src/features/plans/domain/room-view.utils.ts). Off = it only centres and zooms. */
   faceRoom: boolean;
-  /** The unit air pressure is shown in: "auto" = the unit Home Assistant's entity reports in (src/lib/pressure.ts). */
+  /** The unit air pressure is shown in: "auto" = the unit Home Assistant's entity reports in (src/features/appliances/domain/pressure.utils.ts). */
   pressureUnit: PressurePref;
 };
 export const DISPLAY_DEFAULTS: DisplaySettings = {

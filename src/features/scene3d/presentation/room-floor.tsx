@@ -9,7 +9,7 @@ import type { MeshStandardMaterial } from 'three';
 import { isOn } from '@/lib/light';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useLiveRooms } from '@/lib/useLive';
+import { useLiveRooms } from '@/features/live/application/live.store';
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
 import { FLOORS, floorOf } from '@/features/polyhaven/domain/materials.utils';
 import { useKnobs } from '@/core/lib/quality.store';

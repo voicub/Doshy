@@ -26,7 +26,7 @@ import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { DEFAULT_AZIMUTH, DEFAULT_ELEVATION } from '@/features/plans/domain/room-isolate.utils';
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
 import { wallOrbitStep } from '@/features/scene3d/domain/wall-orbit.utils';
-import { useWalk, useWalkActive } from '@/lib/walkStore';
+import { useWalk, useWalkActive } from '@/features/walkthrough/application/walk.store';
 
 const { damp, DEG2RAD } = MathUtils;
 const CAM_DISTANCE = 40;
@@ -292,7 +292,7 @@ export default function Rig() {
         ref={ctl}
         makeDefault
         camera={isoCam.current ?? undefined}
-        enabled={!walking} // the walker's own controls (src/components/scene/walk) take over until the flight back has landed
+        enabled={!walking} // the walker's own controls (src/features/walkthrough/presentation) take over until the flight back has landed
         enableDamping
         minZoom={MIN_ZOOM}
         maxZoom={MAX_ZOOM}

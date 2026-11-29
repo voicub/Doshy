@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { NO_SOURCES } from '@/lib/energy';
+import { NO_SOURCES } from '@/features/energy/domain/energy.utils';
 import { allCards, cleanMobileConfig } from '@/features/mobile/domain/mobile-dashboard.model';
 import {
   MOBILE_TEMPLATES,

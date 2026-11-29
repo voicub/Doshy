@@ -11,16 +11,14 @@ import {
   type Grouped,
   type PresencePerson,
 } from '@/features/mobile/domain/mobile-presence.utils';
+import { colorOf, letterOf, prefsOf } from '@/features/presence/domain/presence-settings.model';
 import {
-  colorOf,
-  letterOf,
   peopleOf,
-  prefsOf,
   rememberRooms,
   resolveAll,
   type Resolution,
-} from '@/lib/presence';
-import { usePresence } from '@/lib/presenceStore';
+} from '@/features/presence/domain/presence.utils';
+import { usePresence } from '@/features/presence/application/presence.store';
 import { cardEntities } from '@/features/mobile/domain/mobile-view.utils';
 import { useMobile, type CardProps } from '@/features/mobile/presentation/mobile-card.context';
 import { Reveal, Tween } from '@/features/mobile/presentation/reveal';

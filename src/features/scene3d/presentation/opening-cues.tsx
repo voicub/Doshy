@@ -11,7 +11,7 @@ import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import type { Ref } from './opening-parts';
 import { Marker } from './declutter-marker';
 import { live } from '@/features/sky/domain/sky-live.runtime';
-import Stream, { type StreamDrive, type StreamShape } from '@/components/scene/Stream';
+import Stream, { type StreamDrive, type StreamShape } from '@/features/ambient/presentation/stream';
 
 export const ALERT = '#ff5b2a'; // open-window hairline: red-orange, kept below the bloom threshold
 

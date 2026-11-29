@@ -3,7 +3,7 @@
 // what the person chose; the Home Assistant automation that makes it real is built from it by src/lib/automationsArrival.ts. Pure: no React, no network.
 // loads this file directly.
 import { isRecord } from "@/core/utils/guards.utils";
-import { NAME_MAX, stepOf, type SceneStep } from "./scenes";
+import { NAME_MAX, stepOf, type SceneStep } from "@/features/scenes/domain/scenes.utils";
 import type { Plan } from "@/features/plans/domain/plan.model";
 
 export const MAX_CHOREOGRAPHIES = 12;

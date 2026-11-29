@@ -24,10 +24,10 @@ import type { IDeviceActionsService } from '@/features/devices/domain/device-act
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useDismiss } from '@/core/hooks/use-dismiss';
 import Sparkline, { useSeries } from '@/components/ui/Sparkline';
-import VacuumNote from '@/components/ui/VacuumNote';
-import MakeItButton from '@/components/ui/MakeItButton';
-import { isPressureEntity } from '@/lib/pressure';
-import PressureCard from '@/components/ui/PressureCard';
+import VacuumNote from '@/features/ambient/presentation/vacuum-note';
+import { MakeItButton } from '@/features/automations/presentation/make-it-button';
+import { isPressureEntity } from '@/features/appliances/domain/pressure.utils';
+import PressureCard from '@/features/appliances/presentation/pressure-card';
 import DeviceGlyph from './device-glyph';
 
 const actions = () => getInjection<IDeviceActionsService>(DEVICES_TYPES.ActionsService);

@@ -1,55 +1,18 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { curtainLayers } from '@/lib/curtain';
-import { isRecord } from '@/core/utils/guards.utils';
+import { useCurtainAutomationStatus } from '@/features/appliances/application/use-curtain-automation-status';
+import { curtainLayers } from '@/features/appliances/domain/curtain.utils';
+import type { CurtainLastAction } from '@/features/appliances/domain/curtain-automation.model';
 import { domainOf } from '@/features/devices/domain/ha-state.model';
-import { REQUEST_TIMEOUT_MS, within } from '@/core/utils/request-timeout.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
-import type { Last } from '@/lib/server/curtainAutomation';
 import './curtain-options.css';
 import './curtain-automation.css';
 
-type Status = {
-  items: Record<string, Last>;
-  running: boolean;
-  off: boolean;
-  haConfigured: boolean;
-};
-
-const POLL_MS = 30_000;
 const pad = (n: number) => String(n).padStart(2, '0');
 const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-/** The server's own JSON, checked at the top level (the per-item entries come from the same code that `Last` describes). */
-const isStatus = (v: unknown): v is Status =>
-  isRecord(v) &&
-  isRecord(v.items) &&
-  typeof v.running === 'boolean' &&
-  typeof v.off === 'boolean' &&
-  typeof v.haConfigured === 'boolean';
-
-/** What the dashboard server's dawn rule is doing (GET /api/automation/curtains). Undefined until known, or when the server cannot say. */
-function useAutomationStatus(): Status | undefined {
-  const [status, setStatus] = useState<Status>();
-  useEffect(() => {
-    let live = true;
-    const load = () =>
-      fetch('/api/automation/curtains', { cache: 'no-store', signal: within(REQUEST_TIMEOUT_MS) })
-        .then((r) => (r.ok ? r.json() : undefined))
-        .then((s: unknown) => live && isStatus(s) && setStatus(s))
-        .catch(() => undefined);
-    load();
-    const t = setInterval(load, POLL_MS);
-    return () => {
-      live = false;
-      clearInterval(t);
-    };
-  }, []);
-  return status;
-}
 
 /** "Closed automatically today at 05:12", or what the rule decided to leave alone. */
-function lastActionText(last: Last, now = new Date()): string {
+function lastActionText(last: CurtainLastAction, now = new Date()): string {
   const at = new Date(last.at);
   const sameDay = at.toDateString() === now.toDateString();
   const when = `${sameDay ? 'today' : `on ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`} at ${clock(at)}`;
@@ -60,7 +23,7 @@ function lastActionText(last: Last, now = new Date()): string {
 /** The sun-blocking curtain's own rule: closes at dawn, optionally opens again at a set time. The window curtain's blackout layer must be linked to a cover. */
 export function CurtainAutomation({ item }: { item: Item }) {
   const patch = useStore((s) => s.patch);
-  const status = useAutomationStatus();
+  const status = useCurtainAutomationStatus();
   const b = curtainLayers(item).blackout;
   if (!b.entity) return null;
   const set = (params: Item['params']) => patch('item', item.id, { params });

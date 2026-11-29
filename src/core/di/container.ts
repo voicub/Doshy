@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import { Container } from 'inversify';
+import { AppliancesModule } from '@/features/appliances/domain/appliances.module';
+import { AutomationsModule } from '@/features/automations/domain/automations.module';
 import { CarsModule } from '@/features/cars/domain/cars.module';
 import { CatalogModule } from '@/features/catalog/domain/catalog.module';
 import { DevicesModule } from '@/features/devices/domain/devices.module';
@@ -11,6 +13,10 @@ import { bindHomeScope } from '@/core/services/home-assistant/ha-home.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { IHomeScope } from '@/core/services/home-assistant/home-scope.service.interface';
 import { LoggerModule } from '@/core/services/logger/logger.module';
+import { AnomalyModule } from '@/features/anomaly/domain/anomaly.module';
+import { LiveModule } from '@/features/live/domain/live.module';
+import { ReplayModule } from '@/features/replay/domain/replay.module';
+import { AssistModule } from '@/features/assist/domain/assist.module';
 import { MapModule } from '@/features/map/domain/map.module';
 import { MobileModule } from '@/features/mobile/domain/mobile.module';
 import { ModelsModule } from '@/features/models/domain/models.module';
@@ -20,7 +26,14 @@ import { PlansModule } from '@/features/plans/domain/plans.module';
 import { PolyHavenModule } from '@/features/polyhaven/domain/polyhaven.module';
 import { SkyModule } from '@/features/sky/domain/sky.module';
 import { TraceModule } from '@/features/trace/domain/trace.module';
+import { UtilitiesModule } from '@/features/utilities/domain/utilities.module';
+import { AdvisorModule } from '@/features/advisor/domain/advisor.module';
 import { WeatherModule } from '@/features/weather/domain/weather.module';
+import { EnergyModule } from '@/features/energy/domain/energy.module';
+import { AlertsModule } from '@/features/alerts/domain/alerts.module';
+import { ScenesModule } from '@/features/scenes/domain/scenes.module';
+import { RoutinesModule } from '@/features/routines/domain/routines.module';
+import { MaintenanceModule } from '@/features/maintenance/domain/maintenance.module';
 
 /**
  * The composition root. One container, singleton scope. This file is what the BROWSER gets: only modules that are safe to bundle
@@ -38,6 +51,7 @@ const initializeContainer = () => {
   ApplicationContainer.load(MdiIconsModule);
   ApplicationContainer.load(OfflineModule);
   ApplicationContainer.load(WeatherModule);
+  ApplicationContainer.load(AdvisorModule);
   ApplicationContainer.load(MapModule);
   ApplicationContainer.load(MobileModule);
   ApplicationContainer.load(PlansModule);
@@ -51,7 +65,19 @@ const initializeContainer = () => {
   ApplicationContainer.load(FloorPhotoModule);
   ApplicationContainer.load(Scene3dModule);
   ApplicationContainer.load(TraceModule);
+  ApplicationContainer.load(UtilitiesModule);
+  ApplicationContainer.load(LiveModule);
+  ApplicationContainer.load(ReplayModule);
+  ApplicationContainer.load(EnergyModule);
+  ApplicationContainer.load(AnomalyModule);
+  ApplicationContainer.load(AlertsModule);
+  ApplicationContainer.load(ScenesModule);
+  ApplicationContainer.load(AutomationsModule);
+  ApplicationContainer.load(AssistModule);
+  ApplicationContainer.load(AppliancesModule);
   // Feature modules (browser side) are loaded here, one line each, when a feature is migrated.
+  ApplicationContainer.load(RoutinesModule);
+  ApplicationContainer.load(MaintenanceModule);
 };
 initializeContainer();
 

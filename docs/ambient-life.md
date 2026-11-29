@@ -71,3 +71,14 @@ A stove, fireplace or fire pit that is linked to an entity and is burning shows 
 **Switch:** *Graphics, Smoke and flames from stoves and chimneys*: On or Off, saved on this device (default On; greyed out on Eco and Light).
 
 **Limits.** The smoke leaves from the top of the piece, not through a roof. Wind comes from the sky settings (live weather or your manual choice).
+
+## For developers
+
+The feature lives in `src/features/ambient/` (layers as in `docs/architecture.md`). It has no server code and no I/O of its own: everything in `domain/` is a plain function, the scene components draw it from `useFrame` without any DI indirection, and the one setting persists through the core `dbStorage`.
+
+- Smoke: `domain/ambient.utils.ts` (what burns, plume style, flicker, puffs), `application/ambient-settings.store.ts` (`useAmbient`, `housey-ambient`), `presentation/ambient-life.tsx` (one instanced draw, `keepAlive` only while something burns).
+- Robot vacuum: `domain/vacuum-grid.utils.ts` (the 5 cm occupancy grid of a storey, cells and points), `vacuum-search.utils.ts` (A*, routes), `vacuum-path.utils.ts` (coverage lanes and the world), `vacuum-path-room.utils.ts` (a lap in one room), `vacuum-drive.utils.ts` (the drive state machine and the live position from Home Assistant), `vacuum-report.utils.ts` (what the vacuum reports), `ambient-names.utils.ts` (room names). Components: `presentation/vacuum.tsx`, `ambient-life-clean.tsx` (the cleaning room marker), `vacuum-note.tsx` (the line on the device card). The people standing and walking in the home use the same grid (`src/features/presence`).
+- Animals: `domain/critters.utils.ts` (rig types, per piece options, coat names), `critter-behaviour.constants.ts` (how each kind behaves), `critter-step.utils.ts` (the world an animal moves in and its mood state machine), `critter-animate.utils.ts` (pose and idle animation, allocation free), `critter-world.utils.ts` (reads the plan into the animal's own frame), `presentation/critter.tsx`.
+- Particles: `presentation/stream.tsx` (draughts, rain in over a sill, radiator heat) and `presentation/dust.tsx` (motes in a lit room).
+- Other features use `presentation/stream`, `presentation/dust` and `presentation/vacuum-note` (shared kernel entries in `scripts/arch/eslint-plugin.mjs`) and the `domain` files (`isVacuumKind`, `critterPresence`, `CritterSpec`, the vacuum drive helpers).
+- Tests: `test/features/ambient/domain/` (one file per domain file, the vacuum files run on real plans from the catalog templates) and `test/features/ambient/application/ambient-settings.store.test.ts` (on a stubbed `dbStorage`).

@@ -43,7 +43,7 @@ export function actionOf(raw: unknown): DeviceAction | null {
     : null;
 }
 
-/** The Home Assistant service call for an action on an entity (the shape src/lib/sceneRun.ts validates). */
+/** The Home Assistant service call for an action on an entity (the shape src/features/scenes/domain/scene-run.utils.ts validates). */
 export function actionCall(
   entity: string,
   a: DeviceAction,

@@ -3,8 +3,8 @@ import type { HAState } from './ha-state.model';
 import { ledLevel } from './sensors.utils';
 import { securityLook, type Look as GlowLook } from './security-look.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
-import { ledOf, modeOf } from '@/lib/vacuumDrive';
-import { isVacuumKind } from '@/lib/vacuumPath';
+import { ledOf, modeOf } from '@/features/ambient/domain/vacuum-drive.utils';
+import { isVacuumKind } from '@/features/ambient/domain/vacuum-grid.utils';
 import type { ItemLive } from './item-live.model';
 
 const RUNNING = [

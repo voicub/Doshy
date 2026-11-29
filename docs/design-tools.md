@@ -33,7 +33,7 @@ Cost: the grid has at most 24 / 32 / 48 / 64 / 80 cells along the room's long si
 
 Limits (the model is deliberately simple): only direct sun (no weather, clouds or sky light); walls are thin lines (thickness and window reveals ignored); trees, hills, furniture and curtains are ignored; the roof is its overhang at the eave height, not the pitched part; a neighbouring building is a block up to its eaves plus half its roof height on flat ground; city-model buildings (Surroundings > city model) are meshes without footprints, so only OpenStreetMap buildings count.
 
-Code: `src/lib/daylight.ts` (sun helpers around `sunPosition`), `src/lib/daylightRay.ts` (the ray test), `src/lib/daylightRun.ts` (grid, time-sliced runner, summary, colours), `src/lib/daylightPreview.ts` (the preview sun), `src/components/ui/DaylightPanel.tsx`, `src/components/scene/SunHeat.tsx`, `src/components/plan/DaylightOverlay.tsx`.
+Code: `src/features/daylight/domain/daylight.utils.ts` (sun helpers around `sunPosition`), `src/features/daylight/domain/daylight-ray.utils.ts` (the ray test), `src/features/daylight/domain/daylight-run.utils.ts` (grid, time-sliced runner, summary, colours), `src/features/daylight/domain/daylight-neighbours.utils.ts` (the surrounding buildings as shadow casters, shared with the advisor), `src/features/daylight/application/use-day-result.ts` (the hook that runs it in slices and remembers the answer per plan), `src/features/daylight/application/daylight-preview.store.ts` (the preview sun), `src/features/daylight/presentation/daylight-panel.tsx`, `src/features/daylight/presentation/sun-heat.tsx`, `src/features/daylight/presentation/daylight-overlay.tsx`.
 
 ## Floor plan from a picture (Plan mode)
 

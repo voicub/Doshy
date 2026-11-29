@@ -4,7 +4,7 @@
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { minMaxAvg, trendOf } from '@/lib/charts';
 import { shortNumber, withUnit } from './mobile-view.utils';
-import { HOUR, isNumeric, numericSteps, type Series } from '@/lib/stats';
+import { HOUR, isNumeric, numericSteps, type Series } from '@/features/live/domain/stats.utils';
 
 export type RangeId = '1h' | '6h' | '24h' | '7d' | '30d';
 

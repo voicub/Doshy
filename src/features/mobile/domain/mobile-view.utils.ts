@@ -6,7 +6,7 @@ import type { MobileCard } from './mobile-dashboard.model';
 import { MOBILE_CARDS } from './mobile-cards.utils';
 import { autoFill } from './mobile-smart.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
-import { scenesOf } from '@/lib/scenes';
+import { scenesOf } from '@/features/scenes/domain/scenes.utils';
 import type { Item, Level, Plan, Room } from '@/features/plans/domain/plan.model';
 
 // ---- the plan a dashboard is linked to -------------------------------------------------------------------------------------

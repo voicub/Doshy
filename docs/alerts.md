@@ -78,7 +78,12 @@ On a small screen (800x480 and phones) the banner is one line with 44 px buttons
 
 ## For developers
 
-- `src/lib/alerts.ts`: pure `deriveAlerts(plan, states, now, cfg)`, settings validation. `src/lib/alertsQueue.ts`: pure lifecycle (`step`, `queueOf`, `acknowledge`, `snooze`) and the camera rule `focusTarget`. Tests: `test/lib/alerts.test.ts`, `test/lib/alertsQueue.test.ts`.
-- `src/lib/alertsStore.ts`: the settings store (`housey-alerts`, via `dbStorage`), the queue and `startAlertEngine`.
-- `src/components/ui/AlertBanner.tsx` (+ `alerts.css`), `AlertDriver.tsx` (camera, wake, toast, beep), `AlertSettings.tsx` (Display panel rows), `alertBeep.ts`; `src/components/scene/AlertFx.tsx` (the 3D pulse, mounted in Scene3D).
+Layers (`src/features/alerts`, the architecture is in `docs/architecture.md`):
+
+- `domain/`: pure logic and contracts. `alerts.utils.ts` (`deriveAlerts(plan, states, now, cfg)`, `linksOf`, settings validation), `alerts-queue.utils.ts` (lifecycle `step`, `queueOf`, `acknowledge`, `snooze` and the camera rule `focusTarget`), `notification.model.ts` (the notification and its sanitiser), `notifications.utils.ts` (what is new, "5 min ago", sensors that need a look), `updates.utils.ts` (pending Home Assistant updates, `updatesAvailable`). Interfaces: `INotificationsGateway` and `INotificationsUseCase` (server), `INotificationsClient`, `INotificationsSeenRepository` and `IAlertBeepService` (browser); symbols in `alerts.types.ts`; modules `alerts.module.ts` (browser) and `alerts.server.module.ts`.
+- `data/`: `NotificationsGateway` (the WebSocket read of Home Assistant's persistent notifications), `NotificationsUseCase` (10 s cache per home, `fresh` skips it), `NotificationsHttpRepository` (browser client of `GET /api/ha/notifications`), `NotificationsSeenLocalRepository` (which ids were on screen last time), `AlertBeepService` (the two tones, silent until the first gesture).
+- `application/`: `alerts.store.ts` (the settings, `housey-alerts` via `dbStorage`, the queue and `startAlertEngine`) and `inbox.store.ts` (`useInbox`: toast, tabs, notifications, dismiss). Both are shared kernel files: other features post toasts and read the queue through them.
+- `presentation/`: `alert-banner.tsx` (+ `alerts.css`), `alert-driver.tsx` (camera, wake, toast, beep), `alert-settings.tsx` (Display panel rows), `alert-fx.tsx` (the 3D pulse, mounted in Scene3D), `inbox-chip.tsx` (bell chip and toast), `inbox-panel.tsx`, `notifications-panel.tsx`, `updates-panel.tsx` (+ `inbox.css`).
+- The route `src/app/api/ha/notifications/route.ts` only resolves the use case; its URL and reply (`{ notifications }`, or `{ notifications: [], error: true }` when Home Assistant cannot be asked) are unchanged.
+- Tests: `test/features/alerts/` (domain rules, gateway on a fake socket, use case on a fake gateway, repositories on a stubbed `fetch` and `localStorage`, both stores on fakes).
 - While the banner shows, `html[data-alert]` is set and `--alert-h` holds its height; `alerts.css` uses them to move the room bar, the toast and the compact room strip.

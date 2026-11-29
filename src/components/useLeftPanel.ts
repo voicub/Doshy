@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useStore } from "@/features/plans/application/plans.store";
-import { useRoutinesUi } from "./ui/routinesUi";
-import { MAINTENANCE_EVENT, useMaintenanceUi } from "./ui/maintenanceUi";
+import { useRoutinesUi } from "@/features/routines/application/routines-ui.store";
+import { MAINTENANCE_EVENT, useMaintenanceUi } from "@/features/maintenance/application/maintenance-ui.store";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { PlansIntent } from "@/features/plans/domain/plans-intent.model";
-import { useHealthUi } from "./ui/healthUi";
-import { useAdvisorUi } from "./ui/advisorUi";
+import { useHealthUi } from "@/features/anomaly/application/health-ui.store";
+import { useAdvisorUi } from "@/features/advisor/application/advisor-ui.store";
 
 type PlainKind = "plex" | "building" | "newplan" | "data" | "graphics" | "site" | "daylight" | "trace" | "scenes" | "routines" | "maintenance" | "homehealth" | "advisor";
 /** The left slide-over: one panel at a time. `n` re-keys it so opening it again starts it fresh (a palette entry can open the browser with a search). */
@@ -116,7 +116,7 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     setCatalog(false);
     setLeft(null);
   }, [setCatalog]);
-  // "Find routines" from the palette, the dock or a chip in another panel (src/components/ui/routinesUi.ts): open the panel, and tell the dock button whether it is open
+  // "Find routines" from the palette, the dock or a chip in another panel (src/features/routines/application/routines-ui.store.ts): open the panel, and tell the dock button whether it is open
   const routinesAsked = useRoutinesUi((s) => s.n);
   useEffect(() => {
     if (routinesAsked) openPlain("routines");

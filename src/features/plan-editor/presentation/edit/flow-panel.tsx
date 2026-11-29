@@ -12,7 +12,7 @@ import {
   readWatts,
   roleOf,
   wordsFor,
-} from '@/lib/flows';
+} from '@/features/energy/domain/flows.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import HudPanel from '@/core/components/ui/hud-panel';

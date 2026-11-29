@@ -10,7 +10,7 @@ import {
   itemLabel,
   readWatts,
   type States,
-} from '@/lib/flows';
+} from '@/features/energy/domain/flows.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';

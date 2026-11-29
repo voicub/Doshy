@@ -1,12 +1,12 @@
 'use client';
 import { useShallow } from 'zustand/react/shallow';
-import { entityLabel, liveSummary, weatherIds } from '@/lib/liveSky';
+import { entityLabel, liveSummary, weatherIds } from '@/features/sky/domain/live-sky.utils';
 import { MOON_LABEL, moonDiscPath, type Moon } from '@/features/sky/domain/moon.utils';
 import { useSkySettings } from '@/features/sky/application/sky-settings.store';
 import { useSky } from '@/features/sky/application/use-sky';
 import { useStore } from '@/features/plans/application/plans.store';
-import { usePressure } from '@/lib/usePressure';
-import { tendencyArrow } from '@/lib/pressure';
+import { usePressure } from '@/features/appliances/application/use-pressure';
+import { tendencyArrow } from '@/features/appliances/domain/pressure-trend.utils';
 import Segmented from '@/core/components/ui/segmented';
 import { setRealSky, useFollowsReality } from '@/features/sky/application/sky-controls.utils';
 import './real-sky.css';

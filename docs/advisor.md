@@ -44,11 +44,14 @@ On other tiers, with the Today card on, it refreshes on load and every 30 minute
 
 ## For contributors
 
-- Pure logic: `src/lib/advisor.ts` (`advise`, card ids, `remindAt`, `RoutineSeed`), `advisorPrices.ts`, `advisorFeeds.ts` (aWATTar, ENTSO-E parsing), `advisorForecast.ts`, `advisorSun.ts`, `advisorTime.ts`, `advisorFormat.ts`, `advisorSettings.ts` (`parseSettings` repairs any stored value), `advisorPlan.ts` (appliances, indoor temperature, pressure note), `advisorReminders.ts`. Tests: `test/lib/advisor.test.ts`, `test/lib/server/advisorData.test.ts`.
-- Client store: `src/lib/advisorStore.ts` (refresh, abort on home change via an `epoch` counter, plan-change check).
-- Server: `src/lib/server/advisorData.ts` (`createAdvisorDataService`), `src/lib/server/advisorSettings.ts` (token seal/open, transactional save); routes `src/app/api/advisor/data` (GET) and `src/app/api/advisor/settings` (GET, PUT with write access).
-- UI: `src/components/ui/AdvisorPanel.tsx`, `AdvisorCard.tsx`, `AdvisorToday.tsx`, `AdvisorDriver.tsx`, `advisorReminderStore.ts`.
-- Invariants: the token never leaves the server after saving; no advisor code calls a Home Assistant service; routines go only through `SeededAutomationBuilder`; upstream error text is never returned; Eco never auto-refreshes.
+Layers (docs/architecture.md), all under `src/features/advisor/`:
+
+- `domain/`: pure logic and contracts. `advisor.utils.ts` (`advise`, card ids, `remindAt`, `RoutineSeed`), `advisor-prices.utils.ts`, `advisor-feeds.utils.ts` (aWATTar, ENTSO-E parsing), `advisor-forecast.utils.ts`, `advisor-sun.utils.ts`, `advisor-time.utils.ts`, `advisor-format.utils.ts`, `advisor-settings.utils.ts` (`parseSettings` repairs any stored value), `advisor-settings-save.utils.ts` (the PUT body check), `advisor-query.utils.ts` (`?lat=&lon=`), `advisor-plan.utils.ts`, `advisor-reminders.utils.ts`; `advisor-data.model.ts` (the data reply); the interfaces (`*.repository.interface.ts`, `*.usecase.interface.ts`, `*.gateway.interface.ts`, `advisor-external-fetch.service.interface.ts`), the symbols `ADVISOR_TYPES` (`advisor.types.ts`) and the modules `advisor.module.ts` (browser) and `advisor.server.module.ts`.
+- `data/`: `advisor-data.usecase.ts` (composes prices, weather, solar and notes; the clock is a protected `now()`), `advisor-settings.usecase.ts`, `advisor-settings.sqlite.repository.ts` (settings row `housey-advisor`, token sealed in `meta` as `advisor-entsoe-token`, transactional save), the gateways `advisor-awattar.gateway.ts`, `advisor-entsoe.gateway.ts`, `advisor-open-meteo.gateway.ts` and `advisor-home.gateway.ts` (Home Assistant, read only), `advisor-external-fetch.service.ts` (30 minute cache, 2 MB cap, 10 s timeout, DOSHY_EXTERNAL_DATA switch) and the browser `advisor.http.repository.ts` (wire sanitising).
+- `application/`: `advisor.store.ts` (refresh, abort on home change via an `epoch` counter, plan-change check), `advisor-reminder.store.ts` (persisted as `housey-advisor-reminders`), `advisor-ui.store.ts`.
+- `presentation/`: `advisor-panel.tsx`, `advisor-card.tsx`, `advisor-today.tsx`, `advisor-driver.tsx`, `advisor.css`.
+- Routes (thin): `src/app/api/advisor/data` (GET) and `src/app/api/advisor/settings` (GET, PUT with write access).
+- Tests: `test/features/advisor/` mirrors these folders; fakes (`*.fake.ts`) and fixtures (`*.fixture.ts`) sit in `test/features/advisor/domain/`.
 
 ## Not verified
 

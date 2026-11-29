@@ -11,7 +11,7 @@ import DoorStyles from './door-styles';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { BAR, type Ref } from './opening-parts';
 import { hallwayOf } from '@/features/plans/domain/hallway.utils';
-import Shafts from '@/components/scene/Shafts';
+import Shafts from '@/features/daylight/presentation/shafts';
 import WindowStyles from './window-styles';
 import {
   OpenAir,

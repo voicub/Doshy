@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { CATALOG, CATEGORIES } from "@/features/catalog/domain/catalog.utils";
 import { ANIMALS } from "@/features/catalog/domain/catalog-animals.constants";
 import { bounds } from "@/features/catalog/domain/part-kit.utils";
-import { BEHAVIOUR, coatSwatches, critterParams, critterPresence, isAnimalKind } from "@/lib/critters";
+import { BEHAVIOUR } from "@/features/ambient/domain/critter-behaviour.constants";
+import { coatSwatches, critterParams, critterPresence, isAnimalKind } from "@/features/ambient/domain/critters.utils";
 
 const TOL = 0.03; // metres a part may stick out of its footprint
 const entries = Object.entries(ANIMALS);

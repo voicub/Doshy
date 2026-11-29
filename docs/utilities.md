@@ -66,13 +66,14 @@ For gas, the dialog always shows: "If you suspect gas, smoke or carbon monoxide,
 
 ## For contributors
 
-- `src/lib/utilities.ts`: kinds, limits (`MAX_LINES` 100, `MAX_POINTS` 40, 1500 points total), `sanitizeUtilities`/`withUtilities` for untrusted plans, pure edits (`addLine`, `patchLine`, `splitSegment`...), `VALVE_KINDS`, `VALVE_LABEL`, `utilityDomains`. Invalid edits return the plan unchanged.
-- `src/lib/utilitiesGraph.ts`: `buildGraph` (join tolerance `JOIN_TOL`, `VALVE_TOL`, `REACH`) and `traceFrom` (cutters, closeAll, blockedBy, pieces).
-- `src/lib/utilitiesShutoff.ts`: `valveState`, `valveCall`, `closedValves`, `shutoffTarget`, `suggestShutoff`, all pure and the single place for wording and calls. Unknown stays unknown.
-- `src/lib/utilitiesEditor.ts`: snapping and hit-testing for the plan editor; `src/components/plan/UtilityLayer.tsx`, `UtilityBar.tsx`, `UtilityUi.ts` are the tool.
-- `src/components/ui/UtilityShutoffDialog.tsx`, `utilitySafetyUi.ts` (request store, `housey:shutoff` event: it only opens a review), `UtilityAlertStep.tsx`; `src/components/scene/PipesLayer.tsx` draws the highlight.
+- `src/features/utilities/domain/utilities.utils.ts`: kinds, limits (`MAX_LINES` 100, `MAX_POINTS` 40, 1500 points total), `sanitizeUtilities`/`withUtilities` for untrusted plans, pure edits (`addLine`, `patchLine`, `splitSegment`...), `VALVE_KINDS`, `VALVE_LABEL`, `utilityDomains`. Invalid edits return the plan unchanged.
+- `src/features/utilities/domain/utilities-graph.utils.ts`: `buildGraph` (join tolerance `JOIN_TOL`, `VALVE_TOL`, `REACH`) and `traceFrom` (cutters, closeAll, blockedBy, pieces).
+- `src/features/utilities/domain/utilities-shutoff.utils.ts`: `valveState`, `valveCall`, `closedValves`, `shutoffTarget`, `suggestShutoff`, all pure and the single place for wording and calls. Unknown stays unknown.
+- `src/features/utilities/domain/utilities-editor.utils.ts`: snapping and hit-testing for the plan editor; `src/features/utilities/presentation/utility-layer.tsx`, `utility-bar.tsx` and `src/features/utilities/application/utility-ui.store.ts` are the tool.
+- `src/features/utilities/presentation/utility-shutoff-dialog.tsx` and `utility-alert-step.tsx` (the alert banner's valve step); `src/features/utilities/application/utility-safety-ui.store.ts` (request store, `housey:shutoff` event: it only opens a review); `src/features/utilities/presentation/pipes-layer.tsx` draws the highlight.
+- The one place a valve is operated is `src/features/utilities/application/utility-shutoff.service.ts` (`IUtilityShutoffService` in `domain`, bound by `utilities.module.ts` under `UTILITIES_TYPES.ShutoffService`, resolved by the dialog). It rechecks the request, home, plan and valve link before each call, sends it through `IHaStatesRepository.callService` (the validated service route) and re-reads the states afterwards.
 - Invariants: no valve call without the confirm click; recheck plan, home and link right before each call; `assertLive()` blocks replay; external requests resolve only to a placed sensor or room, never an arbitrary valve.
-- Tests: `test/lib/utilities.test.ts`, `utilitiesSafety.test.ts`, `utilitiesEditor.test.ts`.
+- Tests: `test/features/utilities/domain/` (`utilities.utils`, `utilities-shutoff.utils`, `utilities-editor.utils`, `utilities.module`) and `test/features/utilities/application/` (the shut-off service on a fake Home Assistant repository, the request store, the pipe tool store).
 
 ## Not verified
 

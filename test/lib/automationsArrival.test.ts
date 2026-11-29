@@ -2,7 +2,7 @@ import { test } from 'vitest';
 import assert from "node:assert/strict";
 import { ARRIVAL_STATES } from "./arrival.fixture";
 import { choreographyRecipe } from "@/lib/automationsArrival";
-import { AUTOMATION_ID, automationId, buildAutomation, describeRecipe, toYaml, validateRecipe, type Recipe, type World } from "@/lib/automations";
+import { AUTOMATION_ID, automationId, buildAutomation, describeRecipe, toYaml, validateRecipe, type Recipe, type World } from "@/features/automations/domain/automations.utils";
 import { isRecord } from "@/core/utils/guards.utils";
 import type { Choreography } from "@/lib/arrival";
 

@@ -37,6 +37,16 @@ Lines are rebuilt only when the plan or a picked sensor changes, not on every re
 - Cost now is for buying only; selling is not credited. Cost today needs a fixed price (a price sensor changes during the day, so it is not multiplied by the day's total).
 - One home battery, one car charger and one grid meter. The sign of a sensor that counts the other way has to be fixed with its checkbox; Doshy does not guess it.
 
+### For contributors
+
+The code is the `energy` feature, `src/features/energy/` (layers and rules in `docs/architecture.md`).
+
+- `domain/`: pure logic. `energy.utils.ts` (sources, readings, `energyNow`, room shares, flow lines, words), `energy-layout.utils.ts` (where the lines sit in the scene), `energy-car.utils.ts` (the car's charge), `energy-prefs.utils.ts` (reading the Energy dashboard setup, "Find them for me"), `energy-day.utils.ts` (today's totals), `flows.utils.ts` (flows between plan items, the Sankey and the totals). Contracts: `energy-prefs.repository.interface.ts` (browser), `energy-prefs.gateway.interface.ts` and `energy-prefs.usecase.interface.ts` (server), symbols in `energy.types.ts`, modules `energy.module.ts` and `energy.server.module.ts`.
+- `data/`: `energy-prefs.http.repository.ts` (the browser asks `/api/ha/energy-prefs`), `energy-prefs.gateway.ts` (the WebSocket read `energy/get_prefs`, cached 60 s per home), `energy-prefs.usecase.ts` (the home of the request, `null` when Home Assistant cannot be asked, an unknown home keeps its status).
+- `application/`: `energy-sources.store.ts` (the saved sources, setting `housey-energy`), `use-energy.ts` (`useEnergySources`, `useEnergyNow`), `use-energy-day.ts` (today's totals, through the Live feature's history repository), `energy-ui.store.ts` (panel open state).
+- `presentation/`: `energy-panel.tsx`, `energy-insights.tsx`, `energy-sources.tsx`, `energy-flow.tsx` (the 3D lines of the Power layer), `flows.tsx` (the lines you connected in the plan).
+- The route `src/app/api/ha/energy-prefs/route.ts` is a thin shell. Tests: `test/features/energy/`.
+
 ## Heat map
 
 A colour picture on the floor of every room that shows how warm, humid, stuffy, bright or loud it is, worked out from the sensors you have placed in the plan. Rooms you have not measured are striped, so you can tell a measurement from a guess.

@@ -16,12 +16,12 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Room } from '@/features/plans/domain/plan.model';
 import { isolationOf, type Zone } from '@/features/plans/domain/room-isolate.utils';
 import HudPanel from '@/core/components/ui/hud-panel';
-import PinnedScenes from '@/components/ui/PinnedScenes';
+import PinnedScenes from '@/features/scenes/presentation/pinned-scenes';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
-import { WASH_ICON } from '@/components/ui/washIcons';
+import { WASH_ICON } from '@/features/appliances/domain/wash-icons.constants';
 import DeviceGlyph from './device-glyph';
-import '@/components/ui/washData.css';
+import '@/features/appliances/presentation/wash-data.css';
 import './room-devices.css';
 
 const EMPTY = 'No linked devices in this room yet. Link furniture in Home Assistant mode.';

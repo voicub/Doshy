@@ -11,7 +11,7 @@ import {
   type SaverStyle,
   type UiSize,
 } from './display.utils';
-import type { PressurePref } from '@/lib/pressure';
+import type { PressurePref } from '@/core/lib/pressure-unit.utils';
 import type { WakeStatus } from './wake-lock.utils';
 import { LAYOUT_KEY, type LayoutChoice } from './viewport.utils';
 

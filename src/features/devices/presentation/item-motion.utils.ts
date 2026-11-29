@@ -8,7 +8,7 @@ import {
   isWindowCurtain,
   type CurtainLayer,
   type CurtainRig,
-} from '@/lib/curtain';
+} from '@/features/appliances/domain/curtain.utils';
 import { openingPoint } from '@/features/plans/domain/geometry.utils';
 import { domainOf, isOpenState, type HAState } from '@/features/devices/domain/ha-state.model';
 import { useStore } from '@/features/plans/application/plans.store';

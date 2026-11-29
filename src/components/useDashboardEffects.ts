@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import { newestOpen, othersOf, type PanelKey } from "@/lib/onePanel";
 import { useAreas } from "@/lib/haAreas";
-import { useLiveLayer } from "@/lib/liveLayer";
+import { useLiveLayer } from "@/features/live/application/live-layer.store";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useRoomSheet } from "@/core/components/ui/room-sheet.store";
 import { useCalendar } from "./ui/calendarStore";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
-import { useEnergyUi } from "./ui/energyUi";
-import { useInbox } from "./ui/inboxStore";
+import { useEnergyUi } from "@/features/energy/application/energy-ui.store";
+import { useInbox } from "@/features/alerts/application/inbox.store";
 import { isTypingTarget } from "@/core/utils/is-typing-target.utils";
 import { useMediaUi } from "@/features/devices/application/media-ui.store";
 

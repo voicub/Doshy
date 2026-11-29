@@ -8,7 +8,7 @@ import { ticks } from './plan-bits';
 import { MONO } from '@/features/plan-editor/domain/plan-style.utils';
 import { ROOM_DRAG } from '@/features/plan-editor/application/grabs.utils';
 import { TraceUnderlay } from '@/features/trace/presentation/trace-layer';
-import DaylightOverlay from '@/components/plan/DaylightOverlay';
+import DaylightOverlay from '@/features/daylight/presentation/daylight-overlay';
 import type { PlanLayersProps } from './plan-layer-props.model';
 
 /** Axis ticks, garden ground, room floors, the level below and the hallway. */

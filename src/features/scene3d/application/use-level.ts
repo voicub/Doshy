@@ -4,7 +4,7 @@ import {
   levelVisibility,
   type LevelVisibility,
 } from '@/features/scene3d/domain/level-visibility.utils';
-import { useWalking } from '@/lib/walkStore';
+import { useWalking } from '@/features/walkthrough/application/walk.store';
 
 /** Which storey a subtree belongs to: its walls, items and labels read this instead of the whole plan. */
 export const LevelCtx = createContext<{ id: string; elevation: number; active: boolean }>({

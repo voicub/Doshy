@@ -1,5 +1,5 @@
 import type { Def } from '@/features/catalog/domain/catalog.utils';
-import type { CritterSpec, Kind, Pose } from '@/lib/critters';
+import type { CritterSpec, Kind, Pose } from '@/features/ambient/domain/critters.utils';
 import { EYE, HOOF, M, animal, limb, pair, rig, type Rig } from './kit.utils';
 import { b, cz, sp } from '@/features/catalog/domain/part-kit.utils';
 

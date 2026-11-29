@@ -15,7 +15,7 @@ Doshy compares the sensors you linked on the plan with their own last weeks of h
 
 ## What it watches
 
-Only entities linked on the active plan (room temperature, humidity and power fields, linked devices, openings, water flow entries), found by Home Assistant device class and unit (`src/lib/anomalyPlan.ts`). The battery sensor of a linked device is found by name (`<device>_battery`, `_battery_level`, `_battery_state`). Up to 80 numeric sensors with history and 160 in all.
+Only entities linked on the active plan (room temperature, humidity and power fields, linked devices, openings, water flow entries), found by Home Assistant device class and unit (`src/features/anomaly/domain/anomaly-plan.utils.ts`). The battery sensor of a linked device is found by name (`<device>_battery`, `_battery_level`, `_battery_state`). Up to 80 numeric sensors with history and 160 in all.
 
 | Rule | Needs history | Says |
 |---|---|---|
@@ -34,7 +34,7 @@ Each sensor gets at most one card, the most serious.
 
 ## Baselines
 
-What "normal" means is learned per sensor (`src/lib/anomalyStats.ts`):
+What "normal" means is learned per sensor (`src/features/anomaly/domain/anomaly-stats.utils.ts`):
 
 - The server sends one number per hour for 21 days (the time-weighted mean). The last 4 days are judged; everything before them is the baseline (with a short history, the last 2 days are held out instead).
 - At least 96 hours with a reading are needed. Less means "still learning": the learned rules stay silent.
@@ -59,10 +59,15 @@ The settings row `housey-anomaly`: `prefs` only (alert mode, snoozes, ignored id
 
 ## For contributors
 
-- `src/lib/anomalyTypes.ts` (shapes), `anomalyPlan.ts` (what is watched), `anomalyWire.ts` (hour grid, 7 to 30 days, default 21, up to 100 entities), `anomalyStats.ts` (baseline, hysteresis, Theil-Sen), `anomalyRules.ts` (learned rules), `anomalyLive.ts` (live rules), `anomaly.ts` (`inspect`, `finish`, `LEARNED`), `anomalyScan.ts` (browser orchestration), `anomalyPrefs.ts` (snooze, ignore, tolerance, banner logic), `anomalyStore.ts` (zustand store and `startAnomalyWatch`), `anomalyText.ts`, `anomalyFixture.ts`, `anomaly.test.ts`.
-- Server: `GET /api/ha/anomalies?entities=a,b&days=21[&fresh=1]` (`src/app/api/ha/anomalies/route.ts`, `src/lib/server/anomalyHistory.ts`, `anomalyLoad.ts`). Read-only, `sensor.*` only (anything else is 400), 7 to 30 days, history in chunks of 25 sensors, 16 MB cap per answer, 15-minute server cache per home and sensor list (4 entries).
+- Layers, all under `src/features/anomaly/` (the layout of `docs/architecture.md`):
+  - `domain/`: shapes in `anomaly.model.ts`; pure logic in `anomaly-plan.utils.ts` (what is watched), `anomaly-wire.utils.ts` (hour grid, 7 to 30 days, default 21, up to 100 entities), `anomaly-stats.utils.ts` (baseline, hysteresis, Theil-Sen), `anomaly-rules.utils.ts` (learned rules), `anomaly-live.utils.ts` (live rules), `anomaly.utils.ts` (`inspect`, `finish`, `LEARNED`), `anomaly-prefs.utils.ts` (snooze, ignore, tolerance, banner logic), `anomaly-text.utils.ts`, `anomaly-history.utils.ts` (the server's query check, history paths and hourly means); `anomaly.constants.ts` (`ANOMALY_CACHE_MS`); the interfaces `IAnomalyHistoryGateway`, `IAnomalyUseCase` (server) and `IAnomalyHistoryClient`, `IAnomalyScanUseCase` (browser); the symbols `ANOMALY_TYPES` (`anomaly.types.ts`); the modules `anomaly.module.ts` (browser) and `anomaly.server.module.ts` (server).
+  - `data/`: `anomaly-history.gateway.ts` (Home Assistant through `IHomeAssistantService`: history in chunks, states, config), `anomaly.usecase.ts` (the query check and the 15-minute cache), `anomaly-history.http.repository.ts` (the browser's `GET /api/ha/anomalies`), `anomaly-scan.usecase.ts` (the browser orchestration: read the history, then `prepare`, `inspect` and `finish` one sensor at a time).
+  - `application/`: `anomaly.store.ts` (zustand store `useAnomaly`, `anomalyKey`, `startAnomalyWatch`; it resolves `IAnomalyScanUseCase` with `getInjection`) and `health-ui.store.ts` (the panel's open switch).
+  - `presentation/`: `home-health-chip.tsx`, `home-health-panel.tsx`, `home-health.css`.
+- Tests mirror the folders in `test/features/anomaly/`: pure utils and the module tests in `domain/`, the gateway, use cases and HTTP repository on fakes and a stubbed `fetch` in `data/`, the store on a fake scan use case in `application/`; the fixture `anomaly.utils.fixture.ts` builds made-up weeks of hourly readings.
+- Server: `GET /api/ha/anomalies?entities=a,b&days=21[&fresh=1]` (`src/app/api/ha/anomalies/route.ts`, a thin shell over `IAnomalyUseCase`). Read-only, `sensor.*` only (anything else is 400 `{ error }`), 7 to 30 days, history in chunks of 25 sensors, 16 MB cap per answer, 15-minute server cache per home and sensor list (4 entries). A Home Assistant failure is the usual plain reply (`IHomeAssistantService.failure`: an unknown home is 404, a token to enter again 409, anything else 502).
 - The browser analyses one sensor at a time and yields to the event loop every 10 ms, so a Pi's screen does not freeze.
-- Invariants: anomaly ids are `<rule>:<entity>` so snoozes and "This is normal" stick; the engine works in °C, W, %, litres and converts back to the sensor's own unit; the pure files import with `.ts` extensions so the node test runner can load them; the banner is raised from `src/lib/alertsStore.ts` through `bannerWorthy`, only in the live view and only for a scan of the current plan.
+- Invariants: anomaly ids are `<rule>:<entity>` so snoozes and "This is normal" stick; the engine works in °C, W, %, litres and converts back to the sensor's own unit; the banner is raised from `src/features/alerts/application/alerts.store.ts` through `bannerWorthy`, only in the live view and only for a scan of the current plan.
 - The panel's note says "21 days of their own history"; the code default is `DEFAULT_DAYS = 21`.
 
 ## Not verified

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
-import { runSteps } from '@/components/ui/scenesRun';
+import { runSteps } from '@/features/scenes/application/scenes-run.store';
 import type { ServiceCall } from '@/features/devices/domain/ha-state.model';
 import { useStore } from '@/features/plans/application/plans.store';
 import { domainOf } from '@/features/mobile/domain/mobile-view.utils';

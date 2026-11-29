@@ -15,13 +15,13 @@ import {
   weatherFromInputs,
   type RawStates,
   type SkyInputs,
-} from '@/lib/liveSky';
+} from './live-sky.utils';
 import type { SkySettingsData } from './sky-settings.model';
 
 /**
  * Sun position, daylight phase, moon and weather for the scene and the HUD.
  * Auto mode follows the real sun (Home Assistant's `sun.sun`, else computed from `zone.home` coordinates, else Bucharest)
- * and the real weather (a `weather.*` entity, see src/lib/liveSky.ts). Manual modes override either independently.
+ * and the real weather (a `weather.*` entity, see src/features/sky/domain/live-sky.utils.ts). Manual modes override either independently.
  */
 export type WeatherKind = 'clear' | 'cloudy' | 'fog' | 'rain' | 'storm' | 'snow';
 export const WEATHER_KINDS: WeatherKind[] = ['clear', 'cloudy', 'fog', 'rain', 'storm', 'snow'];

@@ -5,7 +5,7 @@ import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useHomes } from '@/features/homes/application/homes.store';
 import { MAX_NAME } from '@/features/mobile/domain/mobile-dashboard.model';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useEnergy } from '@/lib/useEnergy';
+import { useEnergy } from '@/features/energy/application/energy-sources.store';
 import {
   MOBILE_TEMPLATES,
   type MobileTemplateId,

@@ -103,7 +103,7 @@ The building shell follows the same tiers (`src/features/plans/domain/shell-look
 
 ### God rays
 
-Sunbeams in the air (`src/components/scene/Godrays.tsx`, pure parts in `src/lib/godrays.ts`). Graphics panel > **God rays**: Automatic / Off / Soft / Rich, saved on this device with the other graphics settings.
+Sunbeams in the air (`src/features/daylight/presentation/godrays.tsx`, pure parts in `src/core/lib/godrays.utils.ts`). Graphics panel > **God rays**: Automatic / Off / Soft / Rich, saved on this device with the other graphics settings.
 
 | | Eco, Light | Balanced | Detailed | Ultra |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ A room with dozens of sensors and devices stays tappable. Every floating label i
 
 ## Robot vacuum and cameras
 
-- **Robot vacuum** (`ap_robot_vacuum`, with its `ap_robot_dock`): link it to a `vacuum.*` entity and in Live view it drives through its storey by the vacuum's state: docked (parked on the dock, green rim light), cleaning (zig-zag lanes room by room, a fading cleaned trail), returning (shortest way home), paused / error (stops where it is; error blinks red). Walls and floor furniture are obstacles (robot radius 0.17 m), rooms are joined only through doors, the path is deterministic for a given plan (`src/lib/vacuumPath.ts`, `src/lib/vacuumDrive.ts`). It drives at 0.25 m/s shown 6 times faster (`TIME_SCALE`) so a lap is watchable; with reduced motion it sits at a progress point. A vacuum that reports `x`/`y` or a `position` is followed instead (Home Assistant mode, Link panel: pick the unit it reports in, or shift it under Advanced); the device card says "Live position" or "Simulated path". Nothing here sends a command to the vacuum.
+- **Robot vacuum** (`ap_robot_vacuum`, with its `ap_robot_dock`): link it to a `vacuum.*` entity and in Live view it drives through its storey by the vacuum's state: docked (parked on the dock, green rim light), cleaning (zig-zag lanes room by room, a fading cleaned trail), returning (shortest way home), paused / error (stops where it is; error blinks red). Walls and floor furniture are obstacles (robot radius 0.17 m), rooms are joined only through doors, the path is deterministic for a given plan (`src/features/ambient/domain/vacuum-path.utils.ts`, `src/features/ambient/domain/vacuum-drive.utils.ts`). It drives at 0.25 m/s shown 6 times faster (`TIME_SCALE`) so a lap is watchable; with reduced motion it sits at a progress point. A vacuum that reports `x`/`y` or a `position` is followed instead (Home Assistant mode, Link panel: pick the unit it reports in, or shift it under Advanced); the device card says "Live position" or "Simulated path". Nothing here sends a command to the vacuum.
 - **Cameras** (Furniture catalog, "Security": bullet, dome, indoor, video doorbell; plus alarm panel and keypad): link one to a `camera.*` entity. While furnishing, a cyan cone shows what it sees, stopped by walls but not by doors and windows; pick Wide / Normal / Narrow (angle and range under Advanced). In Live view the recording dot glows, and clicking a camera opens a card with a snapshot every 3 s (2 s enlarged), only while the card is open and the tab visible. Snapshots come through `GET /api/ha/camera?entity=camera.x`: read-only, one request per camera per 0.8 s and 120 per minute, image types only, 4 MB cap, `Cache-Control: no-store`, the Home Assistant token never leaves the server.
 
 ## Appliances and climate

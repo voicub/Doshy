@@ -1,7 +1,8 @@
 // Pure sensor classifier (no React, no store): turns a Home Assistant entity into a kind, label, icon, state colour, formatted value
-// and animation. Rendering: src/components/scene/SensorFx.tsx.
+// and animation. Rendering: src/features/devices/presentation/sensor-fx.tsx.
 import type { HAState } from './ha-state.model';
-import { isPressureEntity, toHpa } from '@/lib/pressure';
+import { isPressureEntity } from '@/features/appliances/domain/pressure.utils';
+import { toHpa } from '@/core/lib/pressure-unit.utils';
 
 type SensorAnim = 'none' | 'pulse' | 'radar' | 'shake' | 'drip' | 'blink';
 /** Keys of the icon set SensorFx maps to Phosphor icons. */

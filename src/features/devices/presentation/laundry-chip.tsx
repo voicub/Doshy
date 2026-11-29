@@ -1,18 +1,12 @@
 'use client';
 import { useMemo } from 'react';
 import { useStore } from '@/features/plans/application/plans.store';
-import {
-  glanceOf,
-  isWashLike,
-  washdataOf,
-  washView,
-  WASH_COLOR,
-  type Glance,
-  type WashKind,
-} from '@/lib/washdata';
+import { glanceOf, WASH_COLOR, type Glance } from '@/features/appliances/domain/wash-words.utils';
+import { isWashLike, washdataOf, type WashKind } from '@/features/appliances/domain/washdata.utils';
+import { washView } from '@/features/appliances/domain/wash-view.utils';
 import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
-import { WASH_ICON } from '@/components/ui/washIcons';
-import '@/components/ui/washData.css';
+import { WASH_ICON } from '@/features/appliances/domain/wash-icons.constants';
+import '@/features/appliances/presentation/wash-data.css';
 
 type Item = Glance & { kind: WashKind };
 

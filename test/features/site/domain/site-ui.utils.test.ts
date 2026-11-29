@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { siteToPlan } from '@/features/site/domain/geo.utils';
-import { beginEdit, endEdit, redoStep, undoStep, type HistoryState } from '@/lib/history';
+import {
+  beginEdit,
+  endEdit,
+  redoStep,
+  undoStep,
+  type HistoryState,
+} from '@/features/plans/domain/plan-history.utils';
 import { DEFAULT_SITE, siteOf } from '@/features/site/domain/site.model';
 import {
   SITE_CREDITS,

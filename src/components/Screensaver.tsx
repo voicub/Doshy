@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { hm, chipText, fmtDay, nextUp } from "@/lib/calendar";
-import { climateIds, climateInfo, roomTemps } from "@/lib/climate";
+import { climateIds, climateInfo, roomTemps } from "@/features/appliances/domain/climate.utils";
 import { WAKE_EVENT } from "@/core/lib/display.utils";
 import { useDisplay } from "@/core/lib/display.store";
 import { useAreas } from "@/lib/haAreas";

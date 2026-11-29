@@ -1,7 +1,7 @@
 // Browser side of the night sky: where the home is, and what the sky looks like there for the date the 3D view and the chart show. One reading per change, shared by the dome in
 // the scene and the Tonight's sky chart.
 import { useMemo } from 'react';
-import { DEFAULT_PLACE, type Place } from '@/lib/daylight';
+import { DEFAULT_PLACE, type Place } from '@/features/daylight/domain/daylight.utils';
 import { siteCenter } from '@/features/site/domain/geo.utils';
 import { nightSkyAt, type NightSkyFrame } from '@/features/sky/domain/nightsky-at.utils';
 import { siteOf } from '@/features/site/domain/site.model';
