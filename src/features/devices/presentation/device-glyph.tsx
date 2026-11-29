@@ -6,7 +6,7 @@ import type { Item } from '@/features/plans/domain/plan.model';
 import { iconComponent } from './device-icon-components.utils';
 import { domainIcon } from '@/features/devices/domain/domain-icon.utils';
 import MdiGlyph from '@/features/mdi-icons/presentation/mdi-glyph';
-import { useItemIcon } from '@/components/ui/useItemIcon';
+import { useItemIcon } from '@/features/mdi-icons/application/use-item-icon';
 
 /** The same manual/HA/default choice on markers, cards, room rows and scene devices. */
 export default function DeviceGlyph({

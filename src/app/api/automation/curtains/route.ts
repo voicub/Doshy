@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic';
  */
 export function GET(req: Request) {
   const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
-  const curtains = getInjection<ICurtainAutomationUseCase>(APPLIANCES_TYPES.CurtainAutomationUseCase);
+  const curtains = getInjection<ICurtainAutomationUseCase>(
+    APPLIANCES_TYPES.CurtainAutomationUseCase,
+  );
   return http.handle(req, {}, (scope) => http.reply(curtains.status(scope)));
 }

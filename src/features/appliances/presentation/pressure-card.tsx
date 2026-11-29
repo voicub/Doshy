@@ -19,7 +19,7 @@ import { usePressurePrefs } from '@/features/appliances/application/pressure-pre
 import { homeAltitude } from '@/features/appliances/domain/pressure-prefs.utils';
 import { useSiteState } from '@/features/site/application/site.store';
 import { useDisplay } from '@/core/lib/display.store';
-import Sparkline from '@/components/ui/Sparkline';
+import Sparkline from '@/core/components/ui/sparkline';
 import Segmented from '@/core/components/ui/segmented';
 
 export default function PressureCard({ st }: { st: HAState }) {

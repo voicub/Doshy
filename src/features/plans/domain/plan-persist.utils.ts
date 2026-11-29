@@ -1,4 +1,4 @@
-import { withChoreographies } from '@/lib/arrival';
+import { withChoreographies } from '@/features/arrival/domain/arrival.utils';
 import { withScenes } from '@/features/scenes/domain/scenes.utils';
 import { withSite } from '@/features/site/domain/site-ui.utils';
 import { withOpeningDims } from './geometry.utils';

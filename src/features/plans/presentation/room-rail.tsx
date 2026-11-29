@@ -11,7 +11,7 @@ import { fmtRh, fmtTemp, sinceLabel, type RoomLive } from '@/features/live/domai
 import { levelIdOf, sortedLevels } from '@/features/plans/domain/levels.utils';
 import { walkHere } from '@/features/walkthrough/application/walk.store';
 import { openOpenings } from '@/features/plans/domain/openings.utils';
-import { lightInfo, rgbCss } from '@/lib/light';
+import { lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
 import { roomSummary, type RoomSummary } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useLiveRooms } from '@/features/live/application/live.store';

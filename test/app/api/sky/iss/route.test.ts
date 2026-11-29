@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GET } from '@/app/api/sky/iss/route';
 
-const request = (headers: Record<string, string> = {}) => new Request('http://doshy.local/api/sky/iss', { headers });
+const request = (headers: Record<string, string> = {}) =>
+  new Request('http://doshy.local/api/sky/iss', { headers });
 
 describe('GET /api/sky/iss', () => {
   it('answers the switched off shape with 200 and no-store when external data is off', async () => {

@@ -1,7 +1,7 @@
 import type { RootState } from '@react-three/fiber';
 import { Raycaster, Vector2, type Object3D } from 'three';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 import { TOGGLEABLE, domainOf } from '@/features/devices/domain/ha-state.model';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';

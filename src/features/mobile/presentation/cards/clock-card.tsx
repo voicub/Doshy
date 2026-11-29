@@ -1,8 +1,8 @@
 'use client';
 import { CalendarBlankIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
-import { useCalendar } from '@/components/ui/calendarStore';
-import { chipText, nextUp } from '@/lib/calendar';
+import { useCalendar } from '@/features/calendar/application/calendar.store';
+import { chipText, nextUp } from '@/features/calendar/domain/calendar.utils';
 import {
   cleanClockZone,
   clockParts,

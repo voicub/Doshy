@@ -2,7 +2,7 @@
 import { addAfterEffect } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { CHECK_MS, STALL_QUIET_MS, stallWaitMs, verdict } from '@/core/lib/frame-watchdog.utils';
-import { nextStreak, type Streak } from '@/lib/recover';
+import { nextStreak, type Streak } from '@/core/lib/recover.utils';
 
 /**
  * Calls `onStall` when no frame has been drawn for a long while although the scene should be drawing (`watching`: the tab is visible and the view is not paused).

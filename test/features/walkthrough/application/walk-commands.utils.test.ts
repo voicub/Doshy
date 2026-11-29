@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePlan, makeRoom } from '@test/features/plans/domain/plan.fixture';
-import { walkCommands } from '@/features/walkthrough/application/walk-commands.utils';
+import { makePaletteContext } from '@test/features/commands/domain/palette-context.fixture';
+import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
+import {
+  walkCommandProvider,
+  walkCommands,
+} from '@/features/walkthrough/application/walk-commands.utils';
 
 const walkHere = vi.hoisted(() => vi.fn());
 vi.mock('@/features/walkthrough/application/walk.store', () => ({ walkHere }));
@@ -58,5 +63,16 @@ describe('the walk commands of the palette', () => {
 
     expect(home.hay).toContain('first person');
     expect(living.hay).toContain('walk in Living room');
+  });
+});
+
+describe('walkCommandProvider', () => {
+  it('puts the home row then the rooms in the walk slot', () => {
+    const plan = makePlan({ rooms: [makeRoom({ id: 'liv', name: 'Living room' })] });
+
+    const blocks = walkCommandProvider.blocks(makePaletteContext({ plan }));
+
+    expect(blocks.map((b) => b.slot)).toEqual([COMMAND_SLOT.walk]);
+    expect(blocks[0].rows.map((r) => r.id)).toEqual(['act:walk', 'walk:liv']);
   });
 });

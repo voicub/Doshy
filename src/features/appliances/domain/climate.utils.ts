@@ -1,5 +1,5 @@
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
-import { entitiesOfRoom, type HaArea } from '@/lib/haAreas';
+import { entitiesOfRoom, type HaArea } from '@/features/devices/domain/ha-areas.utils';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';
 
 type ClimateInfo = {

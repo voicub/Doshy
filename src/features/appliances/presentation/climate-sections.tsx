@@ -4,7 +4,8 @@ import type { RoomTemp } from '@/features/appliances/domain/climate.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { fmt } from './climate-dial';
 import MonoLabel from '@/core/components/ui/mono-label';
-import Sparkline, { type Line } from '@/components/ui/Sparkline';
+import Sparkline from '@/core/components/ui/sparkline';
+import type { Line } from '@/core/utils/trend-line.model';
 
 type Trends = Record<string, Line>;
 

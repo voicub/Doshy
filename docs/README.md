@@ -30,6 +30,7 @@
 | [cars-design.md](cars-design.md) | The per-model car design data in `src/features/cars/domain/cars-design-*.constants.ts` and how to add a car. |
 | [scene3d.md](scene3d.md) | The 3D scene feature: layers, the label layer split, the material file port, contracts and the legacy imports left. |
 | [scenes.md](scenes.md) | Scenes on the model, automations created from a device (needs an admin token), the typed command box, the `/api/ha/scene` and `/api/ha/automation` routes. |
+| [commands.md](commands.md) | The command palette and the command box: how a feature adds its rows (`ICommandProvider`, slots), ranking, hotkeys, Ask mode and the Assist hand-off slot. |
 | [routines.md](routines.md) | The routine finder: habits found in the last weeks of history (same time every night, weekdays, sun-relative, a light left on), how they are detected, the read-only `/api/ha/routines` route, the stored choices and the two automation recipes they create. |
 | [live-life.md](live-life.md) | Overview of the "live life" features and their costs per graphics tier: [presence.md](presence.md) (people as avatars), [alerts.md](alerts.md) (alarm focus), [live-sky.md](live-sky.md) (real sky and weather), [ambient-life.md](ambient-life.md) (vacuum map, pets, smoke). |
 | [insights.md](insights.md) | Energy flow (sun, grid, battery and car charger drawn as moving lines to the rooms, cost now, daily totals), heat map layers (temperature, humidity, CO2, light, noise on the floors) and the history time scrubber (replay the last 24 hours or 7 days on the model, controls off). |

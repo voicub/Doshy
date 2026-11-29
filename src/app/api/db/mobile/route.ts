@@ -26,6 +26,9 @@ export function GET(req: Request) {
 export function POST(req: Request) {
   const { http, dashboards } = services();
   return http.handle(req, { write: true }, async (scope) =>
-    http.reply({ dashboard: dashboards.create(scope, await http.readJson(req, MAX_MOBILE_BODY)) }, 201),
+    http.reply(
+      { dashboard: dashboards.create(scope, await http.readJson(req, MAX_MOBILE_BODY)) },
+      201,
+    ),
   );
 }

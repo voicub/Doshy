@@ -32,7 +32,7 @@ import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 import { getInjection } from '@/core/di/container';
 import type { IMobileConfigurator } from '@/features/mobile/domain/mobile-configurator.service.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';
-import '@/components/ui/dataPanel.css';
+import '@/core/components/ui/data-bits.css';
 import '@/core/components/ui/plan-cards.css';
 import './plans.css';
 

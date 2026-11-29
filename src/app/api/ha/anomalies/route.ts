@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   const anomalies = getInjection<IAnomalyUseCase>(ANOMALY_TYPES.UseCase);
   try {
     const reply = await anomalies.history(req);
-    return reply.ok ? Response.json(reply.wire) : Response.json({ error: reply.error }, { status: 400 });
+    return reply.ok
+      ? Response.json(reply.wire)
+      : Response.json({ error: reply.error }, { status: 400 });
   } catch (e) {
     return getInjection<IHomeAssistantService>(HA_TYPES.HomeAssistantService).failure(e);
   }

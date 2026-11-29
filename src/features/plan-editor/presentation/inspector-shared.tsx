@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { findLevel, levelIdOf } from '@/features/plans/domain/levels.utils';
-import type { Swatch } from '@/lib/palette';
+import type { Swatch } from '@/features/polyhaven/domain/materials.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import MonoLabel from '@/core/components/ui/mono-label';
 import './compact-inspector.css';

@@ -1,6 +1,6 @@
 'use client';
 import { WrenchIcon } from '@phosphor-icons/react';
-import { DockButton } from '@/app/_shell/dock-parts';
+import { DockButton } from '@/core/components/ui/dock-button';
 import {
   openMaintenance,
   useMaintenanceUi,

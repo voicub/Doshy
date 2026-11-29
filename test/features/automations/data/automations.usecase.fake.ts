@@ -25,4 +25,9 @@ export class FakeAutomationsUseCase extends FakeBase<keyof IAutomationsUseCase> 
     await this.enter("remove", [req.url, id]);
     return this.reply;
   }
+
+  async act(req: Request): Promise<AutomationReply> {
+    await this.enter("act", [req.url]);
+    return this.reply;
+  }
 }

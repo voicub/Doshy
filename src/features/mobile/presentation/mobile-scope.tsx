@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useEffect, useMemo, type ReactNode, type Ref } from 'react';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import {
   DEFAULT_STYLE,
   type MobileAccent,

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { minMaxAvg } from '@/lib/charts';
+import { minMaxAvg } from '@/features/mobile/domain/charts.utils';
 import { seriesColor } from '@/core/utils/chart-colors.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import {

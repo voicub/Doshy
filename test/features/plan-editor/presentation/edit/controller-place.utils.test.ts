@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
-import { useInsets } from '@/features/plan-editor/application/inset.store';
+import { useInsets } from '@/core/lib/view-inset.store';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import {
   installTouchPlacement,

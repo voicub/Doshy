@@ -14,7 +14,7 @@ src/features/<feature>/
   presentation/  React components (kebab-case.tsx, PascalCase export; *.screen.tsx, *.modal.tsx, *.form.tsx, *.sheet.tsx) + colocated .css
 src/core/        cross-cutting code, never importing a feature
   di/            container.ts (browser safe) and container.server.ts (the composition roots)
-  services/      db (connection, migrations, backup), http (api, refuse, replies), home-assistant, logger
+  services/      db (connection, migrations, backup), http (handle, refuse, reply, bounded bodies), home-assistant, logger
   lib/ utils/    theme, quality, viewport, display, frame pacing; guards, math, caches, small helpers
   hooks/         use-*.ts hooks shared by several features
   components/ui/ UI primitives (HudPanel, Segmented, TipLayer, ...)
@@ -55,6 +55,21 @@ The roles live in `scripts/arch/naming.mjs`; add one there (with a reason in the
 While code is legacy, `src/features` and `src/core` may still import `@/lib/*`, `@/components/*`: that is a warning (`arch/legacy-imports`), listed by `npm run lint:all`. Driving those warnings to zero is how a migration ends. Everything else in the table is an error (`arch/imports`).
 
 Features meet in three places only: another feature's **domain contract** (an interface and its DI symbol), a **composition component** in `src/app/_shell` (or a page), and **core**. Never reach into another feature's store: put the interface in the owner's domain and resolve it with `getInjection`.
+
+## The shell (`src/app/_shell`)
+
+The shell is the one place that imports every feature's presentation and application entries; no feature ever imports it. It holds the composition components (`dashboard.tsx` with `dashboard-panels.tsx`, `use-left-panel.ts`, `use-device-cards.ts`, `use-dashboard-effects.ts`, `lazy-panels.tsx`, `inspector.tsx`; `scene-3d.tsx` and `item-mesh.tsx`; `dock*.tsx`, `compact-strip.tsx`, `compact-menu.tsx`, `brand.tsx`, `compass-hud.tsx`; `app-root.tsx`, `embed-dashboard.tsx`, `mobile-viewer.tsx` with `mobile-panels.tsx`, `guest-page.tsx` with `guest-scene.tsx`) and the root effects the layout mounts (`theme-class.tsx`, `viewport-class.tsx`, `crash-screen.tsx`, `open-room.tsx`). Each feature exposes one presentation entry (a Panel, Host or scene part) that the shell places in a slot of `src/core/components/ui/hud-slots.css`; the z-index ladder (`src/app/layers.css`) is untouched.
+
+When a feature needs a piece of another feature, the shell hands it in instead of the feature reaching for it:
+
+| Feature part | Slot | Filled by |
+|---|---|---|
+| `scene3d` `Levels` | `ItemMesh` prop (draws one piece of the plan) | `scene-3d.tsx` passes `item-mesh.tsx` |
+| `mobile` `MobileApp` | `panels` prop (device cards, climate panel, state polling) and `overlay` | `mobile-viewer.tsx` passes `mobile-panels.tsx` |
+| `guests` `GuestEntry` | `scene` prop (the shared home) | `guest-page.tsx` passes `guest-scene.tsx` |
+| the Poly Haven panels other features open | `polyhaven/presentation/polyhaven-lazy` (shared kernel, lazy components) | used directly |
+
+`src/app/layout.tsx`, `page.tsx`, `error.tsx`, `global-error.tsx` and `manifest.ts` stay thin Next entries that mount shell components.
 
 ## Dependency injection
 
@@ -101,7 +116,16 @@ export function GET(req: Request) {
 }
 ```
 
-`http.handle` does the same-origin check, the rate limit (`{ write: true }` for changes), turns an `HttpError` into its plain reply and anything else into a 500 that leaks nothing. The URL and the reply shape of a route never change when its feature moves. `http.api(req, opts, (db) => ...)` is the older shape for routes that still work on the connection; it goes away with the last such route.
+`http.handle` does the same-origin check, the rate limit (`{ write: true }` for changes, `{ heavy: true }` for a backup import, `{ connect: true }` for a typed Home Assistant address), turns an `HttpError` into its plain reply `{ error, code }` and anything else into a 500 that leaks nothing. The URL and the reply shape of a route never change when its feature moves.
+
+A route is a shell and nothing else:
+
+- it resolves its use case (and `IHttpService`) with `getInjection` from the server container, and shapes the HTTP reply (`http.reply`, `http.replyRaw`, a `Response` for bytes or a stream);
+- bodies are read through the service (`http.readJson(req, max)`, `http.readBytes(req, types, max)`, `http.requireType`), so the 415, 413 and 400 refusals are the same everywhere; the cap is a domain constant;
+- routes that cannot use a database scope (Home Assistant, site, icons, guests) start with `http.refuse(req)` (same-origin, optionally the write rate limit) or a use case `gate(req)`;
+- no `node:` import, no SQL, no `fetch`, no `process.env`, no parsing or branching on business rules: that is the use case. `src/app/**/page.tsx`, `layout.tsx` and `error.tsx` render a composition component from `_shell`.
+
+Tests: `test/app/api/**/route.test.ts` call the exported handlers directly with `routeRequest()` and `useRouteDatabase()` from `test/app/api/route-harness.ts` (a throwaway migrated database, the real container). Cover per route family: the success status and `cache-control: no-store`, the cross-site refusal (403, `CROSS_SITE`), the 415 and 413 body refusals, the 429 of the rate limit (use-case or `rateLimit` tests, the window is per process), and the `X-Housey-Test` scope (`TEST_SCOPE`, a bad token is 400). Do not stub the use case in a route test: the route and the use case together are what the URL promises.
 
 ### A browser repository
 
@@ -129,6 +153,17 @@ const createStore = (client: IMobileDashboardsClient) =>
   }));
 export const useMobileDashboardsStore = createStore(getInjection<IMobileDashboardsClient>(MOBILE_TYPES.DashboardsClient));
 ```
+
+### Ports that core defines and features bind
+
+`src/core` never imports a feature, so when core needs something only a feature knows, it defines the port and the feature binds an adapter in its server module (core takes the adapters with `@multiInject(...) @optional()`, the way `DatabaseService` takes `DB_TYPES.DailyTask`):
+
+| Port (core) | Symbol | Bound by | Adapter |
+|---|---|---|---|
+| `ISettingKeyGuard` (refuses a setting key before it is written) | `DB_TYPES.SettingKeyGuard` | plans | `PlanSettingsKeyGuard` (`housey-plan.<id>` only for a plan that exists) |
+| `IDbInfoContributor` (numbers of the Data panel and the newest change) | `DB_TYPES.InfoContributor` | plans, models | `PlansDbInfoAdapter` (plan, versions, dashboards), `ResourcesDbInfoAdapter` (files) |
+
+The same rule decides where a shared file lives: no feature import and no I/O dependency on one means `src/core` (`Sheet`, `Sparkline`, `DataBits`, `DisplayHint`, `GraphicsNotice`, `useReportInset`, the panel inset store); it reads one feature's data, so that feature owns it (`useSeries` in live, `useItemIcon` in mdi-icons, the area store in devices, the lighting store in polyhaven); it composes several features, so it is a shell component in `src/app/_shell` (the Data, Display and Graphics panels, `useHotkeys`).
 
 ## Testing
 
@@ -182,55 +217,55 @@ The plan for the remaining migration: the final feature list, DI modules, depend
 <!-- STATUS:BEGIN -->
 | feature | state | migrated | remaining | lines | what |
 |---|---|---|---|---|---|
-| advisor | migrated | 43 | 0 | 1857 | The energy advisor: prices, forecast, reminders. |
-| alerts | migrated | 30 | 0 | 1286 | Alarm focus, banners and beeps. |
+| advisor | migrated | 44 | 0 | 1857 | The energy advisor: prices, forecast, reminders. |
+| alerts | migrated | 31 | 0 | 1286 | Alarm focus, banners and beeps. |
 | ambient | migrated | 21 | 0 | 2662 | Ambient life: vacuum map and drive, pets, critters, smoke. |
-| anomaly | migrated | 27 | 0 | 1418 | Home health: unusual behaviour found in history. |
+| anomaly | migrated | 28 | 0 | 1418 | Home health: unusual behaviour found in history. |
 | appliances | migrated | 53 | 0 | 2890 | Appliance cards: curtains, laundry (washdata), pressure. |
-| arrival | legacy | 0 | 10 | 1040 | The arrival scene: lights and sounds when you come home. |
+| arrival | migrated | 11 | 0 | 1040 | The arrival scene: lights and sounds when you come home. |
 | assist | migrated | 18 | 0 | 493 | Assist voice and text conversation. |
-| automations | migrated | 22 | 0 | 1012 | Creating Home Assistant automations from the plan. |
-| calendar | legacy | 0 | 8 | 1403 | The calendar panel and its events. |
+| automations | migrated | 23 | 0 | 1012 | Creating Home Assistant automations from the plan. |
+| calendar | migrated | 25 | 0 | 1464 | The calendar panel and its events. |
 | cars | migrated | 66 | 0 | 8130 | Procedural cars: designs, builder, models, paint, energy ring. |
 | catalog | migrated | 90 | 0 | 15334 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
-| commands | legacy | 0 | 14 | 1226 | The command box and the command palette. |
-| core | in progress | 121 | 41 | 9436 | Cross-cutting services, libs and UI primitives (src/core). |
-| daylight | migrated | 15 | 0 | 1511 | Daylight study: sun path, rays, preview. |
-| devices | migrated | 88 | 0 | 5502 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
-| energy | migrated | 28 | 0 | 1969 | Energy flow, energy insights and sources. |
+| commands | migrated | 18 | 0 | 1042 | The command box and the command palette. |
+| core | migrated | 153 | 0 | 6880 | Cross-cutting services, libs and UI primitives (src/core). |
+| daylight | migrated | 16 | 0 | 1511 | Daylight study: sun path, rays, preview. |
+| devices | migrated | 96 | 0 | 5791 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
+| energy | migrated | 29 | 0 | 1969 | Energy flow, energy insights and sources. |
 | floor-photo | migrated | 23 | 0 | 1266 | Making a floor from a photo. |
-| garden | migrated | 44 | 0 | 4911 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
-| guests | legacy | 0 | 20 | 1658 | Guest links, guest view and the guest API. |
+| garden | migrated | 45 | 0 | 4911 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
+| guests | migrated | 44 | 0 | 1597 | Guest links, guest view and the guest API. |
 | homes | migrated | 21 | 0 | 623 | Several Home Assistant homes: connections, home switcher, home names. |
-| live | migrated | 35 | 0 | 3036 | The Live view: layers, live bar, live data, heat map, statistics. |
-| maintenance | migrated | 22 | 0 | 993 | Maintenance board and reminders. |
-| map | migrated | 34 | 0 | 1989 | Zones and persons map. |
-| mdi-icons | migrated | 21 | 0 | 773 | The Material Design icon library. |
-| measure | migrated | 25 | 0 | 1249 | Measuring on the plan. |
-| mobile | migrated | 138 | 0 | 10011 | Mobile dashboards: model, cards, templates, viewer and configurator. |
-| models | migrated | 37 | 0 | 1466 | Imported 3D models: search, import, library, rank. |
-| offline | migrated | 11 | 0 | 318 | Offline worker, offline chip and cache. |
+| live | migrated | 37 | 0 | 3036 | The Live view: layers, live bar, live data, heat map, statistics. |
+| maintenance | migrated | 23 | 0 | 993 | Maintenance board and reminders. |
+| map | migrated | 35 | 0 | 1989 | Zones and persons map. |
+| mdi-icons | migrated | 22 | 0 | 794 | The Material Design icon library. |
+| measure | migrated | 26 | 0 | 1249 | Measuring on the plan. |
+| mobile | migrated | 139 | 0 | 10334 | Mobile dashboards: model, cards, templates, viewer and configurator. |
+| models | migrated | 39 | 0 | 1466 | Imported 3D models: search, import, library, rank. |
+| offline | migrated | 12 | 0 | 331 | Offline worker, offline chip and cache. |
 | plan-editor | migrated | 176 | 0 | 11375 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
-| plans | migrated | 89 | 0 | 8106 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
-| polyhaven | migrated | 36 | 0 | 3228 | Poly Haven: HDRI, materials and models. |
-| presence | migrated | 13 | 0 | 945 | People as avatars on the plan. |
-| replay | migrated | 19 | 0 | 912 | History replay and the timeline. |
-| routines | migrated | 31 | 0 | 1702 | The routine finder: habits found in history and their recipes. |
+| plans | migrated | 97 | 0 | 8322 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
+| polyhaven | migrated | 38 | 0 | 3269 | Poly Haven: HDRI, materials and models. |
+| presence | migrated | 14 | 0 | 945 | People as avatars on the plan. |
+| replay | migrated | 20 | 0 | 912 | History replay and the timeline. |
+| routines | migrated | 32 | 0 | 1702 | The routine finder: habits found in history and their recipes. |
 | scene3d | migrated | 84 | 0 | 5711 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
-| scenes | migrated | 24 | 0 | 1160 | Scenes and the scene editor. |
-| sharing | legacy | 0 | 14 | 869 | Sharing plans and packs: export, import, preview. |
-| shell | legacy | 0 | 28 | 3281 | Composition components where features meet (src/app/_shell). |
-| site | migrated | 123 | 0 | 7919 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
-| sky | migrated | 48 | 0 | 3622 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
-| snapshots | legacy | 0 | 11 | 890 | Snapshots, images and turntable video. |
-| trace | migrated | 38 | 0 | 1651 | Tracing a floor plan from an image. |
-| utilities | migrated | 16 | 0 | 1246 | Utility lines (water, power, gas) and shut-off safety. |
+| scenes | migrated | 25 | 0 | 1184 | Scenes and the scene editor. |
+| sharing | migrated | 12 | 0 | 806 | Sharing plans and packs: export, import, preview. |
+| shell | migrated | 53 | 0 | 5185 | Composition components where features meet (src/app/_shell). |
+| site | migrated | 124 | 0 | 7919 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
+| sky | migrated | 49 | 0 | 3622 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
+| snapshots | migrated | 12 | 0 | 903 | Snapshots, images and turntable video. |
+| trace | migrated | 39 | 0 | 1651 | Tracing a floor plan from an image. |
+| utilities | migrated | 17 | 0 | 1246 | Utility lines (water, power, gas) and shut-off safety. |
 | vegetation | migrated | 46 | 0 | 6594 | Plants, trees, lawns, foliage atlases and the seasons. |
 | walkthrough | migrated | 18 | 0 | 1724 | Walking through the home in first person. |
-| wall-display | legacy | 0 | 12 | 551 | Wall display, kiosk and embed shells. |
+| wall-display | migrated | 11 | 0 | 510 | Wall display, kiosk and embed shells. |
 | weather | migrated | 19 | 0 | 1298 | Forecast, wind, rain and the weather presentation. |
 
-Total: 1813 migrated, 158 remaining.
+Total: 2074 migrated, 0 remaining.
 <!-- STATUS:END -->
 
 ## Commands

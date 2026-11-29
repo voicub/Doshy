@@ -1,6 +1,8 @@
-import { walkHere } from './walk.store';
+import type { Cmd } from '@/features/commands/domain/command.model';
+import type { ICommandProvider } from '@/features/commands/domain/command-provider.service.interface';
+import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
 import type { Plan } from '@/features/plans/domain/plan.model';
-import type { Cmd } from '@/components/ui/paletteCommands';
+import { walkHere } from './walk.store';
 
 /** Command palette: "Walk through the home" and one "Walk in <room>" per room (an alcove is part of its room). */
 export function walkCommands(plan: Plan): Cmd[] {
@@ -24,3 +26,7 @@ export function walkCommands(plan: Plan): Cmd[] {
     }));
   return [home, ...rooms];
 }
+
+export const walkCommandProvider: ICommandProvider = {
+  blocks: (ctx) => [{ slot: COMMAND_SLOT.walk, rows: walkCommands(ctx.plan) }],
+};

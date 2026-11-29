@@ -3,7 +3,7 @@ import { MAIN_HOME, homeSecret, isHomeId, noteHomeResult } from './ha-connection
 import { HttpError } from '@/core/services/http/http.errors';
 import { dbFor } from '@/core/services/http/http.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
-import type { SocketFactory } from '@/lib/haNotify';
+import type { SocketFactory } from './ha-ws-command.utils';
 import type { HaFetch } from './ha-call.utils';
 import { homeProblem } from './ha-probe.utils';
 import { assertHostAllowed } from './ha-url.utils';
@@ -95,7 +95,7 @@ export function haFetchFor(req: Request): HaFetch {
   }
 }
 
-/** The runtime's WebSocket, typed as the small surface src/lib/haNotify.ts uses (its `Socket`): the DOM type's handler signatures do not unify with it. */
+/** The runtime's WebSocket, typed as the small surface src/core/services/home-assistant/ha-ws-command.utils.ts uses (its `Socket`): the DOM type's handler signatures do not unify with it. */
 export const HaWebSocket = WebSocket as unknown as SocketFactory;
 
 /** The reply when Home Assistant cannot be asked or answered badly: 502 with the plain reason (or the plain refusal: an unknown home is 404, a token to enter again 409). */

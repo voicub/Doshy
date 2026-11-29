@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { withDesign } from "@/features/plans/domain/design-fields.utils";
-import { guestPlan } from "@/lib/guestPlan";
+import { guestPlan } from "@/features/guests/domain/guest-plan.utils";
 import { splitPlanFile } from "@/features/plans/domain/plan-file.utils";
 import type { Plan } from "@/features/plans/domain/plan.model";
 import { createDashboard } from "@/features/plans/data/dashboards.datasource";

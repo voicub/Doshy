@@ -21,8 +21,8 @@ import { publish } from '@/features/plans/domain/plan-state.utils';
 import type { IPlanSync } from '@/features/plans/domain/plan-sync.service.interface';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
 import { PLAN_STORE_KEY } from '@/features/plans/domain/plan-sync.constants';
-import { guestStorage, onGuestPage } from '@/lib/guestMode';
-import { embedded, forget, read, store, write } from '@/lib/localCopy';
+import { guestStorage, onGuestPage } from '@/core/lib/guest-mode.utils';
+import { embedded, forget, read, store, write } from './local-copy.utils';
 import {
   createHelpers,
   createPlanSyncState,

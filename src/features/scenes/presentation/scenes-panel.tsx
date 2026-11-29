@@ -7,7 +7,7 @@ import type { Scene } from '@/features/scenes/domain/scenes.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { uid } from '@/core/utils/uid.utils';
 import { useAutomationUi } from '@/features/automations/application/automation-ui.store';
-import { useArrivalUi } from '@/components/ui/arrivalUi';
+import { useArrivalUi } from '@/features/arrival/application/arrival-ui.store';
 import HudPanel from '@/core/components/ui/hud-panel';
 import SceneEditor from './scene-editor';
 import { RoutinesChip } from '@/features/routines/presentation/routines-chip';

@@ -10,7 +10,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { floorAt, placing, st, ui, type Ctx, type Mods } from './controller-ctx.utils';
 import type { Ghost } from '@/features/plan-editor/application/edit.store';
-import { useInsets } from '@/features/plan-editor/application/inset.store';
+import { useInsets } from '@/core/lib/view-inset.store';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
 import { activeLv } from '@/features/plan-editor/application/edit-level.service';

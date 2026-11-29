@@ -13,7 +13,7 @@ import {
   type HAState,
   type ServiceCall,
 } from '@/features/devices/domain/ha-state.model';
-import { hexToRgb, lightInfo, rgbCss } from '@/lib/light';
+import { hexToRgb, lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { hudScale, hudViewport } from '@/core/lib/display.store';
 import HudPanel from '@/core/components/ui/hud-panel';
@@ -23,7 +23,8 @@ import { getInjection } from '@/core/di/container';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useDismiss } from '@/core/hooks/use-dismiss';
-import Sparkline, { useSeries } from '@/components/ui/Sparkline';
+import Sparkline from '@/core/components/ui/sparkline';
+import { useSeries } from '@/features/live/application/use-series';
 import VacuumNote from '@/features/ambient/presentation/vacuum-note';
 import { MakeItButton } from '@/features/automations/presentation/make-it-button';
 import { isPressureEntity } from '@/features/appliances/domain/pressure.utils';

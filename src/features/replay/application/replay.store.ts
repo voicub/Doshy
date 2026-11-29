@@ -10,7 +10,7 @@ import type { IReplayHistoryRepository } from '@/features/replay/domain/replay-h
 import type { IReplayState } from '@/features/replay/domain/replay-state.service.interface';
 import { REPLAY_TYPES } from '@/features/replay/domain/replay.types';
 import { timedOut } from '@/core/utils/request-timeout.utils';
-import { mergeStates } from '@/lib/statesMerge';
+import { mergeStates } from '@/features/devices/domain/states-merge.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import {
   advance,

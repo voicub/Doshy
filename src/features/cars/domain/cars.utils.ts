@@ -1,5 +1,5 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
-import type { Swatch } from '@/lib/palette';
+import type { Swatch } from '@/features/polyhaven/domain/materials.utils';
 
 // Cars: one `CarSpec` (real published dimensions + a body style) becomes a catalog Def. The 3D is procedural bodywork lofted from the
 // model's length, width, height, wheelbase and a few shape tweaks (src/features/cars/domain/car-geometry.utils.ts, drawn by src/features/cars/presentation/car-mesh.tsx); `Def.parts`

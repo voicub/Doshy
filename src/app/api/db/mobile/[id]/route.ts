@@ -1,7 +1,10 @@
 import { getInjection } from '@/core/di/container.server';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
-import { MAX_CONFIRM_BODY, MAX_MOBILE_BODY } from '@/features/mobile/domain/mobile-dashboards.constants';
+import {
+  MAX_CONFIRM_BODY,
+  MAX_MOBILE_BODY,
+} from '@/features/mobile/domain/mobile-dashboards.constants';
 import { parseMobileId } from '@/features/mobile/domain/mobile-dashboard-input.utils';
 import type { IMobileDashboardsUseCase } from '@/features/mobile/domain/mobile-dashboards.usecase.interface';
 import { MOBILE_TYPES } from '@/features/mobile/domain/mobile.types';
@@ -35,7 +38,11 @@ export function PUT(req: Request, ctx: Ctx) {
     const r = dashboards.save(scope, id, await http.readJson(req, MAX_MOBILE_BODY));
     if (r.ok) return http.reply({ dashboard: r.dashboard });
     return http.reply(
-      { error: 'Someone saved a newer version of this dashboard first.', code: 'conflict', server: r.server },
+      {
+        error: 'Someone saved a newer version of this dashboard first.',
+        code: 'conflict',
+        server: r.server,
+      },
       409,
     );
   });

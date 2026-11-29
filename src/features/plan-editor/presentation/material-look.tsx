@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { MaterialBrowse } from '@/components/lazyPanels';
+import { MaterialBrowse } from '@/features/polyhaven/presentation/polyhaven-lazy';
 import type { MaterialUse } from '@/features/polyhaven/domain/material-use.model';
 import { patchCmOf } from '@/features/floor-photo/domain/floor-photo.utils';
 import { materialNameOf } from '@/features/polyhaven/domain/material-apply.utils';

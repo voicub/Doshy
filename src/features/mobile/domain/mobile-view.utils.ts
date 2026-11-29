@@ -1,6 +1,6 @@
 // What the mobile viewer needs to know that is not drawing: which entities a card shows, the room tiles, and the plain words for a state (docs/mobile.md).
 // Pure: no React, no fetch. The cards in src/components/mobile read these and only draw.
-import { entitiesOfRoom, type HaArea } from '@/lib/haAreas';
+import { entitiesOfRoom, type HaArea } from '@/features/devices/domain/ha-areas.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { MobileCard } from './mobile-dashboard.model';
 import { MOBILE_CARDS } from './mobile-cards.utils';

@@ -8,7 +8,7 @@ import PlanPicker from './plan-picker';
 import { PlanGlyph } from './plan-glyph';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import { useClickAway } from '@/core/hooks/use-dismiss';
-import useReportInset from '@/components/ui/useReportInset';
+import useReportInset from '@/core/hooks/use-report-inset';
 import useSwipeClose from '@/core/hooks/use-swipe-close';
 import '@/core/components/ui/plan-cards.css';
 import './plans.css';

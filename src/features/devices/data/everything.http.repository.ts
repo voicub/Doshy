@@ -7,7 +7,7 @@ import type { Opened } from '@/features/devices/domain/everything.model';
 import type { IEverythingRepository } from '@/features/devices/domain/everything.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import type { IPlanSync } from '@/features/plans/domain/plan-sync.service.interface';
-import { DEVICE_KEYS, MAX_HEADER, MAGIC, encodeHead, fileName, parseHead } from '@/lib/everything';
+import { DEVICE_KEYS, MAX_HEADER, MAGIC, encodeHead, fileName, parseHead } from '@/features/devices/domain/everything-file.utils';
 
 const read = (k: string): string | null => {
   try {

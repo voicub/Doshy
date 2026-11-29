@@ -2,7 +2,7 @@
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { lightInfo, rgbCss } from '@/lib/light';
+import { lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
 import type { SceneDevice } from '@/features/scenes/domain/scene-devices.utils';
 import type { SceneStep } from '@/features/scenes/domain/scenes.utils';
 import { Choices, Slider } from './scene-control-parts';

@@ -19,7 +19,7 @@ import {
   readAssistReply,
   withTurn,
 } from '@/features/assist/domain/assist.utils';
-import { parseCommand } from '@/lib/commandParse';
+import { parseCommand } from '@/features/commands/domain/command-parse.utils';
 import { PLAN, STATES } from '@test/features/scenes/domain/scene.fixture';
 import { sceneDevices } from '@/features/scenes/domain/scene-devices.utils';
 

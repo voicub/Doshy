@@ -1,5 +1,5 @@
 import { TRANSFER_TIMEOUT_MS } from '@/core/utils/request-timeout.utils';
-import type { DbInfo } from '@/lib/db/info';
+import type { DbCoreInfo } from './info.service.interface';
 import { ApiError, asJson, request } from './db-http.utils';
 
 /** Typed calls to the generic tables of /api/db: resources (files and pieces kept by the server), the info panel and the backup. */
@@ -21,7 +21,7 @@ export type ResourceList = {
   totals: { count: number; bytes: number; limit: number };
 };
 
-export const fetchInfo = () => asJson<DbInfo>('/api/db/info');
+export const fetchInfo = <T extends DbCoreInfo = DbCoreInfo>() => asJson<T>('/api/db/info');
 
 export const fetchResources = (kind?: string, inline = false) =>
   asJson<ResourceList>(
@@ -72,8 +72,8 @@ export async function fetchResourceFile(
 export const BACKUP_URL = '/api/db/backup';
 
 /** Replace everything with a backup file. The server checks it first and keeps a safety copy of what it replaces. */
-export const importBackup = (file: Blob) =>
-  asJson<DbInfo>(
+export const importBackup = <T extends DbCoreInfo = DbCoreInfo>(file: Blob) =>
+  asJson<T>(
     BACKUP_URL,
     { method: 'POST', headers: { 'content-type': 'application/vnd.sqlite3' }, body: file },
     TRANSFER_TIMEOUT_MS,

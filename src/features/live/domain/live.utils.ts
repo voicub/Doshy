@@ -1,8 +1,8 @@
 // Pure live-statistics helpers (no React, no store). The store and hooks live in src/features/live/application/live.store.ts.
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { isRecord } from '@/core/utils/guards.utils';
-import type { HaArea } from '@/lib/haAreas';
-import { roomAreaIds } from '@/lib/haAreas';
+import type { HaArea } from '@/features/devices/domain/ha-areas.utils';
+import { roomAreaIds } from '@/features/devices/domain/ha-areas.utils';
 import { roomGroup } from '@/features/plan-editor/domain/plan-ops-scope.utils';
 import { isNumeric, kwhFactor } from './stats.utils';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';

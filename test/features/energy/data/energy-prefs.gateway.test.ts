@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HaHome } from '@/core/services/home-assistant/home-assistant.service.interface';
-import type { Socket } from '@/lib/haNotify';
+import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 const MAIN: HaHome = { id: 'main', baseUrl: 'http://ha.local:8123', token: 'SECRET' };
 

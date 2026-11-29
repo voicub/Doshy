@@ -14,11 +14,11 @@ import {
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Dashboard } from '@/features/plans/domain/dashboard.model';
 import { agoText, countsText } from '@/features/plans/domain/plan-labels.utils';
-import { Confirm } from '@/components/ui/DataBits';
+import { Confirm } from '@/core/components/ui/data-bits';
 import { HomeTag } from '@/features/homes/presentation/home-pick';
 import PlanThumb from './plan-thumb';
 import { PlanGlyph } from './plan-glyph';
-import { useShareUi } from '@/components/ui/shareUi';
+import { useShareUi } from '@/features/sharing/application/share-ui.store';
 
 /** What a card's buttons do. Each returns when it is done; the manager decides what to show after. */
 export type CardActions = {

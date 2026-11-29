@@ -22,7 +22,7 @@ import {
   type AssistReply,
   type AssistRequest,
 } from '@/features/assist/domain/assist.utils';
-import { wsCommand, type SocketFactory } from '@/lib/haNotify';
+import { wsCommand, type SocketFactory } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 const MAX_ANSWER = 128 * 1024;
 const BAD_REPLY = 'Home Assistant sent an unreadable Assist answer.';

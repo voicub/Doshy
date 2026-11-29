@@ -9,7 +9,7 @@ import {
 import type { Room } from '@/features/plans/domain/plan.model';
 import LiveNumber from './live-number';
 import MonoLabel from '@/core/components/ui/mono-label';
-import Sparkline from '@/components/ui/Sparkline';
+import Sparkline from '@/core/components/ui/sparkline';
 
 /** A flat series draws as an empty trace instead of a line glued to the bottom. */
 const moving = (l?: Line) =>

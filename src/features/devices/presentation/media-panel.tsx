@@ -11,7 +11,7 @@ import {
   StopIcon,
 } from '@phosphor-icons/react';
 import { useMemo } from 'react';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import {
   byline,
   groupByRoom,

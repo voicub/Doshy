@@ -2,7 +2,7 @@
 // Live statistics as app-wide hooks. One store, fed by a subscription to the app's states poll: every poll recomputes the room / house figures once,
 // keeps the previous object for anything unchanged (so selectors only fire on real changes) and appends one sample to each ring buffer.
 import { create } from 'zustand';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import {
   houseLive,

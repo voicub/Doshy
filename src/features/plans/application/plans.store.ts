@@ -14,13 +14,13 @@ import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { currentHome, homeKnown, onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
-import { mergeStates } from '@/lib/statesMerge';
+import { mergeStates } from '@/features/devices/domain/states-merge.utils';
 import { isReplaying, rememberPoll } from '@/features/replay/domain/replay-gate.utils';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 import { bindEditHistory } from '@/core/services/edit-history/edit-history.runtime';
 import { singleFlight } from '@/core/utils/single-flight.utils';
 import { createChangeOnlyStorage } from '@/core/lib/persist-stable.store';
-import { FLOOR_COLORS } from '@/lib/palette';
+import { FLOOR_COLORS } from '@/features/plans/domain/floor-colors.utils';
 import {
   beginEdit,
   commitPlan,
@@ -106,7 +106,7 @@ import {
 import { uid } from '@/core/utils/uid.utils';
 import { setSiteIn, withSite, type SitePatch } from '@/features/site/domain/site-ui.utils';
 import { withScenes } from '@/features/scenes/domain/scenes.utils';
-import { withChoreographies } from '@/lib/arrival';
+import { withChoreographies } from '@/features/arrival/domain/arrival.utils';
 import { withMdiIcons } from '@/features/mdi-icons/domain/mdi-plan.utils';
 import { withDesign } from '@/features/plans/domain/design-fields.utils';
 import { placedHeight } from '@/features/plans/domain/voids.utils';

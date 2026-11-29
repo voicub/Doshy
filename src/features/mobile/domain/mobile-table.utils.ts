@@ -1,5 +1,5 @@
 // The tabular view of a mobile dashboard (docs/mobile.md): every device of the cards as one flat list that can be searched, sorted and grouped by room. Pure.
-import { entitiesOfRoom } from '@/lib/haAreas';
+import { entitiesOfRoom } from '@/features/devices/domain/ha-areas.utils';
 import type { MobileCard } from './mobile-dashboard.model';
 import {
   actionOf,

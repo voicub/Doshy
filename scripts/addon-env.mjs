@@ -15,7 +15,7 @@ export const OPTION_ENV = {
   nextzen_api_key: "NEXTZEN_API_KEY",
 };
 
-/** The Supervisor's proxy of Home Assistant: REST at /core/api/*, WebSocket at /core/api/websocket (src/lib/haNotify.ts builds that from this base). */
+/** The Supervisor's proxy of Home Assistant: REST at /core/api/*, WebSocket at /core/api/websocket (src/core/services/home-assistant/ha-ws-command.utils.ts builds that from this base). */
 export const SUPERVISOR_CORE_URL = "http://supervisor/core";
 
 /**

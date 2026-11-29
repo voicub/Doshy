@@ -8,7 +8,7 @@ import {
   type CurtainLayer,
 } from '@/features/appliances/domain/curtain.utils';
 import { domainOf, isActive, TOGGLEABLE, type HAState } from './ha-state.model';
-import { isOn, lightInfo } from '@/lib/light';
+import { isOn, lightInfo } from './light.utils';
 import { lightOf, roomItems } from '@/features/plans/domain/rooms.utils';
 import { classifySensor } from './sensors.utils';
 import { itemsIn, type Zone } from '@/features/plans/domain/room-isolate.utils';

@@ -7,7 +7,7 @@ import {
   snapTarget,
 } from '@/features/appliances/domain/climate.utils';
 import type { ServiceCall } from '@/features/devices/domain/ha-state.model';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { findWeather } from '@/features/sky/domain/sky.utils';
 import { useSkySettings } from '@/features/sky/application/sky-settings.store';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -17,7 +17,7 @@ import HudPanel from '@/core/components/ui/hud-panel';
 import { getInjection } from '@/core/di/container';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
-import { useSeries } from '@/components/ui/Sparkline';
+import { useSeries } from '@/features/live/application/use-series';
 import './climate-panel.css';
 import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 

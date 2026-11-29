@@ -12,7 +12,7 @@ import type {
   ZoneFields,
   ZoneRow,
 } from '@/features/map/domain/map-zones.utils';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 import {
   OSM_CREDIT,
   STREETS_MAX_ZOOM,

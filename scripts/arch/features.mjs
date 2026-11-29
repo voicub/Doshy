@@ -413,12 +413,12 @@ export const HOTSPOTS = {
     'W1',
     'Sun position and sky colours: sky/domain, imported by scene, vegetation, daylight.',
   ],
-  'src/components/Dashboard.tsx': [
+  'src/app/_shell/dashboard.tsx': [
     'shell',
     'W4',
     'Composes every HUD panel. Lives in src/app/_shell; each feature exports ONE presentation entry (a Panel or Host component) and the shell places it in a slot of components/ui/hudSlots.css. A feature never edits Dashboard.tsx beyond its own slot line, and never imports another feature to fill a slot.',
   ],
-  'src/components/Scene3D.tsx': [
+  'src/app/_shell/scene-3d.tsx': [
     'shell',
     'W4',
     'Composes the 3D scene children of ten features (scene3d owns the canvas, camera and quality, each feature exports its scene part). Same rule as Dashboard.tsx.',
@@ -433,7 +433,7 @@ export const HOTSPOTS = {
     'W2',
     'Easing helpers for the scene: scene3d presentation utils.',
   ],
-  'src/components/lazyPanels.ts': [
+  'src/app/_shell/lazy-panels.tsx': [
     'shell',
     'W4',
     'Lazy imports of every panel: stays in the shell.',
@@ -451,32 +451,32 @@ export const HOTSPOTS = {
  */
 export const CORE_LEFTOVERS = [
   [
-    'src/components/ui/Sheet.tsx (+sheet.css)',
+    'src/core/components/ui/sheet.tsx (+sheet.css)',
     'bottom sheet primitive; reads the safe-area insets store of the 3D edit overlay (plan-editor)',
   ],
-  ['src/components/ui/Sparkline.tsx', 'tiny chart; fetches history through live/stats'],
+  ['src/core/components/ui/sparkline.tsx', 'tiny chart; fetches history through live/stats'],
   [
     'src/features/plan-editor/application/use-colour-drag.ts, useReportInset.ts',
     'hooks bound to the plan store and the insets store',
   ],
   [
-    'src/lib/charts.ts, palette.ts, localCopy.ts',
+    'src/features/mobile/domain/charts.utils.ts, palette.ts, localCopy.ts',
     'chart helpers re-export live/stats; palette needs the floor materials (polyhaven); localCopy parses the embed query (wall-display)',
   ],
   [
-    'src/lib/server/boundedDiskCache.ts',
+    'src/core/services/bounded-disk-cache.service.ts',
     'disk cache generic in spirit, imports the eviction plan of the site tiles',
   ],
   [
-    'src/lib/db/info.ts',
+    'src/core/services/db/info.service.ts',
     'the Data panel numbers: counts plans, resources: moves with plans and models behind a contributor interface',
   ],
   [
-    'src/components/ui/DisplayPanel.tsx, DisplaySettings.tsx, DisplayHost.tsx, DisplayHint.tsx, GraphicsPanel.tsx, GraphicsNotice.tsx (+css)',
+    'src/app/_shell/display-panel.tsx, DisplaySettings.tsx, DisplayHost.tsx, DisplayHint.tsx, GraphicsPanel.tsx, GraphicsNotice.tsx (+css)',
     'settings panels that compose the settings of many features: shell (wave 4)',
   ],
   [
-    'src/components/ui/CompassHud.tsx, Brand.tsx, useHotkeys.ts, useDayResult.ts, useItemIcon.ts',
+    'src/app/_shell/compass-hud.tsx, Brand.tsx, useHotkeys.ts, useDayResult.ts, useItemIcon.ts',
     'compose or read several features: shell or the feature that owns the data',
   ],
   [

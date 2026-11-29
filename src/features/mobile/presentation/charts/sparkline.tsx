@@ -1,6 +1,6 @@
 'use client';
 import { useMemo } from 'react';
-import { areaPath, downsample, linePath, linearScale } from '@/lib/charts';
+import { areaPath, downsample, linePath, linearScale } from '@/features/mobile/domain/charts.utils';
 import { useMotionLevel } from '@/features/mobile/presentation/motion.context';
 import './mobile-charts.css';
 

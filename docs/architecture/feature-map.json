@@ -688,20 +688,22 @@
  "src/app/error.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/error.tsx",
+  "newPath": "src/app/error.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 8,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/global-error.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/global-error.tsx",
+  "newPath": "src/app/global-error.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/globals.css": {
   "feature": "core",
@@ -739,11 +741,12 @@
  "src/app/layout.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/layout.tsx",
+  "newPath": "src/app/layout.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 58,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/m/[id]/manifest.webmanifest/route.ts": {
   "feature": "mobile",
@@ -766,20 +769,22 @@
  "src/app/manifest.ts": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/manifest.ts",
+  "newPath": "src/app/manifest.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/page.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/page.tsx",
+  "newPath": "src/app/page.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 10,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/app/theme-legacy.css": {
   "feature": "core",
@@ -830,7 +835,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 14,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/CarAuto.tsx": {
   "feature": "cars",
@@ -942,7 +948,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/Dashboard.tsx": {
   "feature": "shell",
@@ -951,7 +958,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 235,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/DashboardPanels.tsx": {
   "feature": "shell",
@@ -962,7 +970,8 @@
   "lines": 50,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/EditStrip.tsx": {
   "feature": "shell",
@@ -971,7 +980,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 259,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/Editor2D.tsx": {
   "feature": "shell",
@@ -984,24 +994,26 @@
   "reviewed": true
  },
  "src/components/EmbedClass.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/embed-class.tsx",
+  "feature": "wall-display",
+  "layer": "presentation",
+  "newPath": "src/features/wall-display/presentation/embed-class.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 16,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/EmbedDashboard.tsx": {
-  "feature": "wall-display",
-  "layer": "presentation",
-  "newPath": "src/features/wall-display/presentation/embed-dashboard.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/embed-dashboard.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 35,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/Inspector.tsx": {
   "feature": "shell",
@@ -1010,25 +1022,28 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/KioskTouch.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/kiosk-touch.tsx",
+  "feature": "wall-display",
+  "layer": "presentation",
+  "newPath": "src/features/wall-display/presentation/kiosk-touch.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 139,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/LiteClass.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/lite-class.tsx",
+  "feature": "core",
+  "layer": "components",
+  "newPath": "src/core/components/ui/lite-class.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 16,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ModelImport.tsx": {
   "feature": "catalog",
@@ -1043,13 +1058,14 @@
   "reviewed": true
  },
  "src/components/OfflineClient.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/offline-client.tsx",
+  "feature": "offline",
+  "layer": "presentation",
+  "newPath": "src/features/offline/presentation/offline-client.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 13,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/OpenRoom.tsx": {
   "feature": "shell",
@@ -1058,7 +1074,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/PartPanel.tsx": {
   "feature": "catalog",
@@ -1138,23 +1155,25 @@
  "src/components/Scene3D.tsx": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/scene3-d.tsx",
+  "newPath": "src/app/_shell/scene-3d.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 282,
   "usedBy": [
    "guests",
    "wall-display"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/Screensaver.tsx": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/screensaver.tsx",
+  "feature": "wall-display",
+  "layer": "presentation",
+  "newPath": "src/features/wall-display/presentation/screensaver.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 56,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ThemeClass.tsx": {
   "feature": "shell",
@@ -1163,7 +1182,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 32,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/TopDown.tsx": {
   "feature": "catalog",
@@ -1186,7 +1206,8 @@
   "lines": 46,
   "usedBy": [
    "core"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/WallDisplay.tsx": {
   "feature": "shell",
@@ -1195,7 +1216,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 252,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/carModelFinder.css": {
   "feature": "cars",
@@ -1243,7 +1265,8 @@
   "confidence": "low",
   "reason": "import graph (1/1 neighbours)",
   "lines": 71,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/inspector/BuildingPanel.css": {
   "feature": "plan-editor",
@@ -1723,7 +1746,7 @@
  "src/components/lazyPanels.ts": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/lazy-panels.ts",
+  "newPath": "src/app/_shell/lazy-panels.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
@@ -1735,7 +1758,8 @@
    "plan-editor",
    "polyhaven"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/components/pieceBuilder.css": {
   "feature": "core",
@@ -4927,13 +4951,14 @@
   "reviewed": true
  },
  "src/components/screensaver.css": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/screensaver.css",
+  "feature": "wall-display",
+  "layer": "presentation",
+  "newPath": "src/features/wall-display/presentation/screensaver.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 11,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/AdvisorCard.tsx": {
   "feature": "advisor",
@@ -5022,7 +5047,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 78,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/ArrivalHost.tsx": {
   "feature": "arrival",
@@ -5033,7 +5059,8 @@
   "lines": 9,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/ArrivalSheet.tsx": {
   "feature": "arrival",
@@ -5044,7 +5071,8 @@
   "lines": 123,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/AssistSettings.tsx": {
   "feature": "assist",
@@ -5115,25 +5143,27 @@
   ]
  },
  "src/components/ui/Brand.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/brand.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/brand.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 98,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/Brand.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/brand.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/brand.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 44,
   "usedBy": [
    "energy",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/CalendarCard.tsx": {
   "feature": "calendar",
@@ -5267,11 +5297,12 @@
  "src/components/ui/CommandBox.tsx": {
   "feature": "commands",
   "layer": "presentation",
-  "newPath": "src/features/commands/presentation/command-box.tsx",
+  "newPath": "src/features/commands/presentation/ask-result.tsx",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands",
   "lines": 121,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/CommandPalette.tsx": {
   "feature": "commands",
@@ -5282,18 +5313,20 @@
   "lines": 126,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/CompactMenu.tsx": {
-  "feature": "commands",
-  "layer": "presentation",
-  "newPath": "src/features/commands/presentation/compact-menu.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/compact-menu.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 94,
   "usedBy": [
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/CompactSky.tsx": {
   "feature": "sky",
@@ -5320,24 +5353,26 @@
   "reviewed": true
  },
  "src/components/ui/CompassHud.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/compass-hud.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/compass-hud.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 105,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/CompassHud.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/compass-hud.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/compass-hud.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 248,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/CurtainCard.tsx": {
   "feature": "appliances",
@@ -5362,27 +5397,30 @@
    "homes",
    "other",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/DataPanel.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/data-panel.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/data-panel.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 61,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/DataSections.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/data-sections.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/data-sections.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 153,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/DaylightControls.tsx": {
   "feature": "daylight",
@@ -5453,27 +5491,30 @@
   "lines": 16,
   "usedBy": [
    "commands"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/DisplayHost.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/display-host.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/display-host.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 16,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/DisplayPanel.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/display-panel.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/display-panel.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 253,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/DisplaySettings.tsx": {
   "feature": "core",
@@ -5484,7 +5525,8 @@
   "lines": 18,
   "usedBy": [
    "commands"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/Dock.css": {
   "feature": "shell",
@@ -5666,18 +5708,20 @@
   "lines": 46,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/GraphicsPanel.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/graphics-panel.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/graphics-panel.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 213,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/GuestEntry.tsx": {
   "feature": "guests",
@@ -5686,7 +5730,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 10,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/GuestLinks.tsx": {
   "feature": "guests",
@@ -5697,7 +5742,8 @@
   "lines": 171,
   "usedBy": [
    "sharing"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/GuestPin.tsx": {
   "feature": "guests",
@@ -5706,16 +5752,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 66,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/GuestScene.tsx": {
-  "feature": "guests",
-  "layer": "presentation",
-  "newPath": "src/features/guests/presentation/guest-scene.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/guest-scene.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 61,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/GuestViewer.tsx": {
   "feature": "guests",
@@ -5724,7 +5772,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 52,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/HdriPicker.tsx": {
   "feature": "polyhaven",
@@ -6588,15 +6637,16 @@
   "reviewed": true
  },
  "src/components/ui/ShareHost.tsx": {
-  "feature": "sharing",
-  "layer": "presentation",
-  "newPath": "src/features/sharing/presentation/share-host.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/share-host.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 22,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SharePackExport.tsx": {
   "feature": "sharing",
@@ -6661,7 +6711,8 @@
   "lines": 101,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/SiteAlignControls.tsx": {
   "feature": "site",
@@ -6795,7 +6846,8 @@
    "devices",
    "live",
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/StatsPanel.tsx": {
   "feature": "live",
@@ -6822,15 +6874,16 @@
   "reviewed": true
  },
  "src/components/ui/SyncStatus.tsx": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/sync-status.tsx",
+  "feature": "plans",
+  "layer": "presentation",
+  "newPath": "src/features/plans/presentation/sync-status.tsx",
   "confidence": "high",
   "reason": "core rule",
   "lines": 99,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/TelemetryBar.css": {
   "feature": "shell",
@@ -7134,7 +7187,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 33,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/arrivalUi.ts": {
   "feature": "arrival",
@@ -7146,7 +7200,8 @@
   "usedBy": [
    "commands",
    "scenes"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/automation.css": {
   "feature": "automations",
@@ -7194,7 +7249,8 @@
    "other",
    "shell",
    "wall-display"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/cameraCard.css": {
   "feature": "devices",
@@ -7208,20 +7264,22 @@
  "src/components/ui/commandBox.css": {
   "feature": "commands",
   "layer": "presentation",
-  "newPath": "src/features/commands/presentation/command-box.css",
+  "newPath": "src/features/commands/presentation/ask-result.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands",
   "lines": 19,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/commandContext.ts": {
   "feature": "commands",
-  "layer": "presentation",
-  "newPath": "src/features/commands/presentation/command-context.ts",
+  "layer": "application",
+  "newPath": "src/features/commands/application/use-command-context.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/compactChrome.css": {
   "feature": "core",
@@ -7276,13 +7334,14 @@
  "src/components/ui/dataPanel.css": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/components/ui/data-panel.css",
+  "newPath": "src/core/components/ui/data-bits.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 33,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/daylight.css": {
   "feature": "daylight",
@@ -7319,22 +7378,24 @@
   "reviewed": true
  },
  "src/components/ui/displayPanel.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/display-panel.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/display-panel.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 141,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/displayUi.ts": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/components/ui/display-ui.utils.ts",
+  "newPath": "src/core/lib/display-ui.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 5,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/domainIcon.ts": {
   "feature": "devices",
@@ -7413,24 +7474,26 @@
   "reviewed": true
  },
  "src/components/ui/graphics.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/graphics.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/graphics-panel.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 225,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/graphicsUi.ts": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/components/ui/graphics-ui.store.ts",
+  "newPath": "src/core/lib/graphics-notice.store.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 14,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/guest.css": {
   "feature": "guests",
@@ -7439,7 +7502,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 55,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/hdriPicker.css": {
   "feature": "polyhaven",
@@ -7538,15 +7602,16 @@
   "reviewed": true
  },
  "src/components/ui/lite.css": {
-  "feature": "wall-display",
-  "layer": "presentation",
-  "newPath": "src/features/wall-display/presentation/lite.css",
+  "feature": "core",
+  "layer": "components",
+  "newPath": "src/core/components/ui/lite.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 29,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/live.css": {
   "feature": "live",
@@ -7649,36 +7714,39 @@
  },
  "src/components/ui/packApply.ts": {
   "feature": "sharing",
-  "layer": "domain",
-  "newPath": "src/features/sharing/domain/pack-apply.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/sharing/application/pack-apply.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 119,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/palette.css": {
-  "feature": "commands",
+  "feature": "core",
   "layer": "presentation",
-  "newPath": "src/features/commands/presentation/palette.css",
+  "newPath": "src/core/components/ui/palette.css",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands: shared with the shortcuts overlay",
   "lines": 28,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/paletteCommands.ts": {
   "feature": "commands",
-  "layer": "presentation",
-  "newPath": "src/features/commands/presentation/palette-commands.ts",
+  "layer": "application",
+  "newPath": "src/features/commands/application/use-commands.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands",
   "lines": 192,
   "usedBy": [
    "other",
    "sharing",
    "walkthrough"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/people.css": {
   "feature": "presence",
@@ -7707,13 +7775,14 @@
   "reviewed": true
  },
  "src/components/ui/planCommands.ts": {
-  "feature": "commands",
-  "layer": "domain",
-  "newPath": "src/features/commands/domain/plan-commands.utils.ts",
+  "feature": "plans",
+  "layer": "application",
+  "newPath": "src/features/plans/application/plan-commands.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands: the plans feature contributes its own palette rows",
   "lines": 38,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/planIO.ts": {
   "feature": "plans",
@@ -7863,13 +7932,14 @@
   ]
  },
  "src/components/ui/sceneCommands.ts": {
-  "feature": "commands",
-  "layer": "domain",
-  "newPath": "src/features/commands/domain/scene-commands.utils.ts",
+  "feature": "scenes",
+  "layer": "application",
+  "newPath": "src/features/scenes/application/scene-commands.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands: the scenes feature contributes its own palette rows",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/sceneIcons.tsx": {
   "feature": "scenes",
@@ -7951,14 +8021,15 @@
  },
  "src/components/ui/shareCommands.ts": {
   "feature": "sharing",
-  "layer": "domain",
-  "newPath": "src/features/sharing/domain/share-commands.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/sharing/application/share-commands.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 17,
   "usedBy": [
    "commands"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/sharePacks.css": {
   "feature": "sharing",
@@ -7970,16 +8041,17 @@
   "usedBy": []
  },
  "src/components/ui/sharePages.tsx": {
-  "feature": "sharing",
-  "layer": "presentation",
-  "newPath": "src/features/sharing/presentation/share-pages.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/share-pages.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 28,
   "usedBy": [
    "guests",
    "snapshots"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/shareUi.ts": {
   "feature": "sharing",
@@ -7992,7 +8064,8 @@
    "catalog",
    "devices",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/sheet.css": {
   "feature": "core",
@@ -8001,7 +8074,8 @@
   "confidence": "high",
   "reason": "core rule",
   "lines": 185,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/siteAlign.ts": {
   "feature": "site",
@@ -8086,12 +8160,13 @@
  },
  "src/components/ui/snapshotCapture.ts": {
   "feature": "snapshots",
-  "layer": "presentation",
-  "newPath": "src/features/snapshots/presentation/snapshot-capture.ts",
+  "layer": "application",
+  "newPath": "src/features/snapshots/application/snapshot-capture.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 139,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/stats/charts.tsx": {
   "feature": "live",
@@ -8144,22 +8219,24 @@
   "reviewed": true
  },
  "src/components/ui/syncStatus.css": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/sync-status.css",
+  "feature": "plans",
+  "layer": "presentation",
+  "newPath": "src/features/plans/presentation/sync-status.css",
   "confidence": "high",
   "reason": "core rule",
   "lines": 25,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/themeCommands.ts": {
   "feature": "commands",
-  "layer": "domain",
-  "newPath": "src/features/commands/domain/theme-commands.utils.ts",
+  "layer": "application",
+  "newPath": "src/features/commands/application/theme-commands.utils.ts",
   "confidence": "high",
-  "reason": "name rule",
+  "reason": "reviewed by W4Commands",
   "lines": 15,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/timeline.css": {
   "feature": "replay",
@@ -8173,12 +8250,13 @@
  },
  "src/components/ui/turntableRecord.ts": {
   "feature": "snapshots",
-  "layer": "presentation",
-  "newPath": "src/features/snapshots/presentation/turntable-record.ts",
+  "layer": "application",
+  "newPath": "src/features/snapshots/application/turntable-record.service.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 142,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/useColourDrag.ts": {
   "feature": "core",
@@ -8192,13 +8270,14 @@
   ]
  },
  "src/components/ui/useDataPanel.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-data-panel.ts",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/use-data-panel.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 123,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/useDayResult.ts": {
   "feature": "daylight",
@@ -8219,23 +8298,25 @@
   "confidence": "low",
   "reason": "import graph (5/8 neighbours)",
   "lines": 95,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/ui/useHotkeys.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-hotkeys.ts",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/use-hotkeys.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 82,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/useItemIcon.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/components/ui/use-item-icon.ts",
+  "feature": "mdi-icons",
+  "layer": "application",
+  "newPath": "src/features/mdi-icons/application/use-item-icon.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 21,
@@ -8243,7 +8324,8 @@
    "appliances",
    "devices",
    "plan-editor"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/useMobileRooms.ts": {
   "feature": "mobile",
@@ -8280,7 +8362,7 @@
  "src/components/ui/useReportInset.ts": {
   "feature": "core",
   "layer": "core",
-  "newPath": "src/core/components/ui/use-report-inset.ts",
+  "newPath": "src/core/hooks/use-report-inset.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 27,
@@ -8289,7 +8371,8 @@
    "live",
    "plans",
    "replay"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/ui/utilitySafety.css": {
   "feature": "utilities",
@@ -8408,7 +8491,8 @@
   "usedBy": [
    "other",
    "wall-display"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/useDeviceCards.ts": {
   "feature": "shell",
@@ -8419,7 +8503,8 @@
   "lines": 63,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/useLeftPanel.ts": {
   "feature": "shell",
@@ -8428,7 +8513,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 166,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/components/useModelSource.ts": {
   "feature": "catalog",
@@ -8462,26 +8548,28 @@
   "reviewed": true
  },
  "src/components/wall/WallSlides.tsx": {
-  "feature": "wall-display",
-  "layer": "presentation",
-  "newPath": "src/features/wall-display/presentation/wall-slides.tsx",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/wall-slides.tsx",
   "confidence": "high",
   "reason": "name rule",
   "lines": 122,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/components/wall/wallDisplay.css": {
-  "feature": "wall-display",
-  "layer": "presentation",
-  "newPath": "src/features/wall-display/presentation/wall-display.css",
+  "feature": "shell",
+  "layer": "shell",
+  "newPath": "src/app/_shell/wall-display.css",
   "confidence": "high",
   "reason": "name rule",
   "lines": 46,
   "usedBy": [
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/activePlan.ts": {
   "feature": "plans",
@@ -8901,7 +8989,8 @@
   "lines": 194,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/arrivalOrder.ts": {
   "feature": "arrival",
@@ -8910,7 +8999,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 163,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/arrivalPlay.ts": {
   "feature": "arrival",
@@ -8919,7 +9009,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 52,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/arrivalPreview.ts": {
   "feature": "arrival",
@@ -8928,7 +9019,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 61,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/assist.ts": {
   "feature": "assist",
@@ -8986,7 +9078,8 @@
   "lines": 316,
   "usedBy": [
    "automations"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/automationsDevice.ts": {
   "feature": "automations",
@@ -9025,7 +9118,8 @@
    "shell",
    "wall-display"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/cameraFov.ts": {
   "feature": "scene3d",
@@ -9756,15 +9850,16 @@
   "usedBy": []
  },
  "src/lib/charts.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/charts.utils.ts",
+  "feature": "mobile",
+  "layer": "domain",
+  "newPath": "src/features/mobile/domain/charts.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 323,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/climate.ts": {
   "feature": "appliances",
@@ -9787,7 +9882,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 84,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/commandParse.ts": {
   "feature": "commands",
@@ -9796,7 +9892,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 270,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/commandRooms.ts": {
   "feature": "commands",
@@ -9805,7 +9902,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 77,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/commandWords.ts": {
   "feature": "commands",
@@ -9814,7 +9912,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 114,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/critterWorld.ts": {
   "feature": "ambient",
@@ -9980,15 +10079,16 @@
   "reviewed": true
  },
  "src/lib/db/events.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/db/events.service.ts",
+  "feature": "calendar",
+  "layer": "data",
+  "newPath": "src/features/calendar/data/calendar-events.sqlite.repository.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 61,
   "usedBy": [
    "calendar"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/db/info.ts": {
   "feature": "core",
@@ -9999,7 +10099,8 @@
   "lines": 68,
   "usedBy": [
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/db/planDoc.ts": {
   "feature": "plans",
@@ -10049,7 +10150,8 @@
   "usedBy": [
    "advisor",
    "appliances"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/dbApi.ts": {
   "feature": "core",
@@ -10327,9 +10429,9 @@
   "reviewed": true
  },
  "src/lib/embed.ts": {
-  "feature": "wall-display",
-  "layer": "domain",
-  "newPath": "src/features/wall-display/domain/embed.utils.ts",
+  "feature": "core",
+  "layer": "utils",
+  "newPath": "src/core/utils/embed.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 31,
@@ -10337,7 +10439,8 @@
    "core",
    "other",
    "shell"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/energy.ts": {
   "feature": "energy",
@@ -10403,16 +10506,17 @@
   ]
  },
  "src/lib/everything.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/everything.utils.ts",
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/everything-file.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 81,
   "usedBy": [
    "catalog",
    "devices"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/everythingClient.ts": {
   "feature": "devices",
@@ -10773,14 +10877,15 @@
  "src/lib/guestApi.ts": {
   "feature": "guests",
   "layer": "data",
-  "newPath": "src/features/guests/data/guest-api.repository.ts",
+  "newPath": "src/features/guests/data/guest-api.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 87,
   "usedBy": [
    "models",
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/guestData.ts": {
   "feature": "guests",
@@ -10789,7 +10894,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 63,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/guestFetch.ts": {
   "feature": "guests",
@@ -10798,7 +10904,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 36,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/guestLinkText.ts": {
   "feature": "guests",
@@ -10807,21 +10914,23 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/guestLinksApi.ts": {
   "feature": "guests",
   "layer": "data",
-  "newPath": "src/features/guests/data/guest-links-api.repository.ts",
+  "newPath": "src/features/guests/data/guest-links.http.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 30,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/guestMode.ts": {
   "feature": "guests",
-  "layer": "application",
-  "newPath": "src/features/guests/application/guest-mode.store.ts",
+  "layer": "core",
+  "newPath": "src/core/lib/guest-mode.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 37,
@@ -10836,7 +10945,8 @@
    "utilities",
    "walkthrough"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/guestOnly.ts": {
   "feature": "guests",
@@ -10847,7 +10957,8 @@
   "lines": 23,
   "usedBy": [
    "other"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/guestPlan.ts": {
   "feature": "guests",
@@ -10856,7 +10967,8 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 157,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/ha.ts": {
   "feature": "devices",
@@ -10897,9 +11009,9 @@
   "reviewed": true
  },
  "src/lib/haAreas.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/home-assistant/ha-areas.store.ts",
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/ha-areas.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 126,
@@ -10914,7 +11026,8 @@
    "presence",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/haHome.ts": {
   "feature": "core",
@@ -10947,7 +11060,7 @@
  },
  "src/lib/haNotify.ts": {
   "feature": "core",
-  "layer": "data",
+  "layer": "core",
   "newPath": "src/core/services/home-assistant/ha-ws-command.utils.ts",
   "confidence": "high",
   "reason": "core rule",
@@ -11181,9 +11294,9 @@
   "hotspot": true
  },
  "src/lib/light.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/light.utils.ts",
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/light.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 33,
@@ -11196,18 +11309,20 @@
    "scenes",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/lightingStore.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/lighting.store.ts",
+  "feature": "polyhaven",
+  "layer": "application",
+  "newPath": "src/features/polyhaven/application/lighting.store.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 41,
   "usedBy": [
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/lineDraw.ts": {
   "feature": "garden",
@@ -11299,13 +11414,14 @@
   "reviewed": true
  },
  "src/lib/localCopy.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/local-copy.utils.ts",
+  "feature": "plans",
+  "layer": "application",
+  "newPath": "src/features/plans/application/local-copy.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 44,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/maintenance.ts": {
   "feature": "maintenance",
@@ -11729,11 +11845,12 @@
  "src/lib/onePanel.ts": {
   "feature": "shell",
   "layer": "shell",
-  "newPath": "src/app/_shell/one-panel.ts",
-  "confidence": "medium",
+  "newPath": "src/app/_shell/one-panel.utils.ts",
+  "confidence": "high",
   "reason": "import graph (2/2 neighbours)",
   "lines": 15,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/openings.ts": {
   "feature": "plans",
@@ -11762,9 +11879,9 @@
   "usedBy": []
  },
  "src/lib/palette.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/lib/palette.utils.ts",
+  "feature": "plans",
+  "layer": "domain",
+  "newPath": "src/features/plans/domain/floor-colors.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 10,
@@ -11773,7 +11890,8 @@
    "catalog",
    "plan-editor",
    "plans"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/partBake.ts": {
   "feature": "catalog",
@@ -12354,15 +12472,16 @@
   "reviewed": true
  },
  "src/lib/recover.ts": {
-  "feature": "shell",
-  "layer": "shell",
-  "newPath": "src/app/_shell/recover.ts",
-  "confidence": "low",
+  "feature": "core",
+  "layer": "core",
+  "newPath": "src/core/lib/recover.utils.ts",
+  "confidence": "high",
   "reason": "import graph (1/2 neighbours)",
   "lines": 15,
   "usedBy": [
    "scene3d"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/replay.ts": {
   "feature": "replay",
@@ -12832,7 +12951,8 @@
   "usedBy": [
    "models",
    "polyhaven"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/server/curtainAutomation.ts": {
   "feature": "appliances",
@@ -12851,29 +12971,32 @@
  "src/lib/server/guestHandlers.ts": {
   "feature": "guests",
   "layer": "data",
-  "newPath": "src/features/guests/data/guest-handlers.service.ts",
+  "newPath": "src/features/guests/data/guest-access.usecase.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 231,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/guestLimits.ts": {
   "feature": "guests",
-  "layer": "data",
-  "newPath": "src/features/guests/data/guest-limits.service.ts",
+  "layer": "domain",
+  "newPath": "src/features/guests/domain/guest-limits.utils.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 108,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/guestLinks.ts": {
   "feature": "guests",
   "layer": "data",
-  "newPath": "src/features/guests/data/guest-links.service.ts",
+  "newPath": "src/features/guests/data/guest-links.sqlite.repository.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 147,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/guestSecrets.ts": {
   "feature": "guests",
@@ -12882,16 +13005,18 @@
   "confidence": "high",
   "reason": "name rule",
   "lines": 78,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/guestStates.ts": {
   "feature": "guests",
   "layer": "data",
-  "newPath": "src/features/guests/data/guest-states.service.ts",
+  "newPath": "src/features/guests/data/guest-states.gateway.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 24,
-  "usedBy": []
+  "usedBy": [],
+  "reviewed": true
  },
  "src/lib/server/haAssist.ts": {
   "feature": "assist",
@@ -13575,15 +13700,16 @@
   "reviewed": true
  },
  "src/lib/snapshotBridge.ts": {
-  "feature": "sharing",
-  "layer": "domain",
-  "newPath": "src/features/sharing/domain/snapshot-bridge.utils.ts",
+  "feature": "snapshots",
+  "layer": "application",
+  "newPath": "src/features/snapshots/application/scene-bridge.runtime.ts",
   "confidence": "high",
   "reason": "name rule",
   "lines": 13,
   "usedBy": [
    "snapshots"
-  ]
+  ],
+  "reviewed": true
  },
  "src/lib/snapshotName.ts": {
   "feature": "snapshots",
@@ -13663,9 +13789,9 @@
   ]
  },
  "src/lib/statesMerge.ts": {
-  "feature": "core",
-  "layer": "core",
-  "newPath": "src/core/services/states-merge.service.ts",
+  "feature": "devices",
+  "layer": "domain",
+  "newPath": "src/features/devices/domain/states-merge.utils.ts",
   "confidence": "high",
   "reason": "core rule",
   "lines": 49,
@@ -13678,7 +13804,8 @@
    "replay",
    "shell"
   ],
-  "hotspot": true
+  "hotspot": true,
+  "reviewed": true
  },
  "src/lib/stats.ts": {
   "feature": "live",

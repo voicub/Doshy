@@ -7,7 +7,7 @@ import { useVp } from '@/core/hooks/use-vp';
 import { contentShift, panToFree } from '@/core/lib/view-inset.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { useFreeArea } from '@/features/plan-editor/application/use-free-area';
-import { useInsets } from '@/features/plan-editor/application/inset.store';
+import { useInsets } from '@/core/lib/view-inset.store';
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
 
 const EASE = 8; // pan damping: settles in ~0.4 s

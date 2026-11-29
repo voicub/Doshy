@@ -1,5 +1,5 @@
 // On-screen keyboard detection for touch screens: while someone types, the visible height shrinks. The HUD uses it (`data-kbd-open` on <html>) to hide docks and floating bars.
-// Pure; the browser wiring is src/components/KioskTouch.tsx.
+// Pure; the browser wiring is src/features/wall-display/presentation/kiosk-touch.tsx.
 
 /** The tallest the viewport has been since the width last changed (a rotation or a window resize starts over). */
 export function nextBaseline(
@@ -54,7 +54,7 @@ const CODE_LIKE: Record<string, true> = {
 /**
  * What a text field should say about itself so the on-screen keyboard behaves: no history suggestions, no red spell-check lines, no capital first letter on search boxes and numbers,
  * and a sensible Enter key ("Search", "Go" in a form, "Done"). Only attributes the field does not already carry are returned, so a field that sets its own is left alone.
- * A global focus handler applies this (src/components/KioskTouch.tsx), so no panel has to repeat it.
+ * A global focus handler applies this (src/features/wall-display/presentation/kiosk-touch.tsx), so no panel has to repeat it.
  */
 export function fieldHints(
   f: { tagName: string; type?: string; role?: string | null; inForm?: boolean },

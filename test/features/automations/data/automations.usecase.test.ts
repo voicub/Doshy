@@ -39,6 +39,27 @@ describe("AutomationsUseCase", () => {
     });
   });
 
+  describe("act", () => {
+    const post = (body: unknown, type = "application/json") => new Request("http://localhost/api/ha/automation", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": type } });
+
+    it("dispatches on the action", async () => {
+      expect((await useCase.act(post({ action: "disable", id: "doshy_a" }))).status).toBe(200);
+      expect(gateway.callsTo("setEnabled")).toHaveLength(1);
+      expect((await useCase.act(post({ action: "delete", id: "morning_routine" }))).status).toBe(400);
+    });
+
+    it("refuses another type with 415, a large body with 413 and an unknown action with 400", async () => {
+      expect((await useCase.act(post("x", "text/plain"))).status).toBe(415);
+      expect((await useCase.act(post("x".repeat(64 * 1024 + 1)))).status).toBe(413);
+      expect(await useCase.act(post("not json"))).toEqual({ status: 400, body: { error: "Unknown action." } });
+    });
+
+    it("answers 429 after twenty changes in a minute", async () => {
+      for (let i = 0; i < 20; i++) await useCase.act(post({ action: "nope" }));
+      expect((await useCase.act(post({ action: "nope" }))).status).toBe(429);
+    });
+  });
+
   describe("create", () => {
     it("needs the confirmation: without it nothing is asked or written", async () => {
       const r = await useCase.create(req, { recipe: KITCHEN_WINDOW_RECIPE });

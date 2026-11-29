@@ -1,6 +1,6 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ComponentType } from 'react';
 import { MathUtils, type Group } from 'three';
 import { SLAB_T, onLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
 import { isOpenAir, type Rect } from '@/features/plans/domain/stairs.utils';
@@ -8,7 +8,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import type { Surface } from '@/features/plans/domain/shell-look.utils';
-import type { Level, Pt } from '@/features/plans/domain/plan.model';
+import type { Item, Level, Pt } from '@/features/plans/domain/plan.model';
 import { activeVoids, holesIn, levelBelow } from '@/features/plans/domain/voids.utils';
 import { useHoledSlab } from './use-holed-slab';
 import { shellBox } from '@/features/scene3d/domain/shell-geometry.utils';
@@ -18,7 +18,6 @@ import Dust from '@/features/ambient/presentation/dust';
 import BoxInstances, { type BoxSpec } from './box-instances';
 import BuildingHallway from './building-hallway';
 import Foundation, { CONCRETE, SLAB_OUTSET } from './foundation';
-import ItemMesh from '@/app/_shell/item-mesh';
 import ContactShadows from './contact-shadows';
 import HeatMap from '@/features/live/presentation/heat-map';
 import LiveLayers from '@/features/live/presentation/live-layers';
@@ -26,6 +25,9 @@ import RoomFloor from './room-floor';
 import Roof from './roof';
 import WallMesh from './wall-mesh';
 import { LevelCtx, useLevelVisibility } from '@/features/scene3d/application/use-level';
+
+/** What draws one piece of the plan: the shell passes its item mesh (the scene never imports the shell). */
+export type ItemRenderer = ComponentType<{ item: Item }>;
 
 const FADE_RATE = 5; // storeys collapse onto their floor / rise from it
 const HIDE_BELOW = 0.02;
@@ -127,10 +129,12 @@ function LevelContent({
   level,
   gauge,
   highest,
+  ItemMesh,
 }: {
   level: Level;
   gauge: boolean;
   highest: boolean;
+  ItemMesh: ItemRenderer;
 }) {
   const plan = useStore((s) => s.plan);
   const c = useMemo(() => onLevel(plan, level.id), [plan, level.id]);
@@ -163,12 +167,14 @@ function LevelGroup({
   shown,
   top,
   highest,
+  ItemMesh,
 }: {
   level: Level;
   active: boolean;
   shown: boolean;
   top: boolean;
   highest: boolean;
+  ItemMesh: ItemRenderer;
 }) {
   const g = useRef<Group>(null);
   const k = useRef(shown ? 1 : 0);
@@ -190,14 +196,14 @@ function LevelGroup({
   return (
     <group ref={g} position={[0, level.elevation, 0]} visible={shown}>
       <LevelCtx.Provider value={ctx}>
-        <LevelContent level={level} gauge={top} highest={highest} />
+        <LevelContent level={level} gauge={top} highest={highest} ItemMesh={ItemMesh} />
       </LevelCtx.Provider>
     </group>
   );
 }
 
 /** The whole building: foundation, then every storey at its elevation. */
-export default function Levels() {
+export default function Levels({ ItemMesh }: { ItemMesh: ItemRenderer }) {
   const { levels, activeId, visible } = useLevelVisibility();
   const topVisible = useMemo(
     () => [...levels].reverse().find((l) => visible[l.id])?.id,
@@ -214,6 +220,7 @@ export default function Levels() {
           shown={visible[l.id]}
           top={l.id === topVisible}
           highest={l === levels[levels.length - 1]}
+          ItemMesh={ItemMesh}
         />
       ))}
     </>

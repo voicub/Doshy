@@ -5,7 +5,7 @@ import { useVp } from "@/core/hooks/use-vp";
 import type { View } from "@/features/plans/domain/plan-view-state.model";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
-import CompactMenu from "@/components/ui/CompactMenu";
+import CompactMenu from "./compact-menu";
 import { FurnitureActions, HaActions, LiveActions, PlanActions, SettingsActions, type DockPanels } from "./dock-actions";
 import { CompactBar, ModeSwitch, MODES, Sep, TOOLS } from "./dock-parts";
 import { readPlanFile } from "@/features/plans/application/plan-file.service";

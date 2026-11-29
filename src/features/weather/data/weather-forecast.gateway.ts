@@ -10,9 +10,9 @@ import { HA_TYPES } from "@/core/services/home-assistant/ha.types";
 import type { HaHome, IHomeAssistantService } from "@/core/services/home-assistant/home-assistant.service.interface";
 import { HaWebSocket, allowHome } from "@/core/services/home-assistant/ha-server.utils";
 import type { IWeatherGateway } from "@/features/weather/domain/weather.gateway.interface";
-import { wsCommand } from "@/lib/haNotify";
+import { wsCommand } from "@/core/services/home-assistant/ha-ws-command.utils";
 
-/** Sends one command over Home Assistant's WebSocket API and resolves with its `result` (src/lib/haNotify.ts `wsCommand`). A failed command rejects with `haCode`. */
+/** Sends one command over Home Assistant's WebSocket API and resolves with its `result` (src/core/services/home-assistant/ha-ws-command.utils.ts `wsCommand`). A failed command rejects with `haCode`. */
 export type AskHa = (command: Record<string, unknown>) => Promise<unknown>;
 
 // Home Assistant's code for "this entity does not support that forecast type" (a ServiceValidationError raised by the weather entity).

@@ -5,7 +5,7 @@ import type { HaHome } from '@/core/services/home-assistant/home-assistant.servi
 import { ttlCache } from '@/core/utils/ttl-cache.utils';
 import type { IEnergyPrefsGateway } from '@/features/energy/domain/energy-prefs.gateway.interface';
 import { parseEnergyPrefs, type EnergyGuess } from '@/features/energy/domain/energy-prefs.utils';
-import { wsCommand, type SocketFactory } from '@/lib/haNotify';
+import { wsCommand, type SocketFactory } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 const FAILURE = 'Home Assistant could not read its energy setup';
 const TIMEOUT_MS = 5000;

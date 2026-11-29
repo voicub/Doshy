@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { guestPlan } from '@/lib/guestPlan';
+import { guestPlan } from '@/features/guests/domain/guest-plan.utils';
 import {
   cleanIconSettings,
   ICON_DEFAULTS,

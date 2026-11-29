@@ -16,7 +16,7 @@ import type {
   PlanReply,
   ServerSettings,
 } from '@/features/plans/domain/plans.http.repository.interface';
-import { forget, read, write } from '@/lib/localCopy';
+import { forget, read, write } from './local-copy.utils';
 import { hasKind, type Doc, type PlanSyncContext } from './plan-sync-context.utils';
 
 type Remote = {

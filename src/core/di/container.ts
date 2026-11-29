@@ -28,12 +28,14 @@ import { SkyModule } from '@/features/sky/domain/sky.module';
 import { TraceModule } from '@/features/trace/domain/trace.module';
 import { UtilitiesModule } from '@/features/utilities/domain/utilities.module';
 import { AdvisorModule } from '@/features/advisor/domain/advisor.module';
+import { CalendarModule } from '@/features/calendar/domain/calendar.module';
 import { WeatherModule } from '@/features/weather/domain/weather.module';
 import { EnergyModule } from '@/features/energy/domain/energy.module';
 import { AlertsModule } from '@/features/alerts/domain/alerts.module';
 import { ScenesModule } from '@/features/scenes/domain/scenes.module';
 import { RoutinesModule } from '@/features/routines/domain/routines.module';
 import { MaintenanceModule } from '@/features/maintenance/domain/maintenance.module';
+import { GuestsModule } from '@/features/guests/domain/guests.module';
 
 /**
  * The composition root. One container, singleton scope. This file is what the BROWSER gets: only modules that are safe to bundle
@@ -50,6 +52,7 @@ const initializeContainer = () => {
   bindHomeScope(ApplicationContainer.get<IHomeScope>(HA_TYPES.HomeScope));
   ApplicationContainer.load(MdiIconsModule);
   ApplicationContainer.load(OfflineModule);
+  ApplicationContainer.load(CalendarModule);
   ApplicationContainer.load(WeatherModule);
   ApplicationContainer.load(AdvisorModule);
   ApplicationContainer.load(MapModule);
@@ -78,6 +81,7 @@ const initializeContainer = () => {
   // Feature modules (browser side) are loaded here, one line each, when a feature is migrated.
   ApplicationContainer.load(RoutinesModule);
   ApplicationContainer.load(MaintenanceModule);
+  ApplicationContainer.load(GuestsModule);
 };
 initializeContainer();
 

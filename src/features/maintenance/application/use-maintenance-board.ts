@@ -3,7 +3,7 @@ import { getInjection } from '@/core/di/container';
 import { useInbox } from '@/features/alerts/application/inbox.store';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { MAINTENANCE_TYPES } from '@/features/maintenance/domain/maintenance.types';
 import { buildBoard, type Reminded } from '@/features/maintenance/domain/maintenance-board.utils';
 import { dayOf } from '@/features/maintenance/domain/maintenance-dates.utils';

@@ -1,6 +1,6 @@
 export type Pt = { x: number; y: number };
 import type { Scene } from '@/features/scenes/domain/scenes.utils';
-import type { Choreography } from '@/lib/arrival';
+import type { Choreography } from '@/features/arrival/domain/arrival.utils';
 import type { FloorPhoto } from '@/features/floor-photo/domain/floor-photo.model';
 import type { MaterialRef } from '@/features/polyhaven/domain/material-ref.utils';
 import type { Annotation, Trace } from './design-types.model';
@@ -306,7 +306,7 @@ export type Plan = {
   flows?: Flow[];
   added?: string[]; // keys of src/features/catalog/domain/additions.utils.ts already merged into this plan
   scenes?: Scene[]; // named sets of device targets, run from the HUD (src/features/scenes/domain/scenes.utils.ts)
-  choreographies?: Choreography[]; // arrival and departure choreographies: lights that welcome you home, what goodbye switches off (src/lib/arrival.ts); never in a guest link
+  choreographies?: Choreography[]; // arrival and departure choreographies: lights that welcome you home, what goodbye switches off (src/features/arrival/domain/arrival.utils.ts); never in a guest link
   annotations?: Annotation[]; // notes, arrows, dimension lines and zones to remember (src/features/plan-editor/domain/annotations.utils.ts)
   trace?: Trace; // a floor plan image shown under the plan to trace over (src/features/trace/domain/trace.utils.ts)
   maintenance?: Maintenance; // recurring upkeep tasks and what was snoozed on the maintenance board (src/features/maintenance/domain/maintenance.utils.ts); never in a guest link

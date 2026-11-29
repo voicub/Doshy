@@ -46,4 +46,4 @@ Domain tests of the maths (live, stats, heat map, spec), the history repository 
 
 ## Left in the legacy folders
 
-Nothing of live. It still reads core leftovers: `@/lib/haAreas` (the area store, wave 4), `@/components/ui/Sparkline` (core), `@/lib/statesMerge` and `useReportInset`.
+Nothing of live. It also reads, from outside: `@/features/devices/application/ha-areas.store` (the area store), `@/core/components/ui/sparkline` (the drawing; the `useSeries` hook that feeds it is `@/features/live/application/use-series`), `@/features/devices/domain/states-merge.utils` and `@/core/hooks/use-report-inset`.

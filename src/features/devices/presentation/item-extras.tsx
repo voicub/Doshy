@@ -5,7 +5,7 @@ import { AdditiveBlending, Plane, Vector3, type SpriteMaterial } from 'three';
 import { roomAtLevel } from '@/features/plans/domain/geometry.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { elevationOf, floorY } from '@/features/plans/domain/levels.utils';
-import { rgbCss, type RGB } from '@/lib/light';
+import { rgbCss, type RGB } from '@/features/devices/domain/light.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { glowTexture } from '@/features/garden/domain/textures.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
@@ -160,7 +160,7 @@ type BadgeProps = {
   lit: boolean;
   rgb: RGB;
   Icon: Icon;
-  /** A Material Design drawing (the owner's pick, or Home Assistant's icon for the entity): drawn instead of `Icon` when there is one (src/components/ui/useItemIcon.ts). */
+  /** A Material Design drawing (the owner's pick, or Home Assistant's icon for the entity): drawn instead of `Icon` when there is one (src/features/mdi-icons/application/use-item-icon.ts). */
   mdi?: MdiIcon;
   gesture: DeviceGesture;
   /** Taps open the curtain card instead of toggling. */

@@ -14,6 +14,8 @@ const SHARED_KERNEL = new Set([
   'src/features/catalog/application/custom.store',
   'src/features/catalog/presentation/pack-thumb',
   'src/features/catalog/presentation/item-parts',
+  // devices: the Home Assistant area list store (areas and entity -> area map) that presence, live, mobile and the plan editor read
+  'src/features/devices/application/ha-areas.store',
   // plans: the plan store, the plan on screen (id, list, switching) and the small plan controls other surfaces embed
   'src/features/plans/application/plans.store',
   'src/features/plans/application/active-plan.store',
@@ -42,6 +44,8 @@ const SHARED_KERNEL = new Set([
   // mdi-icons: the icon drawings every device marker needs, and the glyph that draws them
   'src/features/mdi-icons/application/mdi.store',
   'src/features/mdi-icons/application/use-mdi-icon',
+  // mdi-icons: the drawing of a linked item's marker (device glyph, pins, icon picker, wash badge)
+  'src/features/mdi-icons/application/use-item-icon',
   'src/features/mdi-icons/presentation/mdi-glyph',
   // site: what the surroundings state (the place and its data) and the two scene switches other features read
   'src/features/site/application/site.store',
@@ -134,6 +138,8 @@ const SHARED_KERNEL = new Set([
   // automations: the Make it do something button (device cards and link inspectors embed it) and the sheet's open state (scenes, the arrival scene and the command box open it)
   'src/features/automations/presentation/make-it-button',
   'src/features/automations/application/automation-ui.store',
+  // arrival: the arrival and departure sheet's open state (the Scenes panel opens it; the palette row lives in arrival's own provider)
+  'src/features/arrival/application/arrival-ui.store',
   // automations: the builder with a seeded draft (the advisor card turns a tip into an automation)
   'src/features/automations/presentation/seeded-automation-builder',
   // automations: the sheet's styles (am-preview, am-confirm, am-field) that the routine card's confirmation reuses
@@ -164,6 +170,8 @@ const SHARED_KERNEL = new Set([
   'src/features/alerts/application/inbox.store',
   'src/features/alerts/application/alerts.store',
   'src/features/alerts/presentation/inbox-chip',
+  // polyhaven: the lazily loaded Poly Haven panels (model pick, HDRI browser, material browse) the catalog drawer, the paint panel and the material look open
+  'src/features/polyhaven/presentation/polyhaven-lazy',
   // anomaly: the home health scan the alert queue reads and the panel's open switch (the command box and the device cards ask for it)
   'src/features/anomaly/application/anomaly.store',
   'src/features/anomaly/application/health-ui.store',
@@ -193,8 +201,17 @@ const SHARED_KERNEL = new Set([
   'src/features/live/presentation/heat-map',
   'src/features/live/presentation/live-layers',
   'src/features/live/presentation/live.css',
+  // live: the trend a card draws next to a reading (device cards, climate panel, the mobile energy card)
+  'src/features/live/application/use-series',
   // replay: whether a past moment is on screen (the valve dialog says why its controls are off); every write guard reads the gate in replay/domain
   'src/features/replay/application/replay.store',
+  // guests: the Share dialog's "read-only link" page (the share pages load it on demand)
+  'src/features/guests/presentation/guest-links',
+  // sharing: whether the Share dialog is open and on which page (the dock, a plan card's menu and the catalog's "My pieces" open it) and its palette entries (the command box lists them)
+  'src/features/sharing/application/share-ui.store',
+  'src/features/sharing/application/share-commands.utils',
+  // calendar: the events the dashboard calendar and the HUD chip read (the wall slides, the screensaver and the mobile clock card show what is next)
+  'src/features/calendar/application/calendar.store',
 ]);
 
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;

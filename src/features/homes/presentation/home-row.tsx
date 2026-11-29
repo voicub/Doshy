@@ -6,7 +6,7 @@ import { homesChanged, loadHomes, useHomes } from '@/features/homes/application/
 import { HomesError } from '@/features/homes/domain/homes.errors';
 import type { Home } from '@/features/homes/domain/homes.model';
 import { agoText } from '@/features/plans/domain/plan-labels.utils';
-import { Confirm } from '@/components/ui/DataBits';
+import { Confirm } from '@/core/components/ui/data-bits';
 import HomeForm from './home.form';
 import './homes.css';
 

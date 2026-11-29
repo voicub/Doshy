@@ -1,5 +1,5 @@
 import { fmtAxisTime } from '@/features/live/domain/stats.utils';
-import { tickLabel, type Scale } from '@/lib/charts';
+import { tickLabel, type Scale } from '@/features/mobile/domain/charts.utils';
 
 /** Horizontal guide lines with their values, left (`side` 0) or right (`side` 1) of the plot. `labels` off draws only the lines. */
 export function YAxis({

@@ -1,6 +1,6 @@
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { domainOf, isActive, TOGGLEABLE, type HAState } from './ha-state.model';
-import { entitiesOfRoom, roomAreaIds, type DevicePlacement, type HaArea } from '@/lib/haAreas';
+import { entitiesOfRoom, roomAreaIds, type DevicePlacement, type HaArea } from './ha-areas.utils';
 import { uid } from '@/core/utils/uid.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan, Room, Sel } from '@/features/plans/domain/plan.model';

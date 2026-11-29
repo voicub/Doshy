@@ -13,6 +13,9 @@ export function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
   const dashboards = getInjection<IMobileDashboardsUseCase>(MOBILE_TYPES.DashboardsUseCase);
   return http.handle(req, { write: true }, async (scope) =>
-    http.reply({ dashboard: dashboards.duplicate(scope, parseMobileId((await ctx.params).id)) }, 201),
+    http.reply(
+      { dashboard: dashboards.duplicate(scope, parseMobileId((await ctx.params).id)) },
+      201,
+    ),
   );
 }

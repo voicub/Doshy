@@ -8,7 +8,7 @@ import {
   type HAState,
 } from '@/features/devices/domain/ha-state.model';
 import { stateText } from '@/features/devices/domain/entity-suggest.utils';
-import { autoAreaIds, type HaArea } from '@/lib/haAreas';
+import { autoAreaIds, type HaArea } from '@/features/devices/domain/ha-areas.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan, Room, Sel } from '@/features/plans/domain/plan.model';
 import {

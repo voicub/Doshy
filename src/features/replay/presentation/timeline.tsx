@@ -10,7 +10,7 @@ import { useVp } from '@/core/hooks/use-vp';
 import MonoLabel from '@/core/components/ui/mono-label';
 import Segmented from '@/core/components/ui/segmented';
 import TimelineTrack from './timeline-track';
-import useReportInset from '@/components/ui/useReportInset';
+import useReportInset from '@/core/hooks/use-report-inset';
 import './timeline.css';
 
 const SPAN_LABEL = { '24': '24 hours', '168': '7 days' } as const;

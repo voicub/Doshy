@@ -1,4 +1,4 @@
-/* `?embed=1` (src/components/EmbedClass, EmbedDashboard): Doshy inside another page. Only the 3D scene is shown. */
+/* `?embed=1` (src/features/wall-display/presentation/embed-class.tsx, src/app/_shell/embed-dashboard.tsx): Doshy inside another page. Only the 3D scene is shown. */
 html[data-embed] .chrome,
 html[data-embed] .saver { display: none; } /* the embedded page renders no HUD; these are the layout-level parts that exist anyway */
 html[data-embed] .embed-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); opacity: 0.6; }

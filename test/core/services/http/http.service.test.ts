@@ -70,18 +70,23 @@ describe('HttpService', () => {
     expect(res.status).toBe(400);
   });
 
-  it('api hands the open connection to routes that have not moved to use cases', async () => {
-    const res = await http.api(request(), {}, (db) =>
-      http.reply({
-        tables: db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'plans'").get(),
-      }),
-    );
-    expect(await res.json()).toEqual({ tables: { n: 1 } });
-  });
-
   it('refuse answers a cross-site request and lets a same-origin one go on', () => {
     expect(http.refuse(request({ headers: { 'sec-fetch-site': 'cross-site' } }))?.status).toBe(403);
     expect(http.refuse(request({ headers: { 'sec-fetch-site': 'same-origin' } }))).toBeNull();
+  });
+
+  it('readBytes gives the type and bytes of an allowed upload and refuses a wrong type (415) or a large body (413)', async () => {
+    const upload = (type: string, body: string) =>
+      request({ method: 'PUT', body, headers: { 'content-type': type } });
+    const ok = await http.readBytes(upload('image/webp', 'abc'), ['image/webp'], 10);
+    expect(ok.type).toBe('image/webp');
+    expect(ok.data.toString()).toBe('abc');
+    await expect(
+      http.readBytes(upload('text/plain', 'abc'), ['image/webp'], 10),
+    ).rejects.toMatchObject({ status: 415 });
+    await expect(
+      http.readBytes(upload('image/webp', 'x'.repeat(11)), ['image/webp'], 10),
+    ).rejects.toMatchObject({ status: 413 });
   });
 
   it('replies with JSON that is never cached', async () => {

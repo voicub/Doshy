@@ -2,7 +2,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import HudPanel from './hud-panel';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
-import '@/components/ui/palette.css';
+import './palette.css';
 
 const GROUPS: { title: string; rows: [string, string[]][] }[] = [
   {

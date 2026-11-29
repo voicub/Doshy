@@ -1,12 +1,13 @@
-import { validateDelete } from "@/lib/calendar";
-import { refuse } from "@/core/services/http/http.utils";
-import { errorMessage } from "@/core/utils/guards.utils";
-import { HttpError } from "@/core/services/http/http.errors";
-import { HaWebSocket, allowHome, haFailure, resolveHa } from "@/core/services/home-assistant/ha-server.utils";
-import { wsCommand } from "@/lib/haNotify";
+import { getInjection } from '@/core/di/container.server';
+import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
+import type { IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
+import { HTTP_TYPES } from '@/core/services/http/http.types';
+import type { IHttpService } from '@/core/services/http/http.service.interface';
+import { CALENDAR_TYPES } from '@/features/calendar/domain/calendar.types';
+import type { ICalendarUseCase } from '@/features/calendar/domain/calendar.usecase.interface';
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 const MAX_BODY = 2048;
 
@@ -16,27 +17,26 @@ const MAX_BODY = 2048;
  * Replies `{ ok: true }`; a refusal or HA failure is a plain sentence, never HA's own error text.
  */
 export async function POST(req: Request) {
-  const refused = refuse(req, "write");
+  const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
+  const calendar = getInjection<ICalendarUseCase>(CALENDAR_TYPES.UseCase);
+  const refused = http.refuse(req, 'write');
   if (refused) return refused;
-  if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return Response.json({ error: "Send JSON." }, { status: 415 });
-  const text = await req.text().catch(() => "");
-  if (text.length > MAX_BODY) return Response.json({ error: "That request is too large." }, { status: 413 });
+  if (!(req.headers.get('content-type') ?? '').toLowerCase().startsWith('application/json'))
+    return http.reply({ error: 'Send JSON.' }, 415);
+  const text = await req.text().catch(() => '');
+  if (text.length > MAX_BODY) return http.reply({ error: 'That request is too large.' }, 413);
   let body: unknown = null;
   try {
     body = JSON.parse(text);
   } catch {
-    /* validated below */
+    /* refused by the use case */
   }
-  const v = validateDelete(body);
-  if (!v.ok) return Response.json({ error: v.error }, { status: 400 });
   try {
-    const home = resolveHa(req);
-    await allowHome(home);
-    await wsCommand(home.baseUrl, home.token, HaWebSocket, v.value, "Home Assistant could not delete the event");
-    return Response.json({ ok: true });
+    const answer = await calendar.removeHaEvent(req, body);
+    return answer.ok
+      ? http.reply({ ok: true })
+      : http.reply({ error: answer.error }, answer.status);
   } catch (e) {
-    if (e instanceof HttpError) return haFailure(e);
-    console.error("calendar delete:", errorMessage(e));
-    return Response.json({ error: "Home Assistant could not delete that event." }, { status: 502 });
+    return getInjection<IHomeAssistantService>(HA_TYPES.HomeAssistantService).failure(e);
   }
 }

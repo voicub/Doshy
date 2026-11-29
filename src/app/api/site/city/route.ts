@@ -20,7 +20,8 @@ export async function GET(req: Request) {
   const refused = http.refuse(req);
   if (refused) return refused;
   const city = getInjection<ISiteCityUseCase>(SITE_TYPES.CityUseCase);
-  const explicit = req.headers.get('sec-fetch-site') === 'same-origin' || req.headers.get('origin') !== null;
+  const explicit =
+    req.headers.get('sec-fetch-site') === 'same-origin' || req.headers.get('origin') !== null;
   const answer = await city.load(new URL(req.url).searchParams, explicit);
   if (!answer.ok) return http.reply({ error: answer.error }, answer.status);
   const { gz, meta } = answer.value;

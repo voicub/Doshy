@@ -8,7 +8,7 @@ import type {
 } from '@/features/presence/domain/presence-settings.model';
 import { prefsOf } from '@/features/presence/domain/presence-settings.model';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { roomAreaIds, type HaArea } from '@/lib/haAreas';
+import { roomAreaIds, type HaArea } from '@/features/devices/domain/ha-areas.utils';
 import { levelIdOf, sortedLevels } from '@/features/plans/domain/levels.utils';
 import { cleanName } from '@/features/live/domain/live.utils';
 import { floorOf, isOutdoorFloor } from '@/features/polyhaven/domain/materials.utils';

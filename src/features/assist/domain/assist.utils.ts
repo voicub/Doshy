@@ -253,7 +253,7 @@ export function parseAgents(raw: unknown): AssistAgent[] {
 
 // ---- when the box offers Assist ---------------------------------------------------------------------------------------------------------------------------
 
-/** The part of the command box's reply this needs (src/lib/commandParse.ts `Reply`). */
+/** The part of the command box's reply this needs (src/features/commands/domain/command-parse.utils.ts `Reply`). */
 type BoxReply = { kind: string; refused?: true };
 
 /**

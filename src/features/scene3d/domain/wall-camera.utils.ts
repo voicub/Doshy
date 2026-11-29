@@ -1,4 +1,4 @@
-// What the wall display asks of the camera (src/features/scene3d/presentation/rig.tsx reads it every frame, src/components/WallDisplay.tsx writes it). A plain object, not a store:
+// What the wall display asks of the camera (src/features/scene3d/presentation/rig.tsx reads it every frame, src/app/_shell/wall-display.tsx writes it). A plain object, not a store:
 // the camera reads it inside a frame callback and nothing in React needs to re-render when it changes.
 
 /** `rate`: degrees per second the view turns round the home (0 = still). `snap`: turn to this compass azimuth (degrees, the camera's own) once, then clear. */

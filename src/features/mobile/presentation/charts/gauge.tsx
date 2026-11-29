@@ -1,6 +1,6 @@
 'use client';
 import type { CSSProperties } from 'react';
-import { ARC_SWEEP, arcPath, fraction, zoneOf } from '@/lib/charts';
+import { ARC_SWEEP, arcPath, fraction, zoneOf } from '@/features/mobile/domain/charts.utils';
 import { ZONE_COLORS, type ZoneSet } from '@/core/utils/chart-colors.utils';
 import { decimalsOf } from '@/features/mobile/domain/mobile-motion.utils';
 import { shortNumber, withUnit } from '@/features/mobile/domain/mobile-view.utils';

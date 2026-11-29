@@ -17,5 +17,7 @@ export function GET(req: Request) {
 export function PUT(req: Request) {
   const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
   const settings = getInjection<IAdvisorSettingsUseCase>(ADVISOR_TYPES.SettingsUseCase);
-  return http.handle(req, { write: true }, async (scope) => http.reply(settings.save(scope, await http.readJson(req, 16_384))));
+  return http.handle(req, { write: true }, async (scope) =>
+    http.reply(settings.save(scope, await http.readJson(req, 16_384))),
+  );
 }

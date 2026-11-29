@@ -25,7 +25,7 @@ import {
   isArrivalRecipeRaw,
   validateArrivalRecipe,
   type ArrivalRecipe,
-} from '@/lib/automationsArrival';
+} from '@/features/arrival/domain/automations-arrival.utils';
 
 /** Everything Doshy creates carries this id prefix and an alias starting "Doshy: ", so it can be listed and removed by Doshy and nothing else. */
 export const ID_PREFIX = 'doshy_';
@@ -48,7 +48,7 @@ export type Recipe =
   | DeviceRecipe
   | ArrivalRecipe;
 
-/** The recipes the "Make it do something" sheet builds from a form. The routine finder's `device-*` recipes come from its own panel (src/features/automations/domain/automations-device.utils.ts), the Arrival sheet's from src/lib/automationsArrival.ts. */
+/** The recipes the "Make it do something" sheet builds from a form. The routine finder's `device-*` recipes come from its own panel (src/features/automations/domain/automations-device.utils.ts), the Arrival sheet's from src/features/arrival/domain/automations-arrival.utils.ts. */
 export type RecipeType = Exclude<Recipe['type'], DeviceRecipe['type'] | ArrivalRecipe['type']>;
 export const RECIPE_TYPES: readonly RecipeType[] = [
   'open-after',

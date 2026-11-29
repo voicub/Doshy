@@ -1,6 +1,6 @@
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import { takeField } from '@/features/plans/domain/plan-merge.utils';
-import { read, store } from '@/lib/localCopy';
+import { read, store } from './local-copy.utils';
 import {
   belongsTo,
   listStash,

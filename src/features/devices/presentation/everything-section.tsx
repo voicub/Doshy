@@ -5,7 +5,7 @@ import { getInjection } from '@/core/di/container';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { Opened } from '@/features/devices/domain/everything.model';
 import type { IEverythingRepository } from '@/features/devices/domain/everything.repository.interface';
-import { FILE_EXT } from '@/lib/everything';
+import { FILE_EXT } from '@/features/devices/domain/everything-file.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 type Ready = Extract<Opened, { ok: true }>;

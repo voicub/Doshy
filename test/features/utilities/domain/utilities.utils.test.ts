@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { guestPlan } from '@/lib/guestPlan';
+import { guestPlan } from '@/features/guests/domain/guest-plan.utils';
 import { callHaService, type HaFetch } from '@/core/services/home-assistant/ha-call.utils';
 import {
   MAX_LINES,

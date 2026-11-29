@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-/** "Add to home screen" (phone) and "Install app" (Chromium): Doshy opens as its own full-screen window, which also switches on the kiosk behaviour (`display-mode: standalone`, see src/components/ViewportClass.tsx). */
+/** "Add to home screen" (phone) and "Install app" (Chromium): Doshy opens as its own full-screen window, which also switches on the kiosk behaviour (`display-mode: standalone`, see src/app/_shell/viewport-class.tsx). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",

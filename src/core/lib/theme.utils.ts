@@ -1,5 +1,5 @@
 // HUD themes: which themes exist, what a device stores, how "Auto" resolves, how the accent colour is derived, and the tiny script that applies it all before first paint.
-// Pure (no DOM): tested in test/core/lib/theme.utils.test.ts. The colours themselves live in src/app/theme-tokens.css (docs/themes.md); src/core/lib/theme.store.ts and src/components/ThemeClass.tsx apply this on the page.
+// Pure (no DOM): tested in test/core/lib/theme.utils.test.ts. The colours themselves live in src/app/theme-tokens.css (docs/themes.md); src/core/lib/theme.store.ts and src/app/_shell/theme-class.tsx apply this on the page.
 import {
   blend,
   contrast,

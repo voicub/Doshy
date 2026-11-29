@@ -2,7 +2,7 @@ import { FakeHomeAssistantService, MAIN_HA_HOME } from '@test/core/services/home
 import { makeHaState } from '@test/features/map/domain/map-zones.fixture';
 import { MapGateway } from '@/features/map/data/map.gateway';
 import type { HaState } from '@/features/map/domain/map-zones.utils';
-import type { Socket } from '@/lib/haNotify';
+import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 export { MAIN_HA_HOME as HOME };
 

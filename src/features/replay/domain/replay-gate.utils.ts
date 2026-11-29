@@ -1,6 +1,6 @@
 // The one switch that makes the app read-only while the history is replayed. Pure and dependency-free (the replay store never has to be loaded to ask it), also reachable as `IReplayState` (replay-state.service.interface.ts).
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 
 export const REPLAY_OFF = 'Replay mode: controls are off';
 export const GUEST_OFF = 'This is a read-only view: controls are off';

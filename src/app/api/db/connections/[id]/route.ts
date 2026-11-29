@@ -27,7 +27,11 @@ export function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
 export function DELETE(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { http, homes } = services();
   return http.handle(req, { write: true }, async (scope) => {
-    homes.remove(scope, (await ctx.params).id, new URL(req.url).searchParams.get('movePlans') === '1');
+    homes.remove(
+      scope,
+      (await ctx.params).id,
+      new URL(req.url).searchParams.get('movePlans') === '1',
+    );
     return http.reply({ ok: true });
   });
 }

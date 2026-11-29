@@ -15,7 +15,7 @@ import { MAX_MOBILE, type MobileSummary } from '@/features/mobile/domain/mobile-
 import { mobilePath } from '@/features/mobile/domain/mobile-view.utils';
 import { useMobile } from '@/features/mobile/application/mobile-dashboards.store';
 import { agoText } from '@/features/plans/domain/plan-labels.utils';
-import { Confirm } from '@/components/ui/DataBits';
+import { Confirm } from '@/core/components/ui/data-bits';
 import MobileLink from './mobile-link';
 import { PlanGlyph } from '@/features/plans/presentation/plan-glyph';
 

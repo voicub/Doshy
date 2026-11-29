@@ -1,15 +1,18 @@
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { fetchResourceFile } from '@/core/services/db/db-resources.utils';
-import { fetchGuestModel } from '@/lib/guestApi';
-import { guestTokenOf, onGuestPage } from '@/lib/guestMode';
+import type { IGuestApiClient } from '@/features/guests/domain/guest-api.http.repository.interface';
+import { GUESTS_TYPES } from '@/features/guests/domain/guests.types';
+import { guestTokenOf, onGuestPage } from '@/core/lib/guest-mode.utils';
 import type { IMaterialFileRepository, MaterialFile } from '@/features/scene3d/domain/material-file.repository.interface';
 
 /** From this server's database, or on the guest page (/view/<token>) from the link's own route, which serves the materials the shared plan wears. */
 @injectable()
 export class MaterialFileHttpRepository implements IMaterialFileRepository {
+  constructor(@inject(GUESTS_TYPES.ApiClient) private readonly guests: IGuestApiClient) {}
+
   async read(id: string): Promise<MaterialFile | null> {
     if (!onGuestPage()) return fetchResourceFile(id);
     const token = guestTokenOf(location.pathname);
-    return token ? ((await fetchGuestModel(token, id)) ?? null) : null;
+    return token ? ((await this.guests.fetchModel(token, id)) ?? null) : null;
   }
 }

@@ -40,12 +40,12 @@ The server builds the automation itself from the checked recipe (`src/features/a
 
 ## For contributors
 
-- `src/lib/arrival.ts`: types and untrusted-JSON readers (`choreographyOf`, `choreographiesOf`), limits (`MAX_*`, `MIN_AWAY_MINUTES`), plan edits. Choreographies live in `plan.choreographies`, so they export, import, duplicate and undo with the plan.
-- `src/lib/arrivalOrder.ts`: entrances, `orderArrivalSteps`, grid walk from `src/features/ambient/domain/vacuum-grid.utils.ts` and `vacuum-search.utils.ts`. `src/lib/arrivalPlay.ts`: pure preview states and times. `src/lib/arrivalPreview.ts`: the zustand overlay and timers.
-- `src/lib/automationsArrival.ts`: `validateArrivalRecipe`, `describeArrivalRecipe`, `arrivalAutomationParts`, `choreographyRecipe`; wired through `src/features/automations/domain/automations.utils.ts`.
-- `src/components/ui/ArrivalSheet.tsx`, `ArrivalFields.tsx`, `ArrivalHost.tsx`, `arrivalUi.ts`; entries in `ScenesPanel.tsx` and `sceneCommands.ts`.
+- `src/features/arrival/domain/arrival.utils.ts`: types and untrusted-JSON readers (`choreographyOf`, `choreographiesOf`), limits (`MAX_*`, `MIN_AWAY_MINUTES`), plan edits. Choreographies live in `plan.choreographies`, so they export, import, duplicate and undo with the plan.
+- `src/features/arrival/domain/arrival-order.utils.ts`: entrances, `orderArrivalSteps`, grid walk from `src/features/ambient/domain/vacuum-grid.utils.ts` and `vacuum-search.utils.ts`. `src/features/arrival/domain/arrival-play.utils.ts`: pure preview states and times. `src/features/arrival/application/arrival-preview.store.ts`: the zustand overlay and timers.
+- `src/features/arrival/domain/automations-arrival.utils.ts`: `validateArrivalRecipe`, `describeArrivalRecipe`, `arrivalAutomationParts`, `choreographyRecipe`; wired through `src/features/automations/domain/automations.utils.ts`.
+- `src/features/arrival/presentation/arrival-sheet.sheet.tsx`, `arrival-fields.tsx`, `arrival-host.tsx` (loads the sheet the first time), `application/arrival-ui.store.ts` (the sheet's open state, a shared kernel file the Scenes panel uses); the palette rows (`Welcome home...`, `Goodbye...`) are `application/arrival-commands.utils.ts` (`arrivalCommandProvider`, see [commands.md](commands.md)); the entry in the Scenes panel is `src/features/scenes/presentation/scenes-panel.tsx`.
 - Invariants: the browser sends a recipe, never raw YAML; the departure check must keep treating `unknown` and `unavailable` as not away; no lock domain in `STEP_DOMAINS`; the preview must stay behind `setReplaying`.
-- Tests: `test/lib/arrival.test.ts`, `arrivalOrder.test.ts`, `automationsArrival.test.ts` (`arrivalFixture.ts` builds plans).
+- Tests: `test/features/arrival/domain/arrival.utils.test.ts`, `arrival-order.utils.test.ts`, `automations-arrival.utils.test.ts`, `arrival-play.utils.test.ts` (`arrival.utils.fixture.ts` builds plans), and `test/features/arrival/application/` for the preview store (fake timers, the replay write gate), the sheet state and the palette rows.
 
 ## Not verified
 

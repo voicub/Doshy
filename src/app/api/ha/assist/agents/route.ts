@@ -6,4 +6,5 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** The conversation agents Home Assistant lists plus its configured language (docs/assist.md). */
-export const GET = (req: Request) => getInjection<IAssistUseCase>(ASSIST_TYPES.UseCase).listAgents(req);
+export const GET = (req: Request) =>
+  getInjection<IAssistUseCase>(ASSIST_TYPES.UseCase).listAgents(req);

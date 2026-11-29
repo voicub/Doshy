@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import Sparkline, { useSeries } from '@/components/ui/Sparkline';
+import Sparkline from '@/core/components/ui/sparkline';
+import { useSeries } from '@/features/live/application/use-series';
 import { energyNow, formatCost, hasLiveSources } from '@/features/energy/domain/energy.utils';
 import { evCar } from '@/features/energy/domain/energy-layout.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';

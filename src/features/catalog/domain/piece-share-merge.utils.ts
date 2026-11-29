@@ -9,7 +9,7 @@ import {
 
 /**
  * Adding the pieces of a furniture pack (src/features/catalog/domain/piece-share.utils.ts) to My pieces, and the pack list built from the tag each added piece carries.
- * Pure: it decides what to add, replace and write; src/components/ui/packApply.ts does it.
+ * Pure: it decides what to add, replace and write; src/features/sharing/application/pack-apply.service.ts does it.
  */
 
 /** What to do with a pack piece that clashes with one of yours: keep both (the new one gets a new name), replace yours, or leave it out. */

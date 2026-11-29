@@ -17,6 +17,8 @@ export async function GET(req: Request) {
   const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
   const refused = http.refuse(req);
   if (refused) return refused;
-  const answer = await getInjection<ISiteTerrainUseCase>(SITE_TYPES.TerrainUseCase).load(new URL(req.url).searchParams);
+  const answer = await getInjection<ISiteTerrainUseCase>(SITE_TYPES.TerrainUseCase).load(
+    new URL(req.url).searchParams,
+  );
   return answer.ok ? http.reply(answer.value) : http.reply({ error: answer.error }, answer.status);
 }

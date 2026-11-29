@@ -27,6 +27,9 @@ export function POST(req: Request) {
   const { http, homes } = services();
   return http.handle(req, { connect: true }, async (scope) => {
     homes.assertEditable();
-    return http.reply({ home: await homes.add(scope, await http.readJson(req, MAX_HOME_BODY)) }, 201);
+    return http.reply(
+      { home: await homes.add(scope, await http.readJson(req, MAX_HOME_BODY)) },
+      201,
+    );
   });
 }

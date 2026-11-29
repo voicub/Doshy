@@ -3,7 +3,7 @@ import { bindFake, resetFakes } from '@test/core/di/container.fake';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import { EverythingHttpRepository } from '@/features/devices/data/everything.http.repository';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
-import { DEVICE_KEYS, MAGIC } from '@/lib/everything';
+import { DEVICE_KEYS, MAGIC } from '@/features/devices/domain/everything-file.utils';
 
 vi.mock(
   '@/core/di/container',

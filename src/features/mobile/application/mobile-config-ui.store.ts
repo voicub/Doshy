@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 
 /** What the mobile-dashboard configurator opens on: the list, a new-dashboard chooser, or the editor of dashboard `id`. */
 export type MobileConfigIntent = { do: 'list' } | { do: 'new' } | { do: 'edit'; id: number };

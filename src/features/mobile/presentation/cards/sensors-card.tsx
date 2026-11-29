@@ -2,7 +2,7 @@
 import { ArrowDownRightIcon, ArrowRightIcon, ArrowUpRightIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import DeviceGlyph from '@/features/devices/presentation/device-glyph';
-import { fraction, trendOf } from '@/lib/charts';
+import { fraction, trendOf } from '@/features/mobile/domain/charts.utils';
 import { cardOption } from '@/features/mobile/domain/mobile-cards.utils';
 import { unitOf } from '@/features/mobile/domain/mobile-history-data.utils';
 import {

@@ -17,7 +17,11 @@ export async function GET(req: Request) {
   const http = getInjection<IHttpService>(HTTP_TYPES.HttpService);
   const refused = http.refuse(req);
   if (refused) return refused;
-  const explicit = req.headers.get('sec-fetch-site') === 'same-origin' || req.headers.get('origin') !== null;
-  const answer = await getInjection<ISiteDataUseCase>(SITE_TYPES.DataUseCase).load(new URL(req.url).searchParams, explicit);
+  const explicit =
+    req.headers.get('sec-fetch-site') === 'same-origin' || req.headers.get('origin') !== null;
+  const answer = await getInjection<ISiteDataUseCase>(SITE_TYPES.DataUseCase).load(
+    new URL(req.url).searchParams,
+    explicit,
+  );
   return answer.ok ? http.reply(answer.value) : http.reply({ error: answer.error }, answer.status);
 }

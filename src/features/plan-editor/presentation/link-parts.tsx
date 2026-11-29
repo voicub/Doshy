@@ -1,7 +1,7 @@
 'use client';
 import { XIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { roomAreaIds, type HaArea } from '@/lib/haAreas';
+import { roomAreaIds, type HaArea } from '@/features/devices/domain/ha-areas.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import EntityPicker from '@/features/devices/presentation/entity-picker';

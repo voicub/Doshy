@@ -19,7 +19,7 @@ import {
   type MdiCache,
   type MdiIcon,
 } from '@/features/mdi-icons/domain/mdi.utils';
-import { guestStorage, onGuestPage } from '@/lib/guestMode';
+import { guestStorage, onGuestPage } from '@/core/lib/guest-mode.utils';
 
 type SettingsState = {
   source: IconSource;

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, type ReactNode } from 'react';
-import { arcPath } from '@/lib/charts';
+import { arcPath } from '@/features/mobile/domain/charts.utils';
 import { useMotionLevel } from '@/features/mobile/presentation/motion.context';
 import './mobile-charts.css';
 

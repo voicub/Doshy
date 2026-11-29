@@ -9,7 +9,7 @@ import {
   ShaderMaterial,
   Vector3,
 } from 'three';
-import { isOn } from '@/lib/light';
+import { isOn } from '@/features/devices/domain/light.utils';
 import { roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useKnobs } from '@/core/lib/quality.store';

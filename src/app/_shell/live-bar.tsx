@@ -1,7 +1,7 @@
 "use client";
 import { CaretDownIcon, CaretUpIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import useReportInset from "@/components/ui/useReportInset";
+import useReportInset from "@/core/hooks/use-report-inset";
 import useSwipeClose from "@/core/hooks/use-swipe-close";
 import { useStore } from "@/features/plans/application/plans.store";
 import { useHouseLive, useLiveHistory, useLiveRooms } from "@/features/live/application/live.store";

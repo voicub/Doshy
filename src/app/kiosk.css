@@ -1,4 +1,4 @@
-/* Touch, kiosk and interface size (loaded after globals.css; the older touch layer in globals.css stays). Attributes on <html>: src/components/ViewportClass.tsx, src/components/KioskTouch.tsx. */
+/* Touch, kiosk and interface size (loaded after globals.css; the older touch layer in globals.css stays). Attributes on <html>: src/app/_shell/viewport-class.tsx, src/features/wall-display/presentation/kiosk-touch.tsx. */
 
 /* The page itself never scrolls, bounces or pulls to refresh; double-tap zoom is off everywhere. The 3D canvas owns every touch gesture (orbit, pan, pinch): `!important` because the canvas gets an inline `touch-action: auto` at run time (seen in the browser; likely three's OrbitControls), which would hand pinch and pan to the page. */
 html, body { overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }

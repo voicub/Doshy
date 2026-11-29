@@ -2,7 +2,7 @@
 // shares one request between cards and never asks for the same data more than once a minute, and the sentence a screen reader gets. Pure and injectable
 // (the loader and the clock are arguments), so test/features/mobile/domain/mobile-history-data.utils.test.ts runs it without a network.
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { minMaxAvg, trendOf } from '@/lib/charts';
+import { minMaxAvg, trendOf } from './charts.utils';
 import { shortNumber, withUnit } from './mobile-view.utils';
 import { HOUR, isNumeric, numericSteps, type Series } from '@/features/live/domain/stats.utils';
 

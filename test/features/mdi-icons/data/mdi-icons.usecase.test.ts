@@ -3,7 +3,7 @@ import { HttpService } from '@/core/services/http/http.service';
 import { MdiIconsUseCase } from '@/features/mdi-icons/data/mdi-icons.usecase';
 import { ICON_CACHE } from '@/features/mdi-icons/domain/mdi-icons.constants';
 import { MdiError } from '@/features/mdi-icons/domain/mdi-icons.errors';
-import { gateFor } from '@/lib/guestOnly';
+import { gateFor } from '@/features/guests/domain/guest-only.utils';
 import { FakeLoggerService } from '@test/core/services/logger/logger.service.fake';
 import { FakeMdiIconifyGateway } from '@test/features/mdi-icons/domain/mdi-iconify.gateway.fake';
 import { makeMdiIcon } from '@test/features/mdi-icons/domain/mdi-icon.fixture';

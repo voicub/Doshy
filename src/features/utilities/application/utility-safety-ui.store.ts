@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
-import { onGuestPage } from '@/lib/guestMode';
+import { onGuestPage } from '@/core/lib/guest-mode.utils';
 import { currentHome } from '@/core/services/home-assistant/ha-home.utils';
 import type {
   ShutoffRequest,

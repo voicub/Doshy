@@ -8,7 +8,7 @@ import { PLAN_STORE_KEY, SYNC_META_KEY } from '@/features/plans/domain/plan-sync
 import { publish } from '@/features/plans/domain/plan-state.utils';
 import { countsOf, planCounts } from '@/features/plans/domain/plan-stash.utils';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
-import { read, write } from '@/lib/localCopy';
+import { read, write } from './local-copy.utils';
 import type { PlanStash } from './plan-stash.service';
 
 export type Timer = Parameters<typeof clearTimeout>[0];

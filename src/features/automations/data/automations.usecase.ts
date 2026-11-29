@@ -4,6 +4,7 @@ import { inject, injectable } from "inversify";
 import { HA_TYPES } from "@/core/services/home-assistant/ha.types";
 import type { IHomeAssistantService } from "@/core/services/home-assistant/home-assistant.service.interface";
 import { errorMessage, isRecord } from "@/core/utils/guards.utils";
+import { tokenBucket } from "@/core/utils/token-bucket.utils";
 import type { AutomationReply } from "@/features/automations/domain/automation.model";
 import { attrText, automationRow, doshyAutomationStates, entityOfAutomation, worldOf } from "@/features/automations/domain/automation-list.utils";
 import type { HaWriteResult, IAutomationsGateway } from "@/features/automations/domain/automations.gateway.interface";
@@ -26,15 +27,39 @@ function refusal(status: number, what: string): AutomationReply {
   return fail(502, `Home Assistant did not accept that (HTTP ${status}).`);
 }
 
+const MAX_BODY = 64 * 1024;
+
 const isMine = (id: unknown): id is string => typeof id === "string" && AUTOMATION_ID.test(id);
 
 @injectable()
 export class AutomationsUseCase implements IAutomationsUseCase {
+  // Creating or deleting an automation is a deliberate click; 20 a minute is plenty and stops a stuck client from rewriting Home Assistant's config in a loop.
+  private readonly take = tokenBucket(20);
+
   constructor(
     @inject(AUTOMATIONS_TYPES.Gateway) private readonly gateway: IAutomationsGateway,
     @inject(HA_TYPES.HomeAssistantService) private readonly ha: IHomeAssistantService,
     @inject(AUTOMATIONS_TYPES.RandomId) private readonly random: () => string,
   ) {}
+
+  async act(req: Request): Promise<AutomationReply> {
+    if (!this.take()) return fail(429, "Too many changes at once. Try again in a moment.");
+    if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return fail(415, "Send JSON.");
+    const text = await req.text().catch(() => "");
+    if (text.length > MAX_BODY) return fail(413, "That request is too large.");
+    let body: unknown = null;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* an unknown action below */
+    }
+    const action = isRecord(body) ? body.action : undefined;
+    if (action === "create") return this.create(req, body);
+    if (action === "enable" || action === "disable") return this.setEnabled(req, isRecord(body) ? body.id : undefined, action === "enable");
+    if (action === "delete") return this.remove(req, isRecord(body) ? body.id : undefined);
+    this.ha.resolve(req); // an unknown home is refused before an unknown action
+    return fail(400, "Unknown action.");
+  }
 
   /** The raw entities and the notify services: what a recipe may refer to. */
   private async load(home: HaHome): Promise<{ raw: Record<string, unknown>[]; notify: string[] }> {

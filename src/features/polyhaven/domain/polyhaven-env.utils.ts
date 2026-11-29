@@ -1,6 +1,6 @@
 // "Studio light from a real sky": the pure side of using a Poly Haven HDRI as the scene's image based light (docs/polyhaven.md). The saved setting and how it is scrubbed,
 // where the sun is in a picture, how the picture is turned to put that sun where the app's sun is, and how strong it lights. The render side is
-// src/features/polyhaven/presentation/hdri-env.tsx; the store is src/lib/lightingStore.ts.
+// src/features/polyhaven/presentation/hdri-env.tsx; the store is src/features/polyhaven/application/lighting.store.ts.
 import { isRecord } from '@/core/utils/guards.utils';
 import { isAssetId, type HdriRes } from './polyhaven.utils';
 

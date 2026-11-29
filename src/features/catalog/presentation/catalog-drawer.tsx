@@ -25,7 +25,7 @@ import CatalogFilters from './catalog-filters';
 import CatalogOwn from './catalog-own';
 import CatalogSearch from './catalog-search';
 import ModelImport from './model-import';
-import { PolyHavenModelPick } from '@/components/lazyPanels';
+import { PolyHavenModelPick } from '@/features/polyhaven/presentation/polyhaven-lazy';
 import type { PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
 import { CreditsLink } from '@/features/cars/presentation/car-credits';
 import { CarTools } from '@/features/cars/presentation/car-auto';

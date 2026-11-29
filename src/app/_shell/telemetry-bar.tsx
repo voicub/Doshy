@@ -9,7 +9,7 @@ import type { Environment } from "@/features/plans/domain/plan-view-state.model"
 import { useStore } from "@/features/plans/application/plans.store";
 import MonoLabel from "@/core/components/ui/mono-label";
 import usePopupMenu from "@/core/hooks/use-popup-menu";
-import CalendarChip from "@/components/ui/CalendarChip";
+import CalendarChip from "@/features/calendar/presentation/calendar-chip";
 import InboxChip from "@/features/alerts/presentation/inbox-chip";
 import SeasonControls from "@/features/vegetation/presentation/season-controls";
 import Segmented from "@/core/components/ui/segmented";

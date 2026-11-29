@@ -3,7 +3,7 @@ import { LinkBreakIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { WALL_T } from '@/features/plans/domain/geometry.utils';
 import { levelIdOf, planOfLevel } from '@/features/plans/domain/levels.utils';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import EntityPicker from '@/features/devices/presentation/entity-picker';

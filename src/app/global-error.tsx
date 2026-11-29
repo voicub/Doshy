@@ -1,5 +1,5 @@
 "use client";
-import CrashScreen from "@/components/CrashScreen";
+import CrashScreen from "./_shell/crash-screen";
 
 /** The same for a crash in the page shell itself (src/app/layout.tsx and what it mounts), which src/app/error.tsx cannot see. It replaces the whole document, so it styles itself. */
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {

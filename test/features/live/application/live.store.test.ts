@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bindFake } from '@test/core/di/container.fake';
+import { FakeHaAreasClient } from '@test/features/devices/data/ha-areas.http.repository.fake';
 import { makePlan, makeRoom } from '@test/features/plans/domain/plan.fixture';
+import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Plan } from '@/features/plans/domain/plan.model';
 
@@ -26,6 +29,11 @@ async function load() {
   vi.resetModules();
   homeListeners.length = 0;
   vi.stubGlobal('window', globalThis);
+  vi.doMock(
+    '@/core/di/container',
+    async () => (await import('@test/core/di/container.fake')).containerModule,
+  );
+  bindFake(DEVICES_TYPES.AreasClient, new FakeHaAreasClient());
   // doMock, not mock: every load gets fresh stores (mock factories are cached across resetModules)
   vi.doMock('@/core/services/home-assistant/ha-home.utils', () => ({
     onHomeChange: (fn: Listener) => {
@@ -44,7 +52,7 @@ async function load() {
     };
   });
   const plans = await import('@/features/plans/application/plans.store');
-  const areas = await import('@/lib/haAreas');
+  const areas = await import('@/features/devices/application/ha-areas.store');
   const live = await import('@/features/live/application/live.store');
   const setPlan = (plan: Plan) => plans.useStore.setState({ plan });
   const setStates = (states: Record<string, HAState>) => plans.useStore.setState({ states });

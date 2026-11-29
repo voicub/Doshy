@@ -80,7 +80,7 @@ function StatusSwatch({ palette, theme }: { palette: StatusPalette; theme: Theme
   );
 }
 
-/** Display settings > Appearance: theme tiles, status colours, accent colour. Every choice applies at once (src/components/ThemeClass.tsx) and is kept on this device only. */
+/** Display settings > Appearance: theme tiles, status colours, accent colour. Every choice applies at once (src/app/_shell/theme-class.tsx) and is kept on this device only. */
 export default function ThemePicker() {
   const { settings, theme, accentError, set, reset } = useTheme();
   const scheme = schemeOf(theme);

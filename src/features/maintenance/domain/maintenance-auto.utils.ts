@@ -36,7 +36,7 @@ export type AutoInput = {
   states: Record<string, HAState>;
   /** ms since 1970. */
   now: number;
-  /** Home Assistant's entity -> area map (src/lib/haAreas.ts): puts a battery in a room when no furniture is linked to it. Optional. */
+  /** Home Assistant's entity -> area map (src/features/devices/domain/ha-areas.utils.ts): puts a battery in a room when no furniture is linked to it. Optional. */
   entityArea?: Record<string, string | null>;
   /** A battery at or below this percentage is low. */
   batteryBelow?: number;

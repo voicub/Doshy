@@ -136,17 +136,8 @@ export async function handle(
   }
 }
 
-/** `handle` for a route that has not moved to use cases yet: the callback gets the open connection. Goes away with the last such route. */
-export function api(
-  req: Request,
-  opts: RouteOptions,
-  fn: (db: DatabaseSync) => Promise<Response> | Response,
-): Promise<Response> {
-  return handle(req, opts, (scope) => fn(openScope(scope)));
-}
-
 /**
- * The same-origin check (and, for a change, the rate limit) for the routes `api` does not wrap (Home Assistant, site): the plain reply to refuse the
+ * The same-origin check (and, for a change, the rate limit) for the routes `handle` does not wrap (Home Assistant, site, icons): the plain reply to refuse the
  * request with, or null when it may go on.
  */
 export function refuse(req: Request, rate?: 'write'): Response | null {

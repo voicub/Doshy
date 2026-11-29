@@ -1,7 +1,8 @@
 'use client';
 import { LinkBreakIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
-import { autoAreaIds, entitiesOfRoom, useAreas } from '@/lib/haAreas';
+import { autoAreaIds, entitiesOfRoom } from '@/features/devices/domain/ha-areas.utils';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import type { Room } from '@/features/plans/domain/plan.model';

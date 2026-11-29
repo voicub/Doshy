@@ -1,23 +1,9 @@
 'use client';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
-import { getInjection } from '@/core/di/container';
-import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
-import type { IMediaUiService } from '@/features/devices/domain/media-ui.service.interface';
+import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import MobileConfigHost from './mobile-config-host';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
 import SceneToast from '@/features/scenes/presentation/scene-toast';
-import { DeviceCardPanels } from '@/components/DashboardPanels';
-import { ClimatePanel } from '@/components/lazyPanels';
-import { useHaAreas, useHaPolling } from '@/components/useDashboardEffects';
-import { useDeviceCards } from '@/components/useDeviceCards';
-import { parseEmbed } from '@/lib/embed';
+import { parseEmbed } from '@/core/utils/embed.utils';
 import { pinHome } from '@/core/services/home-assistant/ha-home.utils';
 import { parseKiosk, styleVars } from '@/features/mobile/domain/mobile-layout.utils';
 import { dayPart, skyKey, weatherMood } from '@/features/mobile/domain/mobile-view.utils';
@@ -59,10 +45,19 @@ function State({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * The page of mobile dashboard `id` (docs/mobile.md): no 3D, the dashboard's cards with live Home Assistant states. Standalone it has a header (name, other
- * dashboards, 3D home, map, pencil); with `?embed=1` (Home Assistant's sidebar) it is only the cards. `overlay` is what the page lays over the dashboard
- * (the Map screen: another feature, so the page that composes both passes it in).
+ * dashboards, 3D home, map, pencil); with `?embed=1` (Home Assistant's sidebar) it is only the cards. `panels` is what the page keeps the states fresh with and
+ * the device cards it opens (devices and appliances: other features, so the page that composes them passes it in); `overlay` is what the page lays over the dashboard
+ * (the Map screen).
  */
-export default function MobileApp({ id, overlay }: { id: number; overlay?: ReactNode }) {
+export default function MobileApp({
+  id,
+  panels,
+  overlay,
+}: {
+  id: number;
+  panels?: ReactNode;
+  overlay?: ReactNode;
+}) {
   const { loaded, reload } = useMobileDashboard(id);
   const dashboard =
     loaded.status === 'ready'
@@ -81,20 +76,6 @@ export default function MobileApp({ id, overlay }: { id: number; overlay?: React
   const online = useSyncExternalStore(subscribeOnline, onlineNow, () => true);
   const note = useMobileNote((s) => s.error);
   const intent = useMobileConfigUi((s) => s.intent);
-  const [climate, setClimate] = useState<{ entity: string; n: number } | null>(null);
-
-  const openClimate = useCallback(
-    (entity?: string) => setClimate({ entity: entity ?? '', n: Date.now() }),
-    [],
-  );
-  const openPlex = useCallback(
-    () => getInjection<IMediaUiService>(DEVICES_TYPES.MediaUiService).show(),
-    [],
-  );
-  const cards = useDeviceCards(openClimate, openPlex);
-  useHaPolling(useStore((s) => s.refreshStates));
-  useHaAreas();
-
   // The dashboard names the Home Assistant it shows; polling waits for this (src/core/services/home-assistant/ha-home.utils.ts), so the first answer is already the right home's.
   const connection = dashboard ? dashboard.haConnection : undefined;
   useEffect(() => {
@@ -216,14 +197,7 @@ export default function MobileApp({ id, overlay }: { id: number; overlay?: React
         {dashboard && !embed && <MobileHero />}
         {dashboard && <MobileGrid dashboard={dashboard} />}
       </main>
-      <DeviceCardPanels cards={cards} isWasher={false} openClimate={openClimate} />
-      {climate && (
-        <ClimatePanel
-          key={climate.n}
-          entity={climate.entity || undefined}
-          onClose={() => setClimate(null)}
-        />
-      )}
+      {panels}
       <SceneToast />
       {overlay}
       <MobileConfigHost />

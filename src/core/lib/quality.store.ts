@@ -279,7 +279,7 @@ export const lowerTier = (tier: Tier): Tier =>
 /** The lighter of two tiers. */
 export const lighterTier = (a: Tier, b: Tier): Tier =>
   TIER_ORDER.indexOf(a) <= TIER_ORDER.indexOf(b) ? a : b;
-/** Eco gives up every purely decorative cost of the HUD too (blur, glows, endless pulses, the rain overlay): see src/components/ui/lite.css. */
+/** Eco gives up every purely decorative cost of the HUD too (blur, glows, endless pulses, the rain overlay): see src/core/components/ui/lite.css. */
 export const isLite = (tier: Tier): boolean => tier === 'eco';
 /** What a device nobody has measured starts on. */
 const DEFAULT_DEVICE: DeviceClass = { tier: 'high', reasons: [] };

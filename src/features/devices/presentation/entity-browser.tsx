@@ -9,7 +9,8 @@ import {
   type RefObject,
 } from 'react';
 import { useVp } from '@/core/hooks/use-vp';
-import { devicePlacements, useAreas } from '@/lib/haAreas';
+import { devicePlacements } from '@/features/devices/domain/ha-areas.utils';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';

@@ -19,7 +19,7 @@ import {
   yDomain,
   type Pt,
   type Scale,
-} from '@/lib/charts';
+} from '@/features/mobile/domain/charts.utils';
 import { shortNumber, withUnit } from '@/features/mobile/domain/mobile-view.utils';
 import { useMotionLevel } from '@/features/mobile/presentation/motion.context';
 import { XAxis, YAxis } from './axis';

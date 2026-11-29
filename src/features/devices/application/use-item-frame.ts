@@ -5,7 +5,7 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { twinkleLevel } from '@/features/catalog/domain/catalog-seasonal.utils';
 import { drapeAt } from '@/features/appliances/domain/curtain.utils';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import type { RGB } from '@/lib/light';
+import type { RGB } from '@/features/devices/domain/light.utils';
 import type { Look as GlowLook } from '@/features/devices/domain/security-look.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 import type { ItemFrame, ItemMotion } from '@/features/devices/domain/item-frame.model';

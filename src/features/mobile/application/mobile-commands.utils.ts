@@ -1,5 +1,8 @@
 import type { MobileSummary } from '@/features/mobile/domain/mobile-dashboard.model';
-import type { Cmd } from '@/components/ui/paletteCommands';
+import type { Cmd } from '@/features/commands/domain/command.model';
+import type { ICommandProvider } from '@/features/commands/domain/command-provider.service.interface';
+import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
+import { useMobile } from './mobile-dashboards.store';
 import { useMobileConfigUi } from './mobile-config-ui.store';
 
 /** The palette's rows for mobile dashboards: the list, a new one, and "Edit ..." for each dashboard (a name needs no extra step, the editor opens on it). */
@@ -35,3 +38,14 @@ export function mobileCommands(list: readonly MobileSummary[] | null): Cmd[] {
   }
   return out;
 }
+
+/** The mobile dashboards in the palette. The list is loaded when the palette mounts (it is mounted only while open, so the rows are fresh each time). */
+export const mobileCommandProvider: ICommandProvider = {
+  blocks: () => [{ slot: COMMAND_SLOT.mobile, rows: mobileCommands(useMobile.getState().list) }],
+  watch: (notify) => {
+    void useMobile.getState().actions.init();
+    return useMobile.subscribe((state, prev) => {
+      if (state.list !== prev.list) notify();
+    });
+  },
+};

@@ -35,7 +35,7 @@ Derived each time from Home Assistant's states (`src/features/maintenance/domain
 
 ## What is stored
 
-In the plan itself as `plan.maintenance`: `{ tasks, snoozed, ignored, batteryBelow }`. It is exported, imported and duplicated with the plan, and every change is one undo step. Limits: 100 tasks, 200 snoozed or hidden checks, 20 history days per task. Text is stripped of control characters and `<` `>`. A guest link never carries it (the guest plan is an allow-list, `src/lib/guestPlan.ts`). The "reminded" memory is in the browser's `localStorage` under `housey-maintenance-reminded.<plan id>`. There is no maintenance API route and no database table of its own.
+In the plan itself as `plan.maintenance`: `{ tasks, snoozed, ignored, batteryBelow }`. It is exported, imported and duplicated with the plan, and every change is one undo step. Limits: 100 tasks, 200 snoozed or hidden checks, 20 history days per task. Text is stripped of control characters and `<` `>`. A guest link never carries it (the guest plan is an allow-list, `src/features/guests/domain/guest-plan.utils.ts`). The "reminded" memory is in the browser's `localStorage` under `housey-maintenance-reminded.<plan id>`. There is no maintenance API route and no database table of its own.
 
 ## For contributors
 

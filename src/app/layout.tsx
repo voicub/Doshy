@@ -12,14 +12,14 @@ import "@/features/devices/presentation/device-card.css";
 import "./kiosk.css";
 import "./embed.css";
 import { THEME_BOOT_SCRIPT } from "@/core/lib/theme.utils";
-import EmbedClass from "@/components/EmbedClass";
-import KioskTouch from "@/components/KioskTouch";
-import LiteClass from "@/components/LiteClass";
-import Screensaver from "@/components/Screensaver";
-import ViewportClass from "@/components/ViewportClass";
-import WallDisplay from "@/components/WallDisplay";
-import ThemeClass from "@/components/ThemeClass";
-import DisplayHost from "@/components/ui/DisplayHost";
+import EmbedClass from "@/features/wall-display/presentation/embed-class";
+import KioskTouch from "@/features/wall-display/presentation/kiosk-touch";
+import LiteClass from "@/core/components/ui/lite-class";
+import Screensaver from "@/features/wall-display/presentation/screensaver";
+import ViewportClass from "./_shell/viewport-class";
+import WallDisplay from "./_shell/wall-display";
+import ThemeClass from "./_shell/theme-class";
+import DisplayHost from "./_shell/display-host";
 
 export const metadata: Metadata = {
   title: "Doshy",

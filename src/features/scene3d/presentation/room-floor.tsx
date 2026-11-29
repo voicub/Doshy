@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import type { MeshStandardMaterial } from 'three';
-import { isOn } from '@/lib/light';
+import { isOn } from '@/features/devices/domain/light.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useLiveRooms } from '@/features/live/application/live.store';

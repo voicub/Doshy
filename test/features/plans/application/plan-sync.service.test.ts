@@ -4,9 +4,12 @@ import { test } from 'vitest';
 import { createDashboard, softDeleteDashboard } from '@/features/plans/data/dashboards.datasource';
 import { parseCreateBody } from '@/features/plans/domain/dashboard-input.utils';
 import { getPlan, listVersions, putPlan } from '@/features/plans/data/plans.datasource';
-import { getSettings, setSettings } from '@/lib/db/settings';
+import { PlanSettingsKeyGuard } from '@/features/plans/data/plan-settings-key.guard';
+import { settingsHelpers } from '@test/support/settings.harness';
 import { tempDb } from '@test/core/services/db/test-db.harness';
 import { installBrowser, markerOf, persistedPlan } from './plan-sync.harness';
+
+const { getSettings, setSettings } = settingsHelpers([new PlanSettingsKeyGuard()]);
 
 // One scenario, in order, against one fake browser and the real data layer: the plan sync engine (one browser per test file).
 const t = tempDb();

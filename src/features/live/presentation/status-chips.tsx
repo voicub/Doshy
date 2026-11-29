@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { climateIds, climateInfo } from '@/features/appliances/domain/climate.utils';
 import { openOpenings } from '@/features/plans/domain/openings.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { selectStates } from '@/lib/statesMerge';
+import { selectStates } from '@/features/devices/domain/states-merge.utils';
 import { useSky } from '@/features/sky/application/use-sky';
 import { useClickAway } from '@/core/hooks/use-dismiss';
 import MonoLabel from '@/core/components/ui/mono-label';

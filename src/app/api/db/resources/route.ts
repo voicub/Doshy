@@ -1,5 +1,4 @@
 import { getInjection } from '@/core/di/container.server';
-import { contentType, readBody } from '@/core/services/http/http.utils';
 import type { IHttpService } from '@/core/services/http/http.service.interface';
 import { HTTP_TYPES } from '@/core/services/http/http.types';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
@@ -34,8 +33,11 @@ export function POST(req: Request) {
   const { http, resources } = services();
   return http.handle(req, { write: true }, async (scope) => {
     const head = parseResourceHead(new URL(req.url).searchParams);
-    const mime = contentType(req, UPLOAD_CONTENT_TYPES);
-    const data = await readBody(req, maxBytesOf(head.kind));
+    const { type: mime, data } = await http.readBytes(
+      req,
+      UPLOAD_CONTENT_TYPES,
+      maxBytesOf(head.kind),
+    );
     return http.reply({ resource: resources.save(scope, head, mime, data) }, 201);
   });
 }

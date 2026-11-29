@@ -6,6 +6,7 @@ export const DEVICES_TYPES = {
   RecentEntitiesRepository: Symbol.for('DevicesRecentEntitiesRepository'), // browser
   MediaUiService: Symbol.for('DevicesMediaUiService'), // browser
   EverythingRepository: Symbol.for('DevicesEverythingRepository'), // browser
+  AreasClient: Symbol.for('DevicesAreasClient'), // browser
   StatesGateway: Symbol.for('DevicesStatesGateway'), // server
   AreasGateway: Symbol.for('DevicesAreasGateway'), // server
   StatesUseCase: Symbol.for('DevicesStatesUseCase'), // server

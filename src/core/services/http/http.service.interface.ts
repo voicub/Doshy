@@ -1,4 +1,3 @@
-import type { DatabaseSync } from 'node:sqlite';
 import type { DbScope } from '@/core/services/db/connection.utils';
 import type { RouteOptions } from './http.utils';
 
@@ -15,12 +14,6 @@ export interface IHttpService {
     opts: RouteOptions,
     fn: (scope: DbScope) => Promise<Response> | Response,
   ): Promise<Response>;
-  /** `handle` for a route that still works on the connection itself; goes away with the last such route. */
-  api(
-    req: Request,
-    opts: RouteOptions,
-    fn: (db: DatabaseSync) => Promise<Response> | Response,
-  ): Promise<Response>;
   /** The same-origin check (and the rate limit for a change) for routes `handle` does not wrap: the refusal to send, or null. */
   refuse(req: Request, rate?: 'write'): Response | null;
   reply(data: unknown, status?: number): Response;
@@ -28,4 +21,12 @@ export interface IHttpService {
   replyRaw(text: string, status?: number): Response;
   /** The JSON body, refused (HttpError 413, 415, 400) when too large, not JSON or the wrong type. */
   readJson(req: Request, max: number): Promise<unknown>;
+  /** The content type without parameters; HttpError 415 unless it is one of `types`. */
+  requireType(req: Request, types: readonly string[]): string;
+  /** The raw body of an upload: refused (HttpError 415, 413) unless sent as one of `types` and at most `max` bytes. Gives the type and the bytes. */
+  readBytes(
+    req: Request,
+    types: readonly string[],
+    max: number,
+  ): Promise<{ type: string; data: Buffer }>;
 }

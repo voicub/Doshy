@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAIN_HA_HOME } from '@test/core/services/home-assistant/home-assistant.service.fake';
 import { NotificationsGateway } from '@/features/alerts/data/notifications.gateway';
-import type { Socket } from '@/lib/haNotify';
+import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 import { rawNotification as raw } from '@test/features/alerts/domain/notification.fixture';
 
 type Script = (socket: ScriptedSocket, message: Record<string, unknown>) => void;

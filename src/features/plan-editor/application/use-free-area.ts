@@ -8,7 +8,7 @@ import {
   type Box,
   type Insets,
 } from '@/core/lib/view-inset.utils';
-import { panelInsets, useInsets } from './inset.store';
+import { panelInsets, useInsets } from '@/core/lib/view-inset.store';
 
 /** The height (px) a CSS length resolves to inside `.app` (var(), calc() and env() included). */
 function px(length: string): number {

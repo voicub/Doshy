@@ -214,10 +214,10 @@ The dashboard can switch lights, locks and anything else you linked in Home Assi
 
 ## For developers
 
-- Layout classes: `<html data-vp="tiny|small|regular" data-orient data-coarse data-kiosk>` (`src/core/lib/viewport.utils.ts`, `src/components/ViewportClass.tsx`); CSS reads them (`html[data-vp="tiny"] .x { ... }`), JS reads `useVp()`.
+- Layout classes: `<html data-vp="tiny|small|regular" data-orient data-coarse data-kiosk>` (`src/core/lib/viewport.utils.ts`, `src/app/_shell/viewport-class.tsx`); CSS reads them (`html[data-vp="tiny"] .x { ... }`), JS reads `useVp()`.
 - `data-ui-size` and `--ui-scale` on `<html>`: the HUD (`.chrome`) is zoomed by `--ui-scale` (`src/app/kiosk.css`). Inside the zoomed HUD raw `vw`/`vh` count the zoom twice: use `calc(100 * var(--vh))`, and for popovers placed in pixels use `hudViewport()` and `x / hudScale()` from `src/core/lib/display.store.ts`. The layout class is chosen from the screen as the zoomed HUD sees it (1024x600 at Large behaves like 819x480).
 - `data-kbd-open="1"` while the on-screen keyboard is up (hide docks with it); `data-saver` while the screensaver shows; the `housey:idle` window event (`detail: { idle: boolean }`) fires when it starts and stops. The 3D view listens to it to pause drawing.
-- Text fields get `autocomplete=off`, `spellcheck=false`, a sensible `enterkeyhint` and no auto-capital on search and number boxes from one global handler (`fieldHints` in `src/core/utils/keyboard.utils.ts`, applied by `src/components/KioskTouch.tsx`); a field that sets its own attribute keeps it.
+- Text fields get `autocomplete=off`, `spellcheck=false`, a sensible `enterkeyhint` and no auto-capital on search and number boxes from one global handler (`fieldHints` in `src/core/utils/keyboard.utils.ts`, applied by `src/features/wall-display/presentation/kiosk-touch.tsx`); a field that sets its own attribute keeps it.
 - Pure logic with tests: `src/core/lib/display.utils.ts` (sizes, defaults, validation), `src/core/utils/idle.utils.ts` (idle timer), `src/core/lib/wake-lock.utils.ts` (wake lock with an injected API), `src/core/utils/keyboard.utils.ts` (keyboard detection, field hints), `src/core/utils/tap-slop.utils.ts` (tap or drag, by pointer type), `src/core/utils/scroll-parent.utils.ts` (the element a finger scrolls), `src/core/utils/tip-placement.utils.ts` (where a hover label goes).
 
 ### Layers and slots

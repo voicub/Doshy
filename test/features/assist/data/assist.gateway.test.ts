@@ -3,7 +3,7 @@ import { FakeHomeAssistantService, MAIN_HA_HOME } from '@test/core/services/home
 import { HA_ANSWER } from '@test/features/assist/domain/assist.fixture';
 import { AssistGateway } from '@/features/assist/data/assist.gateway';
 import { HttpError } from '@/core/services/http/http.errors';
-import type { Socket } from '@/lib/haNotify';
+import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 type Command = Record<string, unknown>;
 

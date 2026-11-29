@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
+import { GuestApiHttpRepository } from '@/features/guests/data/guest-api.http.repository';
 import { ModelServerHttpRepository } from '@/features/models/data/model-server.http.repository';
 import { makeStoredModel } from '@test/features/models/domain/stored-model.fixture';
+import { FakeGuestApiClient } from '@test/features/guests/domain/guest-api.http.repository.fake';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const GUEST_TOKEN = 'abcdefghijklmnopqrstuv'; // 22 characters, like a real link's
 
 describe('ModelServerHttpRepository', () => {
-  const repo = new ModelServerHttpRepository();
+  const repo = new ModelServerHttpRepository(new GuestApiHttpRepository());
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
@@ -115,6 +117,14 @@ describe('ModelServerHttpRepository', () => {
       vi.stubGlobal('location', { pathname: '/view/' });
       expect(await repo.getAsGuest('m_1')).toBeUndefined();
       expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('asks the guest client for the model with the token of the address', async () => {
+      vi.stubGlobal('location', { pathname: `/view/${GUEST_TOKEN}` });
+      const guests = new FakeGuestApiClient();
+      guests.models.set('m_1', { ext: 'gltf', buf: new ArrayBuffer(1) });
+      expect(await new ModelServerHttpRepository(guests).getAsGuest('m_1')).toEqual({ ext: 'gltf', buf: new ArrayBuffer(1) });
+      expect(guests.callsTo('fetchModel')[0].args).toEqual([GUEST_TOKEN, 'm_1']);
     });
   });
 });

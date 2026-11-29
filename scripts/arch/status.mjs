@@ -3,7 +3,7 @@
 //   node scripts/arch/status.mjs            prints the table
 //   node scripts/arch/status.mjs --write    also rewrites the table between the STATUS markers of docs/architecture.md
 // Remaining = rows of docs/architecture/feature-map.json whose old path still exists. Migrated = files under src/features/<feature>
-// (src/core for core), counted from the file system, so renames after the move do not matter.
+// (src/core for core, src/app/_shell for shell), counted from the file system, so renames after the move do not matter.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { FEATURES } from './features.mjs';
 import { listFiles } from './lib/repo.mjs';
@@ -21,7 +21,12 @@ for (const [old, row] of Object.entries(map)) {
 }
 for (const f of files) {
   const m =
-    /^src\/features\/([^/]+)\//.exec(f) ?? (f.startsWith('src/core/') ? [null, 'core'] : null);
+    /^src\/features\/([^/]+)\//.exec(f) ??
+    (f.startsWith('src/core/')
+      ? [null, 'core']
+      : f.startsWith('src/app/_shell/')
+        ? [null, 'shell']
+        : null);
   if (m) slot(m[1]).migrated++;
 }
 const rows = Object.entries(stats).sort((a, b) => a[0].localeCompare(b[0]));

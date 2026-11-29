@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { SHARED_SCOPE } from '@/core/services/db/connection.utils';
+import { SettingsService } from '@/core/services/db/settings.service';
 import { CurtainAutomationSqliteRepository } from '@/features/appliances/data/curtain-automation.sqlite.repository';
 import { CURTAIN_AUTOMATION_KEY, MAX_WHY } from '@/features/appliances/domain/curtain-automation.constants';
 import type { CurtainAutoStore } from '@/features/appliances/domain/curtain-automation.model';
@@ -14,7 +15,7 @@ describe('CurtainAutomationSqliteRepository', () => {
   function open() {
     const temp = tempDb();
     opened.push(temp);
-    return { ...temp, repo: new CurtainAutomationSqliteRepository(new FakeDatabaseService(temp.db)) };
+    return { ...temp, repo: new CurtainAutomationSqliteRepository(new FakeDatabaseService(temp.db), new SettingsService()) };
   }
 
   it('starts empty', () => {

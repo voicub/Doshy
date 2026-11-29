@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { fetchResourceFile } from '@/core/services/db/db-resources.utils';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
-import { useLighting } from '@/lib/lightingStore';
+import { useLighting } from '@/features/polyhaven/application/lighting.store';
 import {
   hdriGain,
   hdriMode,

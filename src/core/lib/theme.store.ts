@@ -1,4 +1,4 @@
-// This device's theme choice (Display settings, command palette) as React state. src/components/ThemeClass.tsx applies it to <html> and keeps it in localStorage (src/core/lib/theme-apply.utils.ts).
+// This device's theme choice (Display settings, command palette) as React state. src/app/_shell/theme-class.tsx applies it to <html> and keeps it in localStorage (src/core/lib/theme-apply.utils.ts).
 // The choice belongs to the screen, not to the plan or the account: the wall display can stay dark while a phone is light.
 import { create } from 'zustand';
 import {

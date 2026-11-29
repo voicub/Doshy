@@ -15,7 +15,7 @@ import { PhError } from "@/features/polyhaven/domain/polyhaven.errors";
 import type { Download, DownloadKind, IPolyHavenGateway } from "@/features/polyhaven/domain/polyhaven.gateway.interface";
 import { POLYHAVEN_TYPES } from "@/features/polyhaven/domain/polyhaven.types";
 import type { IPolyHavenRequestGuard } from "@/features/polyhaven/domain/polyhaven-request.guard.interface";
-import { boundedCache } from "@/lib/server/boundedDiskCache";
+import { boundedCache } from "@/core/services/bounded-disk-cache.service";
 import { readCapped } from "@/core/utils/read-capped.utils";
 import { ttlCache } from "@/core/utils/ttl-cache.utils";
 

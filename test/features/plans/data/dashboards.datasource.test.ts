@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from 'vitest';
 import { createDashboard, defaultDashboardId, getThumb, listDashboards, patchDashboard, purgeDashboards, setDashboardOrder, setDefaultDashboard, setThumb, softDeleteDashboard, undeleteDashboard } from "@/features/plans/data/dashboards.datasource";
-import { MAX_DASHBOARDS, UNDO_WINDOW_MS } from "@/features/plans/domain/plans.constants";
+import { KEEP_VERSIONS, SNAPSHOT_EVERY_MS, MAX_DASHBOARDS, UNDO_WINDOW_MS } from "@/features/plans/domain/plans.constants";
 import { parseCreateBody, parseDashboardId, parseOrderBody, parsePatchBody } from "@/features/plans/domain/dashboard-input.utils";
 import type { Dashboard } from "@/features/plans/domain/dashboard.model";
-import { dbInfo } from "@/lib/db/info";
+import { PlansDbInfoAdapter } from "@/features/plans/data/plans-db-info.adapter";
 import { HttpError } from "@/core/services/http/http.errors";
-import { MIGRATIONS } from "@/core/services/db/migrations.registry";
 import { getPlan, listVersions, putPlan, saveVersion } from "@/features/plans/data/plans.datasource";
-import { getSettings, setSettings } from "@/lib/db/settings";
+import { PlanSettingsKeyGuard } from "@/features/plans/data/plan-settings-key.guard";
+import { settingsHelpers } from "@test/support/settings.harness";
 import { planJson, tempDb } from "@test/core/services/db/test-db.harness";
 
+const { getSettings, setSettings } = settingsHelpers([new PlanSettingsKeyGuard()]);
 const refused = (status: number, code?: string) => (e: unknown) => e instanceof HttpError && e.status === status && (code === undefined || e.code === code);
 const create = (db: Parameters<typeof createDashboard>[0], name: string, now = 1000) => createDashboard(db, parseCreateBody({ name }), now);
 const names = (db: Parameters<typeof listDashboards>[0]) => listDashboards(db).dashboards.map((d) => d.name);
@@ -214,12 +215,13 @@ test("the Data panel numbers are per plan, and the plans list is the same as the
   putPlan(t.db, 1, { json: planJson("a"), baseRev: 0, format: 1 }, 1000);
   putPlan(t.db, b.id, { json: planJson("bb"), baseRev: 0, format: 1 }, 2000);
   saveVersion(t.db, b.id, "x", 3000);
-  const info = dbInfo(t.db);
+  const info = new PlansDbInfoAdapter().contribute(t.db).info;
   const byId = (d: Dashboard) => [d.id, d.name];
   assert.deepEqual(info.dashboards.map((d) => [d.id, d.name]), listDashboards(t.db).dashboards.map(byId));
   assert.deepEqual(info.dashboards.map((d) => d.versions), [0, 1]);
   assert.equal(info.versions, 1);
   assert.equal(info.plan?.rev, 1, "`plan` is the home plan's");
-  assert.equal(info.schema, MIGRATIONS.length);
+  assert.equal(info.keepVersions, KEEP_VERSIONS);
+  assert.equal(info.snapshotEveryMs, SNAPSHOT_EVERY_MS);
   t.cleanup();
 });

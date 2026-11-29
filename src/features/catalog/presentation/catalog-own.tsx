@@ -7,7 +7,7 @@ import {
   UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import { useRef } from 'react';
-import { useShareUi } from '@/components/ui/shareUi';
+import { useShareUi } from '@/features/sharing/application/share-ui.store';
 
 type Props = {
   /** How many pieces this plan uses that are not on this device. */

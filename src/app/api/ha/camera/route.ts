@@ -47,7 +47,10 @@ export async function GET(req: Request) {
     }
   } catch (e) {
     if (e instanceof HttpError)
-      return Response.json({ error: e.message, code: e.code }, { status: e.status, headers: PRIVATE });
+      return Response.json(
+        { error: e.message, code: e.code },
+        { status: e.status, headers: PRIVATE },
+      );
     // never echo the upstream error: it can carry the Home Assistant address
     return Response.json({ error: 'camera unavailable' }, { status: 502, headers: PRIVATE });
   }

@@ -5,7 +5,7 @@ import type { Item } from '@/features/plans/domain/plan.model';
 import { iconComponent } from '@/features/devices/presentation/device-icon-components.utils';
 import { domainIcon } from '@/features/devices/domain/domain-icon.utils';
 import MdiGlyph from '@/features/mdi-icons/presentation/mdi-glyph';
-import { useItemIcon } from '@/components/ui/useItemIcon';
+import { useItemIcon } from '@/features/mdi-icons/application/use-item-icon';
 
 /** Device pins use nested SVG, not HTML, so plan exports and zooming preserve the drawing. */
 function Pin({ item, px }: { item: Item; px: number }) {

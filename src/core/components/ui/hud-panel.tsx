@@ -2,7 +2,7 @@
 import { XIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import MonoLabel from './mono-label';
-import { SheetGrab, useSheet } from '@/components/ui/Sheet';
+import { SheetGrab, useSheet } from './sheet';
 
 /** Primary panel: dark glass, hairline border, corner brackets, optional mono header with close. On compact screens the editing panels become sheets (Sheet.tsx, sheet.css). */
 export default function HudPanel({

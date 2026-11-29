@@ -14,7 +14,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ name: string }>
   if (refused) return refused;
   const { name } = await ctx.params;
   if (!isMdiName(name))
-    return Response.json({ error: 'That is not an icon name.' }, { status: 400, headers: NO_STORE });
+    return Response.json(
+      { error: 'That is not an icon name.' },
+      { status: 400, headers: NO_STORE },
+    );
   try {
     const icon = (await icons.get([name]))[name];
     return icon

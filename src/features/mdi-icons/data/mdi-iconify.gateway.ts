@@ -26,7 +26,7 @@ import {
   searchTerm,
   type MdiIcon,
 } from '@/features/mdi-icons/domain/mdi.utils';
-import { boundedCache } from '@/lib/server/boundedDiskCache';
+import { boundedCache } from '@/core/services/bounded-disk-cache.service';
 
 const CACHE_CAP_BYTES = 8 * 1024 * 1024;
 const TIMEOUT_MS = 10_000;

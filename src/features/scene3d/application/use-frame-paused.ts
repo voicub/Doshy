@@ -1,7 +1,7 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import { IDLE_EVENT } from '@/core/lib/display.utils';
-import { WALL_EVENT } from '@/lib/wall';
+import { WALL_EVENT } from '@/features/wall-display/domain/wall.utils';
 
 function subscribe(onChange: () => void): () => void {
   document.addEventListener('visibilitychange', onChange);

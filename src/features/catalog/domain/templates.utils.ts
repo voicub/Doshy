@@ -6,7 +6,7 @@ import {
   levelIdOf,
   levelsOf,
 } from '@/features/plans/domain/levels.utils';
-import { FLOOR_COLORS } from '@/lib/palette';
+import { FLOOR_COLORS } from '@/features/plans/domain/floor-colors.utils';
 import {
   H,
   boxWalls,

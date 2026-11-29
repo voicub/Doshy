@@ -23,8 +23,11 @@ import {
   parseVersionBody,
   planText,
 } from '@/features/plans/domain/plan-input.utils';
-import { getSettings, setSettings } from '@/lib/db/settings';
+import { PlanSettingsKeyGuard } from '@/features/plans/data/plan-settings-key.guard';
+import { settingsHelpers } from '@test/support/settings.harness';
 import { isRecord } from '@/core/utils/guards.utils';
+
+const { getSettings, setSettings } = settingsHelpers([new PlanSettingsKeyGuard()]);
 
 /**
  * Test support for src/lib/dbClient: a stand-in browser (localStorage, window, document, location, timers) and a stand-in server that answers /api/db/* with

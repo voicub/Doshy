@@ -1,7 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
-import { PolyHavenBrowser } from '@/components/lazyPanels';
-import { useLighting } from '@/lib/lightingStore';
+import { PolyHavenBrowser } from './polyhaven-lazy';
+import { useLighting } from '@/features/polyhaven/application/lighting.store';
 import { hdriResFor, PH_SITE, type PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
 import {
   INTENSITY_RANGE,

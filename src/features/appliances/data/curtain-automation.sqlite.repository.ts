@@ -2,7 +2,7 @@ import { inject, injectable } from 'inversify';
 import type { DbScope, IDatabaseService } from '@/core/services/db/database.service.interface';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { one } from '@/core/services/db/sql.utils';
-import { setSettings } from '@/lib/db/settings';
+import type { ISettingsService } from '@/core/services/db/settings.service.interface';
 import { CURTAIN_AUTOMATION_KEY } from '@/features/appliances/domain/curtain-automation.constants';
 import {
   parseCurtainStore,
@@ -13,7 +13,10 @@ import type { ICurtainAutomationRepository } from '@/features/appliances/domain/
 
 @injectable()
 export class CurtainAutomationSqliteRepository implements ICurtainAutomationRepository {
-  constructor(@inject(DB_TYPES.DatabaseService) private readonly database: IDatabaseService) {}
+  constructor(
+    @inject(DB_TYPES.DatabaseService) private readonly database: IDatabaseService,
+    @inject(DB_TYPES.SettingsService) private readonly settings: ISettingsService,
+  ) {}
 
   load(scope: DbScope): CurtainAutoStore {
     try {
@@ -29,7 +32,7 @@ export class CurtainAutomationSqliteRepository implements ICurtainAutomationRepo
   }
 
   save(scope: DbScope, store: CurtainAutoStore, keep: string[]): void {
-    setSettings(this.database.open(scope), {
+    this.settings.set(this.database.open(scope), {
       [CURTAIN_AUTOMATION_KEY]: trimCurtainStore(store, keep),
     });
   }

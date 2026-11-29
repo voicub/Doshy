@@ -10,7 +10,7 @@ import {
   cleanPressurePrefs,
   homeAltitude,
 } from '@/features/appliances/domain/pressure-prefs.utils';
-import { pressureLine } from '@/lib/wallFacts';
+import { pressureLine } from '@/features/wall-display/domain/wall-facts.utils';
 import { pressureTip } from '@/features/appliances/domain/pressure-text.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 

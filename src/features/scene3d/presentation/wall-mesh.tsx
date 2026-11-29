@@ -23,7 +23,7 @@ import {
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
 import { isFence, isSolidFence, wallHeight } from '@/features/garden/domain/fences.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { isOn } from '@/lib/light';
+import { isOn } from '@/features/devices/domain/light.utils';
 import { useKnobs, type Knobs } from '@/core/lib/quality.store';
 import { WALL_SURFACE, type Surface } from '@/features/plans/domain/shell-look.utils';
 import { buttEnds, trimFaces } from '@/features/plans/domain/shell-detail.utils';

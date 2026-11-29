@@ -1,5 +1,9 @@
 import { getInjection } from '@/core/di/container.server';
-import { MAX_SEARCH, NO_STORE, SEARCH_CACHE } from '@/features/mdi-icons/domain/mdi-icons.constants';
+import {
+  MAX_SEARCH,
+  NO_STORE,
+  SEARCH_CACHE,
+} from '@/features/mdi-icons/domain/mdi-icons.constants';
 import { MDI_TYPES } from '@/features/mdi-icons/domain/mdi-icons.types';
 import type { IMdiIconsUseCase } from '@/features/mdi-icons/domain/mdi-icons.usecase.interface';
 import { searchTerm } from '@/features/mdi-icons/domain/mdi.utils';
@@ -21,7 +25,10 @@ export async function GET(req: Request) {
       { error: 'Type at least two letters to search.' },
       { status: 400, headers: NO_STORE },
     );
-  const limit = Math.min(MAX_SEARCH, Math.max(1, Math.floor(Number(p.get('limit')) || DEFAULT_LIMIT)));
+  const limit = Math.min(
+    MAX_SEARCH,
+    Math.max(1, Math.floor(Number(p.get('limit')) || DEFAULT_LIMIT)),
+  );
   try {
     return Response.json({ names: await icons.search(term, limit) }, { headers: SEARCH_CACHE });
   } catch (e) {

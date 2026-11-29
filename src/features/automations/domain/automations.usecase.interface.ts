@@ -13,4 +13,9 @@ export interface IAutomationsUseCase {
   setEnabled(req: Request, id: unknown, enabled: unknown): Promise<AutomationReply>;
   /** Deletes one of Doshy's automations. */
   remove(req: Request, id: unknown): Promise<AutomationReply>;
+  /**
+   * The POST of the route: a deliberate change, so it is rate limited (20 a minute), must be JSON of at most 64 KB, and is dispatched on its `action`
+   * (`create`, `enable`, `disable`, `delete`). An unknown action is 400 after an unknown home is refused (HttpError).
+   */
+  act(req: Request): Promise<AutomationReply>;
 }

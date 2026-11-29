@@ -10,7 +10,7 @@ import { REPLAY_TYPES } from '@/features/replay/domain/replay.types';
 import type { IReplayHistoryRepository } from '@/features/replay/domain/replay-history.repository.interface';
 import type { IReplayState } from '@/features/replay/domain/replay-state.service.interface';
 import type { ReplayHours, Timeline } from '@/features/replay/domain/timeline.utils';
-import { mergeStates } from '@/lib/statesMerge';
+import { mergeStates } from '@/features/devices/domain/states-merge.utils';
 
 vi.mock(
   '@/core/di/container',

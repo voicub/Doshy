@@ -10,7 +10,7 @@ import { MapError, UNREACHABLE } from '@/features/map/domain/map.errors';
 import type { IMapGateway } from '@/features/map/domain/map.gateway.interface';
 import { MAP_TYPES } from '@/features/map/domain/map.types';
 import { MAP_COMMANDS, type HaState } from '@/features/map/domain/map-zones.utils';
-import { wsCommand, type SocketFactory } from '@/lib/haNotify';
+import { wsCommand, type SocketFactory } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 @injectable()
 export class MapGateway implements IMapGateway {

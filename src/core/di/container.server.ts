@@ -20,11 +20,13 @@ import { ReplayServerModule } from '@/features/replay/domain/replay.server.modul
 import { AssistServerModule } from '@/features/assist/domain/assist.server.module';
 import { AnomalyServerModule } from '@/features/anomaly/domain/anomaly.server.module';
 import { AdvisorServerModule } from '@/features/advisor/domain/advisor.server.module';
+import { CalendarServerModule } from '@/features/calendar/domain/calendar.server.module';
 import { WeatherServerModule } from '@/features/weather/domain/weather.server.module';
 import { EnergyServerModule } from '@/features/energy/domain/energy.server.module';
 import { AlertsServerModule } from '@/features/alerts/domain/alerts.server.module';
 import { ScenesServerModule } from '@/features/scenes/domain/scenes.server.module';
 import { RoutinesServerModule } from '@/features/routines/domain/routines.server.module';
+import { GuestsServerModule } from '@/features/guests/domain/guests.server.module';
 
 /**
  * Server side composition: everything that needs node (SQLite, fs, Home Assistant, secrets). Import this file, never `container.ts`,
@@ -36,6 +38,7 @@ const initializeServerContainer = () => {
   ApplicationContainer.load(HttpModule);
   ApplicationContainer.load(HomeAssistantModule);
   // Feature server modules (`<feature>.server.module.ts`) are loaded here when a feature is migrated.
+  ApplicationContainer.load(CalendarServerModule);
   ApplicationContainer.load(WeatherServerModule);
   ApplicationContainer.load(AdvisorServerModule);
   ApplicationContainer.load(HomesServerModule);
@@ -58,6 +61,7 @@ const initializeServerContainer = () => {
   ApplicationContainer.load(AssistServerModule);
   ApplicationContainer.load(RoutinesServerModule);
   ApplicationContainer.load(AppliancesServerModule);
+  ApplicationContainer.load(GuestsServerModule);
   // The database service takes the daily tasks of the features in its constructor: build it now so they are registered before the first connection opens.
   ApplicationContainer.get(DB_TYPES.DatabaseService);
 };

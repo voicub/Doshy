@@ -1,5 +1,5 @@
 import type { HaHome } from '@/core/services/home-assistant/home-assistant.service.interface';
-import type { HaArea } from '@/lib/haAreas';
+import type { HaArea } from './ha-areas.utils';
 
 export type AreasPayload = { areas: HaArea[]; entityArea: Record<string, string | null> };
 

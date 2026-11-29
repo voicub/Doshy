@@ -16,7 +16,7 @@ import {
 } from '@/features/devices/presentation/device-icon-components.utils';
 import MdiGlyph from '@/features/mdi-icons/presentation/mdi-glyph';
 import Segmented from '@/core/components/ui/segmented';
-import { useItemIcon } from '@/components/ui/useItemIcon';
+import { useItemIcon } from '@/features/mdi-icons/application/use-item-icon';
 import MdiPicker from './mdi-picker';
 import { Group } from './inspector-shared';
 import './icon-picker.css';

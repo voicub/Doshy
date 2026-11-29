@@ -3,7 +3,7 @@ import { LinkBreakIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { isActive, type HAState } from '@/features/devices/domain/ha-state.model';
 import { stateText, type Candidate } from '@/features/devices/domain/entity-suggest.utils';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import type { Family } from '@/features/devices/domain/running.utils';

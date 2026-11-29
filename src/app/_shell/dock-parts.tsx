@@ -5,6 +5,7 @@ import { VIEWS, type Tool, type View } from "@/features/plans/domain/plan-view-s
 import { useStore } from "@/features/plans/application/plans.store";
 import { useChromeUi } from "@/core/components/ui/chrome-ui.store";
 import { RowsCtx } from "@/core/components/ui/rows-ctx.utils";
+import { DockButton } from "@/core/components/ui/dock-button";
 
 export const TOOLS: { tool: Tool; label: string; icon: ReactNode; hint: string }[] = [
   { tool: "select", label: "Select", icon: <CursorIcon size={18} />, hint: "Drag to move. R rotates, Delete removes." },
@@ -30,22 +31,6 @@ export const MODES: Record<View, { label: string; icon: ReactNode; hint: string 
 };
 const SHORT: Record<View, string> = { live: "Live", plan: "Plan", furniture: "Furniture", ha: "HA" };
 
-export function DockButton({ label, text, shortcut, active, disabled, stay, dev, onClick, children }: { label: string; /** row label in the compact menu (default: label) */ text?: string; shortcut?: string; active?: boolean; disabled?: boolean; /** compact menu: keep the menu open after the tap */ stay?: boolean; /** developer-ish: hidden in kiosk mode */ dev?: boolean; onClick: () => void; children: ReactNode }) {
-  const rows = useContext(RowsCtx);
-  if (rows) {
-    return (
-      <button type="button" className={`more-row ${active ? "active" : ""}`} data-dev={dev ? "" : undefined} aria-pressed={active} aria-label={label} disabled={disabled} onClick={() => { onClick(); if (!stay) rows.done(); }}>
-        {children}
-        <span className="more-text">{text ?? label}</span>
-      </button>
-    );
-  }
-  return (
-    <button className={`dock-btn tip ${active ? "active" : ""}`} data-tip={shortcut ? `${label}  ${shortcut}` : label} aria-label={label} aria-pressed={active} disabled={disabled} onClick={onClick}>
-      {children}
-    </button>
-  );
-}
 export function Sep() {
   return useContext(RowsCtx) ? <hr className="more-sep" /> : <i className="dock-sep" />;
 }

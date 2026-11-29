@@ -13,7 +13,9 @@ export async function POST(req: Request) {
   const body: unknown = await req.json().catch(() => null);
   try {
     const r = await states.service(req, body);
-    return r.ok ? Response.json({ ok: true }) : Response.json({ error: r.error }, { status: r.status });
+    return r.ok
+      ? Response.json({ ok: true })
+      : Response.json({ error: r.error }, { status: r.status });
   } catch (e) {
     return getInjection<IHomeAssistantService>(HA_TYPES.HomeAssistantService).failure(e);
   }

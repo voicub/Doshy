@@ -4,7 +4,7 @@ import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { getInjection } from '@/core/di/container';
 import type { IPlansClient } from '@/features/plans/domain/plans.http.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { asPlan } from '@/features/plans/domain/plan-thumb.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 

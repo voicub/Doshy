@@ -18,7 +18,7 @@ import {
   resolvePlateFits,
   type PlateFit,
 } from '@/features/cars/domain/plate-fit.utils';
-import { guestPlan } from '@/lib/guestPlan';
+import { guestPlan } from '@/features/guests/domain/guest-plan.utils';
 import { splitPlanFile } from '@/features/plans/domain/plan-file.utils';
 
 const front: PlateMount = { end: 'front', p: [0, 0.5, 2.2], rot: plateRotation('front', 0) };

@@ -2,7 +2,7 @@
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { domainLabel, stateText } from '@/features/devices/domain/entity-suggest.utils';
-import { useAreas } from '@/lib/haAreas';
+import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 

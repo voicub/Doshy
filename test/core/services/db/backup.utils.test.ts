@@ -17,8 +17,11 @@ import {
 import { closeDb, getDb, replaceDatabase } from '@/core/services/db/connection.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { MIGRATIONS } from '@/core/services/db/migrations.registry';
-import { setSettings } from '@/lib/db/settings';
+import { settingsHelpers } from '@test/support/settings.harness';
+
 import { tempDb, v3Fixture } from './test-db.harness';
+
+const { setSettings } = settingsHelpers();
 
 const bad = (e: unknown) => e instanceof HttpError && e.status === 400;
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1 + n, 12));

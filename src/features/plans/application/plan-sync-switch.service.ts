@@ -12,7 +12,7 @@ import { markSeen, readStash } from '@/features/plans/domain/plan-stash.utils';
 import { planStatus, publish } from '@/features/plans/domain/plan-state.utils';
 import { SwitchRefused } from '@/features/plans/domain/plan-sync.errors';
 import { ACTIVE_PLAN_KEY } from '@/features/plans/domain/plan-sync.constants';
-import { forget, read, store, write } from '@/lib/localCopy';
+import { forget, read, store, write } from './local-copy.utils';
 import type { Doc, PlanSyncContext } from './plan-sync-context.utils';
 
 type StashChoice = { reason: string; loud: boolean; upload: boolean };

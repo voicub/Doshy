@@ -4,7 +4,6 @@ import { HTTP_TYPES } from '@/core/services/http/http.types';
 import type { IPlansUseCase } from '@/features/plans/domain/plans.usecase.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 import { bytesResponse } from '@/core/services/http/bytes-response.utils';
-import { contentType, readBody } from '@/core/services/http/http.utils';
 import { parseDashboardId } from '@/features/plans/domain/dashboard-input.utils';
 import { MAX_THUMB_BYTES } from '@/features/plans/domain/plans.constants';
 
@@ -42,9 +41,7 @@ export function PUT(req: Request, ctx: Ctx) {
   const { http, plans } = services();
   return http.handle(req, { write: true }, async (scope) => {
     const id = parseDashboardId((await ctx.params).id);
-    contentType(req, ['image/webp']);
-    return http.reply({
-      thumbRev: plans.setThumb(scope, id, await readBody(req, MAX_THUMB_BYTES + 1)),
-    });
+    const { data } = await http.readBytes(req, ['image/webp'], MAX_THUMB_BYTES + 1);
+    return http.reply({ thumbRev: plans.setThumb(scope, id, data) });
   });
 }

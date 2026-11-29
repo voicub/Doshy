@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import type { HaFetch, HaHome } from '@/core/services/home-assistant/home-assistant.service.interface';
 import { HomeAssistantService } from '@/core/services/home-assistant/home-assistant.service';
 import { CurtainAutomationService } from '@/features/appliances/data/curtain-automation.service';
+import { SettingsService } from '@/core/services/db/settings.service';
 import { CurtainAutomationSqliteRepository } from '@/features/appliances/data/curtain-automation.sqlite.repository';
 import { CurtainHomeGateway } from '@/features/appliances/data/curtain-home.gateway';
 import { emptyCurtainCache } from '@/features/appliances/domain/curtain-automation.model';
@@ -117,7 +118,7 @@ export class CurtainRig {
     vi.stubEnv('HA_TOKEN', 'test-token');
     if (items) this.plans.plans.putPlan(this.plans.scope, HOME, { json: planWith(items), baseRev: 0, format: 1 });
     const database = new FakeDatabaseService(this.plans.db);
-    this.memory = new CurtainAutomationSqliteRepository(database);
+    this.memory = new CurtainAutomationSqliteRepository(database, new SettingsService());
     this.h = new FakeHaServer(covers);
     this.ha = new TestHomeAssistantService(this.h);
     const gateway = new CurtainHomeGateway(database, this.ha);

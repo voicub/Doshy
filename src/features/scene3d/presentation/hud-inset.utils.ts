@@ -2,7 +2,7 @@ import type { Inset } from '@/features/plans/domain/room-isolate.utils';
 
 const COLUMN = 0.6; // a panel narrower than this share of the screen is a column at one side, a wider one is a row or sheet across it
 const MAX_COVER = 0.6; // the HUD never gets more than this share of an axis: a small room that is whole beats a big one behind a panel
-const WALL_CAPTION_PX = 72; // the wall display's caption strip (src/components/wall/wallDisplay.css)
+const WALL_CAPTION_PX = 72; // the wall display's caption strip (src/app/_shell/wall-display.css)
 
 /**
  * The part of the screen the HUD covers while a room is entered, measured from the panels themselves so every layout is right (regular, compact, a phone upright or sideways,
