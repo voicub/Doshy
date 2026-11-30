@@ -14,6 +14,8 @@ Options:
 - For a **kiosk only**, Chromium can be told to treat one address as secure: `--unsafely-treat-insecure-origin-as-secure=http://<server>:3000` together with `--user-data-dir=<a folder>`. That weakens the browser's security checks, so do not use it on a general-purpose profile (the same caveat as in [small-screens.md](small-screens.md)).
 - The server machine itself, opened as `http://localhost:3000`, works without either.
 
+**Inside Home Assistant's sidebar (the add-on's ingress) the worker is off.** The page lives under `/api/hassio_ingress/<token>/`, the rules below name root paths, and Home Assistant's own page owns the worker of that origin (`supported()` in `src/features/offline/data/offline-worker.service.ts` is false there, so the Display row is hidden too). A screen that must survive Wi-Fi drops uses the direct address ([home-assistant.md](home-assistant.md)).
+
 ## What it does
 
 | | |

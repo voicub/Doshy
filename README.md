@@ -45,10 +45,10 @@ Dependency injection uses Inversify; the layer and import rules are enforced by 
 
 Install it from Home Assistant like a HACS repository. Both parts come from `https://github.com/voicub/Doshy`:
 
-- **Add-on** (runs Doshy; Home Assistant OS or Supervised): **Settings > Add-ons > Add-on store > ⋮ > Repositories**, add the URL, install **Doshy**, start it, **Open Web UI**. No token needed.
-- **Sidebar panel and dashboard card** (HACS integration): HACS > ⋮ > **Custom repositories**, the same URL, category **Integration**, download, restart, then **Add integration > Doshy**. The card is described in [docs/lovelace-card.md](docs/lovelace-card.md).
+- **Add-on** (runs Doshy; Home Assistant OS or Supervised): **Settings > Add-ons > Add-on store > ⋮ > Repositories**, add the URL, install **Doshy**, start it. **Doshy** appears in the sidebar (ingress: https, Nabu Casa and Home Assistant's login included). No token needed.
+- **Sidebar panel and dashboard card** (HACS integration; the panel is for Doshy without the add-on, the add-on has its own sidebar entry): HACS > ⋮ > **Custom repositories**, the same URL, category **Integration**, download, restart, then **Add integration > Doshy**. The card is described in [docs/lovelace-card.md](docs/lovelace-card.md).
 
-Details, Docker/Portainer, the https (mixed content) limit and what has been verified: [docs/home-assistant.md](docs/home-assistant.md).
+Details, how ingress works, Docker/Portainer, the https (mixed content) limit for Doshy without the add-on and what has been verified: [docs/home-assistant.md](docs/home-assistant.md).
 
 ## Docker
 

@@ -1,4 +1,5 @@
 import { injectable } from 'inversify';
+import { inIngress } from '@/core/utils/base-path.utils';
 import type { IOfflineWorker } from '@/features/offline/domain/offline-worker.service.interface';
 import { CACHE_PREFIX, workerUrl } from '@/features/offline/domain/sw-rules.utils';
 
@@ -23,7 +24,8 @@ export class OfflineWorkerService implements IOfflineWorker {
   private updateTimer: NodeJS.Timeout | undefined;
 
   supported(): boolean {
-    return typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+    // Not inside Home Assistant's ingress: the worker's rules name root paths (`/`, `/_next/static/`), which are different there, and Home Assistant's own page owns the origin's worker.
+    return typeof navigator !== 'undefined' && 'serviceWorker' in navigator && !inIngress();
   }
 
   async start(onWaiting: (worker: ServiceWorker) => void): Promise<void> {

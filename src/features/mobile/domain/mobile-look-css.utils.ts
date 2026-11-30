@@ -1,4 +1,5 @@
 import { toChannels } from '@/core/lib/theme-color.utils';
+import { withBase } from '@/core/utils/base-path.utils';
 import type { CardLook, FontFamily, LookPalette, Numerals } from './mobile-look.model';
 import { DIM_ALPHA, cardAlpha, rgbOf } from './mobile-look-contrast.utils';
 import { resolveCardLook, type ResolvedLook } from './mobile-look-resolve.utils';
@@ -83,7 +84,9 @@ export function lookCssVars(look: ResolvedLook): Record<string, string> {
   v['--ml-bg-seed'] = String(b.seed);
   // seconds for one drift cycle: 0 speed = 0s, which the stylesheets read as "paused" (`data-ml-still`)
   v['--ml-bg-dur'] = b.speed === 0 ? '0s' : `${Math.round(90 - b.speed * 0.7)}s`;
-  if (b.kind === 'photo' && look.photo) v['--ml-photo'] = `url("/api/db/resources/${look.photo}")`;
+  // CSS resolves this address itself, so the ingress prefix (docs/home-assistant.md) has to be in it already.
+  if (b.kind === 'photo' && look.photo)
+    v['--ml-photo'] = `url("${withBase(`/api/db/resources/${look.photo}`)}")`;
   return v;
 }
 

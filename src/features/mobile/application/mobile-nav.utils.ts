@@ -8,6 +8,7 @@ import type {
 import { MAP_TYPES } from '@/features/map/domain/map.types';
 import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
 import { homeHref } from '@/features/homes/domain/home-link.utils';
+import { withBase } from '@/core/utils/base-path.utils';
 import { parseEmbed } from '@/core/utils/embed.utils';
 import { parseShortcut } from '@/features/mobile/domain/mobile-cards.utils';
 import type { Home } from '@/features/mobile/domain/mobile-view.utils';
@@ -36,7 +37,10 @@ export function goTo(token: string, planId: number | null, plan: Home['plan']): 
   if (!s) return;
   const embed = parseEmbed(location.search).embed;
   if (s.to === 'map') return openMap();
-  if (s.to === 'mobile') return void location.assign(`/m/${s.id}${embed ? '?embed=1' : ''}`);
+  if (s.to === 'mobile')
+    return void location.assign(withBase(`/m/${s.id}${embed ? '?embed=1' : ''}`));
   const roomName = s.to === 'room' ? plan?.rooms.find((r) => r.id === s.id)?.name : undefined;
-  location.assign(homeHref(planId, s.to === 'room' ? s.id : undefined, { embed, roomName }));
+  location.assign(
+    withBase(homeHref(planId, s.to === 'room' ? s.id : undefined, { embed, roomName })),
+  );
 }

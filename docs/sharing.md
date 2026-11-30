@@ -9,6 +9,8 @@ The **Share** button in the dock (also `Share...` in the command palette, `Share
 | Share a read-only link | a web address that lets someone look around the home, optionally behind a PIN |
 | My pieces | a `.doshypack` file with your own furniture, and importing one |
 
+A read-only link is made from Doshy's own address, not from Home Assistant's sidebar (ingress, [home-assistant.md](home-assistant.md)): inside the sidebar the address would be Home Assistant's, which asks a guest to sign in, so Doshy refuses to make the link there.
+
 Nothing here changes your plan. Each page loads the first time it is opened (`src/app/_shell/share-pages.tsx`), so the wall display never downloads any of it.
 
 The dialog itself (`src/features/sharing/presentation/share-sheet.sheet.tsx`) imports no other feature: the shell lists the pages (`src/app/_shell/share-pages.tsx`: snapshots, guests, sharing) and mounts the dialog with them (`src/app/_shell/share-host.tsx`, which also mounts the recording progress bar). A page gets `SharePageProps` from `src/features/sharing/domain/share-page.model.ts`. Whether the dialog is open is `useShareUi` (`share-ui.store.ts`), and the command palette rows are `sharingCommandProvider` in `share-commands.utils.ts`.

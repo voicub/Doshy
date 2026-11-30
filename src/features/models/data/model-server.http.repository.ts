@@ -8,6 +8,7 @@ import {
 import type { IGuestApiClient } from '@/features/guests/domain/guest-api.http.repository.interface';
 import { GUESTS_TYPES } from '@/features/guests/domain/guests.types';
 import { guestTokenOf, onGuestPage } from '@/core/lib/guest-mode.utils';
+import { appPathname } from '@/core/utils/base-path.utils';
 import type { IModelServerClient } from '@/features/models/domain/model-server.http.repository.interface';
 import type { ModelExt, StoredModel } from '@/features/models/domain/model-template.model';
 
@@ -44,7 +45,7 @@ export class ModelServerHttpRepository implements IModelServerClient {
   }
 
   async getAsGuest(id: string): Promise<StoredModel | undefined> {
-    const token = guestTokenOf(location.pathname); // a guest reads a model from its link's own route
+    const token = guestTokenOf(appPathname()); // a guest reads a model from its link's own route
     return token ? this.guests.fetchModel(token, id) : undefined;
   }
 }

@@ -77,6 +77,18 @@ describe('OfflineWorkerService', () => {
     expect(new OfflineWorkerService().supported()).toBe(false);
   });
 
+  it('does nothing inside Home Assistant ingress: the worker names root paths and the page does not own the origin', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const b = stubBrowser();
+    vi.stubGlobal('window', { __DOSHY_BASE__: '/api/hassio_ingress/tok' });
+    const svc = new OfflineWorkerService();
+    expect(svc.supported()).toBe(false);
+    await svc.start(vi.fn());
+    expect(b.registered).toEqual([]);
+    await svc.clearCache();
+    expect(b.container.getRegistrations).not.toHaveBeenCalled();
+  });
+
   describe('in a production build', () => {
     beforeEach(() => {
       vi.stubEnv('NODE_ENV', 'production');

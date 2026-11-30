@@ -24,4 +24,4 @@ configuration:
     name: Nextzen API key
     description: Optional. A free key from developers.nextzen.org. Lets Surroundings use the 3D city model (Vectiler) for buildings and roads instead of OpenStreetMap.
 network:
-  3000/tcp: Doshy web interface
+  3000/tcp: Doshy web interface (direct address; the sidebar entry does not use it)

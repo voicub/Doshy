@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { LOOK_PRESET_IDS, cleanLook } from '@/features/mobile/domain/mobile-look.model';
 import { contrastOk, contrastReport } from '@/features/mobile/domain/mobile-look-contrast.utils';
 import {
@@ -100,6 +100,18 @@ describe('css variables', () => {
       resolveLook({ preset: 'aurora', background: { kind: 'photo' }, photo: { id: 'abc' } }),
     );
     expect(yes['--ml-photo']).toBe('url("/api/db/resources/abc")');
+  });
+
+  test('inside Home Assistant ingress the photo address carries the prefix (CSS resolves it, no script can)', () => {
+    vi.stubGlobal('window', { __DOSHY_BASE__: '/api/hassio_ingress/tok' });
+    const look = resolveLook({
+      preset: 'aurora',
+      background: { kind: 'photo' },
+      photo: { id: 'abc' },
+    });
+    expect(lookCssVars(look)['--ml-photo']).toBe(
+      'url("/api/hassio_ingress/tok/api/db/resources/abc")',
+    );
   });
 
   test('legacy style: a changed radius counts, an explicit look radius wins; pill and cut corners', () => {

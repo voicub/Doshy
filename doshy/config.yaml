@@ -15,7 +15,17 @@ startup: application
 boot: auto
 # SUPERVISOR_TOKEN works against http://supervisor/core/api and ws://supervisor/core/api/websocket; the entrypoint wires it up.
 homeassistant_api: true
-# No ingress: the app serves absolute paths (/_next, /api) and Next.js fixes its base path at build time, but ingress changes the path per installation.
+# Ingress: "Doshy" in the sidebar, inside Home Assistant (https, Nabu Casa, Home Assistant's login). The Supervisor forwards /api/hassio_ingress/<token>/* to port 8099 with the prefix removed;
+# scripts/ingress-server.mjs (preloaded by docker-entrypoint.sh) makes the app work under that prefix. ingress_stream: the Supervisor streams POST bodies (backup import, model uploads)
+# instead of reading them whole, and refuses bodies over 16 MB without it. panel_admin false: every Home Assistant user may open it, like the HACS panel (port 3000 has no login at all).
+ingress: true
+ingress_port: 8099
+ingress_entry: /
+ingress_stream: true
+panel_icon: mdi:home-city
+panel_title: Doshy
+panel_admin: false
+# The port stays for direct access (http://<host>:3000, kiosk tablets, guest links behind a reverse proxy).
 ports:
   3000/tcp: 3000
 webui: "http://[HOST]:[PORT:3000]"

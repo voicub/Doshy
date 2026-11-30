@@ -4,22 +4,55 @@ One repository, `https://github.com/voicub/Doshy`, offers Doshy to Home Assistan
 
 | | What it is | Gives you |
 |---|---|---|
-| **Add-on** (`repository.yaml`, `doshy/`) | The Doshy server in a container that the Supervisor runs | Doshy itself, on port 3000, with no token to create |
+| **Add-on** (`repository.yaml`, `doshy/`) | The Doshy server in a container that the Supervisor runs | Doshy itself, with no token to create, **a Doshy entry in the sidebar through Home Assistant's ingress** (over https and Nabu Casa too, behind Home Assistant's login), and port 3000 for direct access |
 | **Integration** (`hacs.json`, `custom_components/doshy/`) | Installed with HACS | A **Doshy entry in the sidebar** that shows Doshy inside Home Assistant, optionally **one more entry per Doshy dashboard** (your mobile dashboards and 3D homes), and a **Doshy card** for dashboards ([lovelace-card.md](lovelace-card.md)) |
 
-HACS cannot install add-ons, so the add-on comes from the add-on store and the sidebar integration from HACS. Without Supervisor (Container or Core installs) run Doshy with Docker (C below) and still use the integration for the sidebar.
+HACS cannot install add-ons, so the add-on comes from the add-on store and the HACS integration from HACS. **With the add-on you do not need the integration for the sidebar**: the add-on has its own entry (see A). Without Supervisor (Container or Core installs) run Doshy with Docker (C below) and use the integration for the sidebar.
 
 ## A. Add-on (Home Assistant OS or Supervised)
 
 1. **Settings > Add-ons > Add-on store**, menu **⋮ > Repositories**, paste `https://github.com/voicub/Doshy`, **Add**.
-2. Open **Doshy** in the store, **Install**, **Start**, then **Open Web UI** (or `http://<home assistant host>:3000`).
+2. Open **Doshy** in the store, **Install**, **Start**. A **Doshy** entry (house icon) appears in the sidebar; **Open Web UI** opens the same. If the entry is not there: the add-on page has **Show in sidebar**. Direct access stays at `http://<home assistant host>:3000` (kiosk tablets, guest links behind a reverse proxy).
 3. Optional: **Configuration** tab (Sketchfab token, dawn curtain automation, your own satellite tiles). Restart the add-on after changing options.
 
 The add-on reaches Home Assistant through the Supervisor (`http://supervisor/core`, with the add-on's own token); `ha_url` and `ha_token` are only for a Home Assistant somewhere else. Data (database, backups, imported models) lives in the add-on's `/data`, which Home Assistant backups include.
 
-**No ingress.** Home Assistant's ingress serves an add-on under a path that is different per installation (`/api/hassio_ingress/<token>/`). Doshy is a Next.js app that uses absolute paths (`/_next/...`, `/api/...`) and fixes its base path when it is built, so it would need every URL rewritten on the way through. There is no cheap correct way, so ingress is off and the add-on uses a port with an **Open Web UI** button. The sidebar entry comes from the integration (B).
+### Open from the sidebar (ingress)
+
+The add-on uses Home Assistant's **ingress**, like Zigbee2MQTT and most add-ons with a web page: the browser talks to Home Assistant at `/api/hassio_ingress/<token>/...` (the token is different on every installation), Home Assistant checks the login and the Supervisor forwards the request to the add-on. So there is no port to open, no reverse proxy and no second login, it works wherever Home Assistant works (https, Nabu Casa, the companion apps), and Home Assistant's own sign-in protects it. Every Home Assistant user may open it (`panel_admin: false`, like the HACS panel; port 3000 has no login at all).
+
+Home Assistant removes the prefix before the add-on sees the request, but the page it serves has to work **under** the prefix, and Next.js fixes its base path when it is built, so the add-on cannot be built for one token. Instead a small server in the add-on's container (`scripts/ingress-server.mjs`, started next to Doshy by `docker-entrypoint.sh`, listening on port 8099 for the Supervisor only) passes every request to Doshy and changes only what has to change. Its pieces, one file each:
+
+| What | Where | What it does |
+|---|---|---|
+| Pages and manifests | `scripts/ingress-rewrite.mjs` | Puts the prefix on the files a page names (`/_next/...`, icons, the manifest, links), on the page's inline data, on `Link`, `Location` and cookie paths, and puts the script below first in `<head>`. |
+| The script in the page | `scripts/ingress-shim.mjs` | Prefixes what the app builds at run time as `/api/...`: `fetch`, `XMLHttpRequest`, `EventSource`, `WebSocket`, workers, images and scripts, links, `history`, `window.open`. Tells Turbopack where its chunks are (`TURBOPACK_CHUNK_BASE_PATH`), and publishes the prefix as `window.__DOSHY_BASE__`. |
+| The app | `src/core/utils/base-path.utils.ts` | The few places a script cannot reach: `location.assign` and CSS `url(/...)` use `withBase`; a path read from `location.pathname` uses `appPathname`. |
+| Uploads, downloads, live streams | `scripts/ingress-server.mjs` | Streamed in both directions (no size limit of its own: a 750 MB backup goes through), event streams are not buffered, WebSocket upgrades are piped. `ingress_stream: true` in `doshy/config.yaml` makes the Supervisor stream POST bodies instead of refusing more than 16 MB. |
+
+Nothing changes for port 3000, Docker, `npm run dev` or any request that does not come through ingress: those never see the front server (for a request without `X-Ingress-Path` it is a plain proxy), so the pages are byte for byte the same.
+
+What is different inside the sidebar:
+
+- **No offline copy.** The service worker ([offline.md](offline.md)) is off inside ingress (its rules name root paths, and Home Assistant's own page owns the origin's worker). Use the direct address for a kiosk that has to survive Wi-Fi drops.
+- **Guest links cannot be made from the sidebar.** A guest would be asked to sign in to Home Assistant: make guest links from the direct address (or your reverse proxy), see [sharing.md](sharing.md). Doshy says so when you try.
+- **"Link to this dashboard"** (Mobile dashboards) and **Copy plan link** give addresses on your Home Assistant, which need a Home Assistant login. For a phone's home screen open the dashboard from the Home Assistant app or use the direct address.
+- Saving, backups, imports and uploads work as on port 3000. A same-origin browser request is accepted even behind a proxy that changes the `Host` header.
+
+### Trying ingress without Home Assistant
+
+`scripts/ingress-simulator.mjs` stands in for Home Assistant and the Supervisor: it serves `/api/hassio_ingress/<token>/...` by removing the prefix and adding `X-Ingress-Path` and `X-Forwarded-*` like they do, shows the app in an iframe at `/`, answers **404 to every other path** and logs each request as a JSON line, so any URL that forgot the prefix shows up as `"kind":"leak"`. With a production build (`HOUSEY_STANDALONE=1 npm run build`, then in `.next/standalone` with `public` and `.next/static` copied in):
+
+```bash
+DOSHY_INGRESS=1 DOSHY_INGRESS_ALLOW_ANY=1 DOSHY_INGRESS_PORT=3202 PORT=3200 HOUSEY_DB_PATH=/tmp/x.db node --import ./scripts/ingress-start.mjs server.js
+node scripts/ingress-simulator.mjs --port 3201 --target 127.0.0.1:3202 --log /tmp/ingress.ndjson
+```
+
+Open `http://localhost:3201/`. `DOSHY_INGRESS_ALLOW_ANY=1` lifts the rule that only the Supervisor (`172.30.32.2`) may connect to the ingress port; never set it in a real add-on.
 
 ## B. Sidebar panel (HACS)
+
+Only needed without the add-on (Docker, Container or Core installs, or Doshy on another machine): add-on users already have the sidebar entry (A) and can skip this section, or use the integration only for the dashboard card and the extra per-dashboard entries below.
 
 1. In HACS: **⋮ > Custom repositories**, URL `https://github.com/voicub/Doshy`, category **Integration**, **Add**.
 2. Download **Doshy** and restart Home Assistant. Needs Home Assistant 2026.4 or newer.
@@ -53,10 +86,10 @@ Home Assistant keeps the sidebar order and any per-user hiding the user set; the
 
 ### Mixed content: https Home Assistant and http Doshy
 
-A browser refuses to show an `http` page inside an `https` page. If you open Home Assistant over `https` (Nabu Casa, a reverse proxy), the panel shows an error instead of Doshy. Either:
+A browser refuses to show an `http` page inside an `https` page. If you open Home Assistant over `https` (Nabu Casa, a reverse proxy), the panel shows an error instead of Doshy. **The add-on does not have this problem: its sidebar entry (A) goes through Home Assistant.** For Doshy anywhere else, either:
 
 - serve Doshy over `https` as well (a reverse proxy in front of port 3000, e.g. Nginx Proxy Manager or Caddy) and enter that `https://` address, or
-- skip the sidebar and open Doshy directly (the add-on's **Open Web UI**, or `http://<host>:3000`).
+- skip the sidebar and open Doshy directly (`http://<host>:3000`).
 
 The address you enter must work **in your browser** as well as from Home Assistant; `homeassistant.local` works only where your device resolves it, otherwise use the IP address.
 
@@ -71,15 +104,20 @@ The image is the same one the add-on uses. Its entrypoint starts as root only to
 | Symptom | Cause and fix |
 |---|---|
 | Doshy opens but shows no live data ("HA_URL / HA_TOKEN not set") | Docker/Portainer: set both variables. Add-on: leave `ha_url` and `ha_token` empty, or fill in both. |
-| Sidebar panel: "Unable to load iframes that load websites over http://..." | Mixed content, see above. |
+| Sidebar panel: "Unable to load iframes that load websites over http://..." | Mixed content, see above. With the add-on use its own **Doshy** sidebar entry (A) and remove the HACS integration's panel if you do not need it. |
+| The add-on's sidebar entry is missing | Update the add-on to a version with ingress and restart it; on the add-on page switch **Show in sidebar** on. |
+| The sidebar entry opens a blank page or "502" | The add-on is still starting (Doshy needs a few seconds), or it is not running. Reload after the add-on log says `ingress: listening on port 8099` and the Next.js line `Ready`. |
+| Sidebar entry: saving fails with "This request did not come from the dashboard" | A proxy in front of Home Assistant changes the page's address in a way Doshy cannot tell is the same site, and the browser is too old to say (no `Sec-Fetch-Site`). Update the browser, or open Doshy on port 3000. |
 | "Choose which dashboards..." says Doshy did not answer, is too old, or is not Doshy | Home Assistant asks `/api/index` of the address you entered. Not reachable: check the address with **Reconfigure** (from Home Assistant's side, not your browser's). Too old: update Doshy to a version with mobile dashboards. Not Doshy: the address points at something else. |
 | A dashboard's sidebar entry shows the old name | Run **Developer tools > Actions > Doshy: Refresh dashboards** or wait 10 minutes; reload the browser page. A name you typed in the form wins over Doshy's. |
 | Sidebar panel is blank or refused | The address is not reachable from your browser (try the IP address), or a proxy in front of Doshy sends `X-Frame-Options: DENY` / a `frame-ancestors` policy: allow your Home Assistant origin. |
-| Add-on page: Open Web UI does nothing | Port 3000 is taken by another add-on or service; change the host port under **Configuration > Network**. |
+| The direct address `http://<host>:3000` does not answer (the sidebar entry still works) | Port 3000 is taken by another add-on or service; change the host port under **Configuration > Network**. |
 | "Doshy did not answer at this address" when adding the integration | Doshy is not running, the port is wrong, or Home Assistant cannot reach that host name (use the IP address). |
 | Add-on update offered but cannot be downloaded | The version bump was published before its image finished building; wait for the **Build image** workflow. |
 
 ## What is verified
+
+**Ingress** was run for real in a production build behind `scripts/ingress-simulator.mjs` (see above) in headless Chrome: the main page with the 3D scene, the mobile viewer (`/m/<id>`, `?embed=1`, reload on a deep link, switching dashboard), the in-place editor (a chunk that loads later), the Data panel, a 20 MB upload and download with the same checksum, a backup export and import (21 MB, same bytes as through port 3000), the guest page, and a PIN cookie moved under the prefix; the simulator logged no request outside the prefix. The front server, the page rewriting and the in-page script have unit tests (`scripts/ingress-*.test.mjs`, `test/core/utils/base-path.utils.test.ts`). **Not verified: a real Supervisor, https or Nabu Casa, a phone or the companion app.** The Supervisor's and Home Assistant's proxy code (`supervisor/api/ingress.py`, `homeassistant/components/hassio/ingress.py`) was read to build the simulator, which is why `Host`, `X-Forwarded-*` and `Accept-Encoding` behave like theirs in it.
 
 Checked on a development machine: the add-on and integration files parse (YAML, JSON, Python compile), the option-to-environment mapping and version sync have unit tests (`npm test`), the integration's address helper has a test (`python3 -m unittest discover -s tests`), the Docker image builds and starts with the entrypoint, in plain Docker mode and in simulated add-on mode (a mounted `options.json` and a dummy `SUPERVISOR_TOKEN`), and the page answers.
 

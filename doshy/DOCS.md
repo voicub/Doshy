@@ -3,7 +3,7 @@
 ## Install and start
 
 1. Add the repository `https://github.com/voicub/Doshy` in **Settings > Add-ons > Add-on store > ⋮ > Repositories**.
-2. Install **Doshy**, start it, and select **Open Web UI** (or browse to `http://<your Home Assistant host>:3000`).
+2. Install **Doshy** and start it. **Doshy** appears in the sidebar (or select **Open Web UI**). Direct access stays at `http://<your Home Assistant host>:3000`.
 
 With the default options nothing else is needed: the add-on reaches Home Assistant through the Supervisor with its own token.
 Home Assistant's time zone is passed to the add-on by the Supervisor.
@@ -23,12 +23,13 @@ Options are read when the add-on starts: restart it after changing them.
 
 ## Sidebar
 
-This add-on does not use Home Assistant ingress: Doshy serves absolute paths (`/_next`, `/api`) and ingress moves an add-on to a different path per installation. It is reached on port 3000 instead.
-To get a sidebar entry, install the Doshy integration with HACS (same repository, category *Integration*), which adds a panel that shows `http://<host>:3000`.
-Home Assistant opened over `https` cannot show an `http` page in the sidebar: use the **Open Web UI** button, or put Doshy behind an https reverse proxy.
+Doshy uses Home Assistant's ingress, like Zigbee2MQTT: the **Doshy** entry in the sidebar shows the whole app inside Home Assistant, over https and Nabu Casa too, behind Home Assistant's login, with no port to open and no reverse proxy. If the entry is missing, switch **Show in sidebar** on at the top of this page. You do not need the Doshy HACS integration for it (the integration is for a Doshy that runs somewhere else, and adds the dashboard card).
+
+Inside the sidebar there is no offline copy (the service worker is off) and guest links cannot be made; do both from the direct address `http://<host>:3000` (kiosk tablets, a reverse proxy for guests).
 
 ## Security
 
+- The sidebar entry (ingress) is protected by Home Assistant's login; every Home Assistant user may open it, administrators or not.
 - Port 3000 has no login: anyone on your network can open Doshy and, through it, control what the add-on's Home Assistant access allows. Do not forward it to the internet; put it behind a reverse proxy with authentication if you must.
 - `homeassistant_api` gives the add-on administrator access to Home Assistant through the Supervisor (needed to read states and call services).
 

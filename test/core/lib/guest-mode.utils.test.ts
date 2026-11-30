@@ -46,6 +46,26 @@ test("any /view address counts as the guest page, even a mistyped one; the owner
   assert.equal(onGuestPage(), false); // no browser at all (the server, the tests)
 });
 
+test('inside Home Assistant ingress the guest page is still recognised, behind the prefix', () => {
+  const was = (globalThis as { location?: unknown }).location;
+  const base = '/api/hassio_ingress/tok';
+  (globalThis as { window?: unknown }).window = { __DOSHY_BASE__: base };
+  try {
+    for (const [path, want] of [
+      [`${base}/view/${TOKEN}`, true],
+      [`${base}/view`, true],
+      [`${base}/`, false],
+      [`${base}/m/1`, false],
+    ] as const) {
+      (globalThis as { location?: unknown }).location = { pathname: path };
+      assert.equal(onGuestPage(), want, path);
+    }
+  } finally {
+    delete (globalThis as { window?: unknown }).window;
+    (globalThis as { location?: unknown }).location = was;
+  }
+});
+
 test("the guest's storage is memory: a store is handed its data and told to read it", () => {
   const storage = guestStorage('housey-test-doc');
   let reads = 0;

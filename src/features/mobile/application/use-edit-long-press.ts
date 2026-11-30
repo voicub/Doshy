@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { onGuestPage } from '@/core/lib/guest-mode.utils';
+import { appPathname } from '@/core/utils/base-path.utils';
 import { parseEmbed } from '@/core/utils/embed.utils';
 import { parseKiosk } from '@/features/mobile/domain/mobile-layout.utils';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
@@ -10,7 +11,7 @@ const SKIP = 'button,a,input,select,textarea,[role=slider],[data-no-edit]';
 
 /** The dashboard id of a viewer address (`/m/12`), else null. */
 const idOfPath = (): number | null => {
-  const m = /^\/m\/(\d+)/.exec(location.pathname);
+  const m = /^\/m\/(\d+)/.exec(appPathname());
   return m ? Number(m[1]) : null;
 };
 

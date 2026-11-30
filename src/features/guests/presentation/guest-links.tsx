@@ -5,6 +5,7 @@ import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useGuestLinks } from '@/features/guests/application/use-guest-links';
 import type { Expiry } from '@/features/guests/domain/guest-link.model';
 import { guestUrl, linkLine } from '@/features/guests/domain/guest-link-text.utils';
+import { inIngress } from '@/core/utils/base-path.utils';
 import { copyText } from '@/core/utils/clipboard.utils';
 import type { SharePageProps } from '@/features/sharing/domain/share-page.model';
 import './guest.css';
@@ -16,6 +17,8 @@ const EXPIRY_LABEL: Record<Expiry, string> = {
   never: 'Never',
 };
 const EXPIRIES = Object.keys(EXPIRY_LABEL) as Expiry[];
+const INGRESS_NOTE =
+  "You opened Doshy from Home Assistant's sidebar. A guest link needs Doshy's own address (for example http://<host>:3000, or your reverse proxy), because Home Assistant would ask a guest to sign in: make guest links from there.";
 
 /** Share > Share a read-only link: make a link to look around ONE plan (optionally behind a PIN), see the links already made and turn them off. */
 export default function GuestLinks({ planId }: SharePageProps) {
@@ -36,6 +39,7 @@ export default function GuestLinks({ planId }: SharePageProps) {
 
   const make = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (inIngress()) return setError(INGRESS_NOTE);
     if (pin !== '' && !/^\d{4,8}$/.test(pin))
       return setError('A PIN is 4 to 8 digits, or leave it empty for no PIN.');
     const made = await makeLink({ label, pin, expires, live, location });

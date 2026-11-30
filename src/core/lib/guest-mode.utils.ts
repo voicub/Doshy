@@ -1,4 +1,5 @@
 import type { StateStorage } from 'zustand/middleware';
+import { appPathname } from '@/core/utils/base-path.utils';
 
 // The guest page (/view/<token>) is a viewer on somebody else's device. It must never read or write the owner's saved plan in that browser (the same browser may be the owner's
 // own, opening the link to try it), never sync with the server's database, and never talk to Home Assistant. These helpers tell the rest of the app which page it is on.
@@ -14,7 +15,7 @@ export function guestTokenOf(pathname: string): string | null {
 
 /** Is this browser tab on the guest page? Any `/view/...` counts, so even a mistyped address keeps the owner's data out of reach. */
 export const onGuestPage = (): boolean =>
-  typeof location !== 'undefined' && /^\/view(\/|$)/.test(location.pathname);
+  typeof location !== 'undefined' && /^\/view(\/|$)/.test(appPathname());
 
 // One memory for the whole tab, so the guest page can hand a store its data under the store's own key and tell it to read it.
 const memory = new Map<string, string>();

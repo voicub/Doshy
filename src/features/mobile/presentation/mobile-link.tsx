@@ -1,11 +1,12 @@
 'use client';
 import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
+import { withBase } from '@/core/utils/base-path.utils';
 import { copyText } from '@/core/utils/clipboard.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 /** The address that opens a mobile dashboard full screen (`/m/<id>`) on this server, with how to keep it on a phone's home screen. */
-export const mobileLink = (id: number): string => `${location.origin}/m/${id}`;
+export const mobileLink = (id: number): string => `${location.origin}${withBase(`/m/${id}`)}`;
 
 /** "Open it on your phone": the link, a Copy button that says what happened, and the Add to Home Screen steps. */
 export default function MobileLink({ id }: { id: number }) {
