@@ -206,7 +206,14 @@ class FakeStore:
         self._hass.stored[self._key] = data
 
 
+# the keyword arguments of homeassistant.components.frontend.async_register_built_in_panel (checked against Home Assistant 2026.2): an unknown one raises like the real one
+_PANEL_ARGS = {"sidebar_title", "sidebar_icon", "sidebar_default_visible", "frontend_url_path", "config", "require_admin", "update", "config_panel_domain"}
+
+
 def _register_panel(hass: FakeHass, component: str, **kwargs: Any) -> None:
+    unknown = set(kwargs) - _PANEL_ARGS
+    if unknown:
+        raise TypeError(f"async_register_built_in_panel() got an unexpected keyword argument {sorted(unknown)[0]!r}")
     hass.panels[kwargs["frontend_url_path"]] = {"component": component, **kwargs}
 
 

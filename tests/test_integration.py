@@ -113,7 +113,7 @@ class Learning(unittest.IsolatedAsyncioTestCase):
         sync.apply_saved()
         panel = hass.panels["doshy-diagnostics"]
         self.assertEqual(panel["config"]["url"], "/doshy-card/open.html?diagnose=1")
-        self.assertFalse(panel["show_in_sidebar"])
+        self.assertIsNone(panel["sidebar_title"])
         self.assertTrue(panel["require_admin"])
 
     async def test_with_ingress_switched_off_the_panels_use_the_address_and_nothing_is_asked_for_the_card(self):

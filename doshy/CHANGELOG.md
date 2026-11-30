@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- **Fix: the HACS integration failed to load in Home Assistant ("Setup failed for custom integration 'doshy': Unable to import component").** Two mistakes that the test stand-ins accepted and the real Home Assistant refuses: the card-look form passed `translation_key=None` to a selector (an import error), and the sidebar panels were registered with a `show_in_sidebar` argument that Home Assistant does not have (a panel with no title and no icon is now what hides it from the sidebar). New tests run the integration inside a real Home Assistant (`tests/real_ha`), and the stand-in refuses unknown panel arguments. **Update the integration in HACS and restart Home Assistant.** No add-on change.
+
 ## 0.4.2
 
 - **Fix: the card and the sidebar entries of the HACS integration still showed the plain http address (the mixed content message) on https.** Cause: the Supervisor answers `ingress_url` as `/api/hassio_ingress/<token>/` followed by the add-on's `ingress_entry`, which this add-on had set to `/`, so the address ends in two slashes; 0.4.1 did not accept that, never found its own address and never told the integration. Doshy now reads the address from either field, and the add-on no longer sets `ingress_entry`. **Update the add-on to 0.4.2, then reload the dashboard** (and update the integration, HACS, restart Home Assistant, for the rest of this list).

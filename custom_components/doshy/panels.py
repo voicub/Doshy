@@ -235,12 +235,12 @@ class PanelSync:
             async_register_built_in_panel(
                 self._hass,
                 "iframe",  # the frontend's built-in page-in-a-frame panel (what panel_iframe used)
-                sidebar_title=spec.title,
-                sidebar_icon=spec.icon,
+                # a panel with no title and no icon is not listed in the sidebar (Home Assistant has no show_in_sidebar argument); its page still opens at its address
+                sidebar_title=spec.title if spec.show_in_sidebar else None,
+                sidebar_icon=spec.icon if spec.show_in_sidebar else None,
                 frontend_url_path=spec.url_path,
                 config={"url": spec.url},
                 require_admin=spec.require_admin,
-                show_in_sidebar=spec.show_in_sidebar,
                 update=True,  # a changed name, icon or address replaces the panel
             )
             self._registered[spec.url_path] = spec

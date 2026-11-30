@@ -40,7 +40,7 @@ def cards_module_url(version: object) -> str:
 
 
 def _select(options: list[str]) -> SelectSelector:
-    return SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN, translation_key=None))
+    return SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN))
 
 
 CARD_LOOK_SCHEMA = vol.Schema(
