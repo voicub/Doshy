@@ -19,8 +19,8 @@ const FRESH_MS = 2 * 60 * 1000;
 export const REFRESH_MS = 60 * 1000;
 /** `ensure` tries again after these pauses (milliseconds), then gives up for now: 5 tries in about 8 seconds. */
 const BACKOFF_MS = [500, 1500, 2500, 3500];
-/** `/api/hassio_ingress/<token>` and what follows (no scheme, no host, no `..`, no control characters): where the bridge page may send the browser. */
-const TARGET = /^\/api\/hassio_ingress\/[A-Za-z0-9_-]{1,128}(?:[/?#][^\u0000-\u001f\u007f\\]*)?$/;
+/** A path of Doshy that starts with one slash (no `//` start, no backslash, no control characters): what the bridge page appends to the address the integration chose. */
+const PATH = /^\/(?!\/)[^\u0000-\u001f\u007f\\]*$/;
 
 /** The cookie text for `document.cookie`, or null for a session that does not look like one. */
 export function cookieText(session, https) {
@@ -28,10 +28,17 @@ export function cookieText(session, https) {
   return `${COOKIE_NAME}=${session};path=${COOKIE_PATH};SameSite=Strict${https ? ";Secure" : ""}`;
 }
 
-/** The `to` of the bridge page (`open.html?to=...`) when it is a path under `/api/hassio_ingress/<token>` of this very origin, else null: never an open redirect. */
-export function bridgeTarget(search) {
-  const to = new URLSearchParams(search).get("to");
-  return to !== null && TARGET.test(to) && !to.includes("/../") && !to.endsWith("/..") ? to : null;
+/** The `path` of the bridge page (`open.html?path=/m/3%3Fembed%3D1`) when it is a path of Doshy, else null: it is only ever put after an address, so it can never name another host. */
+export function bridgePath(search) {
+  const path = new URLSearchParams(search).get("path");
+  return path !== null && PATH.test(path) && !/(?:^|\/)\.\.(?:[/?#]|$)/.test(path) ? path : null;
+}
+
+/** What a refused call to Home Assistant is called in a note: its error code and message, cut down to plain characters. */
+function describeFailure(error) {
+  const code = typeof error?.code === "string" || typeof error?.code === "number" ? String(error.code) : "error";
+  const message = typeof error?.message === "string" ? error.message : "";
+  return `${code}${message && message !== code ? `: ${message}` : ""}`.replace(/[^A-Za-z0-9 _.:,'-]/g, "").slice(0, 80);
 }
 
 const noop = () => undefined;
@@ -53,28 +60,42 @@ export function createSessionKeeper({ getHass, writeCookie, now, sleep, every })
   let asked = false;
   let stopTimer = null;
   let lastHass = null;
+  let failure = null; // what Home Assistant last refused with (or why no try was made), for the note a card shows; null after a success
 
   const callWS = (hass, msg) => hass.callWS(msg);
 
   /** One attempt at a new session; true when the cookie is written. */
   async function create(hass) {
     let reply;
+    let refused; // the dedicated route's refusal: it says more than the old route's, which fails for everyone who is not an administrator
     if (slug && route === "dedicated") {
       try {
         reply = await callWS(hass, { type: "supervisor/ingress/session", slug });
       } catch (err) {
         if (err?.code === "unknown_command") route = "legacy"; // an older Home Assistant does not have the command: do not ask again
+        else refused = err;
         // any other refusal: the old route is tried once as well (an administrator is let in by it on a Home Assistant that has both; for others it refuses and the error ends this try)
       }
     }
-    if (reply === undefined) reply = await callWS(hass, { type: "supervisor/api", endpoint: "/ingress/session", method: "post" });
+    if (reply === undefined) {
+      try {
+        reply = await callWS(hass, { type: "supervisor/api", endpoint: "/ingress/session", method: "post" });
+      } catch (err) {
+        throw refused ?? err;
+      }
+    }
     try {
-      if (writeCookie(reply?.session) !== true) return false;
+      if (writeCookie(reply?.session) !== true) {
+        failure = "bad_session";
+        return false;
+      }
     } catch {
+      failure = "bad_session";
       return false;
     }
     session = reply.session;
     confirmedAt = now();
+    failure = null;
     return true;
   }
 
@@ -90,7 +111,10 @@ export function createSessionKeeper({ getHass, writeCookie, now, sleep, every })
   /** One try: extend the session we hold, else make a new one. Never throws. */
   async function attempt(hint) {
     const hass = hint ?? getHass() ?? lastHass;
-    if (!hass || typeof hass.callWS !== "function") return false;
+    if (!hass || typeof hass.callWS !== "function") {
+      failure = "no_hass";
+      return false;
+    }
     lastHass = hass;
     try {
       if (session) {
@@ -102,7 +126,8 @@ export function createSessionKeeper({ getHass, writeCookie, now, sleep, every })
         }
       }
       return await create(hass);
-    } catch {
+    } catch (err) {
+      failure = describeFailure(err);
       return false;
     }
   }
@@ -130,6 +155,8 @@ export function createSessionKeeper({ getHass, writeCookie, now, sleep, every })
       });
       return pending;
     },
+    /** What Home Assistant refused with on the last failed try (`unauthorized`, `unknown_error: ...`, `bad_session`, `no_hass`), or null after a success. */
+    failure: () => failure,
     /** A single try (no waiting): the minute timer and a page that is visible again. A failure is retried by the next call. */
     refresh() {
       if (!asked) return Promise.resolve(false); // nobody needs a session yet

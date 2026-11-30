@@ -1,5 +1,4 @@
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { brightnessPct } from './mobile-view.utils';
 
 // The light orbs of the Lights and Rooms cards (docs/mobile.md): the colour of a glowing orb follows the real light, its glow its brightness, a vertical drag dims it.
 // Pure: the component only draws these numbers and sends the result through the guarded actions store.
@@ -75,9 +74,15 @@ export const rgbVar = (c: Rgb): string => `${c[0]} ${c[1]} ${c[2]}`;
 /** One light as an orb: lit or not, its colour, and how bright (0..1, 0 when off). */
 export type Orb = { on: boolean; rgb: Rgb; level: number };
 
+/** A lit light's brightness 1..100 (full when it reports none); kept here so the orb maths needs nothing from the dashboard view code. */
+const litPct = (st?: HAState): number => {
+  const b = st?.attributes.brightness;
+  return typeof b === 'number' ? clamp(Math.round((b / 255) * 100), 1, 100) : 100;
+};
+
 export function orbOf(st?: HAState): Orb {
   const on = st?.state === 'on';
-  return { on, rgb: lightRgb(st), level: on ? clamp(brightnessPct(st), 1, 100) / 100 : 0 };
+  return { on, rgb: lightRgb(st), level: on ? litPct(st) / 100 : 0 };
 }
 
 /** A room as an orb: lit when any of its lights is, the colour of the lit ones mixed, the brightness their average. */

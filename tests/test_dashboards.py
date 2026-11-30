@@ -207,46 +207,55 @@ class Ingress(unittest.TestCase):
         self.assertEqual(index(ingress=ING.path, addonSlug="bad slug").ingress, d.IngressInfo(ING.path, None))
         self.assertEqual(index(ingress=ING.path, addonSlug=7).ingress, d.IngressInfo(ING.path, None))
 
+    def test_a_slug_may_hold_a_dot_like_the_supervisors_own_rule(self):  # RE_SLUG = [-_.A-Za-z0-9]+
+        self.assertEqual(index(ingress=ING.path, addonSlug="a0b1c2d3_doshy.beta").ingress.slug, "a0b1c2d3_doshy.beta")
+        self.assertEqual(index(ingress=ING.path, addonSlug="1a2b3c4d_doshy").ingress.slug, "1a2b3c4d_doshy")  # a repository add-on: hash, underscore, name
+
     def test_anything_that_is_not_an_ingress_path_is_ignored(self):
         for bad in (None, "", 7, ING.path + "/", ING.path + "\n", "https://evil.example" + ING.path, "//evil.example" + ING.path, "/api/hassio_ingress/", "/api/hassio_ingress/a/b", "/api/hassio_ingress/a b", "/api/hassio_ingress/../x", "/x/abc"):
             with self.subTest(bad=bad):
                 self.assertIsNone(index(ingress=bad).ingress)
 
+    def test_the_reason_doshy_gives_for_having_no_ingress_is_kept_when_it_is_a_short_code(self):
+        self.assertIsNone(index().ingress_error)  # an older Doshy says nothing
+        self.assertEqual(index(ingressError="supervisor_unreachable").ingress_error, "supervisor_unreachable")
+        self.assertEqual(index(ingressError="supervisor_http_401").ingress_error, "supervisor_http_401")
+        for bad in (None, "", 7, "Not A Code", "x" * 41, "a-b", "a\nb", ["x"]):
+            with self.subTest(bad=bad):
+                self.assertIsNone(index(ingressError=bad).ingress_error)
+
     def test_bridge_path_is_under_the_served_card_folder(self):
         self.assertEqual(d.BRIDGE_PATH, f"{const.CARD_URL_BASE}/open.html")
 
-    def test_frame_url_without_ingress_is_doshys_own_address(self):
-        self.assertEqual(d.frame_url(BASE, None), BASE)
-        self.assertEqual(d.frame_url(BASE, None, "/m/3?embed=1"), f"{BASE}/m/3?embed=1")
+    def test_frame_url_without_the_bridge_is_doshys_own_address(self):
+        self.assertEqual(d.frame_url(BASE, False), BASE)
+        self.assertEqual(d.frame_url(BASE, False, "/m/3?embed=1"), f"{BASE}/m/3?embed=1")
 
-    def test_frame_url_with_ingress_goes_through_the_bridge_page(self):
-        self.assertEqual(d.frame_url(BASE, ING), f"{d.BRIDGE_PATH}?to=%2Fapi%2Fhassio_ingress%2F{TOKEN}%2F")
-        got = d.frame_url(BASE, ING, d.dashboard_url("", "mobile", 3))
-        self.assertEqual(got, f"{d.BRIDGE_PATH}?to=%2Fapi%2Fhassio_ingress%2F{TOKEN}%2Fm%2F3%3Fembed%3D1")
-        self.assertEqual(parse_qs(urlsplit(got).query)["to"], [f"{ING.path}/m/3?embed=1"])
-        self.assertNotIn(BASE, got)  # the browser never sees the direct address
+    def test_frame_url_with_the_bridge_opens_the_bridge_page_with_the_path_only(self):
+        self.assertEqual(d.frame_url(BASE, True), f"{d.BRIDGE_PATH}?path=%2F")
+        got = d.frame_url(BASE, True, d.dashboard_url("", "mobile", 3))
+        self.assertEqual(got, f"{d.BRIDGE_PATH}?path=%2Fm%2F3%3Fembed%3D1")
+        self.assertEqual(parse_qs(urlsplit(got).query)["path"], ["/m/3?embed=1"])
+        self.assertNotIn(BASE, got)  # the browser never sees the direct address here: the page asks the integration where Doshy is when it opens
 
-    def test_panel_specs_use_the_bridge_only_with_ingress(self):
+    def test_panel_specs_open_the_bridge_page_unless_ingress_is_switched_off(self):
         direct = {s.url_path: s.url for s in d.build_panel_specs(BASE, Panels.SAVED, index())}
-        through = {s.url_path: s.url for s in d.build_panel_specs(BASE, Panels.SAVED, index(), ING)}
+        through = {s.url_path: s.url for s in d.build_panel_specs(BASE, Panels.SAVED, index(), True)}
         self.assertEqual(direct, {"doshy-m3": f"{BASE}/m/3?embed=1", "doshy-p2": f"{BASE}/?plan=2"})
         self.assertEqual(set(through), set(direct))
-        self.assertEqual(parse_qs(urlsplit(through["doshy-m3"]).query)["to"], [f"{ING.path}/m/3?embed=1"])
-        self.assertEqual(parse_qs(urlsplit(through["doshy-p2"]).query)["to"], [f"{ING.path}/?plan=2"])
+        self.assertEqual(parse_qs(urlsplit(through["doshy-m3"]).query)["path"], ["/m/3?embed=1"])
+        self.assertEqual(parse_qs(urlsplit(through["doshy-p2"]).query)["path"], ["/?plan=2"])
         self.assertTrue(all(url.startswith(d.BRIDGE_PATH) for url in through.values()))
 
-    def test_gaining_ingress_changes_every_panel_once_and_nothing_flaps_after(self):
-        before = {s.url_path: s for s in d.build_panel_specs(BASE, Panels.SAVED, index())}
-        after = d.build_panel_specs(BASE, Panels.SAVED, index(), ING)
-        diff = d.diff_panels(before, after)
-        self.assertEqual({s.url_path for s in diff.upsert}, set(before))
-        self.assertEqual(diff.remove, ())  # replaced in place: no panel removed and added again
-        again = d.diff_panels({s.url_path: s for s in after}, d.build_panel_specs(BASE, Panels.SAVED, index(), ING))
-        self.assertEqual(again, d.PanelDiff((), ()))
+    def test_learning_the_ingress_address_changes_no_panel(self):  # the panel was registered before Doshy was asked: it must not depend on the answer
+        before = d.build_panel_specs(BASE, Panels.SAVED, index(), True)
+        after = d.build_panel_specs(BASE, Panels.SAVED, index(ingress=ING.path, addonSlug=ING.slug), True)
+        self.assertEqual(d.diff_panels({s.url_path: s for s in before}, after), d.PanelDiff((), ()))
 
     def test_config_answer_for_the_card(self):
         self.assertEqual(d.config_answer(BASE, None), {"url": BASE, "ingress": False, "direct": BASE, "slug": None})
         self.assertEqual(d.config_answer(BASE, ING), {"url": ING.path, "ingress": True, "direct": BASE, "slug": ING.slug})
+        self.assertEqual(d.config_answer(BASE, None, {"reason": "off"})["reason"], "off")
 
     def test_a_blip_does_not_drop_the_kept_address_but_two_answers_in_a_row_do(self):
         kept, misses = d.next_ingress(ING, None, 0)
@@ -256,6 +265,14 @@ class Ingress(unittest.TestCase):
         kept, misses = d.next_ingress(kept, None, misses)
         kept, misses = d.next_ingress(kept, None, misses)
         self.assertEqual((kept, misses), (None, 0))
+
+    def test_an_answer_that_says_the_supervisor_did_not_answer_counts_for_nothing(self):
+        kept, misses = ING, 0
+        for _ in range(5):
+            kept, misses = d.next_ingress(kept, None, misses, transient=True)
+        self.assertEqual((kept, misses), (ING, 0))
+        self.assertEqual(d.next_ingress(None, None, 0, transient=True), (None, 0))
+        self.assertEqual(d.next_ingress(ING, ING, 1, transient=True), (ING, 0))
 
     def test_next_ingress_takes_a_new_or_changed_address_at_once(self):
         other = d.IngressInfo("/api/hassio_ingress/zzzz", None)

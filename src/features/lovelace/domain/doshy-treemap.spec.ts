@@ -1,0 +1,110 @@
+import { makeSpec } from '@/features/lovelace/domain/lovelace-common.spec';
+import {
+  choicesOf,
+  dataFields,
+  SHAPE_STUB,
+} from '@/features/lovelace/domain/lovelace-shape-spec.constants';
+
+/** doshy-treemap: a squarified treemap of entity values (power per device, energy per room), with optional nested groups, labels with value and percent, and colour by value or group. */
+export const TREEMAP_SPEC = makeSpec({
+  type: 'doshy-treemap',
+  name: 'Doshy Treemap',
+  description:
+    'A treemap of your entities: the area of each cell is its value. Nest cells in rooms, colour by value or group, tap a cell for details.',
+  icon: 'mdi:view-dashboard-variant',
+  fields: [
+    ...dataFields(
+      ['entity', 'name', 'icon', 'color', 'group', 'attribute', 'value', 'tap_action'],
+      'Cell',
+    ),
+    {
+      key: 'nested',
+      kind: 'boolean',
+      label: 'Nest cells in their group',
+      default: false,
+      help: 'Rows with the same group sit together in a framed cell with the group name.',
+    },
+    {
+      key: 'color_by',
+      kind: 'select',
+      label: 'Colour by',
+      choices: choicesOf('group', 'row', 'value'),
+      default: 'row',
+      help: 'group: one hue per group. row: a hue per cell. value: from the low colour to the high colour. A row colour always wins.',
+    },
+    {
+      key: 'color_low',
+      kind: 'color',
+      label: 'Low colour (colour by value)',
+      help: 'Empty: the accent, darkened.',
+    },
+    {
+      key: 'color_high',
+      kind: 'color',
+      label: 'High colour (colour by value)',
+      help: 'Empty: the second accent.',
+    },
+    {
+      key: 'palette',
+      kind: 'select',
+      label: 'Hues',
+      choices: choicesOf('look', 'mono'),
+      default: 'look',
+    },
+    {
+      key: 'label_content',
+      kind: 'select',
+      label: 'Cell text',
+      choices: choicesOf('name', 'name_value', 'name_percent', 'name_value_percent'),
+      default: 'name_value_percent',
+      help: 'Parts that do not fit a small cell are dropped, never squeezed.',
+    },
+    { key: 'show_icon', kind: 'boolean', label: 'Icons in cells', default: true },
+    {
+      key: 'gap',
+      kind: 'number',
+      label: 'Gap between cells (px)',
+      min: 0,
+      max: 20,
+      step: 1,
+      default: 3,
+    },
+    {
+      key: 'corner',
+      kind: 'number',
+      label: 'Cell corner radius (px)',
+      min: 0,
+      max: 40,
+      step: 1,
+      default: 10,
+    },
+    {
+      key: 'chart_height',
+      kind: 'number',
+      label: 'Treemap height (px)',
+      min: 120,
+      max: 900,
+      step: 10,
+      default: 280,
+    },
+  ],
+  elements: [
+    { id: 'title', label: 'Title', groups: ['text', 'visibility'] },
+    { id: 'title_icon', label: 'Title icon', groups: ['icon', 'anim', 'visibility'] },
+    {
+      id: 'cell',
+      label: 'Cell',
+      groups: ['area', 'box', 'anim', 'visibility', 'actions'],
+      tap: { action: 'more-info' },
+    },
+    { id: 'icon', label: 'Cell icon', groups: ['icon', 'visibility'] },
+    { id: 'name', label: 'Cell name', groups: ['text', 'visibility'] },
+    { id: 'value', label: 'Cell value', groups: ['text', 'visibility'] },
+    { id: 'percent', label: 'Cell percent', groups: ['text', 'visibility'] },
+    { id: 'group', label: 'Group frame', groups: ['box', 'visibility'] },
+    { id: 'group_label', label: 'Group name', groups: ['text', 'visibility'] },
+    { id: 'tooltip', label: 'Tooltip', groups: ['text', 'box'] },
+  ],
+  stub: { ...SHAPE_STUB, extra: { name: 'Power' } },
+  grid: { columns: 12, rows: 5, minColumns: 4, minRows: 3 },
+});

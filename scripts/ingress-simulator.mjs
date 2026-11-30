@@ -5,12 +5,16 @@
 // (401 without), sessions are made by the websocket commands the real frontend uses (POST /__sim/ws here), `/dashboard?cards=[...]` and `/panel?url=...` are fake
 // Lovelace and iframe panel pages that load the real doshy-card.js, and `--supervisor-port` runs a fake Supervisor (`--slug`, `--supervisor-token`).
 //   --sessions [--ha new|old] [--user admin|user] [--direct 127.0.0.1:3200 [--direct-url http://192.168.1.5:3200]] [--session-ms 900000] [--supervisor-port 3204] [--slug a0b1c2d3_doshy] [--supervisor-token sim] [--cert c.pem --key k.pem]
+//   [--supervisor-shape double|plain] [--integration '{"use_ingress": true}' [--integration-url http://doshy.test:3200 --resolve doshy.test=127.0.0.1]]: the real integration code answers doshy/config (docs/home-assistant.md)
+//   GET /__sim/control?supervisor=down|up switches the fake Supervisor; dashboard page parameters: ingress=0, refuse=1, legacy=1, cardv=<version>.
 // Like the real ones it answers `/api/hassio_ingress/<token>/<path>` by forwarding `/<path>` to the add-on (prefix stripped, `X-Ingress-Path`, `X-Forwarded-*` added,
 // `Accept-Encoding` dropped, uploads streamed, WebSocket piped), and unlike a forgiving server it answers 404 to every other path: a URL of the app that forgot the prefix
 // shows up as a `leak` line. `/` is a page with the app in an iframe, the way the sidebar shows it. Every request is one JSON line (stdout, and `--log`).
 import { appendFileSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { createHaSimulator } from './ingress-simulator-ha.mjs';
 
 const arg = (name, fallback) => {
@@ -28,8 +32,51 @@ const proto = arg('proto', tls ? 'https' : 'http');
 const logFile = arg('log', '');
 const prefix = `/api/hassio_ingress/${token}`;
 const slug = arg('slug', 'a0b1c2d3_doshy');
+/**
+ * `--integration '{"use_ingress": true}'` starts the real integration code (scripts/ingress-integration.py) against the Doshy server at `--direct`; the fake Home Assistant forwards
+ * `doshy/config` and `doshy/diagnostics` to it. Its stderr (what it asked Doshy, its retry timers) is logged as `integration` lines.
+ */
+function startIntegration() {
+  const child = spawn(
+    'python3',
+    [
+      new URL('./ingress-integration.py', import.meta.url).pathname,
+      '--url',
+      arg('integration-url', `http://${arg('direct', '127.0.0.1:3200')}`),
+      '--options',
+      arg('integration', '{}'),
+      '--resolve',
+      arg('resolve', ''),
+    ],
+    { stdio: ['pipe', 'pipe', 'pipe'] },
+  );
+  const waiting = new Map();
+  let id = 0;
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    const reply = JSON.parse(line);
+    if (reply.event) return log({ kind: 'integration', event: reply.event });
+    waiting.get(reply.id)?.(reply);
+    waiting.delete(reply.id);
+  });
+  createInterface({ input: child.stderr }).on('line', (line) =>
+    log({ kind: 'integration', note: line }),
+  );
+  return {
+    child,
+    ask: (message) =>
+      new Promise((resolve) => {
+        const n = ++id;
+        waiting.set(n, resolve);
+        child.stdin.write(`${JSON.stringify({ ...message, id: n })}\n`);
+      }),
+  };
+}
+const integration = flag('sessions') && arg('integration', '') ? startIntegration() : null;
+process.on('exit', () => integration?.child.kill());
 const ha = flag('sessions')
   ? createHaSimulator({
+      integration,
+      supervisorShape: arg('supervisor-shape', 'double'),
       prefix,
       slug,
       flavor: arg('ha', 'new'),

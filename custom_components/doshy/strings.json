@@ -39,7 +39,9 @@
         "menu_options": {
           "main": "The main Doshy entry",
           "dashboards": "Choose which dashboards get a sidebar entry",
-          "edit": "Change the sidebar entry of one dashboard"
+          "edit": "Change the sidebar entry of one dashboard",
+          "diagnostics": "Check the connection to Doshy (diagnostics)",
+          "cards": "Look of the native Lovelace cards"
         }
       },
       "main": {
@@ -91,12 +93,35 @@
           "show_in_sidebar": "Off keeps the dashboard reachable by its address but removes it from the sidebar.",
           "require_admin": "Hide the entry from users who are not administrators."
         }
+      },
+      "diagnostics": {
+        "title": "Doshy diagnostics",
+        "description": "Read just now, from Home Assistant's side. Copy the block when you ask for help; it holds no password and no token.\n\n```\n{report}\n```\n\nThe page {page} in Home Assistant (administrators) shows the same and adds what only the browser can check: the ingress session and the address of the page."
+      },
+      "cards": {
+        "title": "Look of the native cards",
+        "description": "The Look every Doshy card on your dashboards starts from: one preset and a few overrides. A card can still set its own look in its settings.",
+        "data": {
+          "preset": "Look preset",
+          "card_style": "Card style",
+          "accent": "Accent colour",
+          "glow": "Glow",
+          "radius": "Corner radius"
+        },
+        "data_description": {
+          "preset": "Aurora, Cyber Neon and the others bring their own colours; Classic follows your Home Assistant theme.",
+          "card_style": "Leave empty to use the preset's own card style (glass, neon, solid, ...).",
+          "accent": "A #rrggbb colour that replaces the preset's accent. Leave empty for the preset's accent.",
+          "glow": "0 to 100. Leave empty for the preset's glow.",
+          "radius": "Corner radius in pixels, 0 to 40. Leave empty for the preset's radius."
+        }
       }
     },
     "abort": {
       "cannot_connect": "Doshy did not answer. Check that it is running and that Home Assistant can reach it at {url}.",
       "no_index": "This Doshy is too old to list its dashboards. Update Doshy, then try again.",
-      "invalid_index": "The address {url} answered, but not with a Doshy dashboard list. Check that it is the Doshy address."
+      "invalid_index": "The address {url} answered, but not with a Doshy dashboard list. Check that it is the Doshy address.",
+      "not_loaded": "Doshy is not running in Home Assistant right now. Reload the integration or restart Home Assistant, then try again."
     }
   },
   "services": {

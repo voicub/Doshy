@@ -18,9 +18,9 @@ homeassistant_api: true
 # Ingress: "Doshy" in the sidebar, inside Home Assistant (https, Nabu Casa, Home Assistant's login). The Supervisor forwards /api/hassio_ingress/<token>/* to port 8099 with the prefix removed;
 # scripts/ingress-server.mjs (preloaded by docker-entrypoint.sh) makes the app work under that prefix. ingress_stream: the Supervisor streams POST bodies (backup import, model uploads)
 # instead of reading them whole, and refuses bodies over 16 MB without it. panel_admin false: every Home Assistant user may open it, like the HACS panel (port 3000 has no login at all).
+# No ingress_entry: the Supervisor appends it to /api/hassio_ingress/<token>/, so "/" made the address end in two slashes (0.4.1 did not read that: the integration never learned it).
 ingress: true
 ingress_port: 8099
-ingress_entry: /
 ingress_stream: true
 panel_icon: mdi:home-city
 panel_title: Doshy

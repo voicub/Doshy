@@ -30,12 +30,14 @@ KEY_NAME = "name"
 KEY_DOSHY_ICON = "doshy_icon"
 
 # Doshy as a Home Assistant add-on is served by Home Assistant itself at /api/hassio_ingress/<token> (same origin as the browser: no mixed content, no open port).
-# Doshy tells that path in /api/index ("ingress", with the add-on's "addonSlug"). Shapes are checked again here: the answer is untrusted text.
+# Doshy tells that path in /api/index ("ingress", with the add-on's "addonSlug"), or why it has none ("ingressError", a short code). Shapes are checked again here: the answer is untrusted text.
 INGRESS_PATH = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{1,128}$")
-ADDON_SLUG = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
-# The page the sidebar panels open for ingress: it makes sure the browser holds an ingress session cookie, then goes to the ingress path (www/open.html).
-# Equals CARD_URL_BASE + "/open.html" (const.py; a test keeps them together).
+ADDON_SLUG = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")  # the Supervisor's own slug rule allows a dot
+INGRESS_ERROR = re.compile(r"^[a-z0-9_]{1,40}$")
+# The page the sidebar panels open: it asks the integration (doshy/config) where Doshy is at that moment, makes sure the browser holds an ingress session cookie when it is
+# the add-on, then goes there (www/open.html). Equals CARD_URL_BASE + "/open.html" (const.py; a test keeps them together). ``?diagnose=1`` shows the diagnostics instead.
 BRIDGE_PATH = "/doshy-card/open.html"
+DIAGNOSE_QUERY = "diagnose=1"
 MISSES_TO_CLEAR = 2  # answers without an ingress address, one after the other, before the kept one is dropped
 
 ICON_FALLBACK = {KIND_MOBILE: "mdi:view-dashboard", KIND_PLAN: "mdi:floor-plan"}
@@ -160,6 +162,7 @@ class DoshyIndex:
     version: str
     dashboards: tuple[Listed, ...]
     ingress: IngressInfo | None = None  # only an add-on tells it; an older Doshy never does
+    ingress_error: str | None = None  # why there is none, when Doshy knows (0.4.2 and newer): see diagnostics.py
 
     def by_key(self) -> dict[str, Listed]:
         return {d.key: d for d in self.dashboards}
@@ -213,19 +216,20 @@ def dashboard_url(base_url: str, kind: str, number: int) -> str:
     return f"{base_url}/?plan={number}"
 
 
-def frame_url(base_url: str, ingress: IngressInfo | None, suffix: str = "") -> str:
-    """The address a sidebar panel's frame opens. Without ingress: Doshy's own address (``base_url`` + ``suffix``), as always. With it: the bridge page, which makes sure the
-    browser has an ingress session cookie (Home Assistant's own add-on panels create one before their frame loads; a plain frame would be refused with 401) and then goes to
-    ``<ingress path><suffix>`` on the same origin."""
-    if ingress is None:
+def frame_url(base_url: str, bridge: bool, suffix: str = "") -> str:
+    """The address a sidebar panel's frame opens. With ``bridge`` (the owner has not switched ingress off): the bridge page, which asks the integration where Doshy is when the panel opens
+    (the add-on's ingress path, once known, else Doshy's own address), makes sure the browser has an ingress session cookie (Home Assistant's own add-on panels create one before their
+    frame loads; a plain frame would be refused with 401) and goes to ``<that address><suffix>``. It says in plain words when it cannot. Without ``bridge``: Doshy's own address (``base_url`` + ``suffix``)."""
+    if not bridge:
         return f"{base_url}{suffix}"
-    return f"{BRIDGE_PATH}?{urlencode({'to': ingress.path + (suffix or '/')}, quote_via=quote)}"
+    return f"{BRIDGE_PATH}?{urlencode({'path': suffix or '/'}, quote_via=quote)}"
 
 
-def config_answer(base_url: str, ingress: IngressInfo | None) -> dict[str, Any]:
-    """What the websocket command ``doshy/config`` tells the card. ``url`` is what the card puts in its frame: the ingress path (same origin as Home Assistant) when there is
-    one, else Doshy's address; ``direct`` is always Doshy's own address (what the card falls back to when no session can be made)."""
-    return {"url": ingress.path if ingress else base_url, "ingress": ingress is not None, "direct": base_url, "slug": ingress.slug if ingress else None}
+def config_answer(base_url: str, ingress: IngressInfo | None, extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """What the websocket command ``doshy/config`` tells the card and the bridge page. ``url`` is what the card puts in its frame: the ingress path (same origin as Home Assistant) when there is
+    one, else Doshy's address; ``direct`` is always Doshy's own address (what the card uses when ingress is off or not wanted). ``extra`` adds the state fields of ``PanelSync.answer``
+    (``use_ingress``, ``reason``, ``transient``, ``index``, ``doshy_version``, ``integration``): nothing secret."""
+    return {"url": ingress.path if ingress else base_url, "ingress": ingress is not None, "direct": base_url, "slug": ingress.slug if ingress else None, **(extra or {})}
 
 
 def _positive_int(value: object) -> int | None:
@@ -254,7 +258,7 @@ def parse_index(payload: object) -> DoshyIndex:
             icon = _text(item.get("icon"), 32)
             found.setdefault(key, Listed(key, kind, number, _text(item.get("name"), MAX_SAVED_NAME) or f"{kind} {number}", icon, kind == KIND_PLAN and number == home))
     version = payload.get("version")
-    return DoshyIndex(version if isinstance(version, str) else "", tuple(found.values()), parse_ingress(payload))
+    return DoshyIndex(version if isinstance(version, str) else "", tuple(found.values()), parse_ingress(payload), parse_ingress_error(payload))
 
 
 def parse_index_text(text: str) -> DoshyIndex:
@@ -274,11 +278,20 @@ def parse_ingress(payload: Mapping[str, Any]) -> IngressInfo | None:
     return IngressInfo(path, slug if isinstance(slug, str) and ADDON_SLUG.fullmatch(slug) else None)
 
 
-def next_ingress(kept: IngressInfo | None, seen: IngressInfo | None, misses: int) -> tuple[IngressInfo | None, int]:
+def parse_ingress_error(payload: Mapping[str, Any]) -> str | None:
+    """The reason Doshy gave for having no ingress address (``ingressError``), when it is a short code; None when absent or not shaped like one."""
+    code = payload.get("ingressError")
+    return code if isinstance(code, str) and INGRESS_ERROR.fullmatch(code) else None
+
+
+def next_ingress(kept: IngressInfo | None, seen: IngressInfo | None, misses: int, transient: bool = False) -> tuple[IngressInfo | None, int]:
     """The ingress address to use after one more answer of Doshy, and how many answers in a row lacked it. An address that appears or changes is taken at once;
-    a kept one that the answers stop mentioning is dropped only after ``MISSES_TO_CLEAR`` in a row (one blip, like a Supervisor that is not ready yet, must not flip the panels)."""
+    a kept one that the answers stop mentioning is dropped only after ``MISSES_TO_CLEAR`` in a row (one blip, like a Supervisor that is not ready yet, must not flip the panels).
+    An answer that says the Supervisor is not answering (``transient``) says nothing about the kept address and counts for nothing."""
     if seen is not None:
         return seen, 0
+    if transient:
+        return kept, misses
     if kept is None or misses + 1 < MISSES_TO_CLEAR:
         return kept, misses + (kept is not None)
     return None, 0
@@ -379,10 +392,10 @@ def apply_settings(entry: Mapping[str, Any], user_input: Mapping[str, Any]) -> d
     return out
 
 
-def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None, ingress: IngressInfo | None = None) -> list[PanelSpec]:
+def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None, bridge: bool = False) -> list[PanelSpec]:
     """The panels the saved choice wants. With the index, a dashboard Doshy no longer has gets none (its stale panel is then removed) and names and
-    icons follow Doshy; without it (Doshy not asked or down) the last names and icons seen are used. With ``ingress`` the frames open through Home Assistant
-    (``frame_url``); without it at Doshy's own address."""
+    icons follow Doshy; without it (Doshy not asked or down) the last names and icons seen are used. With ``bridge`` the frames open the bridge page
+    (``frame_url``), which finds Doshy when the panel opens; without it they open Doshy's own address."""
     known = index.by_key() if index else None
     specs: list[PanelSpec] = []
     for key, entry in clean_saved(saved).items():
@@ -398,7 +411,7 @@ def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None, in
                 url_path=panel_path(key),
                 title=(entry.get(KEY_TITLE) or name or DEFAULT_TITLE)[:MAX_NAME],
                 icon=entry.get(KEY_ICON) or mdi_icon(doshy_icon, kind),
-                url=frame_url(base_url, ingress, dashboard_url("", kind, number)),
+                url=frame_url(base_url, bridge, dashboard_url("", kind, number)),
                 show_in_sidebar=entry[KEY_SHOW],
                 require_admin=entry[KEY_ADMIN],
             )

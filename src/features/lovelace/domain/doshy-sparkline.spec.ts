@@ -1,0 +1,123 @@
+import {
+  pick,
+  PERIOD_FIELDS,
+  READ_FIELDS,
+} from '@/features/lovelace/domain/lovelace-gauge-fields.constants';
+import { makeSpec } from '@/features/lovelace/domain/lovelace-common.spec';
+import type { FieldSpec } from '@/features/lovelace/domain/lovelace-spec.model';
+
+const ROW: readonly FieldSpec[] = [
+  { key: 'entity', kind: 'entity', label: 'Entity', required: true },
+  { key: 'name', kind: 'text', label: 'Name' },
+  { key: 'icon', kind: 'icon', label: 'Icon' },
+  { key: 'color', kind: 'color', label: 'Colour' },
+  { key: 'unit', kind: 'text', label: 'Unit' },
+];
+
+/** doshy-sparkline: compact trend tiles. One entity, or a grid of many (a stat wall) fed by one history request. */
+export const SPARKLINE_SPEC = makeSpec({
+  type: 'doshy-sparkline',
+  name: 'Doshy Sparkline',
+  description:
+    'Compact trend tiles: a line, area, bars or dots graph with the last value and the extremes, for one entity or a grid of many from one history request.',
+  icon: 'mdi:chart-line-variant',
+  heading: false,
+  fields: [
+    {
+      key: 'entity',
+      kind: 'entity',
+      label: 'Entity',
+      help: 'One tile. Leave empty when you list entities below.',
+    },
+    {
+      key: 'entities',
+      kind: 'list',
+      label: 'Tiles',
+      itemLabel: 'Tile',
+      item: ROW,
+      help: 'A grid of tiles, each with its own name, icon, colour and unit.',
+    },
+    {
+      key: 'variant',
+      kind: 'select',
+      label: 'Tile style',
+      choices: pick(['tile', 'wall']),
+      default: 'tile',
+      help: 'tile: label, value and a graph below. wall: compact, the graph behind the number.',
+    },
+    {
+      key: 'columns',
+      kind: 'number',
+      label: 'Columns',
+      min: 1,
+      max: 6,
+      help: 'Empty: 1 for one tile, 2 on a phone and 3 on a wide card for more.',
+    },
+    {
+      key: 'mode',
+      kind: 'select',
+      label: 'Graph',
+      choices: pick(['line', 'area', 'bars', 'dots']),
+      default: 'area',
+    },
+    ...PERIOD_FIELDS,
+    {
+      key: 'convert',
+      kind: 'select',
+      label: READ_FIELDS[2].label,
+      choices: READ_FIELDS[2].choices,
+      default: 'none',
+      help: READ_FIELDS[2].help,
+    },
+    { key: 'scale', kind: 'number', label: 'Multiply by' },
+    { key: 'offset', kind: 'number', label: 'Add' },
+    {
+      key: 'decimals',
+      kind: 'number',
+      label: 'Decimals',
+      min: 0,
+      max: 6,
+      help: 'Empty: automatic.',
+    },
+    {
+      key: 'graph_height',
+      kind: 'number',
+      label: 'Graph height',
+      unit: 'px',
+      min: 20,
+      max: 300,
+      default: 56,
+    },
+    { key: 'show_icon', kind: 'boolean', label: 'Show the icon', default: true },
+    { key: 'show_label', kind: 'boolean', label: 'Show the name', default: true },
+    { key: 'show_value', kind: 'boolean', label: 'Show the last value', default: true },
+    { key: 'show_last', kind: 'boolean', label: 'Dot on the last point', default: true },
+    {
+      key: 'show_extremes',
+      kind: 'boolean',
+      label: 'Mark the lowest and highest point',
+      default: false,
+    },
+    { key: 'smooth', kind: 'boolean', label: 'Smooth line', default: true },
+    { key: 'zero_base', kind: 'boolean', label: 'Start the scale at zero', default: false },
+    { key: 'animate_value', kind: 'boolean', label: 'Count up the numbers', default: true },
+  ],
+  elements: [
+    { id: 'tile', label: 'Tile', groups: ['box', 'anim', 'visibility', 'actions'] },
+    { id: 'icon', label: 'Icon', groups: ['icon', 'anim', 'visibility'] },
+    { id: 'label', label: 'Name', groups: ['text', 'visibility'] },
+    { id: 'value', label: 'Value', groups: ['text', 'anim', 'visibility'] },
+    { id: 'unit', label: 'Unit', groups: ['text', 'visibility'] },
+    { id: 'line', label: 'Line', groups: ['line', 'visibility'] },
+    { id: 'area', label: 'Area', groups: ['area', 'visibility'] },
+    { id: 'bars', label: 'Bars', groups: ['line', 'visibility'] },
+    { id: 'dots', label: 'Dots', groups: ['line', 'visibility'] },
+    { id: 'last', label: 'Last point', groups: ['line', 'anim', 'visibility'] },
+    { id: 'min', label: 'Lowest point', groups: ['line', 'visibility'] },
+    { id: 'max', label: 'Highest point', groups: ['line', 'visibility'] },
+    { id: 'tooltip', label: 'Tooltip', groups: ['box', 'text'] },
+  ],
+  tap: { action: 'more-info' },
+  stub: { entities: { domains: ['sensor'], count: 4, deviceClass: 'temperature' } },
+  grid: { columns: 12, rows: 3, minColumns: 3, minRows: 2 },
+});

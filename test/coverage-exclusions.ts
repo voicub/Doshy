@@ -8,4 +8,5 @@ export const COVERAGE_EXCLUSIONS: ReadonlyArray<readonly [glob: string, reason: 
   ['src/**/*.types.ts', 'Types and DI symbols only'],
   ['src/**/*.interface.ts', 'Interfaces only'],
   ['src/**/*.module.ts', 'Inversify bindings (composition root wiring)'],
+  ['src/features/lovelace/presentation/**', 'Custom elements and DOM glue: they need a browser, so scripts/lovelace-cards-browser.test.mjs drives them in a real Chrome on the fake Lovelace page; their logic lives in domain/ and is unit tested'],
 ];

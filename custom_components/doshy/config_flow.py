@@ -30,7 +30,9 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .cards import CARD_LOOK_SCHEMA
 from .const import (
+    CONF_CARD_LOOK,
     CONF_DASHBOARDS,
     CONF_ICON,
     CONF_REQUIRE_ADMIN,
@@ -40,6 +42,7 @@ from .const import (
     DEFAULT_ICON,
     DEFAULT_TITLE,
     DEFAULT_URL,
+    DIAGNOSE_URL_PATH,
     DOMAIN,
 )
 from .dashboards import (
@@ -177,8 +180,35 @@ class DoshyOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """What to configure."""
-        menu = ["main", "dashboards"] + (["edit"] if self.saved else [])
+        menu = ["main", "dashboards"] + (["edit"] if self.saved else []) + ["cards", "diagnostics"]
         return self.async_show_menu(step_id="init", menu_options=menu)
+
+    async def async_step_cards(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The global default Look of the native Lovelace cards (a card's own ``look:`` is laid over it)."""
+        if user_input is not None:
+            return self.async_create_entry(data={**self.config_entry.options, CONF_CARD_LOOK: user_input})
+        return self.async_show_form(
+            step_id="cards",
+            data_schema=self.add_suggested_values_to_schema(CARD_LOOK_SCHEMA, self.config_entry.options.get(CONF_CARD_LOOK) or {}),
+        )
+
+    async def async_step_diagnostics(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The state of the link to Doshy, asked of Doshy now, as one block to paste when asking for help (nothing is saved)."""
+        sync = getattr(self.config_entry, "runtime_data", None)
+        if sync is None:
+            return self.async_abort(reason="not_loaded")
+        if user_input is not None:
+            return self.async_create_entry(data=dict(self.config_entry.options))
+        report = await sync.async_diagnose()
+        return self.async_show_form(
+            step_id="diagnostics",
+            data_schema=vol.Schema({}),
+            description_placeholders={"report": "\n".join(report["lines"]), "page": f"/{DIAGNOSE_URL_PATH}"},
+        )
 
     async def async_step_main(
         self, user_input: dict[str, Any] | None = None

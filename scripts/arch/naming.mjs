@@ -24,6 +24,8 @@ export const LOGIC_ROLES = new Set([
   'selectors',
   'guard',
   'wire',
+  'spec', // a native Lovelace card described as data (fields, elements, stub, grid)
+  'element', // a native Lovelace custom element (src/features/lovelace/presentation)
 ]);
 /** `x.<role>.interface.ts`: the contract of an implementation. */
 export const INTERFACE_OF = new Set([

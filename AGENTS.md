@@ -16,6 +16,7 @@ Isometric Home Assistant dashboard and home design tool: Next.js 16, React 19, r
 | Everything before a change goes in | `npm run check` (typecheck, lint, `npm test`) |
 | Feature table of the architecture doc | `npm run arch:status` (`-- --write` rewrites it) |
 | Version sync (add-on, integration) | `npm version` runs `scripts/sync-version.mjs` |
+| Native Lovelace card bundle | `npm run build:cards` writes `custom_components/doshy/www/cards/doshy-cards.js` (commit it; `npm test` fails when it is stale); `npm run test:cards-browser` sweeps the fake Lovelace page in Chrome (docs/lovelace-cards.md) |
 
 ## Architecture
 

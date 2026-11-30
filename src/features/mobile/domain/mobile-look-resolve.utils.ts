@@ -1,5 +1,5 @@
 import { luminance, toHex } from '@/core/lib/theme-color.utils';
-import { DEFAULT_STYLE, type MobileStyle } from './mobile-dashboard.model';
+import type { MobileStyle } from './mobile-dashboard.model';
 import type {
   CardLook,
   LookPalette,
@@ -35,6 +35,9 @@ export type ResolvedLook = LookSpec & {
   tier: LookTier;
 };
 
+/** What a dashboard with no Style settings looks like: the same numbers as `DEFAULT_STYLE` (mobile-dashboard.model.ts, held equal by a test), copied so the Look engine does not import the whole dashboard model. */
+export const DEFAULT_LOOK_STYLE: Pick<MobileStyle, 'radius' | 'glass' | 'glow'> = { radius: 16, glass: false, glow: 0 };
+
 const over = <T extends object>(base: T, part: Partial<T> | undefined): T => {
   const out = { ...base };
   if (part)
@@ -53,7 +56,7 @@ export function resolveLook(
   look: MobileLook | undefined,
   light: boolean | null = null,
   tier: LookTier = 'high',
-  style: Pick<MobileStyle, 'radius' | 'glass' | 'glow'> = DEFAULT_STYLE,
+  style: Pick<MobileStyle, 'radius' | 'glass' | 'glow'> = DEFAULT_LOOK_STYLE,
 ): ResolvedLook {
   const preset = lookPreset(look?.preset);
   const inheritTheme = preset.id === 'classic';
@@ -72,7 +75,7 @@ export function resolveLook(
     });
     fx = over(fx, { glow: style.glow * 35, ...part('fx') });
   }
-  if (look?.shape?.radius === undefined && style.radius !== DEFAULT_STYLE.radius)
+  if (look?.shape?.radius === undefined && style.radius !== DEFAULT_LOOK_STYLE.radius)
     shape = { ...shape, radius: style.radius };
 
   let palette = over(s.palette, part('palette'));

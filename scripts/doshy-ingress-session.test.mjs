@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   REFRESH_MS,
-  bridgeTarget,
+  bridgePath,
   cookieText,
   createSessionKeeper,
 } from '../custom_components/doshy/www/doshy-ingress-session.js';
@@ -81,28 +81,30 @@ test('a value that does not look like a session is never written into a cookie',
     assert.equal(cookieText(bad, true), null, String(bad));
 });
 
-test('the bridge page only goes to a path under /api/hassio_ingress/<token> of the same origin', () => {
-  const to = (value) => bridgeTarget(`?to=${encodeURIComponent(value)}`);
-  assert.equal(to('/api/hassio_ingress/abc/'), '/api/hassio_ingress/abc/');
-  assert.equal(to('/api/hassio_ingress/abc/m/3?embed=1'), '/api/hassio_ingress/abc/m/3?embed=1');
-  assert.equal(to('/api/hassio_ingress/abc/?plan=2'), '/api/hassio_ingress/abc/?plan=2');
-  assert.equal(to('/api/hassio_ingress/abc'), '/api/hassio_ingress/abc');
+test('the bridge page takes a path of Doshy only: it is put after an address the integration chose, so it can never name another host', () => {
+  const path = (value) => bridgePath(`?path=${encodeURIComponent(value)}`);
+  assert.equal(path('/'), '/');
+  assert.equal(path('/m/3?embed=1'), '/m/3?embed=1');
+  assert.equal(path('/?plan=2'), '/?plan=2');
+  assert.equal(path('/a..b/c'), '/a..b/c');
   for (const bad of [
-    'https://evil.example/api/hassio_ingress/abc/',
-    '//evil.example/api/hassio_ingress/abc/',
+    'https://evil.example/',
+    '//evil.example/x',
     '/\\evil.example',
-    '/api/hassio_ingress/',
-    '/api/hassio_ingress/abc/../../x',
-    '/api/hassio_ingress/abc/..',
-    '/api/hassio_ingress/abc\\x',
-    '/api/hassio_ingress/abc/\nx',
+    'evil.example/x',
+    '@evil.example',
+    '/m/../../x',
+    '/..',
+    '/x/..?y',
+    '/x\\y',
+    '/x\ny',
     'javascript:alert(1)',
-    '/api/other',
     '',
   ])
-    assert.equal(to(bad), null, bad);
-  assert.equal(bridgeTarget(''), null);
-  assert.equal(bridgeTarget('?x=1'), null);
+    assert.equal(path(bad), null, bad);
+  assert.equal(bridgePath(''), null);
+  assert.equal(bridgePath('?x=1'), null);
+  assert.equal(bridgePath('?to=/api/hassio_ingress/abc/'), null, 'the old parameter is gone');
 });
 
 test('ensure creates a session with the add-on slug, writes the cookie, and starts the minute timer once', async () => {
@@ -234,4 +236,46 @@ test('stop clears the timer', async () => {
   assert.equal(h.state.stopped, 1);
   h.keeper.stop();
   assert.equal(h.state.stopped, 1);
+});
+
+test('failure says what Home Assistant refused with, and is cleared by a success', async () => {
+  let refuse = true;
+  const h = harness({
+    replies: {
+      'supervisor/ingress/session': () =>
+        refuse ? Object.assign(new Error('Unauthorized'), { code: 'unauthorized' }) : undefined,
+      'legacy:/ingress/session': () => wsError('unknown_error'),
+    },
+  });
+  assert.equal(h.keeper.failure(), null);
+  assert.equal(await h.keeper.ensure(SLUG), false);
+  assert.equal(
+    h.keeper.failure(),
+    'unauthorized: Unauthorized',
+    'the dedicated route says more than the old one',
+  );
+  refuse = false;
+  assert.equal(await h.keeper.ensure(SLUG), true);
+  assert.equal(h.keeper.failure(), null);
+});
+
+test('failure names the other ways a session is not made: no Home Assistant object, a session that is not a session, an error nobody coded', async () => {
+  const none = harness({ hass: false });
+  await none.keeper.ensure(SLUG);
+  assert.equal(none.keeper.failure(), 'no_hass');
+  const bad = harness({ replies: { 'supervisor/ingress/session': { session: 'x; path=/' } } });
+  await bad.keeper.ensure(SLUG);
+  assert.equal(bad.keeper.failure(), 'bad_session');
+  const odd = harness({
+    replies: {
+      'supervisor/ingress/session': new Error('x'),
+      'legacy:/ingress/session': new Error('boom <b>'),
+    },
+  });
+  await odd.keeper.ensure(SLUG);
+  assert.equal(
+    odd.keeper.failure(),
+    'error: x',
+    'the characters of a message are cut down to plain ones',
+  );
 });

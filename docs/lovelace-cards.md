@@ -1,0 +1,317 @@
+# Doshy cards for Home Assistant dashboards (native)
+
+Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant. They are still Doshy in the way they look: the same [Look](mobile.md) system (12 presets such as Aurora and Cyber Neon, palette, card styles glass, neon, solid, outline, neumorph, brutal, paper and holo) so a dashboard of cards can be as calm or as wild as you like.
+
+The older [iframe card](lovelace-card.md) (`doshy-card`) shows Doshy's 3D home or a mobile dashboard and needs Doshy reachable from the browser. The native cards need nothing but the integration.
+
+- [Install and first card](#install-and-first-card)
+- [The config model](#the-config-model): elements, style settings, rules, visibility, actions, templates
+- [Look, theme, performance](#look-theme-performance)
+- [Customizing from outside](#customizing-from-outside-card_mod-parts-css-variables)
+- [The visual editor](#the-visual-editor)
+- [The catalogue](#the-catalogue)
+- [doshy-button](#doshy-button) (the generic button, documented here)
+- [Performance and limits](#performance-and-limits)
+- [Verifying without Home Assistant](#verifying-without-home-assistant)
+- [Building the bundle and adding a card](#building-the-bundle-and-adding-a-card)
+
+## Install and first card
+
+1. Install the Doshy integration with HACS and set it up (steps B in [home-assistant.md](home-assistant.md)). **Restart Home Assistant after installing or updating**, then reload the browser page (a hard reload, or clear the app cache in the companion app). The integration loads one module, `/doshy-card/cards/doshy-cards.js?v=<version>`, on every dashboard (the version in the address makes the browser fetch a new bundle after an update).
+2. Open a dashboard, **Edit dashboard > Add card**, search for **Doshy**. Every card is in the picker with a live preview, and its visual editor has every option.
+3. Or in YAML (**Add card > Manual**):
+
+```yaml
+type: custom:doshy-button
+entity: light.living_room
+```
+
+A new card from the picker is filled with real entities of your Home Assistant (a light, a temperature sensor, ...), so it shows something at once.
+
+**One look for all cards.** Settings > Devices & services > Doshy > **Configure > Look of the native Lovelace cards** sets a default preset and a few overrides (card style, accent, glow, corner radius) that every card starts from; a card's own `look:` is laid over it. Without it every card is Aurora, which adapts to your light or dark theme.
+
+## The config model
+
+Every Doshy card shares these keys (each card adds its own, see its section):
+
+| Key | Default | What it does |
+|---|---|---|
+| `type` | | `custom:doshy-<name>` |
+| `entity` | | The card's main entity, for cards that have one |
+| `name` | the entity's name | A title that replaces the entity name. Templates work |
+| `icon` | the entity's icon | An `mdi:` icon for the card's own entity |
+| `look` | the global default, else Aurora | A [Look](#look-theme-performance): a preset id and sparse overrides |
+| `theme` | `auto` | `auto` follows Home Assistant's dark or light theme; `dark` or `light` forces one |
+| `performance` | `auto` | `auto`, `eco` or `full`, see [Look, theme, performance](#look-theme-performance) |
+| `templating` | `simple` | `simple`: `{{ ... }}` templates evaluated in the card. `jinja`: Home Assistant renders text templates (any Jinja) |
+| `height` | the card's own | A minimum height in pixels (40 to 1600) |
+| `elements` | | Per element styling, below |
+| `rules` | | Style rules by state, below |
+| `visibility` | | Show the card only when conditions hold, below |
+| `tap_action`, `hold_action`, `double_tap_action` | the card's own | Actions, below |
+
+A wrong value never produces a blank card: the card shows a message that names the key to fix (for example `"layout" must be one of: vertical, horizontal, compact, icon.`), and the elements list tells you the valid element names when you misspell one.
+
+### Elements and style settings
+
+Every visible part of a card is an **element** with a name: a button has `icon`, `icon_bg`, `name`, `state`, `secondary`, `badge`; a chart has `axis_x`, `grid`, `line`, `area`, `legend`, `tooltip` and more; every card also has `card` (its surface). Each card section lists its elements. Style any element on its own:
+
+```yaml
+type: custom:doshy-button
+entity: light.living_room
+elements:
+  icon:
+    color: state          # the light's own colour
+    size: 36
+    animation: pulse
+    animation_speed: 0.5
+  name:
+    font_family: serif
+    font_size: 18
+    letter_spacing: 1
+  card:
+    glow: 60
+    border: 2
+    border_color: accent2
+```
+
+The style settings an element can have (an element offers the ones that make sense for it, the editor shows only those; a setting left out keeps the Look and the card's default):
+
+| Setting | What it does |
+|---|---|
+| `color` | Any CSS colour (`#ff8800`, `rgb(255 136 0)`, `hsl(...)`), a theme variable (`var(--primary-color)`), a Home Assistant colour name (`primary`, `red`, `amber`, ...), `accent`, `accent2` or `text` (the Look's colours), or `state` (the entity's own colour: the colour a light shines, heating orange or cooling blue for a thermostat, the accent otherwise) |
+| `opacity` | 0 to 1 |
+| `size` | Pixels: an icon, a dot, a ring thickness |
+| `width` | Pixels: a line or bar width |
+| `dash` | An SVG dash pattern such as `4 3` for lines |
+| `fill`, `gradient`, `gradient_to` | Fill opacity of an area or bar (0 to 1), fade the fill out, the colour it fades to |
+| `background` | A CSS colour or gradient colour |
+| `font_family` | `system`, `geist`, `mono`, `serif`, `rounded`, `condensed`, or any CSS font stack |
+| `font_size`, `font_weight`, `letter_spacing` | Pixels, 100 to 900, pixels |
+| `align` | `left`, `center`, `right` |
+| `padding`, `radius`, `border`, `border_color` | Pixels, pixels, pixels, a colour |
+| `shadow`, `glow`, `blur` | 0 to 100 shadow, 0 to 100 glow in the element's colour, pixels of background blur |
+| `animation`, `animation_speed` | `none`, `pulse`, `breathe`, `spin`, `bloom`; 0.25 to 4 (1 is normal). Animations run only at the full [performance tier](#look-theme-performance) |
+| `visible` | `false` hides the element |
+| `icon`, `picture` | An `mdi:` icon (empty: the entity's own), or an image address |
+| `text` | The element's text, with templates |
+
+Values are cleaned: numbers are kept inside their range, and a colour or font that could end a CSS declaration (`;`, braces, `url(`) is dropped.
+
+### Style rules
+
+`rules` restyle elements by state, with no automation and no template:
+
+```yaml
+type: custom:doshy-button
+entity: sensor.power_now
+rules:
+  - operator: ">"
+    value: 2000
+    element: icon
+    style: { color: "#ff5555", animation: breathe }
+  - entity: binary_sensor.front_door
+    value: "on"
+    element: card
+    style: { glow: 80, border_color: "#ff5555" }
+  - attribute: battery_level
+    operator: between
+    value: 0
+    value2: 15
+    element: "*"
+    style: { opacity: 0.6 }
+```
+
+A rule has `entity` (default: the card's own), `attribute` (default: the state), `operator` (`=` default, `!=`, `<`, `>`, `<=`, `>=`, `in` with a comma separated list, `between` with `value` and `value2`, `contains`), `value`, `element` (an element name, `card` by default, or `*` for all) and `style` (any style settings above, plus `icon` and `text`). Numbers compare as numbers when both sides are numbers, text compares without case. All matching rules apply in order; later ones win; rules for `*` apply first. Cards whose rows are entities (lights, bars, sensors) evaluate the rules per row, with the row's entity as the default.
+
+### Visibility
+
+`visibility` follows Home Assistant's own conditions: all of them must hold (no list shows the card).
+
+```yaml
+visibility:
+  - condition: state
+    entity: person.anna
+    state: home
+  - condition: numeric_state
+    entity: sensor.outside_temperature
+    below: 10
+  - condition: screen
+    media_query: "(min-width: 768px)"
+  - condition: user
+    users: [4f7a0c2e...]
+  - condition: or
+    conditions: [...]
+```
+
+`state` (with `state` and `state_not`, a string or a list, optional `attribute`), `numeric_state` (`above` and `below`, numbers or entity ids), `screen`, `user`, and the nesting `and`, `or` and `not` (none of them holds). A condition on a missing entity is false.
+
+### Actions
+
+`tap_action`, `hold_action` and `double_tap_action` use Home Assistant's action objects: `more-info`, `toggle`, `perform-action` (or `call-service`) with `perform_action: light.turn_on`, `data` and `target`, `navigate` with `navigation_path`, `url` with `url_path` (web addresses only, never `javascript:`), `none`, plus **`doshy-scene`**: run the entity as a scene, script, automation or button. `confirmation: true` (or `{ text: "Sure?" }`) asks first. At the card level they apply to the whole card; under `elements.<name>` they apply to that element (an element with none of its own falls back to the card level, then to the card's default). `toggle` on an entity with nothing to toggle (a sensor) opens its details instead. A hold fires while the finger is down, and on a phone gives a short buzz where the browser allows it.
+
+### Text templates
+
+Wherever the editor says "templates work", a small, safe subset of Jinja is evaluated in the card (parsed, never run as JavaScript):
+
+- Values: `{{ state }}`, `{{ name }}`, `{{ entity_id }}`, `{{ unit }}`, `{{ attr.brightness }}` or `{{ attr['brightness'] }}`, and `{{ states('sensor.x') }}`, `{{ state_attr('light.a', 'brightness') }}`, `{{ is_state('light.a', 'on') }}`, `{{ has_value('sensor.x') }}`.
+- Numbers and text: `+ - * /`, parentheses, quoted text.
+- Filters: `round(n)`, `int`, `float`, `abs`, `upper`, `lower`, `title`, `capitalize`, `trim`, `default(x)`, `replace(a, b)`, `truncate(n)`, `length`, `string`, `fmt(n)`, `percent(n)`. Filters bind tighter than operators, as in Jinja: write `{{ (attr.brightness / 2.55) | round(0) }}`.
+- Anything it does not understand renders empty instead of breaking the card. Blocks such as `{% if %}` need real Jinja: set `templating: jinja` and Home Assistant renders the text templates through its own `render_template` (needs the websocket connection, so it shows the simple rendering for a moment first).
+
+## Look, theme, performance
+
+`look` is a preset and sparse overrides; only what you set changes:
+
+```yaml
+look:
+  preset: cyber-neon          # aurora, cyber-neon, synthwave, holo-glass, midnight-ink, paper-light, brutalist, terminal-green, sunset-mesh, mono-minimal, candy-pop, classic
+  palette: { accent: "#ff7ad9", accent2: "#ffd166" }   # also bg1, bg2, bg3, text, ink (#rrggbb)
+  card: { style: neon, blur: 18, border: 2, shadow: 50, tint: 40 }   # style: glass solid outline neon neumorph brutal paper holo
+  shape: { radius: 22, corners: squircle }              # round squircle cut pill
+  type: { family: geist, scale: 1.05, weight: 600, numerals: tabular }
+  fx: { glow: 60, grain: 8, scanlines: false }
+  icons: { size: 1.1 }
+  background: { kind: aurora, angle: 160, intensity: 70, speed: 30 }   # solid gradient mesh aurora grid noise stars
+```
+
+- **Classic** takes its colours from your Home Assistant theme instead of its own, so the card looks native.
+- The presets that can (Aurora, Holo Glass, Sunset Mesh, Mono Minimal, Candy Pop) re-derive their colours for a light theme; the others (Paper, Brutalist, Cyber Neon...) keep their own. Every preset is held to WCAG AA contrast on its own surface by the Look engine; colours you override are your choice.
+- `theme: light` or `dark` forces a scheme for one card.
+- **`performance`**: `eco` draws everything still (no animation, no backdrop blur, no grain), `full` runs the effects, `auto` (default) is `eco` when the device asks for reduced motion (and a lighter tier on weak devices). Chart draw-in, flowing particles, glows that pulse, count-up numbers and animated waves all follow it.
+
+## Customizing from outside (card_mod, parts, CSS variables)
+
+The card's shadow root holds one `ha-card`, so [card_mod](https://github.com/thomasloven/lovelace-card-mod) works on every Doshy card:
+
+```yaml
+type: custom:doshy-button
+entity: light.living_room
+card_mod:
+  style: |
+    ha-card { --doshy-accent: hotpink; --doshy-radius: 32px; }
+```
+
+CSS variables you can set on `ha-card` (or on a parent such as a view): `--doshy-accent`, `--doshy-accent2`, `--doshy-text`, `--doshy-radius`, `--doshy-gap`. Exposed parts for `::part()`: `card`, `icon`, `tooltip`. The Look's own variables (`--ml-accent`, `--ml-text`, `--ml-radius`, `--ml-glow`, ...) are set on the same element.
+
+## The visual editor
+
+Every card's editor is built from the card's description, so an option that exists is in the editor. Tabs:
+
+- **Content**: the card's own settings (entity pickers, layout, options, per row lists you add, move and remove).
+- **Look**: preset, light or dark, performance, card style and shape, palette, background, glow, font.
+- **Elements**: one collapsible section per element with its style settings (colour, size, font, border, glow, animation, visibility, icon, actions...) and a reset button.
+- **Actions**: the card level tap, hold and double tap.
+- **Advanced**: minimum height, text templates, **style rules** and **visibility conditions** as rows you edit (nested `and`, `or`, `not` conditions: use the code editor).
+
+Home Assistant's card dialog shows a live preview next to it. The code editor (YAML) shows the same config; mixing the two is fine.
+
+## The catalogue
+
+Thirty cards in nine families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
+
+**Charts and statistics** ([charts](lovelace-cards-charts.md), [shapes](lovelace-cards-shapes.md), [gauges](lovelace-cards-gauges.md), [grids](lovelace-cards-grids.md))
+
+| Card | What it is |
+|---|---|
+| `doshy-chart` | Line, area, step, spline, bar, stacked, grouped and scatter charts of history and long-term statistics: dual axes, min and max bands, thresholds, annotations, compare to the previous period, zoom and pan, period switcher, legend, crosshair |
+| `doshy-pie` | Pie, donut, half donut, rose and sunburst, centre total, other bucket, legend, explode on tap |
+| `doshy-bar` | Horizontal and vertical bars, rankings, bullet charts, progress bars, stacked bars, with icons and live values |
+| `doshy-radar` | Radar chart with up to 4 series |
+| `doshy-treemap` | Treemap of entity values, nested in groups |
+| `doshy-gauge` | Radial, speedometer, half, linear, activity rings, thermometer, liquid tank with colour zones |
+| `doshy-stat` | Big number tile with count-up, change against the previous period, sparkline and thresholds |
+| `doshy-sparkline` | Compact trend tiles, one or a wall of many |
+| `doshy-histogram` | Distribution of a sensor, or its average day |
+| `doshy-heatmap` | Calendar heatmap, hour by weekday matrix, month by day grid |
+| `doshy-timeline` | State history swimlanes for doors, presence, heating and any state |
+
+**Energy** ([energy flow and power](lovelace-cards-energy.md), [bars and Sankey](lovelace-cards-energy-stats.md))
+
+| Card | What it is |
+|---|---|
+| `doshy-energy-flow` | Animated flow of solar, grid, battery, home, EV and devices: diagram, live Sankey, orbit and compact layouts; from your sensors or the Energy dashboard |
+| `doshy-power-now` | Live power with automatic W or kW, level colour, sparkline, maximum today and cost per hour |
+| `doshy-energy-bars` | Day, week, month and year consumption and production bars, self-sufficiency rings, cost and CO2 |
+| `doshy-energy-sankey` | Sankey of grid, solar, battery, home and devices over a period or live |
+
+**Home** ([lights, climate, room, scenes](lovelace-cards-home.md), [media, weather, people, covers](lovelace-cards-media.md), [quick, ticker, clock, hero, sensors, floorplan](lovelace-cards-misc.md))
+
+| Card | What it is |
+|---|---|
+| `doshy-button` | The generic button for any entity (documented below) |
+| `doshy-lights` | Glowing orbs in the lights' real colour: tap, drag to dim, hold, colour picker |
+| `doshy-climate` | Thermostat ring with drag, steps, modes, presets, humidity and a heat and cool range |
+| `doshy-room` | One room from a Home Assistant area: chips, light orbs, scenes, tiles |
+| `doshy-scenes` | Scene and script posters: carousel, grid, list, chips |
+| `doshy-media` | Now playing with blurred art, live progress, seek, volume, sources |
+| `doshy-weather` | Condition orb, forecast curve (daily and hourly from `weather/subscribe_forecast`) |
+| `doshy-people` | Avatars with a status ring, battery and distance |
+| `doshy-covers` | Blinds, shutters, garage: drag to a position, tilt, open all |
+| `doshy-quick` | A grid of big action buttons |
+| `doshy-ticker` | Alerts and anomaly feed |
+| `doshy-clock` | Clock, date and greeting: digital, analog, flip |
+| `doshy-hero` | Greeting header with status chips |
+| `doshy-sensors` | Stat wall of sensor tiles with sparklines |
+| `doshy-floorplan` | A floor plan from a plan you paste into the config, with live devices (needs no Doshy server) |
+
+### doshy-button
+
+The generic super button for any entity (or no entity: a pure action button). A glowing icon in the entity's real colour, name, state, an optional second line and a badge.
+
+```yaml
+type: custom:doshy-button
+entity: light.living_room
+layout: vertical
+secondary: "{{ attr.brightness_pct }} %"
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `entity` | | The entity the button shows and acts on |
+| `layout` | `vertical` | `vertical`, `horizontal`, `compact` (icon and name only) or `icon` (just the icon) |
+| `show_icon` | `true` | Show the icon |
+| `show_name` | `true` | Show the name |
+| `show_state` | `true` | Show the state |
+| `secondary` | | A template for a second line: `{{ attr.brightness_pct }}%` |
+| `badge` | | A short template shown in the corner of the icon |
+| `active_color` | `state` | The colour when the entity is on: `state` (light colour or accent) or any CSS colour |
+| `fill_when_on` | `false` | Fill the whole button with that colour when on |
+
+Elements: `icon` (icon, anim, visibility, actions), `icon_bg` (box, anim: the glowing disc), `name`, `state`, `secondary` (text, visibility), `badge` (text, box, anim, visibility), `card`.
+
+Default actions: tap toggles (or opens the details of an entity that cannot be toggled), hold opens the details.
+
+```yaml
+type: custom:doshy-button
+entity: sensor.power_now
+layout: horizontal
+look: { preset: terminal-green }
+rules:
+  - operator: ">"
+    value: 1000
+    element: icon
+    style: { color: "#ff5555", animation: breathe }
+```
+
+## Performance and limits
+
+- An idle card has no timers faster than a second and no JavaScript animation: motion is CSS, only at the full tier. A card off screen does not repaint (it paints once when it scrolls back).
+- Charts and bars cap what they draw (about one point per two pixels, never more than 600 per series) and ask Home Assistant for history and long-term statistics through one cached, throttled helper (a minute for history, five minutes for statistics).
+- Painting is diffed into the live DOM, so transitions run and a drag in progress is never interrupted.
+- The native cards need the recorder (history and statistics) for anything that plots time; without it those cards say so.
+- Limits: the cards read what `hass` gives them, so they show what the logged-in user may see. The editors are built on Home Assistant's own `ha-form` selectors, so they need a Home Assistant that has them (the version `hacs.json` asks for; older ones can still use the cards from YAML).
+
+## Verifying without Home Assistant
+
+The repository has a **fake Lovelace page** (`scripts/lovelace-fake`): a page that loads the real bundle with a fake `hass` (a household of lights, climate, sensors, media, weather, covers, scenes; deterministic history and statistics; a service call spy; a fake `render_template`) and minimal, clearly labelled **stand-ins** for `ha-card`, `ha-icon`, `ha-state-icon` and `ha-form`. `node scripts/lovelace-fake/server.mjs 3201` serves it (`/?s=<scenario>&w=390&dark=1&editor=0`); `npm run test:cards-browser` loads every scenario (about 170) in a real Chrome (CHROME_BIN, or a usual install) in dark on a phone and in light on a wide screen and fails on any error or empty card; it takes a couple of minutes, so it is not part of `npm test`. Pure logic (rules, templates, actions, style, schema, series, chart and card maths, look resolution and contrast) is unit tested with Vitest under `test/features/lovelace`.
+
+What only a real Home Assistant can confirm: the real `ha-form` selectors and the entity, icon and action pickers in the editor, real `ha-icon` and `ha-state-icon` glyphs, the picker preview, real themes and `card_mod`, `hass.formatEntityState` wording, the recorder's history and statistics answers, live `render_template` subscriptions and the energy preferences.
+
+## Building the bundle and adding a card
+
+The bundle `custom_components/doshy/www/cards/doshy-cards.js` is generated from `src/features/lovelace` by `node scripts/build-cards.mjs` (esbuild, a dev dependency only) and **committed**, because HACS installs from the repository without a build step. `npm test` fails when it is stale (`node scripts/build-cards.mjs --check`), so run `npm run build:cards` and commit the file with any change under `src/features/lovelace` (or the Look engine files it bundles).
+
+Design choice: one source of truth. The cards import the Look engine (presets, resolve, contrast, css variables) from the same TypeScript the mobile dashboards use, through one adapter, `src/features/lovelace/domain/look.adapter.ts`; when the mobile dashboards are removed only that file changes. A copy of the maths in plain JavaScript would drift.
+
+A card is two files: `src/features/lovelace/domain/doshy-<name>.spec.ts` (the card as data: fields, elements, stub config, grid size, made with `makeSpec`) and `src/features/lovelace/presentation/doshy-<name>.element.ts` (a class extending `DoshyBase` that implements `content()`). The bundle picks up every `doshy-*.element.ts`; `test/features/lovelace/cards-catalogue.test.ts` holds each card to the rules above (well formed spec, element file, every option and element documented in `docs/lovelace-cards*.md`).

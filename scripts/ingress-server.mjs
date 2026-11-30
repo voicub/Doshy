@@ -36,6 +36,12 @@ const KEEP_ALIVE_MS = 120_000;
 
 const peerOf = (socket) => (socket.remoteAddress ?? '').replace(/^::ffff:/, '');
 
+/**
+ * `//` becomes `/`. The Supervisor builds the add-on's address as `/api/hassio_ingress/<token>/` plus the add-on's `ingress_entry`, so an add-on with `ingress_entry: /`
+ * is opened at `.../<token>//` and reaches this server as `//` (supervisor/api/ingress.py puts `/` and the rest of the path after the port).
+ */
+const cleanPath = (url) => url.replace(/^\/{2,}/, '/');
+
 function plain(res, status, text) {
   if (res.headersSent) return void res.destroy();
   res.writeHead(status, {
@@ -131,7 +137,7 @@ export function createIngressServer({
         host: upstreamHost,
         port: upstreamPort,
         method: req.method,
-        path: req.url,
+        path: cleanPath(req.url),
         headers,
         agent: false,
       },
@@ -158,7 +164,7 @@ export function createIngressServer({
       host: upstreamHost,
       port: upstreamPort,
       method: req.method,
-      path: req.url,
+      path: cleanPath(req.url),
       headers: req.headers,
       agent: false,
     });

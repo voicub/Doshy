@@ -1,0 +1,141 @@
+import { makeSpec } from '@/features/lovelace/domain/lovelace-common.spec';
+
+const choice = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
+export const HERO_CHIPS = ['people', 'lights', 'doors', 'alarm', 'temperature'] as const;
+
+/** doshy-hero: the greeting header of a dashboard. */
+export const HERO_SPEC = makeSpec({
+  type: 'doshy-hero',
+  name: 'Doshy Hero',
+  description:
+    "A greeting header: a big greeting with the person's name, a subtitle, status chips (people home, lights on, open doors, alarm, temperature), quick toggle chips and a time of day background.",
+  icon: 'mdi:home-heart',
+  heading: false,
+  fields: [
+    {
+      key: 'greeting',
+      kind: 'text',
+      label: 'Greeting',
+      help: 'Empty: by time of day (Good morning, afternoon, evening, night). A template works.',
+    },
+    {
+      key: 'user_name',
+      kind: 'text',
+      label: 'Name',
+      help: 'Empty: the person entity below, else the first name of the signed in Home Assistant user. Use - for no name.',
+    },
+    { key: 'person', kind: 'entity', label: 'Person (name and photo)', domains: ['person'] },
+    {
+      key: 'subtitle',
+      kind: 'text',
+      label: 'Subtitle',
+      default: '{{ date }}',
+      help: 'A template. Also available: {{ time }}, {{ people_home }}, {{ lights_on }}, {{ doors_open }}, {{ alarm }}, {{ temperature }}, {{ greeting }}, {{ name }}.',
+    },
+    {
+      key: 'chips',
+      kind: 'multiselect',
+      label: 'Status chips',
+      choices: choice(['people', 'lights', 'doors', 'alarm', 'temperature']),
+      default: [...HERO_CHIPS],
+      help: 'Which chips to show, in this order.',
+    },
+    {
+      key: 'people_entities',
+      kind: 'entities',
+      label: 'People to count',
+      domains: ['person'],
+      help: 'Empty: every person.',
+    },
+    {
+      key: 'light_entities',
+      kind: 'entities',
+      label: 'Lights to count',
+      domains: ['light', 'switch'],
+      help: 'Empty: every light.',
+    },
+    {
+      key: 'door_entities',
+      kind: 'entities',
+      label: 'Doors and windows to count',
+      domains: ['binary_sensor', 'cover'],
+      help: 'Empty: every door, window and garage sensor.',
+    },
+    {
+      key: 'alarm_entity',
+      kind: 'entity',
+      label: 'Alarm panel',
+      domains: ['alarm_control_panel'],
+      help: 'Empty: the first alarm panel.',
+    },
+    {
+      key: 'temperature_entity',
+      kind: 'entity',
+      label: 'Temperature sensor',
+      domains: ['sensor'],
+      deviceClass: 'temperature',
+      help: 'Empty: the first temperature sensor.',
+    },
+    {
+      key: 'toggles',
+      kind: 'list',
+      label: 'Quick toggle chips',
+      itemLabel: 'Toggle',
+      tab: 'content',
+      help: 'A chip that toggles an entity on tap and opens it on hold.',
+      item: [
+        { key: 'entity', kind: 'entity', label: 'Entity', required: true },
+        { key: 'name', kind: 'text', label: 'Name' },
+        { key: 'icon', kind: 'icon', label: 'Icon' },
+        { key: 'color', kind: 'color', label: 'Colour when on' },
+      ],
+    },
+    {
+      key: 'background',
+      kind: 'select',
+      label: 'Background',
+      choices: choice(['look', 'time_of_day', 'image']),
+      default: 'time_of_day',
+      help: 'look: the card Look only. time_of_day: a sky tint that follows the hour. image: your picture.',
+    },
+    {
+      key: 'background_image',
+      kind: 'text',
+      label: 'Background picture address',
+      when: { key: 'background', equals: 'image' },
+      help: 'An address starting with http://, https:// or /local/.',
+    },
+  ],
+  elements: [
+    { id: 'bg', label: 'Background layer', groups: ['box', 'anim', 'visibility'] },
+    { id: 'avatar', label: 'Photo', groups: ['box', 'visibility'] },
+    { id: 'greeting', label: 'Greeting', groups: ['text', 'visibility'] },
+    { id: 'name', label: 'Name', groups: ['text', 'visibility'], defaults: { color: 'accent' } },
+    { id: 'subtitle', label: 'Subtitle', groups: ['text', 'visibility'] },
+    { id: 'chip', label: 'All chips', groups: ['box', 'text', 'icon', 'anim'] },
+    { id: 'people', label: 'People chip', groups: ['box', 'text', 'icon', 'anim', 'visibility'] },
+    { id: 'lights', label: 'Lights chip', groups: ['box', 'text', 'icon', 'anim', 'visibility'] },
+    { id: 'doors', label: 'Doors chip', groups: ['box', 'text', 'icon', 'anim', 'visibility'] },
+    {
+      id: 'alarm',
+      label: 'Alarm chip',
+      groups: ['box', 'text', 'icon', 'anim', 'visibility'],
+      tap: { action: 'more-info' },
+    },
+    {
+      id: 'temperature',
+      label: 'Temperature chip',
+      groups: ['box', 'text', 'icon', 'anim', 'visibility'],
+      tap: { action: 'more-info' },
+    },
+    {
+      id: 'toggle',
+      label: 'Toggle chips',
+      groups: ['box', 'text', 'icon', 'anim', 'visibility'],
+      tap: { action: 'toggle' },
+      hold: { action: 'more-info' },
+    },
+  ],
+  stub: { extra: { subtitle: '{{ date }}', background: 'time_of_day' } },
+  grid: { columns: 12, rows: 3, minColumns: 4, minRows: 2 },
+});

@@ -24,6 +24,7 @@ describe('GET /api/index', () => {
     expect(body).toMatchObject({ app: 'doshy' });
     expect(body).not.toHaveProperty('ingress');
     expect(body).not.toHaveProperty('addonSlug');
+    expect(body.ingressError).toBe('not_addon');
   });
 
   it('adds the add-on ingress path and slug from the Supervisor', async () => {
@@ -38,14 +39,27 @@ describe('GET /api/index', () => {
     });
   });
 
-  it('still answers the list when the Supervisor is down', async () => {
+  it('still answers the list, with the reason, when the Supervisor is down', async () => {
     const supervisor = fakeSupervisor();
     supervisor.state.down = true;
     vi.stubEnv('SUPERVISOR_TOKEN', 'addon-token');
     vi.stubGlobal('fetch', supervisor.fetch);
     const res = await (await route()).GET(routeRequest('/api/index', { headers: TEST_SCOPE }));
     expect(res.status).toBe(200);
-    expect(await res.json()).not.toHaveProperty('ingress');
+    const body = await res.json();
+    expect(body).not.toHaveProperty('ingress');
+    expect(body.ingressError).toBe('supervisor_unreachable');
+  });
+
+  it('answers with the ingress path when ingress_url ends in two slashes (the add-on config has ingress_entry: /)', async () => {
+    const supervisor = fakeSupervisor();
+    vi.stubEnv('SUPERVISOR_TOKEN', 'addon-token');
+    vi.stubGlobal('fetch', supervisor.fetch);
+    const res = await (await route()).GET(routeRequest('/api/index', { headers: TEST_SCOPE }));
+    const body = await res.json();
+    expect(JSON.stringify(supervisor.state.body)).toContain(`${TOKEN}//`);
+    expect(body.ingress).toBe(`/api/hassio_ingress/${TOKEN}`);
+    expect(body).not.toHaveProperty('ingressError');
   });
 
   it('refuses a cross-site read', async () => {

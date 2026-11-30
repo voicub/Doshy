@@ -190,6 +190,16 @@ test('the Doshy server gets the request as sent, with identity encoding and no h
   assert.equal(got.cookie, 'k=v');
 });
 
+test('a path that starts with two slashes (the Supervisor opens an add-on with ingress_entry "/" at <token>//) reaches the Doshy server as one', async () => {
+  const r = await request(frontPort, { path: '//headers?x=1', headers: INGRESS });
+  assert.equal(r.status, 200);
+  assert.equal(seen.url, '/headers?x=1');
+  await request(frontPort, { path: '//', headers: INGRESS });
+  assert.equal(seen.url, '/');
+  await request(frontPort, { path: '/a//b', headers: INGRESS });
+  assert.equal(seen.url, '/a//b', 'only the start is changed');
+});
+
 test('Origin and Host of a same-origin browser request agree for the same-origin check, whatever the proxy did to Host', async () => {
   const proxied = {
     ...INGRESS,

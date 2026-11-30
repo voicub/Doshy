@@ -43,7 +43,7 @@ const page = (
 <script>
 // ?ingress=0: the integration answers with Doshy's own address (no add-on, or the option is off); ?refuse=1: Home Assistant refuses to make an ingress session
 const passed = new URLSearchParams(location.search);
-const ingressQuery = '?' + ['ingress', 'refuse'].filter((k) => passed.has(k)).map((k) => k + '=' + passed.get(k)).join('&');
+const ingressQuery = '?' + ['ingress', 'refuse', 'legacy'].filter((k) => passed.has(k)).map((k) => k + '=' + passed.get(k)).join('&');
 const hass = {
   themes: { darkMode: true },
   callWS: (msg) =>
@@ -57,13 +57,16 @@ root.hass = hass; // what the real frontend element holds, and what the bridge p
 ${body}
 </script>
 <script type="module">
-await import('/doshy-card/doshy-card.js'); // the extra module of the integration
+await import('/doshy-card/doshy-card.js?v=' + (passed.get('cardv') ?? '0.4.2')); // the extra module of the integration, with its version on it (the cardv parameter plays a browser that kept an old file)
 ${script}
 </script>`;
 
 /**
  * `options`: `prefix` (`/api/hassio_ingress/<token>`), `slug`, `flavor` (`new` or `old` Home Assistant), `admin` (the simulated user is an administrator),
  * `direct` (`host:port` of the Doshy server whose `/api/index` plays the integration's answer; `directUrl`: the address the integration reports to the browser, `http://<direct>` unless a test needs a non-loopback host name), `supervisorToken`, `log(entry)`.
+ * `integration` (`{ ask(message) }`, from scripts/ingress-integration.py): the real integration code answers `doshy/config` and `doshy/diagnostics`; without it the answer is made here in the shape of
+ * integration 0.4.1 (no reason, no problem text), and `?legacy=1` asks for that shape even with it. `supervisorShape`: `double` (the real Supervisor's `ingress_url` for `ingress_entry: /`, ends in two
+ * slashes) or `plain`. The fake Supervisor can be switched with `GET /__sim/control?supervisor=down|up`.
  */
 export function createHaSimulator({
   prefix,
@@ -76,8 +79,11 @@ export function createHaSimulator({
   log,
   sessionMs = SESSION_MS,
   now = Date.now,
+  integration = null,
+  supervisorShape = 'double',
 }) {
   const sessions = new Map(); // session -> expiry (ms)
+  const control = { supervisor: 'up' };
 
   const alive = (session) => (sessions.get(session) ?? 0) > now();
   const touch = (session) => sessions.set(session, now() + sessionMs);
@@ -90,7 +96,7 @@ export function createHaSimulator({
     return true;
   }
 
-  async function command(msg, useIngress, refuse) {
+  async function command(msg, useIngress, refuse, legacy) {
     const fail = (code, message = code) => ({ success: false, error: { code, message } });
     const ok = (result = null) => ({ success: true, result });
     const dedicated = flavor === 'new';
@@ -113,7 +119,15 @@ export function createHaSimulator({
             : fail('unknown_error', 'Ingress session is not valid');
         return fail('unknown_error', 'unsupported in the simulator');
       case 'doshy/config':
-        return ok(await doshyConfig(useIngress));
+      case 'doshy/diagnostics': {
+        if (integration && !legacy) {
+          const reply = await integration.ask(msg);
+          return reply.error ? { success: false, error: reply.error } : ok(reply.result);
+        }
+        return msg.type === 'doshy/config'
+          ? ok(await doshyConfig(useIngress))
+          : fail('unknown_command', 'Unknown command.');
+      }
       default:
         return fail('unknown_command', 'Unknown command.');
     }
@@ -194,6 +208,7 @@ root.append(row);`;
             msg,
             url.searchParams.get('ingress') !== '0',
             url.searchParams.get('refuse') === '1',
+            url.searchParams.get('legacy') === '1',
           );
         } catch {
           reply = { success: false, error: { code: 'invalid_format', message: 'bad message' } };
@@ -226,6 +241,12 @@ root.append(row);`;
       );
       return true;
     }
+    if (url.pathname === '/__sim/control') {
+      const mode = url.searchParams.get('supervisor');
+      if (mode === 'up' || mode === 'down') control.supervisor = mode;
+      send(200, 'application/json', JSON.stringify(control));
+      return true;
+    }
     if (url.pathname === '/__sim/sessions') {
       send(
         200,
@@ -247,6 +268,7 @@ root.append(row);`;
   /** A fake Supervisor on its own port: `GET /addons/self/info` for the add-on's own token. */
   function listenSupervisor(port) {
     const server = http.createServer((req, res) => {
+      if (control.supervisor === 'down') return req.socket.destroy(); // a Supervisor that does not answer
       const known = req.headers.authorization === `Bearer ${supervisorToken}`;
       const ok = known && req.url === '/addons/self/info';
       res.writeHead(ok ? 200 : known ? 404 : 401, { 'content-type': 'application/json' });
@@ -260,7 +282,9 @@ root.append(row);`;
                   slug,
                   state: 'started',
                   version: 'sim',
-                  ingress_url: `${prefix}/`,
+                  // supervisor/apps/app.py: ingress_entry is the path without a slash; ingress_url is the path, a slash, and the add-on's own ingress_entry setting ("/" in the 0.4.1 config)
+                  ingress_entry: prefix,
+                  ingress_url: supervisorShape === 'plain' ? `${prefix}/` : `${prefix}//`,
                 },
               }
             : { result: 'error', message: known ? 'not found' : 'unauthorized' },

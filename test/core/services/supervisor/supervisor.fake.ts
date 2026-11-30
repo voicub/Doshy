@@ -1,11 +1,21 @@
 export const TOKEN = 'abcdef0123456789abcdef0123456789';
 export const SLUG = 'a0b1c2d3_doshy';
 
-/** The body of the Supervisor's `GET /addons/self/info` for a Doshy add-on (only the fields Doshy reads). */
-export function selfInfo(overrides: { slug?: unknown; ingress_url?: unknown } = {}): unknown {
+/**
+ * The body of the Supervisor's `GET /addons/self/info` for a Doshy add-on (only the fields Doshy reads), shaped like the real one (supervisor/apps/app.py):
+ * `ingress_entry` is `/api/hassio_ingress/<token>` and `ingress_url` is `/api/hassio_ingress/<token>/` followed by the add-on's own `ingress_entry`
+ * setting. Doshy's config has `ingress_entry: /`, so the real `ingress_url` ends in `//`.
+ */
+export function selfInfo(overrides: Record<string, unknown> = {}): unknown {
   return {
     result: 'ok',
-    data: { name: 'Doshy', slug: SLUG, ingress_url: `/api/hassio_ingress/${TOKEN}/`, ...overrides },
+    data: {
+      name: 'Doshy',
+      slug: SLUG,
+      ingress_entry: `/api/hassio_ingress/${TOKEN}`,
+      ingress_url: `/api/hassio_ingress/${TOKEN}//`,
+      ...overrides,
+    },
   };
 }
 

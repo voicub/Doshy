@@ -1,0 +1,153 @@
+import { makeSpec } from '@/features/lovelace/domain/lovelace-common.spec';
+import type { FieldSpec } from '@/features/lovelace/domain/lovelace-spec.model';
+
+const ROW: readonly FieldSpec[] = [
+  { key: 'name', kind: 'text', label: 'Name' },
+  { key: 'icon', kind: 'icon', label: 'Icon' },
+  { key: 'color', kind: 'color', label: 'Colour when on', help: 'Any CSS colour.' },
+  { key: 'tap_action', kind: 'action', label: 'Tap action' },
+  { key: 'hold_action', kind: 'action', label: 'Hold action' },
+];
+
+/** doshy-room: one room at a glance: name, temperature and humidity, who is there, the lights as orbs, scene buttons and any other entities, on a background tinted by the mood. */
+export const ROOM_SPEC = makeSpec({
+  type: 'doshy-room',
+  name: 'Doshy Room',
+  description:
+    'One room: temperature, humidity, presence, a row of glowing light orbs, scene buttons and extra tiles, with a background tinted by the lights. Fills itself from a Home Assistant area.',
+  icon: 'mdi:sofa',
+  heading: true,
+  fields: [
+    {
+      key: 'area',
+      kind: 'text',
+      label: 'Area',
+      help: 'An area id or name (living_room, Living Room). Its lights, scenes, temperature, humidity and motion sensors are found for you. Anything named below wins.',
+    },
+    {
+      key: 'temperature',
+      kind: 'entity',
+      label: 'Temperature sensor',
+      domains: ['sensor'],
+      deviceClass: 'temperature',
+    },
+    {
+      key: 'humidity',
+      kind: 'entity',
+      label: 'Humidity sensor',
+      domains: ['sensor'],
+      deviceClass: 'humidity',
+    },
+    {
+      key: 'presence',
+      kind: 'entity',
+      label: 'Presence sensor',
+      domains: ['binary_sensor'],
+      help: 'A motion, occupancy or presence sensor.',
+    },
+    { key: 'lights', kind: 'entities', label: 'Lights', domains: ['light'] },
+    {
+      key: 'scenes',
+      kind: 'list',
+      label: 'Scene buttons',
+      itemLabel: 'Scene',
+      help: 'Scenes, scripts, automations or buttons.',
+      item: [
+        {
+          key: 'entity',
+          kind: 'entity',
+          label: 'Scene',
+          domains: ['scene', 'script', 'automation', 'button', 'input_button'],
+          required: true,
+        },
+        ...ROW,
+      ],
+    },
+    {
+      key: 'entities',
+      kind: 'list',
+      label: 'Extra tiles',
+      itemLabel: 'Tile',
+      help: 'Anything else worth a small tile: a switch, a sensor, a lock. A tap switches it, or opens its details.',
+      item: [{ key: 'entity', kind: 'entity', label: 'Entity', required: true }, ...ROW],
+    },
+    {
+      key: 'orb_size',
+      kind: 'slider',
+      label: 'Light orb size (px)',
+      min: 28,
+      max: 72,
+      step: 2,
+      default: 44,
+    },
+    {
+      key: 'show_orb_names',
+      kind: 'boolean',
+      label: 'Show light names under the orbs',
+      default: false,
+    },
+    { key: 'show_chips', kind: 'boolean', label: 'Show temperature and humidity', default: true },
+    { key: 'show_presence', kind: 'boolean', label: 'Show who is there', default: true },
+    { key: 'show_lights', kind: 'boolean', label: 'Show the lights', default: true },
+    { key: 'show_scenes', kind: 'boolean', label: 'Show the scene buttons', default: true },
+    { key: 'show_entities', kind: 'boolean', label: 'Show the extra tiles', default: true },
+    {
+      key: 'tint',
+      kind: 'boolean',
+      label: 'Tint the background by the mood',
+      default: true,
+      help: 'The colour of the lit lights, else warm or cool by temperature. Fades slowly.',
+    },
+  ],
+  elements: [
+    { id: 'title', label: 'Room name', groups: ['text', 'icon', 'visibility'] },
+    { id: 'subtitle', label: 'Second line (lights on)', groups: ['text', 'visibility'] },
+    {
+      id: 'temperature',
+      label: 'Temperature chip',
+      groups: ['text', 'box', 'icon', 'visibility', 'actions'],
+      tap: { action: 'more-info' },
+    },
+    {
+      id: 'humidity',
+      label: 'Humidity chip',
+      groups: ['text', 'box', 'icon', 'visibility', 'actions'],
+      tap: { action: 'more-info' },
+    },
+    {
+      id: 'presence',
+      label: 'Presence indicator',
+      groups: ['text', 'box', 'icon', 'anim', 'visibility', 'actions'],
+      tap: { action: 'more-info' },
+    },
+    { id: 'mood', label: 'Mood tint', groups: ['area', 'visibility'] },
+    {
+      id: 'orb',
+      label: 'Light orb',
+      groups: ['box', 'anim', 'visibility', 'actions'],
+      tap: { action: 'toggle' },
+      hold: { action: 'more-info' },
+    },
+    { id: 'glow', label: 'Orb glow halo', groups: ['box', 'anim', 'visibility'] },
+    { id: 'icon', label: 'Orb icon', groups: ['icon', 'anim', 'visibility'] },
+    { id: 'name', label: 'Orb name', groups: ['text', 'visibility'] },
+    {
+      id: 'scene',
+      label: 'Scene button',
+      groups: ['text', 'box', 'icon', 'anim', 'visibility', 'actions'],
+      tap: { action: 'doshy-scene' },
+    },
+    {
+      id: 'tile',
+      label: 'Extra tile',
+      groups: ['box', 'anim', 'visibility', 'actions'],
+      tap: { action: 'toggle' },
+      hold: { action: 'more-info' },
+    },
+    { id: 'tile_icon', label: 'Tile icon', groups: ['icon', 'anim', 'visibility'] },
+    { id: 'tile_name', label: 'Tile name', groups: ['text', 'visibility'] },
+    { id: 'tile_value', label: 'Tile value', groups: ['text', 'visibility'] },
+  ],
+  stub: { entities: { key: 'lights', domains: ['light'], count: 3 }, extra: { name: 'Room' } },
+  grid: { columns: 12, rows: 4, minColumns: 6, minRows: 3 },
+});

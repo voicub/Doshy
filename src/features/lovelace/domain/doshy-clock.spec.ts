@@ -1,0 +1,151 @@
+import { makeSpec } from '@/features/lovelace/domain/lovelace-common.spec';
+import {
+  DEFAULT_DATE_PATTERN,
+  DEFAULT_GREETINGS,
+} from '@/features/lovelace/domain/lovelace-misc-clock.utils';
+
+const choice = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
+
+/** doshy-clock: clock, date and greeting hero. */
+export const CLOCK_SPEC = makeSpec({
+  type: 'doshy-clock',
+  name: 'Doshy Clock',
+  description:
+    'A clock, date and greeting hero: digital, analog or flip, any time zone, 12 or 24 hours, optional seconds, greeting by time of day and person, sunrise and sunset and weather chips.',
+  icon: 'mdi:clock-outline',
+  heading: false,
+  fields: [
+    {
+      key: 'variant',
+      kind: 'select',
+      label: 'Clock style',
+      choices: choice(['digital', 'analog', 'flip']),
+      default: 'digital',
+    },
+    {
+      key: 'time_zone',
+      kind: 'text',
+      label: 'Time zone',
+      help: "An IANA name such as Europe/Bucharest or America/New_York. Empty: this device's own time zone.",
+    },
+    {
+      key: 'format',
+      kind: 'select',
+      label: 'Hours',
+      choices: choice(['auto', '12h', '24h']),
+      default: 'auto',
+      help: 'auto follows your Home Assistant profile.',
+    },
+    {
+      key: 'show_seconds',
+      kind: 'boolean',
+      label: 'Show seconds',
+      default: false,
+      help: 'Ticks every second while the card is on screen; without seconds it updates once a minute.',
+    },
+    {
+      key: 'numerals',
+      kind: 'boolean',
+      label: 'Numbers on the analog face',
+      default: true,
+      when: { key: 'variant', equals: 'analog' },
+    },
+    { key: 'show_date', kind: 'boolean', label: 'Show the date', default: true },
+    {
+      key: 'date_format',
+      kind: 'text',
+      label: 'Date format',
+      default: DEFAULT_DATE_PATTERN,
+      help: 'dddd Monday, ddd Mon, D 5, DD 05, M 3, MM 03, MMM Mar, MMMM March, YY 26, YYYY 2026.',
+    },
+    { key: 'show_greeting', kind: 'boolean', label: 'Show a greeting', default: true },
+    {
+      key: 'user_name',
+      kind: 'text',
+      label: 'Name in the greeting',
+      help: 'Empty: the first name of the signed in Home Assistant user. Use - for no name.',
+    },
+    {
+      key: 'greeting_morning',
+      kind: 'text',
+      label: 'Greeting 05:00 to 11:59',
+      default: DEFAULT_GREETINGS.morning,
+    },
+    {
+      key: 'greeting_afternoon',
+      kind: 'text',
+      label: 'Greeting 12:00 to 16:59',
+      default: DEFAULT_GREETINGS.afternoon,
+    },
+    {
+      key: 'greeting_evening',
+      kind: 'text',
+      label: 'Greeting 17:00 to 21:59',
+      default: DEFAULT_GREETINGS.evening,
+    },
+    {
+      key: 'greeting_night',
+      kind: 'text',
+      label: 'Greeting 22:00 to 04:59',
+      default: DEFAULT_GREETINGS.night,
+    },
+    { key: 'show_sun', kind: 'boolean', label: 'Show sunrise and sunset', default: false },
+    {
+      key: 'sun_entity',
+      kind: 'entity',
+      label: 'Sun entity',
+      domains: ['sun'],
+      default: 'sun.sun',
+      when: { key: 'show_sun', equals: true },
+    },
+    {
+      key: 'weather',
+      kind: 'entity',
+      label: 'Weather chip',
+      domains: ['weather'],
+      help: 'Shows the temperature and condition.',
+    },
+    {
+      key: 'zones',
+      kind: 'list',
+      label: 'More clocks',
+      itemLabel: 'Clock',
+      tab: 'content',
+      help: 'Small extra times for other places.',
+      item: [
+        { key: 'label', kind: 'text', label: 'Label' },
+        {
+          key: 'time_zone',
+          kind: 'text',
+          label: 'Time zone',
+          required: true,
+          help: 'For example Asia/Tokyo.',
+        },
+      ],
+    },
+  ],
+  elements: [
+    { id: 'greeting', label: 'Greeting', groups: ['text', 'visibility'] },
+    { id: 'time', label: 'Time (digital)', groups: ['text', 'anim', 'visibility'] },
+    { id: 'seconds', label: 'Seconds', groups: ['text', 'visibility'] },
+    { id: 'ampm', label: 'AM or PM', groups: ['text', 'visibility'] },
+    { id: 'flip', label: 'Flip digit card', groups: ['box', 'text'] },
+    { id: 'date', label: 'Date', groups: ['text', 'visibility'] },
+    { id: 'face', label: 'Analog face', groups: ['area', 'line'] },
+    { id: 'ticks', label: 'Analog ticks', groups: ['line', 'visibility'] },
+    { id: 'numerals', label: 'Analog numbers', groups: ['text', 'visibility'] },
+    { id: 'hour_hand', label: 'Hour hand', groups: ['line'] },
+    { id: 'minute_hand', label: 'Minute hand', groups: ['line'] },
+    {
+      id: 'second_hand',
+      label: 'Second hand',
+      groups: ['line', 'visibility'],
+      defaults: { color: 'accent' },
+    },
+    { id: 'hub', label: 'Centre cap', groups: ['area', 'line'] },
+    { id: 'chip', label: 'Sun and weather chips', groups: ['box', 'text', 'icon', 'visibility'] },
+    { id: 'zone', label: 'Extra clocks', groups: ['box', 'text', 'visibility'] },
+  ],
+  stub: { extra: { variant: 'digital', show_seconds: false } },
+  grid: { columns: 6, rows: 3, minColumns: 3, minRows: 2 },
+});

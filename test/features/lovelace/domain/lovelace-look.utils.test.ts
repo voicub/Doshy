@@ -1,0 +1,70 @@
+import { expect, test } from 'vitest';
+import { LOOK_PRESETS, contrastReport, resolveLook } from '@/features/lovelace/domain/look.adapter';
+import { cardLook, mergeLooks, perfTier } from '@/features/lovelace/domain/lovelace-look.utils';
+
+const dark = { dark: true, reducedMotion: false };
+
+test('the performance tier: auto follows reduced motion and low power, eco and full are fixed', () => {
+  expect(perfTier(undefined, dark)).toBe('high');
+  expect(perfTier('auto', { ...dark, reducedMotion: true })).toBe('eco');
+  expect(perfTier('auto', { ...dark, lowPower: true })).toBe('medium');
+  expect(perfTier('eco', dark)).toBe('eco');
+  expect(perfTier('full', { ...dark, reducedMotion: true })).toBe('high');
+});
+
+test('a card with no look is Aurora; the css carries the variables a card reads', () => {
+  const l = cardLook({}, dark);
+  expect(l.look.preset).toBe('aurora');
+  for (const v of ['--ml-accent', '--ml-accent-rgb', '--ml-text', '--ml-bg1', '--ml-radius', '--ml-card-a', '--ml-glow', '--ml-font']) expect(l.css).toContain(v);
+  expect(l.attrs['data-dc-anim']).toBe('1');
+  expect(l.attrs['data-ml-card']).toBe('glass');
+});
+
+test('eco and reduced motion switch the animation flag off and blur off', () => {
+  expect(cardLook({ performance: 'eco' }, dark).attrs['data-dc-anim']).toBe('0');
+  expect(cardLook({}, { dark: true, reducedMotion: true }).attrs['data-dc-anim']).toBe('0');
+  expect(cardLook({ performance: 'eco' }, dark).look.card.blur).toBe(0);
+});
+
+test('a preset, sparse overrides and bad values', () => {
+  const l = cardLook({ look: { preset: 'cyber-neon', palette: { accent: '#ff0000' }, card: { style: 'nope', blur: 999 } } }, dark);
+  expect(l.look.preset).toBe('cyber-neon');
+  expect(l.look.palette.accent).toBe('#ff0000');
+  expect(l.look.card.style).toBe('neon'); // the bad style falls back to the preset's own
+  expect(l.look.card.blur).toBeLessThanOrEqual(40);
+});
+
+test('light themes adapt the presets that can adapt; forced theme beats Home Assistant', () => {
+  const aurora = cardLook({}, { dark: false, reducedMotion: false });
+  expect(aurora.attrs['data-ml-scheme']).toBe('light');
+  expect(cardLook({ theme: 'dark' }, { dark: false, reducedMotion: false }).attrs['data-ml-scheme']).toBe('dark');
+  expect(cardLook({ theme: 'light' }, dark).attrs['data-ml-scheme']).toBe('light');
+});
+
+test('classic follows the Home Assistant theme tokens', () => {
+  const l = cardLook({ look: { preset: 'classic' } }, dark);
+  expect(l.css).toContain('--ml-accent:var(--primary-color');
+  expect(l.css).toContain('--ml-text:var(--primary-text-color');
+});
+
+test('the global default look is laid under the card look, section by section', () => {
+  const m = mergeLooks({ preset: 'cyber-neon', palette: { accent: '#00ff00' }, card: { blur: 5 } }, { palette: { accent2: '#0000ff' }, card: { border: 3 } });
+  expect(m?.preset).toBe('cyber-neon');
+  expect(m?.palette).toEqual({ accent: '#00ff00', accent2: '#0000ff' });
+  expect(m?.card).toEqual({ blur: 5, border: 3 });
+  expect(mergeLooks({ preset: 'cyber-neon' }, { preset: 'brutalist' })?.preset).toBe('brutalist');
+  expect(mergeLooks(undefined, undefined)).toBeUndefined();
+  expect(mergeLooks({ preset: 'synthwave' }, undefined)?.preset).toBe('synthwave');
+  expect(mergeLooks(undefined, { preset: 'synthwave' })?.preset).toBe('synthwave');
+  const g = cardLook({ look: { card: { style: 'brutal' } } }, dark, { preset: 'candy-pop' });
+  expect(g.look.preset).toBe('candy-pop');
+  expect(g.look.card.style).toBe('brutal');
+});
+
+test('every preset resolves in both schemes and stays readable on cards (the Look engine contract the cards rely on)', () => {
+  for (const p of LOOK_PRESETS) for (const light of [true, false]) {
+    const r = resolveLook({ preset: p.id }, light, 'high');
+    const fails = contrastReport(r).filter((c) => !c.ok && c.id !== 'accent2' && c.id !== 'accent-page');
+    expect(fails.map((f) => `${p.id}/${light}/${f.id}`)).toEqual([]);
+  }
+});
