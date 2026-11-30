@@ -7,9 +7,11 @@ this module turns the pick plus that list into sidebar panel specs, and compares
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote, urlencode
 
 KIND_MOBILE = "mobile"
 KIND_PLAN = "plan"
@@ -26,6 +28,15 @@ KEY_ADMIN = "require_admin"
 # Last Doshy name and icon seen: what the panel is called while Doshy cannot be asked (at start-up, or when it is down).
 KEY_NAME = "name"
 KEY_DOSHY_ICON = "doshy_icon"
+
+# Doshy as a Home Assistant add-on is served by Home Assistant itself at /api/hassio_ingress/<token> (same origin as the browser: no mixed content, no open port).
+# Doshy tells that path in /api/index ("ingress", with the add-on's "addonSlug"). Shapes are checked again here: the answer is untrusted text.
+INGRESS_PATH = re.compile(r"^/api/hassio_ingress/[A-Za-z0-9_-]{1,128}$")
+ADDON_SLUG = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# The page the sidebar panels open for ingress: it makes sure the browser holds an ingress session cookie, then goes to the ingress path (www/open.html).
+# Equals CARD_URL_BASE + "/open.html" (const.py; a test keeps them together).
+BRIDGE_PATH = "/doshy-card/open.html"
+MISSES_TO_CLEAR = 2  # answers without an ingress address, one after the other, before the kept one is dropped
 
 ICON_FALLBACK = {KIND_MOBILE: "mdi:view-dashboard", KIND_PLAN: "mdi:floor-plan"}
 DEFAULT_TITLE = "Doshy"
@@ -125,6 +136,14 @@ class DoshyIndexError(ValueError):
 
 
 @dataclass(frozen=True)
+class IngressInfo:
+    """Where Home Assistant serves the Doshy add-on: ``path`` is ``/api/hassio_ingress/<token>`` (same origin as the browser), ``slug`` the add-on's id in the Supervisor (None from a Doshy that did not say)."""
+
+    path: str
+    slug: str | None = None
+
+
+@dataclass(frozen=True)
 class Listed:
     """One dashboard Doshy has."""
 
@@ -140,6 +159,7 @@ class Listed:
 class DoshyIndex:
     version: str
     dashboards: tuple[Listed, ...]
+    ingress: IngressInfo | None = None  # only an add-on tells it; an older Doshy never does
 
     def by_key(self) -> dict[str, Listed]:
         return {d.key: d for d in self.dashboards}
@@ -193,6 +213,21 @@ def dashboard_url(base_url: str, kind: str, number: int) -> str:
     return f"{base_url}/?plan={number}"
 
 
+def frame_url(base_url: str, ingress: IngressInfo | None, suffix: str = "") -> str:
+    """The address a sidebar panel's frame opens. Without ingress: Doshy's own address (``base_url`` + ``suffix``), as always. With it: the bridge page, which makes sure the
+    browser has an ingress session cookie (Home Assistant's own add-on panels create one before their frame loads; a plain frame would be refused with 401) and then goes to
+    ``<ingress path><suffix>`` on the same origin."""
+    if ingress is None:
+        return f"{base_url}{suffix}"
+    return f"{BRIDGE_PATH}?{urlencode({'to': ingress.path + (suffix or '/')}, quote_via=quote)}"
+
+
+def config_answer(base_url: str, ingress: IngressInfo | None) -> dict[str, Any]:
+    """What the websocket command ``doshy/config`` tells the card. ``url`` is what the card puts in its frame: the ingress path (same origin as Home Assistant) when there is
+    one, else Doshy's address; ``direct`` is always Doshy's own address (what the card falls back to when no session can be made)."""
+    return {"url": ingress.path if ingress else base_url, "ingress": ingress is not None, "direct": base_url, "slug": ingress.slug if ingress else None}
+
+
 def _positive_int(value: object) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
 
@@ -219,7 +254,7 @@ def parse_index(payload: object) -> DoshyIndex:
             icon = _text(item.get("icon"), 32)
             found.setdefault(key, Listed(key, kind, number, _text(item.get("name"), MAX_SAVED_NAME) or f"{kind} {number}", icon, kind == KIND_PLAN and number == home))
     version = payload.get("version")
-    return DoshyIndex(version if isinstance(version, str) else "", tuple(found.values()))
+    return DoshyIndex(version if isinstance(version, str) else "", tuple(found.values()), parse_ingress(payload))
 
 
 def parse_index_text(text: str) -> DoshyIndex:
@@ -228,6 +263,37 @@ def parse_index_text(text: str) -> DoshyIndex:
         return parse_index(json.loads(text))
     except ValueError as err:  # includes DoshyIndexError (a ValueError) and JSONDecodeError
         raise err if isinstance(err, DoshyIndexError) else DoshyIndexError("invalid_index") from err
+
+
+def parse_ingress(payload: Mapping[str, Any]) -> IngressInfo | None:
+    """The ingress address in an ``/api/index`` answer (``ingress``, ``addonSlug``); None when absent or not shaped like one (an older Doshy, Doshy outside the add-on)."""
+    path = payload.get("ingress")
+    if not isinstance(path, str) or not INGRESS_PATH.fullmatch(path):
+        return None
+    slug = payload.get("addonSlug")
+    return IngressInfo(path, slug if isinstance(slug, str) and ADDON_SLUG.fullmatch(slug) else None)
+
+
+def next_ingress(kept: IngressInfo | None, seen: IngressInfo | None, misses: int) -> tuple[IngressInfo | None, int]:
+    """The ingress address to use after one more answer of Doshy, and how many answers in a row lacked it. An address that appears or changes is taken at once;
+    a kept one that the answers stop mentioning is dropped only after ``MISSES_TO_CLEAR`` in a row (one blip, like a Supervisor that is not ready yet, must not flip the panels)."""
+    if seen is not None:
+        return seen, 0
+    if kept is None or misses + 1 < MISSES_TO_CLEAR:
+        return kept, misses + (kept is not None)
+    return None, 0
+
+
+def ingress_record(base_url: str, ingress: IngressInfo | None) -> dict[str, Any]:
+    """What is kept between restarts (a ``Store``): the last ingress address seen, with the Doshy address it was seen at."""
+    return {"url": base_url, "path": ingress.path if ingress else None, "slug": ingress.slug if ingress else None}
+
+
+def ingress_from_record(raw: object, base_url: str) -> IngressInfo | None:
+    """The kept ingress address, or None when nothing is kept, it is malformed, or it was seen at another Doshy address (after Reconfigure)."""
+    if not isinstance(raw, Mapping) or raw.get("url") != base_url:
+        return None
+    return parse_ingress({"ingress": raw.get("path"), "addonSlug": raw.get("slug")})
 
 
 def mdi_icon(doshy_icon: str, kind: str) -> str:
@@ -313,9 +379,10 @@ def apply_settings(entry: Mapping[str, Any], user_input: Mapping[str, Any]) -> d
     return out
 
 
-def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None) -> list[PanelSpec]:
+def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None, ingress: IngressInfo | None = None) -> list[PanelSpec]:
     """The panels the saved choice wants. With the index, a dashboard Doshy no longer has gets none (its stale panel is then removed) and names and
-    icons follow Doshy; without it (Doshy not asked or down) the last names and icons seen are used."""
+    icons follow Doshy; without it (Doshy not asked or down) the last names and icons seen are used. With ``ingress`` the frames open through Home Assistant
+    (``frame_url``); without it at Doshy's own address."""
     known = index.by_key() if index else None
     specs: list[PanelSpec] = []
     for key, entry in clean_saved(saved).items():
@@ -331,7 +398,7 @@ def build_panel_specs(base_url: str, saved: object, index: DoshyIndex | None) ->
                 url_path=panel_path(key),
                 title=(entry.get(KEY_TITLE) or name or DEFAULT_TITLE)[:MAX_NAME],
                 icon=entry.get(KEY_ICON) or mdi_icon(doshy_icon, kind),
-                url=dashboard_url(base_url, kind, number),
+                url=frame_url(base_url, ingress, dashboard_url("", kind, number)),
                 show_in_sidebar=entry[KEY_SHOW],
                 require_admin=entry[KEY_ADMIN],
             )

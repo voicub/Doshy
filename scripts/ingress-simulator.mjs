@@ -1,22 +1,46 @@
 #!/usr/bin/env node
 // A stand-in for Home Assistant plus the Supervisor, to try the ingress front server without them (docs/home-assistant.md, "Trying ingress without Home Assistant").
 //   node scripts/ingress-simulator.mjs --port 3201 --target 127.0.0.1:8099 [--token abc123] [--log /tmp/ingress.ndjson] [--proto https]
+// Home Assistant core and Supervisor behaviour (scripts/ingress-simulator-ha.mjs) is switched on by `--sessions`: ingress paths then need an `ingress_session` cookie
+// (401 without), sessions are made by the websocket commands the real frontend uses (POST /__sim/ws here), `/dashboard?cards=[...]` and `/panel?url=...` are fake
+// Lovelace and iframe panel pages that load the real doshy-card.js, and `--supervisor-port` runs a fake Supervisor (`--slug`, `--supervisor-token`).
+//   --sessions [--ha new|old] [--user admin|user] [--direct 127.0.0.1:3200 [--direct-url http://192.168.1.5:3200]] [--session-ms 900000] [--supervisor-port 3204] [--slug a0b1c2d3_doshy] [--supervisor-token sim] [--cert c.pem --key k.pem]
 // Like the real ones it answers `/api/hassio_ingress/<token>/<path>` by forwarding `/<path>` to the add-on (prefix stripped, `X-Ingress-Path`, `X-Forwarded-*` added,
 // `Accept-Encoding` dropped, uploads streamed, WebSocket piped), and unlike a forgiving server it answers 404 to every other path: a URL of the app that forgot the prefix
 // shows up as a `leak` line. `/` is a page with the app in an iframe, the way the sidebar shows it. Every request is one JSON line (stdout, and `--log`).
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
+import { createHaSimulator } from './ingress-simulator-ha.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > 0 ? process.argv[i + 1] : fallback;
 };
+const flag = (name) => process.argv.includes(`--${name}`);
 const port = Number(arg('port', '3201'));
 const [targetHost, targetPort] = arg('target', '127.0.0.1:8099').split(':');
 const token = arg('token', 'simulatedtoken0123456789abcdefghijklmnopqrstuv');
-const proto = arg('proto', 'http');
+const tls = arg('cert', '')
+  ? { cert: readFileSync(arg('cert', '')), key: readFileSync(arg('key', '')) }
+  : null;
+const proto = arg('proto', tls ? 'https' : 'http');
 const logFile = arg('log', '');
 const prefix = `/api/hassio_ingress/${token}`;
+const slug = arg('slug', 'a0b1c2d3_doshy');
+const ha = flag('sessions')
+  ? createHaSimulator({
+      prefix,
+      slug,
+      flavor: arg('ha', 'new'),
+      admin: arg('user', 'admin') === 'admin',
+      direct: arg('direct', '127.0.0.1:3200'),
+      directUrl: arg('direct-url', undefined),
+      supervisorToken: arg('supervisor-token', 'sim'),
+      sessionMs: Number(arg('session-ms', 15 * 60 * 1000)),
+      log: (entry) => log(entry),
+    })
+  : null;
 
 const HOP_BY_HOP = [
   'connection',
@@ -62,13 +86,14 @@ const forwarded = (req) => {
   return headers;
 };
 
-const server = http.createServer((req, res) => {
+const handler = (req, res) => {
   const started = Date.now();
   const done = (kind, status, extra = {}) =>
     log({ kind, method: req.method, url: req.url, status, ms: Date.now() - started, ...extra });
   req.on('error', () => res.destroy());
   res.on('error', () => undefined);
   const url = req.url ?? '/';
+  if (ha?.handle(req, res, done)) return;
 
   if (url === '/' || url.startsWith('/?')) {
     const body = shell(new URLSearchParams(url.slice(2)).get('src') ?? '');
@@ -86,6 +111,10 @@ const server = http.createServer((req, res) => {
       .writeHead(404, { 'content-type': 'text/plain' })
       .end('Not Found (this is Home Assistant, not the add-on)');
     return done('leak', 404, { referer: req.headers.referer ?? '' });
+  }
+  if (ha && !ha.authorize(req)) {
+    res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' }).end('401: Unauthorized');
+    return done('denied', 401, { reason: 'no valid ingress_session cookie' });
   }
   const up = http.request(
     {
@@ -110,12 +139,13 @@ const server = http.createServer((req, res) => {
   );
   up.on('error', (e) => {
     if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain' });
-    res.end(`Bad Gateway: ${e.message}`);
+    res.end('502: Bad Gateway'); // aiohttp's text for HTTPBadGateway, which is what Home Assistant's ingress view answers when the add-on is down
     done('error', 502, { error: e.message });
   });
   res.on('close', () => up.destroy());
   req.pipe(up);
-});
+};
+const server = tls ? https.createServer(tls, handler) : http.createServer(handler);
 
 server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => socket.destroy());
@@ -123,6 +153,10 @@ server.on('upgrade', (req, socket, head) => {
   if (path === null) {
     socket.end('HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n');
     return log({ kind: 'leak', method: 'UPGRADE', url: req.url, status: 404 });
+  }
+  if (ha && !ha.authorize(req)) {
+    socket.end('HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\n\r\n');
+    return log({ kind: 'denied', method: 'UPGRADE', url: req.url, status: 401 });
   }
   const headers = { ...forwarded(req), connection: 'Upgrade', upgrade: req.headers.upgrade };
   for (const name of ['sec-websocket-key', 'sec-websocket-version', 'sec-websocket-protocol']) {
@@ -160,6 +194,7 @@ server.on('upgrade', (req, socket, head) => {
 
 server.listen(port, '127.0.0.1', () => {
   console.log(
-    `simulated Home Assistant on http://localhost:${port}/ (ingress path ${prefix}, add-on at ${targetHost}:${targetPort})`,
+    `simulated Home Assistant on ${proto}://localhost:${port}/ (ingress path ${prefix}, add-on at ${targetHost}:${targetPort}${ha ? ', sessions required' : ''})`,
   );
 });
+if (ha && arg('supervisor-port', '')) ha.listenSupervisor(Number(arg('supervisor-port', '')));

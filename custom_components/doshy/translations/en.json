@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Doshy",
-        "description": "Enter the address where Doshy runs. Home Assistant checks that it answers there. Your browser has to reach the same address, and a Home Assistant opened over https can only show an https address.",
+        "description": "Enter the address where Doshy runs. Home Assistant checks that it answers there. With the Doshy add-on, the panels and the card open Doshy through Home Assistant itself, so https works. For Doshy anywhere else your browser has to reach the same address, and a Home Assistant opened over https can only show an https address.",
         "data": {
           "url": "Doshy address"
         },
@@ -48,13 +48,15 @@
           "title": "Sidebar title",
           "icon": "Sidebar icon",
           "show_in_sidebar": "Show in the sidebar",
-          "require_admin": "Only for administrators"
+          "require_admin": "Only for administrators",
+          "use_ingress": "Open Doshy through Home Assistant when it runs as an add-on"
         },
         "data_description": {
           "title": "The name of the entry in the sidebar and above the panel.",
           "icon": "A Material Design icon, for example mdi:floor-plan.",
-          "show_in_sidebar": "Off keeps the panel reachable at /doshy but removes it from the sidebar.",
-          "require_admin": "Hide the panel from users who are not administrators."
+          "show_in_sidebar": "Off keeps the panel reachable at /doshy but removes it from the sidebar. With the Doshy add-on, which has its own sidebar entry, switch this off to avoid two.",
+          "require_admin": "Hide the panel from users who are not administrators.",
+          "use_ingress": "On: with the Doshy add-on the panels and the card open Doshy through Home Assistant, so they work over https and Nabu Casa with no open port. Off: they use the Doshy address you entered. It changes nothing when Doshy is not an add-on."
         }
       },
       "dashboards": {

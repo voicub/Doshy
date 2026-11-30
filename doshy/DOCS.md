@@ -23,7 +23,9 @@ Options are read when the add-on starts: restart it after changing them.
 
 ## Sidebar
 
-Doshy uses Home Assistant's ingress, like Zigbee2MQTT: the **Doshy** entry in the sidebar shows the whole app inside Home Assistant, over https and Nabu Casa too, behind Home Assistant's login, with no port to open and no reverse proxy. If the entry is missing, switch **Show in sidebar** on at the top of this page. You do not need the Doshy HACS integration for it (the integration is for a Doshy that runs somewhere else, and adds the dashboard card).
+Doshy uses Home Assistant's ingress, like Zigbee2MQTT: the **Doshy** entry in the sidebar shows the whole app inside Home Assistant, over https and Nabu Casa too, behind Home Assistant's login, with no port to open and no reverse proxy. If the entry is missing, switch **Show in sidebar** on at the top of this page. You do not need the Doshy HACS integration for it. The integration is for the dashboard card (`type: custom:doshy-card`) and an entry per Doshy dashboard in the sidebar: with this add-on it opens Doshy through ingress on its own (works over https, no setup). If you keep the integration's main panel too you get two **Doshy** entries; switch **Show in the sidebar** off under the integration's **Configure > The main Doshy entry**.
+
+The add-on tells the integration where Home Assistant serves it: `GET /api/index` on port 3000 carries `ingress` (`/api/hassio_ingress/<token>`) and `addonSlug`. That path opens nothing without a Home Assistant login session.
 
 Inside the sidebar there is no offline copy (the service worker is off) and guest links cannot be made; do both from the direct address `http://<host>:3000` (kiosk tablets, a reverse proxy for guests).
 

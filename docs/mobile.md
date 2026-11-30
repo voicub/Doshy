@@ -68,7 +68,7 @@ Every route is a thin shell: `IHttpService.handle` (`src/core/services/http/http
 | `POST /api/db/mobile/<id>/undelete` | within 7 days -> `{ dashboard }`; 410 `gone` after |
 | `POST /api/db/mobile/<id>/duplicate` | 201 `{ dashboard }` |
 | `PUT /api/db/mobile/order` | `{ ids }`: those first, the others follow |
-| `GET /api/index` | for Home Assistant's integration: `{ app: "doshy", version, mobile: [{ id, name, icon }], plans: [{ id, name, icon }], defaultPlanId }`. Names and icons only; works without an Origin header (a browser on another site is still refused) |
+| `GET /api/index` | for Home Assistant's integration: `{ app: "doshy", version, mobile: [{ id, name, icon }], plans: [{ id, name, icon }], defaultPlanId }`. In the Home Assistant add-on also `ingress` (`/api/hassio_ingress/<token>`) and `addonSlug`, read from the Supervisor (docs/home-assistant.md). Names, icons and that path only; works without an Origin header (a browser on another site is still refused) |
 
 ### Browser side
 

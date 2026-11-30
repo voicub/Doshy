@@ -36,6 +36,7 @@ from .const import (
     CONF_REQUIRE_ADMIN,
     CONF_SHOW_IN_SIDEBAR,
     CONF_TITLE,
+    CONF_USE_INGRESS,
     DEFAULT_ICON,
     DEFAULT_TITLE,
     DEFAULT_URL,
@@ -70,6 +71,7 @@ OPTIONS_SCHEMA = vol.Schema(
         vol.Required(CONF_ICON, default=DEFAULT_ICON): IconSelector(),
         vol.Required(CONF_SHOW_IN_SIDEBAR, default=True): bool,
         vol.Required(CONF_REQUIRE_ADMIN, default=False): bool,
+        vol.Required(CONF_USE_INGRESS, default=True): bool,
     }
 )
 
@@ -181,7 +183,7 @@ class DoshyOptionsFlow(OptionsFlowWithReload):
     async def async_step_main(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Sidebar title, icon, visibility and admin-only of the main Doshy entry."""
+        """Sidebar title, icon, visibility, admin-only and ingress use of the main Doshy entry."""
         if user_input is not None:
             return self.async_create_entry(data={**self.config_entry.options, **user_input})
         return self.async_show_form(

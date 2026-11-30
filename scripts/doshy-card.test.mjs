@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   buildEmbedUrl,
+  ingressProblem,
   mixedContent,
   normalizeHeight,
 } from '../custom_components/doshy/www/doshy-card-url.js';
@@ -220,4 +221,105 @@ test('a mobile dashboard is 560 pixels tall unless the card says otherwise', () 
   assert.deepEqual(normalizeHeight(undefined, false), { kind: 'ratio', ratio: '16 / 9' });
   assert.deepEqual(normalizeHeight('4/3', true), { kind: 'ratio', ratio: '4 / 3' });
   assert.equal(buildEmbedUrl({ dashboard: 'mobile:1', height: 'tall' }, base).ok, false);
+});
+
+const TOKEN = 'abcdef0123456789abcdef0123456789';
+const ingress = {
+  defaultUrl: `/api/hassio_ingress/${TOKEN}`,
+  origin: 'https://ha.example.com',
+  pageProtocol: 'https:',
+};
+
+test('an ingress path is resolved against the page origin and is never mixed content, over https or http', () => {
+  const r = buildEmbedUrl({}, ingress);
+  assert.equal(r.ok, true);
+  assert.equal(r.ingress, true);
+  assert.equal(r.mixed, false);
+  const u = new URL(r.url);
+  assert.equal(u.origin, 'https://ha.example.com');
+  assert.equal(u.pathname, `/api/hassio_ingress/${TOKEN}`);
+  assert.deepEqual(params(r.url), { embed: '1' });
+  const plain = buildEmbedUrl(
+    {},
+    { ...ingress, origin: 'http://ha.local:8123', pageProtocol: 'http:' },
+  );
+  assert.equal(new URL(plain.url).origin, 'http://ha.local:8123');
+  assert.equal(plain.mixed, false);
+});
+
+test('every kind of card works under the ingress path: mobile, room, plan, theme', () => {
+  const mobile = buildEmbedUrl({ dashboard: 'mobile:3' }, { ...ingress, dark: true });
+  const m = new URL(mobile.url);
+  assert.equal(m.pathname, `/api/hassio_ingress/${TOKEN}/m/3`);
+  assert.deepEqual(params(mobile.url), { embed: '1', theme: 'dark' });
+  assert.equal(mobile.interactive, true);
+  const room = buildEmbedUrl({ view: 'room:Kitchen', plan: 2 }, ingress);
+  assert.deepEqual(params(room.url), { embed: '1', view: 'room:Kitchen', plan: '2' });
+  assert.equal(room.ingress, true);
+});
+
+test('a trailing slash on the ingress path does not double up', () => {
+  const r = buildEmbedUrl(
+    { dashboard: 'mobile:3' },
+    { ...ingress, defaultUrl: `/api/hassio_ingress/${TOKEN}/` },
+  );
+  assert.equal(new URL(r.url).pathname, `/api/hassio_ingress/${TOKEN}/m/3`);
+});
+
+test("the card's own url still overrides the ingress path, and is not an ingress address", () => {
+  const r = buildEmbedUrl({ url: 'https://doshy.example.com' }, ingress);
+  assert.equal(new URL(r.url).origin, 'https://doshy.example.com');
+  assert.equal(r.ingress, false);
+});
+
+test('a direct http address on an https page is still mixed content (the fallback the card shows a note for)', () => {
+  const r = buildEmbedUrl(
+    {},
+    {
+      defaultUrl: 'http://doshy.local:3000',
+      origin: 'https://ha.example.com',
+      pageProtocol: 'https:',
+    },
+  );
+  assert.equal(r.mixed, true);
+  assert.equal(r.ingress, false);
+});
+
+test('only the exact ingress shape is a relative base: nothing else relative, no host, no traversal', () => {
+  for (const defaultUrl of [
+    '/',
+    '/other',
+    '/api/hassio_ingress/',
+    '/api/hassio_ingress/a/b',
+    '/api/hassio_ingress/a b',
+    '/api/hassio_ingress/..',
+    '/api/hassio_ingress/a/../b',
+    '//evil.example/api/hassio_ingress/abc',
+    '/api/hassio_ingress/abc?x=1',
+    `/api/hassio_ingress/${'a'.repeat(129)}`,
+  ])
+    assert.equal(buildEmbedUrl({}, { ...ingress, defaultUrl }).ok, false, defaultUrl);
+});
+
+test('an ingress path needs a page origin to resolve against', () => {
+  assert.equal(buildEmbedUrl({}, { ...ingress, origin: undefined }).ok, false);
+  assert.equal(buildEmbedUrl({}, { ...ingress, origin: 'null' }).ok, false);
+  assert.equal(buildEmbedUrl({}, { ...ingress, origin: '/api/hassio_ingress/x' }).ok, false);
+});
+
+test("what Home Assistant answers when it cannot serve an ingress page is explained, anything else is Doshy's own page", () => {
+  assert.match(ingressProblem('401: Unauthorized').head, /session/);
+  assert.match(ingressProblem(' 403: Forbidden\n').head, /administrators/);
+  assert.match(ingressProblem('502: Bad Gateway').head, /not running/);
+  assert.match(ingressProblem('503: Service Unavailable').text, /Start the Doshy add-on/);
+  for (const text of [
+    '',
+    null,
+    undefined,
+    'Doshy',
+    '404: Not Found',
+    'Error 401: x',
+    '<h1>401: x</h1>',
+  ])
+    assert.equal(ingressProblem(text), null, String(text));
 });

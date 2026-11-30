@@ -1,6 +1,7 @@
 // doshy-card: the Doshy 3D home, or one of its mobile dashboards, as a Lovelace card. Plain JavaScript, no build step. The Doshy integration serves this file and
 // adds it to every dashboard, so a card only needs `type: custom:doshy-card` (docs/lovelace-card.md).
-import { buildEmbedUrl, normalizeHeight } from "./doshy-card-url.js";
+import { buildEmbedUrl, ingressProblem, normalizeHeight } from "./doshy-card-url.js";
+import { doshyIngress } from "./doshy-ingress.js"; // also what makes Home Assistant load the ingress session keeper on every page (this file is added to every page)
 
 const DOCS_URL = "https://github.com/voicub/Doshy/blob/main/docs/lovelace-card.md";
 const DOSHY_SILENT_MS = 15000; // no load event after this long: say so instead of showing an empty box
@@ -18,12 +19,21 @@ const STYLE = `
   .skeleton { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--divider-color, rgba(127,127,127,.25)) 50%, transparent 70%) 0 0 / 200% 100%; opacity: .5; animation: sweep 1.6s linear infinite; }
   @keyframes sweep { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } iframe { transition: none; } }
-  .note { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; box-sizing: border-box; overflow: auto; color: var(--primary-text-color); font-size: 14px; line-height: 1.4; }
+  .note { position: absolute; inset: 0; background: var(--ha-card-background, var(--card-background-color, #111)); display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; box-sizing: border-box; overflow: auto; color: var(--primary-text-color); font-size: 14px; line-height: 1.4; }
   .note.problem { color: var(--warning-color, #b45309); }
   .note strong { display: block; color: var(--primary-text-color); }
   .note a { color: var(--primary-color); }
   .note code { word-break: break-all; }
 `;
+
+/** The text of a frame's page when it can be read (the same origin), else "". */
+function readFrameText(iframe) {
+  try {
+    return iframe.contentDocument?.body?.textContent ?? "";
+  } catch {
+    return "";
+  }
+}
 
 /** The card shows a mobile dashboard (`dashboard: mobile:<id>`): a tall column of cards that taps are meant for. */
 const isMobile = (config) => typeof config?.dashboard === "string" && config.dashboard.trim().startsWith("mobile:");
@@ -42,6 +52,7 @@ class DoshyCard extends HTMLElement {
     if (!config || typeof config !== "object") throw new Error("The card needs settings (or just type: custom:doshy-card).");
     this._config = config;
     this._key = undefined;
+    this._ingressFailed = false;
     this._update();
   }
 
@@ -74,19 +85,28 @@ class DoshyCard extends HTMLElement {
   _update() {
     if (!this._config || !this._hass || !this.isConnected) return;
     if (!this._config.url && this._defaultUrl === undefined) return this._askAddress();
-    const result = buildEmbedUrl(this._config, { defaultUrl: this._defaultUrl, dark: this._hass.themes?.darkMode, pageProtocol: location.protocol });
+    // Doshy as an add-on is opened through Home Assistant (ingress); when no session can be made the card falls back to the address the integration was set up with
+    const defaultUrl = this._ingressFailed && this._direct ? this._direct : this._defaultUrl;
+    const result = buildEmbedUrl(this._config, { defaultUrl, dark: this._hass.themes?.darkMode, pageProtocol: location.protocol, origin: location.origin });
     const key = JSON.stringify([result, this._config.title, this._config.height]);
     if (key === this._key) return; // most hass updates change nothing here: never reload the 3D scene for them
     this._key = key;
     this._render(result);
   }
 
-  /** The address Doshy was set up with in the integration (a websocket command of the integration; it holds nothing secret). */
+  /**
+   * The address of Doshy from the integration (a websocket command of the integration; it holds nothing secret): `url` is what the card puts in its frame, which is
+   * Home Assistant's own ingress path when Doshy is an add-on (`ingress: true`, with the add-on's `slug`), `direct` Doshy's own address.
+   */
   _askAddress() {
     if (this._asking) return;
     this._asking = true;
     this._hass.callWS({ type: "doshy/config" }).then(
-      (r) => (this._defaultUrl = typeof r?.url === "string" ? r.url : null),
+      (r) => {
+        this._defaultUrl = typeof r?.url === "string" ? r.url : null;
+        this._direct = r?.ingress === true && typeof r.direct === "string" ? r.direct : null;
+        this._slug = typeof r?.slug === "string" ? r.slug : undefined;
+      },
       () => (this._defaultUrl = null), // the integration is not installed: the card needs its own url
     ).finally(() => {
       this._asking = false;
@@ -96,6 +116,7 @@ class DoshyCard extends HTMLElement {
 
   _render(result) {
     clearTimeout(this._timer);
+    this._renders = (this._renders ?? 0) + 1; // a render that waits for the ingress session is dropped when a newer one has started
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
     const card = document.createElement("ha-card");
     if (this._config.title) card.setAttribute("header", String(this._config.title));
@@ -122,15 +143,37 @@ class DoshyCard extends HTMLElement {
     frame.append(iframe, skeleton);
     iframe.addEventListener("load", () => {
       clearTimeout(this._timer);
+      // Home Assistant answers an ingress page it cannot serve (no session, add-on stopped, admin only) with a one line text page of the same origin: say what it means
+      const problem = result.ingress ? ingressProblem(readFrameText(iframe)) : null;
+      if (problem) return frame.append(this._note("problem", problem.head, problem.text));
       frame.classList.add("ready");
       frame.querySelector(".note")?.remove();
     });
-    this._timer = setTimeout(() => {
-      if (frame.classList.contains("ready") || !frame.isConnected) return;
-      const origin = new URL(result.url).origin;
-      frame.append(this._note("problem", `Doshy did not answer at ${origin}`, "Check that Doshy is running and that this device can reach that address."));
-    }, DOSHY_SILENT_MS);
-    iframe.src = result.url;
+    const start = () => {
+      this._timer = setTimeout(() => {
+        if (frame.classList.contains("ready") || !frame.isConnected) return;
+        if (result.ingress) {
+          return frame.append(this._note("problem", "Doshy did not answer through Home Assistant", "Doshy runs as a Home Assistant add-on and is opened through it. Check that the Doshy add-on is running (Settings, Add-ons), then reload the dashboard."));
+        }
+        const origin = new URL(result.url).origin;
+        frame.append(this._note("problem", `Doshy did not answer at ${origin}`, "Check that Doshy is running and that this device can reach that address."));
+      }, DOSHY_SILENT_MS);
+      iframe.src = result.url;
+    };
+    if (!result.ingress) return start();
+
+    // An ingress page is refused without the ingress session cookie: make sure it exists before the frame loads (a newer render makes this one obsolete)
+    const render = this._renders;
+    doshyIngress.ensure(this._config.url ? undefined : this._slug, this._hass).then((ok) => {
+      if (render !== this._renders || !frame.isConnected) return;
+      if (ok) return start();
+      if (this._direct && !this._config.url) {
+        this._ingressFailed = true; // the old behaviour: Doshy's own address (which an https dashboard may refuse as mixed content, and the card then says so)
+        this._key = undefined;
+        return this._update();
+      }
+      frame.append(this._note("problem", "Doshy could not be opened through Home Assistant", "Home Assistant did not give this browser a session for the Doshy add-on. Reload the dashboard. If it stays like this, open the Doshy add-on from the sidebar once."));
+    });
   }
 
   _note(kind, head, text) {

@@ -5,6 +5,7 @@ import json
 import pathlib
 import sys
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 HERE = pathlib.Path(__file__).parents[1] / "custom_components" / "doshy"
 
@@ -186,6 +187,93 @@ class Panels(unittest.TestCase):
 
     def test_card_choices_list_mobile_dashboards_only(self):
         self.assertEqual(d.card_choices(index()), [{"value": "mobile:3", "label": "Kids"}, {"value": "mobile:4", "label": "Lights"}])
+
+
+TOKEN = "abcdef0123456789abcdef0123456789"
+ING = d.IngressInfo(f"/api/hassio_ingress/{TOKEN}", "a0b1c2d3_doshy")
+
+
+class Ingress(unittest.TestCase):
+    def test_index_without_the_field_has_no_ingress(self):  # an older Doshy, or Doshy outside the add-on
+        self.assertIsNone(index().ingress)
+
+    def test_index_with_the_field(self):
+        got = index(ingress=ING.path, addonSlug=ING.slug)
+        self.assertEqual(got.ingress, ING)
+        self.assertEqual(len(got.dashboards), 4)  # the rest of the answer is read as before
+
+    def test_slug_is_optional_and_bad_slugs_are_dropped(self):
+        self.assertEqual(index(ingress=ING.path).ingress, d.IngressInfo(ING.path, None))
+        self.assertEqual(index(ingress=ING.path, addonSlug="bad slug").ingress, d.IngressInfo(ING.path, None))
+        self.assertEqual(index(ingress=ING.path, addonSlug=7).ingress, d.IngressInfo(ING.path, None))
+
+    def test_anything_that_is_not_an_ingress_path_is_ignored(self):
+        for bad in (None, "", 7, ING.path + "/", ING.path + "\n", "https://evil.example" + ING.path, "//evil.example" + ING.path, "/api/hassio_ingress/", "/api/hassio_ingress/a/b", "/api/hassio_ingress/a b", "/api/hassio_ingress/../x", "/x/abc"):
+            with self.subTest(bad=bad):
+                self.assertIsNone(index(ingress=bad).ingress)
+
+    def test_bridge_path_is_under_the_served_card_folder(self):
+        self.assertEqual(d.BRIDGE_PATH, f"{const.CARD_URL_BASE}/open.html")
+
+    def test_frame_url_without_ingress_is_doshys_own_address(self):
+        self.assertEqual(d.frame_url(BASE, None), BASE)
+        self.assertEqual(d.frame_url(BASE, None, "/m/3?embed=1"), f"{BASE}/m/3?embed=1")
+
+    def test_frame_url_with_ingress_goes_through_the_bridge_page(self):
+        self.assertEqual(d.frame_url(BASE, ING), f"{d.BRIDGE_PATH}?to=%2Fapi%2Fhassio_ingress%2F{TOKEN}%2F")
+        got = d.frame_url(BASE, ING, d.dashboard_url("", "mobile", 3))
+        self.assertEqual(got, f"{d.BRIDGE_PATH}?to=%2Fapi%2Fhassio_ingress%2F{TOKEN}%2Fm%2F3%3Fembed%3D1")
+        self.assertEqual(parse_qs(urlsplit(got).query)["to"], [f"{ING.path}/m/3?embed=1"])
+        self.assertNotIn(BASE, got)  # the browser never sees the direct address
+
+    def test_panel_specs_use_the_bridge_only_with_ingress(self):
+        direct = {s.url_path: s.url for s in d.build_panel_specs(BASE, Panels.SAVED, index())}
+        through = {s.url_path: s.url for s in d.build_panel_specs(BASE, Panels.SAVED, index(), ING)}
+        self.assertEqual(direct, {"doshy-m3": f"{BASE}/m/3?embed=1", "doshy-p2": f"{BASE}/?plan=2"})
+        self.assertEqual(set(through), set(direct))
+        self.assertEqual(parse_qs(urlsplit(through["doshy-m3"]).query)["to"], [f"{ING.path}/m/3?embed=1"])
+        self.assertEqual(parse_qs(urlsplit(through["doshy-p2"]).query)["to"], [f"{ING.path}/?plan=2"])
+        self.assertTrue(all(url.startswith(d.BRIDGE_PATH) for url in through.values()))
+
+    def test_gaining_ingress_changes_every_panel_once_and_nothing_flaps_after(self):
+        before = {s.url_path: s for s in d.build_panel_specs(BASE, Panels.SAVED, index())}
+        after = d.build_panel_specs(BASE, Panels.SAVED, index(), ING)
+        diff = d.diff_panels(before, after)
+        self.assertEqual({s.url_path for s in diff.upsert}, set(before))
+        self.assertEqual(diff.remove, ())  # replaced in place: no panel removed and added again
+        again = d.diff_panels({s.url_path: s for s in after}, d.build_panel_specs(BASE, Panels.SAVED, index(), ING))
+        self.assertEqual(again, d.PanelDiff((), ()))
+
+    def test_config_answer_for_the_card(self):
+        self.assertEqual(d.config_answer(BASE, None), {"url": BASE, "ingress": False, "direct": BASE, "slug": None})
+        self.assertEqual(d.config_answer(BASE, ING), {"url": ING.path, "ingress": True, "direct": BASE, "slug": ING.slug})
+
+    def test_a_blip_does_not_drop_the_kept_address_but_two_answers_in_a_row_do(self):
+        kept, misses = d.next_ingress(ING, None, 0)
+        self.assertEqual((kept, misses), (ING, 1))
+        kept, misses = d.next_ingress(kept, ING, misses)  # it came back: the count starts again
+        self.assertEqual((kept, misses), (ING, 0))
+        kept, misses = d.next_ingress(kept, None, misses)
+        kept, misses = d.next_ingress(kept, None, misses)
+        self.assertEqual((kept, misses), (None, 0))
+
+    def test_next_ingress_takes_a_new_or_changed_address_at_once(self):
+        other = d.IngressInfo("/api/hassio_ingress/zzzz", None)
+        self.assertEqual(d.next_ingress(None, ING, 0), (ING, 0))
+        self.assertEqual(d.next_ingress(ING, other, 1), (other, 0))
+        self.assertEqual(d.next_ingress(None, None, 0), (None, 0))
+
+    def test_kept_record_round_trips_and_belongs_to_one_address(self):
+        record = d.ingress_record(BASE, ING)
+        self.assertEqual(d.ingress_from_record(record, BASE), ING)
+        self.assertIsNone(d.ingress_from_record(record, "http://other:3000"))  # after Reconfigure
+        self.assertIsNone(d.ingress_from_record(d.ingress_record(BASE, None), BASE))
+        for junk in (None, "x", 3, [], {"url": BASE}, {"url": BASE, "path": "/etc/passwd"}):
+            with self.subTest(junk=junk):
+                self.assertIsNone(d.ingress_from_record(junk, BASE))
+
+    def test_option_name_matches_the_options_form(self):
+        self.assertEqual(const.CONF_USE_INGRESS, "use_ingress")
 
 
 if __name__ == "__main__":

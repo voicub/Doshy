@@ -14,7 +14,7 @@ src/features/<feature>/
   presentation/  React components (kebab-case.tsx, PascalCase export; *.screen.tsx, *.modal.tsx, *.form.tsx, *.sheet.tsx) + colocated .css
 src/core/        cross-cutting code, never importing a feature
   di/            container.ts (browser safe), container.server.ts (server) and the runtimes (document-sync.runtime.ts)
-  services/      db (connection, migrations, settings, backup), http (handle, refuse, reply, bounded bodies), home-assistant, logger
+  services/      db (connection, migrations, settings, backup), http (handle, refuse, reply, bounded bodies), home-assistant, supervisor (the add-on's ingress address, for /api/index), logger
   lib/ utils/    theme, quality, viewport, display, frame pacing; guards, math, caches, small helpers
   hooks/         use-*.ts hooks shared by several features
   components/ui/ UI primitives (HudPanel, Segmented, TipLayer, Sheet, ...)

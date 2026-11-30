@@ -21,6 +21,8 @@ CONF_TITLE = "title"
 CONF_ICON = "icon"
 CONF_SHOW_IN_SIDEBAR = "show_in_sidebar"
 CONF_REQUIRE_ADMIN = "require_admin"
+# Doshy as a Home Assistant add-on is opened through Home Assistant (ingress: same origin, so https works) unless this is switched off. Default on.
+CONF_USE_INGRESS = "use_ingress"
 # The extra sidebar panels: key ("m3" mobile dashboard 3, "p2" 3D plan 2) -> that panel's settings (dashboards.py)
 CONF_DASHBOARDS = "dashboards"
 

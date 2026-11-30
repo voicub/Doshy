@@ -10,6 +10,15 @@ const MAX_RATIO_PART = 1000;
 const DEFAULT_RATIO = "16 / 9";
 const DEFAULT_MOBILE_PX = 560; // a mobile dashboard is a tall column of cards, not a wide picture
 const MOBILE_ID = /^mobile:([1-9]\d{0,8})$/;
+// Doshy as a Home Assistant add-on is served by Home Assistant at this path, on the page's own origin (ingress, docs/home-assistant.md): the only relative base accepted.
+const INGRESS_BASE = /^\/api\/hassio_ingress\/[A-Za-z0-9_-]{1,128}\/?$/;
+// What Home Assistant and its Supervisor answer, as plain text, when an ingress page cannot be served (aiohttp's `<status>: <reason>`).
+const INGRESS_ERRORS = {
+  401: ["Home Assistant did not accept this browser's session for Doshy", "Reload the dashboard. If it stays like this, open the Doshy add-on from the sidebar once."],
+  403: ["Doshy is for administrators only in Home Assistant", "The Doshy add-on is set to open for administrators only. Use another account, or change that on the add-on page."],
+  502: ["Doshy is not running", "Start the Doshy add-on (Settings, Add-ons) and reload the dashboard."],
+  503: ["Doshy is not running", "Start the Doshy add-on (Settings, Add-ons) and reload the dashboard."],
+};
 
 const fail = (field, reason) => ({ ok: false, field, reason });
 
@@ -65,30 +74,43 @@ export function mixedContent(pageProtocol, url) {
   }
 }
 
-function parseAddress(raw) {
+/** The address as `{ address: URL, ingress: boolean }`, or null. `origin` is the page's own: an ingress path (`/api/hassio_ingress/<token>`) is resolved against it. */
+function parseAddress(raw, origin) {
   if (typeof raw !== "string" || !raw.trim()) return null;
+  const text = raw.trim();
   try {
-    const u = new URL(raw.trim());
+    if (INGRESS_BASE.test(text)) {
+      const page = parseAddress(origin); // the page's own origin, which must itself be a plain http(s) address
+      return page && !page.ingress ? { address: new URL(text, page.address), ingress: true } : null;
+    }
+    const u = new URL(text);
     // a login inside the address would be handed to every browser that opens the dashboard
-    return (u.protocol === "http:" || u.protocol === "https:") && !u.username && !u.password ? u : null;
+    return (u.protocol === "http:" || u.protocol === "https:") && !u.username && !u.password ? { address: u, ingress: false } : null;
   } catch {
     return null;
   }
+}
+
+/** For a frame of an ingress page that Home Assistant could not serve: `{ head, text }` to show instead, or null when the page's text is not such an error. */
+export function ingressProblem(bodyText) {
+  const m = /^(401|403|502|503): /.exec(String(bodyText ?? "").trim());
+  return m ? { head: INGRESS_ERRORS[m[1]][0], text: INGRESS_ERRORS[m[1]][1] } : null;
 }
 
 /**
  * The address for the iframe, or the reason there is none.
  * `config`: the card's YAML (`url`, `dashboard`, `plan`, `view`, `kiosk`, `interactive`, `theme`, `height`; see docs/lovelace-card.md).
  * `defaultUrl`: the address the integration is set up with. `dark`: whether Home Assistant is in a dark theme (undefined: unknown).
- * `pageProtocol`: `location.protocol` of the page the card is on.
- * Returns `{ ok: true, url, mixed, mobile, interactive }` (`mobile`: it is a mobile dashboard, which taps are meant for: `interactive` is then true unless the card says false) or `{ ok: false, field, reason }` (reason in plain English, for the card to show).
+ * `pageProtocol`: `location.protocol` of the page the card is on. `origin`: `location.origin`, which an ingress path (the integration's answer when Doshy is an add-on) is resolved against.
+ * Returns `{ ok: true, url, mixed, mobile, interactive, ingress }` (`ingress`: the address is Home Assistant's own, so the browser needs an ingress session before the frame loads; `mobile`: it is a mobile dashboard, which taps are meant for: `interactive` is then true unless the card says false) or `{ ok: false, field, reason }` (reason in plain English, for the card to show).
  */
-export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
+export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin } = {}) {
   const c = config && typeof config === "object" ? config : {};
   const rawUrl = c.url === undefined || c.url === "" ? defaultUrl : c.url;
   if (rawUrl === undefined || rawUrl === null || rawUrl === "") return fail("url", "No Doshy address yet. Set up the Doshy integration, or give the card a url.");
-  const address = parseAddress(rawUrl);
-  if (!address) return fail("url", "The Doshy address must start with http:// or https:// and must not contain a user name or password.");
+  const parsed = parseAddress(rawUrl, origin);
+  if (!parsed) return fail("url", "The Doshy address must start with http:// or https:// and must not contain a user name or password.");
+  const { address, ingress } = parsed;
 
   const dashboard = parseDashboard(c.dashboard);
   if (dashboard === undefined) return fail("dashboard", "The dashboard must be 3d or mobile:<number>, the number of a mobile dashboard in Doshy (the editor lists them).");
@@ -106,7 +128,7 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
     if (c.kiosk !== false) address.searchParams.set("embed", "1");
     if (wanted !== null) address.searchParams.set("theme", wanted);
     const url = address.toString();
-    return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: true, interactive: c.interactive !== false };
+    return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: true, interactive: c.interactive !== false, ingress };
   }
 
   const plan = c.plan === undefined || c.plan === null || c.plan === "" ? null : String(c.plan);
@@ -125,5 +147,5 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol } = {}) {
   if (plan !== null) address.searchParams.set("plan", plan);
   if (wanted !== null) address.searchParams.set("theme", wanted);
   const url = address.toString();
-  return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: false, interactive: c.interactive === true };
+  return { ok: true, url, mixed: mixedContent(pageProtocol, url), mobile: false, interactive: c.interactive === true, ingress };
 }

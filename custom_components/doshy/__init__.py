@@ -1,4 +1,6 @@
-"""Doshy: sidebar panels that show Doshy inside Home Assistant (the main entry, plus one per Doshy dashboard the owner chose), and a Lovelace card (doshy-card)."""
+"""Doshy: sidebar panels that show Doshy inside Home Assistant (the main entry, plus one per Doshy dashboard the owner chose), and a Lovelace card (doshy-card).
+
+When Doshy runs as a Home Assistant add-on the browser reaches it through Home Assistant (ingress), so https works; the integration itself always calls Doshy at the configured address."""
 
 from __future__ import annotations
 
@@ -9,12 +11,7 @@ from typing import Any
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
-from homeassistant.components.frontend import (
-    add_extra_js_url,
-    async_register_built_in_panel,
-    async_remove_panel,
-    remove_extra_js_url,
-)
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_URL
@@ -27,21 +24,13 @@ from homeassistant.loader import async_get_integration
 from .const import (
     CARD_MODULE,
     CARD_URL_BASE,
-    CONF_DASHBOARDS,
-    CONF_ICON,
-    CONF_REQUIRE_ADMIN,
-    CONF_SHOW_IN_SIDEBAR,
-    CONF_TITLE,
-    DEFAULT_ICON,
-    DEFAULT_TITLE,
     DOMAIN,
-    PANEL_URL_PATH,
     REFRESH_MINUTES,
     SERVICE_REFRESH,
     WS_CONFIG,
     WS_INDEX,
 )
-from .dashboards import DoshyIndexError, card_choices
+from .dashboards import DoshyIndexError, card_choices, config_answer
 from .panels import PanelSync, async_fetch_index
 
 type DoshyConfigEntry = ConfigEntry[PanelSync]
@@ -77,12 +66,14 @@ async def _refresh_dashboards(call: ServiceCall) -> None:
 @callback
 @websocket_api.websocket_command({vol.Required("type"): WS_CONFIG})
 def _ws_config(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """The address Doshy was set up with: what the card shows when it has no url of its own. The sidebar panel's config holds the same address."""
+    """What the card shows when it has no url of its own: the Doshy address (with the ingress path in its place when Doshy is an add-on, see ``config_answer``). It holds nothing secret."""
     entries = hass.config_entries.async_entries(DOMAIN)
     if not entries:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Doshy is not set up")
         return
-    connection.send_result(msg["id"], {"url": entries[0].data[CONF_URL]})
+    entry = entries[0]
+    ingress = entry.runtime_data.ingress if entry.state is ConfigEntryState.LOADED else None
+    connection.send_result(msg["id"], config_answer(entry.data[CONF_URL], ingress))
 
 
 @websocket_api.require_admin
@@ -109,24 +100,14 @@ def _card_module_url(version: object) -> str:
 
 async def async_setup_entry(hass: HomeAssistant, entry: DoshyConfigEntry) -> bool:
     """Register the sidebar panels and the card. Changing the options reloads the entry (OptionsFlowWithReload), which registers them again."""
-    options = entry.options
-    async_register_built_in_panel(
-        hass,
-        "iframe",  # the frontend's built-in panel that shows a web page: the same one panel_iframe used
-        sidebar_title=options.get(CONF_TITLE, DEFAULT_TITLE),
-        sidebar_icon=options.get(CONF_ICON, DEFAULT_ICON),
-        frontend_url_path=PANEL_URL_PATH,
-        config={"url": entry.data[CONF_URL]},
-        require_admin=options.get(CONF_REQUIRE_ADMIN, False),
-        show_in_sidebar=options.get(CONF_SHOW_IN_SIDEBAR, True),
-    )
-    # One panel per chosen dashboard. Registered at once from the names saved last time; the live names come from Doshy right after start-up and every REFRESH_MINUTES.
+    # The main panel and one per chosen dashboard. Registered at once from what was saved last time (the names, and the ingress address when Doshy is an add-on);
+    # the live answer comes from Doshy right after start-up and every REFRESH_MINUTES.
     sync = PanelSync(hass, entry)
     entry.runtime_data = sync
+    await sync.async_load()
     sync.apply_saved()
-    if options.get(CONF_DASHBOARDS):
-        entry.async_create_background_task(hass, sync.async_refresh(), f"{DOMAIN} dashboards refresh")
-        entry.async_on_unload(async_track_time_interval(hass, sync.async_refresh, timedelta(minutes=REFRESH_MINUTES), name=f"{DOMAIN} dashboards refresh"))
+    entry.async_create_background_task(hass, sync.async_refresh(), f"{DOMAIN} dashboards refresh")
+    entry.async_on_unload(async_track_time_interval(hass, sync.async_refresh, timedelta(minutes=REFRESH_MINUTES), name=f"{DOMAIN} dashboards refresh"))
     integration = await async_get_integration(hass, DOMAIN)
     add_extra_js_url(hass, _card_module_url(integration.version))  # a set: adding the same address again changes nothing
     return True
@@ -135,7 +116,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: DoshyConfigEntry) -> boo
 async def async_unload_entry(hass: HomeAssistant, entry: DoshyConfigEntry) -> bool:
     """Remove the sidebar panels and the card module (the served files stay until Home Assistant restarts)."""
     entry.runtime_data.remove_all()
-    async_remove_panel(hass, PANEL_URL_PATH)
     integration = await async_get_integration(hass, DOMAIN)
     remove_extra_js_url(hass, _card_module_url(integration.version))
     return True

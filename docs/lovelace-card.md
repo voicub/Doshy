@@ -2,7 +2,7 @@
 
 `doshy-card` shows your Doshy 3D home as a card on any Home Assistant dashboard: the whole house or one room, without menus. It is a custom card that ships with the Doshy integration (HACS), so there is nothing extra to download or register.
 
-It is a frame around Doshy's own page, opened with `?embed=1` (see [Embed mode](#embed-mode-embed1)). Doshy itself has to be running and reachable from the browser that shows the dashboard.
+It is a frame around Doshy's own page, opened with `?embed=1` (see [Embed mode](#embed-mode-embed1)). Doshy itself has to be running and reachable from the browser that shows the dashboard: when Doshy is the Home Assistant add-on the card reaches it through Home Assistant itself (ingress), automatically, so it works over https and Nabu Casa with no open port and no setting (see [With the add-on](#with-the-add-on-ingress)); otherwise it uses the address the integration was set up with.
 
 ## Add the card
 
@@ -14,7 +14,7 @@ It is a frame around Doshy's own page, opened with `?embed=1` (see [Embed mode](
 type: custom:doshy-card
 ```
 
-That already works: it shows the plan your Doshy calls the home plan, at the address you gave the integration.
+That already works: it shows the plan your Doshy calls the home plan, through Home Assistant when Doshy is the add-on, else at the address you gave the integration.
 
 A mobile dashboard on a Lovelace view:
 
@@ -41,7 +41,7 @@ If the card does not appear in the picker, the integration is not loaded (Settin
 
 | Option | Default | What it does |
 |---|---|---|
-| `url` | the address the integration was set up with | Address of Doshy, `http://` or `https://`, no user name or password in it. Set it when the integration is not installed or the dashboard should use another address (for example an `https://` one, see below). |
+| `url` | with the add-on: Home Assistant's ingress path for it; else the address the integration was set up with | Address of Doshy, `http://` or `https://`, no user name or password in it. It overrides everything, ingress included. Set it when the integration is not installed or the dashboard should use another address (for example an `https://` one, see below). The ingress path `/api/hassio_ingress/<token>` is also accepted, relative to the page. |
 | `dashboard` | `3d` | What to show: `3d` (the 3D home, everything below) or `mobile:<id>` (one of your [mobile dashboards](mobile.md), `mobile:3` for the dashboard with number 3). The editor lists the mobile dashboards by name (Home Assistant asks Doshy for them). For a mobile dashboard, `plan` and `view` are ignored, `interactive` defaults to **true** (it is made for taps; `false` makes it view-only), `kiosk: false` keeps its own header, and the default `height` is 560 pixels. |
 | `plan` | the home plan | Which plan to show: the number in the plan's link (**Copy a link that opens this plan** in Doshy ends in `?plan=2`). Letters, digits, `-` and `_` only. See [plans.md](plans.md). |
 | `view` | `3d` | `3d` or `overview`: the whole plan. `room:<name>`: only that room, found by name, upper or lower case does not matter (`room:Living Room`). A name that matches no room shows the whole plan. |
@@ -56,12 +56,17 @@ A wrong value (a plan with spaces, a view that is not `3d`, `overview` or `room:
 ## What the card shows while it works
 
 - A grey shimmer until Doshy has loaded.
-- After 15 seconds without an answer: **Doshy did not answer at <address>**. Check that Doshy runs and that the device showing the dashboard can reach that address (a phone may not resolve `homeassistant.local`, use the IP address).
+- After 15 seconds without an answer: **Doshy did not answer at <address>**. Check that Doshy runs and that the device showing the dashboard can reach that address (a phone may not resolve `homeassistant.local`, use the IP address). Through ingress it says **Doshy did not answer through Home Assistant** and to check the add-on.
+- Through ingress, when Home Assistant answers the frame with an error page: **Doshy is not running** (502 or 503, start the add-on), **Home Assistant did not accept this browser's session for Doshy** (401, reload the dashboard) or **Doshy is for administrators only in Home Assistant** (403).
 - **Mixed content** (see below) is explained in the card instead of showing a blank frame.
+
+## With the add-on (ingress)
+
+When Doshy runs as the Home Assistant add-on, the integration learns the add-on's ingress path from Doshy (`/api/index`) and the card shows Doshy at `https://<your Home Assistant>/api/hassio_ingress/<token>/...`: the same origin as the dashboard, so no mixed content, no open port, no proxy. Nothing to set: update the add-on (0.4.1 or newer) and the integration (HACS, then restart Home Assistant), reload the dashboard. Before the frame loads the card makes sure the browser has the **ingress session** cookie that Home Assistant requires for ingress pages (Home Assistant only creates it for its own add-on panels), keeps it fresh while the dashboard is open, and falls back to the address you gave the integration when it cannot get one. Details: [home-assistant.md](home-assistant.md), "The ingress session". The switch **Open Doshy through Home Assistant when it runs as an add-on** (Configure > The main Doshy entry, default on) turns it off, and `url:` in the card overrides it.
 
 ## https and http
 
-A browser refuses to show an `http` page inside an `https` page. If you open Home Assistant over `https` (Nabu Casa, a reverse proxy) and Doshy is at `http://...:3000`, the card cannot show it and says so. Either:
+This section is for a Doshy that is not the add-on (Docker on another machine, Container and Core installs), or when the ingress switch is off. A browser refuses to show an `http` page inside an `https` page. If you open Home Assistant over `https` (Nabu Casa, a reverse proxy) and Doshy is at `http://...:3000`, the card cannot show it and says so. Either:
 
 - serve Doshy over `https` too (a reverse proxy in front of port 3000) and give the card that address in `url` (or change the integration's address with **Reconfigure**), or
 - open the dashboard over `http`.
@@ -92,7 +97,7 @@ What embed mode does and does not do:
 
 ## How it works
 
-The integration serves `custom_components/doshy/www/` at `/doshy-card/` (no login is needed for those files, they hold no data) and adds `doshy-card.js?v=<version>` to every dashboard as a module, the same thing a Lovelace resource does, with no user step. The card asks the integration for its address with the websocket command `doshy/config`, which returns only the address that the sidebar panel already carries. The editor's mobile-dashboard picker uses a second command, `doshy/index` (administrators only): the integration asks Doshy's `/api/index` and returns only `{ mobile: [{ value: "mobile:<id>", label: <name> }] }`, because the browser may not be allowed to ask Doshy itself. Without the integration, or when Doshy does not answer, the picker offers the 3D home and lets you type `mobile:<id>`. The address-building rules live in `www/doshy-card-url.js`; the editor is `www/doshy-card-editor.js` and loads only when you edit the card.
+The integration serves `custom_components/doshy/www/` at `/doshy-card/` (no login is needed for those files, they hold no data) and adds `doshy-card.js?v=<version>` to every dashboard as a module, the same thing a Lovelace resource does, with no user step. The card asks the integration for its address with the websocket command `doshy/config`, which returns only `{ url, ingress, direct, slug }`: `url` is what the card puts in its frame (the ingress path when Doshy is the add-on and `ingress` is true, else the address the integration was set up with), `direct` that address in any case (the fallback), `slug` the add-on's id (needed to ask Home Assistant for an ingress session). Nothing secret: the same addresses the sidebar panels carry. The editor's mobile-dashboard picker uses a second command, `doshy/index` (administrators only): the integration asks Doshy's `/api/index` and returns only `{ mobile: [{ value: "mobile:<id>", label: <name> }] }`, because the browser may not be allowed to ask Doshy itself. Without the integration, or when Doshy does not answer, the picker offers the 3D home and lets you type `mobile:<id>`. The address-building rules live in `www/doshy-card-url.js`; the editor is `www/doshy-card-editor.js` and loads only when you edit the card.
 
 Reloading the integration (changing its options) re-adds the module and does not register the file path twice; Home Assistant cannot unregister a path, so the files stay served until the next restart even if you remove the integration.
 
@@ -101,5 +106,6 @@ Reloading the integration (changing its options) re-adds the module and does not
 - The address rules (address checks, `dashboard` choice, plan, view, height, theme, mixed content) and the embed address parsing have unit tests (`npm test`).
 - The Python files compile (`python3 -m py_compile custom_components/doshy/*.py`).
 - Registration follows the current Home Assistant source (`async_register_static_paths`, `add_extra_js_url`, a websocket command).
+- Through ingress the card was run in headless Chrome over https against the ingress simulator (`scripts/ingress-simulator.mjs --sessions`, see [home-assistant.md](home-assistant.md)): 3D home, room view and `dashboard: mobile:<id>` rendered, the session cookie was made first, a refusing Home Assistant fell back to the direct address with the mixed content message, a stopped add-on showed "Doshy is not running". The address rules for the ingress path, the error page texts and the session keeper have unit tests (`scripts/doshy-card.test.mjs`, `scripts/doshy-ingress-session.test.mjs`).
 
-Not verified: the card has not been run in a real Home Assistant, and embed mode has not been driven in a browser by the author of this page. The editor's form (including the mobile-dashboard picker and the `doshy/index` command), the picker entry, the card's behaviour in the masonry and sections layouts, the mixed-content message and the 15-second message are written from the frontend's documented behaviour. If something is off, please report it with your Home Assistant version and dashboard layout.
+Not verified: the card has not been run in a real Home Assistant (nor through a real Supervisor's ingress, Nabu Casa or a phone), and embed mode has not been driven in a browser by the author of this page. The editor's form (including the mobile-dashboard picker and the `doshy/index` command), the picker entry, the card's behaviour in the masonry and sections layouts, the mixed-content message and the 15-second message are written from the frontend's documented behaviour. If something is off, please report it with your Home Assistant version and dashboard layout.
