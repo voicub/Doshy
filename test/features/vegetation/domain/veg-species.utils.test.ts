@@ -12,6 +12,11 @@ import golden from './veg-species.golden.json';
 
 const ATTRIBUTES = ['position', 'normal', 'uv', 'color', 'aPart', 'aCenter'] as const;
 
+/** Math.sin, pow and the like differ in the last bits between V8 builds and CPUs (Node 24 on x64 against Node 26 on arm64), so floats are pinned on a 1e-4 grid: far coarser than that noise, far finer than a plant shows. */
+const GRID = 1e4;
+const quantised = (array: Float32Array) =>
+  Float64Array.from(array, (v) => Math.round(v * GRID) / GRID + 0);
+
 /** One digest for every geometry a species can produce (variants, both distances, every foliage level). */
 function digestOf(species: Species): string {
   const hash = createHash('sha1');
@@ -20,8 +25,8 @@ function digestOf(species: Species): string {
       for (const level of LEVELS) {
         const geometry = buildVegetation(species, variant, lod, level);
         for (const name of ATTRIBUTES) {
-          const array = geometry.getAttribute(name).array as Float32Array;
-          hash.update(Buffer.from(array.buffer, array.byteOffset, array.byteLength));
+          const values = quantised(geometry.getAttribute(name).array as Float32Array);
+          hash.update(Buffer.from(values.buffer));
         }
         const index = geometry.index!.array as Uint32Array;
         hash.update(Buffer.from(index.buffer, index.byteOffset, index.byteLength));
