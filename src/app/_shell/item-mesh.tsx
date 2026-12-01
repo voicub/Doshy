@@ -45,7 +45,7 @@ import { useCutaway } from '@/features/scene3d/application/use-level';
 import {
   useAutoCut,
   useSquash,
-  useWallPieceCut,
+  useWallPieceGone,
 } from '@/features/scene3d/application/facing-state.store';
 import { useModelNode } from '@/features/scene3d/presentation/model-mesh';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
@@ -308,10 +308,10 @@ export default memo(function ItemMesh({ item }: { item: Item }) {
   const iso = useIsoZone(); // Room mode: other rooms' furniture sinks away; the isolated room's wall pieces all show, so every device in it can be seen and touched
   const rooms = useRef<Group>(null);
   useIsoSink(rooms, useIsoItemGone(item.id), !!def && emitsLight(item.entity, def, item.kind)); // a lamp's group stays in the scene (flat): a hidden light would recompile every material
-  const wallCut = useWallPieceCut(item, !!def?.wall); // Cut-away off: a piece hangs on its wall, so it goes while that wall is cut
+  const wallGone = useWallPieceGone(item, !!def?.wall, cutaway); // a piece hangs on its wall, so it goes while that wall is cut (Cut-away All, or the automatic cut), unless a device on the wall holds it up (the wall never lowers)
   const pillarCut = useAutoCut(def?.pillar ? item.id : undefined) === 'cut'; // Cut-away off: a pillar on the camera's side of the building is lowered
   if (!def || outOfSeason) return null;
-  if ((cutaway || wallCut) && def.wall && !edit && !iso)
+  if (wallGone && def.wall && !edit && !iso)
     return def.cat === 'Sensors' ? <SensorStub item={item} /> : null; // the wall's piece goes with the wall; a sensor keeps its badge
   // stairs stay whole (you need to see where they lead); other solid parts are cut down with Cut-away on; pillars ease in PillarSquash instead
   const inner = (

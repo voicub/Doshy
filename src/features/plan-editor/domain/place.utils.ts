@@ -9,6 +9,7 @@ import {
   type Placement,
   type Settled,
 } from './placement.utils';
+import { perchElev } from './perch.utils';
 import type { Item, Plan, Pt, Wall } from '@/features/plans/domain/plan.model';
 
 export const fp = (it: Pick<Item, 'x' | 'y' | 'w' | 'd' | 'rot'>): Footprint => ({
@@ -76,7 +77,11 @@ export function ghostAt(
   const free = settleItem(from, p, walls, cls, false);
   const settled = settleItem(from, p, walls, cls, snap);
   const blocked = Math.hypot(free.x - p.x, free.y - p.y) > 0.01;
-  if (!def.family) return { ...settled, blocked };
+  if (!def.family) {
+    // a piece that perches (a hob, a pillow, a printer) lands on the top of whatever is under it; Alt keeps it on the floor
+    const elev = def.perch && snap ? perchElev(plan, levelId, settled) : null;
+    return { ...settled, blocked, ...(elev ? { elev } : {}) };
+  }
   const elev = MODULE_MOUNT_H;
   if (!snap) return { ...settled, blocked, elev };
   const m = snapModuleItem(def, { ...settled, elev }, def.family, plan, levelId, undefined);

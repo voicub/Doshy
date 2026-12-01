@@ -18,6 +18,7 @@ import {
   ZOOM_OUT,
 } from '@/features/scene3d/domain/declutter-marker.constants';
 import { wallSlabs } from '@/features/scene3d/domain/wall-slabs.utils';
+import { deviceWalls } from '@/features/scene3d/domain/wall-facing.utils';
 import { clusterEls, entries, layerOf, ui, type Entry } from './declutter-markers.registry';
 import { showLayout } from './declutter-dom.utils';
 import { gatherAnchors, trackSight } from './declutter-gather.utils';
@@ -87,10 +88,11 @@ export default function DeclutterLayer() {
   const cutaway = useStore((s) => s.cutaway);
   const { activeId, visible } = useLevelVisibility();
   const auto = useAutoCuts(activeId, true); // labels hidden behind a wall follow each wall's own state: only the walls that are cut let a label behind them show
+  const held = useStore((s) => (s.view === 'live' ? deviceWalls(s.plan) : undefined)); // a wall that carries a device never lowers, so it keeps hiding what is behind it
   const slabs = useRef<Slab[]>([]);
   slabs.current = useMemo(
-    () => wallSlabs(plan, cutaway, auto, activeId, visible),
-    [plan, cutaway, auto, activeId, visible],
+    () => wallSlabs(plan, cutaway, auto, activeId, visible, held),
+    [plan, cutaway, auto, activeId, visible, held],
   );
   const list = useRef<Entry[]>([]);
   const anchors = useRef<Anchor[]>([]);

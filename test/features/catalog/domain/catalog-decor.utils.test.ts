@@ -16,7 +16,13 @@ const ALLOWED = [
   'Decor',
 ];
 const TOL = 0.03; // metres a part may stick out of its footprint (cushions, handles, tilted backs)
-const entries = Object.entries(DECOR);
+// legacy kinds (composites kept for saved plans and the hidden pieces lifted off them) are guarded by the golden and split tests; these checks are for what the drawer offers
+const entries = Object.entries(DECOR).filter(([, d]) => !d.legacy);
+const derived = new Set(
+  Object.values(CATALOG).flatMap((d) =>
+    d.legacy && d.splitInto ? d.splitInto.map((s) => s.kind) : [],
+  ),
+); // a split keeps the legacy piece's coordinates: its carcass is never lifted onto the floor slab
 
 test('every decor piece has a unique dc_ id, a plain label and one of the furnishing categories', () => {
   const bad: string[] = [];
@@ -91,7 +97,7 @@ test('seating, tables, beds and storage offer a finish the user can recolour', (
 });
 
 test('flat pieces (rugs, mats, strips) rest on the floor slab instead of sinking into it', () => {
-  const flat = entries.filter(([, d]) => d.h <= FLAT_MAX_H);
+  const flat = entries.filter(([id, d]) => d.h <= FLAT_MAX_H && !derived.has(id));
   assert.ok(flat.length >= 10, 'expected the rugs and mats to be flat');
   const buried = flat
     .filter(([, d]) => Math.min(...d.parts.map((p) => p.p[1] - halfExtent(p)[1])) < FLOOR_T - 0.001)

@@ -18,13 +18,15 @@ import {
   BLACK_METAL,
   GLOSS,
 } from './parts-kit.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { HOME_BEDROOM_SPLITS } from './catalog-splits-bedroom.utils';
 
 const WHITE = '#f1f0ec';
 const OAKGREY = '#c4b5a0';
 const CAMEL = '#c19a6b';
 const HALF_PI = Math.PI / 2;
 
-export const HOME_BEDROOM: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   bd_bed: {
     // 160 x 200 cm white frame, camel fleece blanket, grey blanket on the far half
     label: 'Bed 160x200 white frame, camel throw',
@@ -173,3 +175,6 @@ export const HOME_BEDROOM: Record<string, Def> = {
     ],
   },
 };
+
+/** The bed with its bedding baked in is a legacy composite: `catalog-splits-bedroom.utils.ts` derives the empty carcass and the separate items from it. */
+export const HOME_BEDROOM = applySplits(RAW, HOME_BEDROOM_SPLITS);

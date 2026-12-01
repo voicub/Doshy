@@ -1,4 +1,6 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { SEATING_SPLITS } from '@/features/catalog/domain/catalog-splits-living.utils';
 import {
   BIRCH,
   BLACK,
@@ -872,7 +874,7 @@ const gamingChair = (): Def => {
   ]);
 };
 
-export const SEATING: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   // sofas
   dc_sofa_modern_2: sofa(`Sofa, 2-seat ${dims(1.6, 0.9)}`, 1.6, 0.9, 2, {
     ...MODERN,
@@ -997,3 +999,5 @@ export const SEATING: Record<string, Def> = {
   dc_chair_office_executive: executiveChair(),
   dc_chair_office_gaming: gamingChair(),
 };
+
+export const SEATING: Record<string, Def> = applySplits(RAW, SEATING_SPLITS);

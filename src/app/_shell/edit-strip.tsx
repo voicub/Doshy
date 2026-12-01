@@ -1,6 +1,7 @@
 'use client';
 import {
   ArmchairIcon,
+  ArrowsSplitIcon,
   ArrowCounterClockwiseIcon,
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
@@ -25,6 +26,7 @@ import { ImageSquareIcon, SunHorizonIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
+import { canSeparate } from '@/features/plan-editor/domain/split-composite.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -288,6 +290,7 @@ function FurnitureTools({ catalog, onCatalog }: Pick<Props, 'catalog' | 'onCatal
   const tool = useStore((s) => s.tool);
   const setTool = useStore((s) => s.setTool);
   const pass = useEditUi((s) => s.passThrough);
+  const composites = useStore((s) => s.plan.items.some((i) => canSeparate(i.kind))); // legacy pieces with a sink, hob or cushions built in
   return (
     <>
       <Btn
@@ -312,6 +315,13 @@ function FurnitureTools({ catalog, onCatalog }: Pick<Props, 'catalog' | 'onCatal
         active={pass}
         onClick={() => useEditUi.getState().set({ passThrough: !pass })}
       />
+      {composites && (
+        <Btn
+          label="Separate built-in parts in this plan"
+          icon={ArrowsSplitIcon}
+          onClick={() => useStore.getState().separateAllParts()}
+        />
+      )}
     </>
   );
 }

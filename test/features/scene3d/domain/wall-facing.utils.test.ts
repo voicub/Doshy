@@ -1,6 +1,12 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { wallCuts, wallOfItem, type WallCut } from '@/features/scene3d/domain/wall-facing.utils';
+import {
+  deviceWalls,
+  isWallDevice,
+  wallCuts,
+  wallOfItem,
+  type WallCut,
+} from '@/features/scene3d/domain/wall-facing.utils';
 import type { Item, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
 
 const room = (
@@ -260,4 +266,124 @@ test("pillars have hysteresis too, and furniture and other storeys' pillars are 
   assert.equal(m.get('c'), 'tall');
   assert.equal(m.has('sofa'), false);
   assert.equal(m.has('other'), false);
+});
+
+// ---- walls that carry a device are never cut ------------------------------------------------------------------------------------------------------------
+
+const piece = (
+  id: string,
+  kind: string,
+  x: number,
+  y: number,
+  extra: Partial<Item> = {},
+): Item => ({
+  id,
+  kind,
+  x,
+  y,
+  rot: 0,
+  w: 1.2,
+  d: 0.05,
+  h: 0.72,
+  ...extra,
+});
+/** A TV on the inner face of the south wall (the wall that looks at the default camera) of the square room. */
+const tvOnSouth = (extra: Partial<Item> = {}): Item => piece('tv', 'bd_tv_wall', 2, 3.9, extra);
+const withItems = (...items: Item[]): Plan => ({ ...square, items });
+
+test('which wall pieces are devices: by nature (category, kind) or by an entity; openings sensors, ceiling pieces and floor pieces are not', () => {
+  const yes = (kind: string, entity?: string) => isWallDevice({ kind, entity });
+  for (const kind of [
+    'bd_tv_wall',
+    'ap_tv_55_wall',
+    'thermostat_wall',
+    'ap_ac_split_indoor',
+    'sn_pir_wall',
+    'sec_keypad',
+    'energy_battery_wall',
+    'dc_sconce_classic',
+    'ap_hood_chimney',
+    // the extra kinds outside the device categories: a rename in the catalog must show here
+    'ev_wallbox',
+    'kt_boiler',
+    'out_wall_lantern',
+    'out_floodlight',
+    'gd_wall_washer_round',
+    'gd_wall_washer_square',
+    'gd_flood_motion',
+    'gd_light_controller',
+  ])
+    assert.equal(yes(kind), true, kind);
+  for (const kind of ['sn_contact', 'sn_garage_tilt', 'sn_lock', 'sn_fridge_door'])
+    assert.equal(yes(kind, 'binary_sensor.x'), false, `${kind}: it watches an opening`);
+  for (const kind of ['lv_fuse_box', 'house_board', 'sn_barometer', 'ap_stick_vacuum_wall']) {
+    assert.equal(yes(kind), false, `${kind}: passive, so only an entity makes it a device`);
+    assert.equal(yes(kind, 'sensor.x'), true, kind);
+  }
+  assert.equal(yes('wall_art'), false, 'a picture is not a device');
+  assert.equal(yes('wall_art', 'light.x'), true, 'but a piece linked to an entity is');
+  assert.equal(yes('kt_ceiling_led_panel', 'light.x'), false, 'a ceiling light is not on a wall');
+  assert.equal(yes('bd_ceiling_light'), false);
+  assert.equal(yes('ektorp', 'media_player.x'), false, 'floor furniture is not on a wall');
+  assert.equal(yes('no_such_kind', 'light.x'), false);
+});
+
+test('deviceWalls: the wall a device touches, per storey, and nothing for pictures', () => {
+  assert.equal(deviceWalls(square).size, 0);
+  assert.deepEqual([...deviceWalls(withItems(tvOnSouth()))], ['s']);
+  assert.equal(
+    deviceWalls(withItems(piece('pic', 'wall_art', 2, 3.9))).size,
+    0,
+    'a picture alone does not hold a wall',
+  );
+  assert.equal(deviceWalls(withItems(tvOnSouth({ x: 2, y: 2 }))).size, 0, 'a TV in mid room');
+  const two = {
+    ...square,
+    levels: [
+      { id: 'L0', name: 'G', elevation: 0, height: 2.78 },
+      { id: 'L1', name: 'U', elevation: 2.78, height: 2.78 },
+    ],
+    walls: [...square.walls, wall('s1', 4.06, 4.06, -0.06, 4.06, { level: 'L1' })],
+    items: [tvOnSouth({ level: 'L1' })],
+  } as Plan;
+  assert.deepEqual([...deviceWalls(two)], ['s1'], 'the upper storey holds its own wall only');
+});
+
+test('deviceWalls: memoised per plan and the same Set while the same walls are held', () => {
+  const p = withItems(tvOnSouth());
+  assert.equal(deviceWalls(p), deviceWalls(p));
+  const moved = { ...p, items: [tvOnSouth({ x: 1.5 })] }; // dragged along the same wall
+  assert.equal(deviceWalls(moved), deviceWalls(p), 'equal contents: nothing wakes');
+  const other = { ...p, items: [piece('tv', 'bd_tv_wall', 3.9, 2)] }; // moved to the east wall
+  assert.deepEqual([...deviceWalls(other)], ['e']);
+  assert.deepEqual([...deviceWalls({ ...p, items: [] })], [], 'deleted: recomputed');
+});
+
+test('a bedroom wall with the TV is never cut, whichever way the camera looks; the other walls still follow', () => {
+  const p = withItems(tvOnSouth());
+  assert.deepEqual(cutAt(square, 45), ['e', 's'], 'without the TV the south wall is cut');
+  assert.deepEqual(cutAt(p, 45), ['e'], 'with the TV it stands');
+  for (let az = 0; az < 360; az += 15) assert.equal(wallCuts(p, 'L0', az).get('s'), 'tall');
+  assert.deepEqual(cutAt(p, 135), ['e', 'n'], 'the rest is unchanged');
+  assert.deepEqual(cutAt(p, 315), ['w'], 'the south wall no longer joins in');
+});
+
+test('a held wall stays tall through the hysteresis, and is cut again once the device is gone', () => {
+  const p = withItems(tvOnSouth());
+  let m = wallCuts(p, 'L0', 45);
+  m = wallCuts(p, 'L0', 47, m);
+  assert.equal(m.get('s'), 'tall');
+  const gone = { ...p, items: [] };
+  assert.equal(wallCuts(gone, 'L0', 45, m).get('s'), 'cut');
+});
+
+test('a device on another storey does not hold this storey up', () => {
+  const p = {
+    ...withItems(tvOnSouth({ level: 'L1' })),
+    levels: [
+      { id: 'L0', name: 'G', elevation: 0, height: 2.78 },
+      { id: 'L1', name: 'U', elevation: 2.78, height: 2.78 },
+    ],
+  } as Plan;
+  assert.deepEqual(cutAt(p, 45), ['e', 's']);
 });

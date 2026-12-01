@@ -26,6 +26,8 @@ import {
   strut,
 } from './kit.utils';
 import * as K from '@/features/catalog/domain/parts-kit.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { HOME_SPLITS } from '@/features/catalog/domain/catalog-splits-decor-home.utils';
 
 const BR: K.Opt = { tex: 'metal', metal: 1, rough: 0.28 }; // polished brass
 const WAX: K.Opt = { tex: 'paint', rough: 0.5, bevel: 0 };
@@ -765,7 +767,7 @@ const cubeDivider = (): Def => {
   ]);
 };
 
-export const HOME: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_vase_floor: vaseFloor(),
   dc_vase_flowers: vaseFlowers(),
   dc_vase_set: vaseSet(),
@@ -788,3 +790,6 @@ export const HOME: Record<string, Def> = {
   dc_divider_slat: slatDivider(),
   dc_divider_cubes: cubeDivider(),
 };
+
+/** Sets and composites (vase set, books, cushions, TV decor, bouquet, fireplace logs, cube divider contents) split into separate objects: see `catalog-splits-decor-home.utils.ts`. */
+export const HOME = applySplits(RAW, HOME_SPLITS);

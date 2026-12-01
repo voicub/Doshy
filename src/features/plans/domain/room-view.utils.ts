@@ -137,6 +137,8 @@ export type RoomViewOpts = {
   candidates?: readonly number[];
   /** Are the walls cut low where they stand between the camera and the room? (Room mode cuts the near ones whatever the Cut-away switch says, so it passes true.) */
   cutaway: boolean;
+  /** Walls that carry a device (src/features/scene3d/domain/wall-facing.utils.ts `deviceWalls`): they are never cut, so between the camera and the room they stay solid and count as blocking. */
+  held?: ReadonlySet<string>;
   /** Camera elevation above the horizon (degrees); default true isometric. */
   elevation?: number;
   /** Viewport in px, the part of it covered by panels, and the framing limits (see `frameRects`). */
@@ -188,7 +190,7 @@ function scoreAt(
     facing.set(w.id, f);
     if (f === 'hide' || f === 'keep') continue;
     const full = wallHeight(w, WALL_H);
-    const cut = o.cutaway && f !== 'far'; // Room mode lowers the walls between the camera and the room, and the ones inside an open space
+    const cut = o.cutaway && f !== 'far' && !o.held?.has(w.id); // Room mode lowers the walls between the camera and the room, and the ones inside an open space, except the walls a device hangs on
     const s = slabOf(plan, w, cut ? Math.min(full, WALL_CUT_H) : full);
     total += s.len * full;
     if (f === 'near') blocked += solidArea(s);

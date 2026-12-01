@@ -1,4 +1,6 @@
 import type { Def, Part } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { OUTDOOR_FILE_SPLITS } from './catalog-splits-outdoor.utils';
 import {
   b,
   cy,
@@ -1031,7 +1033,7 @@ const numberSign = (label: string, digits: string): Def =>
     { wall: true },
   );
 
-export const OUTDOOR: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   out_pool_4x2: pool(4, 2),
   out_pool_6x3: pool(6, 3),
   out_pool_8x4: pool(8, 4),
@@ -1106,3 +1108,5 @@ export const OUTDOOR: Record<string, Def> = {
   out_compost_bin: F.composter,
   out_sandpit: F.sandpit,
 };
+
+export const OUTDOOR = applySplits(RAW, OUTDOOR_FILE_SPLITS);

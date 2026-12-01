@@ -9,6 +9,13 @@ import { isSpecies } from '@/features/vegetation/domain/vegetation.utils';
 
 const TOL = 0.03; // metres a part may stick out of the footprint
 const entries = Object.entries(PLANTS_V2);
+// a plant stand split from its plant is furniture now, and the legacy stand-with-plant is guarded by the golden and split tests
+const derived = new Set(
+  Object.values(CATALOG).flatMap((d) =>
+    d.legacy && d.splitInto ? d.splitInto.map((s) => s.kind) : [],
+  ),
+);
+const plants = entries.filter(([id, d]) => !d.legacy && !derived.has(id));
 
 /** w, d, h of the older plant kinds before the realism pass (exact floats: saved plans keep every piece where it is) */
 const OLD_SIZES: Record<string, [number, number, number]> = {
@@ -55,7 +62,7 @@ test('there are at least 36 new plant kinds with unique pl_ ids that stay in the
 test('every plant kind has sizes, one tintable houseplant of an existing species, a lathe pot or vase, and every part inside its footprint', () => {
   const bad: string[] = [];
   for (const [id, d] of [
-    ...entries,
+    ...plants,
     ...Object.keys(OLD_SIZES).map((k) => [k, CATALOG[k]] as const),
   ]) {
     if (!(d.w > 0 && d.d > 0 && d.h > 0)) bad.push(`${id}: size`);

@@ -306,3 +306,14 @@ test('every candidate is scored once, best first, and the current view always co
   );
   assert.ok(r.scores.every((s, i) => i === 0 || r.scores[i - 1].score >= s.score));
 });
+
+test('walls a device hangs on are never cut: they keep blocking the view between the camera and the room', () => {
+  const free = at(solve(hall(), 'R'), 45).walls;
+  const held = at(solve(hall(), 'R', { held: new Set(['e']) }), 45).walls;
+  assert.equal(held < free, true, 'a tall east wall in front of the room costs the view');
+  assert.equal(
+    at(solve(hall(), 'R', { held: new Set(['n']) }), 45).walls,
+    free,
+    'the north wall is behind the room from the south-east: its height changes nothing',
+  );
+});

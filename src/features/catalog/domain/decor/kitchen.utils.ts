@@ -1,4 +1,6 @@
 import type { Def } from '@/features/catalog/domain/catalog.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { KITCHEN_DECOR_SPLITS } from '@/features/catalog/domain/catalog-splits-kitchen-decor.utils';
 import { BLACK, BRASS, DARKWOOD, OAK, WHITE, WOOD, b, cy, dims, piece, sp } from './kit.utils';
 import { cabinet, fin } from './storage.utils';
 import * as K from '@/features/catalog/domain/parts-kit.utils';
@@ -148,7 +150,7 @@ const cornerWall = (): Def => {
   );
 };
 
-export const KITCHEN: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_island_120: island(1.2, 0.9, 3, WHITE),
   dc_island_180: island(1.8, 1.0, 4, '#4a6b6a'),
   dc_island_240: island(2.4, 1.1, 6, DARKWOOD),
@@ -158,3 +160,6 @@ export const KITCHEN: Record<string, Def> = {
   dc_cabinet_corner_base: cornerBase(),
   dc_cabinet_corner_wall: cornerWall(),
 };
+
+/** The bar cart bottles and glasses are separate items: see `catalog-splits-kitchen-decor.utils.ts`. */
+export const KITCHEN = applySplits(RAW, KITCHEN_DECOR_SPLITS);

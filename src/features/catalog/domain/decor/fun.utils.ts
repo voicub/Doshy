@@ -18,6 +18,8 @@ import {
   sp,
 } from './kit.utils';
 import * as K from '@/features/catalog/domain/parts-kit.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { FUN_SPLITS } from '@/features/catalog/domain/catalog-splits-decor-fun.utils';
 
 const IVORY = '#f4f1e8';
 const BLUE = '#4a9ad9';
@@ -556,7 +558,7 @@ const aquarium = (w: number, d: number, tankH: number): Def => {
   );
 };
 
-export const FUN: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_piano_upright: upright(),
   dc_piano_digital: digitalPiano(),
   dc_piano_grand: grand(),
@@ -577,3 +579,6 @@ export const FUN: Record<string, Def> = {
   dc_aquarium_100: aquarium(1.0, 0.4, 0.5),
   dc_aquarium_150: aquarium(1.5, 0.5, 0.6),
 };
+
+/** Guitar, aquarium life, toys and kids furniture sets split into separate objects: see `catalog-splits-decor-fun.utils.ts`. */
+export const FUN = applySplits(RAW, FUN_SPLITS);

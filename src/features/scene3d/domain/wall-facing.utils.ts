@@ -1,7 +1,8 @@
 // Pure: the Cut-away switch's automatic state. With Cut-away off the walls that face the camera are cut low (so you see into the rooms) and the walls behind them stand
 // at full height. Which is which depends on the horizontal direction the camera looks from, so this file turns (plan, storey, azimuth) into a cut / tall answer per wall.
 // 3D side: src/features/scene3d/application/facing-state.store.ts, WallMesh, ItemMesh, DeclutterLayer.
-import { isPillar } from '@/features/catalog/domain/catalog.utils';
+import { CATALOG, isPillar, type Category } from '@/features/catalog/domain/catalog.utils';
+import { classify } from '@/features/plan-editor/domain/placement.utils';
 import { isFence } from '@/features/garden/domain/fences.utils';
 import { projectOnWall, roomAt, wallLen } from '@/features/plans/domain/geometry.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
@@ -22,6 +23,7 @@ export type WallCut = 'cut' | 'tall';
  * - A pillar (column, plumbing riser: `Def.pillar`) has no faces, so it behaves like an outside wall at the place where it stands: c is its offset from the building's
  *   centre (as a share of the building's half diagonal) dotted with the same camera vector. Pillars on the camera's side are cut, those in the back half stand, and one
  *   at the very centre stands too.
+ * - A wall that carries a device (`deviceWalls`) is never cut: it answers 'tall' whatever the camera says.
  * A wall that is partly one kind and partly another (a long wall that is outside for one room and inside for the next) follows what most of its length asks for; a tie cuts.
  * Hysteresis: a wall that is cut keeps being cut until c drops below LEAVE_DOT, and one that stands stays up until c passes ENTER_DOT, so a wall on the threshold
  * does not flip back and forth while the camera hovers.
@@ -151,6 +153,7 @@ export function wallCuts(
   const limitFor = (id: string) =>
     prev?.get(id) === 'cut' ? LEAVE_DOT : prev?.get(id) === 'tall' ? ENTER_DOT : CUT_DOT;
   const { sides, pillars } = facesOf(plan, levelId);
+  const held = deviceWalls(plan);
   for (const s of sides) {
     const c = s.nx * vx + s.ny * vz;
     const limit = limitFor(s.id);
@@ -159,7 +162,7 @@ export function wallCuts(
       (c > limit ? s.outPlus : 0) +
       (-c > limit ? s.outMinus : 0);
     const total = s.inner + s.free + s.outPlus + s.outMinus;
-    put(s.id, asked > 0 && asked * 2 >= total ? 'cut' : 'tall');
+    put(s.id, asked > 0 && asked * 2 >= total && !held.has(s.id) ? 'cut' : 'tall');
   }
   // a pillar has no faces: it is "outside" the way its place in the building is, so the ones on the camera's side of the centre are cut and the ones in the back half stand
   for (const p of pillars) put(p.id, p.ox * vx + p.oy * vz > limitFor(p.id) ? 'cut' : 'tall');
@@ -183,4 +186,84 @@ export function wallOfItem(
     if (!best || p.dist < best.d) best = { w, d: p.dist };
   }
   return best?.w.id;
+}
+
+/** Is this kind of piece hung on a wall (not from the ceiling, not a rug)? The editor's own placement class decides. Such a piece goes with a cut wall, and stays with a held one. */
+export const hangsOnWall = (kind: string): boolean => {
+  const def = CATALOG[kind];
+  return !!def && classify(def, kind) === 'mounted';
+};
+
+/** Wall pieces of these categories are devices by nature: they are on, read or switch something even before they are linked to a Home Assistant entity. */
+const DEVICE_CATEGORIES: Partial<Record<Category, true>> = {
+  Appliances: true, // TVs, screens, hoods
+  Climate: true, // thermostats, air conditioners, boilers
+  'Lighting & devices': true, // wall lights, wall TV, network cabinet
+  Sensors: true,
+  Security: true,
+  Energy: true, // inverters, batteries, meters, fuse boxes
+};
+/** Devices by nature that live in other categories (outdoor and garden lights, the wall charger, the boiler). */
+const DEVICE_KINDS: Record<string, true> = {
+  ev_wallbox: true,
+  kt_boiler: true,
+  out_wall_lantern: true,
+  out_floodlight: true,
+  gd_wall_washer_round: true,
+  gd_wall_washer_square: true,
+  gd_flood_motion: true,
+  gd_light_controller: true,
+};
+/** Sensors that watch a door, a window or a fridge door: they sit on an opening, so they do not keep a wall tall (that would hold up nearly every wall). */
+const OPENING_SENSORS: Record<string, true> = {
+  sn_contact: true,
+  sn_garage_tilt: true,
+  sn_lock: true,
+  sn_fridge_door: true,
+};
+/** Wall pieces in a device category that do nothing smart (a fuse box, an analog barometer, a vacuum's wall mount): they count only when linked to an entity. */
+const PASSIVE_KINDS: Record<string, true> = {
+  lv_fuse_box: true,
+  house_board: true,
+  sn_barometer: true,
+  ap_stick_vacuum_wall: true,
+};
+
+/**
+ * Is this piece a device hanging on a wall? It must be wall-mounted (`Def.wall`, not a ceiling piece) and be either linked to an entity (`item.entity`, whatever the kind:
+ * a smart curtain, a bound clock) or a device by nature (the categories and kinds above). Openings are not items: a door or window contact sensor bound to an opening
+ * never counts, and neither do the opening sensor pieces. Floor, desk and shelf devices are not on the wall and do not count.
+ */
+export function isWallDevice(item: Pick<Item, 'kind' | 'entity'>): boolean {
+  const def = CATALOG[item.kind];
+  if (!def || !hangsOnWall(item.kind) || OPENING_SENSORS[item.kind]) return false;
+  if (item.entity) return true;
+  return !PASSIVE_KINDS[item.kind] && (!!DEVICE_CATEGORIES[def.cat] || !!DEVICE_KINDS[item.kind]);
+}
+
+const NO_WALLS: ReadonlySet<string> = new Set();
+type Held = { walls: Plan['walls']; levels: Plan['levels']; held: ReadonlySet<string> };
+const heldCache = new WeakMap<Plan['items'], Held>();
+let lastHeld: ReadonlySet<string> = NO_WALLS;
+
+/**
+ * The ids of the walls that carry a device (see `isWallDevice`): such a wall is never lowered, by the global Cut-away (All), by the automatic facing cut or by Room mode, and
+ * the pieces hung on it stay with it. The wall is the one `wallOfItem` finds on the piece's own storey, so a device on one storey never holds up another storey's walls, and
+ * a device on one face of a wall shared by two rooms holds the whole wall. Memoised per items array (plus the walls and levels it was worked out for); the same Set comes back
+ * for equal contents, so a drag that does not change which walls are held does not wake anything that depends on it.
+ */
+export function deviceWalls(plan: Pick<Plan, 'items' | 'walls' | 'levels'>): ReadonlySet<string> {
+  const hit = heldCache.get(plan.items);
+  if (hit && hit.walls === plan.walls && hit.levels === plan.levels) return hit.held;
+  const ids = new Set<string>();
+  for (const it of plan.items) {
+    if (!isWallDevice(it)) continue;
+    const id = wallOfItem(plan, it);
+    if (id !== undefined) ids.add(id);
+  }
+  const same = ids.size === lastHeld.size && [...ids].every((id) => lastHeld.has(id));
+  const held = same ? lastHeld : ids.size ? ids : NO_WALLS;
+  lastHeld = held;
+  heldCache.set(plan.items, { walls: plan.walls, levels: plan.levels, held });
+  return held;
 }

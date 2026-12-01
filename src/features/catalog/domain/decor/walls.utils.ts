@@ -18,6 +18,8 @@ import {
   sp,
 } from './kit.utils';
 import * as K from '@/features/catalog/domain/parts-kit.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { WALL_SPLITS } from '@/features/catalog/domain/catalog-splits-decor-wall.utils';
 
 const BR: K.Opt = { tex: 'metal', metal: 1, rough: 0.28 }; // polished brass
 const MIR: K.Opt = { tex: 'metal', metal: 1, rough: 0.04, bevel: 0 }; // silvered glass
@@ -495,7 +497,7 @@ const roman = (w: number): Def =>
     { wall: true },
   );
 
-export const WALLS: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_art_small_30x40: art(`Framed picture, small ${dims(0.3, 0.4)}`, 0.3, 0.4, 'botanical', WHITE),
   dc_art_medium_50x70: art(`Framed picture, medium ${dims(0.5, 0.7)}`, 0.5, 0.7, 'blocks', OAK),
   dc_art_large_80x120: art(`Framed picture, large ${dims(0.8, 1.2)}`, 0.8, 1.2, 'landscape', BLACK),
@@ -564,3 +566,6 @@ export const WALLS: Record<string, Def> = {
   dc_blinds_venetian_140: venetian(1.4),
   dc_blinds_roman_100: roman(1.0),
 };
+
+/** Multi-frame picture rows split into single frames: see `catalog-splits-decor-wall.utils.ts`. */
+export const WALLS = applySplits(RAW, WALL_SPLITS);

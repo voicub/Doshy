@@ -20,9 +20,21 @@ For a camera at azimuth *a* (degrees round y from +z; the default isometric came
 - **Pillars** (`Def.pillar`: the square and round columns and the plumbing riser) behave like an outside wall at the place where they stand: *c* is their offset from the building's centre (as a share of the building's half diagonal) dotted with the camera vector. Pillars on the camera's side are cut, pillars in the back half stand, one at the very centre stands.
 - **Hysteresis:** a cut wall (or pillar) stays cut until *c* falls below 0.10, and a standing one stays up until *c* passes 0.20, so one on the threshold does not flicker while the camera hovers.
 - **Storeys:** only the storey being worked on is answered for; the other storeys stand at full height as with Cut-away on.
-- **Wall pieces:** a piece hung on a wall (TV, picture, switch; `Def.wall`) goes while its wall is cut, as with Cut-away on (a sensor keeps its badge). The wall is the nearest building wall the piece touches (`wallOfItem`).
+- **Wall pieces:** a piece hung on a wall (TV, picture, switch; `Def.wall`) goes while its wall is cut, as with Cut-away on (a sensor keeps its badge). The wall is the nearest building wall the piece touches (`wallOfItem`). A wall that carries a device is never cut, so its pieces stay: see **Walls with devices**.
 
 What lies along each wall (inside, outside, free) does not depend on the camera, so it is worked out once per plan and storey; per camera angle only dot products are left.
+
+## Walls with devices
+
+A wall that has a device on it is never lowered, so the wall and what hangs on it (a TV, a thermostat, a switch, a wall light, a picture next to them) always stay in view. It holds in every state: Cut-away **All**, **Auto** (`wallCuts` answers `tall` for it at every angle, whatever its faces say) and **Room mode** (the wall stays at full height where Room mode would cut it; `solveRoomView` takes the held walls as solid when it picks the side to look from, so a TV wall ends up at the back). The label layer treats such a wall as full height too. It applies in the live view and the guest view; the editing views (Furniture, Plan, Home Assistant links) keep forcing every wall low so a piece can be picked, and the walkthrough already stands every wall.
+
+What counts (`isWallDevice`, `deviceWalls` in `src/features/scene3d/domain/wall-facing.utils.ts`; one rule, no per-consumer lists):
+
+- The piece is wall-mounted (`Def.wall`, and not a ceiling piece: the editor's `classify` decides) and is either linked to a Home Assistant entity (`item.entity`, any kind: a smart curtain, a bound clock), or a device by nature: its category is Appliances (wall TVs, hoods), Climate (thermostats, air conditioners), Lighting & devices (wall TV, sconces, network cabinet), Sensors, Security or Energy, or it is one of the few outdoor and garden lights, the EV wall charger or the wall boiler (`DEVICE_KINDS`). Passive pieces in those categories (fuse boxes, the analog barometer, the vacuum's wall mount: `PASSIVE_KINDS`) count only when linked to an entity. New standalone wall TVs, screens and gadgets only need `wall: true` and one of those categories.
+- Door and window contact sensors do **not** count, on purpose: an opening's own `entity` is not an item, and the sensor pieces that sit on an opening (`sn_contact`, `sn_garage_tilt`, `sn_lock`, `sn_fridge_door`) are excluded. Counting them would keep most walls tall and defeat Cut-away. Ceiling lights, and devices that stand on the floor, a desk or a shelf (a TV on a unit, a lamp, a printer), are not on the wall and do not count either.
+- The wall is the nearest building wall of the piece's own storey that it touches (`wallOfItem`). A device on one face of a wall shared by two rooms holds the whole wall; a device on storey 1 never holds a wall of storey 2; moving, deleting or adding a device recomputes the set.
+- Cost: the set of held walls is memoised per items array (plus the walls and levels it was worked out for) and the same `Set` comes back while the same walls are held, so dragging furniture re-renders nothing. `useWallHeld(wallId)` in `src/features/scene3d/application/facing-state.store.ts` is one boolean per wall, and the wall mesh, its openings and wall pieces follow it. Hysteresis is unchanged.
+- Limits: a floor-standing device against a wall does not hold it (only pieces hung on the wall do); a wall is held as a whole, not just the stretch around the device.
 
 ## Live behaviour (`src/features/scene3d/application/facing-state.store.ts`)
 

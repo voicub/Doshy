@@ -1,4 +1,6 @@
 import type { Def, Part } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { HOME_OFFICE_SPLITS } from './catalog-splits-office.utils';
 import { wallTrailing } from './decor/plants.utils';
 import {
   b,
@@ -320,7 +322,7 @@ const bookCols = (x: number, y: number, d: number): Part[] =>
     ];
   }).flat();
 
-export const HOME_OFFICE: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   of_desk_wood_led: {
     label: 'Oak-top desk with ALEX drawers and LED',
     brand: 'Generic',
@@ -1045,3 +1047,6 @@ export const HOME_OFFICE: Record<string, Def> = {
     ],
   },
 };
+
+/** Desks, shelves and the sofa bed with their things baked in are legacy composites: `catalog-splits-office.utils.ts` derives the empty carcass and the separate items. */
+export const HOME_OFFICE = applySplits(RAW, HOME_OFFICE_SPLITS);

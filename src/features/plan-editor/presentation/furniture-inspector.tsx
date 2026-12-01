@@ -1,5 +1,7 @@
 'use client';
 import { LockSimpleIcon, LockSimpleOpenIcon, TrashIcon } from '@phosphor-icons/react';
+import { perchElev } from '@/features/plan-editor/domain/perch.utils';
+import { canSeparate } from '@/features/plan-editor/domain/split-composite.utils';
 import { useState } from 'react';
 import { CATALOG, FINISHES, type Def } from '@/features/catalog/domain/catalog.utils';
 import { WALL_H } from '@/features/plans/domain/geometry.utils';
@@ -151,8 +153,16 @@ function SizeGroup({
   );
 }
 
-/** How high above the floor it sits. */
-function ElevationGroup({ item, set }: { item: Item; set: (p: Partial<Item>) => void }) {
+/** How high above the floor it sits; a piece that perches can drop onto whatever is under it. */
+function ElevationGroup({
+  item,
+  set,
+  rest,
+}: {
+  item: Item;
+  set: (p: Partial<Item>) => void;
+  rest?: () => void;
+}) {
   const elev = item.elev ?? 0;
   return (
     <Group label="Elevation" className="ins-elev">
@@ -177,7 +187,29 @@ function ElevationGroup({ item, set }: { item: Item; set: (p: Partial<Item>) => 
             {p.label} {p.v}
           </button>
         ))}
+        {rest && (
+          <button type="button" className="preset" onClick={rest}>
+            Rest on what is under it
+          </button>
+        )}
       </div>
+    </Group>
+  );
+}
+
+/** A legacy composite (a unit with its sink, hob or cushions built in) can be taken apart into the empty piece and each part. */
+function SeparateGroup({ id }: { id: string }) {
+  const separate = useStore((s) => s.separateParts);
+  return (
+    <Group label="Parts" className="ins-parts">
+      <p className="hint">
+        This piece has other things built in. Separate them into the empty piece and one piece each,
+        in the same places, so each can be moved, replaced or linked on its own. Undo brings it
+        back.
+      </p>
+      <button type="button" className="btn" onClick={() => separate(id)}>
+        Separate parts
+      </button>
     </Group>
   );
 }
@@ -247,7 +279,16 @@ export default function FurnitureInspector({ id }: { id: string }) {
       <h3 className="hud-name">{def.label}</h3>
       <PositionGroup item={it} typed={typed} notice={notice} />
       <SizeGroup item={it} def={def} typed={typed} set={set} />
-      <ElevationGroup item={it} set={set} />
+      <ElevationGroup
+        item={it}
+        set={set}
+        rest={
+          def.perch
+            ? () => set({ elev: perchElev(plan, levelIdOf(plan, it), it, it.id) || undefined })
+            : undefined
+        }
+      />
+      {canSeparate(it.kind) && <SeparateGroup id={it.id} />}
       {!compact && lock}
       {!compact && camera}
       <LookGroup item={it} def={def} set={set} />

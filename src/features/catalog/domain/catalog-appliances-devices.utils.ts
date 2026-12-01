@@ -1,4 +1,6 @@
 import type { Def, Part } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { AV_SPLITS } from './catalog-splits-office.utils';
 import {
   b,
   cy,
@@ -532,7 +534,7 @@ const thermostatDial: Def = {
   ],
 };
 
-export const APPLIANCES_DEVICES: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   ap_robot_vacuum: robotVacuum,
   ap_robot_dock: robotDock,
   ap_stick_vacuum_wall: stickVacuum,
@@ -553,3 +555,6 @@ export const APPLIANCES_DEVICES: Record<string, Def> = {
   ap_thermostat_square: thermostatSquare,
   ap_thermostat_dial: thermostatDial,
 };
+
+/** A TV on its low stand is a legacy composite: the empty media console, the set-top box and the TV become separate items. */
+export const APPLIANCES_DEVICES = applySplits(RAW, AV_SPLITS);

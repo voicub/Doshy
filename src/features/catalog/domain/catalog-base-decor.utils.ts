@@ -1,5 +1,8 @@
 // Lighting & devices + Decor base kinds, columns, railing, echo dot (moved out of catalog.ts and upgraded with the realism fields; see `Part`).
 import { bookRow, DARK, finish, LEAF2, LEAF3, OAK, PI2 } from './catalog-base-kit.utils';
+import type { Def } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { BASE_DECOR_SPLITS } from './catalog-splits-decor-base.utils';
 import { fejkaPlant } from './decor/plants.utils';
 import {
   b,
@@ -24,7 +27,7 @@ import {
 const DIFFUSER = { tex: 'plastic', rough: 0.6 } as const;
 const BRASS = '#c6a15b';
 
-export const BASE_DECOR = finish({
+const RAW: Record<string, Def> = {
   // ---------- Lighting & devices ----------
   ceiling_light: {
     label: 'Ceiling light',
@@ -552,4 +555,7 @@ export const BASE_DECOR = finish({
       b(0, 1.066, 0, 1.0, 0.006, 0.03, '#2a2c30', { ...BLACK_METAL, detail: 1, bevel: 0 }),
     ],
   },
-});
+};
+
+/** Wall pictures and the wall shelf with objects split into separate items: see `catalog-splits-decor-base.utils.ts`. */
+export const BASE_DECOR = finish(applySplits(RAW, BASE_DECOR_SPLITS));

@@ -1,3 +1,4 @@
+import { splitKitchen } from './catalog-home-kitchen-split.utils';
 import type { Def, Part } from './catalog.utils';
 import { trailingIvy } from './decor/plants.utils';
 import {
@@ -94,7 +95,7 @@ const magnets: Part[] = [
 const TILE_BG = ['#d6d4cf', '#a9a8a4', '#e4e2dd', '#bdbbb6'];
 const TILE_MOTIF = ['#5f5e5b', '#eceae5', '#7a7976', '#4a4947'];
 
-export const HOME_KITCHEN: Record<string, Def> = {
+const KITCHEN_BASE: Record<string, Def> = {
   kt_base_dark: {
     label: 'Graphite base cabinet',
     brand: 'Generic',
@@ -702,3 +703,5 @@ export const HOME_KITCHEN: Record<string, Def> = {
     ],
   },
 };
+
+export const HOME_KITCHEN = splitKitchen(KITCHEN_BASE);

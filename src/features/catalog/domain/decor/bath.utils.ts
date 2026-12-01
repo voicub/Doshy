@@ -16,6 +16,8 @@ import {
   sp,
 } from './kit.utils';
 import { cabinet, fin } from './storage.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { BATH_SPLITS } from '@/features/catalog/domain/catalog-splits-bath.utils';
 import * as K from '@/features/catalog/domain/parts-kit.utils';
 
 const PORCELAIN = '#f6f6f4';
@@ -381,7 +383,7 @@ const mirrorCabinet = (w: number): Def =>
     { wall: true, light: { y: 1.7, color: '#fff6e0', k: 0.5 } },
   );
 
-export const BATH: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_vanity_60: vanity(`Vanity unit, single basin ${dims(0.6, 0.46)}`, 0.6, 0.46, 1, WHITE, 2),
   dc_vanity_80: vanity(`Vanity unit, single basin ${dims(0.8, 0.5)}`, 0.8, 0.5, 1, OAK, 2),
   dc_vanity_120: vanity(`Vanity unit, wide single basin ${dims(1.2, 0.5)}`, 1.2, 0.5, 1, WALNUT, 2),
@@ -416,3 +418,5 @@ export const BATH: Record<string, Def> = {
   dc_mirror_cabinet_60: mirrorCabinet(0.6),
   dc_mirror_cabinet_80: mirrorCabinet(0.8),
 };
+
+export const BATH = applySplits(RAW, BATH_SPLITS);

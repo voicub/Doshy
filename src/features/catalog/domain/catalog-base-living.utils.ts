@@ -1,4 +1,7 @@
 // Living + Bedroom base kinds (moved out of catalog.ts and upgraded with the realism fields: bevel, tex, lathe, detail; see `Part`).
+import type { Def } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { BASE_LIVING_SPLITS } from './catalog-splits-living.utils';
 import {
   BLACKBROWN,
   bookRow,
@@ -43,7 +46,7 @@ import {
 const STITCH = '#767b82';
 const SOFA_DARK = '#5d6168';
 
-export const BASE_LIVING = finish({
+const RAW: Record<string, Def> = {
   // ---------- Living ----------
   ektorp: {
     label: 'EKTORP 3-seat sofa',
@@ -711,4 +714,6 @@ export const BASE_LIVING = finish({
       seam(0, 0.76, -0.975, 1.4, 0.004, 0.004, '#a6824f'),
     ],
   },
-});
+};
+
+export const BASE_LIVING = finish(applySplits(RAW, BASE_LIVING_SPLITS));

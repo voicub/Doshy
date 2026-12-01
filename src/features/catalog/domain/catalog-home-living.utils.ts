@@ -1,4 +1,6 @@
 import type { Def, Part } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { HOME_LIVING_SPLITS } from './catalog-splits-living.utils';
 import {
   b,
   BLACK_METAL,
@@ -275,7 +277,7 @@ const drawerLip = (y: number): Part =>
     { ...STEEL, bevel: 0.003, r: [tilt, 0, 0], detail: 2 },
   );
 
-export const HOME_LIVING: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   lv_friheten_corner: {
     label: 'FRIHETEN corner sofa bed',
     brand: 'IKEA',
@@ -845,3 +847,5 @@ export const HOME_LIVING: Record<string, Def> = {
     ],
   },
 };
+
+export const HOME_LIVING: Record<string, Def> = applySplits(RAW, HOME_LIVING_SPLITS);

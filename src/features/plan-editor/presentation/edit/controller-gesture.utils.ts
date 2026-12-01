@@ -40,7 +40,9 @@ import {
   snapModuleItem,
   type Snapped,
 } from '@/features/plan-editor/domain/place.utils';
-import type { Item } from '@/features/plans/domain/plan.model';
+import type { Item, Plan } from '@/features/plans/domain/plan.model';
+import { offSurface, perchElev, rayPerch } from '@/features/plan-editor/domain/perch.utils';
+import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 
 export const CLICK_PX = 4; // a press that moves less than this is a click, not a drag
 const RING_PLANE_Y = 0.09;
@@ -174,13 +176,23 @@ export function beginAt(c: Ctx, e: PointerEvent): boolean {
 
 type Step = { c: Ctx; e: PointerEvent; it: Item; walls: Wall[] };
 
+/** Where a perching piece rests while dragged: the top of the piece the pointer is over, else the top under the settled spot, else (off every surface) the floor or the height it had. */
+function perchStep(plan: Plan, it: Item, at: { x: number; y: number }, hit: number | undefined) {
+  return hit ?? perchElev(plan, levelIdOf(plan, it), at, it.id) ?? offSurface(plan, it);
+}
+
 /** One drag step of a move; the blocked flag, or null when the pointer is off any surface. */
 function stepMove(k: Step, a: Extract<Active, { mode: 'move' }>): boolean | null {
   const { c, e, it, walls } = k;
   const s = st();
   const cls = clsOf(it.kind, it.h);
   const f = fp(it);
-  const p = surfaceAt(c, levelIdOf(s.plan, it), a.lift)?.p;
+  const fam = familyOf(it.kind);
+  // a piece that perches follows the pointer over the tops of the pieces it passes (a hob on a counter, a pillow on a bed) and falls back to the floor off them
+  const perched = !fam && !!CATALOG[it.kind]?.perch && !e.altKey;
+  const hit = perched ? rayPerch(s.plan, levelIdOf(s.plan, it), c.rayObj, it.id) : null;
+  const p =
+    hit ?? surfaceAt(c, levelIdOf(s.plan, it), perched ? offSurface(s.plan, it) : a.lift)?.p;
   if (!p) return null;
   const to = dragTarget(p, a.off, itemGrid(e));
   const settled = settleItem(f, to, walls, cls, !e.altKey, true); // Alt: no snapping, walls and solid items still block; a free spot anywhere (another room, the garden) is reached straight across the walls
@@ -188,7 +200,6 @@ function stepMove(k: Step, a: Extract<Active, { mode: 'move' }>): boolean | null
   const blocked =
     cls !== 'ceiling' && cls !== 'flat' && Math.hypot(free.x - to.x, free.y - to.y) > BLOCKED_EPS;
   let at = { x: settled.x, y: settled.y, rot: settled.rot, elev: it.elev ?? 0 };
-  const fam = familyOf(it.kind);
   let sn: Snapped | null = null;
   if (fam && !e.altKey) {
     // modules snap flush to neighbours of their family (side by side, stacked, back planes, 0.35 m grid); Alt disables
@@ -196,9 +207,10 @@ function stepMove(k: Step, a: Extract<Active, { mode: 'move' }>): boolean | null
     const fixed = clearWalls({ ...f, x: sn.x, y: sn.y, rot: settled.rot }, walls, cls);
     at = { x: fixed.x, y: fixed.y, rot: settled.rot, elev: sn.elev };
   }
+  if (perched) at = { ...at, elev: perchStep(s.plan, it, at, hit?.elev) };
   showSnap(sn?.label ? sn : null, it);
   if (at.x !== it.x || at.y !== it.y || at.rot !== it.rot || at.elev !== (it.elev ?? 0)) {
-    s.patch('item', it.id, fam ? at : { x: at.x, y: at.y, rot: at.rot });
+    s.patch('item', it.id, fam || perched ? at : { x: at.x, y: at.y, rot: at.rot });
     a.changed = true;
   }
   const w = wallClearance({ ...f, ...settled }, walls, WALL_REACH);

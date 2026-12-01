@@ -3,6 +3,7 @@ import type { Cmd, PaletteMode } from '@/features/commands/domain/command.model'
 import type { ICommandProvider } from '@/features/commands/domain/command-provider.service.interface';
 import { actionRow } from '@/features/commands/domain/command-row.utils';
 import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
+import { canSeparate } from '@/features/plan-editor/domain/split-composite.utils';
 import type { Dashboard } from '@/features/plans/domain/dashboard.model';
 import { sortedLevels } from '@/features/plans/domain/levels.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
@@ -150,6 +151,20 @@ export function sceneCommands(): Cmd[] {
   ];
 }
 
+/** While the plan holds legacy composites (a kitchen unit with its sink built in, a sofa with its cushions): one row that separates every one of them (one undo step). */
+export function separateCommands(plan: Plan): Cmd[] {
+  const n = plan.items.filter((i) => canSeparate(i.kind)).length;
+  if (!n) return [];
+  return [
+    actionRow(
+      'separate-parts',
+      'Separate built-in parts in this plan',
+      () => store().separateAllParts(),
+      `${n} ${n === 1 ? 'piece' : 'pieces'}`,
+    ),
+  ];
+}
+
 /** One "Level: <name>" row when the plan has several levels, and the building dialog. */
 export function levelCommands(plan: Plan, onBuilding: () => void): Cmd[] {
   const out: Cmd[] = [];
@@ -193,7 +208,7 @@ export const plansCommandProvider: ICommandProvider = {
         }),
       },
       { slot: COMMAND_SLOT.modes, rows: modeCommands(ctx.view, ctx.focusRoom) },
-      { slot: COMMAND_SLOT.scene, rows: sceneCommands() },
+      { slot: COMMAND_SLOT.scene, rows: [...sceneCommands(), ...separateCommands(ctx.plan)] },
       { slot: COMMAND_SLOT.levels, rows: levelCommands(ctx.plan, ctx.handlers.onBuilding) },
     ];
   },

@@ -47,6 +47,10 @@ import {
 import { moveRoomWithContents } from '@/features/plan-editor/domain/plan-ops-room-move.utils';
 import { resizeWall } from '@/features/plan-editor/domain/plan-ops-walls.utils';
 import {
+  splitAllComposites,
+  splitComposite,
+} from '@/features/plan-editor/domain/split-composite.utils';
+import {
   addFlowTo,
   dropOrphanFlows,
   patchFlowIn,
@@ -172,6 +176,10 @@ type State = {
   addPath: (p: NewPath) => string | null;
   addOpening: (o: Omit<Opening, 'id'>) => void;
   addItem: (kind: string, x: number, y: number) => void;
+  /** Replace a legacy composite (a kitchen unit with its sink baked in) by its empty carcass and the parts it held, in the same places: one undo step. False when the item has no recipe. */
+  separateParts: (id: string) => boolean;
+  /** Separate every legacy composite of the plan, one undo step; returns how many pieces were replaced. */
+  separateAllParts: () => number;
   addUtility: (line: UtilityLine) => void;
   patchUtility: (id: string, patch: Partial<Omit<UtilityLine, 'id'>>) => void;
   removeUtility: (id: string) => void;
@@ -436,6 +444,16 @@ export const useStore = create<State>()(
       resizeRoomTo: (roomId, w, h) => set((s) => commitPlan(s, resizeRoom(s.plan, roomId, w, h))),
       createRoomWalls: (roomId) => set((s) => commitPlan(s, createRoomWalls(s.plan, roomId))),
       resizeWallTo: (wallId, len) => set((s) => commitPlan(s, resizeWall(s.plan, wallId, len))),
+      separateParts: (id) => {
+        const next = splitComposite(get().plan, id);
+        if (next) set((s) => commitPlan(s, next));
+        return !!next;
+      },
+      separateAllParts: () => {
+        const { plan, count } = splitAllComposites(get().plan);
+        if (count) set((s) => commitPlan(s, plan));
+        return count;
+      },
       addItem: (kind, x, y) => {
         const d = CATALOG[kind];
         const item: Item = {

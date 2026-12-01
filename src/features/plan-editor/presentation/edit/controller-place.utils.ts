@@ -15,6 +15,8 @@ import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
 import { activeLv } from '@/features/plan-editor/application/edit-level.service';
 import { familyOf, ghostAt } from '@/features/plan-editor/domain/place.utils';
+import { rayPerch } from '@/features/plan-editor/domain/perch.utils';
+import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 
 /** Show (or clear) the module snap guides and tag of the item being dragged. */
 export function showSnap(sn: { label: string | null; guides: Guide[] } | null, it: Item) {
@@ -29,11 +31,15 @@ export function updateGhost(c: Ctx, e: Mods, kind: string | null) {
     return null;
   }
   const grid = itemGrid(e);
-  const at = { x: snapTo(p.x, grid), y: snapTo(p.y, grid) };
   const rot = ui().placeRot;
   const lv = activeLv();
   const plan = st().plan;
-  const g = ghostAt(kind, at, rot, plan, lv.id, !e.altKey, collisionWalls(plan, undefined, lv.id));
+  const walls = collisionWalls(plan, undefined, lv.id);
+  // a piece that perches aims at the top of the piece the cursor is over (a counter, a bed), not at the floor behind it in a slanted view
+  const top = CATALOG[kind]?.perch && !e.altKey ? rayPerch(plan, lv.id, c.rayObj, undefined) : null;
+  const at = { x: snapTo((top ?? p).x, grid), y: snapTo((top ?? p).y, grid) };
+  const g0 = ghostAt(kind, at, rot, plan, lv.id, !e.altKey, walls);
+  const g = top && g0 && !g0.elev ? { ...g0, elev: top.elev } : g0;
   if (!g) return null;
   const ghost = { kind, x: g.x, y: g.y, rot: g.rot, blocked: g.blocked, elev: g.elev };
   ui().set({

@@ -17,6 +17,7 @@ import { findLevel } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { solveRoomView, turnBetween } from '@/features/plans/domain/room-view.utils';
+import { deviceWalls } from '@/features/scene3d/domain/wall-facing.utils';
 import { useLevelVisibility } from '@/features/scene3d/application/use-level';
 import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
 import { useItemFocus } from '@/features/devices/application/item-focus.store';
@@ -129,6 +130,7 @@ function useFraming(ctl: RefObject<Controls | null>, goal: MutableRefObject<Goal
         current,
         candidates: faceRoom ? undefined : [current], // the owner switched turning off: only centre and zoom
         cutaway: true, // Room mode cuts the walls between the camera and the room whatever the Cut-away switch says
+        held: deviceWalls(useStore.getState().plan), // except the walls a device hangs on: they stay up, so the room is shown from the side where they are the backdrop
         elevation: c ? 90 - c.getPolarAngle() / DEG2RAD : DEFAULT_ELEVATION,
         width: size.width,
         height: visibleH,

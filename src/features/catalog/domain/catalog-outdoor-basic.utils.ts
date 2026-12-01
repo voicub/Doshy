@@ -1,4 +1,6 @@
 import type { Def } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { OUTDOOR_BASIC_SPLITS } from './catalog-splits-outdoor.utils';
 import {
   b,
   cy,
@@ -504,7 +506,7 @@ const rainBarrel = piece('Rain barrel', 0.5, 0.5, 0.8, [
   b(0, 0.26, 0.255, 0.05, 0.012, 0.012, METAL, { ...CHROME, detail: 2 }), // tap handle
 ]);
 
-export const OUTDOOR_BASIC: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   garden_shed: gardenShed,
   patio_table: patioTable,
   patio_chair: patioChair,
@@ -517,3 +519,5 @@ export const OUTDOOR_BASIC: Record<string, Def> = {
   wheelbarrow,
   rain_barrel: rainBarrel,
 };
+
+export const OUTDOOR_BASIC = applySplits(RAW, OUTDOOR_BASIC_SPLITS);

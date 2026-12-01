@@ -50,6 +50,28 @@ describe('wallSlabs', () => {
     expect(slabs.map((s) => s.y1)).toEqual([WALL_CUT_H, WALL_H]);
   });
 
+  it('never lowers a wall that carries a device, with Cut-away All or the automatic cut', () => {
+    const plan = makePlan({
+      walls: [
+        makeWall({ id: 'tv' }),
+        makeWall({ id: 'plain', a: { x: 0, y: 5 }, b: { x: 4, y: 5 } }),
+      ],
+    });
+    const held = new Set(['tv']);
+    expect(wallSlabs(plan, true, undefined, 'L0', ground, held).map((s) => s.y1)).toEqual([
+      WALL_H,
+      WALL_CUT_H,
+    ]);
+    const auto = new Map<string, 'cut' | 'tall'>([
+      ['tv', 'cut'],
+      ['plain', 'cut'],
+    ]);
+    expect(wallSlabs(plan, false, auto, 'L0', ground, held).map((s) => s.y1)).toEqual([
+      WALL_H,
+      WALL_CUT_H,
+    ]);
+  });
+
   it('keeps the cut height under a wall that is shorter than it', () => {
     const plan = makePlan({ walls: [makeWall({ height: 0.5 })] });
     expect(wallSlabs(plan, true, undefined, 'L0', ground)[0].y1).toBe(0.5);

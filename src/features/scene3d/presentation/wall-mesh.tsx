@@ -46,7 +46,7 @@ import {
 import FenceMesh from '@/features/garden/presentation/fence-mesh';
 import { useCutaway, useLevel } from '@/features/scene3d/application/use-level';
 import { useIsoSink, useIsoWall } from '@/features/scene3d/application/iso-state.store';
-import { useAutoCut } from '@/features/scene3d/application/facing-state.store';
+import { useAutoCut, useWallHeld } from '@/features/scene3d/application/facing-state.store';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { NO_SHADOW } from '@/features/scene3d/domain/point-shadow.utils';
 
@@ -290,7 +290,9 @@ export default function WallMesh({ wall }: { wall: Wall }) {
   const iso = useIsoWall(wall.id); // Room mode: far walls of the isolated room stand, near ones are cut, the rest sink away
   const auto = useAutoCut(wall.id); // Cut-away off: the wall is cut when it faces the camera, stands when it is behind (src/features/scene3d/domain/wall-facing.utils.ts)
   const cutGlobal = useCutaway();
-  const cutaway = iso === 'tall' ? false : iso === 'cut' ? true : cutGlobal || auto === 'cut';
+  const held = useWallHeld(wall.id); // a device hangs on it: the wall is never lowered, by any of the three
+  const cutaway =
+    held || iso === 'tall' ? false : iso === 'cut' ? true : cutGlobal || auto === 'cut';
   const { id: levelId, elevation } = useLevel();
   const lit = useStore((s) =>
     s.plan.items.some((it) => it.entity?.startsWith('light.') && isOn(s.states[it.entity])),

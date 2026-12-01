@@ -4,7 +4,13 @@ import { CATALOG, CATEGORIES } from '@/features/catalog/domain/catalog.utils';
 import { APPLIANCES } from '@/features/catalog/domain/catalog-appliances.utils';
 
 const TOL = 0.006;
-const entries = Object.entries(APPLIANCES);
+// A TV on a low console is split into the console (furniture) and the TV; the hidden legacy piece and the pieces lifted off it are guarded by the golden and split tests
+const derived = new Set(
+  Object.values(CATALOG).flatMap((d) =>
+    d.legacy && d.splitInto ? d.splitInto.map((s) => s.kind) : [],
+  ),
+);
+const entries = Object.entries(APPLIANCES).filter(([k, d]) => !d.legacy && !derived.has(k));
 
 /** Half extents of a part's axis-aligned bounds, after its Euler (XYZ) rotation. */
 function half(p: {

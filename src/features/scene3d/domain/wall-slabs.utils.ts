@@ -5,13 +5,14 @@ import type { Plan } from '@/features/plans/domain/plan.model';
 import type { Slab } from './occlusion.utils';
 import type { WallCut } from './wall-facing.utils';
 
-/** The plan's walls as slabs for the behind-a-wall test: full height, or the cut-away height on the storey being worked on (every wall with Cut-away on, the cut ones with it off: `auto`); glass lets you see through; hidden storeys draw none. */
+/** The plan's walls as slabs for the behind-a-wall test: full height, or the cut-away height on the storey being worked on (every wall with Cut-away on, the cut ones with it off: `auto`; never a wall in `held`, the walls that carry a device); glass lets you see through; hidden storeys draw none. */
 export function wallSlabs(
   plan: Plan,
   cutaway: boolean,
   auto: ReadonlyMap<string, WallCut> | undefined,
   activeId: string,
   visible: Record<string, boolean>,
+  held?: ReadonlySet<string>,
 ): Slab[] {
   const out: Slab[] = [];
   for (const w of plan.walls) {
@@ -21,7 +22,7 @@ export function wallSlabs(
     const len = Math.hypot(dx, dz);
     if (visible[lv] === false || isSeeThroughFence(w.style) || len < 1e-6) continue;
     const y0 = elevationOf(plan, lv);
-    const low = lv === activeId && (cutaway || auto?.get(w.id) === 'cut');
+    const low = lv === activeId && !held?.has(w.id) && (cutaway || auto?.get(w.id) === 'cut');
     out.push({
       x: w.a.x,
       z: w.a.y,

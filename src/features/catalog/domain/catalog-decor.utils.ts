@@ -29,7 +29,13 @@ const ALL: Record<string, Def> = {
   ...HOME,
   ...FUN,
 };
-// flat pieces lie on the floor slab instead of sinking into it
+// Flat pieces lie on the floor slab instead of sinking into it. Pieces derived by a split (a carcass, a book lifted off a shelf) keep the legacy piece's
+// coordinates exactly so a separated plan looks the same: the lifted item perches on whatever is under it, never on the slab.
+const derived = new Set(
+  Object.values(ALL).flatMap((d) =>
+    d.legacy && d.splitInto ? d.splitInto.map((s) => s.kind) : [],
+  ),
+);
 export const DECOR: Record<string, Def> = Object.fromEntries(
-  Object.entries(ALL).map(([id, d]) => [id, d.h <= FLAT ? onSlab(d) : d]),
+  Object.entries(ALL).map(([id, d]) => [id, d.h <= FLAT && !derived.has(id) ? onSlab(d) : d]),
 );

@@ -1,5 +1,7 @@
 import type { Def, Part } from './catalog.utils';
 import { CERAMIC, MATT, PLASTIC, STONE, WOOD, cy, turned, type Opt } from './parts-kit.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { PLANT_SPLITS } from './catalog-splits-decor-plants.utils';
 import type { Species } from '@/features/vegetation/domain/vegetation.utils';
 
 /**
@@ -305,7 +307,7 @@ const terrarium = (): Def => {
   };
 };
 
-export const PLANTS_V2: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   // ---- floor plants
   pl_fiddle_fig_150: kind({
     label: 'Fiddle-leaf fig 1.5 m',
@@ -662,5 +664,8 @@ export const PLANTS_V2: Record<string, Def> = {
     'ivy leaves greenery wall panel vertical garden artificial fake',
   ),
 };
+
+/** Plants on a stand split into the empty stand and the potted plant: see `catalog-splits-decor-plants.utils.ts`. */
+export const PLANTS_V2 = applySplits(RAW, PLANT_SPLITS);
 
 export { ceilingHang, kind as plantKind, type Kind };

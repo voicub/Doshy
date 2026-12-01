@@ -1,4 +1,6 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { DECOR_BEDROOM_SPLITS } from '@/features/catalog/domain/catalog-splits-bedroom-decor.utils';
 import {
   BIRCH,
   BLACK,
@@ -519,7 +521,7 @@ const dresser = (
     round: true,
   });
 
-export const BEDROOM: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_bed_single_90: bed(`Single bed 90 x 200`, 1.0, 2.1, 'panel', OAK, '#8a9a8c', 1),
   dc_bed_single_120: bed(`Small double bed 120 x 200`, 1.3, 2.1, 'slats', BLACK, '#6b6e72', 1),
   dc_bed_double_140: bed(`Double bed 140 x 200`, 1.5, 2.1, 'panel', WALNUT, '#d6cfc4', 2),
@@ -568,3 +570,5 @@ export const BEDROOM: Record<string, Def> = {
     WHITE,
   ),
 };
+
+export const BEDROOM = applySplits(RAW, DECOR_BEDROOM_SPLITS);

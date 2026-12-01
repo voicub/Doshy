@@ -16,6 +16,8 @@ import {
   CHROME,
 } from './catalog-appliances-parts.utils';
 import { turned, FAB } from './parts-kit.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { APPLIANCE_SPLITS } from './catalog-splits-appliances.utils';
 // Kitchen and laundry appliances. Every def keeps its front handles inside its footprint depth.
 const GAP = '#6f7378'; // dark gap between doors
 const kn = (x: number, y: number, z: number, dia = 0.04, c = BLACK) =>
@@ -520,7 +522,7 @@ const tag = (
   more?: Partial<Def>,
 ): Def => ({ label, brand: 'Generic', cat, w, d, h, parts, ...more });
 
-const KITCHEN: Record<string, Def> = {
+const RAW_KITCHEN: Record<string, Def> = {
   ap_fridge_freezer: tag(
     'Fridge-freezer, freezer below',
     'Appliances',
@@ -566,7 +568,9 @@ const KITCHEN: Record<string, Def> = {
   ap_oven_tower: tag('Oven in a tall unit', 'Appliances', 0.6, 0.62, 2.1, ovenTower),
   ap_range_90: tag('Range cooker, gas, 90 cm', 'Appliances', 0.9, 0.66, 0.96, range90),
   ap_stove_60: tag('Cooker with oven, 60 cm', 'Appliances', 0.6, 0.64, 0.92, stove60),
-  ap_hob_induction: tag('Induction hob', 'Appliances', 0.6, 0.52, 0.045, hobInduction),
+  ap_hob_induction: tag('Induction hob', 'Appliances', 0.6, 0.52, 0.045, hobInduction, {
+    perch: true,
+  }),
   ap_hood_chimney: tag('Cooker hood, chimney', 'Appliances', 0.6, 0.5, 2.58, hoodChimney, {
     wall: true,
   }),
@@ -580,14 +584,18 @@ const KITCHEN: Record<string, Def> = {
     0.82,
     dishwasherIntegrated,
   ),
-  ap_microwave: tag('Microwave', 'Appliances', 0.46, 0.36, 0.26, microwave),
+  ap_microwave: tag('Microwave', 'Appliances', 0.46, 0.36, 0.26, microwave, { perch: true }),
   ap_microwave_built_in: tag('Built-in microwave', 'Appliances', 0.6, 0.58, 0.38, microwaveBuiltIn),
-  ap_coffee_espresso: tag('Espresso machine', 'Appliances', 0.3, 0.4, 0.4, coffeeEspresso),
-  ap_coffee_pod: tag('Capsule coffee machine', 'Appliances', 0.13, 0.3, 0.34, coffeePod),
-  ap_kettle: tag('Electric kettle', 'Appliances', 0.24, 0.18, 0.27, kettle),
-  ap_toaster: tag('Toaster', 'Appliances', 0.32, 0.2, 0.21, toaster),
-  ap_stand_mixer: tag('Stand mixer', 'Appliances', 0.24, 0.34, 0.36, standMixer),
-  ap_air_fryer: tag('Air fryer', 'Appliances', 0.28, 0.37, 0.34, airFryer),
+  ap_coffee_espresso: tag('Espresso machine', 'Appliances', 0.3, 0.4, 0.4, coffeeEspresso, {
+    perch: true,
+  }),
+  ap_coffee_pod: tag('Capsule coffee machine', 'Appliances', 0.13, 0.3, 0.34, coffeePod, {
+    perch: true,
+  }),
+  ap_kettle: tag('Electric kettle', 'Appliances', 0.24, 0.18, 0.27, kettle, { perch: true }),
+  ap_toaster: tag('Toaster', 'Appliances', 0.32, 0.2, 0.21, toaster, { perch: true }),
+  ap_stand_mixer: tag('Stand mixer', 'Appliances', 0.24, 0.34, 0.36, standMixer, { perch: true }),
+  ap_air_fryer: tag('Air fryer', 'Appliances', 0.28, 0.37, 0.34, airFryer, { perch: true }),
   ap_wine_fridge: tag(
     'Wine fridge, under the counter',
     'Appliances',
@@ -620,6 +628,9 @@ const KITCHEN: Record<string, Def> = {
   ap_ironing_board: tag('Ironing board with iron', 'Appliances', 1.2, 0.4, 1.02, ironingBoard),
   ap_drying_rack: tag('Clothes drying rack', 'Appliances', 1.4, 0.58, 0.95, dryingRack),
 };
+
+/** The oven tower, the washer-dryer stack, the ironing board and the coffee machines with their cup are legacy composites: see catalog-splits-appliances.utils.ts. */
+const KITCHEN = applySplits(RAW_KITCHEN, APPLIANCE_SPLITS);
 
 export const APPLIANCES: Record<string, Def> = {
   ...KITCHEN,

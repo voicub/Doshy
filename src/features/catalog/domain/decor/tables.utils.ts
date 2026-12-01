@@ -1,4 +1,6 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { TABLES_SPLITS } from '@/features/catalog/domain/catalog-splits-tables.utils';
 import {
   BIRCH,
   BLACK,
@@ -554,7 +556,7 @@ const vanityStool = (): Def =>
     sp(0, 0.469, 0, 0.02, '#cfa8a4', { ...K.FAB, detail: 2 }), // button
   ]);
 
-export const TABLES: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_table_dining_140: rectTable(
     'Kitchen & dining',
     `Dining table ${dims(1.4, 0.8)}`,
@@ -710,3 +712,6 @@ export const TABLES: Record<string, Def> = {
   dc_dressing_table: dressingTable(),
   dc_stool_vanity: vanityStool(),
 };
+
+/** The coffee table shelf things and the vanity bottles are separate items: see `catalog-splits-tables.utils.ts`. */
+export const TABLES = applySplits(RAW, TABLES_SPLITS);

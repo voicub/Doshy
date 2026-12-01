@@ -1,4 +1,6 @@
 import type { Category, Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { applySplits } from '@/features/catalog/domain/catalog-split-kit.utils';
+import { SHELF_SPLITS } from '@/features/catalog/domain/catalog-splits-shelves.utils';
 import {
   BIRCH,
   BLACK,
@@ -547,7 +549,7 @@ const displayCabinet = (): Def => {
   ]);
 };
 
-export const STORAGE: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   dc_bookcase_tall_80: bookcase(
     `Bookcase, tall ${dims(0.8, 0.3)}`,
     0.8,
@@ -598,3 +600,6 @@ export const STORAGE: Record<string, Def> = {
   dc_wine_rack: wineRack(),
   dc_display_cabinet: displayCabinet(),
 };
+
+/** Books, bowls, bottles and the like are separate items: `catalog-splits-shelves.utils.ts` derives the empty carcasses and the items from the legacy pieces. */
+export const STORAGE = applySplits(RAW, SHELF_SPLITS);

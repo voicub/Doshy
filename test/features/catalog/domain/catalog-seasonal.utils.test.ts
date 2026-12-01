@@ -10,6 +10,8 @@ import {
 import { bounds } from '@/features/catalog/domain/part-kit.utils';
 
 const entries = Object.entries(SEASONAL);
+/** Hidden legacy kinds and the remnants lifted off them are not searchable, so only the offered ones need distinct labels. */
+const offered = entries.filter(([, d]) => !d.legacy);
 
 test('every seasonal piece is registered once, in the Seasonal category, with sane dimensions', () => {
   assert.ok(entries.length >= 60, `expected ~60+ kinds, got ${entries.length}`);
@@ -22,8 +24,8 @@ test('every seasonal piece is registered once, in the Seasonal category, with sa
       assert.ok(Number.isFinite(n) && n > 0, `${kind} dimension ${n}`);
   }
   assert.equal(
-    new Set(entries.map(([, d]) => d.label)).size,
-    entries.length,
+    new Set(offered.map(([, d]) => d.label)).size,
+    offered.length,
     'labels are unique so search results are distinguishable',
   );
 });

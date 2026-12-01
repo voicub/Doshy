@@ -8,6 +8,8 @@ import { RAILINGS } from '@/features/garden/domain/garden/railings.utils';
 import { bounds, sagAt, shellPoints, strand, b } from '@/features/garden/domain/garden/kit.utils';
 
 const entries = Object.entries(GARDEN);
+/** Hidden legacy kinds and the remnants lifted off them are not searchable, so only the offered ones need distinct labels. */
+const offered = entries.filter(([, d]) => !d.legacy);
 /** Glowing pieces that are status LEDs of an appliance, not lights: they glow while their switch is on and cast no light. */
 const GLOW_ONLY: Record<string, true> = { gd_light_controller: true };
 const MAX_LIGHT_Y = 1.78; // above this a lamp counts as a ceiling fixture (src/features/scene3d/domain/point-shadow.utils.ts) unless it is a Garden piece
@@ -26,8 +28,8 @@ test('every garden piece is registered once, in the Garden category, with sane d
     for (const p of d.parts) for (const n of p.s) assert.ok(n > 0, `${kind} part with size ${n}`);
   }
   assert.equal(
-    new Set(entries.map(([, d]) => d.label)).size,
-    entries.length,
+    new Set(offered.map(([, d]) => d.label)).size,
+    offered.length,
     'labels are unique so search results are distinguishable',
   );
   const others = Object.entries(CATALOG).filter(
@@ -76,7 +78,7 @@ test('a light-bearing piece has glow parts and a sane light; glow parts have a l
 });
 
 test('pieces that move in the wind say so, hang inside themselves and move all their hanging parts together', () => {
-  for (const [kind, d] of entries) {
+  for (const [kind, d] of offered) {
     const moving = d.parts.filter((p) => p.spin);
     if (!d.wind) {
       assert.equal(moving.length, 0, `${kind}: moving parts without wind:true`);

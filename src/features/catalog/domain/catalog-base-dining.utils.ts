@@ -1,4 +1,5 @@
 // Kitchen & dining + Bathroom + Office base kinds (moved out of catalog.ts and upgraded with the realism fields: bevel, tex, lathe, detail; see `Part`).
+import { splitDining } from './catalog-base-dining-split.utils';
 import type { Def } from './catalog.utils';
 import {
   BLACKBROWN,
@@ -103,7 +104,7 @@ const burner = (x: number, z: number, r: number): Def['parts'] => [
   ),
 ];
 
-export const BASE_DINING = finish({
+const DINING_BASE = finish({
   // ---------- Kitchen & dining ----------
   ekedalen: {
     label: 'EKEDALEN dining table',
@@ -949,3 +950,5 @@ export const BASE_DINING = finish({
     ],
   },
 });
+
+export const BASE_DINING = splitDining(DINING_BASE);

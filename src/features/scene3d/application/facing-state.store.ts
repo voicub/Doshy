@@ -7,7 +7,13 @@ import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { DEFAULT_AZIMUTH } from '@/features/plans/domain/room-isolate.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
-import { wallCuts, wallOfItem, type WallCut } from '@/features/scene3d/domain/wall-facing.utils';
+import {
+  deviceWalls,
+  hangsOnWall,
+  wallCuts,
+  wallOfItem,
+  type WallCut,
+} from '@/features/scene3d/domain/wall-facing.utils';
 import { useWalking } from '@/features/walkthrough/application/walk.store';
 import { useLevel } from './use-level';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
@@ -50,11 +56,22 @@ export function cutsAt(plan: Plan, level: string, azimuth: number): ReadonlyMap<
   return cuts;
 }
 
-/** Re-render when the parts of the plan the answer depends on change; the answer itself is worked out from the live plan (a piece being dragged elsewhere does not matter here). */
+/** Re-render when the parts of the plan the answer depends on change; the answer itself is worked out from the live plan (a piece being dragged elsewhere does not matter here). The walls that carry a device are part of it: the same Set comes back until a wall gains or loses its last device. */
 function usePlanShape(): void {
   useStore((s) => s.plan.walls);
   useStore((s) => s.plan.rooms);
   useStore((s) => s.plan.levels);
+  useStore((s) => deviceWalls(s.plan));
+}
+
+/**
+ * Does a device hang on this wall, so it is never lowered (not by Cut-away All, not by the automatic cut, not by Room mode) and its wall pieces stay? Only the live view: the editing
+ * views force every wall low so a piece can be picked. A wall subscribes to this one boolean, so moving furniture re-renders nothing here.
+ */
+export function useWallHeld(wallId: string | undefined): boolean {
+  return useStore(
+    (s) => wallId !== undefined && s.view === 'live' && deviceWalls(s.plan).has(wallId),
+  );
 }
 
 /** Every building wall's answer on the storey being worked on while Cut-away is off; undefined while it is on (all walls are low then), on a storey that is not the active one, or while somebody walks (every wall stands). */
@@ -83,10 +100,11 @@ export function useAutoCut(wallId: string | undefined): WallCut | undefined {
   );
 }
 
-/** Is the wall this piece hangs on cut right now? (Wall-mounted pieces go with their wall.) */
-export function useWallPieceCut(
-  item: Pick<Item, 'x' | 'y' | 'd' | 'level'>,
+/** Is this wall piece out of the picture right now: Cut-away All, or its wall cut by the automatic cut? A piece on a wall that carries a device (its own wall, or a neighbour on it) stays. Ceiling pieces are never held. */
+export function useWallPieceGone(
+  item: Pick<Item, 'kind' | 'x' | 'y' | 'd' | 'level'>,
   wallMounted: boolean,
+  cutaway: boolean,
 ): boolean {
   const walls = useStore((s) => s.plan.walls);
   const levels = useStore((s) => s.plan.levels);
@@ -94,7 +112,9 @@ export function useWallPieceCut(
     () => (wallMounted ? wallOfItem({ walls, levels }, item) : undefined),
     [wallMounted, walls, levels, item.x, item.y, item.d, item.level],
   );
-  return useAutoCut(wallId) === 'cut';
+  const held = useWallHeld(wallId !== undefined && hangsOnWall(item.kind) ? wallId : undefined);
+  const cut = useAutoCut(wallId) === 'cut';
+  return !held && (cutaway || cut);
 }
 
 const SQUASH_RATE = 8; // damp rate, the same as Room mode's growing and shrinking walls (isoState.ts): settles in about half a second

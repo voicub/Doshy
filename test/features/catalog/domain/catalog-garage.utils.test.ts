@@ -41,7 +41,8 @@ test('every def has a footprint and all parts sit inside it, on the floor and be
       if (o.y0 < -0.01) bad.push(`${k} sinks below the floor (${o.y0.toFixed(3)})`);
       if (o.y1 > d.h + TOL) bad.push(`${k} top ${o.y1.toFixed(2)} above h ${d.h}`);
       if (d.parts.some((p) => !p.s.every((v) => v > 0))) bad.push(`${k} has a flat part`);
-      if (o.y1 < FLOOR_T + 0.015)
+      // a hidden remnant lifted off a composite perches on a surface, so it is allowed to be thin
+      if (!d.legacy && o.y1 < FLOOR_T + 0.015)
         bad.push(`${k} is buried in the floor slab (top ${o.y1.toFixed(3)})`);
     }
   }

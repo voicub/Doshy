@@ -1,4 +1,6 @@
 import type { Def, Part } from './catalog.utils';
+import { applySplits } from './catalog-split-kit.utils';
+import { GARAGE_SPLITS } from './catalog-splits-garage.utils';
 import {
   BLACK,
   DARK,
@@ -699,7 +701,7 @@ const FURNITURE: Record<string, Def> = {
   },
 };
 
-export const GARAGE: Record<string, Def> = {
+const RAW: Record<string, Def> = {
   ...CHARGERS,
   ev_charger_portable: raise(CHARGERS.ev_charger_portable, FLOOR_T), // thin pieces sit on the floor slab, not in it
   gar_charging_cable_3m: raise(cable(3), FLOOR_T),
@@ -708,3 +710,5 @@ export const GARAGE: Record<string, Def> = {
   ...VEHICLES,
   ...FURNITURE,
 };
+
+export const GARAGE = applySplits(RAW, GARAGE_SPLITS);

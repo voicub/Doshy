@@ -13,6 +13,11 @@ import { HOME_BEDROOM } from './catalog-home-bedroom.utils';
 import { HOME_KITCHEN } from './catalog-home-kitchen.utils';
 import { HOME_LIVING } from './catalog-home-living.utils';
 import { HOME_OFFICE } from './catalog-home-office.utils';
+import { KITCHEN_SINKS, KITCHEN_TAPS } from './catalog-kitchen-sinks.utils';
+import { KITCHEN_HOBS } from './catalog-kitchen-hobs.utils';
+import { KITCHEN_OVENS } from './catalog-kitchen-ovens.utils';
+import { KITCHEN_HOODS } from './catalog-kitchen-hoods.utils';
+import { KITCHEN_RANGES } from './catalog-kitchen-ranges.utils';
 import { PLANTS_V2 } from './catalog-plants.utils';
 import { OUTDOOR } from './catalog-outdoor.utils';
 import { OUTDOOR_BASIC } from './catalog-outdoor-basic.utils';
@@ -22,6 +27,7 @@ import { SENSORS } from './catalog-sensors.utils';
 import { STAIRS } from './catalog-stairs.utils';
 import { VEGETATION, vegPart } from './catalog-vegetation.utils';
 import { UTILITIES } from './catalog-utilities.utils';
+import { ITEMS } from './catalog-items.utils';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import type { CritterSpec } from '@/features/ambient/domain/critters.utils';
 import type { Species } from '@/features/vegetation/domain/vegetation.utils';
@@ -105,6 +111,22 @@ export type Def = {
   solid?: true; // part of the building (column, plumbing riser, partition furniture): other items cannot overlap it
   pillar?: true; // a structural pillar (column, plumbing riser): edited in Plan mode like a wall, hidden from the furniture catalog and not selectable in Furniture mode. Implies `solid`
   legacy?: true; // still loads and draws (saved plans keep their pieces) but is no longer offered in the furniture catalog: the 178 named car models, replaced by one car per chassis
+  /** Rests on whatever surface is under it (a hob or sink on a counter, a pillow on a bed, a printer on a desk, a kettle, a lamp, a vase): placing or dragging it over another piece sets its elevation to that piece's top (src/features/plan-editor/domain/perch.utils.ts); Alt keeps the height. Off the surface it falls back to the floor. Not for wall pieces, rugs, chairs or anything that stands on the floor in a room. */
+  perch?: true;
+  /**
+   * On a legacy composite (a kitchen unit with its sink baked in, a sofa with its cushions): what replaces it when the user separates its parts
+   * (src/features/plan-editor/domain/split-composite.utils.ts). Entry 0 is the empty carcass (same w and d, h the same or lower), the rest are the separate items.
+   * `dx`, `dy` are metres from the old item's centre in its own frame (dy runs front-ward, like the part z), `elev` is added to the old item's elev, `rot` is
+   * extra degrees clockwise, `entity` makes the part inherit the old item's linked entity (default: entry 0). Every kind named must exist; entry 0 must not be legacy.
+   */
+  splitInto?: {
+    kind: string;
+    dx: number;
+    dy: number;
+    elev?: number;
+    rot?: number;
+    entity?: true;
+  }[];
   /** A staircase: "up" climbs to the level above and cuts a hole in its floor, "down" goes to the level below through its own floor (the basement stair), "step" is a few steps outdoors or at a door (no hole). The item is as tall as the storey it spans (src/features/plans/domain/voids.utils.ts stairRise). */
   stair?: 'up' | 'down' | 'step';
   model?: { id: string; missing?: true }; // a piece the user imported as a 3D model (id = a file of the model store, src/features/models/domain/model-store.service.interface.ts); `missing` marks a stand-in box for a custom piece this device does not have
@@ -275,6 +297,12 @@ export const CATALOG: Record<string, Def> = {
   ...HOME_BATH,
   ...HOME_BEDROOM,
   ...APPLIANCES,
+  ...KITCHEN_SINKS,
+  ...KITCHEN_TAPS,
+  ...KITCHEN_HOBS,
+  ...KITCHEN_OVENS,
+  ...KITCHEN_HOODS,
+  ...KITCHEN_RANGES,
   ...DECOR,
   ...PLANTS_V2,
   ...SEASONAL,
@@ -289,6 +317,7 @@ export const CATALOG: Record<string, Def> = {
   ...GARDEN,
   ...ANIMALS,
   ...UTILITIES,
+  ...ITEMS,
 };
 export const KINDS = Object.keys(CATALOG);
 /** Is this kind a structural pillar (a column or the plumbing riser)? Pillars belong to the Plan mode: see `Def.pillar`. */
