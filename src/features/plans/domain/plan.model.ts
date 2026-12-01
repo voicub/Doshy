@@ -203,11 +203,56 @@ export type Roof = { type: RoofType; pitch: number; overhang: number };
  * "street" is what "stairs" was first called: still read from saved plans, never written.
  */
 export type BuildingEntry = 'hallway' | 'stairs' | 'door';
+/**
+ * How the shared corridor of the "hallway" entrance looks and what it holds (src/features/plans/domain/hallway-look.utils.ts reads and bounds every field; absent = what the corridor always
+ * looked like). Colours are #rrggbb. `end` and `left`/`right` are seen from the flat's own door looking into the corridor. `entity` links a door or lift to a Home Assistant cover or sensor so
+ * the picture shows its real state. `state`: auto = opens as a walker comes near and is shut otherwise, open = held open, closed = shut (a closed stairwell door stops a walker, a closed lift is out of order).
+ */
+export type HallDoorState = 'auto' | 'open' | 'closed';
+export type HallwayLook = {
+  length?: number;
+  width?: number;
+  wallColor?: string;
+  floor?: 'terrazzo' | 'tile' | 'wood' | 'concrete' | 'carpet';
+  lightColor?: string;
+  windows?: boolean;
+  extinguisher?: boolean;
+  mailboxes?: boolean;
+  flat?: { number?: string; mat?: boolean };
+  neighbours?: {
+    count?: number;
+    first?: number;
+    color?: string;
+    material?: 'painted' | 'wood' | 'steel';
+    mats?: boolean;
+  };
+  stairDoor?: {
+    end?: 'auto' | 'left' | 'right';
+    color?: string;
+    glass?: boolean;
+    exitSign?: boolean;
+    state?: HallDoorState;
+    entity?: string;
+  };
+  lift?: {
+    on?: boolean;
+    at?: 'near' | 'middle' | 'far';
+    finish?: 'steel' | 'brass' | 'black';
+    interior?: 'steel' | 'wood' | 'mirror' | 'white';
+    width?: number;
+    indicator?: boolean;
+    button?: boolean;
+    state?: HallDoorState;
+    speed?: 'slow' | 'normal' | 'fast';
+    entity?: string;
+  };
+};
 export type Building = {
   type: BuildingType;
   name?: string;
   roof?: Roof;
   entry?: BuildingEntry | 'street';
+  hallway?: HallwayLook;
 };
 /**
  * Walls, openings, rooms and items belong to a level by `level` (a Level id); absent = the first level.

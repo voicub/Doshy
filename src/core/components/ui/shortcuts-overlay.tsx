@@ -79,6 +79,19 @@ const GROUPS: { title: string; rows: [string, string[]][] }[] = [
       ['Deselect, or click bare floor', ['ESC']],
     ],
   },
+  {
+    title: 'Walkthrough (first person)',
+    rows: [
+      ['Walk', ['W', 'A', 'S', 'D']],
+      ['Run', ['SHIFT']],
+      ['Jump', ['SPACE']],
+      ['Turn with the keyboard', ['LEFT', 'RIGHT']],
+      ['Use the device under the crosshair', ['E']],
+      ['Mini-map', ['M']],
+      ['Next or previous floor', ['PGUP', 'PGDN']],
+      ['Leave', ['ESC']],
+    ],
+  },
 ];
 
 export default function ShortcutsOverlay({ onClose }: { onClose: () => void }) {

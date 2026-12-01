@@ -1,6 +1,8 @@
 // The walkthrough's small top-down map and room name. Pure: src/features/walkthrough/presentation/walk-mini-map.tsx draws what these return.
 import { planBounds, roomAtLevel } from '@/features/plans/domain/geometry.utils';
-import { onLevel } from '@/features/plans/domain/levels.utils';
+import { hallwayOf, planToHallway, type Hallway } from '@/features/plans/domain/hallway.utils';
+import { onLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
+import { hallWallSegs } from './walk-hall.utils';
 import { solidSpans } from './walk-collide.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { clamp } from '@/core/utils/math-util.utils';
@@ -12,8 +14,19 @@ export type ViewBox = { x: number; y: number; w: number; h: number };
 /** The name of the room under (x, y) on a storey: an alcove counts as its host, and nothing under the feet is "Outside". */
 export function roomNameAt(plan: Plan, levelId: string, x: number, y: number): string {
   const r = roomAtLevel(plan, levelId, x, y);
-  if (!r) return 'Outside';
+  if (!r) return inHall(plan, levelId, x, y) ? 'Building hallway' : 'Outside';
   return (r.parent ? plan.rooms.find((h) => h.id === r.parent) : undefined)?.name ?? r.name;
+}
+
+/** The storey whose floor meets the garden: where the building's shared corridor stands (the same one the walker's world uses). */
+const hallOn = (plan: Plan, levelId: string): Hallway | null =>
+  sortedLevels(plan).find((l) => l.elevation >= -0.01)?.id === levelId ? hallwayOf(plan) : null;
+
+function inHall(plan: Plan, levelId: string, x: number, y: number): boolean {
+  const h = hallOn(plan, levelId);
+  if (!h) return false;
+  const p = planToHallway(h, x, y);
+  return p.x >= h.x0 && p.x <= h.x1 && p.z >= h.face && p.z <= h.face + h.depth;
 }
 
 /** The extent of a storey's rooms and walls (m); the whole plan's when the storey is empty. */
@@ -23,6 +36,8 @@ export function mapBounds(plan: Plan, levelId: string): Box {
   const ys: number[] = [];
   for (const r of c.rooms) (xs.push(r.x, r.x + r.w), ys.push(r.y, r.y + r.h));
   for (const w of c.walls) (xs.push(w.a.x, w.b.x), ys.push(w.a.y, w.b.y));
+  const hall = hallOn(plan, levelId);
+  if (hall) for (const p of hall.outline) (xs.push(p.x), ys.push(p.y));
   if (!xs.length) return planBounds(plan) ?? { x0: 0, y0: 0, x1: 10, y1: 10 };
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 }
@@ -45,17 +60,21 @@ export type MapLine = { x1: number; y1: number; x2: number; y2: number };
 /** A storey's walls as lines, with the doors and passages left open (the same gaps a walker uses) so the map shows where you can go. */
 export function mapWalls(plan: Plan, levelId: string): MapLine[] {
   const c = onLevel(plan, levelId);
-  return c.walls.flatMap((w) => {
-    const len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
-    if (len < 1e-6) return [];
-    const [dx, dy] = [(w.b.x - w.a.x) / len, (w.b.y - w.a.y) / len];
-    return solidSpans(w, c.openings).map((s) => ({
-      x1: w.a.x + dx * s.s0,
-      y1: w.a.y + dy * s.s0,
-      x2: w.a.x + dx * s.s1,
-      y2: w.a.y + dy * s.s1,
-    }));
-  });
+  const hall = hallOn(plan, levelId);
+  return [
+    ...c.walls.flatMap((w) => {
+      const len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+      if (len < 1e-6) return [];
+      const [dx, dy] = [(w.b.x - w.a.x) / len, (w.b.y - w.a.y) / len];
+      return solidSpans(w, c.openings).map((s) => ({
+        x1: w.a.x + dx * s.s0,
+        y1: w.a.y + dy * s.s0,
+        x2: w.a.x + dx * s.s1,
+        y2: w.a.y + dy * s.s1,
+      }));
+    }),
+    ...(hall ? hallWallSegs(hall).map((s) => ({ x1: s.ax, y1: s.ay, x2: s.bx, y2: s.by })) : []),
+  ];
 }
 
 /** The corners of each staircase on a storey, so the map can show where the floor changes. */

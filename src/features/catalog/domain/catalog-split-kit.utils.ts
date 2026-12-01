@@ -23,13 +23,27 @@ export type Lift = {
   entity?: true;
   /** The item takes the composite's light (a lamp lifted off a desk). */
   light?: true;
+  /** A piece that stands on the floor in its own right (a drawer unit, a rack): not `perch`, so dragging it never makes it climb onto a bench. Default: a lifted item perches. */
+  floor?: true;
+  /** Default: the legacy piece's brand (a grey drawer unit lifted off an IKEA bench is not IKEA). */
+  brand?: string;
 };
 
 export type SplitSpec = {
   /** The legacy kind to split. */
   kind: string;
   /** The empty carcass: every part that is not lifted. Same footprint (w, d); h shrinks to the carcass when the lifted things were the tallest. */
-  carcass: { kind: string; label: string; tags?: string; cat?: Category };
+  carcass: {
+    kind: string;
+    label: string;
+    tags?: string;
+    cat?: Category;
+    /** The carcass is smaller than the legacy footprint (a bench frame once its drawer unit is lifted off, one hat rack of a pair): it is centred and sized to its own parts like a lifted
+     *  item and `splitInto[0]` carries the offset, instead of keeping the legacy footprint. */
+    fit?: true;
+    /** A hidden `legacy` remnant instead of an offered piece (only with `fit`: the same layout as a lifted item of that kind reuses it). */
+    hidden?: true;
+  };
   lift: Lift[] | ((d: Def) => Lift[]);
 };
 
@@ -40,12 +54,13 @@ const MIN = 0.01; // an item is never thinner than this (a flat sheet still has 
 const signature = (parts: Part[]) => JSON.stringify(parts);
 
 /** Parts moved so the group's footprint centre is the origin and its lowest point is y = 0 (a wall piece keeps its absolute heights: wall pieces are drawn at their mounting
- *  height and the item's own elevation stays 0); returns the offset that puts it back. */
-function recentre(parts: Part[], keepHeight: boolean) {
+ *  height and the item's own elevation stays 0); returns the offset that puts it back. `grounded`: a carcass that stands on the floor stays on it even when a tilted leg's
+ *  box reaches a hair below y = 0 (the editor never sinks a piece below its base, so a negative offset would lift the whole piece). */
+function recentre(parts: Part[], keepHeight: boolean, grounded = false) {
   const o = bounds(parts);
   const dx = r4((o.x0 + o.x1) / 2);
   const dy = r4((o.z0 + o.z1) / 2);
-  const elev = keepHeight ? 0 : r4(o.y0);
+  const elev = keepHeight ? 0 : grounded ? Math.max(0, r4(o.y0)) : r4(o.y0);
   // a group made only of `detail` trims (cushions leaning on a headboard) would vanish on a weak tier once it is an item of its own
   const allDetail = parts.every((p) => p.detail);
   const moved = parts.map(({ detail, ...p }): Part => {
@@ -99,13 +114,13 @@ export function applySplits(record: Record<string, Def>, specs: SplitSpec[]): Re
         made.set(l.kind, sig);
         out[l.kind] = {
           label: l.label,
-          brand: old.brand,
+          brand: l.brand ?? old.brand,
           cat: l.cat ?? old.cat,
           w: r.w,
           d: r.d,
           h: r.h,
           parts: r.moved,
-          ...(old.wall ? { wall: true as const } : { perch: true as const }),
+          ...(old.wall ? { wall: true as const } : l.floor ? {} : { perch: true as const }),
           ...(l.light && old.light ? { light: { ...old.light, y: r4(old.light.y - r.elev) } } : {}),
           ...(l.tags ? { tags: l.tags } : {}),
           ...(l.offer ? {} : { legacy: true as const }),
@@ -122,23 +137,45 @@ export function applySplits(record: Record<string, Def>, specs: SplitSpec[]): Re
     }
     const left = old.parts.filter((_, i) => !taken.has(i));
     if (!left.length) throw new Error(`split ${spec.kind}: nothing left for the carcass`);
-    const top = bounds(left).y1;
     const lightLifted = lifts.some((l) => l.light);
     const { splitInto: _s, legacy: _l, light, ...rest } = old;
-    out[spec.carcass.kind] = {
-      ...rest,
-      label: spec.carcass.label,
-      ...(spec.carcass.cat ? { cat: spec.carcass.cat } : {}),
-      h: Math.abs(top - old.h) < 0.02 ? old.h : Math.min(old.h, r3(top)),
-      parts: left,
-      ...(light && !lightLifted ? { light } : {}),
-      ...(spec.carcass.tags ? { tags: spec.carcass.tags } : {}),
-    };
-    out[spec.kind] = {
-      ...old,
-      legacy: true,
-      splitInto: [{ kind: spec.carcass.kind, dx: 0, dy: 0 }, ...into],
-    };
+    const c = spec.carcass;
+    let first: NonNullable<Def['splitInto']>[number] = { kind: c.kind, dx: 0, dy: 0 };
+    if (c.fit) {
+      const r = recentre(left, !!old.wall, true);
+      const sig = signature(r.moved);
+      const seen = made.get(c.kind);
+      if (seen !== undefined && seen !== sig)
+        throw new Error(`split ${spec.kind}: ${c.kind} differs from its first use`);
+      if (seen === undefined) {
+        made.set(c.kind, sig);
+        out[c.kind] = {
+          ...rest,
+          label: c.label,
+          ...(c.cat ? { cat: c.cat } : {}),
+          w: r.w,
+          d: r.d,
+          h: r.h,
+          parts: r.moved,
+          ...(light && !lightLifted ? { light: { ...light, y: r4(light.y - r.elev) } } : {}),
+          ...(c.tags ? { tags: c.tags } : {}),
+          ...(c.hidden ? { legacy: true as const } : {}),
+        };
+      }
+      first = { kind: c.kind, dx: r.dx, dy: r.dy, ...(r.elev ? { elev: r.elev } : {}) };
+    } else {
+      const top = bounds(left).y1;
+      out[c.kind] = {
+        ...rest,
+        label: c.label,
+        ...(c.cat ? { cat: c.cat } : {}),
+        h: Math.abs(top - old.h) < 0.02 ? old.h : Math.min(old.h, r3(top)),
+        parts: left,
+        ...(light && !lightLifted ? { light } : {}),
+        ...(c.tags ? { tags: c.tags } : {}),
+      };
+    }
+    out[spec.kind] = { ...old, legacy: true, splitInto: [first, ...into] };
   }
   return out;
 }

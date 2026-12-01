@@ -98,6 +98,10 @@ export function attachWalkInput(canvas: HTMLCanvasElement, picker: Picker): () =
     } else if (e.code === 'KeyM' && !e.repeat) {
       take();
       useWalk.getState().setMap(!useWalk.getState().map);
+    } else if (e.code === 'Space' && !overlayOpen()) {
+      take();
+      if (!e.repeat) walkInput.jump = true; // a press, not a held key: no bunny hopping by holding it
+      autoLock();
     }
   };
   const onKeyUp = (e: KeyboardEvent) => void walkInput.keys.delete(e.code);

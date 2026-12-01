@@ -2,7 +2,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { WALL_CUT_H, WALL_H } from '@/features/plans/domain/geometry.utils';
-import { HALL_WALL, hallwayOf, type Hallway } from '@/features/plans/domain/hallway.utils';
+import {
+  HALL_WALL,
+  endWallPieces,
+  hallwayOf,
+  type Hallway,
+} from '@/features/plans/domain/hallway.utils';
 import { SLAB_T } from '@/features/plans/domain/levels.utils';
 import {
   WALLS,
@@ -31,7 +36,6 @@ import {
   FLOOR_T,
   FLOOR_TINT,
   NONE,
-  PAINT,
   RAIL,
   SKIRT,
 } from '@/features/scene3d/presentation/hallway-parts';
@@ -52,21 +56,19 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
   }, [plan.walls, h.wallId, h.facade]);
   const k = useKnobs();
   const surf = k.textures > 0 && style.kind ? WALL_SURFACE[style.kind] : undefined; // brick/plaster/... as real surfaces with metric uvs
-  const floorSurf = k.textures > 0 ? FLOOR_SURFACE.terrazzo : undefined;
+  const look = h.look;
+  const floorKind = look.floor;
+  const floorTint = floorKind === 'terrazzo' ? FLOOR_TINT : '#ffffff';
+  const floorSurf = k.textures > 0 ? FLOOR_SURFACE[floorKind] : undefined;
   const farTex = useMemo(
     () => (style.kind && !surf ? tiledTexture(style.kind, L + 2 * HALL_WALL, H) : null),
     [style.kind, surf, L, H],
   );
-  const capTex = useMemo(
-    () => (style.kind && !surf ? tiledTexture(style.kind, h.depth, H) : null),
-    [style.kind, surf, h.depth, H],
-  );
   const floorTex = useMemo(
-    () => (floorSurf ? null : tiledTexture('terrazzo', L + 2 * HALL_WALL, zEnd - h.face, h.x0, 0)),
-    [floorSurf, L, zEnd, h.face, h.x0],
+    () => (floorSurf ? null : tiledTexture(floorKind, L + 2 * HALL_WALL, zEnd - h.face, h.x0, 0)),
+    [floorSurf, floorKind, L, zEnd, h.face, h.x0],
   );
   useEffect(() => () => farTex?.dispose(), [farTex]);
-  useEffect(() => () => capTex?.dispose(), [capTex]);
   useEffect(() => () => floorTex?.dispose(), [floorTex]);
 
   const cd = zEnd - h.face;
@@ -87,23 +89,42 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
         : null,
     [surf, L, H, cx, zf, k.bevelSegments],
   );
+  const pieces = useMemo(
+    () => ([1, -1] as const).flatMap((s) => endWallPieces(h, s, H).map((p) => ({ s, ...p }))),
+    [h, H],
+  );
+  const endX = (s: 1 | -1) => (s === 1 ? h.x1 + HALL_WALL / 2 : h.x0 - HALL_WALL / 2);
   const ends = useMemo(
     () =>
       surf
-        ? ([1, -1] as const).map((s) =>
+        ? pieces.map((p) =>
             shellBox(
               HALL_WALL,
-              H,
-              h.depth,
+              p.y1 - p.y0,
+              p.z1 - p.z0,
               k.bevelSegments,
               WALL_EDGE,
-              [s === 1 ? h.x1 + HALL_WALL / 2 : h.x0 - HALL_WALL / 2, H / 2, (h.face + zf) / 2],
+              [
+                p.s === 1 ? h.x1 + HALL_WALL / 2 : h.x0 - HALL_WALL / 2,
+                (p.y0 + p.y1) / 2,
+                (p.z0 + p.z1) / 2,
+              ],
               tile(surf),
             ),
           )
         : [],
-    [surf, H, h.depth, h.x0, h.x1, h.face, zf, k.bevelSegments],
+    [surf, pieces, h.x0, h.x1, k.bevelSegments],
   );
+  const endTex = useMemo(
+    () =>
+      style.kind && !surf
+        ? pieces.map((p) =>
+            tiledTexture(style.kind!, p.z1 - p.z0, p.y1 - p.y0, p.z0 - h.face, p.y0),
+          )
+        : [],
+    [style.kind, surf, pieces, h.face],
+  );
+  useEffect(() => () => endTex.forEach((t) => t.dispose()), [endTex]);
   const floor = useMemo(
     () =>
       floorSurf
@@ -132,8 +153,8 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
     [surf, style.tint, k],
   );
   const floorMat = useMemo(
-    () => (floorSurf ? surfaceMaterial(floorSurf, FLOOR_TINT, 0.4, k) : null),
-    [floorSurf, k],
+    () => (floorSurf ? surfaceMaterial(floorSurf, floorTint, 0.4, k) : null),
+    [floorSurf, floorTint, k],
   );
 
   const facade = (i: number, map: typeof farTex) =>
@@ -149,7 +170,12 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
       />
     );
   const paint = (i: number) => (
-    <meshStandardMaterial key={i} attach={`material-${i}`} color={PAINT} roughness={0.92} />
+    <meshStandardMaterial
+      key={i}
+      attach={`material-${i}`}
+      color={look.wallColor}
+      roughness={0.92}
+    />
   );
   const cap = <meshStandardMaterial attach="material-2" color={CAP} roughness={0.7} />;
   const deco = useMemo(() => {
@@ -209,7 +235,7 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
           <meshStandardMaterial
             attach="material-2"
             map={floorTex}
-            color={FLOOR_TINT}
+            color={floorTint}
             roughness={0.4}
           />
         )}
@@ -237,31 +263,33 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
         {cap}
         {paint(5)}
       </mesh>
-      {/* end walls: inside face looks into the corridor */}
-      {([1, -1] as const).map((s) => (
+      {/* end walls: inside face looks into the corridor; the stairwell end has its doorway cut out */}
+      {pieces.map((p, i) => (
         <mesh
-          key={s}
-          position={[
-            s === 1 ? h.x1 + HALL_WALL / 2 : h.x0 - HALL_WALL / 2,
-            H / 2,
-            (h.face + zf) / 2,
-          ]}
+          key={i}
+          position={[endX(p.s), (p.y0 + p.y1) / 2, (p.z0 + p.z1) / 2]}
           castShadow
           receiveShadow
           raycast={NONE}
         >
-          {ends[s === 1 ? 0 : 1] ? (
-            <primitive object={ends[s === 1 ? 0 : 1]} attach="geometry" />
+          {ends[i] ? (
+            <primitive object={ends[i]} attach="geometry" />
           ) : (
-            <boxGeometry args={[HALL_WALL, H, h.depth]} />
+            <boxGeometry args={[HALL_WALL, p.y1 - p.y0, p.z1 - p.z0]} />
           )}
-          {facade(s === 1 ? 0 : 1, capTex)}
-          {paint(s === 1 ? 1 : 0)}
+          {facade(p.s === 1 ? 0 : 1, endTex[i] ?? null)}
+          {paint(p.s === 1 ? 1 : 0)}
           {cap}
-          {[3, 4, 5].map((i) => facade(i, capTex))}
+          {[3, 4, 5].map((m) => facade(m, endTex[i] ?? null))}
         </mesh>
       ))}
-      <BoxInstances boxes={deco.upper} color={PAINT} roughness={0.92} shadow={false} />
+      {look.flat.mat && (
+        <mesh position={[0, FLOOR_T + 0.0075, h.face + 0.4]} receiveShadow raycast={NONE}>
+          <boxGeometry args={[0.8, 0.015, 0.5]} />
+          <meshStandardMaterial color="#3a3a3a" roughness={1} />
+        </mesh>
+      )}
+      <BoxInstances boxes={deco.upper} color={look.wallColor} roughness={0.92} shadow={false} />
       <BoxInstances boxes={deco.dado} color={DADO} roughness={0.92} shadow={false} />
       <BoxInstances boxes={deco.rail} color={RAIL} shadow={false} />
       <BoxInstances boxes={deco.skirt} color={SKIRT} shadow={false} />

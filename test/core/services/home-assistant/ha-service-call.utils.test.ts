@@ -534,3 +534,55 @@ test('a run of calls to one entity asks Home Assistant for its limits once, a fa
   assert.equal((await call()).ok, false, 'Home Assistant unreachable');
   assert.equal((await call()).ok, true, 'the failure was not kept');
 });
+
+test("sets the height of a number entity inside the entity's own min and max, and nothing else about it", async () => {
+  const limits = { min: 60, max: 130 };
+  const set = (entity: string, value: unknown, attrs: Record<string, number> = limits) =>
+    call(entity.split('.')[0], 'set_value', entity, { value }, attrs);
+  assert.deepEqual(set('number.desk_height', 110), {
+    ok: true,
+    domain: 'number',
+    service: 'set_value',
+    data: { value: 110, entity_id: 'number.desk_height' },
+  });
+  assert.equal(set('input_number.desk', 60).ok, true);
+  assert.equal(set('number.desk_height', 131).ok, false, 'above the maximum the entity reports');
+  assert.equal(set('number.desk_height', 59).ok, false, 'below the minimum');
+  assert.equal(set('number.desk_height', '110').ok, false, 'a string is not a number');
+  assert.equal(
+    set('number.desk_height', 110, {}).ok,
+    true,
+    'no limits reported: the default range',
+  );
+  assert.equal(set('number.desk_height', 5000, {}).ok, false);
+  assert.equal(
+    call('number', 'set_value', 'number.desk_height', {}).ok,
+    false,
+    'a value is required',
+  );
+  assert.equal(
+    call('number', 'set_value', 'number.desk_height', { value: 1, mode: 'box' }).ok,
+    false,
+    'no other field',
+  );
+  assert.equal(
+    call('number', 'set_value', 'light.desk', { value: 1 }).ok,
+    false,
+    'the entity must be a number',
+  );
+  // the route reads the entity's limits first, so a service that needs them is fetched with them
+  let reads = 0;
+  const fetchHa = async (_path: string, init?: RequestInit) => {
+    if (init) return Response.json({});
+    reads++;
+    return Response.json({ attributes: limits });
+  };
+  const ask = (value: number) =>
+    callHaService(
+      { domain: 'number', service: 'set_value', entity_id: 'number.desk', data: { value } },
+      fetchHa,
+    );
+  assert.equal((await ask(100)).ok, true);
+  assert.equal((await ask(500)).ok, false);
+  assert.ok(reads >= 1);
+});

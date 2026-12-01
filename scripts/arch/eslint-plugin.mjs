@@ -74,6 +74,8 @@ const SHARED_KERNEL = new Set([
   // plan-editor (3D overlay): the catalog cards and drawer set the card being dragged and read the recent kinds; a device's pulse draws the oriented box outline of its piece
   'src/features/plan-editor/application/edit.store',
   'src/features/plan-editor/presentation/edit/outlines',
+  // standing-desk: the height section of a sit-stand desk, embedded by the furniture inspector
+  'src/features/standing-desk/presentation/desk-options',
   // plan-editor (inspector): the shared controls (Group, ColorPicker, ...) every inspector section is built from, the car sections included
   'src/features/plan-editor/presentation/inspector-shared',
   // plan-editor (inspector): material and colour fields, the material look and the inspector close action the garden panels embed

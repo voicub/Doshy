@@ -6,6 +6,7 @@ import { hallwayProblem, type HallwayProblem } from '@/features/plans/domain/hal
 import NumField from '@/core/components/ui/num-field';
 import Segmented from '@/core/components/ui/segmented';
 import { Group } from './inspector-shared';
+import HallwaySettings from './hallway-settings';
 import './building-panel.css';
 
 const ENTRIES: readonly BuildingEntry[] = ['hallway', 'stairs', 'door'];
@@ -43,6 +44,7 @@ export function EntranceAndRoof({ entry, roof }: { entry: BuildingEntry; roof: R
         />
         <p className="hint">{ENTRY_HINT[entry]}</p>
         {problem && <p className="hint warn">{PROBLEM_HINT[problem]}</p>}
+        {entry === 'hallway' && !problem && <HallwaySettings />}
       </Group>
 
       {roof && (

@@ -13,6 +13,7 @@ import { HOME_BEDROOM } from './catalog-home-bedroom.utils';
 import { HOME_KITCHEN } from './catalog-home-kitchen.utils';
 import { HOME_LIVING } from './catalog-home-living.utils';
 import { HOME_OFFICE } from './catalog-home-office.utils';
+import { STANDING_DESKS } from './catalog-standing-desks.utils';
 import { KITCHEN_SINKS, KITCHEN_TAPS } from './catalog-kitchen-sinks.utils';
 import { KITCHEN_HOBS } from './catalog-kitchen-hobs.utils';
 import { KITCHEN_OVENS } from './catalog-kitchen-ovens.utils';
@@ -92,6 +93,8 @@ export type Part = {
   detail?: 1 | 2;
   /** Window curtains only: which cloth layer this part is. "sheer" = the light see-through curtain (net, voile), "blackout" = the heavy sun-blocking one (velvet, dark pleats). Each layer opens and closes by its own Home Assistant entity (src/features/appliances/domain/curtain.utils.ts). A curtain part without it is hardware (rod, rings, tie-backs) and never moves. */
   layer?: 'sheer' | 'blackout';
+  /** Height adjustable pieces only (`Def.lift`): the share (0..1) of the desktop's travel this part rides up with, from the lowest pose the parts are drawn in. 1 = the desktop, its rails, keypad and the inner leg stage; 0.5 = the middle stage of a three stage leg; absent or 0 = it stays (outer tube, feet). */
+  rise?: number;
 };
 export type Def = {
   label: string;
@@ -133,6 +136,8 @@ export type Def = {
   car?: CarSpec; // a car: drawn as procedural bodywork (src/features/cars/presentation/car-mesh.tsx) instead of `parts`, which are then only a coarse stand-in
   tags?: string; // extra words the catalog search matches (cars: body style, fuel)
   wind?: true; // its `spin` parts are driven by the weather (live wind) instead of the linked entity: windmills, spinners, hanging swings and chimes
+  /** A height adjustable (sit-stand) piece: the lowest and highest desktop height in metres, and `pad`, the centre of its keypad's front face at the lowest pose (where the 3D view puts the up and down buttons). Its parts are drawn with the top at `lo`; a part with `rise` follows the desktop up by `rise` times the extra height (src/features/standing-desk/domain/desk-height.utils.ts, drawn and animated in src/features/devices/application/use-item-frame.ts). */
+  lift?: { lo: number; hi: number; pad: [number, number, number] };
   critter?: CritterSpec; // a living animal (src/features/ambient/domain/critters.utils.ts): `parts` is its standing pose, drawn instead as bones that breathe, wag, peck and (when the user lets it) wander (src/features/ambient/presentation/critter.tsx)
 };
 
@@ -292,6 +297,7 @@ export const CATALOG: Record<string, Def> = {
   ...BASE_DINING,
   ...BASE_DECOR,
   ...HOME_OFFICE,
+  ...STANDING_DESKS,
   ...HOME_LIVING,
   ...HOME_KITCHEN,
   ...HOME_BATH,

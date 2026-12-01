@@ -15,7 +15,9 @@ export type SwayFx = {
   drape?: Drape;
   layer?: CurtainLayer;
 };
-export type Fx = SpinFx | SwayFx | undefined;
+/** A part of a height adjustable desk that follows the desktop up by `k` times the extra height (Part.rise); `y0` is its drawn height. */
+export type RiseFx = { kind: 'rise'; k: number; y0: number };
+export type Fx = SpinFx | SwayFx | RiseFx | undefined;
 
 /** How an item's parts move: the per-part effects, and for a curtain the openness each layer is heading for and the card its tap opens. */
 export type ItemMotion = {
@@ -49,4 +51,6 @@ export type ItemFrame = {
   angles: number[];
   spinK: number;
   swayK: number;
+  /** Height adjustable desks: how far the desktop is above the pose the parts are drawn in (m), written by useDeskDrive. */
+  lift: { current: number };
 };

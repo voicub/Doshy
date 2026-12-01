@@ -3,6 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, SRGBColorSpace, type MeshStandardMaterial } from 'three';
 import { live } from '@/features/sky/domain/sky-live.runtime';
+import { hallLookOf } from '@/features/plans/domain/hallway-look.utils';
+import { useStore } from '@/features/plans/application/plans.store';
 
 export const FLOOR_T = 0.06; // the flat's floor thickness: the corridor floor lines up with it
 
@@ -83,10 +85,11 @@ export function Plate({
 /** Number plate and peephole on the outside of the flat's own door; lives in the door leaf's frame so it swings with it. `side` = which way (local z) the corridor lies. */
 
 export function EntranceDoorOrnament({ x, y0, side }: { x: number; y0: number; side: 1 | -1 }) {
+  const number = useStore((s) => hallLookOf(s.plan).flat.number);
   return (
     <group position={[x, y0, side * 0.0215]} rotation={[0, side === 1 ? 0 : Math.PI, 0]}>
       <group position={[0, 1.72, 0]}>
-        <Plate text="5" w={0.14} h={0.09} fg="#23262e" bg={BRASS} />
+        <Plate text={number} w={0.14} h={0.09} fg="#23262e" bg={BRASS} />
       </group>
       <mesh position={[0, 1.5, -0.0015]} rotation={[Math.PI / 2, 0, 0]} raycast={NONE}>
         <cylinderGeometry args={[0.013, 0.013, 0.012, 14]} />
@@ -152,13 +155,37 @@ export const Box = ({
   </mesh>
 );
 
-/** A door set on a wall face: casing, leaf, handle, number plate and a peephole. Local +z points out of the wall into the corridor; origin on the wall face at the floor. */
+/** A door set on a wall face: casing, leaf, handle, number plate and a peephole. Local +z points out of the wall into the corridor; origin on the wall face at the floor. `material` decides how the leaf is finished. */
 
-export function WallDoor({ color, number, mat }: { color: string; number: number; mat?: boolean }) {
+export function WallDoor({
+  color,
+  number,
+  mat,
+  material = 'painted',
+}: {
+  color: string;
+  number: number;
+  mat?: boolean;
+  material?: 'painted' | 'wood' | 'steel';
+}) {
+  const steel = material === 'steel';
   return (
     <group>
       <Box p={[0, 1.07, 0.02]} s={[1.02, 2.14, 0.04]} color={RAIL} />
-      <Box p={[0, 1.03, 0.045]} s={[0.9, 2.06, 0.03]} color={color} rough={0.7} />
+      <Box
+        p={[0, 1.03, 0.045]}
+        s={[0.9, 2.06, 0.03]}
+        color={color}
+        rough={steel ? 0.35 : material === 'wood' ? 0.55 : 0.7}
+        metal={steel ? 0.6 : 0}
+      />
+      {material === 'wood' &&
+        [0.5, 1.5].map((y) => (
+          <Box key={y} p={[0, y, 0.063]} s={[0.62, 0.7, 0.008]} color={darken(color)} rough={0.6} />
+        ))}
+      {steel && (
+        <Box p={[0, 0.2, 0.063]} s={[0.84, 0.3, 0.006]} color="#c9ccd1" rough={0.3} metal={0.7} />
+      )}
       <Box p={[0.32, 1.0, 0.07]} s={[0.1, 0.025, 0.04]} color={BRASS} rough={0.35} metal={0.6} />
       <group position={[0, 1.68, 0.062]}>
         <Plate text={String(number)} w={0.14} h={0.09} fg="#e8e4dc" bg="#2a2d33" />
@@ -170,4 +197,11 @@ export function WallDoor({ color, number, mat }: { color: string; number: number
       {mat && <Box p={[0, 0.0075, 0.4]} s={[0.8, 0.015, 0.5]} color="#3a3a3a" rough={1} />}
     </group>
   );
+}
+
+/** A colour a little darker: the inset panels of a wooden door. */
+function darken(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v: number) => Math.round(v * 0.78);
+  return `#${[c((n >> 16) & 255), c((n >> 8) & 255), c(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }

@@ -239,6 +239,37 @@ html[data-walk] .stage canvas {
 html[data-coarse='1'] .walk-stick {
   display: block;
 }
+/* the jump button: opposite the stick, 72 px (never under 44) */
+.walk-jump {
+  display: none;
+  position: absolute;
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 72px;
+  height: 72px;
+  border: 2px solid rgb(var(--line-rgb) / 0.5);
+  border-radius: 50%;
+  background: rgb(var(--panel-rgb) / calc(0.4 * var(--panel-k)));
+  color: var(--text-2);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.walk-jump:active {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.3);
+  color: var(--accent);
+}
+.walk-jump:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+html[data-coarse='1'] .walk-jump {
+  display: block;
+}
 html[data-coarse='1'] .walk-reticle,
 html[data-coarse='1'] .walk-hint,
 html[data-coarse='1'] .walk-aim-key {
@@ -345,6 +376,12 @@ html[data-vp='tiny'] .walk-knob {
   height: 44px;
   margin: -22px 0 0 -22px;
 }
+html[data-vp='tiny'] .walk-jump {
+  width: 64px;
+  height: 64px;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
 html[data-vp='tiny'] .walk-help table {
   font-size: 11.5px;
 }
@@ -405,4 +442,18 @@ html:not([data-vp='regular']) .rail-walk svg {
   width: 16px;
   height: 16px;
   color: var(--accent);
+}
+
+/* The veil of the lift ride: dark while the walker is carried between the corridor and the street (WalkFade). Never takes a tap. */
+.walk-hud > .walk-fade {
+  position: absolute;
+  inset: 0;
+  background: var(--void);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-hud > .walk-fade {
+    transition: none !important;
+  }
 }

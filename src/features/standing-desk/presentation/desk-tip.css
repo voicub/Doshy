@@ -1,0 +1,43 @@
+/* The height chip over a height adjustable desk in the Live view (desk-tip.tsx). The marker layer lets clicks through, so the chip asks for them itself. */
+.desk-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: var(--r);
+  background: rgb(var(--panel-rgb) / calc(0.78 * var(--panel-k)));
+  border: 1px solid var(--accent-line);
+  color: var(--text);
+  font: 500 11px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+.desk-chip-note {
+  color: var(--text-dim);
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk-chip-btn {
+  min-height: 28px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--accent-line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.desk-chip-btn[aria-pressed='true'] {
+  background: rgb(var(--accent-rgb) / 0.22);
+  border-color: var(--accent);
+}
+.desk-chip-btn:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 1px;
+}
+html:not([data-vp='regular']) .desk-chip-btn {
+  min-height: 44px;
+}

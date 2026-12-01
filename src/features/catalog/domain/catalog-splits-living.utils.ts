@@ -79,22 +79,25 @@ export const HOME_LIVING_SPLITS: SplitSpec[] = [
     l('lv_friheten_pillow_sand', 'Scatter cushion, sand', [18], 'pillow cushion'),
     l('lv_friheten_throw', 'Throw blanket, camel, folded', [19, 20], 'throw blanket'),
   ]),
-  empty(
-    'lv_hall_bench',
-    'KALLSO bench with shoe storage and grey drawer unit, empty',
-    'hall bench',
-    [
-      l('lv_hall_bench_pad_a', 'Bench pad, green', [24], 'cushion pad'),
-      l('lv_hall_bench_pad_b', 'Bench pad, green', [25], 'cushion pad'),
-      l('lv_hall_bench_pad_c', 'Bench pad, green', [26], 'cushion pad'),
-      l('lv_hall_bench_shoe', 'Shoe, black', [27], 'shoes'),
-      l('lv_hall_bench_shoe', 'Shoe, black', [28]),
+  // the real KALLSÖ bench: the seat and frame stay (offered as `lv_kallso_bench_frame`), the two slatted shoe shelves between the legs are lifted off as a hidden remnant
+  // that keeps a separated plan identical; the drawer offers the standalone shoe storage (catalog-kallso.utils.ts) instead. The hall composites are in catalog-splits-kallso.utils.ts.
+  {
+    kind: 'lv_kallso_bench',
+    carcass: {
+      kind: 'lv_kallso_bench_frame',
+      label: 'KALLSÖ bench seat and frame, no shoe shelves (grey/pine) 80 x 38 cm',
+      tags: 'kallso kallsö hall entryway bench pine grey seat frame',
+    },
+    lift: [
+      {
+        kind: 'lv_kallso_bench_shelves',
+        label: 'KALLSÖ bench shoe shelves, two tiers',
+        parts: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+        floor: true,
+        tags: 'kallso shoe shelves',
+      },
     ],
-  ),
-  empty('lv_coat_wall', 'KALLSO hat racks, pair, empty', 'coat rack hooks', [
-    l('lv_coat_wall_coat_green', 'Coat, dark green', [36], 'coat jacket'),
-    l('lv_coat_wall_coat_navy', 'Coat, navy', [37], 'coat jacket'),
-  ]),
+  },
 ];
 
 const TV_STORAGE_SPLITS: SplitSpec[] = [

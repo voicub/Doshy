@@ -97,3 +97,66 @@ test('a wall piece keeps its mounting heights and its elevation stays 0', () => 
   assert.equal(out.bed_throw.wall, true);
   assert.equal(out.bed.splitInto?.[1].elev, undefined);
 });
+
+test('a floor lift does not perch and can change brand; a fitted carcass is centred on its own parts, stays on the floor and reuses a lifted kind', () => {
+  const out = applySplits({ bed }, [
+    {
+      kind: 'bed',
+      carcass: { kind: 'bed_frame', label: 'Frame', fit: true, hidden: true },
+      lift: [
+        { kind: 'bed_lamp', label: 'Lamp', parts: [5], floor: true, brand: 'Other', offer: true },
+        { kind: 'bed_pillows', label: 'Pillow', parts: [2], offer: true },
+        { kind: 'bed_pillows', label: 'Pillow', parts: [3], offer: true },
+        { kind: 'bed_throw', label: 'Throw', parts: [4] },
+      ],
+    },
+  ]);
+  assert.equal(out.bed_lamp.perch, undefined);
+  assert.equal(out.bed_lamp.brand, 'Other');
+  assert.equal(out.bed_pillows.perch, true);
+  assert.equal(out.bed_pillows.brand, 'Generic');
+  const frame = out.bed_frame;
+  assert.equal(frame.legacy, true); // hidden remnant
+  assert.deepEqual([frame.w, frame.d], [1, 2]); // frame and headboard: the footprint of its own parts
+  assert.equal(out.bed.splitInto?.[0].elev, undefined); // grounded: the frame box starts at y = 0
+  assert.deepEqual([out.bed.splitInto?.[0].dx, out.bed.splitInto?.[0].dy], [0, 0]);
+});
+
+test('a fitted carcass smaller than the legacy footprint carries its offset, and two identical racks become one kind', () => {
+  const pair: Def = {
+    ...bed,
+    w: 2,
+    d: 0.4,
+    h: 1,
+    wall: true,
+    light: undefined,
+    parts: [b(-0.5, 1, 0, 0.6, 0.1, 0.3, '#aaa'), b(0.5, 1, 0, 0.6, 0.1, 0.3, '#aaa')],
+  };
+  const out = applySplits({ pair }, [
+    {
+      kind: 'pair',
+      carcass: { kind: 'one', label: 'One', fit: true, hidden: true },
+      lift: [{ kind: 'one', label: 'One', parts: [1] }],
+    },
+  ]);
+  assert.deepEqual(out.pair.splitInto, [
+    { kind: 'one', dx: -0.5, dy: 0 },
+    { kind: 'one', dx: 0.5, dy: 0 },
+  ]);
+  assert.deepEqual([out.one.w, out.one.d], [0.6, 0.3]);
+  assert.equal(out.one.wall, true);
+  assert.throws(
+    () =>
+      applySplits(
+        { pair: { ...pair, parts: [pair.parts[0], b(0.5, 1, 0, 0.7, 0.1, 0.3, '#aaa')] } },
+        [
+          {
+            kind: 'pair',
+            carcass: { kind: 'one', label: 'One', fit: true },
+            lift: [{ kind: 'one', label: 'One', parts: [1] }],
+          },
+        ],
+      ),
+    /differs from its first use/,
+  );
+});

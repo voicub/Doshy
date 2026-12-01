@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { Color, MathUtils, type Group } from 'three';
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { twinkleLevel } from '@/features/catalog/domain/catalog-seasonal.utils';
@@ -9,6 +9,7 @@ import type { RGB } from '@/features/devices/domain/light.utils';
 import type { Look as GlowLook } from '@/features/devices/domain/security-look.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 import type { ItemFrame, ItemMotion } from '@/features/devices/domain/item-frame.model';
+import { deskLift } from '@/features/standing-desk/domain/desk-height.utils';
 import { SHADOW_EVERY, SHADOW_EVERY_EDIT } from '@/features/scene3d/domain/point-shadow.utils';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 import type { ItemLive } from '@/features/devices/domain/item-live.model';
@@ -51,7 +52,7 @@ type FrameArgs = {
   rgb: RGB;
 };
 
-const makeFrame = (): ItemFrame => ({
+const makeFrame = (lift: number): ItemFrame => ({
   level: { current: 0 },
   heat: { current: 0 },
   glowMats: { current: [] },
@@ -66,6 +67,7 @@ const makeFrame = (): ItemFrame => ({
   angles: [],
   spinK: 0,
   swayK: 0,
+  lift: { current: lift },
 });
 
 /** The glow `l` and whether a time-based pulse is running (written by `driveGlow`, read at once: one frame at a time, nothing else touches it). */
@@ -189,6 +191,10 @@ function moveParts(a: FrameArgs, f: ItemFrame, t: number, dt: number): boolean {
     const fx = motion.fx[i];
     const g = f.partRefs.current[i];
     if (!fx || !g) continue;
+    if (fx.kind === 'rise') {
+      g.position.y = fx.y0 + fx.k * f.lift.current; // a leg stage or the desktop of a sit-stand desk follows the desk up
+      continue;
+    }
     if (fx.kind === 'spin') {
       if (spinPart(f, fx, g, i, dt, windDriven, windMul)) moving = true;
       continue;
@@ -214,7 +220,7 @@ function moveParts(a: FrameArgs, f: ItemFrame, t: number, dt: number): boolean {
 
 /** Eases the item's glow, light, floor pool, heat halo and moving parts every frame. Returns the refs the render attaches to the scene graph. */
 export function useItemFrame(a: FrameArgs): ItemFrame {
-  const f = useMemo(makeFrame, []);
+  const [f] = useState(() => makeFrame(deskLift(a.item, a.def))); // a desk starts at its stored height
   f.target = a.targetLevel;
   f.color.setRGB(a.rgb[0] / 255, a.rgb[1] / 255, a.rgb[2] / 255, 'srgb');
 

@@ -384,6 +384,27 @@ describe('the walkthrough input listeners', () => {
 
       expect(walk.setMap).toHaveBeenCalledWith(false);
     });
+
+    it('Space asks for one jump per press and keeps the page from scrolling', async () => {
+      const w = await attach();
+      const down = key('Space');
+
+      w.win.fire('keydown', down);
+      expect(walkInput.jump).toBe(true);
+      expect(down.preventDefault).toHaveBeenCalled();
+      walkInput.jump = false; // the frame took it
+      w.win.fire('keydown', key('Space', { repeat: true }));
+
+      expect(walkInput.jump).toBe(false);
+    });
+
+    it('Space is left to a card or dialog that is open (it presses its focused button)', async () => {
+      const w = await attach({ overlay: true });
+
+      w.win.fire('keydown', key('Space'));
+
+      expect(walkInput.jump).toBe(false);
+    });
   });
 
   it('a window blur lets go of every held key', async () => {

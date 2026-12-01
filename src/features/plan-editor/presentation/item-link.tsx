@@ -28,6 +28,7 @@ import CurtainOptions from './curtain-options';
 import { securityDomains } from '@/features/devices/domain/security-look.utils';
 import { isVacuumKind } from '@/features/ambient/domain/vacuum-grid.utils';
 import { utilityDomains } from '@/features/utilities/domain/utilities.utils';
+import { deskDomains } from '@/features/standing-desk/domain/desk-height.utils';
 import { More } from './link-parts';
 
 const ITEM_DOMAINS = TOGGLEABLE;
@@ -67,6 +68,7 @@ export function ItemLink({ id }: { id: string }) {
           value={it.entity}
           onChange={(entity) => patch('item', it.id, { entity })}
           domains={
+            deskDomains(it.kind) ??
             utilityDomains(it.kind) ??
             securityDomains(it.kind) ??
             (def?.cat === 'Sensors'
@@ -77,7 +79,7 @@ export function ItemLink({ id }: { id: string }) {
                   ? ANIMAL_DOMAINS
                   : ITEM_DOMAINS)
           }
-          fit={utilityDomains(it.kind) ?? domainsForCategory(def?.cat)}
+          fit={deskDomains(it.kind) ?? utilityDomains(it.kind) ?? domainsForCategory(def?.cat)}
           preferAreas={prefer}
           wash={
             def && offersWashdata(it.kind, def.label, def.cat)

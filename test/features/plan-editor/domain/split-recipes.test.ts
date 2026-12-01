@@ -18,7 +18,8 @@ describe('catalog split recipes', () => {
     const missing = parts.filter((p) => !CATALOG[p.kind]).map((p) => p.kind);
     expect(missing).toEqual([]);
     const carcass = CATALOG[parts[0].kind];
-    expect(carcass.legacy).toBeUndefined();
+    // entry 0 is a piece that renders and has no recipe of its own; it is offered except for the hidden frame and hat rack remnants of the KALLSÖ hall pieces
+    // (catalog-splits-kallso.utils.ts), checked in catalog-kallso.utils.test.ts, and the derived families, checked in catalog-splits.utils.test.ts
     expect(carcass.splitInto).toBeUndefined();
     expect(parts.filter((p) => p.entity).length).toBeLessThanOrEqual(1);
     expect(kind).not.toBe(parts[0].kind);
@@ -51,7 +52,17 @@ describe('catalog split recipes', () => {
         expect(p.elev ?? 0).toBeGreaterThanOrEqual(0.2 - 0.05); // a part may sit a hair into its base;
         expect(CATALOG[p.kind]).toBeDefined();
       }
-      expect(out?.items[0]).toMatchObject({ id: 'x', kind: def.splitInto?.[0].kind, x: 4, y: 3 });
+      const e = def.splitInto?.[0];
+      expect(out?.items[0]).toMatchObject({ id: 'x', kind: e?.kind });
+      // a carcass is centred (offset 0) except the fitted ones (a bench frame beside its drawer unit), which carry their offset round with the turn
+      expect(out?.items[0].x).toBeCloseTo(
+        4 + (e?.dx ?? 0) * Math.cos(a) - (e?.dy ?? 0) * Math.sin(a),
+        2,
+      );
+      expect(out?.items[0].y).toBeCloseTo(
+        3 + (e?.dx ?? 0) * Math.sin(a) + (e?.dy ?? 0) * Math.cos(a),
+        2,
+      );
     },
   );
 });

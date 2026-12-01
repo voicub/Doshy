@@ -16,6 +16,7 @@ import { Group } from './inspector-shared';
 import CarPaint from '@/features/cars/presentation/car-paint';
 import { CameraOptions } from './security-options';
 import CritterOptions from './critter-options';
+import DeskOptions from '@/features/standing-desk/presentation/desk-options';
 import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-style';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import { ColourField } from './material-fields';
@@ -288,6 +289,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
             : undefined
         }
       />
+      {def.lift && <DeskOptions item={it} def={def} />}
       {canSeparate(it.kind) && <SeparateGroup id={it.id} />}
       {!compact && lock}
       {!compact && camera}

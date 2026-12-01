@@ -8,6 +8,7 @@ const ROWS: readonly (readonly [string, string])[] = [
     'Just move the mouse, no click needed (a key press or click also captures it, so the cursor never hits the edge; Esc lets go); drag on a touch screen; the left and right arrow keys turn',
   ],
   ['Run', 'Hold Shift; on a touch screen push the stick past its ring'],
+  ['Jump', 'Space; on a touch screen the Jump button at the bottom right'],
   [
     'Use a device',
     'Point at it and click or press E; on a touch screen tap it. Walls hide what is behind them',

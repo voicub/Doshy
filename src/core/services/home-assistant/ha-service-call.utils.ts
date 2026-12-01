@@ -256,6 +256,8 @@ const REQUIRED: Record<string, string[]> = {
   'humidifier.set_humidity': ['humidity'],
   'fan.set_percentage': ['percentage'],
   'cover.set_cover_position': ['position'],
+  'number.set_value': ['value'],
+  'input_number.set_value': ['value'],
   'remote.send_command': ['command'],
   'persistent_notification.dismiss': ['notification_id'],
   'calendar.create_event': ['summary'],
@@ -322,6 +324,9 @@ const SERVICES: Record<string, Record<string, Field>> = {
   'cover.close_cover': NONE,
   'cover.stop_cover': NONE,
   'cover.set_cover_position': { position: num('position', 0, 100) },
+  // the height of a sit-stand desk linked to a number: kept inside the entity's own min and max (a number without them reads 0 to 1000)
+  'number.set_value': { value: numAttr('value', 'min', 'max', 0, 1000) },
+  'input_number.set_value': { value: numAttr('value', 'min', 'max', 0, 1000) },
   // a shut-off valve (Home Assistant's valve domain), asked for by the pipes dialog after an explicit confirm; the entity must exist (see MUST_EXIST)
   'valve.close_valve': NONE,
   'valve.open_valve': NONE,
@@ -364,7 +369,9 @@ export const ENTITY_ID = /^[a-z_]+\.[a-z0-9_]+$/;
 /** Does validating this service need the entity's attributes (min/max, offered modes)? */
 export const needsAttrs = (domain: string, service: string) =>
   Object.values(SERVICES[`${domain}.${service}`] ?? NONE).length > 0 &&
-  /^(climate|humidifier)\.|^light\.turn_on$|^select\.select_option$/.test(`${domain}.${service}`);
+  /^(climate|humidifier)\.|^light\.turn_on$|^select\.select_option$|^(input_)?number\.set_value$/.test(
+    `${domain}.${service}`,
+  );
 
 /** Services that are only sent for an entity Home Assistant knows: a typo or a deleted valve must be an error, never a call into the void that looks as if it worked. */
 const MUST_EXIST: readonly string[] = [

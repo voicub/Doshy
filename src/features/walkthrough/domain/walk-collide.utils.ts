@@ -8,7 +8,13 @@
 import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import { WALL_T, planBounds, wallLen } from '@/features/plans/domain/geometry.utils';
 import { clamp } from '@/core/utils/math-util.utils';
-import { findLevel, levelIdOf, onLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
+import {
+  SLAB_T,
+  findLevel,
+  levelIdOf,
+  onLevel,
+  sortedLevels,
+} from '@/features/plans/domain/levels.utils';
 import {
   hallwayOf,
   hallwayToPlan,
@@ -16,12 +22,15 @@ import {
   type Hallway,
 } from '@/features/plans/domain/hallway.utils';
 import { levelAbove, levelBelow } from '@/features/plans/domain/voids.utils';
+import { hallExitRamp, hallWallSegs } from './walk-hall.utils';
 import type { Item, Opening, Plan, Wall } from '@/features/plans/domain/plan.model';
 
 /** The person's width: a circle of this radius (m). */
 export const WALK_RADIUS = 0.25;
 /** A door sill, kerb or step this high is stepped over; anything higher is a wall to a walker (a raised floor needs stairs). */
 const STEP_H = 0.35;
+/** In the air a floor may be this much above the feet and still be landed on (rounding, not a step): anything higher is a wall until the feet are over it. */
+const AIR_STEP = 0.05;
 /** Furniture, mats and decor lower than this are walked over (rugs, door mats, LED strips). */
 const FLOOR_DECOR_H = 0.12;
 /** Pieces lifted this far off the floor hang on a wall or stand on something that already blocks: nobody bumps into them. */
@@ -68,6 +77,8 @@ export type Ramp = {
 type LevelWorld = {
   id: string;
   elevation: number;
+  /** The underside of the ceiling over this storey (m above the ground): its wall height. A jump cannot rise through it. */
+  ceil: number;
   segs: Seg[];
   boxes: Obb[];
   rooms: Rect[];
@@ -254,31 +265,33 @@ function hallFloor(h: Hallway): Obb {
   };
 }
 
-/** The corridor's far wall and two end walls (its fourth side is the flat's own wall). */
-function hallWalls(h: Hallway): Seg[] {
-  const z = h.face + h.depth;
-  const [a, b, c, d] = [
-    hallwayToPlan(h, h.x0, h.face),
-    hallwayToPlan(h, h.x1, h.face),
-    hallwayToPlan(h, h.x1, z),
-    hallwayToPlan(h, h.x0, z),
-  ];
-  return [
-    [b, c],
-    [c, d],
-    [d, a],
-  ].map(([s, e]) => ({ ax: s.x, ay: s.y, bx: e.x, by: e.y, r: 0 }));
-}
+/** The corridor's far wall and two end walls (its fourth side is the flat's own wall); the stairwell end wall has a gap where the door opens onto its stair. */
+const hallWalls = (h: Hallway): Seg[] => hallWallSegs(h).map((s) => ({ ...s, r: 0 }));
 
 // ---- the world ----
 
-/** Everything a walker can bump into, per storey. Rebuild it when the plan changes (it is cheap: a few hundred rectangles). */
+const worlds = new WeakMap<Plan, WalkWorld>();
+
+/** Everything a walker can bump into, per storey. Rebuilt when the plan changes (it is cheap: a few hundred rectangles); the same plan gives the same world, shared by the walker and the lift ride. */
 export function buildWalkWorld(plan: Plan): WalkWorld {
+  const hit = worlds.get(plan);
+  if (hit) return hit;
+  const built = makeWalkWorld(plan);
+  worlds.set(plan, built);
+  return built;
+}
+
+function makeWalkWorld(plan: Plan): WalkWorld {
   const levels = sortedLevels(plan);
   const ground = levels.find((l) => l.elevation >= -0.01) ?? null; // the storey whose floor meets the garden
   const raised = !!ground && ground.elevation > 0.01;
-  const ramps = [...stairRamps(plan), ...(ground && raised ? entranceRamps(plan, ground.id) : [])];
   const hall = ground ? hallwayOf(plan) : null;
+  const exit = hall && ground && raised ? hallExitRamp(hall, ground.id) : null; // the stair down from the stairwell door
+  const ramps = [
+    ...stairRamps(plan),
+    ...(ground && raised ? entranceRamps(plan, ground.id) : []),
+    ...(exit ? [exit] : []),
+  ];
   const world = new Map<string, LevelWorld>();
   for (const lv of levels) {
     const c = onLevel(plan, lv.id);
@@ -303,6 +316,7 @@ export function buildWalkWorld(plan: Plan): WalkWorld {
     world.set(lv.id, {
       id: lv.id,
       elevation: lv.elevation,
+      ceil: lv.elevation + lv.height - SLAB_T,
       segs: [
         ...c.walls.flatMap((w) => wallSegs(w, c.openings)),
         ...(hall && lv.id === ground?.id ? hallWalls(hall) : []),
@@ -432,7 +446,7 @@ function stepOnRamp(world: WalkWorld, w: Walker, r: Ramp, dx: number, dy: number
   return { x, y, level: lv?.id ?? w.level, h: rampY(r, s), ramp: r.id };
 }
 
-function subStep(world: WalkWorld, w: Walker, dx: number, dy: number): Walker {
+function subStep(world: WalkWorld, w: Walker, dx: number, dy: number, feet: number): Walker {
   if (w.ramp !== null) {
     const r = world.ramps.find((q) => q.id === w.ramp);
     return r ? stepOnRamp(world, w, r, dx, dy) : { ...w, ramp: null };
@@ -443,23 +457,36 @@ function subStep(world: WalkWorld, w: Walker, dx: number, dy: number): Walker {
   const entered = enterRamp(lv, w, nx, ny);
   if (entered) return entered;
   const offFloor = floorAt(world, w.level, w.x, w.y) === null; // already somewhere without a floor: any move is allowed, to get back
+  const airborne = feet > w.h + 1e-3;
+  const reaches = (h: number) => (airborne ? h <= feet + AIR_STEP : Math.abs(h - w.h) <= STEP_H);
   const tryAt = (x: number, y: number): Walker | null => {
     const [rx, ry] = resolve(lv, x, y, true);
     const h = floorAt(world, w.level, rx, ry);
-    return h !== null && (offFloor || Math.abs(h - w.h) <= STEP_H)
-      ? { ...w, x: rx, y: ry, h }
-      : null;
+    return h !== null && (offFloor || reaches(h)) ? { ...w, x: rx, y: ry, h } : null;
   };
   return tryAt(nx, ny) ?? tryAt(nx, w.y) ?? tryAt(w.x, ny) ?? w; // sliding along an edge of the floor: one axis at a time
 }
 
-/** Moves a walker by (dx, dy) plan metres, stopped and slid by whatever is in the way. Long moves are taken in short pieces. */
-export function stepWalker(world: WalkWorld, from: Walker, dx: number, dy: number): Walker {
+/**
+ * Moves a walker by (dx, dy) plan metres, stopped and slid by whatever is in the way. Long moves are taken in short pieces. `feet` is the height of the feet when they are off
+ * the floor (a jump): a floor up to a hair above them can be landed on, a higher one is a wall (default: standing on the floor).
+ */
+export function stepWalker(
+  world: WalkWorld,
+  from: Walker,
+  dx: number,
+  dy: number,
+  feet = from.h,
+): Walker {
   const n = clamp(Math.ceil(Math.hypot(dx, dy) / MAX_SUB), 1, 60);
   let w = from;
-  for (let i = 0; i < n; i++) w = subStep(world, w, dx / n, dy / n);
+  for (let i = 0; i < n; i++) w = subStep(world, w, dx / n, dy / n, feet);
   return w;
 }
+
+/** The underside of the ceiling over a storey (m above the ground), or Infinity for an unknown one. */
+export const ceilingOf = (world: WalkWorld, levelId: string): number =>
+  world.levels.get(levelId)?.ceil ?? Infinity;
 
 // ---- where to stand ----
 

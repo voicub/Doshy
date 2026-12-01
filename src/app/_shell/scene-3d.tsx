@@ -60,7 +60,7 @@ import { useThemeColors } from '@/core/hooks/use-theme-colors';
 import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
 import { useWalkActive } from '@/features/walkthrough/application/walk.store';
 
-const WalkRig = lazy(() => import('@/features/walkthrough/presentation/walk-rig')); // the first-person camera: downloaded the first time somebody walks
+const WalkLayer = lazy(() => import('@/features/walkthrough/presentation/walk-layer')); // the first-person camera and the lift ride: downloaded the first time somebody walks
 
 const GARDEN_SHADOW_EXTENT = 32; // items on the lawn and drive cast and receive sun shadows this far (m) around the building centre
 const STUDIO_SHADOW_MARGIN = 14; // metres of sun shadow beyond the building's corners on the studio ground
@@ -237,7 +237,7 @@ function SceneContents({
       <SnapshotBridge />
       {walking ? (
         <Suspense fallback={null}>
-          <WalkRig />
+          <WalkLayer />
         </Suspense>
       ) : (
         <DeclutterLayer />

@@ -55,12 +55,18 @@ import { useOutOfSeason } from '@/features/vegetation/presentation/seasonal-fx';
 import SensorFx, { RunFx, SensorStub } from '@/features/devices/presentation/sensor-fx';
 import { useItemFrame } from '@/features/devices/application/use-item-frame';
 import { useItemLive } from '@/features/devices/application/use-item-live';
+import type { ItemLive } from '@/features/devices/domain/item-live.model';
+import { carriersOf } from '@/features/standing-desk/domain/desk-carry.utils';
+import DeskRide from '@/features/standing-desk/presentation/desk-ride';
+import DeskRig from '@/features/standing-desk/presentation/desk-rig';
+import DeskTip, { deskPointer } from '@/features/standing-desk/presentation/desk-tip';
 import Vacuum from '@/features/ambient/presentation/vacuum';
 import WashFx from '@/features/appliances/presentation/wash-fx';
 
 const DEG = Math.PI / 180;
 const WALL_CAP = '#23262e'; // same dark top as the cut-away walls
 const APPLIANCE_WHITE = '#dff0ff';
+const NO_LIVE: ItemLive = {}; // a height adjustable desk is no sensor: a number or sensor linked to it is its height (src/features/standing-desk)
 
 /** Whether this lamp gets a real point light (only the first few lamps do: every light costs every lit pixel) and whether that light casts a shadow. */
 function useLampLight(item: Item, emits: boolean, pointLights: number, pointShadows: boolean) {
@@ -97,14 +103,17 @@ function ItemInner({
   rootRef?: RefObject<Group | null>;
 }) {
   const st = useStore((s) => (item.entity ? s.states[item.entity] : undefined));
-  const lv = useItemLive(item); // a sensor reading, or the run state of an appliance on a smart plug (useItemLive.ts)
+  const desk = !!def.lift; // a height adjustable desk
+  const live = useItemLive(item); // a sensor reading, or the run state of an appliance on a smart plug (useItemLive.ts)
+  const lv = desk ? NO_LIVE : live;
+  const carrier = useStore((s) => carriersOf(s.plan).get(item.id)); // the desk this piece stands on: it goes up and down with it
   const mdi = useItemIcon(item); // a Material Design icon: the owner's pick, or Home Assistant's own for the entity (Display > Device icons)
   const edit = useStore((s) => s.view !== 'live'); // editing views never toggle devices and carry no state badges
   const toggle = useStore((s) => s.toggle);
   const knobs = useKnobs();
   const reduced = useReducedMotion();
   const domain = item.entity ? domainOf(item.entity) : undefined;
-  const canToggle = !!domain && TOGGLEABLE.includes(domain);
+  const canToggle = !!domain && TOGGLEABLE.includes(domain) && !desk; // a click never toggles a desk linked to a cover: the cover would drive it all the way
   const echo = item.kind === 'echo_dot';
   const emits = emitsLight(item.entity, def, item.kind); // only real light fixtures cast a pool and a point light; other appliances just light their glow parts
   const { litPoint, castsPoint } = useLampLight(item, emits, knobs.pointLights, knobs.pointShadows);
@@ -145,18 +154,17 @@ function ItemInner({
   const lightY = ((def.light?.y ?? def.h * 0.8) * item.h) / def.h + elev;
   const cutK = cut && item.h > WALL_CUT_H ? WALL_CUT_H / item.h : 1; // solid building parts (columns, risers) are cut down like the walls in cut-away view
   const label = st?.attributes.friendly_name ?? item.entity;
-  const pointer = edit
-    ? {}
-    : itemPointerProps({
-        item,
-        domain,
-        lv,
-        gesture,
-        canToggle,
-        curtainCard: motion.curtainCard,
-        openCurtain: motion.openCurtain,
-        toggle,
-      });
+  const plain = itemPointerProps({
+    item,
+    domain,
+    lv,
+    gesture,
+    canToggle,
+    curtainCard: motion.curtainCard,
+    openCurtain: motion.openCurtain,
+    toggle,
+  });
+  const pointer = edit ? {} : desk ? deskPointer(item.id, plain) : plain; // a desk: hover or a tap opens its Sit and Stand tip
 
   return (
     <group
@@ -193,6 +201,16 @@ function ItemInner({
           frame={frame}
           draw={draw}
         />
+        {desk && (
+          <DeskRig
+            item={item}
+            def={def}
+            st={st}
+            frame={frame}
+            keypad={!edit}
+            animate={!reduced && knobs.ambient}
+          />
+        )}
         {!model.node && item.kind === 'sn_barometer' && <Barometer state={st} edit={edit} />}
         {model.node}
       </group>
@@ -210,6 +228,10 @@ function ItemInner({
         </SceneHtml>
       )}
       {cutK < 1 && <CutCap item={item} def={def} y={elev} />}
+      {carrier && rootRef && <DeskRide root={rootRef} deskId={carrier} base={drop} />}
+      {desk && !edit && def.lift && (
+        <DeskTip item={item} def={def} st={st} y={elev + (def.lift.hi * item.h) / def.h + 0.2} />
+      )}
       {drive.heater && <HeatFx item={item} elev={elev} heat={frame.heat} />}
       {emits && (
         <LampLight
@@ -233,7 +255,7 @@ function ItemInner({
           <div className="badge">away</div>
         </DeviceMarker>
       )}
-      {st && !edit && !lv.sensor && !lv.wash && !away && (
+      {st && !edit && !desk && !lv.sensor && !lv.wash && !away && (
         <ItemBadge
           item={item}
           st={st}

@@ -311,7 +311,11 @@ export default function Foundation() {
     [rooms, hall],
   );
   const open = useMemo(() => rooms.filter(isOpenAir), [rooms]);
-  const stairs = useMemo(() => entrySteps(plan), [plan]); // none for "Door only" and at the hallway door
+  const exitStairs = hall?.exit.clear ? hall.exit.stairs : null; // the stair down from the corridor's stairwell door
+  const stairs = useMemo(
+    () => [...entrySteps(plan), ...(exitStairs ? [exitStairs] : [])], // none for "Door only" and at the hallway door
+    [plan, exitStairs],
+  );
   const style = useMemo<PlinthStyle>(() => {
     const walls = shellWalls(onLevel(plan, low.id).walls);
     const brick = walls.filter((w) => isBrickWall(sectionStyle(plan, w))).length; // the plinth matches the walls as seen from outside

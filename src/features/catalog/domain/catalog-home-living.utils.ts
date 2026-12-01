@@ -1,6 +1,14 @@
 import type { Def, Part } from './catalog.utils';
+import {
+  kallsoBench,
+  kallsoBenchScrews,
+  kallsoRack,
+  K_PAD,
+  KALLSO_ITEMS,
+} from './catalog-kallso.utils';
 import { applySplits } from './catalog-split-kit.utils';
 import { HOME_LIVING_SPLITS } from './catalog-splits-living.utils';
+import { separateKallso } from './catalog-splits-kallso.utils';
 import {
   b,
   BLACK_METAL,
@@ -117,141 +125,6 @@ const PILLOW = '#55585e';
 const WOODD = '#c8964f';
 const SBOARD = '#c0904a';
 const GREY_BOX = '#8e9196';
-
-// ---- IKEA KALLSÖ (solid pine, grey stain; the hall bench with shoe storage and the hat rack) ----
-// One builder per real piece, so the exact kinds and the multi-unit hall pieces below share every part. Measures from the IKEA drawings.
-const K_PINE = '#cba86d';
-const K_PINE_SLAT = '#c0a068';
-const K_GREY = '#8c8e8f';
-const K_BLACK = '#26282b';
-const K_PAD = '#7aa070';
-const kPine = { ...WOOD, m: true as const };
-const kStain = { ...WOOD, rough: 0.7 }; // grey stain leaves the grain visible
-
-/**
- * KALLSÖ bench with shoe storage, `w` wide (80 cm) and 38 cm deep, centred at x. `k` squeezes the height (56 cm at 1): the hall bench needs the seat under 0.54 m
- * so the bounds saved plans were placed with stay put (src/features/catalog/domain/catalog-bounds-golden.json).
- * Each side is an A of two crossing legs (the depth is the A's span); two slatted shelves run between the legs, slats along the length.
- */
-function kallsoBench(x: number, w: number, k = 1): Part[] {
-  const D = 0.38,
-    T = 0.03,
-    top = 0.56 * k,
-    legH = top - T,
-    spread = 0.19,
-    tilt = Math.atan(spread / legH),
-    legLen = Math.hypot(spread, legH);
-  const legs = [-1, 1].flatMap((sx) =>
-    [-1, 1].map((s) =>
-      b(
-        x + sx * (w / 2 - 0.06),
-        legH / 2,
-        -s * (D / 2 - 0.03 - spread / 2),
-        0.04,
-        legLen,
-        0.055,
-        K_GREY,
-        { ...kStain, r: [s * tilt, 0, 0] },
-      ),
-    ),
-  );
-  // shelf: front and back board stand proud of the slats; `t` = top of the shelf
-  const shelf = (t: number): Part[] => [
-    ...[-1, 1].map((s) =>
-      b(x, t - 0.02, s * 0.14, w - 0.04, 0.04, 0.02, K_PINE, { ...kPine, bevel: 0.004 }),
-    ),
-    ...[-0.09, -0.03, 0.03, 0.09].map((z) =>
-      b(x, t - 0.025, z, w - 0.06, 0.02, 0.04, K_PINE_SLAT, { ...kPine, bevel: 0.002 }),
-    ),
-  ];
-  return [
-    b(x, top - T / 2, 0, w, T, D, K_PINE, { ...kPine, bevel: 0.006 }),
-    ...[-1, 1].map((s) =>
-      b(x, top - T - 0.03, s * (D / 2 - 0.045), w - 0.08, 0.06, 0.02, K_PINE, {
-        ...kPine,
-        bevel: 0.004,
-      }),
-    ),
-    ...legs,
-    ...shelf(0.12 * k),
-    ...shelf(0.31 * k),
-    // the gusset where the legs cross under the top
-    ...[-1, 1].map((sx) =>
-      b(x + sx * (w / 2 - 0.06), top - T - 0.025, 0, 0.04, 0.05, 0.05, K_GREY, {
-        ...kStain,
-        detail: 1,
-      }),
-    ),
-  ];
-}
-
-/** The screws through the legs: small enough to leave out of the multi-unit pieces. */
-const kallsoBenchScrews = (x: number, w: number): Part[] =>
-  [-1, 1].flatMap((sx) =>
-    [-1, 1].map((s) =>
-      sp(x + sx * (w / 2 - 0.04), 0.3, -s * 0.053, 0.012, '#c8c8c8', { ...STEEL, detail: 2 }),
-    ),
-  );
-
-/**
- * KALLSÖ hat rack, `w` wide (80 cm), 32 cm deep and 24 cm tall: a pine shelf on a grey back panel with two grey brackets, a pine rail hanging 7 cm below the shelf
- * on two black brackets and three black double hooks. `top` = height of the shelf's top face, `zBack` = the wall plane.
- */
-function kallsoRack(x: number, w: number, top: number, zBack: number): Part[] {
-  const D = 0.32,
-    T = 0.025,
-    panelH = 0.215,
-    panelT = 0.018,
-    panelW = w - 0.06;
-  const under = top - T;
-  const zRail = zBack + 0.26;
-  const bracket = (sx: number): Part[] => [
-    b(
-      x + sx * (panelW / 2 - 0.03),
-      under - 0.095,
-      zBack + panelT + 0.06,
-      0.018,
-      0.19,
-      0.12,
-      K_GREY,
-      { ...kStain, bevel: 0.002 },
-    ),
-    b(
-      x + sx * (panelW / 2 - 0.03),
-      under - 0.045,
-      zBack + panelT + 0.15,
-      0.018,
-      0.09,
-      0.12,
-      K_GREY,
-      { ...kStain, bevel: 0.002 },
-    ),
-  ];
-  const hook = (hx: number): Part[] => [
-    cy(hx, under - 0.15, zBack + panelT + 0.006, 0.04, 0.012, K_BLACK, {
-      ...BLACK_METAL,
-      r: [PI2, 0, 0],
-    }),
-    b(hx, under - 0.15, zBack + panelT + 0.03, 0.012, 0.012, 0.05, K_BLACK, { ...BLACK_METAL }),
-    sp(hx, under - 0.135, zBack + panelT + 0.052, 0.022, K_BLACK, { ...BLACK_METAL, detail: 2 }),
-  ];
-  return [
-    b(x, top - T / 2, zBack + D / 2, w, T, D, K_PINE, { ...kPine, bevel: 0.006 }),
-    b(x, under - panelH / 2, zBack + panelT / 2, panelW, panelH, panelT, K_GREY, {
-      ...kStain,
-      bevel: 0.002,
-    }),
-    ...bracket(-1),
-    ...bracket(1),
-    cy(x, under - 0.07, zRail, 0.025, panelW - 0.02, '#d9ac66', { ...WOOD, r: [0, 0, PI2] }),
-    ...[-1, 1].map((sx) =>
-      b(x + sx * (panelW / 2 - 0.005), under - 0.035, zRail, 0.012, 0.07, 0.03, K_BLACK, {
-        ...BLACK_METAL,
-      }),
-    ),
-    ...[-1, 0, 1].flatMap((i) => hook(x + i * w * 0.35)),
-  ];
-}
 
 // shaggy-rug pile: rows of tufts across the rug (detail 1)
 const tufts = Array.from({ length: 6 }, (_, i) =>
@@ -848,4 +721,7 @@ const RAW: Record<string, Def> = {
   },
 };
 
-export const HOME_LIVING: Record<string, Def> = applySplits(RAW, HOME_LIVING_SPLITS);
+export const HOME_LIVING: Record<string, Def> = {
+  ...applySplits(separateKallso(RAW), HOME_LIVING_SPLITS),
+  ...KALLSO_ITEMS,
+};

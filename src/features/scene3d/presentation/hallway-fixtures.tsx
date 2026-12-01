@@ -1,5 +1,15 @@
 'use client';
-import type { HallFeature, Hallway } from '@/features/plans/domain/hallway.utils';
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import type { Group } from 'three';
+import {
+  STAIR_DOOR_H,
+  STAIR_DOOR_W,
+  type HallFeature,
+  type Hallway,
+} from '@/features/plans/domain/hallway.utils';
+import { useHallDoor } from '@/features/scene3d/application/use-hall-door';
+import { Lift } from '@/features/scene3d/presentation/hallway-lift';
 import {
   Box,
   DOORS,
@@ -9,28 +19,6 @@ import {
   Plate,
   WallDoor,
 } from '@/features/scene3d/presentation/hallway-parts';
-
-export function Lift() {
-  return (
-    <group>
-      <Box p={[0, 1.12, 0.025]} s={[1.4, 2.24, 0.05]} color="#3a3d44" rough={0.5} metal={0.4} />
-      {[-1, 1].map((k) => (
-        <Box
-          key={k}
-          p={[k * 0.265, 1.03, 0.06]}
-          s={[0.51, 2.06, 0.03]}
-          color="#b7bcc2"
-          rough={0.32}
-          metal={0.75}
-        />
-      ))}
-      <Glow p={[0, 2.3, 0.045]} s={[0.22, 0.08, 0.02]} color="#ffb347" base={1.2} boost={0.8} />
-      <Box p={[0.88, 1.1, 0.01]} s={[0.1, 0.24, 0.02]} color="#2a2d33" rough={0.5} metal={0.4} />
-      <Glow p={[0.88, 1.15, 0.025]} s={[0.03, 0.03, 0.01]} color="#7be0ff" base={1.2} boost={0.8} />
-      <Glow p={[0.88, 1.06, 0.025]} s={[0.03, 0.03, 0.01]} color="#7be0ff" base={1.2} boost={0.8} />
-    </group>
-  );
-}
 
 export function Extinguisher() {
   return (
@@ -56,18 +44,76 @@ export function Mailboxes() {
   );
 }
 
-/** Stairwell fire door with its running EXIT sign. Local +z points into the corridor. */
+const SWING = 1.65; // rad: how far the stairwell door opens (about 95 degrees), outward
+const smooth = (p: number) => p * p * (3 - 2 * p);
 
-export function StairwellDoor() {
+/**
+ * Stairwell fire door in the doorway of an end wall, with its running EXIT sign. Local +z points into the corridor. The leaf is hinged on its -x side and swings outward as a
+ * walker comes near (or as the owner or the linked entity says), by rotation only. When the way out is blocked it stays shut.
+ */
+export function StairwellDoor({ h }: { h: Hallway }) {
+  const look = h.look.stairDoor;
+  const xe = h.stairEnd === 1 ? h.x1 : h.x0;
+  const amount = useHallDoor({
+    h,
+    state: h.exit.clear ? look.state : 'closed',
+    entity: look.entity,
+    at: { x: xe, z: h.face + h.depth / 2 },
+    side: 0,
+    rate: 1.1,
+  });
+  const leaf = useRef<Group>(null);
+  const gap = h.exit.clear; // a real doorway only where the way out is free: otherwise the door is painted on the wall and never swings
+  useFrame(() => {
+    if (leaf.current) leaf.current.rotation.y = gap ? smooth(amount.current) * SWING : 0;
+  });
+  const w = STAIR_DOOR_W;
+  const lw = w - 0.05;
   return (
     <group>
-      <Box p={[0, 1.07, 0.02]} s={[1.07, 2.14, 0.04]} color="#4a4f57" rough={0.5} metal={0.3} />
-      <Box p={[0, 1.03, 0.045]} s={[0.95, 2.06, 0.03]} color="#79828c" rough={0.5} metal={0.35} />
-      <Box p={[0, 1.55, 0.065]} s={[0.4, 0.6, 0.01]} color="#6f8794" rough={0.15} />
-      <Box p={[0.3, 1.0, 0.07]} s={[0.04, 0.5, 0.03]} color="#c9ccd1" rough={0.35} metal={0.6} />
-      <group position={[0, 2.34, 0.05]}>
-        <Plate text="EXIT" w={0.46} h={0.17} fg="#5dff9c" bg="#06240f" glow={1.4} />
+      {gap ? (
+        <>
+          {[-1, 1].map((k) => (
+            <Box
+              key={k}
+              p={[k * (w / 2 + 0.03), STAIR_DOOR_H / 2, 0.02]}
+              s={[0.06, STAIR_DOOR_H, 0.04]}
+              color="#4a4f57"
+              rough={0.5}
+              metal={0.3}
+            />
+          ))}
+          <Box
+            p={[0, STAIR_DOOR_H + 0.03, 0.02]}
+            s={[w + 0.12, 0.06, 0.04]}
+            color="#4a4f57"
+            rough={0.5}
+            metal={0.3}
+          />
+        </>
+      ) : (
+        <Box p={[0, 1.07, 0.02]} s={[1.07, 2.14, 0.04]} color="#4a4f57" rough={0.5} metal={0.3} />
+      )}
+      <group ref={leaf} position={[gap ? -lw / 2 : 0, 0, gap ? -0.06 : 0]}>
+        <group position={[gap ? lw / 2 : 0, 0, gap ? 0 : 0.045]}>
+          <Box p={[0, 1.03, 0]} s={[lw, 2.06, 0.03]} color={look.color} rough={0.5} metal={0.35} />
+          {look.glass && (
+            <Box p={[0, 1.55, 0.02]} s={[0.4, 0.6, 0.01]} color="#6f8794" rough={0.15} />
+          )}
+          <Box
+            p={[0.3, 1.0, 0.025]}
+            s={[0.04, 0.5, 0.03]}
+            color="#c9ccd1"
+            rough={0.35}
+            metal={0.6}
+          />
+        </group>
       </group>
+      {look.exitSign && (
+        <group position={[0, 2.34, 0.05]}>
+          <Plate text="EXIT" w={0.46} h={0.17} fg="#5dff9c" bg="#06240f" glow={1.4} />
+        </group>
+      )}
     </group>
   );
 }
@@ -93,22 +139,23 @@ export function EndWindow() {
   );
 }
 
+const NEIGHBOUR_COLOUR = (n: number) => DOORS[((n / 2) % DOORS.length) | 0];
+
 export function Feature({ f, h }: { f: HallFeature; h: Hallway }) {
   const zf = h.face + h.depth;
   const zc = h.face + h.depth / 2;
   const y = FLOOR_T;
+  const nb = h.look.neighbours;
   if (f.wall === 'far') {
+    if (f.kind === 'lift') return <Lift h={h} x={f.x} />;
     return (
       <group position={[f.x, y, zf]} rotation={[0, Math.PI, 0]}>
-        {f.kind === 'lift' ? (
-          <Lift />
-        ) : (
-          <WallDoor
-            color={DOORS[(((f.number ?? 4) / 2) % DOORS.length) | 0]}
-            number={f.number ?? 4}
-            mat={f.mat}
-          />
-        )}
+        <WallDoor
+          color={nb.color ?? NEIGHBOUR_COLOUR(f.number ?? 4)}
+          number={f.number ?? 4}
+          mat={f.mat}
+          material={nb.material}
+        />
       </group>
     );
   }
@@ -122,7 +169,7 @@ export function Feature({ f, h }: { f: HallFeature; h: Hallway }) {
   const xe = f.x === 1 ? h.x1 : h.x0;
   return (
     <group position={[xe, y, zc]} rotation={[0, -f.x * (Math.PI / 2), 0]}>
-      {f.kind === 'stairwell' ? <StairwellDoor /> : <EndWindow />}
+      {f.kind === 'stairwell' ? <StairwellDoor h={h} /> : <EndWindow />}
     </group>
   );
 }
@@ -140,11 +187,9 @@ export function Lights({ h }: { h: Hallway }) {
           key={i}
           p={[h.x0 + (L * (i + 0.5)) / strips, 2.5, zf - 0.04]}
           s={[Math.min(1.4, L / strips - 0.6), 0.04, 0.08]}
-          color="#fff0d0"
+          color={h.look.lightColor}
         />
       ))}
     </>
   );
 }
-
-/** The corridor's own walls, floor and slab. */

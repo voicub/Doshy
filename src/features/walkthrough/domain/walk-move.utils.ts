@@ -40,9 +40,9 @@ export function wishVelocity(i: Intent, yaw: number): Vec {
   };
 }
 
-/** Velocity eased toward the wish: starting and stopping take a moment, like a body. Frame-rate independent. */
-export function approach(v: Vec, wish: Vec, dt: number): Vec {
-  const k = 1 - Math.exp(-ACCEL * Math.max(0, dt));
+/** Velocity eased toward the wish: starting and stopping take a moment, like a body. Frame-rate independent. `control` scales how firmly the feet grip (1 on the ground, less in the air). */
+export function approach(v: Vec, wish: Vec, dt: number, control = 1): Vec {
+  const k = 1 - Math.exp(-ACCEL * control * Math.max(0, dt));
   return { x: v.x + (wish.x - v.x) * k, y: v.y + (wish.y - v.y) * k };
 }
 

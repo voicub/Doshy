@@ -1,0 +1,78 @@
+/* The corridor settings in the Building panel (hallway-settings.tsx): folded sections of plain rows. Colours come from the theme tokens. */
+.hall-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.hall-section {
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+}
+.hall-section > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 8px 10px;
+  font: 500 10.5px/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.hall-section > summary::-webkit-details-marker {
+  display: none;
+}
+.hall-section[open] > summary {
+  color: var(--accent);
+}
+.hall-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 10px 10px;
+}
+.hall-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hall-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.hall-seg button {
+  flex: 1 1 auto;
+}
+.hall-text {
+  width: 100%;
+  max-width: 8ch;
+  background: var(--shade-35);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  padding: 6px 8px;
+  font: 500 12px/1.2 var(--mono);
+  color: var(--text);
+}
+.hall-text:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+}
+
+/* fingers: every control at least 44 px, swatches wrap */
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-section > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-settings .seg button,
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-text {
+  min-height: 44px;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-settings .swatches {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-settings .swatch,
+html:is(:not([data-vp='regular']), [data-coarse='1']) .hall-settings input.swatch-custom {
+  width: 44px;
+  height: 44px;
+}

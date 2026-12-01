@@ -2,38 +2,39 @@ import { shellWalls } from '@/features/garden/domain/fences.utils';
 import { WALL_T } from './geometry.utils';
 import { onLevel } from './levels.utils';
 import { entryOf } from '@/features/plan-editor/domain/plan-ops-levels.utils';
+import { HALL_LEN_DEFAULT, HALL_W_DEFAULT, hallLookOf, type HallLook } from './hallway-look.utils';
 import {
   entranceDoors,
   entranceStairs,
+  stairBlocks,
+  stairCount,
+  stairHandrails,
   type EntranceDoor,
   type Rect,
   type StairSpec,
+  TREAD,
+  LANDING_D,
 } from './stairs.utils';
+import { hallFeatures, type HallFeature } from './hallway-features.utils';
 import type { Plan, Pt } from './plan.model';
 
-/** Clear width of the shared corridor, and the length it aims for (centred on the flat's door). */
-export const HALL_W = 1.8;
-export const HALL_LEN = 7;
+/** Clear width of the shared corridor, and the length it aims for (centred on the flat's door): the defaults of Building.hallway's `width` and `length`. */
+export const HALL_W = HALL_W_DEFAULT;
+export const HALL_LEN = HALL_LEN_DEFAULT;
 /** Thickness of the corridor's own walls (far wall and the two end walls). */
 export const HALL_WALL = 0.12;
 const DOOR_CLEAR = 0.15; // room kept beside the flat's door on each side
-const MIN_LEN = 3.2;
+const MIN_LEN = 3.2; // shortest corridor worth drawing
 const GAP = 0.02;
 const TOL = 0.03; // overlaps thinner than this are walls touching, not a collision
 const CASING = 0.08; // free wall kept around an opening on the flat's wall
 
 export { entryOf };
 
-export type HallFeature = {
-  kind: 'lift' | 'neighbour' | 'stairwell' | 'window' | 'extinguisher' | 'mailboxes';
-  /** which wall carries it: the far wall opposite the flat, the flat's own wall, or an end wall */
-  wall: 'far' | 'near' | 'end';
-  /** centre along the corridor (local x); for an end wall, which end */
-  x: number;
-  /** neighbours: their flat number; doormat in front of it */
-  number?: number;
-  mat?: boolean;
-};
+export type { HallFeature };
+
+/** The way out at the stairwell end: a stair down to the ground at the foot of the end wall (none when the flat is not raised), and whether the room outside the wall is free for it. */
+export type HallExit = { stairs: StairSpec | null; clear: boolean };
 
 /**
  * The shared building corridor outside a flat's front door. Local frame: origin at the door centre on the wall's centre line, x along the
@@ -67,6 +68,9 @@ export type Hallway = {
   /** stretches of the flat's wall free of the front door and other openings (local x ranges) */
   spans: [number, number][];
   features: HallFeature[];
+  look: HallLook;
+  /** The stairwell door's way out (see HallExit). */
+  exit: HallExit;
 };
 
 /** Local (x along, z out) to plan metres. */
@@ -76,38 +80,15 @@ export const hallwayToPlan = (
   lz: number,
 ): Pt => ({ x: h.x + h.ny * lx + h.nx * lz, y: h.y - h.nx * lx + h.ny * lz });
 
-const FAR_D = [3.4, 4.9, 6.4]; // neighbours' doors, metres from the stairwell end wall
-const LIFT_D = 1.7;
-
-function features(h: {
-  x0: number;
-  x1: number;
-  stairEnd: 1 | -1;
-  spans: [number, number][];
-}): HallFeature[] {
-  const len = h.x1 - h.x0;
-  const at = (d: number) => (h.stairEnd === 1 ? h.x1 - d : h.x0 + d);
-  const inSpan = (x: number, half: number) =>
-    h.spans.some(([a, b]) => x - half >= a && x + half <= b);
-  const out: HallFeature[] = [
-    { kind: 'stairwell', wall: 'end', x: h.stairEnd },
-    { kind: 'window', wall: 'end', x: -h.stairEnd },
-  ];
-  if (len >= LIFT_D + 0.7 + 0.3) out.push({ kind: 'lift', wall: 'far', x: at(LIFT_D) });
-  const neighbours = FAR_D.filter((d) => d + 0.55 <= len - 0.25);
-  neighbours.forEach((d, i) =>
-    out.push({
-      kind: 'neighbour',
-      wall: 'far',
-      x: at(d),
-      number: 4 + 2 * i,
-      mat: i === Math.min(1, neighbours.length - 1),
-    }),
-  );
-  if (inSpan(at(0.7), 0.2)) out.push({ kind: 'extinguisher', wall: 'near', x: at(0.7) });
-  if (inSpan(at(2.4), 0.6)) out.push({ kind: 'mailboxes', wall: 'near', x: at(2.4) });
-  return out;
-}
+/** Plan metres to the corridor's local frame (x along, z out): the inverse of hallwayToPlan. */
+export const planToHallway = (
+  h: Pick<Hallway, 'x' | 'y' | 'nx' | 'ny'>,
+  px: number,
+  py: number,
+): { x: number; z: number } => ({
+  x: (px - h.x) * h.ny - (py - h.y) * h.nx,
+  z: (px - h.x) * h.nx + (py - h.y) * h.ny,
+});
 
 type Box = { x0: number; x1: number; z0: number; z1: number };
 /** Plan point to the door's frame: x along the wall, z out of the facade. */
@@ -147,12 +128,13 @@ function corridorRange(
   loc: ToLocal,
   face: number,
   zEnd: number,
+  length: number,
 ): [number, number] | null {
   const half = d.opening.width / 2;
   const a = loc(d.wall.a).x;
   const b = loc(d.wall.b).x;
-  let x0 = Math.max(-HALL_LEN / 2, Math.min(a, b) + HALL_WALL);
-  let x1 = Math.min(HALL_LEN / 2, Math.max(a, b) - HALL_WALL);
+  let x0 = Math.max(-length / 2, Math.min(a, b) + HALL_WALL);
+  let x1 = Math.min(length / 2, Math.max(a, b) - HALL_WALL);
   for (const k of blockersOf(plan, d, loc)) {
     if (k.z1 <= face + TOL || k.z0 >= zEnd - TOL) continue;
     if (k.x0 < half + DOOR_CLEAR && k.x1 > -half - DOOR_CLEAR) return null;
@@ -161,6 +143,56 @@ function corridorRange(
   }
   if (x0 > -half - DOOR_CLEAR || x1 < half + DOOR_CLEAR || x1 - x0 < MIN_LEN) return null;
   return [x0, x1];
+}
+
+/** Clear width of the stairwell door (leaf plus frame) and the stair beside it. */
+export const STAIR_DOOR_W = 1.0;
+const STAIR_DOOR_SIDE = 0.25;
+
+/**
+ * The stair down from the stairwell door: a landing and treads outside the end wall, as long as the flat is raised, drawn like the front steps (src/features/plans/domain/stairs.utils.ts).
+ * `clear` is false when a room or wall of the level stands in the way, so the door stays a dead end.
+ */
+function exitOf(plan: Plan, d: EntranceDoor, loc: ToLocal, h: Hallway): HallExit {
+  const s = h.stairEnd;
+  const count = stairCount(h.elevation);
+  const run = count > 0 ? LANDING_D + (count - 1) * TREAD : LANDING_D;
+  const width = STAIR_DOOR_W + STAIR_DOOR_SIDE * 2;
+  const zc = h.face + h.depth / 2;
+  const xe = s === 1 ? h.x1 : h.x0;
+  const reach = [xe + s * HALL_WALL, xe + s * (HALL_WALL + run + 0.1)];
+  const area = {
+    x0: Math.min(reach[0], reach[1]),
+    x1: Math.max(reach[0], reach[1]),
+    z0: zc - width / 2,
+    z1: zc + width / 2,
+  };
+  const clear = !blockersOf(plan, d, loc).some(
+    (k) =>
+      Math.min(k.x1, area.x1) - Math.max(k.x0, area.x0) > TOL &&
+      Math.min(k.z1, area.z1) - Math.max(k.z0, area.z0) > TOL,
+  );
+  if (count <= 0) return { stairs: null, clear };
+  const { blocks, riser } = stairBlocks(h.elevation, count);
+  const { rails, posts } = stairHandrails(h.elevation, count, riser);
+  const wallMid = hallwayToPlan(h, xe + (s * HALL_WALL) / 2, zc);
+  return {
+    clear,
+    stairs: {
+      openingId: `hall-exit:${h.openingId}`,
+      x: wallMid.x,
+      y: wallMid.y,
+      nx: s * h.ny,
+      ny: -s * h.nx,
+      width,
+      elevation: h.elevation,
+      count,
+      riser,
+      blocks,
+      rails,
+      posts,
+    },
+  };
 }
 
 /** Free stretches of the flat's wall: the whole corridor length minus the front door and any other opening on that wall. */
@@ -196,7 +228,7 @@ const SLANT_TOL = 0.02;
 
 const isSlanted = (d: EntranceDoor) => Math.min(Math.abs(d.nx), Math.abs(d.ny)) > SLANT_TOL;
 
-function build(plan: Plan, d: EntranceDoor): Hallway | null {
+function build(plan: Plan, d: EntranceDoor, look: HallLook): Hallway | null {
   if (isSlanted(d)) return null; // a slanted facade keeps its steps
   const n = { x: Math.round(d.nx), y: Math.round(d.ny) };
   const loc: ToLocal = (p) => ({
@@ -204,13 +236,15 @@ function build(plan: Plan, d: EntranceDoor): Hallway | null {
     z: (p.x - d.x) * n.x + (p.y - d.y) * n.y,
   });
   const face = (d.wall.thickness ?? WALL_T) / 2;
-  const zEnd = face + HALL_W + HALL_WALL;
-  const range = corridorRange(plan, d, loc, face, zEnd);
+  const zEnd = face + look.width + HALL_WALL;
+  const range = corridorRange(plan, d, loc, face, zEnd, look.length);
   if (!range) return null;
   const [x0, x1] = range;
   const spans = freeSpans(plan, d, loc, x0, x1);
 
-  const stairEnd: 1 | -1 = x1 <= -x0 ? 1 : -1; // lift and stairwell go to the shorter side, the neighbours get the longer stretch
+  // the stairwell end: left or right as seen from the flat's door (local +x is the left hand of someone leaving the flat), else the shorter side: lift and stairwell go there, the neighbours get the longer stretch
+  const stairEnd: 1 | -1 =
+    look.stairDoor.end === 'left' ? 1 : look.stairDoor.end === 'right' ? -1 : x1 <= -x0 ? 1 : -1;
   const nWall = { x: d.wall.b.y - d.wall.a.y, y: -(d.wall.b.x - d.wall.a.x) }; // wall's left normal, unnormalised
   const h: Hallway = {
     openingId: d.opening.id,
@@ -222,7 +256,7 @@ function build(plan: Plan, d: EntranceDoor): Hallway | null {
     face,
     x0,
     x1,
-    depth: HALL_W,
+    depth: look.width,
     doorW: d.opening.width,
     stairEnd,
     elevation: d.level.elevation,
@@ -231,8 +265,11 @@ function build(plan: Plan, d: EntranceDoor): Hallway | null {
     outline: [],
     spans: spans.filter(([s, e]) => e - s > 0.05),
     features: [],
+    look,
+    exit: { stairs: null, clear: false },
   };
-  h.features = features(h);
+  h.features = hallFeatures(h, look);
+  h.exit = exitOf(plan, d, loc, h);
   const toPlan = (lx: number, lz: number) => hallwayToPlan(h, lx, lz);
   const c = [toPlan(x0 - HALL_WALL, 0), toPlan(x1 + HALL_WALL, zEnd)];
   h.shell = {
@@ -244,8 +281,8 @@ function build(plan: Plan, d: EntranceDoor): Hallway | null {
   h.outline = [
     toPlan(x0, face),
     toPlan(x1, face),
-    toPlan(x1, face + HALL_W),
-    toPlan(x0, face + HALL_W),
+    toPlan(x1, face + h.depth),
+    toPlan(x0, face + h.depth),
   ];
   return h;
 }
@@ -262,7 +299,7 @@ export function hallwayOf(plan: Plan): Hallway | null {
   let h: Hallway | null = null;
   if (entryOf(plan.building) === 'hallway') {
     const door = [...entranceDoors(plan)].sort((p, q) => p.opening.width - q.opening.width)[0];
-    h = door ? build(plan, door) : null;
+    h = door ? build(plan, door, hallLookOf(plan)) : null;
   }
   cache.set(plan, h);
   return h;
@@ -275,6 +312,29 @@ export function hallwayProblem(plan: Plan): HallwayProblem | null {
   const door = [...entranceDoors(plan)].sort((p, q) => p.opening.width - q.opening.width)[0];
   if (!door) return 'no-door';
   return isSlanted(door) ? 'slanted' : 'blocked';
+}
+
+/** Height of the stairwell door's opening in the end wall, and of its frame. */
+export const STAIR_DOOR_H = 2.14;
+
+/** A piece of an end wall: the stretch of its length from `z0` to `z1` (corridor frame, from the flat's wall out to the far wall) and of its height from `y0` to `y1`. */
+export type WallPiece = { z0: number; z1: number; y0: number; y1: number };
+
+/**
+ * The pieces an end wall is built of, `wallH` tall: one whole wall, except at the stairwell door when the way out is free: there the wall has the doorway cut out (a piece each side of it and
+ * one above it), so the open door shows the landing and the street, and a walker is seen going through it.
+ */
+export function endWallPieces(h: Hallway, s: 1 | -1, wallH: number): WallPiece[] {
+  const zf = h.face + h.depth;
+  if (s !== h.stairEnd || !h.exit.clear) return [{ z0: h.face, z1: zf, y0: 0, y1: wallH }];
+  const zc = h.face + h.depth / 2;
+  const [a, b] = [zc - STAIR_DOOR_W / 2, zc + STAIR_DOOR_W / 2];
+  const pieces: WallPiece[] = [
+    { z0: h.face, z1: a, y0: 0, y1: wallH },
+    { z0: b, z1: zf, y0: 0, y1: wallH },
+  ];
+  if (wallH > STAIR_DOOR_H + 0.01) pieces.push({ z0: a, z1: b, y0: STAIR_DOOR_H, y1: wallH });
+  return pieces;
 }
 
 /** Plan rectangle of the block that carries a raised corridor: the shell, inset like the flat's own plinth so the slab reads as a drip edge, and tucked under the flat's wall. */

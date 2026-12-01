@@ -1,0 +1,30 @@
+/* Height section of a sit-stand desk in the furniture inspector (desk-options.tsx) */
+.ins-desk .desk-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.ins-desk .desk-slider .rng {
+  width: 100%;
+}
+.ins-desk .desk-mem {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.ins-desk .desk-mem-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.ins-desk .preset:focus-visible,
+.ins-desk .desk-slider .rng:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .ins-desk .preset {
+    min-height: 44px;
+  }
+}

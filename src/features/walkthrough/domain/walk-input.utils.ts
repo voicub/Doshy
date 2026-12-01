@@ -14,6 +14,12 @@ export const walkInput = {
   pitch: 0,
   /** The storey the level button asked to go to (taken once by the next frame). */
   level: null as string | null,
+  /** A jump was pressed (Space, the Jump button) and the next frame has not taken it yet: a press, not a held key. */
+  jump: false,
+  /** Put the walker standing at this spot facing `yaw`, grounded and still (taken once by the next frame): a lift or a door that carries them somewhere. */
+  teleport: null as { x: number; y: number; level: string; h: number; yaw: number } | null,
+  /** While true the frame ignores keys, stick, look and jump (a lift ride): the floor is still followed and the pose still published. */
+  locked: false,
   /** A tapped device's name is on screen until this time (performance.now() ms): the crosshair does not replace it before. */
   aimHold: 0,
 };
@@ -29,5 +35,8 @@ export function resetWalkInput(): void {
   walkInput.stick = { forward: 0, strafe: 0, sprint: false };
   walkInput.yaw = walkInput.pitch = 0;
   walkInput.level = null;
+  walkInput.jump = false;
+  walkInput.teleport = null;
+  walkInput.locked = false;
   walkInput.aimHold = 0;
 }

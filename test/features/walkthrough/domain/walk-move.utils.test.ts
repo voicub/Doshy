@@ -59,6 +59,14 @@ test('velocity eases toward the wish at any frame rate', () => {
   );
 });
 
+test('less grip (in the air) eases toward the wish more slowly', () => {
+  const wish: Vec = { x: 0, y: -WALK_SPEED };
+  const grip = approach({ x: 0, y: 0 }, wish, 0.1, 1);
+  const air = approach({ x: 0, y: 0 }, wish, 0.1, 0.3);
+  assert.ok(Math.abs(air.y) < Math.abs(grip.y));
+  assert.deepEqual(approach({ x: 0, y: 0 }, wish, 0.1), grip);
+});
+
 test('three seconds of walking forward in an open room covers about four metres', () => {
   const plan: Plan = {
     walls: [],

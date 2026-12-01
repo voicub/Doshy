@@ -13,6 +13,8 @@ import { useWalk } from '@/features/walkthrough/application/walk.store';
 import { walkInput } from '@/features/walkthrough/domain/walk-input.utils';
 import WalkHelp from './walk-help';
 import WalkJoystick from './walk-joystick';
+import WalkJumpButton from './walk-jump-button';
+import WalkFade from './walk-fade';
 import WalkMiniMap from './walk-mini-map';
 import './walk-hud.css';
 
@@ -130,6 +132,7 @@ export default function WalkHud() {
   const closeHelp = () => (dismissHelp(), setHelp(false));
   return (
     <div className="walk-hud" data-phase={phase}>
+      {walking && <WalkFade />}
       {walking && (
         <>
           <div className="walk-bar hud">
@@ -187,6 +190,7 @@ export default function WalkHud() {
             </p>
           )}
           <WalkJoystick />
+          <WalkJumpButton />
           {(help || !seen) && <WalkHelp onClose={closeHelp} />}
         </>
       )}

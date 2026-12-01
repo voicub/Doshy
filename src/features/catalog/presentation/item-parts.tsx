@@ -126,7 +126,7 @@ export function ItemParts({ item, def, knobs, away, emits, fx, frame, draw }: Pa
                 f
                   ? f.kind === 'sway'
                     ? [0, -p.s[1] / 2, 0]
-                    : f.pivot !== undefined
+                    : f.kind === 'spin' && f.pivot !== undefined
                       ? [0, p.p[1] - f.pivot, 0]
                       : [0, 0, 0]
                   : p.p
@@ -153,13 +153,15 @@ export function ItemParts({ item, def, knobs, away, emits, fx, frame, draw }: Pa
             </mesh>
           );
           if (!f) return <Fragment key={i}>{mesh}</Fragment>;
-          // animated parts hang from a pivot group: a spinner turns about its centre, a curtain pleat swings from its top edge
+          // animated parts hang from a pivot group: a spinner turns about its centre, a curtain pleat swings from its top edge, a desk leg stage slides up with the desktop
           const pivot: [number, number, number] =
             f.kind === 'sway'
               ? [p.p[0], p.p[1] + p.s[1] / 2, p.p[2]]
-              : f.pivot !== undefined
-                ? [p.p[0], f.pivot, p.p[2]]
-                : p.p;
+              : f.kind === 'rise'
+                ? [p.p[0], f.y0 + f.k * frame.lift.current, p.p[2]]
+                : f.pivot !== undefined
+                  ? [p.p[0], f.pivot, p.p[2]]
+                  : p.p;
           return (
             <group key={i} ref={(g) => void (frame.partRefs.current[i] = g)} position={pivot}>
               {mesh}

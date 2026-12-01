@@ -35,6 +35,7 @@ function partEffects(def: Def, kind: string, rig: CurtainRig | null): Fx[] {
         swing: p.spin.swing && (p.spin.swing * Math.PI) / 180,
         pivot: p.spin.pivot,
       };
+    if (p.rise) return { kind: 'rise', k: p.rise, y0: p.p[1] };
     const drape = drapes.get(i);
     if (curtain && swayable(p)) return { kind: 'sway', phase: i * 0.83, drape, layer: p.layer };
     if (drape) return { kind: 'sway', phase: 0, still: true, drape, layer: p.layer }; // thick velvet: no sway, but it still moves

@@ -12,20 +12,17 @@ import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { clamp } from '@/core/utils/math-util.utils';
 import { isLite, useQuality } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import {
-  buildWalkWorld,
-  stepWalker,
-  type Walker,
-  type WalkWorld,
-} from '@/features/walkthrough/domain/walk-collide.utils';
+import { buildWalkWorld, type WalkWorld } from '@/features/walkthrough/domain/walk-collide.utils';
 import { roomNameAt } from '@/features/walkthrough/domain/walk-map.utils';
+import { headBob, lookStep, type Intent } from '@/features/walkthrough/domain/walk-move.utils';
 import {
-  approach,
-  headBob,
-  lookStep,
-  wishVelocity,
-  type Vec,
-} from '@/features/walkthrough/domain/walk-move.utils';
+  DIP_MAX,
+  DIP_PER_SPEED,
+  FLOOR_T,
+  bodyAt,
+  stepFrame,
+  type Body,
+} from '@/features/walkthrough/domain/walk-physics.utils';
 import { levelSpot, walkStart } from '@/features/walkthrough/domain/walk-start.utils';
 import { useWalk, useWalkPose } from '@/features/walkthrough/application/walk.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
@@ -52,7 +49,7 @@ const MAX_DT = 0.25; // s: the longest frame the walker's clock follows (a tab c
 const ENTER_S = 1.5;
 const EXIT_S = 1.2;
 const TURN_RATE = 1.7; // rad/s: the arrow keys
-const FLOOR_T = 0.06; // the finished floor lies this far above its level's origin (RoomFloor)
+const DIP_EASE = 14; // damp rate of the landing dip going away
 const HEIGHT_EASE = 12; // damp rate of the eye following the floor on stairs
 const POSE_EVERY_MS = 100; // the mini-map and room name are told this often
 const AIM_EVERY_MS = 120;
@@ -60,13 +57,15 @@ const smooth = (p: number): number => p * p * (3 - 2 * p);
 
 /** Everything about one walk that changes every frame: kept in a ref, never in React state. */
 type Session = {
-  walker: Walker;
+  body: Body;
+  /** Physics time not yet spent (s): see stepFrame. */
+  acc: number;
+  /** How far the eye has sunk from the last landing (m); zero under reduced motion. */
+  dip: number;
   yaw: number;
   pitch: number;
-  v: Vec;
-  /** The height the eyes follow the floor to (eased, so a staircase is a glide and not a step). */
+  /** The height the eye follows: the feet themselves in the air, else the floor under them, eased so a staircase is a glide and not a step. */
   drawH: number;
-  travelled: number;
   /** 0..1 progress of the flight in or out. */
   t: number;
   ortho: OrthographicCamera | null;
@@ -98,12 +97,12 @@ function open(
   const ortho = isOrtho(cam) ? cam : null;
   const target = controlsTarget(state);
   const s: Session = {
-    walker: start.walker,
+    body: bodyAt(start.walker),
+    acc: 0,
+    dip: 0,
     yaw: start.yaw,
     pitch: 0,
-    v: { x: 0, y: 0 },
     drawH: start.walker.h,
-    travelled: 0,
     t: 0,
     ortho,
     iso: newPose(),
@@ -122,9 +121,27 @@ function open(
 const held = (k: ReadonlySet<string>, ...codes: string[]): number =>
   codes.some((c) => k.has(c)) ? 1 : 0;
 
-/** One frame of walking: turn the head, ease the velocity toward what the keys and joystick ask for, move and slide, follow the floor. Returns whether anything moved. */
-function walk(s: Session, world: WalkWorld, plan: Plan, dt: number, reduced: boolean): boolean {
-  const k = walkInput.keys;
+const NO_KEYS: ReadonlySet<string> = new Set();
+const NO_STICK: Intent = { forward: 0, strafe: 0, sprint: false };
+
+/** One frame of walking: turn the head, then let the body (ground walking and jumping, walk-physics.utils.ts) take the frame's time. Returns whether anything moved. */
+function walk(
+  s: Session,
+  world: WalkWorld,
+  plan: Plan,
+  dt: number,
+  reduced: boolean,
+  eye: number,
+): boolean {
+  const tele = walkInput.teleport;
+  if (tele) {
+    walkInput.teleport = null;
+    s.body = bodyAt({ x: tele.x, y: tele.y, level: tele.level, h: tele.h, ramp: null });
+    [s.acc, s.yaw, s.pitch, s.drawH, s.dip] = [0, tele.yaw, 0, tele.h, 0];
+  }
+  const locked = walkInput.locked;
+  if (locked) [walkInput.yaw, walkInput.pitch, walkInput.jump] = [0, 0, false];
+  const k = locked ? NO_KEYS : walkInput.keys;
   const turn = held(k, 'ArrowRight') - held(k, 'ArrowLeft');
   const asked = walkInput.yaw !== 0 || walkInput.pitch !== 0 || turn !== 0;
   const look = lookStep(
@@ -136,7 +153,7 @@ function walk(s: Session, world: WalkWorld, plan: Plan, dt: number, reduced: boo
   walkInput.yaw = walkInput.pitch = 0;
   [s.yaw, s.pitch] = [look.yaw, look.pitch];
 
-  const stick = walkInput.stick;
+  const stick = locked ? NO_STICK : walkInput.stick;
   const intent = {
     forward: clamp(
       held(k, 'KeyW', 'ArrowUp') - held(k, 'KeyS', 'ArrowDown') + stick.forward,
@@ -146,32 +163,41 @@ function walk(s: Session, world: WalkWorld, plan: Plan, dt: number, reduced: boo
     strafe: clamp(held(k, 'KeyD') - held(k, 'KeyA') + stick.strafe, -1, 1),
     sprint: k.has('ShiftLeft') || k.has('ShiftRight') || stick.sprint,
   };
-  s.v = approach(s.v, wishVelocity(intent, s.yaw), dt);
-  const speed = Math.hypot(s.v.x, s.v.y);
-  const idle = intent.forward === 0 && intent.strafe === 0;
-  if (idle && speed < 0.02) s.v = { x: 0, y: 0 };
-  let moved = 0;
-  if (speed > 0.01) {
-    const next = stepWalker(world, s.walker, s.v.x * dt, s.v.y * dt);
-    moved = Math.hypot(next.x - s.walker.x, next.y - s.walker.y);
-    s.travelled += moved;
-    s.walker = next;
-  }
-  if (walkInput.level && walkInput.level !== s.walker.level) {
-    const spot = levelSpot(plan, world, walkInput.level, s.walker.x, s.walker.y);
-    if (spot) [s.walker, s.v] = [spot, { x: 0, y: 0 }];
+  const pressed = walkInput.jump;
+  walkInput.jump = false;
+  const from = s.body.walker;
+  const frame = stepFrame(world, { ...s.body, impact: 0 }, s.acc, dt, {
+    intent,
+    yaw: s.yaw,
+    jump: pressed,
+    eye,
+    canJump: !locked,
+  });
+  [s.body, s.acc] = [frame.body, frame.acc];
+  const moved = Math.hypot(s.body.walker.x - from.x, s.body.walker.y - from.y);
+  if (walkInput.level && walkInput.level !== s.body.walker.level) {
+    const spot = levelSpot(plan, world, walkInput.level, s.body.walker.x, s.body.walker.y);
+    if (spot) s.body = bodyAt(spot);
   }
   walkInput.level = null;
-  const settled = Math.abs(s.drawH - s.walker.h) < 0.002;
-  s.drawH = reduced || settled ? s.walker.h : MathUtils.damp(s.drawH, s.walker.h, HEIGHT_EASE, dt);
-  return asked || moved > 0 || !settled;
+  if (!reduced && s.body.impact > 0) s.dip = Math.min(DIP_MAX, s.body.impact * DIP_PER_SPEED);
+  const dipping = s.dip > 0.0005;
+  s.dip = reduced || !dipping ? 0 : MathUtils.damp(s.dip, 0, DIP_EASE, dt);
+  const settled = Math.abs(s.drawH - s.body.walker.h) < 0.002;
+  // in the air the eye is the feet: it follows the jump at once; on the floor it eases to the floor's height (a staircase is a glide, not a step)
+  s.drawH = s.body.air
+    ? s.body.feet
+    : reduced || settled
+      ? s.body.walker.h
+      : MathUtils.damp(s.drawH, s.body.walker.h, HEIGHT_EASE, dt);
+  return asked || moved > 0 || !settled || s.body.air || dipping || pressed;
 }
 
 /** Tell the mini-map, the room name and the level chip where the walker is (a few times a second, and only when it changed). */
 function publish(s: Session, plan: Plan, now: number): void {
   if (now < s.poseAt) return;
   s.poseAt = now + POSE_EVERY_MS;
-  const { x, y, level } = s.walker;
+  const { x, y, level } = s.body.walker;
   const was = useWalkPose.getState();
   if (Math.hypot(was.x - x, was.y - y) > 0.03 || Math.abs(was.yaw - s.yaw) > 0.02)
     useWalkPose.setState({ x, y, yaw: s.yaw });
@@ -199,7 +225,10 @@ export default function WalkRig() {
   if (ses.current === null)
     ses.current = open(get(), plan, world, useWalk.getState().from, useWalk.getState().eye);
   if (ses.current && reduced) ses.current.t = 1;
-  const picker = useMemo(() => createPicker(get, () => ses.current?.walker.level ?? ''), [get]);
+  const picker = useMemo(
+    () => createPicker(get, () => ses.current?.body.walker.level ?? ''),
+    [get],
+  );
   const phase = useWalk((s) => s.phase);
 
   useEffect(() => {
@@ -247,10 +276,11 @@ export default function WalkRig() {
       else keepAlive(false);
       return;
     }
-    const active = ph === 'walk' ? walk(s, w, p, dt, calm) : false;
-    const speed = Math.hypot(s.v.x, s.v.y);
-    const bobY = bob && !calm ? headBob(s.travelled, speed) : 0;
-    eyePose(s.walker.x, s.drawH + FLOOR_T + eye + bobY, s.walker.y, s.yaw, s.pitch, s.eye);
+    const active = ph === 'walk' ? walk(s, w, p, dt, calm, eye) : false;
+    const speed = Math.hypot(s.body.v.x, s.body.v.y);
+    const bobY = bob && !calm && !s.body.air ? headBob(s.body.travelled, speed) : 0;
+    const { x, y } = s.body.walker;
+    eyePose(x, s.drawH + FLOOR_T + eye + bobY - s.dip, y, s.yaw, s.pitch, s.eye);
     if (ph === 'enter') {
       s.t = Math.min(1, s.t + dt / ENTER_S);
       blendCamera(c, s.iso, s.eye, smooth(s.t), 1 - smooth(s.t), farPlane);
