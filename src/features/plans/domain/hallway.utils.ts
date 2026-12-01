@@ -191,8 +191,13 @@ function freeSpans(
   return spans;
 }
 
+/** A facade off the plan axes by less than this (a unit-normal component, about 1.1 degrees) still counts as straight: walls drawn by hand are rarely exact to the millimetre. */
+const SLANT_TOL = 0.02;
+
+const isSlanted = (d: EntranceDoor) => Math.min(Math.abs(d.nx), Math.abs(d.ny)) > SLANT_TOL;
+
 function build(plan: Plan, d: EntranceDoor): Hallway | null {
-  if (Math.min(Math.abs(d.nx), Math.abs(d.ny)) > 1e-3) return null; // a slanted facade keeps its steps
+  if (isSlanted(d)) return null; // a slanted facade keeps its steps
   const n = { x: Math.round(d.nx), y: Math.round(d.ny) };
   const loc: ToLocal = (p) => ({
     x: (p.x - d.x) * n.y - (p.y - d.y) * n.x,
@@ -261,6 +266,15 @@ export function hallwayOf(plan: Plan): Hallway | null {
   }
   cache.set(plan, h);
   return h;
+}
+
+/** Why the "Building hallway" entrance draws no corridor, so the editor can say so instead of silently keeping the door's steps. Null when it is not the chosen entrance or the corridor exists. */
+export type HallwayProblem = 'no-door' | 'slanted' | 'blocked';
+export function hallwayProblem(plan: Plan): HallwayProblem | null {
+  if (entryOf(plan.building) !== 'hallway' || hallwayOf(plan)) return null;
+  const door = [...entranceDoors(plan)].sort((p, q) => p.opening.width - q.opening.width)[0];
+  if (!door) return 'no-door';
+  return isSlanted(door) ? 'slanted' : 'blocked';
 }
 
 /** Plan rectangle of the block that carries a raised corridor: the shell, inset like the flat's own plinth so the slab reads as a drip edge, and tucked under the flat's wall. */

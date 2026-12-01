@@ -6,6 +6,7 @@ import {
   entrySteps,
   entryOf,
   hallwayOf,
+  hallwayProblem,
   hallwayToPlan,
   type Hallway,
 } from '@/features/plans/domain/hallway.utils';
@@ -194,4 +195,32 @@ test('choosing the entrance is a plain building edit that never writes the old n
   const old = { ...plan, building: { type: 'apartment' as const, entry: 'street' as const } }; // saved before the rename
   assert.equal(setEntryIn(old, 'stairs'), old);
   assert.equal(setEntryIn(old, 'door').building!.entry, 'door');
+});
+
+test('a facade a hair off straight (a hand-drawn wall) still gets its corridor and the door loses its steps', () => {
+  const plan = flat();
+  // the north wall's far end is 1 cm off the line: about 0.06 degrees
+  const tilted: Plan = {
+    ...plan,
+    walls: plan.walls.map((w) => (w.id === 'n' ? { ...w, b: { x: 10, y: 0.01 } } : w)),
+  };
+  assert.ok(hallwayOf(tilted), 'the corridor is built');
+  assert.equal(hallwayProblem(tilted), null);
+  assert.deepEqual(entrySteps(tilted), []);
+});
+
+test('a facade at a real angle has no corridor (it is not a straight entrance wall) and the editor says so', () => {
+  const plan = flat();
+  const slanted: Plan = {
+    ...plan,
+    walls: plan.walls.map((w) => (w.id === 'n' ? { ...w, b: { x: 10, y: 1 } } : w)),
+  };
+  assert.equal(hallwayOf(slanted), null);
+  assert.equal(hallwayProblem(slanted), 'no-door');
+});
+
+test('hallwayProblem names what stops the corridor, and is silent when it is not the chosen entrance', () => {
+  assert.equal(hallwayProblem(flat()), null);
+  assert.equal(hallwayProblem(flat({ openings: [] })), 'no-door');
+  assert.equal(hallwayProblem(setEntryIn(flat(), 'stairs')), null);
 });

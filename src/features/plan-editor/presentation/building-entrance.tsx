@@ -2,6 +2,7 @@
 import { MAX_OVERHANG, MAX_PITCH, MIN_PITCH, ROOF_TYPES } from '@/features/plans/domain/roof.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { BuildingEntry, Roof } from '@/features/plans/domain/plan.model';
+import { hallwayProblem, type HallwayProblem } from '@/features/plans/domain/hallway.utils';
 import NumField from '@/core/components/ui/num-field';
 import Segmented from '@/core/components/ui/segmented';
 import { Group } from './inspector-shared';
@@ -18,9 +19,17 @@ const ENTRY_HINT: Record<BuildingEntry, string> = {
   stairs: 'Steps or stairs lead up to your door from outside.',
   door: 'Just a door, no corridor and no steps.',
 };
+const PROBLEM_HINT: Record<HallwayProblem, string> = {
+  'no-door': 'No outside door at floor level on the lowest level, so there is no corridor to draw.',
+  slanted:
+    "The door's wall is at an angle, so the corridor cannot be drawn; the door keeps its steps.",
+  blocked:
+    'A wall or room is in the way of the corridor, so the door keeps its steps. Move what is outside the door, or pick Door only.',
+};
 /** How the building is entered, and its roof. */
 export function EntranceAndRoof({ entry, roof }: { entry: BuildingEntry; roof: Roof | null }) {
   const { setEntry, setRoof } = useStore.getState();
+  const problem = useStore((s) => hallwayProblem(s.plan));
   return (
     <>
       <Group label="Entrance">
@@ -33,6 +42,7 @@ export function EntranceAndRoof({ entry, roof }: { entry: BuildingEntry; roof: R
           className="entry-seg"
         />
         <p className="hint">{ENTRY_HINT[entry]}</p>
+        {problem && <p className="hint warn">{PROBLEM_HINT[problem]}</p>}
       </Group>
 
       {roof && (

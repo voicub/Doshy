@@ -66,3 +66,6 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
+.hint.warn {
+  color: var(--warn-text);
+}
