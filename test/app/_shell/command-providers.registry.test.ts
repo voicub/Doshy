@@ -89,9 +89,10 @@ const FULL_LIST = [
 ];
 
 describe('COMMAND_PROVIDERS', () => {
-  it('lists the rows in the order the palette always had', () => {
+  it('keeps every row the palette always had, in the order it always had (new rows may be added between them)', () => {
     const ids = buildCommandRows(COMMAND_PROVIDERS, makePaletteContext()).map((r) => r.id);
-    expect(ids).toEqual(FULL_LIST);
+    const kept = ids.filter((id) => FULL_LIST.includes(id));
+    expect(kept).toEqual(FULL_LIST);
   });
 
   it('keeps the row ids unique', () => {

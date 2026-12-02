@@ -11,7 +11,7 @@ export const PickInput = ({ i }: { i: Importer }) => (
   <input
     ref={i.inputRef}
     type="file"
-    accept="image/*"
+    accept="image/*,.heic,.heif"
     hidden
     onChange={(e) => {
       const f = e.target.files?.[0];
@@ -52,7 +52,10 @@ export function PickBlock({ i }: { i: Importer }) {
       >
         <ImageSquareIcon size={28} aria-hidden />
         <span>{i.busy ? 'Preparing the picture...' : 'Choose a picture, or drop one here'}</span>
-        <small>PNG, JPG, WebP, GIF or SVG. On a phone you can take a photo.</small>
+        <small>
+          PNG, JPG, WebP, GIF, SVG or HEIC (if your browser opens it). On a phone you can take a
+          photo.
+        </small>
       </button>
       <p className="field-note">{PDF_MESSAGE}</p>
       {i.message && (

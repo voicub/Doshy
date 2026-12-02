@@ -1,5 +1,10 @@
 'use client';
-import { ClockCounterClockwiseIcon, FilmSlateIcon } from '@phosphor-icons/react';
+import {
+  ClockCounterClockwiseIcon,
+  FilmSlateIcon,
+  ListMagnifyingGlassIcon,
+} from '@phosphor-icons/react';
+import { useEventsUi } from '@/features/time-machine/application/events-ui.store';
 import { toggleReplay, useReplay } from '@/features/replay/application/replay.store';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
 import Segmented from '@/core/components/ui/segmented';
@@ -8,6 +13,8 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { useDeclutter } from '@/features/scene3d/application/declutter-state.store';
 import LevelViewToggle from '@/features/plans/presentation/level-view-toggle';
 import LiveLayerSwitch from '@/features/live/presentation/live-layer-switch';
+import { LayersList } from '@/features/time-machine/presentation/layers-panel';
+import LayerLegends from '@/features/time-machine/presentation/layer-legends';
 import { Group } from '@/features/sky/presentation/compact-sky';
 
 const ENVS: readonly Environment[] = ['studio', 'garden'];
@@ -26,6 +33,10 @@ export function SceneControls({ onCinema }: { onCinema: () => void }) {
       <div className="cm-embed">
         <LiveLayerSwitch />
       </div>
+      <Group label="Layers">
+        <LayersList />
+        <LayerLegends />
+      </Group>
       <div className="cm-embed">
         <LevelViewToggle />
       </div>
@@ -69,7 +80,20 @@ export function SceneControls({ onCinema }: { onCinema: () => void }) {
         >
           <ClockCounterClockwiseIcon size={18} />
           <span className="more-text">
-            History replay<small>Scrub the last 24 hours or 7 days</small>
+            History replay<small>Scrub the last 24 hours, 7 or 30 days</small>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="more-row"
+          onClick={() => {
+            useEventsUi.getState().show();
+            useChromeUi.getState().setMenu(false);
+          }}
+        >
+          <ListMagnifyingGlassIcon size={18} />
+          <span className="more-text">
+            Events<small>Doors, motion, appliances and heating</small>
           </span>
         </button>
         <button type="button" className="more-row" onClick={onCinema}>

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Seg, Sensitivity } from '@/features/trace/domain/trace-detect.utils';
+import type { EdgeLine } from '@/features/trace/domain/trace-edges.utils';
 import type { Rect } from '@/features/trace/domain/trace-geom.utils';
 import type { Pt } from '@/features/plans/domain/plan.model';
 
@@ -17,6 +18,10 @@ type TraceUi = {
   suggestionsFor: string | null;
   picked: number | null;
   sensitivity: Sensitivity;
+  /** The straight lines found in the image `edgesFor` (image pixels), and whether a wall being drawn locks onto them. */
+  edges: EdgeLine[];
+  edgesFor: string | null;
+  edgeSnap: boolean;
   setPanel: (open: boolean) => void;
   startCalib: () => void;
   stopCalib: () => void;
@@ -24,6 +29,9 @@ type TraceUi = {
   placePoint: (p: Pt) => void;
   setSuggestions: (resourceId: string, segs: Seg[]) => void;
   clearSuggestions: () => void;
+  setEdges: (resourceId: string, lines: EdgeLine[]) => void;
+  clearEdges: () => void;
+  setEdgeSnap: (on: boolean) => void;
   pick: (id: number | null) => void;
   drop: (ids: number[]) => void;
   setSensitivity: (s: Sensitivity) => void;
@@ -41,6 +49,9 @@ export const useTraceUi = create<TraceUi>((set) => ({
   calib: null,
   ...NONE,
   sensitivity: 'normal',
+  edges: [],
+  edgesFor: null,
+  edgeSnap: true,
   setPanel: (panel) => set({ panel }),
   startCalib: () => set({ calib: {} }),
   stopCalib: () => set({ calib: null }),
@@ -54,6 +65,9 @@ export const useTraceUi = create<TraceUi>((set) => ({
   setSuggestions: (suggestionsFor, segs) =>
     set({ suggestionsFor, suggestions: segs.map((s, id) => ({ ...s, id })), picked: null }),
   clearSuggestions: () => set(NONE),
+  setEdges: (edgesFor, edges) => set({ edgesFor, edges }),
+  clearEdges: () => set({ edgesFor: null, edges: [] }),
+  setEdgeSnap: (edgeSnap) => set({ edgeSnap }),
   pick: (picked) => set({ picked }),
   drop: (ids) =>
     set((s) => ({ suggestions: s.suggestions.filter((x) => !ids.includes(x.id)), picked: null })),

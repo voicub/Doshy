@@ -34,6 +34,7 @@ import {
 import { useUtilitySafety } from '@/features/utilities/application/utility-safety-ui.store';
 import { useLevelVisibility } from '@/features/scene3d/application/use-level';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
+import { useOverlayLayer } from '@/features/time-machine/application/use-overlay-layer';
 
 type Segment = {
   ax: number;
@@ -237,7 +238,9 @@ function Pipes() {
   const states = useStore((s) => s.states);
   const active = useAlerts((s) => s.active);
   const request = useUtilitySafety((s) => s.request);
-  const showAll = useLiveLayer((s) => s.layer === 'pipes');
+  const preview = useUtilitySafety((s) => s.preview);
+  const waterLayer = useOverlayLayer('water').active;
+  const showAll = useLiveLayer((s) => s.layer === 'pipes') || waterLayer;
   const { visible } = useLevelVisibility();
   const { detail, ambient } = useKnobs();
   const reduced = useReducedMotion();
@@ -250,6 +253,7 @@ function Pipes() {
         : [];
     });
     if (request) targets.push(request.target);
+    if (preview && waterLayer) targets.push(preview);
     const lines = new Map((plan.utilities ?? []).map((line) => [line.id, line]));
     const seen = new Set<string>();
     return targets.flatMap((target) =>
@@ -271,7 +275,7 @@ function Pipes() {
         ];
       }),
     );
-  }, [plan, states, active, request, visible]);
+  }, [plan, states, active, request, preview, waterLayer, visible]);
   const flat = detail === 0;
   return (
     <>

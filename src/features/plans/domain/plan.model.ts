@@ -8,6 +8,9 @@ import type { Maintenance } from '@/features/maintenance/domain/maintenance.util
 import type { UtilityLine } from '@/features/utilities/domain/utilities.utils';
 import type { MdiIcon } from '@/features/mdi-icons/domain/mdi.utils';
 import type { Site } from '@/features/site/domain/site.model';
+import type { RoomSensors, ThermalSettings } from '@/features/thermal/domain/thermal.model';
+import type { Infra } from '@/features/utilities-layers/domain/infra.model';
+import type { Twin } from '@/features/twin-sync/domain/twin-prefs.utils';
 /**
  * What a wall face is made of. `plaster` and `brick` are the original two; the rest are listed with their looks in src/features/polyhaven/domain/materials.utils.ts.
  * `glass` makes the whole wall a transparent pane with a thin frame.
@@ -163,6 +166,7 @@ export type Room = {
   humidityEntity?: string; // relative humidity sensor
   presenceEntities?: string[]; // occupancy / presence binary sensors: the room is occupied when any is "on"
   powerEntities?: string[]; // power sensors (W) that belong to the room, summed for the room's live consumption
+  sensors?: RoomSensors; // the room's own CO2, light and noise sensors when the automatic pick by device class is wrong (src/features/thermal/domain/thermal.model.ts); never in a guest link
   areas?: string[]; // Home Assistant area ids whose entities belong to this room
   parent?: string; // id of the room this one is a part of (e.g. an alcove): shares its chip, entities and lights
   floorPhoto?: FloorPhoto; // a photo of the real floor, drawn instead of `floor` at Balanced and above (src/features/floor-photo/domain/floor-photo.model.ts); the colour only at Eco and Light
@@ -193,7 +197,7 @@ export type BuildingType = 'apartment' | 'house';
  * A storey. `elevation` = height of its finished floor above the ground (m); a raised ground floor is a level
  * with elevation 1.0. `height` = floor-to-floor height (storey incl. slab), used to stack levels automatically.
  */
-export type Level = { id: string; name: string; elevation: number; height: number };
+export type Level = { id: string; name: string; elevation: number; height: number; floor?: string }; // `floor` = the Home Assistant floor id this level is linked to (src/features/twin-sync/domain/twin-sync.utils.ts)
 /** Roof of a house (an apartment has none). `pitch` in degrees, `overhang` in metres; absent = gable, 30 deg, 0.4 m (src/features/plans/domain/roof.utils.ts). */
 export type RoofType = 'gable' | 'hip' | 'shed' | 'flat';
 export type Roof = { type: RoofType; pitch: number; overhang: number };
@@ -355,7 +359,10 @@ export type Plan = {
   annotations?: Annotation[]; // notes, arrows, dimension lines and zones to remember (src/features/plan-editor/domain/annotations.utils.ts)
   trace?: Trace; // a floor plan image shown under the plan to trace over (src/features/trace/domain/trace.utils.ts)
   maintenance?: Maintenance; // recurring upkeep tasks and what was snoozed on the maintenance board (src/features/maintenance/domain/maintenance.utils.ts); never in a guest link
+  thermal?: ThermalSettings; // comfort bands, open-window heat loss and overheating assumptions (src/features/thermal/domain/thermal.model.ts)
   utilities?: UtilityLine[]; // drawn water, gas, drain and heating pipes, traced from a leak or gas alarm to the valve that stops them (src/features/utilities/domain/utilities.utils.ts)
+  infra?: Infra; // circuits of the consumer unit, network cables and the Wi-Fi signal survey (src/features/utilities-layers/domain/infra.model.ts); never in a guest link
+  twin?: Twin; // what the owner ignored or snoozed in the twin health panel and when the plan was last synced from Home Assistant (src/features/twin-sync/domain/twin-prefs.utils.ts); never in a guest link
   icons?: Record<string, MdiIcon>; // Material Design icons chosen by hand for devices (`item.params.icon` = `mdi:name`), kept so the plan shows them offline and in guest links (src/features/mdi-icons/domain/mdi-plan.utils.ts)
 };
 

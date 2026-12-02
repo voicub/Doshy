@@ -82,6 +82,9 @@ export type HAState = {
     y?: number;
     position?: { x: number; y: number } | [number, number];
     battery_level?: number;
+    // mmWave presence sensors that list where they see people (sensor coordinates, see src/features/occupancy/domain/occupancy-field.utils.ts)
+    targets?: { x: number; y: number }[];
+    target_count?: number;
     status?: string;
     fan_speed?: string;
     // update.*
@@ -95,6 +98,10 @@ export type HAState = {
     skipped_version?: string;
     // select.* (WashData's cycle program): the choices it offers
     options?: string[];
+    // device_tracker of a network integration (UniFi, OpenWrt, Fritz): the access point a client is attached to, and an access point's own address (src/features/utilities-layers/domain/network.utils.ts `clientsOf`)
+    mac?: string;
+    ap_mac?: string;
+    connected_to?: string;
   };
   last_changed?: string;
   last_updated?: string;

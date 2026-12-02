@@ -76,6 +76,11 @@ function hit(o: Pt, d: Pt, [a, b]: Seg): number {
  */
 export function fovPolygon(plan: Plan, item: Item, rays = 32): Pt[] {
   const { fov, range } = fovOf(item);
+  return fanOf(plan, item, fov, range, rays);
+}
+
+/** The same fan for any angle (up to 360) and range: other things that see from a spot, such as a presence radar, share the wall stopping. */
+export function fanOf(plan: Plan, item: Item, fov: number, range: number, rays = 32): Pt[] {
   const rot = (item.rot * Math.PI) / 180;
   const face = Math.atan2(Math.cos(rot), -Math.sin(rot));
   const eye: Pt = { x: item.x - Math.sin(rot) * 0.05, y: item.y + Math.cos(rot) * 0.05 };

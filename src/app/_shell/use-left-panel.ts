@@ -9,6 +9,7 @@ import { isRecord } from '@/core/utils/guards.utils';
 import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 import { useHealthUi } from '@/features/anomaly/application/health-ui.store';
 import { useAdvisorUi } from '@/features/advisor/application/advisor-ui.store';
+import { useTwinUi } from '@/features/twin-sync/application/twin-ui.store';
 
 type PlainKind =
   | 'plex'
@@ -23,7 +24,8 @@ type PlainKind =
   | 'routines'
   | 'maintenance'
   | 'homehealth'
-  | 'advisor';
+  | 'advisor'
+  | 'twin';
 /** The left slide-over: one panel at a time. `n` re-keys it so opening it again starts it fresh (a palette entry can open the browser with a search). */
 type Plain = { [K in PlainKind]: { kind: K; n: number } }[PlainKind];
 type Left =
@@ -53,6 +55,7 @@ export type LeftPanel = {
   maintenance: Of<'maintenance'>;
   homehealth: Of<'homehealth'>;
   advisor: Of<'advisor'>;
+  twin: Of<'twin'>;
   plans: Of<'plans'>;
   /** HA mode: "Map areas" opens the browser on that room's area sheet. */
   mapRoom: string | undefined;
@@ -106,6 +109,7 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
   const maintenance = left?.kind === 'maintenance' ? left : null;
   const homehealth = left?.kind === 'homehealth' ? left : null;
   const advisor = left?.kind === 'advisor' ? left : null;
+  const twin = left?.kind === 'twin' ? left : null;
 
   const openBrowser = (q = '', room?: string) => {
     setCatalog(false);
@@ -182,6 +186,13 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
   useEffect(() => {
     useAdvisorUi.setState({ open: !!advisor });
   }, [advisor]);
+  const twinAsked = useTwinUi((s) => s.n);
+  useEffect(() => {
+    if (twinAsked) openPlain('twin');
+  }, [twinAsked, openPlain]);
+  useEffect(() => {
+    useTwinUi.setState({ open: !!twin });
+  }, [twin]);
   const toggle = (isOpen: boolean, open: () => void) => (isOpen ? setLeft(null) : open());
 
   return {
@@ -202,6 +213,7 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     maintenance,
     homehealth,
     advisor,
+    twin,
     plans,
     mapRoom,
     openBrowser,

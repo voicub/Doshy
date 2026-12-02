@@ -12,6 +12,8 @@ export type Tool =
   | 'garden'
   | 'lines'
   | 'pipes'
+  | 'circuits'
+  | 'wifi'
   | 'ruler'
   | 'annotate'
   | `add:${string}`;
@@ -56,6 +58,8 @@ const PLAN_TOOLS: readonly Tool[] = [
   'garden',
   'lines',
   'pipes',
+  'circuits',
+  'wifi',
   'ruler',
   'annotate',
 ];

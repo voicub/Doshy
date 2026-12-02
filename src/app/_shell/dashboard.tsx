@@ -31,6 +31,12 @@ import LiveBar from './live-bar';
 import LevelSwitcher from '@/features/plans/presentation/level-switcher';
 import LevelViewToggle from '@/features/plans/presentation/level-view-toggle';
 import LiveLayerSwitch from '@/features/live/presentation/live-layer-switch';
+import LayersMenu from '@/features/time-machine/presentation/layers-panel';
+import ThermalHost from '@/features/thermal/presentation/thermal-host';
+import LayerLegends from '@/features/time-machine/presentation/layer-legends';
+import TimeChip from '@/features/time-machine/presentation/time-chip';
+import { useEventsUi } from '@/features/time-machine/application/events-ui.store';
+import './overlay-layers.registry';
 import RainOverlay from '@/features/weather/presentation/rain-overlay';
 import OpeningToolbar from '@/features/plan-editor/presentation/opening-toolbar';
 import PillarToolbar from '@/features/plan-editor/presentation/pillar-toolbar';
@@ -38,6 +44,8 @@ import WallToolbar from '@/features/plan-editor/presentation/wall-toolbar';
 import MeasureBar from '@/features/measure/presentation/measure-bar';
 import AnnotateBar from '@/features/plan-editor/presentation/annotate-bar';
 import UtilityBar from '@/features/utilities/presentation/utility-bar';
+import CircuitBar from '@/features/utilities-layers/presentation/circuit-bar';
+import WifiSurveyBar from '@/features/utilities-layers/presentation/wifi-survey-bar';
 import RoomRail from '@/features/plans/presentation/room-rail';
 import RoomDevices from '@/features/devices/presentation/room-devices';
 import RoomIsolate from '@/features/plans/presentation/room-isolate';
@@ -54,6 +62,7 @@ import { useInbox } from '@/features/alerts/application/inbox.store';
 import CalendarCard from '@/features/calendar/presentation/calendar-card';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
 import { usePeopleUi } from '@/features/presence/application/people-ui.store';
+import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
 import MediaPanel from '@/features/devices/presentation/media-panel';
 import MiniPlayer from '@/features/devices/presentation/mini-player';
 import { useMediaUi } from '@/features/devices/application/media-ui.store';
@@ -69,9 +78,10 @@ import {
   Editor2D,
   Inspector,
   PeopleSheet,
+  OccupancySheet,
   StatsPanel,
 } from './lazy-panels';
-import { Timeline } from './lazy-panels';
+import { EventTimelinePanel, Timeline } from './lazy-panels';
 import { AskAssist } from './ask-assist';
 import { COMMAND_PROVIDERS } from './command-providers.registry';
 import { AutomationHost } from '@/features/automations/presentation/automation-host';
@@ -98,6 +108,7 @@ import { useLeftPanel } from './use-left-panel';
 import HomeHealthChip, { HomeHealthDriver } from '@/features/anomaly/presentation/home-health-chip';
 import AdvisorDriver from '@/features/advisor/presentation/advisor-driver';
 import { AdvisorToday } from '@/features/advisor/presentation/advisor-today';
+import TwinHealthChip, { TwinDriver } from '@/features/twin-sync/presentation/twin-health-chip';
 
 const entityCount = selectStates((states) => Object.keys(states).length);
 const tvPick = selectStates(pickTv);
@@ -126,7 +137,9 @@ export default function Dashboard() {
   const media = useMediaUi((s) => s.open); // the media panel also takes the right edge
   const cal = useCalendar((s) => s.open);
   const replayOpen = useReplay((s) => s.open); // the history time bar (lazy: only mounted while open)
+  const eventsOpen = useEventsUi((s) => s.open); // the event timeline slide-over (lazy)
   const people = usePeopleUi((s) => s.open); // the People sheet is a modal: it does not take a panel slot
+  const whoIsWhere = useOccupancyUi((s) => s.open); // so is the Who is where sheet
   const isolated = useStore((s) => s.isolatedRoom !== null); // the room view docks its device list at the right
 
   const lp = useLeftPanel(setCatalog);
@@ -225,7 +238,7 @@ export default function Dashboard() {
   const entities = useStore(entityCount);
   const washDevice = useStore((s) => !!device && !!washdataOf(s.states, device.entity));
   const status: HaStatus = haError ? 'offline' : entities === 0 ? 'loading' : 'online';
-  const rightEdgeFree = !stats && !energy && !inbox && !roomSheet && !media && !cal;
+  const rightEdgeFree = !stats && !energy && !inbox && !roomSheet && !media && !cal && !eventsOpen;
   const rightPanel = !rightEdgeFree || isolated; // a panel owns the right edge: the centred stacks keep clear of it (src/app/layers.css)
   const toggleCatalog = () => {
     setLeft(null);
@@ -282,6 +295,11 @@ export default function Dashboard() {
           {live && !compact && (
             <div className="layer-slot">
               {replayOpen && <Timeline />}
+              <LayerLegends />
+              <div className="lp-bar">
+                <LayersMenu />
+                <TimeChip />
+              </div>
               <LiveLayerSwitch />
             </div>
           )}
@@ -304,7 +322,9 @@ export default function Dashboard() {
         {live && compact && replayOpen && <Timeline />}
         {view === 'furniture' && catalog && <CatalogDrawer onClose={() => setCatalog(false)} />}
         <LeftPanels lp={lp} view={view} />
+        <ThermalHost />
         {stats && live && <StatsPanel onClose={() => setStats(false)} />}
+        {eventsOpen && live && <EventTimelinePanel />}
         {energy && live && <EnergyPanel onClose={() => useEnergyUi.getState().set(false)} />}
         {inbox && <InboxPanel />}
         {cal && <CalendarPanel />}
@@ -314,6 +334,7 @@ export default function Dashboard() {
             <div className="hh-chip-slot">
               <HomeHealthChip />
               <AdvisorToday />
+              <TwinHealthChip />
             </div>
           )}
           <AlertBanner />
@@ -322,6 +343,7 @@ export default function Dashboard() {
           {live && <RoomIsolate />}
         </div>
         {people && <PeopleSheet />}
+        {whoIsWhere && <OccupancySheet />}
         {compact && plansSheet && (
           <PlanSheet onNew={() => lp.openPlans({ do: 'new' })} onManage={() => lp.openPlans()} />
         )}
@@ -334,6 +356,8 @@ export default function Dashboard() {
         {view === 'plan' && tool === 'ruler' && <MeasureBar />}
         {view === 'plan' && tool === 'annotate' && <AnnotateBar />}
         {view === 'plan' && tool === 'pipes' && <UtilityBar />}
+        {view === 'plan' && tool === 'circuits' && <CircuitBar />}
+        {view === 'plan' && tool === 'wifi' && <WifiSurveyBar />}
         {!live &&
           (hasSel || tool === 'paint' || tool === 'garden' || tool === 'lines') &&
           !(compact && (left || catalog)) && <Inspector />}
@@ -425,6 +449,7 @@ export default function Dashboard() {
       <MobileConfigHost />
       <MaintenanceDriver />
       <HomeHealthDriver />
+      <TwinDriver />
       <AdvisorDriver />
       {help && <ShortcutsOverlay onClose={() => setHelp(false)} />}
     </div>

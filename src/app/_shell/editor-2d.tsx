@@ -13,6 +13,7 @@ import { PlanCorner } from '@/features/plan-editor/presentation/plan-bits';
 import PlanLayers from '@/features/plan-editor/presentation/plan-layers';
 import SiteAlignBar from '@/features/site/presentation/site-align-bar';
 import TraceBar from '@/features/trace/presentation/trace-bar';
+import ImportBar from '@/features/floor-import/presentation/import-bar';
 import SiteUnderlay from '@/features/site/presentation/site-underlay';
 import TitleBlock from '@/features/plan-editor/presentation/title-block';
 import { groundSettle, useGroundDraft } from '@/features/garden/application/ground-tool.store';
@@ -185,6 +186,7 @@ export default function Editor2D() {
       <PlanCorner onFit={fit} dims={showDims} onDims={() => setShowDims((v) => !v)} />
       {align && <SiteAlignBar />}
       <TraceBar />
+      <ImportBar />
       {!tiny && (
         <TitleBlock
           plan={plan}

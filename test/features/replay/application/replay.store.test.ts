@@ -17,6 +17,9 @@ vi.mock(
   async () => (await import('@test/core/di/container.fake')).containerModule,
 );
 
+const quality = vi.hoisted(() => ({ tier: 'high' }));
+vi.mock('@/core/lib/quality.store', () => ({ useQuality: { getState: () => quality } }));
+
 const refreshStates = vi.hoisted(() => vi.fn(async () => undefined));
 const homeChange = vi.hoisted(() => ({ fire: null as ((id: string | null) => void) | null }));
 
@@ -373,5 +376,120 @@ describe('close and toggle', () => {
     expect(state()).toMatchObject({ open: false, replaying: false });
     expect(gate.isReplaying()).toBe(false);
     expect(states()).toEqual({});
+  });
+});
+
+/** A timeline that ends at the (fake) present: a lamp that goes on 20 h ago and off 5 h ago, a door that opens 10 h ago. */
+const PAST = makeTimeline({
+  from: T0 - 24 * HOUR,
+  to: T0,
+  tracks: {
+    'light.lamp': {
+      t: [T0 - 24 * HOUR, T0 - 20 * HOUR, T0 - 5 * HOUR],
+      s: ['off', 'on', 'off'],
+      a: [undefined, undefined, undefined],
+    },
+    'binary_sensor.door': {
+      t: [T0 - 24 * HOUR, T0 - 10 * HOUR],
+      s: ['off', 'on'],
+      a: [undefined, undefined],
+    },
+    'sensor.temp': {
+      t: [T0 - 24 * HOUR, T0 - 12 * HOUR],
+      s: ['20', '21'],
+      a: [undefined, undefined],
+    },
+    'sun.sun': { t: [T0 - 24 * HOUR], s: ['above_horizon'], a: [undefined] },
+  },
+});
+
+describe('time machine: jump, step, shift and the time cursor', () => {
+  it('jumpTo opens the bar, waits for the history and shows that moment', async () => {
+    const { state } = await load(PAST);
+    const done = state().jumpTo(T0 - 2 * HOUR);
+    await settle();
+    expect(await done).toBe(true);
+    expect(state()).toMatchObject({
+      open: true,
+      status: 'ready',
+      replaying: true,
+      at: T0 - 2 * HOUR,
+    });
+  });
+
+  it('jumpTo widens the span to reach back further and never narrows it', async () => {
+    const { repo, state } = await load((_entities, hours) =>
+      makeTimeline({ ...PAST, from: T0 - hours * HOUR }),
+    );
+    state().show();
+    await settle();
+    const done = state().jumpTo(T0 - 3 * 24 * HOUR);
+    await settle();
+    expect(await done).toBe(true);
+    expect(state().hours).toBe(168);
+    expect(repo.callsTo('load').map((c) => c.args[1])).toEqual([24, 168]);
+    await state().jumpTo(T0 - HOUR);
+    expect(state().hours).toBe(168);
+  });
+
+  it('jumpTo refuses a moment older than 30 days, and reports a history that cannot load', async () => {
+    const { state } = await load(PAST);
+    expect(await state().jumpTo(T0 - 31 * 24 * HOUR)).toBe(false);
+    expect(state().open).toBe(false);
+    const { state: broken, repo } = await load(PAST);
+    repo.failNext('load');
+    const done = broken().jumpTo(T0 - HOUR);
+    await settle();
+    expect(await done).toBe(false);
+    expect(broken().status).toBe('error');
+  });
+
+  it('step goes to the next and the previous change of a device, skipping numbers', async () => {
+    const { state } = await opened(PAST);
+    state().step(-1); // from the live end: the last event is the lamp going off
+    expect(state().at).toBe(T0 - 5 * HOUR);
+    state().step(-1);
+    expect(state().at).toBe(T0 - 10 * HOUR); // the door, not the 12 h temperature change
+    state().step(1);
+    expect(state().at).toBe(T0 - 5 * HOUR);
+    state().seek(T0 - 21 * HOUR);
+    state().step(-1);
+    expect(state().at).toBe(T0 - 21 * HOUR); // nothing earlier than the first change after the window start...
+  });
+
+  it('shift moves the moment by a day, counting from now at the live end', async () => {
+    const { state } = await load((_e, hours) => makeTimeline({ ...PAST, from: T0 - hours * HOUR }));
+    state().show();
+    await settle();
+    const done = state().shift(-24 * HOUR + 1000);
+    await settle();
+    expect(await done).toBe(true);
+    expect(state().at).toBe(T0 - 24 * HOUR + 1000);
+  });
+
+  it('writes the time cursor: null while live, the instant while replaying, the span of the bar', async () => {
+    const { state } = await opened(PAST);
+    const { useTimeCursor } = await import('@/features/time-machine/application/time-cursor.store');
+    expect(useTimeCursor.getState()).toMatchObject({
+      at: null,
+      range: { from: PAST.from, to: PAST.to },
+    });
+    state().seek(T0 - 3 * HOUR);
+    expect(useTimeCursor.getState().at).toBe(T0 - 3 * HOUR);
+    state().goLive();
+    expect(useTimeCursor.getState().at).toBeNull();
+    state().close();
+    expect(useTimeCursor.getState().range).toBeNull();
+  });
+
+  it('plays in whole seconds on Eco and Light', async () => {
+    quality.tier = 'eco';
+    const { state } = await opened(PAST);
+    state().play();
+    vi.advanceTimersByTime(250);
+    expect(state().at).toBe(PAST.from);
+    vi.advanceTimersByTime(750);
+    expect(state().at).toBe(PAST.from + 60_000);
+    quality.tier = 'high';
   });
 });

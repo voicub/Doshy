@@ -86,20 +86,22 @@ Every level costs one draw call (one quad with a small 128-cell texture). The pi
 
 ## History replay
 
-Drag a time bar back through the last 24 hours (or 7 days) and the whole house shows how it was: lights on or off, blinds up or down, doors and windows open, who was moving about, the temperature, the power. Nothing changes in Home Assistant: while you look at the past, every control is switched off.
+Drag a time bar back through the last 24 hours, 7 days or 30 days and the whole house shows how it was: lights on or off, blinds up or down, doors and windows open, who was moving about, the temperature, the power. Nothing changes in Home Assistant: while you look at the past, every control is switched off.
 
 ### How to use it
 
 1. In **Live**, press the **History** button in the dock (clock icon), press **Y**, or type "History replay" in the command palette. On a phone or the small kiosk screen it is in the menu (**More**), under **Scene**.
-2. A bar opens above the dock. It says "Loading the last 24 hours..." for a moment (one request, kept for about two minutes). **7 days** loads only when you ask for it; if Home Assistant keeps no history that far back the bar says so.
+   The **History** chip next to **Layers** above the dock does the same (the bar stays collapsed until you press it).
+2. A bar opens above the dock. It says "Loading the last 24 hours..." for a moment (one request, kept for about two minutes). **7 days** and **30 days** load only when you ask for them; if Home Assistant keeps no history that far back the bar says so. The line under the bar says what each span offers: 24 hours and 7 days have every change of every device (numbers to the minute, or every 5 minutes); 30 days has numbers every 30 minutes. Home Assistant keeps lights, doors and other changes for about 10 days (its recorder setting): older than that only sensors that keep long-term statistics (a `state_class`, like temperature and energy) show, as hourly averages, and the rest shows unknown.
 3. Drag the scrubber to any moment. The far right end is **now**. Keys: arrow keys move one minute, **Shift + arrow** or **Page Up / Page Down** ten minutes, **Home** the start, **End** back to now, **Space** plays or pauses.
-4. **Play** runs the past forward. **1x** is real time, **10x**, **60x** is an hour a minute (the start speed). It stops by itself when it reaches now. Nothing plays until you press Play.
+4. **Play** runs the past forward. **1x** is real time, **10x**, **60x** is an hour a minute (the start speed), **360x**, **3600x** is an hour a second. It stops by itself when it reaches now. Nothing plays until you press Play. On Eco and Light (and with reduced motion) the picture is redrawn once a second instead of four times a second.
+   The arrows around the scrubber step to the **previous or next event** (a light, door, window, lock or motion sensor changing). **Jump to** takes a date and time; **Same time yesterday** and **Same time last week** move the moment by a day or a week (the span widens by itself when needed). Replay reaches back 30 days.
 5. Marks above the scrubber: a line where each day starts, orange ticks where a door or window of the plan opened, and a sun mark at sunrise and sunset.
-6. While you look at the past a strip at the top says "Replay mode: controls are off. Showing Tue 14:32" with a **Live** button. **Live** (in the strip or in the bar), the end of the scrubber, **Esc** or the X all bring the present back. Leaving Live, starting cinema mode or switching plan ends the replay too.
+6. While you look at the past a strip at the top says "REPLAY 2026-12-01 03:12 Controls are off." with a **Live** button. **Live** (in the strip or in the bar), the end of the scrubber, **Esc** or the X all bring the present back. Leaving Live, starting cinema mode or switching plan ends the replay too.
 
 ### What it reads
 
-The entities your plan links: furniture, doors and windows, room sensors (temperature, humidity, presence, power), energy flows, plus the sun. The ones Home Assistant knows now, lights first, then blinds, doors and other binary sensors, thermostats, other devices, then sensors; up to 120. From Home Assistant's own history (`/api/ha/history/replay`, read-only): lights keep brightness and colour, blinds their position, thermostats their temperature and mode, fans their speed; everything else is on / off or a reading. Numbers are thinned to one reading a minute (five minutes for 7 days); at most 1,500 changes per entity and 40,000 in all, the oldest dropped first.
+The entities your plan links: furniture, doors and windows, room sensors (temperature, humidity, presence, power), energy flows, the people of Home Assistant (so their markers replay too), the entities the active layers ask for (see [time-machine.md](time-machine.md)), plus the sun. The ones Home Assistant knows now, lights first, then blinds, doors and other binary sensors, thermostats, other devices, then sensors; up to 120. From Home Assistant's own history (`/api/ha/history/replay`, read-only): lights keep brightness and colour, blinds their position, thermostats their temperature and mode, fans their speed; everything else is on / off or a reading. Numbers are thinned to one reading a minute (five minutes for 7 days, half an hour for 30 days); at most 1,500 changes per entity and 40,000 in all, the oldest dropped first.
 
 ### What it does to the app
 
@@ -107,11 +109,12 @@ While a past moment is shown the dashboard's states are the replayed ones, so li
 
 ### Per quality tier
 
-The same on every tier. Nothing here draws every frame and nothing keeps the 3D loop awake: while paused or live there is no timer at all, and while playing one 4-times-a-second timer moves the cursor, changing the states only when some entity actually changed (an unchanged entity keeps its object, so only what moved is redrawn; the frame pacer then settles by itself). The bar is loaded only when opened.
+The same on every tier, except that Eco, Light and reduced motion tick once a second. Nothing here draws every frame and nothing keeps the 3D loop awake: while paused or live there is no timer at all, and while playing one 4-times-a-second timer moves the cursor, changing the states only when some entity actually changed (an unchanged entity keeps its object, so only what moved is redrawn; the frame pacer then settles by itself). The bar is loaded only when opened.
 
 ### Limits
 
 - A device with no recorded change in the window shows as unknown until its first change; devices nothing links in the plan, the weather, people and the sun's position keep showing now: the sky and the lighting follow the real sun and weather, not the replayed time.
 - Not covered by the "controls off" refusal: actions that do not go through the dashboard's toggle and service calls (running a scene, deleting a calendar event, the automation helpers). They stay reachable in the panels, so do not use them while replaying.
 - Readings between samples are the last known value (a steady step, not a curve). Thinning to one reading a minute can hide a spike shorter than that.
-- 7 days of 120 entities can be slow on a small server: the request has 30 seconds.
+- 7 days of 120 entities can be slow on a small server: the request has 30 seconds. 30 days also asks Home Assistant for its long-term statistics (read only), for the sensors whose recorder history starts late.
+- What happened in a room, as a list and lanes you can tap to replay a moment: the **Events** panel (see [time-machine.md](time-machine.md)).

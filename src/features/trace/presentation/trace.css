@@ -161,3 +161,19 @@ html:not([data-vp='regular']) .tr .sp-status,
 html:not([data-vp='regular']) .tr .field-note {
   font-size: 13px;
 }
+
+/* "Set the scale": things whose length people know, one tap each */
+.tr-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+.tr-chips .btn {
+  min-height: 36px;
+  font-size: 11.5px;
+}
+@media (pointer: coarse) {
+  .tr-chips .btn {
+    min-height: 44px;
+  }
+}

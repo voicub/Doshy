@@ -80,6 +80,38 @@ describe('trace ui store', () => {
     });
   });
 
+  describe('picture lines', () => {
+    const line = { x1: 0, y1: 0, x2: 100, y2: 0, strength: 1 };
+
+    it('starts with none and snapping on', () => {
+      expect(state()).toMatchObject({ edges: [], edgesFor: null, edgeSnap: true });
+    });
+
+    it('keeps the lines and the picture they belong to, and clears both', () => {
+      state().setEdges('pic', [line]);
+      expect(state()).toMatchObject({ edges: [line], edgesFor: 'pic' });
+      state().clearEdges();
+      expect(state()).toMatchObject({ edges: [], edgesFor: null });
+    });
+
+    it('keeps them when the suggestions are cleared, and the suggestions when they are cleared', () => {
+      state().setEdges('pic', [line]);
+      state().setSuggestions('pic', [makeSeg()]);
+      state().clearSuggestions();
+      expect(state()).toMatchObject({ edges: [line], edgesFor: 'pic' });
+      state().setSuggestions('pic', [makeSeg()]);
+      state().clearEdges();
+      expect(state().suggestions).toHaveLength(1);
+    });
+
+    it('switches snapping on and off', () => {
+      state().setEdgeSnap(false);
+      expect(state().edgeSnap).toBe(false);
+      state().setEdgeSnap(true);
+      expect(state().edgeSnap).toBe(true);
+    });
+  });
+
   it('starts in the normal sensitivity with the panel shut, and keeps what is set', () => {
     expect(state()).toMatchObject({ sensitivity: 'normal', panel: false });
     state().setSensitivity('many');

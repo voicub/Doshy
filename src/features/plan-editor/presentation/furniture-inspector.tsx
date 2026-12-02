@@ -15,8 +15,11 @@ import NumField from '@/core/components/ui/num-field';
 import { Group } from './inspector-shared';
 import CarPaint from '@/features/cars/presentation/car-paint';
 import { CameraOptions } from './security-options';
+import { isPresenceKind } from '@/features/occupancy/domain/occupancy-field.utils';
+import SensorOptions from '@/features/occupancy/presentation/sensor-options';
 import CritterOptions from './critter-options';
 import DeskOptions from '@/features/standing-desk/presentation/desk-options';
+import InfraInspector from '@/features/utilities-layers/presentation/infra-inspector';
 import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-style';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import { ColourField } from './material-fields';
@@ -274,6 +277,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
   };
   const lock = <LockGroup item={it} />;
   const camera = /^sec_(cam|doorbell)/.test(it.kind) && <CameraOptions item={it} />;
+  const presence = isPresenceKind(it.kind) && <SensorOptions item={it} />;
 
   return (
     <HudPanel title="Furniture" meta={def.brand} onClose={closeInspector} className="inspector">
@@ -290,9 +294,11 @@ export default function FurnitureInspector({ id }: { id: string }) {
         }
       />
       {def.lift && <DeskOptions item={it} def={def} />}
+      <InfraInspector item={it} />
       {canSeparate(it.kind) && <SeparateGroup id={it.id} />}
       {!compact && lock}
       {!compact && camera}
+      {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
       {compact ? (
         <details className="adv">
@@ -300,6 +306,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
           <div className="adv-body">
             {lock}
             {camera}
+            {presence}
             <RoomItems type="item" id={it.id} />
           </div>
         </details>

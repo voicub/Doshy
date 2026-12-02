@@ -31,9 +31,20 @@
 .tl-title {
   color: var(--accent);
 }
-.tl-when {
+.tl-head {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.tl-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
   margin-left: auto;
+}
+.tl-when {
   min-width: 8ch;
+  white-space: nowrap;
   text-align: right;
   font: 600 15px/1 var(--mono);
   letter-spacing: 0.02em;
@@ -279,6 +290,8 @@ html:not([data-vp='regular']) .tl-speed {
 }
 html:not([data-vp='regular']) .tl-track {
   --tl-thumb: 30px;
+}
+html:not([data-vp='regular']) .tl-scrub {
   order: 3;
   flex: 1 1 100%;
 }
@@ -351,4 +364,75 @@ html[data-kbd-open='1'] .tl-bar {
   .rp-strip * {
     transition: none !important;
   }
+}
+
+/* ---------- step by event, jump to a time, the REPLAY banner ---------- */
+/* regular layout: the bottom slot grows upward from the dock. With legends and a long span note the bar used to reach the REPLAY strip and hide its own header; it now stops under the strip and scrolls inside */
+html[data-vp='regular'] .app .chrome .hud-bottom > .layer-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+html[data-vp='regular'] .app .chrome .hud-bottom:has(> .layer-slot .tl-bar) {
+  max-height: calc(100vh - var(--hud-bottom) - var(--hud-top-stack) - 64px);
+}
+html[data-vp='regular'] .app .layer-slot .tl-bar {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --bi: 0px;
+}
+/* the arrows and the scrubber stay together; when the bar is narrow the speeds wrap under them instead of squeezing the scrubber */
+.tl-play {
+  flex-wrap: wrap;
+}
+.tl-scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.tl-step {
+  flex: none;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.tl-jump {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.tl-jumpfield {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tl-datetime {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--text);
+  font: 500 12px/1 var(--mono);
+  color-scheme: dark light;
+}
+.tl-jumpmsg {
+  font: 400 11px/1.4 var(--sans);
+  color: var(--err-text);
+}
+.rp-tag {
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+html:not([data-vp='regular']) :is(.tl-step, .tl-datetime) {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .tl-step {
+  width: 44px;
 }

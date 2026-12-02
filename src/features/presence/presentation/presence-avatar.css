@@ -18,3 +18,6 @@
 .app.cinema .ppl-tag {
   opacity: 0;
 }
+.ppl-tag[data-anon] {
+  border-style: dashed;
+}

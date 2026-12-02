@@ -3,6 +3,7 @@ import { RulerIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Trace } from '@/features/plans/domain/design-types.model';
+import { KNOWN_SIZES } from '@/features/floor-import/domain/calibration.utils';
 import { calibrate, imageWidthM, straighten } from '@/features/trace/domain/trace-geom.utils';
 import { lenText, parseDistance } from '@/features/trace/domain/trace-distance.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
@@ -82,6 +83,22 @@ export default function TraceScale({ t }: { t: Trace }) {
               autoFocus
             />
           </label>
+          <div className="tr-chips" role="group" aria-label="Known sizes">
+            {KNOWN_SIZES.map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                className="btn"
+                onClick={() => setText(String(k.metres))}
+              >
+                {k.label}
+              </button>
+            ))}
+          </div>
+          <p className="field-note">
+            Tap one if the two points are the ends of such a thing. Widths differ between countries:
+            measure yours when you can.
+          </p>
           {problem && (
             <p id="tr-len-err" className="field-note warn" role="alert">
               {problem}

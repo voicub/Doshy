@@ -21,6 +21,7 @@ import Foundation, { CONCRETE, SLAB_OUTSET } from './foundation';
 import ContactShadows from './contact-shadows';
 import HeatMap from '@/features/live/presentation/heat-map';
 import LiveLayers from '@/features/live/presentation/live-layers';
+import OverlayLayerHost from '@/features/time-machine/presentation/overlay-layer-host';
 import RoomFloor from './room-floor';
 import Roof from './roof';
 import WallMesh from './wall-mesh';
@@ -155,6 +156,7 @@ function LevelContent({
       <Dust rooms={c.rooms} />
       <LiveLayers levelId={level.id} gauge={gauge} />
       <HeatMap levelId={level.id} />
+      <OverlayLayerHost levelId={level.id} />
       {highest && <Roof />}
     </>
   );

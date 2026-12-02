@@ -10,6 +10,8 @@ import {
 } from '@/features/replay/domain/timeline.utils';
 
 const MIN = 60_000;
+/** Most day labels above the scrubber: more would overlap on a small screen. */
+const MAX_DAY_LABELS = 8;
 const BIG_STEP = 10; // minutes: Shift+Arrow, PageUp / PageDown
 const W = 1000; // the marks' drawing is 1000 units wide, whatever the screen
 
@@ -40,6 +42,7 @@ export default function TimelineTrack({ tl, at, replaying, contacts, onSeek, onP
         .join(''),
     };
   }, [tl, contacts]);
+  const labelEvery = Math.max(1, Math.ceil(marks.days.length / MAX_DAY_LABELS)); // a 30 day span has 31 days: label every few so none overlap
 
   const minute = Math.min(steps, Math.max(0, (at - tl.from) / MIN));
   const seekMinute = (m: number) => onSeek(m >= steps ? tl.to : tl.from + Math.max(0, m) * MIN);
@@ -71,9 +74,9 @@ export default function TimelineTrack({ tl, at, replaying, contacts, onSeek, onP
           <path className="tl-day" d={marks.dayPath} />
           <path className="tl-event" d={marks.eventPath} />
         </svg>
-        {marks.days.map((d) => (
+        {marks.days.map((d, i) => (
           <span key={d.t} className="tl-daylbl" style={{ left: pct(d.t) }}>
-            {d.label}
+            {i % labelEvery === 0 ? d.label : ''}
           </span>
         ))}
         {marks.sun.map((s) => (

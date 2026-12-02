@@ -8,9 +8,16 @@ import type {
 } from '@/features/utilities/domain/utilities-shutoff.utils';
 
 export const SHUTOFF_EVENT = 'housey:shutoff';
-export const useUtilitySafety = create<{ request: ShutoffRequest | null }>(() => ({
+export const useUtilitySafety = create<{
+  request: ShutoffRequest | null;
+  /** A sensor picked in the Water layer panel: its pipe path is highlighted, nothing is asked or sent. */
+  preview: ShutoffTarget | null;
+}>(() => ({
   request: null,
+  preview: null,
 }));
+export const previewShutoff = (preview: ShutoffTarget | null) =>
+  useUtilitySafety.setState({ preview });
 export const closeShutoff = () => useUtilitySafety.setState({ request: null });
 
 export function openShutoff(target: ShutoffTarget) {

@@ -15,6 +15,7 @@ type Kind =
   | 'rgb'
   | 'hs'
   | 'position'
+  | 'points'
   | 'mdi';
 
 /** What each attribute of `HAState` must be. `satisfies` makes the compiler ask for a line here whenever the type gains an attribute. */
@@ -73,6 +74,8 @@ const KIND_OF = {
   x: 'number',
   y: 'number',
   battery_level: 'number',
+  target_count: 'number',
+  targets: 'points',
   update_percentage: 'number',
   gps_accuracy: 'number',
   is_volume_muted: 'flag',
@@ -88,6 +91,9 @@ const KIND_OF = {
   hvac_modes: 'texts',
   preset_modes: 'texts',
   options: 'texts',
+  mac: 'text',
+  ap_mac: 'text',
+  connected_to: 'text',
   rgb_color: 'rgb',
   hs_color: 'hs',
   position: 'position',
@@ -104,6 +110,9 @@ const KIND_OF = {
   precipitation_unit: 'text',
   icon: 'mdi',
 } satisfies Record<keyof HAState['attributes'], Kind>;
+
+/** Most points one attribute may list (an mmWave radar tracks three to five people). */
+const MAX_POINTS = 8;
 
 const kindOf: Readonly<Record<string, Kind>> = KIND_OF;
 
@@ -129,6 +138,12 @@ const check: Record<Kind, (v: unknown) => unknown> = {
   hs: (v) => numbers(v, 2),
   position: (v) =>
     numbers(v, 2) ?? (isRecord(v) && finite(v.x) && finite(v.y) ? { x: v.x, y: v.y } : undefined),
+  points: (v) =>
+    Array.isArray(v)
+      ? v
+          .slice(0, MAX_POINTS)
+          .flatMap((p) => (isRecord(p) && finite(p.x) && finite(p.y) ? [{ x: p.x, y: p.y }] : []))
+      : undefined,
   mdi: (v) => (mdiName(v) === null ? undefined : v), // only `mdi:` icons: another icon set's name is dropped like a missing attribute
 };
 

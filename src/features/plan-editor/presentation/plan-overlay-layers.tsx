@@ -16,10 +16,12 @@ import { presetOf, usePillarUi } from '@/features/plan-editor/application/pillar
 import { openingAt } from '@/features/plan-editor/domain/plan-point.utils';
 import { ROOM_DRAG } from '@/features/plan-editor/application/grabs.utils';
 import TraceLayer from '@/features/trace/presentation/trace-layer';
+import FloorImportLayer from '@/features/floor-import/presentation/floor-import-layer';
 import { PlanAnnotations } from './annotate-layer';
 import WallLengthLabels from '@/features/measure/presentation/measure-labels';
 import MeasureLayer from '@/features/measure/presentation/measure-layer';
 import { PlanUtilities } from '@/features/utilities/presentation/utility-layer';
+import InfraPlanLayer from '@/features/utilities-layers/presentation/infra-plan-layer';
 import DevicePins from './device-pins';
 import type { PlanLayersProps } from './plan-layer-props.model';
 
@@ -136,6 +138,7 @@ export function OverlayLayers({
       {roomStart && <RectDraft start={roomStart} cur={cur} u={u} />}
       {dragRoom && <DragRoomOutline plan={plan} room={dragRoom} px={px} />}
       <TraceLayer vb={vb} px={px} touch={touch} tool={tool} />
+      <FloorImportLayer vb={vb} px={px} touch={touch} />
       {tool === 'ruler' && (
         <MeasureLayer
           plan={plan}
@@ -157,8 +160,23 @@ export function OverlayLayers({
         dpx={dpx}
         touch={touch}
       />
+      <InfraPlanLayer
+        plan={plan}
+        activeLevel={activeLevel}
+        tool={tool}
+        vb={vb}
+        u={u}
+        px={px}
+        dpx={dpx}
+        touch={touch}
+      />
       {/* snap cursor: crosshair + coordinate readout */}
-      {(hover || fingerWall) && tool !== 'ruler' && tool !== 'annotate' && tool !== 'pipes' && (
+      {(hover || fingerWall) &&
+        tool !== 'ruler' &&
+        tool !== 'annotate' &&
+        tool !== 'pipes' &&
+        tool !== 'circuits' &&
+        tool !== 'wifi' && (
         <SnapCursor
           cur={cur}
           vb={vb}

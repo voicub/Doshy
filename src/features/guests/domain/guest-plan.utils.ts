@@ -109,7 +109,15 @@ function guestItem(it: Item, alias: Alias): Item {
 }
 
 function guestRoom(r: Room, alias: Alias): Room {
-  const { tempEntity, humidityEntity, presenceEntities, powerEntities, areas: _areas, ...rest } = r;
+  const {
+    tempEntity,
+    humidityEntity,
+    presenceEntities,
+    powerEntities,
+    areas: _areas,
+    sensors: _sensors, // real entity ids: a guest never gets them
+    ...rest
+  } = r;
   const temp = alias(tempEntity);
   const humidity = alias(humidityEntity);
   const presence = links(alias, presenceEntities);
@@ -146,7 +154,9 @@ export function guestPlan(raw: unknown, opts: GuestOptions): GuestPlan {
     openings: rows<Opening>(p.openings).map((o) => guestOpening(o, alias)),
     rooms: rows<Room>(p.rooms).map((r) => guestRoom(r, alias)),
     items: rows<Item>(p.items).map((i) => guestItem(i, alias)),
-    ...(Array.isArray(p.levels) ? { levels: rows<Level>(p.levels).map(named) } : {}),
+    ...(Array.isArray(p.levels)
+      ? { levels: rows<Level>(p.levels).map(({ floor: _floor, ...level }) => named(level)) } // `floor` is a Home Assistant id: a guest never gets it
+      : {}),
     ...(Array.isArray(p.voids) ? { voids: rows<SlabVoid>(p.voids).map(named) } : {}),
     ...(Array.isArray(p.ground) ? { ground: rows<GroundArea>(p.ground).map(named) } : {}),
     ...(Array.isArray(p.paths) ? { paths: rows<GroundPath>(p.paths).map(named) } : {}),

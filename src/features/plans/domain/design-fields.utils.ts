@@ -6,10 +6,19 @@ import type { Plan } from './plan.model';
 import { withMaintenance } from '@/features/maintenance/domain/maintenance.utils';
 import { withUtilities } from '@/features/utilities/domain/utilities.utils';
 import { sanitizeTrace } from '@/features/trace/domain/trace.utils';
+import { withThermal } from '@/features/thermal/domain/thermal.model';
+import { withInfra } from '@/features/utilities-layers/domain/infra.utils';
+import { withTwin } from '@/features/twin-sync/domain/twin-prefs.utils';
 
 /** The plan with `annotations`, `trace` and the rooms' `floorPhoto` made valid. The same object when there is nothing to fix (nearly always); a plan without either stays without it. */
 export function withDesign(plan: Plan): Plan {
-  return withUtilities(withMaintenance(withMaterials(withFloorPhotos(withNotesAndTrace(plan))))); // photos first: a floor whose photo is unusable keeps its material; the upkeep tasks and the pipes (src/features/maintenance/domain/maintenance.utils.ts, src/features/utilities/domain/utilities.utils.ts) ride along
+  return withTwin(
+    withInfra(
+      withThermal(
+        withUtilities(withMaintenance(withMaterials(withFloorPhotos(withNotesAndTrace(plan))))),
+      ),
+    ),
+  ); // photos first: a floor whose photo is unusable keeps its material; the upkeep tasks and the pipes (src/features/maintenance/domain/maintenance.utils.ts, src/features/utilities/domain/utilities.utils.ts) ride along
 }
 
 function withNotesAndTrace(plan: Plan): Plan {

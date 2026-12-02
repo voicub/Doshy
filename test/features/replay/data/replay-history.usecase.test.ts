@@ -20,7 +20,7 @@ describe('replay', () => {
   it.each([
     ['a missing entities query', '', 'entities is required'],
     ['an invalid entity id', '?entities=Light%20A', 'invalid entity id'],
-    ['bad hours', '?entities=light.a&hours=5', 'hours must be 24 or 168'],
+    ['bad hours', '?entities=light.a&hours=5', 'hours must be 24, 168 or 720'],
     [
       'too many entities',
       `?entities=${Array.from({ length: MAX_REPLAY_ENTITIES + 1 }, (_, i) => `light.l${i}`).join(',')}`,

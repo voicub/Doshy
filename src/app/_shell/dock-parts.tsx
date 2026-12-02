@@ -10,6 +10,7 @@ import {
   DotsThreeIcon,
   FlowerIcon,
   LineSegmentIcon,
+  LightningIcon,
   MagnifyingGlassIcon,
   NotePencilIcon,
   PaintBucketIcon,
@@ -17,6 +18,7 @@ import {
   RoadHorizonIcon,
   RulerIcon,
   SquareIcon,
+  WifiHighIcon,
   StairsIcon,
 } from '@phosphor-icons/react';
 import { useContext, type ReactNode } from 'react';
@@ -104,6 +106,18 @@ export const TOOLS: { tool: Tool; label: string; icon: ReactNode; hint: string }
     label: 'Pipes',
     icon: <LineSegmentIcon size={18} />,
     hint: 'Draw water, gas and drain lines. Add valves, then link them in Home Assistant view.',
+  },
+  {
+    tool: 'circuits',
+    label: 'Circuits',
+    icon: <LightningIcon size={18} />,
+    hint: 'Pick a circuit, then tap the sockets, lights and rooms it feeds, or drag a rectangle. Place a fuse box first.',
+  },
+  {
+    tool: 'wifi',
+    label: 'Wi-Fi survey',
+    icon: <WifiHighIcon size={18} />,
+    hint: 'Tap where you stand, type the signal your phone shows, add the reading. A few readings calibrate the coverage layer.',
   },
 ];
 

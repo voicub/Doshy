@@ -1,5 +1,6 @@
 import type { Def, Part } from './catalog.utils';
 import { b, cy, cz, STEEL, WHITE, DARK } from './part-kit.utils';
+import { INFRA } from './catalog-infra.utils';
 
 const BRASS = '#b79548';
 const valve = (label: string, handle: string, smart = false): Def => {
@@ -50,4 +51,5 @@ export const UTILITIES: Record<string, Def> = {
   ut_water_usage: meter('Water meter', false),
   ut_gas_main: valve('Main gas shut-off valve', '#e4be36'),
   ut_gas_usage: meter('Gas meter', true),
+  ...INFRA,
 };

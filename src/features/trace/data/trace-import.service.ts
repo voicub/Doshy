@@ -84,6 +84,8 @@ export class TraceImportService implements ITraceImportService {
     try {
       decoded = await decode(file, checked.vector);
     } catch {
+      if (/\.hei[cf]$/i.test(file.name) || /^image\/hei[cf]/.test(file.type))
+        return fail("This browser cannot open HEIC photos (Safari and recent Chrome on a Mac can). Export the photo as a JPG and choose that.");
       return fail("This picture could not be opened. Try saving it as a PNG or JPG and choosing that.");
     }
     try {

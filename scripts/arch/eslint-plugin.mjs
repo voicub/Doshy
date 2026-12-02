@@ -127,6 +127,8 @@ const SHARED_KERNEL = new Set([
   // trace: the floor plan image under the plan and the snap of a wall to its suggestions
   'src/features/trace/presentation/trace-layer',
   'src/features/trace/application/trace-snap.selectors',
+  // floor-import: the preview of an imported drawing and the clicks of its two-point match and north, drawn over the plan
+  'src/features/floor-import/presentation/floor-import-layer',
   // floor-photo: the maker dialog and the room's photo controls (the paint panel and the inspector embed them), the photo look and uv turn of a floor in the 3D scene
   'src/features/floor-photo/presentation/floor-photo-maker',
   'src/features/floor-photo/presentation/floor-photo-look',
@@ -153,6 +155,11 @@ const SHARED_KERNEL = new Set([
   'src/features/presence/application/presence.store',
   'src/features/presence/application/people-ui.store',
   'src/features/presence/presentation/people.css',
+  // presence: the answer for everybody (usePresenceView) and the one figure the occupancy layer draws (with the glide and silhouette options it adds)
+  'src/features/presence/application/use-presence-view',
+  'src/features/presence/presentation/presence-avatar',
+  // occupancy: the sensor options of a presence sensor, embedded by the furniture inspector
+  'src/features/occupancy/presentation/sensor-options',
   // ambient: the particle stream (draughts, rain in, radiator heat), the dust motes of a lit room and the vacuum note of a device card
   'src/features/ambient/presentation/stream',
   'src/features/ambient/presentation/dust',
@@ -168,6 +175,10 @@ const SHARED_KERNEL = new Set([
   'src/features/utilities/presentation/utility-layer',
   'src/features/utilities/presentation/utility-alert-step',
   'src/features/utilities/presentation/utility-shutoff-dialog',
+  // utilities-layers: the valve review and pipe preview of the shut-off dialog (the Water layer panel opens them), and the plan tools' layer and the inspector section the plan editor embeds
+  'src/features/utilities/application/utility-safety-ui.store',
+  'src/features/utilities-layers/presentation/infra-plan-layer',
+  'src/features/utilities-layers/presentation/infra-inspector',
   // alerts: the inbox (toast, open state, tabs) every feature posts to or toggles, the alert queue other surfaces read (the pipe layer, the command box) and the inbox chip the live bar and energy panel embed
   'src/features/alerts/application/inbox.store',
   'src/features/alerts/application/alerts.store',
@@ -207,6 +218,15 @@ const SHARED_KERNEL = new Set([
   'src/features/live/application/use-series',
   // replay: whether a past moment is on screen (the valve dialog says why its controls are off); every write guard reads the gate in replay/domain
   'src/features/replay/application/replay.store',
+  // time-machine: the overlay layer registry every layer feature registers in, the hooks a layer reads (on, opacity, tier mode, the time cursor), the layer host the 3D levels draw and the one history request overlays share
+  'src/features/time-machine/application/overlay-layer.registry',
+  'src/features/time-machine/application/use-overlay-layer',
+  'src/features/time-machine/application/time-cursor.store',
+  'src/features/time-machine/application/overlay-layers.store',
+  'src/features/time-machine/application/events-ui.store',
+  'src/features/time-machine/application/history-series.service',
+  'src/features/time-machine/application/events.service',
+  'src/features/time-machine/presentation/overlay-layer-host',
   // guests: the Share dialog's "read-only link" page (the share pages load it on demand)
   'src/features/guests/presentation/guest-links',
   // sharing: whether the Share dialog is open and on which page (the dock, a plan card's menu and the catalog's "My pieces" open it) and its palette entries (the command box lists them)

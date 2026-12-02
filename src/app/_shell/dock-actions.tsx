@@ -38,6 +38,8 @@ import { useMapUi } from '@/features/map/application/map.store';
 import { MapPinAreaIcon } from '@phosphor-icons/react';
 import { useHealthUi } from '@/features/anomaly/application/health-ui.store';
 import { useAdvisorUi } from '@/features/advisor/application/advisor-ui.store';
+import { useTwinUi } from '@/features/twin-sync/application/twin-ui.store';
+import { CirclesThreePlusIcon } from '@phosphor-icons/react';
 import { HeartbeatIcon } from '@phosphor-icons/react';
 import { ShareNetworkIcon } from '@phosphor-icons/react';
 import { PersonSimpleWalkIcon } from '@phosphor-icons/react';
@@ -148,6 +150,7 @@ export function LiveActions({
   const mapOpen = useMapUi((s) => s.open);
   const healthOpen = useHealthUi((s) => s.open);
   const advisorOpen = useAdvisorUi((s) => s.open);
+  const twinOpen = useTwinUi((s) => s.open);
   return (
     <>
       <DockButton label="Entities" dev shortcut="E" active={browser} onClick={onBrowser}>
@@ -180,6 +183,14 @@ export function LiveActions({
         onClick={() => useHealthUi.getState().show()}
       >
         <HeartbeatIcon size={18} />
+      </DockButton>
+      <DockButton
+        label="Twin health"
+        text="Twin"
+        active={twinOpen}
+        onClick={() => useTwinUi.getState().show()}
+      >
+        <CirclesThreePlusIcon size={18} />
       </DockButton>
       <DockButton
         label="Advisor"
@@ -310,6 +321,13 @@ export function PlanActions({
         onClick={onTrace}
       >
         <ImageSquareIcon size={18} />
+      </DockButton>
+      <DockButton
+        label="Sync floors, rooms and devices from Home Assistant"
+        text="Sync"
+        onClick={() => useTwinUi.getState().show('sync')}
+      >
+        <CirclesThreePlusIcon size={18} />
       </DockButton>
       <Sep />
       <DockButton
@@ -451,6 +469,13 @@ export function HaActions({
       </DockButton>
       <DockButton label="Map areas to rooms" text="Map areas" onClick={onAreas}>
         <MapTrifoldIcon size={18} />
+      </DockButton>
+      <DockButton
+        label="Sync floors, rooms and devices from Home Assistant"
+        text="Sync"
+        onClick={() => useTwinUi.getState().show('sync')}
+      >
+        <CirclesThreePlusIcon size={18} />
       </DockButton>
       <DockButton
         label="Map of zones and people"

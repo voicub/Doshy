@@ -6,6 +6,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import TraceCalibrate from './trace-calibrate';
 import TraceHandles from './trace-handles';
 import TraceSuggestions from './trace-suggestions';
+import { imageToPlan } from '@/features/trace/domain/trace-geom.utils';
 import { traceUrl } from '@/features/trace/domain/trace-url.utils';
 import { traceView, useTraceUi } from '@/features/trace/application/trace-ui.store';
 
@@ -30,6 +31,28 @@ export const TraceUnderlay = memo(function TraceUnderlay({ trace }: { trace: Tra
   );
 });
 
+/** The straight lines found in the picture, faint and dashed, while wall ends snap to them (one path, at most 80 lines). */
+function EdgeLines({ t, px }: { t: Trace; px: number }) {
+  const edges = useTraceUi((s) => (s.edgesFor === t.resourceId ? s.edges : null));
+  if (!edges?.length) return null;
+  const d = edges
+    .map((l) => {
+      const [a, b] = [imageToPlan(t, { x: l.x1, y: l.y1 }), imageToPlan(t, { x: l.x2, y: l.y2 })];
+      return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+    })
+    .join('');
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke="rgb(var(--accent-rgb) / .5)"
+      strokeWidth={1.5 * px}
+      strokeDasharray={`${5 * px} ${4 * px}`}
+      pointerEvents="none"
+    />
+  );
+}
+
 type Props = { vb: Frame; px: number; touch: number; tool: string };
 
 /** What goes on top of the plan for the floor plan image: the wall suggestions, the handles of an unlocked picture while its panel is open, and "set the scale". */
@@ -38,6 +61,7 @@ export default function TraceLayer({ vb, px, touch, tool }: Props) {
   const panel = useTraceUi((s) => s.panel);
   const calibrating = useTraceUi((s) => !!s.calib);
   const suggestionsFor = useTraceUi((s) => s.suggestionsFor);
+  const edgeSnap = useTraceUi((s) => s.edgeSnap);
   const id = trace?.resourceId;
   useEffect(() => {
     traceView.rect = vb; // "fit to the view" in the panel reads it
@@ -66,6 +90,7 @@ export default function TraceLayer({ vb, px, touch, tool }: Props) {
       {suggestionsFor === trace.resourceId && (
         <TraceSuggestions t={trace} tool={tool} px={px} touch={touch} />
       )}
+      {tool === 'wall' && edgeSnap && !trace.hidden && <EdgeLines t={trace} px={px} />}
       {handles && <TraceHandles t={trace} px={px} touch={touch} />}
       {calibrating && <TraceCalibrate t={trace} vb={vb} px={px} touch={touch} />}
     </>

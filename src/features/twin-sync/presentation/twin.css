@@ -1,0 +1,251 @@
+.tw {
+  z-index: 46;
+  width: 410px;
+  gap: 12px;
+}
+.tw-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tw-score {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.tw-score p {
+  margin: 4px 0 0;
+}
+.tw-number {
+  font: 600 34px/1 var(--mono);
+  min-width: 78px;
+  color: var(--text);
+}
+.tw-number small {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-left: 2px;
+}
+.tw-number[data-band='good'] {
+  color: var(--ok-text);
+}
+.tw-number[data-band='ok'] {
+  color: var(--info-text);
+}
+.tw-number[data-band='low'] {
+  color: var(--warn-text);
+}
+.tw-parts,
+.tw-list,
+.tw-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tw-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tw-part-head {
+  display: flex;
+  justify-content: space-between;
+  font: 11px var(--mono);
+  color: var(--text-2);
+}
+.tw-part small,
+.tw-room,
+.tw-dim {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+.tw-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.tw-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+.tw-bar-row,
+.tw-actions,
+.tw-apply {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tw-apply {
+  justify-content: space-between;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  background: var(--panel-solid);
+}
+.tw-apply p {
+  margin: 0;
+  font-size: 12px;
+  flex: 1 1 200px;
+}
+.tw-primary {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tw-clear,
+.tw-note {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ok-text);
+  border-radius: var(--r);
+  color: var(--ok-text);
+  font-size: 13px;
+}
+.tw-note {
+  border-color: var(--border);
+  color: var(--text);
+}
+.tw-group {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 8px 10px;
+}
+.tw-group > summary {
+  cursor: pointer;
+  font-size: 13px;
+  min-height: 28px;
+}
+.tw-count {
+  font: 10px var(--mono);
+  color: var(--text-dim);
+  margin-left: 6px;
+}
+.tw-bulk {
+  margin: 8px 0;
+}
+.tw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--r);
+  background: var(--sunken);
+}
+.tw-card[data-severity='problem'] {
+  border-left-color: var(--bad-text);
+}
+.tw-card[data-severity='warning'] {
+  border-left-color: var(--warn-text);
+}
+.tw-card[data-severity='note'] {
+  border-left-color: var(--info-text);
+}
+.tw-card header {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.tw-card strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.tw-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.tw-sev {
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  color: var(--text-dim);
+  flex: none;
+}
+.tw-ignore {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.tw-ignore label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  flex: 1 1 180px;
+}
+.tw-ignore input,
+.tw-rows select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  background: var(--sunken);
+}
+.tw-h {
+  margin: 4px 0 6px;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.tw-rows label:not(.tw-check) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.tw-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  min-height: 28px;
+}
+.tw-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--sunken);
+  color: var(--text-dim);
+  font: 11px var(--mono);
+}
+.tw-chip[data-band='good'] {
+  color: var(--ok-text);
+}
+.tw-chip[data-band='ok'] {
+  color: var(--info-text);
+}
+.tw-chip[data-band='low'] {
+  color: var(--warn-text);
+}
+html:not([data-vp='regular']) .tw :is(button, select, summary, input:not([type='checkbox'])),
+html:not([data-vp='regular']) .tw-chip {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .tw .tw-check input {
+  width: 22px;
+  height: 22px;
+}
+@media (pointer: coarse) {
+  .tw :is(button, select, summary),
+  .tw-chip {
+    min-height: 44px;
+  }
+}

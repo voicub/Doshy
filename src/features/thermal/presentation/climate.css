@@ -1,0 +1,257 @@
+/* Rooms layer controls and the thermal panels (hours by day, why was it cold, overheating). Every class starts with cl-; colours come from the HUD tokens. */
+.cl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+.cl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cl-chip,
+.cl-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.cl-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.12);
+}
+.cl-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cl-btn:hover,
+.cl-chip:not(:disabled):hover {
+  border-color: var(--accent);
+}
+@media (pointer: coarse) {
+  .cl-cell {
+    min-height: 15px;
+  }
+  .cl-chip,
+  .cl-btn {
+    min-height: 44px;
+  }
+}
+.cl-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.cl-field select {
+  flex: 1;
+  min-height: 32px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+  border-radius: 6px;
+}
+.cl-note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- panels ---------- */
+.hud.cl-panel {
+  background: var(--panel);
+  z-index: var(--z-panel);
+  width: 400px;
+  gap: 12px;
+}
+.cl-body {
+  position: relative;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+.cl-body > p,
+.cl-body .cl-sentence {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.cl-field-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* hour by day grid: rows are days, columns are the 24 hours */
+.cl-grid {
+  display: grid;
+  grid-template-columns: 44px repeat(24, minmax(0, 1fr));
+  gap: 1px;
+  font: 500 9px/1 var(--mono);
+  color: var(--text-dim);
+}
+.cl-grid > b {
+  font-weight: 500;
+  align-self: center;
+  white-space: nowrap;
+}
+.cl-cell {
+  aspect-ratio: 1;
+  min-height: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.cl-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cl-cell[data-empty='true'] {
+  background: rgb(var(--text-rgb) / 0.08);
+  cursor: default;
+}
+.cl-hours {
+  display: grid;
+  grid-template-columns: 44px repeat(24, minmax(0, 1fr));
+  gap: 1px;
+  font: 500 9px/1 var(--mono);
+  color: var(--text-dim);
+}
+.cl-hours span {
+  text-align: center;
+}
+.cl-scale {
+  height: 8px;
+  border-radius: 4px;
+}
+.cl-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  font: 500 10px/1 var(--mono);
+  color: var(--text-dim);
+}
+
+/* why was it cold */
+.cl-chart {
+  flex: none; /* the panel body is a flex column: without this the chart is squeezed to nothing */
+  width: 100%;
+  height: 150px;
+  display: block;
+}
+.cl-chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.cl-chart-key i {
+  display: inline-block;
+  width: 10px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.cl-causes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cl-causes li {
+  border-left: 3px solid var(--accent);
+  padding: 2px 0 2px 10px;
+}
+.cl-causes strong {
+  display: block;
+  font-size: 13px;
+}
+.cl-causes small {
+  display: block;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cl-rank {
+  font: 600 10px/1 var(--mono);
+  color: var(--text-dim);
+}
+
+/* overheating table */
+.cl-table {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cl-table li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 6px 8px;
+  border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+  border-radius: 6px;
+}
+.cl-table li small {
+  grid-column: 1 / -1;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.cl-risk {
+  font: 700 10px/1 var(--mono);
+  text-transform: uppercase;
+}
+.cl-risk[data-risk='high'] {
+  color: var(--bad-text);
+}
+.cl-risk[data-risk='medium'] {
+  color: var(--warn-text);
+}
+.cl-risk[data-risk='low'] {
+  color: var(--ok-text);
+}
+.cl-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.cl-slider input[type='range'] {
+  flex: 1;
+  min-height: 32px;
+}
+@media (pointer: coarse) {
+  .cl-slider input[type='range'] {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud.cl-panel {
+    animation: none;
+  }
+}

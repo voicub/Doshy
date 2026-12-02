@@ -22,7 +22,8 @@ import {
   ArrowClockwiseIcon,
   type Icon,
 } from '@phosphor-icons/react';
-import { ImageSquareIcon, SunHorizonIcon } from '@phosphor-icons/react';
+import { CirclesThreePlusIcon, ImageSquareIcon, SunHorizonIcon } from '@phosphor-icons/react';
+import { useTwinUi } from '@/features/twin-sync/application/twin-ui.store';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
@@ -255,6 +256,11 @@ function PlanTools({
       <Btn label="Surroundings" icon={GlobeHemisphereEastIcon} active={site} onClick={onSite} />
       <Btn label="Sunlight" icon={SunHorizonIcon} active={daylight} onClick={onDaylight} />
       <Btn label="Trace image" icon={ImageSquareIcon} active={trace} onClick={onTrace} />
+      <Btn
+        label="Sync from Home Assistant"
+        icon={CirclesThreePlusIcon}
+        onClick={() => useTwinUi.getState().show('sync')}
+      />
       <Btn label="Templates" icon={FilePlusIcon} active={newPlan} onClick={onNewPlan} />
       <PlanFiles />
     </>
@@ -272,6 +278,11 @@ function HaTools({
     <>
       <Btn label="Entities" icon={ListMagnifyingGlassIcon} active={browser} onClick={onBrowser} />
       <Btn label="Map areas to rooms" icon={MapTrifoldIcon} onClick={onAreas} />
+      <Btn
+        label="Sync from Home Assistant"
+        icon={CirclesThreePlusIcon}
+        onClick={() => useTwinUi.getState().show('sync')}
+      />
       <Btn
         label="Connect energy"
         icon={FlowArrowIcon}

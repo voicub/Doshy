@@ -39,6 +39,9 @@ export function migratePlanState<S extends SavedPlanState>(
     trace,
     maintenance,
     utilities,
+    thermal,
+    infra,
+    twin,
   } = p.plan;
   return {
     ...p,
@@ -64,6 +67,9 @@ export function migratePlanState<S extends SavedPlanState>(
             trace,
             maintenance,
             utilities,
+            thermal,
+            infra,
+            twin,
             openings: openings.map(withOpeningDims),
           }),
         ),

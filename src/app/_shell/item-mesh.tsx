@@ -22,6 +22,8 @@ import { domainIcon } from '@/features/devices/domain/domain-icon.utils';
 import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import Barometer from '@/features/appliances/presentation/barometer';
 import CameraFov from '@/features/scene3d/presentation/camera-fov';
+import { isPresenceKind } from '@/features/occupancy/domain/occupancy-field.utils';
+import SensorField from '@/features/occupancy/presentation/sensor-field';
 import CarMesh from '@/features/cars/presentation/car-mesh';
 import { Marker as DeviceMarker } from '@/features/scene3d/presentation/declutter-marker';
 import Critter from '@/features/ambient/presentation/critter';
@@ -355,6 +357,7 @@ export default memo(function ItemMesh({ item }: { item: Item }) {
       )}
       {isVacuumKind(item.kind) && <Vacuum item={item} root={root} />}
       {/^sec_(cam|doorbell)/.test(item.kind) && <CameraFov item={item} />}
+      {isPresenceKind(item.kind) && <SensorField item={item} />}
     </group>
   );
 });

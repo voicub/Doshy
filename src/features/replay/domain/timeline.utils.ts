@@ -11,10 +11,14 @@ import { fmtClock, fmtDay } from '@/features/live/domain/stats.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
 
 export const ENTITY_ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
-export const REPLAY_HOURS = [24, 168] as const;
+export const REPLAY_HOURS = [24, 168, 720] as const;
 export type ReplayHours = (typeof REPLAY_HOURS)[number];
 /** Most entities one replay follows; the server refuses more. */
 export const MAX_REPLAY_ENTITIES = 120;
+/** People (person.*) the replay follows besides the plan's own entities. */
+const MAX_REPLAY_PEOPLE = 12;
+/** Day lines on the scrubber: a 30 day span has 31 midnights. */
+const MAX_DAY_MARKS = 32;
 /** The sun entity: its history gives the sunrise / sunset ticks. Its readings (and so the sky) stay live while replaying. */
 export const SUN = 'sun.sun';
 
@@ -38,7 +42,7 @@ export type Timeline = {
   tracks: Record<string, Track>;
 };
 
-const MAX_SPAN_MS = 8 * 24 * 3_600_000;
+const MAX_SPAN_MS = 31 * 24 * 3_600_000;
 const MAX_TRACKS = 200;
 const MAX_EVENTS = 5000;
 const MAX_TEXT = 120;
@@ -210,7 +214,7 @@ export function dayMarks(from: number, to: number): { t: number; label: string }
   const out: { t: number; label: string }[] = [];
   const d = new Date(from);
   d.setHours(24, 0, 0, 0);
-  while (d.getTime() < to && out.length < 16) {
+  while (d.getTime() < to && out.length < MAX_DAY_MARKS) {
     out.push({ t: d.getTime(), label: fmtDay(d.getTime()) });
     d.setDate(d.getDate() + 1);
     d.setHours(0, 0, 0, 0); // a daylight-saving day is not 24 h long: always step by the calendar
@@ -273,6 +277,10 @@ export function replayEntities(
     for (const v of r.powerEntities ?? []) add(v);
   }
   for (const f of plan.flows ?? []) add(f.entity);
+  for (const id of Object.keys(states)
+    .filter((k) => k.startsWith('person.'))
+    .slice(0, MAX_REPLAY_PEOPLE))
+    add(id); // who was home: the people markers replay too
   for (const v of extra) add(v);
   add(SUN);
   return [...seen]
@@ -305,3 +313,58 @@ export function advance(
   const next = at + dtMs * speed;
   return next >= to ? { at: to, end: true } : { at: next, end: false };
 }
+
+/** "2026-12-01 03:12", local time: the banner of a replay (a date a screen reader and a screenshot can both read). */
+export function fmtIsoMinute(t: number): string {
+  const d = new Date(t);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** The value of an `<input type="datetime-local">` for `t` ("2026-12-01T03:12"), local time. */
+export const toLocalInput = (t: number): string => fmtIsoMinute(t).replace(' ', 'T');
+
+/** `t` from a datetime-local value; NaN when empty or malformed. */
+export function fromLocalInput(v: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : NaN;
+}
+
+const isEventState = (s: string): boolean =>
+  !Number.isFinite(Number(s)) && s !== 'unavailable' && s !== 'unknown';
+
+/**
+ * The moments something discrete changed (a light, door, cover, switch, lock, motion sensor...), ascending and without duplicates: the stops of "step by event".
+ * Numeric readings (a temperature) change all the time and are no events; the first entry of a track is where the window starts, not a change.
+ */
+export function eventTimes(tl: Timeline): number[] {
+  const out = new Set<number>();
+  for (const [id, tr] of Object.entries(tl.tracks)) {
+    if (id === SUN) continue;
+    for (let i = 1; i < tr.t.length; i++) {
+      const changed = tr.s[i] !== tr.s[i - 1] || tr.a[i]?.hvac_action !== tr.a[i - 1]?.hvac_action; // a thermostat's reading creeping up is no event, its heating starting or stopping is
+      if (changed && isEventState(tr.s[i]) && tr.t[i] > tl.from && tr.t[i] < tl.to)
+        out.add(tr.t[i]);
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** The first of `times` (ascending) after `t` (dir 1) or before it (dir -1), at least a second away so the same event is not hit twice; undefined at the ends. */
+export function adjacentTime(times: readonly number[], t: number, dir: 1 | -1): number | undefined {
+  if (dir === 1) return times.find((x) => x > t + 1000);
+  for (let i = times.length - 1; i >= 0; i--) if (times[i] < t - 1000) return times[i];
+  return undefined;
+}
+
+/** The smallest replay span (24 h, 7 d, 30 d) that reaches back to `t`, or undefined when it is older than 30 days. */
+export function spanFor(t: number, now: number): ReplayHours | undefined {
+  return REPLAY_HOURS.find((h) => t >= now - h * 3_600_000);
+}
+
+/** What the bar can show for a span, in plain words: which readings exist and how fine they are. */
+export const SPAN_NOTE: Record<ReplayHours, string> = {
+  24: 'Every change of every device. Numbers to the minute.',
+  168: 'Every change of every device. Numbers every 5 minutes.',
+  720: 'Numbers every 30 minutes. Home Assistant keeps lights, doors and other changes for about 10 days (its setting); older than that only sensors with long-term statistics remain, as hourly averages.',
+};

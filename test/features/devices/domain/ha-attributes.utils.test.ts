@@ -98,3 +98,24 @@ test("an entity's icon is forwarded only when it is a Material Design icon name"
   assert.equal(out[0].attributes.icon, 'mdi:ceiling-light');
   assert.equal(out[1].attributes.icon, undefined);
 });
+
+test('radar targets are kept as a short list of points and nothing else', () => {
+  assert.deepEqual(
+    cleanAttribute('targets', [{ x: 1, y: 2 }, { x: 'a', y: 1 }, null, { x: 3, y: 4, z: 5 }]),
+    [
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+    ],
+  );
+  assert.equal(cleanAttribute('targets', 'none'), undefined);
+  assert.equal(
+    (
+      cleanAttribute(
+        'targets',
+        Array.from({ length: 20 }, () => ({ x: 1, y: 1 })),
+      ) as unknown[]
+    ).length,
+    8,
+  );
+  assert.equal(cleanAttribute('target_count', '2'), 2);
+});

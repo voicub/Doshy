@@ -1,5 +1,11 @@
 'use client';
-import { CaretDownIcon, CaretUpIcon, PencilSimpleIcon, XIcon } from '@phosphor-icons/react';
+import {
+  CaretDownIcon,
+  CaretUpIcon,
+  MapPinLineIcon,
+  PencilSimpleIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import useReportInset from '@/core/hooks/use-report-inset';
 import useSwipeClose from '@/core/hooks/use-swipe-close';
@@ -10,6 +16,7 @@ import { initials, type HouseLive } from '@/features/live/domain/live.utils';
 import { colorOf, prefsOf } from '@/features/presence/domain/presence-settings.model';
 import { usePresence } from '@/features/presence/application/presence.store';
 import { usePeopleUi } from '@/features/presence/application/people-ui.store';
+import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
 import { LaundryRow } from '@/features/devices/presentation/laundry-chip';
 import {
   ClimatePair,
@@ -55,6 +62,15 @@ function PeopleRow({ persons }: { persons: HouseLive['persons'] }) {
         onClick={() => usePeopleUi.getState().setOpen(true)}
       >
         <PencilSimpleIcon size={13} aria-hidden />
+      </button>
+      <button
+        type="button"
+        className="lb-edit"
+        aria-label="Who is where"
+        title="Who is where, and privacy"
+        onClick={() => useOccupancyUi.getState().setOpen(true)}
+      >
+        <MapPinLineIcon size={13} aria-hidden />
       </button>
     </div>
   );

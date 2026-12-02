@@ -13,12 +13,12 @@ const MIN_WALK_M = 0.3;
 /** Stay this far in from the walls of the room when picking a spot (m). */
 const INSET = 0.35;
 /** Two people in one room stand at least this far apart (m). */
-const APART = 0.6;
+export const APART = 0.6;
 const TRIES = 8;
 /** How far a spot may move from its first pick to find free floor (m). */
-const SNAP_M = 1.5;
+export const SNAP_M = 1.5;
 
-type Rect = { x: number; y: number; w: number; h: number };
+export type Rect = { x: number; y: number; w: number; h: number };
 
 const cellPt = (g: Grid, c: number): Pt => ({
   x: g.x0 + ((c % g.nx) + 0.5) * CELL,
@@ -26,7 +26,7 @@ const cellPt = (g: Grid, c: number): Pt => ({
 });
 
 /** Free floor of the room, away from its walls and out of the doorways. */
-function roomMask(g: Grid, r: Rect): Uint8Array {
+export function roomMask(g: Grid, r: Rect): Uint8Array {
   const m = new Uint8Array(g.nx * g.ny);
   const i0 = Math.max(0, Math.ceil((r.x + INSET - g.x0) / CELL - 0.5));
   const i1 = Math.min(g.nx - 1, Math.floor((r.x + r.w - INSET - g.x0) / CELL - 0.5));

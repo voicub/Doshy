@@ -5,16 +5,17 @@ import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { SPEEDS, useReplay } from '@/features/replay/application/replay.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import { fmtWhen } from '@/features/replay/domain/timeline.utils';
+import { fmtIsoMinute, SPAN_NOTE } from '@/features/replay/domain/timeline.utils';
 import { useVp } from '@/core/hooks/use-vp';
 import MonoLabel from '@/core/components/ui/mono-label';
 import Segmented from '@/core/components/ui/segmented';
 import TimelineTrack from './timeline-track';
+import { JumpRow, StepButtons } from './timeline-jump';
 import useReportInset from '@/core/hooks/use-report-inset';
 import './timeline.css';
 
-const SPAN_LABEL = { '24': '24 hours', '168': '7 days' } as const;
-const SPANS = ['24', '168'] as const;
+const SPAN_LABEL = { '24': '24 hours', '168': '7 days', '720': '30 days' } as const;
+const SPANS = ['24', '168', '720'] as const;
 const SPEED_OPTIONS = SPEEDS.map(String);
 
 /** Top of the scene: says controls are off while a past moment is shown, and the one button that goes back. */
@@ -28,7 +29,7 @@ function ReplayStrip() {
     <div className="rp-strip hud" role="status" aria-live={playing ? 'off' : 'polite'}>
       <span className="rp-dot" aria-hidden />
       <span className="rp-text">
-        Replay mode: controls are off. Showing <b>{fmtWhen(at)}</b>
+        <b className="rp-tag">REPLAY {fmtIsoMinute(at)}</b> Controls are off.
       </span>
       <button type="button" className="btn primary rp-live" onClick={goLive}>
         Live
@@ -84,30 +85,32 @@ export default function Timeline() {
           <Segmented
             className="tl-span"
             label="How far back"
-            value={String(hours) as '24' | '168'}
+            value={String(hours) as '24' | '168' | '720'}
             options={SPANS}
-            onChange={(h) => setHours(h === '24' ? 24 : 168)}
+            onChange={(h) => setHours(h === '24' ? 24 : h === '168' ? 168 : 720)}
             format={(h) => SPAN_LABEL[h]}
           />
-          <output className="tl-when" aria-label="Showing">
-            {replaying ? fmtWhen(at) : 'Now'}
-          </output>
-          <button
-            type="button"
-            className={`btn tl-live${replaying ? ' primary' : ''}`}
-            aria-pressed={!replaying}
-            onClick={goLive}
-          >
-            Live
-          </button>
-          <button
-            type="button"
-            className="icon-btn tl-close"
-            aria-label="Close history"
-            onClick={close}
-          >
-            <XIcon size={14} />
-          </button>
+          <div className="tl-now">
+            <output className="tl-when" aria-label="Showing">
+              {replaying ? fmtIsoMinute(at) : 'Now'}
+            </output>
+            <button
+              type="button"
+              className={`btn tl-live${replaying ? ' primary' : ''}`}
+              aria-pressed={!replaying}
+              onClick={goLive}
+            >
+              Live
+            </button>
+            <button
+              type="button"
+              className="icon-btn tl-close"
+              aria-label="Close history"
+              onClick={close}
+            >
+              <XIcon size={14} />
+            </button>
+          </div>
         </div>
         {status === 'ready' && timeline ? (
           <div className="tl-row tl-play">
@@ -123,14 +126,16 @@ export default function Timeline() {
                 <PlayIcon size={16} weight="fill" />
               )}
             </button>
-            <TimelineTrack
-              tl={timeline}
-              at={at}
-              replaying={replaying}
-              contacts={contacts}
-              onSeek={seek}
-              onPlayPause={togglePlay}
-            />
+            <StepButtons>
+              <TimelineTrack
+                tl={timeline}
+                at={at}
+                replaying={replaying}
+                contacts={contacts}
+                onSeek={seek}
+                onPlayPause={togglePlay}
+              />
+            </StepButtons>
             <Segmented
               className="tl-speed"
               label="Playback speed"
@@ -149,8 +154,11 @@ export default function Timeline() {
           </p>
         ) : (
           <p className="tl-msg" role="status">
-            Loading the last {hours === 24 ? '24 hours' : '7 days'}...
+            Loading the last {SPAN_LABEL[String(hours) as '24' | '168' | '720']}...
           </p>
+        )}
+        {status === 'ready' && timeline && (
+          <JumpRow from={timeline.from} to={timeline.to} at={at} />
         )}
         {status === 'ready' && (
           <p className="tl-legend">
@@ -160,6 +168,7 @@ export default function Timeline() {
             <span>
               <i className="tl-key sun" /> sunrise and sunset
             </span>
+            <span>{SPAN_NOTE[hours]}</span>
             <span>60x is an hour a minute. The sky and the weather stay live.</span>
           </p>
         )}

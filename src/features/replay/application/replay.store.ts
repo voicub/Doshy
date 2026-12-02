@@ -12,6 +12,9 @@ import type { IReplayState } from '@/features/replay/domain/replay-state.service
 import { REPLAY_TYPES } from '@/features/replay/domain/replay.types';
 import { timedOut } from '@/core/utils/request-timeout.utils';
 import { mergeStates } from '@/features/devices/domain/states-merge.utils';
+import { useQuality } from '@/core/lib/quality.store';
+import { useTimeCursor } from '@/features/time-machine/application/time-cursor.store';
+import { overlayReplayEntities } from '@/features/time-machine/application/overlay-layer.registry';
 import { useStore } from '@/features/plans/application/plans.store';
 import {
   advance,
@@ -19,18 +22,36 @@ import {
   createReplayer,
   replayEntities,
   SUN,
+  adjacentTime,
+  eventTimes,
+  spanFor,
   type ReplayHours,
   type Timeline,
 } from '@/features/replay/domain/timeline.utils';
 
-export const SPEEDS = [1, 10, 60] as const;
+export const SPEEDS = [1, 10, 60, 360, 3600] as const;
 export type Speed = (typeof SPEEDS)[number];
 
 const TICK_MS = 250;
+/** Eco and Light (and reduced motion) redraw the scene once a second while playing: still frames, not a film. */
+const CALM_TICK_MS = 1000;
+const tickMs = (): number =>
+  useQuality.getState().tier === 'eco' ||
+  useQuality.getState().tier === 'low' ||
+  (typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ? CALM_TICK_MS
+    : TICK_MS;
 /** A tab that was asleep must not jump hours ahead on waking: one tick never counts more than this much real time. */
 const MAX_TICK_DT_MS = 1000;
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
+
+const EMPTY: Record<ReplayHours, string> = {
+  24: 'Home Assistant has no history for the last 24 hours.',
+  168: '7 days is not available: Home Assistant has no history that far back.',
+  720: '30 days is not available: Home Assistant has no history that far back.',
+};
 
 type ReplayState = {
   /** The time bar is shown. */
@@ -55,12 +76,19 @@ type ReplayState = {
   play: () => void;
   pause: () => void;
   setSpeed: (s: Speed) => void;
+  /** Show the past at `t` (ms): opens the bar, widens the span when needed, waits for the history and seeks. False when `t` is older than 30 days or the history could not load. */
+  jumpTo: (t: number) => Promise<boolean>;
+  /** Seek to the next (1) or previous (-1) change of a light, door, cover, switch or motion sensor. */
+  step: (dir: 1 | -1) => void;
+  /** Move the moment on screen by `ms` (negative = back); from the live end it counts from now. "Same time yesterday" = shift(-86_400_000). */
+  shift: (ms: number) => Promise<boolean>;
 };
 
 let saved: Record<string, HAState> | null = null; // the live map while a replay shows the past
 let replayAt: ((t: number) => Record<string, HAState>) | null = null;
 let timer: number | undefined;
 let loading: AbortController | null = null;
+let eventsOf: { tl: Timeline; times: number[] } | null = null; // the stops of "step by event", worked out once per loaded timeline
 
 /** Resolved on first use, not when the module loads: the container binds the gate and the repository, and its modules must not run before this one is imported. */
 const gate = () => getInjection<IReplayState>(REPLAY_TYPES.State);
@@ -108,7 +136,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
     loading = ctl;
     get().goLive();
     const { plan, states } = useStore.getState();
-    const ids = replayEntities(plan, states);
+    const ids = replayEntities(plan, states, overlayReplayEntities(plan, states));
     if (!Object.keys(states).length)
       return set({
         status: 'error',
@@ -124,10 +152,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
       if (!Object.keys(timeline.tracks).length)
         return set({
           status: 'error',
-          error:
-            hours === 24
-              ? 'Home Assistant has no history for the last 24 hours.'
-              : '7 days is not available: Home Assistant has no history that far back.',
+          error: EMPTY[hours],
           timeline: null,
         });
       set({ status: 'ready', timeline, at: timeline.to });
@@ -196,6 +221,31 @@ export const useReplay = create<ReplayState>()((set, get) => {
       set({ at, replaying: true });
       showAt(at);
     },
+    jumpTo: async (t) => {
+      const span = spanFor(t, Date.now());
+      if (!span) return false; // older than the longest span the bar offers
+      const s = get();
+      const hours = span > s.hours ? span : s.hours; // widen, never narrow: what is on the bar stays reachable
+      if (!s.open) set({ open: true });
+      if (s.status !== 'ready' || hours !== s.hours) {
+        set({ hours });
+        await load(hours);
+      }
+      if (get().status !== 'ready') return false;
+      get().seek(t);
+      return true;
+    },
+    step: (dir) => {
+      const { timeline, at, replaying } = get();
+      if (!timeline) return;
+      if (eventsOf?.tl !== timeline) eventsOf = { tl: timeline, times: eventTimes(timeline) };
+      const next = adjacentTime(eventsOf.times, replaying ? at : timeline.to, dir);
+      if (next !== undefined) get().seek(next);
+    },
+    shift: (ms) => {
+      const { timeline, at, replaying } = get();
+      return get().jumpTo((replaying ? at : (timeline?.to ?? Date.now())) + ms);
+    },
     goLive: () => {
       leaveReplay();
       const { timeline } = get();
@@ -208,7 +258,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
       get().seek(at >= timeline.to ? timeline.from : at); // from the live end it replays the whole span
       set({ playing: true });
       const last = { at: Date.now() };
-      timer = window.setInterval(() => tick(last), TICK_MS); // only while playing: a paused or live bar runs nothing
+      timer = window.setInterval(() => tick(last), tickMs()); // only while playing: a paused or live bar runs nothing
     },
     pause: () => {
       stopTimer();
@@ -229,4 +279,19 @@ export function toggleReplay() {
 onHomeChange(() => {
   useReplay.getState().close();
   useStore.setState({ states: {} });
+});
+
+// The time cursor overlay layers read (src/features/time-machine/application/time-cursor.store.ts): this store is its only writer.
+useReplay.subscribe((s) => {
+  const at = s.replaying ? s.at : null;
+  const range = s.timeline ? { from: s.timeline.from, to: s.timeline.to } : null;
+  const cur = useTimeCursor.getState();
+  if (
+    cur.at === at &&
+    cur.playing === s.playing &&
+    cur.range?.from === range?.from &&
+    cur.range?.to === range?.to
+  )
+    return;
+  useTimeCursor.setState({ at, range, playing: s.playing });
 });

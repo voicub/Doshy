@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeHomeAssistantService } from '@test/core/services/home-assistant/home-assistant.service.fake';
+import { FakeSeriesGateway } from '@test/features/time-machine/domain/series.gateway.fake';
 import { ReplayHistoryGateway } from '@/features/replay/data/replay-history.gateway';
 import { historyPaths, shapeReplay } from '@/features/replay/domain/replay-history.utils';
 
@@ -109,5 +110,63 @@ describe('ReplayHistoryGateway.load', () => {
     );
     ha.fetch = async (path) => Response.json(answerFor(path));
     await expect(gateway.load(ha.home, ['sensor.a'], 24)).resolves.toMatchObject({ to: NOW });
+  });
+
+  describe('the 30 day span', () => {
+    const THIRTY = 720;
+    const stats = (entities: string[], from: number, to: number) => ({
+      from,
+      to,
+      series: Object.fromEntries(
+        entities.map((id) => [
+          id,
+          {
+            kind: 'numeric' as const,
+            source: 'statistics' as const,
+            stepMs: HOUR,
+            t: [from + HOUR],
+            v: [3.5],
+            lo: [3.5],
+            hi: [3.5],
+            gaps: [],
+          },
+        ]),
+      ),
+    });
+
+    beforeEach(() => {
+      ha.fetch = async (path) =>
+        Response.json(
+          decodeURIComponent(/filter_entity_id=([^&]+)/.exec(path)?.[1] ?? '')
+            .split(',')
+            .map((id) => rows(id, id.startsWith('sensor.') ? '21.5' : 'on', NOW - HOUR)),
+        );
+    });
+
+    it('fills in the numbers older than the recorder from the long-term statistics', async () => {
+      const series = new FakeSeriesGateway(stats);
+      gateway = new ReplayHistoryGateway(ha, series);
+      const wire = await gateway.load(ha.home, ['sensor.temp', 'light.lamp'], THIRTY);
+      expect(series.callsTo('load')).toHaveLength(1);
+      expect(series.callsTo('load')[0].args.slice(1, 2)).toEqual([['sensor.temp']]);
+      expect(wire.entities['sensor.temp'][0]).toEqual([NOW - THIRTY * HOUR + HOUR, '3.5']);
+      expect(wire.entities['light.lamp'][0][1]).toBe('on');
+    });
+
+    it('does not ask for statistics on the 24 hour and 7 day spans', async () => {
+      const series = new FakeSeriesGateway(stats);
+      gateway = new ReplayHistoryGateway(ha, series);
+      await gateway.load(ha.home, ['sensor.temp'], 24);
+      await gateway.load(ha.home, ['sensor.temp'], 168);
+      expect(series.callsTo('load')).toHaveLength(0);
+    });
+
+    it('keeps the recorder answer when the statistics cannot be read', async () => {
+      const series = new FakeSeriesGateway(stats);
+      series.failNext('load');
+      gateway = new ReplayHistoryGateway(ha, series);
+      const wire = await gateway.load(ha.home, ['sensor.temp'], THIRTY);
+      expect(wire.entities['sensor.temp']).toHaveLength(1);
+    });
   });
 });

@@ -9,6 +9,8 @@ import { Block } from '@/features/site/presentation/site-bits';
 import { acceptSuggestions } from '@/features/trace/application/trace-accept.service';
 import { useTraceDetect } from '@/features/trace/application/use-trace-detect';
 import { useTraceUi } from '@/features/trace/application/trace-ui.store';
+import type { Pt } from '@/features/plans/domain/plan.model';
+import TraceEdgeSnap from './trace-edge-snap';
 
 const CHOICES: { value: Sensitivity; label: string }[] = [
   { value: 'few', label: 'Few lines' },
@@ -17,7 +19,15 @@ const CHOICES: { value: Sensitivity; label: string }[] = [
 ];
 
 /** "Trace walls": the Wall tool over the picture, with its snapping to the suggestions; and "Look for walls", which suggests straight walls to accept or discard. */
-export default function TraceWalls({ t, onClose }: { t: Trace; onClose: () => void }) {
+export default function TraceWalls({
+  t,
+  onClose,
+  onLines,
+}: {
+  t: Trace;
+  onClose: () => void;
+  onLines?: (lines: { a: Pt; b: Pt }[]) => void;
+}) {
   const compact = useVp().vp !== 'regular';
   const { run, start, cancel } = useTraceDetect(t);
   const count = useTraceUi((s) => (s.suggestionsFor === t.resourceId ? s.suggestions.length : 0));
@@ -41,6 +51,7 @@ export default function TraceWalls({ t, onClose }: { t: Trace; onClose: () => vo
         {count ? ' Wall ends snap to the suggestions.' : ''} Lock the picture first so it cannot
         move while you draw.
       </p>
+      <TraceEdgeSnap t={t} onLines={onLines} />
 
       <div className="tr-seg" role="group" aria-label="How many lines to look for">
         {CHOICES.map((c) => (

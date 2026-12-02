@@ -4,6 +4,8 @@ You can draw water and gas pipes on the plan, put valves and meters on them, and
 
 This is a drawn model, not an engineered plan. It is good enough to say where a leak is likely fed from, not to prove it.
 
+The Live view's **Water and pipes** layer (all valves and their state, the leak sensors, the fixtures each valve stops, and a tap on a sensor to light up the path and review the shut-off) is described in [utilities-layers.md](utilities-layers.md); while it is on, the pipe layer shows every drawn pipe and the picked sensor's path (`preview` in `src/features/utilities/application/utility-safety-ui.store.ts`).
+
 ## Draw the pipes
 
 1. Open the **Pipes** tool in the Plan dock (or the palette: "Pipes: water and gas").

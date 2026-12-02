@@ -30,6 +30,17 @@ describe('the shut-off review request', () => {
     expect(useUtilitySafety.getState().request).toEqual({ target, home: 'home-a', planId: 7 });
   });
 
+  it('a preview only highlights: it never opens a review or a request', async () => {
+    const { previewShutoff, useUtilitySafety } = await load();
+
+    previewShutoff(target);
+
+    expect(useUtilitySafety.getState().preview).toEqual(target);
+    expect(useUtilitySafety.getState().request).toBeNull();
+    previewShutoff(null);
+    expect(useUtilitySafety.getState().preview).toBeNull();
+  });
+
   it('does not open before the plan is loaded', async () => {
     const { openShutoff, useUtilitySafety, useActivePlan } = await load();
     useActivePlan.setState({ status: 'loading' } as never, false);

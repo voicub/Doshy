@@ -6,6 +6,7 @@ import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import type { Room } from '@/features/plans/domain/plan.model';
+import { setRoomSensor, type SensorOverride } from '@/features/thermal/domain/thermal.model';
 import EntityPicker from '@/features/devices/presentation/entity-picker';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { Group } from './inspector-shared';
@@ -17,6 +18,12 @@ const TEMP_DOMAINS = ['sensor', 'climate'];
 const HUMIDITY_DOMAINS = ['sensor'];
 const PRESENCE_DOMAINS = ['binary_sensor'];
 const POWER_DOMAINS = ['sensor'];
+/** The sensors a room may name besides the ones above: the climate layers pick them by device class unless they are set here (src/features/thermal/domain/room-sensors.utils.ts). */
+const EXTRA_SENSORS: { key: SensorOverride; label: string }[] = [
+  { key: 'co2', label: 'CO2 sensor' },
+  { key: 'light', label: 'Light level sensor' },
+  { key: 'noise', label: 'Noise sensor' },
+];
 
 export function RoomLink({ id }: { id: string }) {
   const plan = useStore((s) => s.plan);
@@ -40,7 +47,8 @@ export function RoomLink({ id }: { id: string }) {
     r.tempEntity ||
     r.humidityEntity ||
     r.presenceEntities?.length ||
-    r.powerEntities?.length
+    r.powerEntities?.length ||
+    r.sensors
   );
 
   return (
@@ -121,6 +129,16 @@ export function RoomLink({ id }: { id: string }) {
           domains={POWER_DOMAINS}
           preferAreas={chosen}
         />
+        {EXTRA_SENSORS.map(({ key, label }) => (
+          <EntityPicker
+            key={key}
+            label={label}
+            value={r.sensors?.[key]}
+            onChange={(entity) => set({ sensors: setRoomSensor(r.sensors, key, entity) })}
+            domains={POWER_DOMAINS}
+            preferAreas={chosen}
+          />
+        ))}
         <RoomItems type="room" id={r.id} />
         <button
           className="btn"
@@ -132,6 +150,7 @@ export function RoomLink({ id }: { id: string }) {
               humidityEntity: undefined,
               presenceEntities: undefined,
               powerEntities: undefined,
+              sensors: undefined,
             })
           }
         >

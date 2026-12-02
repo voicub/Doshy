@@ -12,8 +12,8 @@ import {
   type WireEvent,
 } from './timeline.utils';
 
-/** Numbers are cut to one reading per bucket: a minute for a day, five minutes for a week. */
-export const BUCKET_MS: Record<ReplayHours, number> = { 24: MIN, 168: 5 * MIN };
+/** Numbers are cut to one reading per bucket: a minute for a day, five minutes for a week, half an hour for 30 days. */
+export const BUCKET_MS: Record<ReplayHours, number> = { 24: MIN, 168: 5 * MIN, 720: 30 * MIN };
 export const MAX_EVENTS_PER_ENTITY = 1500;
 /** Over all entities together: about 1.5 MB of JSON, what a Raspberry Pi browser can hold comfortably. */
 export const MAX_EVENTS_TOTAL = 40_000;
@@ -45,7 +45,7 @@ export function parseReplayQuery(sp: URLSearchParams): ReplayQuery {
   if (!entities.every((e) => ENTITY_ID.test(e))) return { ok: false, error: 'invalid entity id' };
   const raw = sp.get('hours') ?? '24';
   const hours = REPLAY_HOURS.find((h) => String(h) === raw);
-  if (hours === undefined) return { ok: false, error: 'hours must be 24 or 168' };
+  if (hours === undefined) return { ok: false, error: 'hours must be 24, 168 or 720' };
   return { ok: true, entities, hours };
 }
 
@@ -119,7 +119,7 @@ function shapeEntity(
 }
 
 /** Cut the newest `cap` events of every entity so that no entity holds more than `MAX_EVENTS_PER_ENTITY` and all together stay under `MAX_EVENTS_TOTAL`. */
-function capEvents(entities: Record<string, WireEvent[]>): void {
+export function capEvents(entities: Record<string, WireEvent[]>): void {
   const lists = Object.values(entities);
   let cap = MAX_EVENTS_PER_ENTITY;
   while (cap > 1 && lists.reduce((n, l) => n + Math.min(l.length, cap), 0) > MAX_EVENTS_TOTAL)

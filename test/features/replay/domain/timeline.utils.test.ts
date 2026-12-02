@@ -2,17 +2,23 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import {
+  adjacentTime,
   advance,
   clampTime,
   createReplayer,
   dayMarks,
   eventTicks,
+  eventTimes,
+  fmtIsoMinute,
+  fromLocalInput,
   indexAt,
   parseReplay,
   replayEntities,
   stateAt,
+  spanFor,
   statesAt,
   sunTicks,
+  toLocalInput,
   type ReplayWire,
 } from '@/features/replay/domain/timeline.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
@@ -89,7 +95,7 @@ test('parseReplay refuses an answer that is not the wire format', () => {
     { from: 1, to: 2, bucketMs: 60_000 },
     wire({}, { to: T0 }),
     wire({}, { bucketMs: 0 }),
-    wire({}, { to: T0 + 30 * 24 * H }),
+    wire({}, { to: T0 + 40 * 24 * H }),
   ])
     assert.throws(() => parseReplay(bad), /expected shape/);
 });
@@ -311,4 +317,88 @@ test('time helpers', () => {
   assert.equal(clampTime(25, 10, 20), 20);
   assert.deepEqual(advance(1000, 250, 60, 1_000_000), { at: 16_000, end: false });
   assert.deepEqual(advance(990_000, 250, 60, 1_000_000), { at: 1_000_000, end: true });
+});
+
+test('the banner and the datetime-local value are local, minute precise and round trip', () => {
+  const t = new Date(2026, 11, 1, 3, 12, 40).getTime();
+  assert.equal(fmtIsoMinute(t), '2026-12-01 03:12');
+  assert.equal(toLocalInput(t), '2026-12-01T03:12');
+  assert.equal(fromLocalInput('2026-12-01T03:12'), new Date(2026, 11, 1, 3, 12).getTime());
+  assert.ok(Number.isNaN(fromLocalInput('')));
+  assert.ok(Number.isNaN(fromLocalInput('tomorrow')));
+});
+
+test('event times are the changes of discrete devices only, ascending, never the window start', () => {
+  const tl = parseReplay(
+    wire({
+      'light.a': [
+        [T0, 'off'],
+        [T0 + H, 'on'],
+        [T0 + 3 * H, 'unavailable'],
+      ],
+      'binary_sensor.d': [
+        [T0, 'off'],
+        [T0 + H, 'on'],
+        [T0 + 2 * H, 'off'],
+      ],
+      'sensor.t': [
+        [T0, '20'],
+        [T0 + 30 * 60_000, '21'],
+      ],
+      'sun.sun': [
+        [T0, 'above_horizon'],
+        [T0 + 5 * H, 'below_horizon'],
+      ],
+    }),
+  );
+  assert.deepEqual(eventTimes(tl), [T0 + H, T0 + 2 * H]);
+});
+
+test('adjacentTime finds the neighbour at least a second away, or nothing at the ends', () => {
+  const times = [10_000, 20_000, 30_000];
+  assert.equal(adjacentTime(times, 10_000, 1), 20_000);
+  assert.equal(adjacentTime(times, 10_000, -1), undefined);
+  assert.equal(adjacentTime(times, 20_500, -1), 10_000);
+  assert.equal(adjacentTime(times, 30_000, 1), undefined);
+  assert.equal(adjacentTime(times, 29_500, 1), undefined);
+});
+
+test('spanFor picks the shortest span that reaches back, and nothing beyond 30 days', () => {
+  const now = T0;
+  assert.equal(spanFor(now - 23 * H, now), 24);
+  assert.equal(spanFor(now - 25 * H, now), 168);
+  assert.equal(spanFor(now - 8 * 24 * H, now), 720);
+  assert.equal(spanFor(now - 31 * 24 * H, now), undefined);
+});
+
+test('the replay follows the people of the house too', () => {
+  const states = Object.fromEntries(
+    ['person.anna', 'person.bo', 'sun.sun'].map((id) => [
+      id,
+      { entity_id: id, state: 'home', attributes: {} } as HAState,
+    ]),
+  );
+  assert.deepEqual(replayEntities(plan({ items: [] }), states).sort(), [
+    'person.anna',
+    'person.bo',
+    'sun.sun',
+  ]);
+});
+
+test('step by event ignores a thermostat reading creeping up but not its heating starting', () => {
+  const tl = parseReplay(
+    wire({
+      'climate.c': [
+        [T0, 'heat', { hvac_action: 'idle', current_temperature: 20 }],
+        [T0 + H, 'heat', { hvac_action: 'idle', current_temperature: 20.5 }],
+        [T0 + 2 * H, 'heat', { hvac_action: 'heating', current_temperature: 20.6 }],
+        [T0 + 3 * H, 'off', { hvac_action: 'off', current_temperature: 20.6 }],
+      ],
+    }),
+  );
+  assert.deepEqual(eventTimes(tl), [T0 + 2 * H, T0 + 3 * H]);
+});
+
+test('a 30 day span gets all its day lines', () => {
+  assert.equal(dayMarks(T0, T0 + 30 * 24 * H).length, 30);
 });

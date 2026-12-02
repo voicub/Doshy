@@ -23,7 +23,7 @@ import {
   TracePanel,
   WashCard,
 } from './lazy-panels';
-import { HomeHealthPanel, AdvisorPanel } from './lazy-panels';
+import { HomeHealthPanel, AdvisorPanel, TwinPanel } from './lazy-panels';
 
 /** The panel of the left slide-over that is open, if any (building, new plan, site and the plan-only ones only in Plan mode). */
 export function LeftPanels({ lp, view }: { lp: LeftPanel; view: View }) {
@@ -76,6 +76,7 @@ export function LeftPanels({ lp, view }: { lp: LeftPanel; view: View }) {
       )}
       {lp.homehealth && <HomeHealthPanel key={lp.homehealth.n} onClose={close} />}
       {lp.advisor && <AdvisorPanel key={lp.advisor.n} onClose={close} />}
+      {lp.twin && <TwinPanel key={lp.twin.n} onClose={close} />}
     </>
   );
 }

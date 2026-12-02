@@ -1,0 +1,56 @@
+/* The "Who is where" sheet (occupancy.sheet.tsx). It borrows the People sheet frame (.ppl-scrim, .hud.ppl, .ppl-body, .ppl-card). Tokens only. */
+.occ-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.occ-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+}
+.occ-line {
+  flex: 1 1 12ch;
+  color: var(--text);
+}
+.occ-sure {
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.occ-sure[data-level='sure'] {
+  color: var(--accent);
+}
+.occ-why {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.occ-why > summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+.occ-why ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.occ-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+}
+.occ-opt input {
+  width: 20px;
+  height: 20px;
+}

@@ -1,7 +1,7 @@
 // Pure: who is home and in which room of the plan. A person (`person.*`, or a `device_tracker.*` the owner added) is home when its state is "home";
 // the room comes from a sensor that names it (a room-presence sensor such as Bermuda / ESPresense / mqtt_room), from a motion sensor linked to a room,
 // or from the owner's fixed choice. Nothing here touches React or the browser.
-// Scene side: src/features/presence/presentation/presence-avatars.tsx. Settings store: presenceStore.ts. Walking: presenceWalk.ts.
+// Scene side: src/features/occupancy/presentation/occupancy-figures.tsx (which also fuses these answers with the room sensors).
 import type {
   PersonPrefs,
   PresenceSettings,
@@ -129,7 +129,7 @@ const UNUSABLE: Record<string, true> = {
 const ENDINGS = [/^room$/, /^area$/, /(^|_)room$/, /(^|_)area$/, /(^|_)location$/];
 
 /** Name parts a person's sensors start with: `person.anna_popescu` owns `sensor.anna_popescu_room`, and `sensor.anna_room` unless another person is also called anna. */
-function slugsOf(ref: PersonRef, everyone: readonly PersonRef[]): string[] {
+export function slugsOf(ref: PersonRef, everyone: readonly PersonRef[]): string[] {
   const id = ref.entity.slice(ref.entity.indexOf('.') + 1);
   const first = id.split('_')[0];
   const shared = everyone.some(

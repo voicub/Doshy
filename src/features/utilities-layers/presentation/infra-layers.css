@@ -1,0 +1,134 @@
+/* Panels of the Electrical, Water, Network and Wi-Fi layers (they sit under their row in the Layers panel) */
+.ul-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+.ul-sum {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.ul-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ul-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.ul-row[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.1);
+}
+.ul-row[data-alert='true'] {
+  border-color: var(--bad);
+}
+.ul-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.ul-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ul-main small {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+.ul-tag {
+  flex: none;
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.ul-bar {
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: rgb(var(--accent-rgb) / 0.15);
+  overflow: hidden;
+}
+.ul-bar > i {
+  display: block;
+  height: 100%;
+}
+.ul-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgb(var(--dim-rgb) / 0.6);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.ul-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ul-btn[data-primary='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ul-seg {
+  display: flex;
+  gap: 4px;
+}
+.ul-seg .ul-btn {
+  flex: 1;
+}
+.ul-seg .ul-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.ul-warn {
+  margin: 0;
+  color: var(--warn-text);
+  font-size: 11px;
+}
+.ul-note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 11px;
+  line-height: 1.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ul-bar > i {
+    transition: width 0.3s;
+  }
+}
+/* the inspector section */
+.ul-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ul-field select,
+.ul-field input[type='number'] {
+  min-height: 44px;
+}

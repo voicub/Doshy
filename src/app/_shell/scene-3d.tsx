@@ -50,7 +50,7 @@ import { useLiveLayer } from '@/features/live/application/live-layer.store';
 import DeclutterLayer from '@/features/scene3d/presentation/declutter-layer';
 import { FacingDriver } from '@/features/scene3d/presentation/facing-driver';
 import ItemPulse from '@/features/devices/presentation/item-pulse';
-import PresenceAvatars from '@/features/presence/presentation/presence-avatars';
+import OccupancyFigures from '@/features/occupancy/presentation/occupancy-figures';
 import AlertFx from '@/features/alerts/presentation/alert-fx';
 import SunHeat from '@/features/daylight/presentation/sun-heat';
 import FootprintHalo from '@/features/scene3d/presentation/footprint-halo';
@@ -276,7 +276,7 @@ function SceneContents({
       <EnergyFlow />
       <PipesLayer />
       <ItemPulse />
-      {view === 'live' && <PresenceAvatars />}
+      {view === 'live' && <OccupancyFigures />}
       <AlertFx />
       <SunHeat />
       {!direct && <PostFx sun={sun} />}

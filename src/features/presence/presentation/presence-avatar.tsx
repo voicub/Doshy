@@ -20,6 +20,7 @@ const BOB = 0.035;
 const SWAY = 0.03; // rad
 const POP_S = 0.3; // seconds a new avatar takes to grow in
 const DT_MAX = 0.1;
+const GLIDE_RATE = 5; // 1/s: how fast a radar-driven figure catches up with its target
 
 export type Placed = {
   entity: string;
@@ -34,6 +35,12 @@ export type Placed = {
   /** Where the avatar stands in its room (plan metres). */
   x: number;
   y: number;
+  /** Nobody can say who: a neutral silhouette with a question mark (src/features/occupancy). */
+  anonymous?: boolean;
+  /** How sure we are (as an opacity): 1 solid, lower when only a guess or a fading sensor holds the figure there. */
+  alpha?: number;
+  /** The position comes from a radar and moves in small steps: glide to it instead of walking the floor grid. */
+  glide?: boolean;
 };
 
 type Props = {
@@ -59,24 +66,26 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
   const walk = useRef<Walk | null>(null);
   const heading = useRef(0);
   const grow = useRef(1);
+  const goal = useRef<Pt | null>(null);
   const seen = useRef<{ room: string; level: string } | null>(null);
   const showing = useRef(shown);
   showing.current = shown;
   const phase = useMemo(() => (p.x * 7.3 + p.y * 3.1) % (Math.PI * 2), [p.x, p.y]);
 
-  const material = useMemo(
-    () =>
-      figure
-        ? new MeshStandardMaterial({
-            color: new Color(p.color),
-            roughness: 0.65,
-            metalness: 0,
-            emissive: new Color(p.color),
-            emissiveIntensity: 0.18,
-          })
-        : new MeshBasicMaterial({ color: new Color(p.color) }),
-    [figure, p.color],
-  );
+  const alpha = p.alpha ?? 1;
+  const material = useMemo(() => {
+    const fade = { transparent: alpha < 1, opacity: alpha, depthWrite: alpha >= 1 };
+    return figure
+      ? new MeshStandardMaterial({
+          color: new Color(p.color),
+          roughness: 0.65,
+          metalness: 0,
+          emissive: new Color(p.color),
+          emissiveIntensity: 0.18,
+          ...fade,
+        })
+      : new MeshBasicMaterial({ color: new Color(p.color), ...fade });
+  }, [figure, p.color, alpha]);
   useEffect(() => () => material.dispose(), [material]);
 
   const base = p.elevation + FLOOR_TOP;
@@ -84,6 +93,14 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
     const was = seen.current;
     seen.current = { room: p.roomId, level: p.level };
     const grid = gridFor(p.level);
+    const sameRoom = was !== null && was.level === p.level && was.room === p.roomId;
+    if (p.glide && sameRoom && animate && figure) {
+      goal.current = { x: p.x, y: p.y }; // a radar follows the body: slide to the new reading
+      walk.current = null;
+      invalidate();
+      return;
+    }
+    goal.current = null;
     // a walk to the new spot (also when another person's arrival nudged this spot: no jumping); too short, walled off or another storey: it appears there
     walk.current =
       was !== null && was.level === p.level && animate && figure && grid
@@ -96,7 +113,7 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
     }
     root.current?.position.set(at.current.x, base, at.current.y);
     invalidate();
-  }, [p.roomId, p.level, p.x, p.y, base, animate, figure, gridFor, invalidate]);
+  }, [p.roomId, p.level, p.x, p.y, p.glide, base, animate, figure, gridFor, invalidate]);
 
   useFrame(({ clock }, rawDt) => {
     const g = root.current;
@@ -119,6 +136,21 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
       g.position.set(pos.x, base, pos.y);
       lift = Math.abs(Math.sin((next.s / STEP_M) * Math.PI)) * BOB;
       walk.current = next.s >= next.route.len ? null : next;
+    }
+    const to = goal.current;
+    if (!w && to) {
+      keepAlive(false);
+      const dx = to.x - at.current.x;
+      const dy = to.y - at.current.y;
+      if (Math.hypot(dx, dy) < 0.01) {
+        at.current = to;
+        goal.current = null;
+      } else {
+        const k = 1 - Math.exp(-GLIDE_RATE * dt);
+        at.current = { x: at.current.x + dx * k, y: at.current.y + dy * k };
+        heading.current = Math.atan2(dx, dy);
+      }
+      g.position.set(at.current.x, base, at.current.y);
     }
     if (grow.current < 1) {
       keepAlive(false);
@@ -152,6 +184,7 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
           style={{ ['--pc' as string]: p.color }}
           title={`${p.name}: ${p.roomName}`}
           aria-label={`${p.name}, in ${p.roomName}`}
+          data-anon={p.anonymous ? '' : undefined}
         >
           {p.letter}
         </div>
