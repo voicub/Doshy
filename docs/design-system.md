@@ -1,6 +1,6 @@
 # Design system
 
-Status: **phase 0 is built** (tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Nothing in the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
+Status: **phases 0 and 2 are built** (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
 
 ## What exists and stays
 
@@ -55,7 +55,7 @@ Density follows the pointer, not the screen size: a 1280x800 touch panel gets 44
 |---|---|---|
 | `--r-sm` | 4px | chips, inputs, small buttons |
 | `--r-md` | 8px | buttons, cards, rows |
-| `--r-lg` | 14px | sheets, popovers, the dock |
+| `--r-lg` | 14px | sheets, popovers, the mode bar |
 | `--r-pill` | 999px | toggles, pills |
 | `--r-0` | 0 | the bracketed HUD frame (signature); the old `--r` (2px) stays for existing rules |
 | `--elev-1` | hairline `--border` plus `--shade-35` | resting widgets |
@@ -97,13 +97,15 @@ Each is a presentation component in `src/core/components/ui` (shared) or its fea
 | **Tabs** | 2 to 5 | Plan | in sheets and panels, scroll with fade edges |
 | **Panel** (side) | left, right | Exists: `hud-panel.tsx` | one per edge, 400px (480 for statistics), header with title, optional subtitle, close; `role="dialog"` `aria-modal="false"`, focus moves in and returns to the opener |
 | **Sheet** | bottom (portrait), side (landscape) | Exists: `sheet.tsx`, `sheet.css`, unchanged in phase 0 | states `peek` and `full` today; the third detent (half), a labelled dialog role and the shared Esc stack come with phases 1 and 6, not 2, so nothing was added here. `aria-modal="true"` below `regular` |
+| **Mode bar** | regular (floating capsule), compact (full-width bottom bar) | Built: `src/app/_shell/mode-bar.tsx`, `mode-bar.css` | four labelled modes, undo and redo (regular, Plan and Furniture), the pinned tools, Tools, the Cmd K hint (regular); 56px on touch, 46px with a mouse; pins and layout rules in [tools.md](tools.md) |
+| **Tools sheet** | popover (regular), bottom sheet (portrait), side sheet (landscape) | Built: `src/app/_shell/tools-sheet.tsx`, `tools-grid.tsx`, `tool-tile.tsx`, `tools-sheet.css`; tools from `src/features/tools` | search, Edit pins, Pinned, then groups of labelled tiles; one registry feeds it, the mode bar pins and the command palette (`src/app/_shell/tools.registry.ts`) |
 | **Popover / Flyout** | anchored | Plan | tool groups, the Layers popover, theme menu; closes on outside press and Esc |
 | **Tooltip** | pointer only | Exists: `tip-layer.tsx` | never the only label; touch uses long press for the same text |
 | **Card** | room, device row, metric | Exists, several copies | one metric style: Label above, `--fs-2xl` number, unit in `--fs-sm` |
 | **List row** | with leading icon, switch, trailing value | Plan | 44px, whole row is the hit area |
 | **Key hint** | Cmd K, Esc | Plan | shown only with a fine pointer |
 
-Also existing and to be extended, not replaced: the dock button (`dock-button.tsx`), the command palette (`src/features/commands/presentation/command-palette.tsx`), the theme picker (`theme-picker.tsx`), the number and step fields. The classes of the new primitives (`notice-*`, `skeleton-*`, `state-*`) are the only styling they carry; a feature never restyles them.
+Also existing and to be extended, not replaced: the command palette (`src/features/commands/presentation/command-palette.tsx`), the theme picker (`theme-picker.tsx`), the number and step fields. The classes of the new primitives (`notice-*`, `skeleton-*`, `state-*`) are the only styling they carry; a feature never restyles them.
 
 ### Gallery
 
@@ -113,16 +115,16 @@ Also existing and to be extended, not replaced: the dock button (`dock-button.ts
 
 1. One library, one weight: Phosphor `regular` at `--icon` (20), `--icon-lg` (24) in the bottom bar; `fill` only for the selected state of a bar item.
 2. Navigation icons always have a text label under or beside them (bottom bar, Tools sheet tiles, tool groups). An icon-only button is allowed only for a close, back, undo or redo and for toolbar buttons that sit next to a labelled group, and it carries `aria-label` and a pointer tooltip.
-3. One icon, one meaning: Layers is the stack, History is the clock, Events is the list with a magnifier, Tools is the grid. No icon is reused for two features. (Today the dock already shows the same "sparkle" shape for Scenes and Night sky and the same "bulb" shape for Routines and Advisor, which only a tooltip tells apart; see the dock in `desktop-live.webp`.)
+3. One icon, one meaning: Layers is the stack, History is the clock, Events is the list with a magnifier, Tools is the grid. No icon is reused for two features. (The old dock showed the same "sparkle" shape for Scenes and Night sky and the same "bulb" shape for Routines and Advisor, which only a tooltip told apart; the Tools sheet tiles carry a label, so the two meanings are told apart by text.)
 4. Status is never icon colour alone: the status dot, shape and text pair (the colour-blind palettes already do this in the picker).
 5. Device markers in the scene keep their own style (they are scene objects) but get a 44px invisible hit area on touch.
 
-**Audit.** `docs/ux-icon-audit.md`, generated by `node scripts/arch/icon-audit.mjs --write` (a static scan with the TypeScript parser, so it is repeatable and needs no browser), lists every icon-only button, link or role=button under `src` and how it is named: 181 controls, **0 without an accessible name** (every one has an `aria-label`, or is a `DockButton`, whose `label` prop is required), 45 of them the dock icon wall that phase 2 turns into labelled Tools tiles, 92 standard actions (close, back, step, add, delete, edit) that are fine as icons, and 44 to review for a visible label (rule 2). A `data-tip` is a hover label, not a name. Re-run it after each phase; `--count` prints the number of unnamed controls.
+**Audit.** `docs/ux-icon-audit.md`, generated by `node scripts/arch/icon-audit.mjs --write` (a static scan with the TypeScript parser, so it is repeatable and needs no browser), lists every icon-only button, link or role=button under `src` and how it is named: 181 controls, **0 without an accessible name** (every one has an `aria-label`, or was a button of the old dock, whose `label` prop was required), 45 of them the old dock icon wall that phase 2 turned into labelled Tools tiles, 92 standard actions (close, back, step, add, delete, edit) that are fine as icons, and 44 to review for a visible label (rule 2). A `data-tip` is a hover label, not a name. Re-run it after each phase; `--count` prints the number of unnamed controls.
 
 ## Layout primitives (reuse, do not reinvent)
 
 - **Slots** (`hud-top`, `hud-left`, `hud-right`, `hud-bottom`) stay the only way to place a floating piece; the plan adds one slot, `hud-notices`, inside `hud-top`.
-- **Bottom bar** is the same component in all layouts: four modes plus Tools, 56px on touch, 46px with a mouse.
+- **Mode bar** (`src/app/_shell/mode-bar.tsx`) is the same component in all layouts: four labelled modes, the pinned tools and Tools, 56px on touch, 46px with a mouse; a floating capsule on the regular layout, the full-width bottom bar on compact layouts ([tools.md](tools.md)).
 - **Sheets** replace panels below the `regular` breakpoint. A panel and a sheet are the same component with a different presentation (`presentation="panel" | "sheet"`), so a feature writes its body once.
 - **Density.** `--hit` is 44px on `(pointer: coarse)` and 32px otherwise (see Tokens); it is derived, not a user setting. The `html[data-density]` attribute of the plan was not needed and was not added.
 

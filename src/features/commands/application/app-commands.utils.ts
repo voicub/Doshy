@@ -6,7 +6,7 @@ import { themeCommands } from './theme-commands.utils';
 
 /**
  * The palette rows that belong to no other feature: asking in plain words, the themes, the panels the shell opens for a row
- * (entities, climate, data, graphics, Plex, statistics, the shortcuts), the graphics quality choices and "Open device card...".
+ * (data import, lighting), the graphics quality choices and "Open device card...". The panel rows (entities, climate, data, graphics...) come from the tool registry.
  */
 export const appCommandProvider: ICommandProvider = {
   blocks: ({ handlers: h, quality, narrow }) => [
@@ -26,24 +26,12 @@ export const appCommandProvider: ICommandProvider = {
     },
     { slot: COMMAND_SLOT.theme, rows: themeCommands() },
     {
-      slot: COMMAND_SLOT.browse,
-      rows: [
-        actionRow('entities', 'All entities...', () => h.onBrowser(), 'E'),
-        actionRow('climate', 'Climate', h.onClimate, 'H'),
-      ],
-    },
-    {
-      slot: COMMAND_SLOT.data,
-      rows: [actionRow('data', 'Data and backups...', h.onData, 'Versions, backups, files')],
-    },
-    {
       slot: COMMAND_SLOT.importAll,
       rows: [actionRow('import-all', 'Import everything...', h.onData, 'Opens Data and backups')],
     },
     {
       slot: COMMAND_SLOT.graphics,
       rows: [
-        actionRow('graphics', 'Graphics quality...', h.onGraphics, 'Light to Ultra'),
         actionRow(
           'lighting',
           'Lighting: real sky...',
@@ -64,13 +52,6 @@ export const appCommandProvider: ICommandProvider = {
       ),
     },
     {
-      slot: COMMAND_SLOT.plex,
-      rows: [
-        actionRow('plex', 'Plex / Bedroom TV', h.onPlex, 'P'),
-        actionRow('stats', 'Open statistics', h.onStats, 'S'),
-      ],
-    },
-    {
       slot: COMMAND_SLOT.cards,
       rows: [
         {
@@ -84,6 +65,6 @@ export const appCommandProvider: ICommandProvider = {
         },
       ],
     },
-    { slot: COMMAND_SLOT.help, rows: [actionRow('help', 'Keyboard shortcuts', h.onHelp, '?')] },
   ],
 };
+

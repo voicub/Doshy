@@ -131,5 +131,5 @@ export function listUpdates(states: States): UpdateList {
   };
 }
 
-/** Store selector: how many updates wait. Recomputed only when the entity map changes (shared by the bell, the inbox tabs and the compact menu). */
+/** Store selector: how many updates wait. Recomputed only when the entity map changes (shared by the bell, the inbox tabs and the Tools sheet). */
 export const updatesAvailable = selectStates((states) => listUpdates(states).availableCount);

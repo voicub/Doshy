@@ -1,5 +1,5 @@
 /* Compact screens (data-vp tiny and small: 800x480 and 1024x600 touch displays, phones): the editing chrome of Plan, Furniture and Home Assistant mode.
-   EditStrip.tsx = one row above the dock (undo/redo pinned left, tools scroll, Edit pinned right) plus a one-line hint. Panels become sheets (src/core/components/ui/sheet.css).
+   EditStrip.tsx = one row above the mode bar (undo/redo pinned left, tools scroll, Edit pinned right) plus a one-line hint. Panels become sheets (src/core/components/ui/sheet.css).
    Desktop (data-vp="regular") is untouched: everything here is scoped to non-regular. */
 
 /* ---------- edit strip ---------- */

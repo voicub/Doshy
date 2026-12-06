@@ -4,7 +4,7 @@ Doshy compares the sensors you linked on the plan with their own last weeks of h
 
 ## Using it
 
-- **Open**: the Home health button in the Live dock, the chip in the Live view ("3 unusual", "All normal", "Checking", "Not checked"), or the command palette (`Home health`).
+- **Open**: Home health in the Tools sheet (Insight group), the chip in the Live view ("3 unusual", "All normal", "Checking", "Not checked"), or the command palette (`Home health`).
 - **Each card** has a title, severity (`info`, `notice`, `warning`), room, a sentence ("Freezer is 4.5 °C warmer than normal since yesterday 14:00"), a 14-day chart with the shaded usual range when the rule has one, and **What to check** with a few suggestions.
 - **Buttons**: **Snooze 7 days** hides that one card for a week. **This is normal** teaches Doshy (see below). **Show on the model** jumps to the room or device. Water-at-night cards also have **Find water shutoff**.
 - **Check now** reads the history again, bypassing the 15-minute cache. **Reset snoozes and learned tolerances** appears once something has been snoozed, ignored or taught.

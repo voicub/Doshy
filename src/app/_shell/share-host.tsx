@@ -11,7 +11,7 @@ const SnapshotProgress = dynamic(
   () => import('@/features/snapshots/presentation/snapshot-progress'),
 );
 
-/** Shows the Share dialog when something asked for it (the dock's Share button, the command palette, My pieces, a plan's menu), and the progress of a recording. */
+/** Shows the Share dialog when something asked for it (the Share tool, the command palette, My pieces, a plan's menu), and the progress of a recording. */
 export default function ShareHost() {
   const open = useShareUi((s) => s.page !== null);
   const recording = useRecordingUi((s) => s.phase !== 'idle');

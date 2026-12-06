@@ -1,6 +1,6 @@
 # Sharing
 
-The **Share** button in the dock (also `Share...` in the command palette, `Share my pieces` in My pieces, and `Share a read-only link...` under **More** on a plan card) opens one dialog with four things you can do:
+**Share** in the Tools sheet (Manage group; also `Share...` in the command palette, `Share my pieces` in My pieces, and `Share a read-only link...` under **More** on a plan card) opens one dialog with four things you can do:
 
 | | what it makes |
 |---|---|

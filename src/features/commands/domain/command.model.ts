@@ -37,20 +37,16 @@ export type PaletteMode = 'all' | 'cards' | 'plans' | 'ask';
 
 /** The panels and dialogs the dashboard opens for the palette rows that only call back (the shell supplies them). */
 export type PaletteHandlers = {
-  onHelp: () => void;
   onBrowser: (q?: string) => void;
-  onClimate: () => void;
   onDevice: (entity: string) => void;
-  onStats: () => void;
-  onPlex: () => void;
   onBuilding: () => void;
   onSite: () => void;
-  onDaylight: () => void;
   onTrace: () => void;
   onData: () => void;
   onGraphics: () => void;
   onPlans: (intent?: PlansIntent) => void;
-  onScenes: () => void;
+  /** Runs a registered tool by id (the shell opens it). */
+  onTool: (id: string) => void;
 };
 
 /** What a provider sees when the palette builds its list: the home as it stands, the palette mode and the shell's callbacks. */

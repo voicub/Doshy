@@ -4,20 +4,15 @@ import type { PaletteContext, PaletteHandlers } from '@/features/commands/domain
 
 /** Handlers that are all spies. */
 export const makeHandlers = (overrides: Partial<PaletteHandlers> = {}): PaletteHandlers => ({
-  onHelp: vi.fn(),
   onBrowser: vi.fn(),
-  onClimate: vi.fn(),
   onDevice: vi.fn(),
-  onStats: vi.fn(),
-  onPlex: vi.fn(),
   onBuilding: vi.fn(),
   onSite: vi.fn(),
-  onDaylight: vi.fn(),
   onTrace: vi.fn(),
   onData: vi.fn(),
   onGraphics: vi.fn(),
   onPlans: vi.fn(),
-  onScenes: vi.fn(),
+  onTool: vi.fn(),
   ...overrides,
 });
 

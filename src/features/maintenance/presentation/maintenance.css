@@ -144,16 +144,6 @@
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
-.mt-count {
-  font: 600 9px/1 var(--mono);
-  color: var(--accent);
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  background: var(--sunken);
-  border-radius: 10px;
-  padding: 3px;
-}
 .mt-marker {
   display: flex;
   align-items: center;

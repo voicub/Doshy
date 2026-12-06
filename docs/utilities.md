@@ -8,7 +8,7 @@ The Live view's **Water and pipes** layer (all valves and their state, the leak 
 
 ## Draw the pipes
 
-1. Open the **Pipes** tool in the Plan dock (or the palette: "Pipes: water and gas").
+1. Open the **Pipes** tool in the Tools sheet (Edit group, Plan mode) (or the palette: "Pipes: water and gas").
 2. Pick a **Kind**: Cold water, Hot water, Gas, Drain, Heating pipe. Colours are the conventional ones (blue, red, yellow, grey, orange) and do not change with the theme.
 3. Tap points on the plan, then **Finish pipe**, Enter, or double-tap the last point. Esc cancels. A pipe has 2 to 40 points; a plan holds up to 100 pipes.
 4. Corners snap to valves, other pipe corners, wall ends, room corners and points along those lines, on the active level only. Hold Alt to turn snapping off.

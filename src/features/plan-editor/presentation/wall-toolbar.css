@@ -1,4 +1,4 @@
-/* Wall tool: the one-line strip above the dock that picks a house wall or a garden fence. */
+/* Wall tool: the one-line strip above the mode bar that picks a house wall or a garden fence. */
 .wall-toolbar {
   position: absolute;
   left: 50%;

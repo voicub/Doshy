@@ -1,6 +1,6 @@
 # Walk through your home
 
-A first-person view inside your plan, with the live lights, curtains, people and sun. Start it from the **Walk** button in the dock, the walking-person button beside a room in the room list, **Walk here** in a room's inspector, the command palette (`Walk through the home`, `Walk in <room>`), or the **Walk** button on a shared guest link.
+A first-person view inside your plan, with the live lights, curtains, people and sun. Start it from the **Walk** tool in the Tools sheet (Explore group), the walking-person button beside a room in the room list, **Walk here** in a room's inspector, the command palette (`Walk through the home`, `Walk in <room>`), or the **Walk** button on a shared guest link.
 
 The camera flies in from the isometric view (instantly with reduced motion) and flies back out when you leave. Leaving puts back everything the walk changed: the isometric camera, Room mode and its focus, the working floor and the manual cut-away. The automatic cut-away is paused while you walk (every wall stands at full height) and comes back on exit.
 

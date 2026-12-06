@@ -9,6 +9,8 @@ import { TIME_CHOICES, WEATHER_CHOICES } from '@/features/sky/application/sky-co
 import { HOLIDAY_IDS, SEASONS } from '@/features/vegetation/domain/season.utils';
 import { makePaletteContext } from '@test/features/commands/domain/palette-context.fixture';
 import { COMMAND_PROVIDERS } from '@/app/_shell/command-providers.registry';
+import { useToolRegistry } from '@/features/tools/application/tool-registry.store';
+import '@/app/_shell/tools.registry';
 
 // Every store resolves its repositories when it loads; the rows never call them, so an inert stand-in is enough here.
 vi.mock('@/core/di/container', () => {
@@ -16,19 +18,21 @@ vi.mock('@/core/di/container', () => {
   return { getInjection: () => inert, registerModule: () => undefined };
 });
 
+/** The tool rows are one block (slot 15), in registry order: one `act:<id>` per tool the palette lists. */
+const TOOL_IDS = useToolRegistry
+  .getState()
+  .tools.filter((t) => t.palette !== false)
+  .map((t) => `act:${t.id}`);
+
 /** The order the palette had when one file built the whole list (equal scores rank by it), for an empty plan with one level in Live mode. */
 const FULL_LIST = [
-  'act:walk',
   'plans:new',
   'plans:manage',
   'plans:homes',
   'act:ask',
-  'act:scenes',
   'act:automations',
   'act:arrival',
   'act:departure',
-  'act:routines',
-  'act:share',
   'act:snapshot',
   'act:video',
   'act:link',
@@ -48,9 +52,7 @@ const FULL_LIST = [
   'act:cutaway',
   'act:cinema',
   'act:export',
-  'act:entities',
-  'act:climate',
-  'act:maintenance',
+  ...TOOL_IDS,
   ...['off', 'heat', 'humidity', 'presence', 'power', 'pipes'].map((l) => `act:layer:${l}`),
   ...[...HEAT_METRICS, 'off'].map((m) => `act:heat:${m}`),
   'act:building',
@@ -59,31 +61,19 @@ const FULL_LIST = [
   'act:lines:fence',
   'act:lines:lights',
   'act:site',
-  'act:daylight',
-  'act:night-sky',
-  'act:map',
   'act:trace',
   'act:measure',
   'act:notes',
   'act:pipes',
-  'act:data',
   'act:export-all',
   'act:import-all',
-  'act:graphics',
   'act:lighting',
   'act:people',
   ...['auto', ...TIER_ORDER].map((c) => `act:graphics:${c}`),
   'act:alerts:ack',
   ...ALERT_MODES.map((m) => `act:alerts:${m}`),
-  'act:plex',
-  'act:stats',
-  'act:homehealth',
-  'act:advisor',
-  'act:energy',
   'act:energy-sources',
-  'act:history',
   'act:cards',
-  'act:help',
   'mobile:list',
   'mobile:new',
 ];

@@ -3,7 +3,6 @@ import type { Cmd } from '@/features/commands/domain/command.model';
 import type { ICommandProvider } from '@/features/commands/domain/command-provider.service.interface';
 import { actionRow } from '@/features/commands/domain/command-row.utils';
 import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
-import { useSkyChartUi } from '@/features/sky/application/sky-chart-ui.store';
 import {
   setTimeChoice,
   TIME_CHOICES,
@@ -55,22 +54,9 @@ export function skyCommands(time: string, timeMode: string, weatherMode: string)
   return out;
 }
 
-/** "Night sky...". */
-export function nightSkyCommands(): Cmd[] {
-  return [
-    actionRow(
-      'night-sky',
-      'Night sky...',
-      () => useSkyChartUi.getState().show(),
-      'Tonight’s stars, planets, Moon and ISS',
-    ),
-  ];
-}
-
-/** The sky feature in the palette: time, weather, season, holiday and the night sky chart. */
+/** The sky feature in the palette: time, weather, season and holiday. */
 export const skyCommandProvider: ICommandProvider = {
   blocks: (ctx) => [
     { slot: COMMAND_SLOT.sky, rows: skyCommands(ctx.time, ctx.timeMode, ctx.weatherMode) },
-    { slot: COMMAND_SLOT.nightSky, rows: nightSkyCommands() },
   ],
 };

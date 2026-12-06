@@ -9,8 +9,8 @@ const tipOf = (t: EventTarget | null) =>
   t instanceof Element ? t.closest<HTMLElement>('[data-tip]') : null;
 
 /**
- * The hover label of every control that has `data-tip` (the dock, the statistics refresh button), drawn in one layer above the whole HUD (`--z-tooltip`, src/app/layers.css).
- * A label drawn inside its button (the old `::after`) was ranked with that button's panel and ended up under the media player and every card that sat above the dock.
+ * The hover label of every control that has `data-tip` (the mode bar, the statistics refresh button), drawn in one layer above the whole HUD (`--z-tooltip`, src/app/layers.css).
+ * A label drawn inside its button (the old `::after`) was ranked with that button's panel and ended up under the media player and every card that sat above the mode bar.
  * Scene hover tips (SceneHtml `tip`) are attached to this same layer. Shown on mouse hover and keyboard focus; on a touch screen for a moment after the press.
  */
 export default function TipLayer() {
@@ -26,7 +26,7 @@ export default function TipLayer() {
       if (e.pointerType === 'touch') return;
       const el = tipOf(e.target);
       if (el) show(el);
-      else hide(); // the label's button may be gone (a view switch re-renders the dock): no pointerout came for it
+      else hide(); // the label's button may be gone (a view switch re-renders the mode bar): no pointerout came for it
     };
     const out = (e: PointerEvent) => {
       const el = tipOf(e.target);

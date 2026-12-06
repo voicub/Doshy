@@ -1,5 +1,5 @@
 /* Measure tool and Notes tool option bars (src/features/measure/presentation/measure-bar.tsx, AnnotateBar.tsx), and the two label switches in the plan's corner.
-   Desktop: a floating panel above the dock like the Wall tool's. Compact screens (every data-vp except regular): one row above the hint line that scrolls sideways,
+   Desktop: a floating panel above the mode bar like the Wall tool's. Compact screens (every data-vp except regular): one row above the hint line that scrolls sideways,
    with 44 px targets, like compactPlan.css does for the other option bars (the row itself is `.plan-bar-row`, styled there). */
 
 .mz-bar {

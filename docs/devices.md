@@ -11,7 +11,7 @@ Home Assistant devices as plan items: the device cards, the entity browser and p
 | `application/` | `device-actions.service.ts`, `media-ui.store.ts`, `item-focus.store.ts`, `use-item-live.ts`, `use-item-frame.ts`, `use-camera-snapshot.ts`, `use-plex-commands.ts` |
 | `presentation/` | the cards, browser, pickers, panels and the 3D item parts, with their css |
 
-`src/app/_shell/dock*.tsx` and `item-mesh.tsx` stay in the shell: they compose many features (the dock opens panels of a dozen of them, the mesh dispatches over every kind of item).
+`src/app/_shell/mode-bar.tsx`, `tools-sheet.tsx` and `item-mesh.tsx` stay in the shell: they compose many features (the Tools sheet opens panels of a dozen of them, the mesh dispatches over every kind of item).
 
 ## Dependency injection (`DEVICES_TYPES`)
 

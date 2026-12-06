@@ -14,7 +14,7 @@ import {
 const set = (...k: PanelKey[]) => new Set<PanelKey>(k);
 
 const closed: OpenState = {
-  menu: false,
+  tools: false,
   house: false,
   plans: false,
   live: false,
@@ -49,7 +49,7 @@ describe('newestOpen', () => {
   });
 
   it('picks the last one listed when several open at once', () => {
-    expect(newestOpen(set(), set('menu', 'catalog'))).toBe('catalog');
+    expect(newestOpen(set(), set('tools', 'catalog'))).toBe('catalog');
   });
 
   it('does not count a panel that stays open while another closes', () => {
@@ -91,7 +91,7 @@ describe('openPanels', () => {
 
 describe('one panel per edge', () => {
   it('on a compact screen every panel shares one room', () => {
-    expect(othersOf(set('stats', 'left', 'menu'), 'menu', true).sort()).toEqual(['left', 'stats']);
+    expect(othersOf(set('stats', 'left', 'tools'), 'tools', true).sort()).toEqual(['left', 'stats']);
   });
 
   it('on a regular screen only the panels of the same edge make room', () => {

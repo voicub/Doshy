@@ -46,7 +46,7 @@ export default function WaterPanel() {
   if (!valves.length && !leaks.length && !lengths.length)
     return (
       <p className="ul-note">
-        No pipes yet. In Plan mode pick Pipes in the dock, draw the supply and place the shut-off
+        No pipes yet. In Plan mode pick Pipes in the Edit group of Tools or the edit strip, draw the supply and place the shut-off
         valves.
       </p>
     );

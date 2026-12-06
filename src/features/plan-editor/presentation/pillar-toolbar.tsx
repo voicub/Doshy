@@ -28,7 +28,7 @@ function Thumb({ p }: { p: PillarPreset }) {
   );
 }
 
-/** Shape and size of the next pillar placed: shown above the dock while the Pillar tool is active. */
+/** Shape and size of the next pillar placed: shown above the mode bar while the Pillar tool is active. */
 export default function PillarToolbar() {
   const chosen = usePillarUi((s) => s.preset);
   const choose = usePillarUi((s) => s.set);

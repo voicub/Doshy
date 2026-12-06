@@ -71,7 +71,7 @@ function LayerRow({ def, planId }: { def: OverlayLayerDef; planId: number }) {
   );
 }
 
-/** The grouped list of registered layers: toggle, strength, the layer's own controls. Used by the popover and by the compact menu. */
+/** The grouped list of registered layers: toggle, strength, the layer's own controls. Used by the popover and by the Tools sheet. */
 export function LayersList() {
   const layers = useOverlayRegistry((s) => s.layers);
   const planId = useActivePlan((s) => s.id);

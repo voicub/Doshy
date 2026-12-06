@@ -46,7 +46,7 @@
   --r-0: 0; /* the bracketed HUD frame */
   --r-sm: 4px; /* chips, inputs, small buttons */
   --r-md: 8px; /* buttons, cards, rows */
-  --r-lg: 14px; /* sheets, popovers, the dock */
+  --r-lg: 14px; /* sheets, popovers, the mode bar */
   --r-pill: 999px; /* toggles, pills */
 
   /* ---------- motion ---------- */

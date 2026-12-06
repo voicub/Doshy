@@ -19,7 +19,7 @@ import {
 import { useNow } from '@/core/hooks/use-now';
 import './media.css';
 
-/** Slim now-playing bar above the dock. Shown only while something is playing or paused and the panel is closed. */
+/** Slim now-playing bar above the mode bar. Shown only while something is playing or paused and the panel is closed. */
 export default function MiniPlayer() {
   const open = useMediaUi((s) => s.open);
   const error = useMediaUi((s) => s.error);

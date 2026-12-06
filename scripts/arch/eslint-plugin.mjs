@@ -234,6 +234,9 @@ const SHARED_KERNEL = new Set([
   'src/features/sharing/application/share-commands.utils',
   // calendar: the events the dashboard calendar and the HUD chip read (the wall slides, the screensaver and the mobile clock card show what is next)
   'src/features/calendar/application/calendar.store',
+  // tools: the registry every feature registers its tools in (Tools sheet, mode bar pins, command palette), and the one line a tool says after it ran
+  'src/features/tools/application/tool-registry.store',
+  'src/features/tools/application/tool-message.store',
 ]);
 
 const REACT_LIKE = /^(react|react-dom|next|zustand)(\/|$)/;

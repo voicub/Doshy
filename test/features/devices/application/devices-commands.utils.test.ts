@@ -15,7 +15,7 @@ import { devicesCommandProvider } from '@/features/devices/application/devices-c
 
 const st = (entity_id: string, state: string, attributes: Record<string, unknown> = {}) =>
   ({ entity_id, state, attributes }) as unknown as HAState;
-const handlers = { onDevice: vi.fn(), onClimate: vi.fn() };
+const handlers = { onDevice: vi.fn(), onTool: vi.fn() };
 const plan = makePlan({
   items: [
     makeItem({ id: 'a', entity: 'light.lamp' }),
@@ -70,7 +70,7 @@ describe('the devices commands of the palette', () => {
 
     expect(toggle).toHaveBeenCalledWith('light.lamp');
     expect(handlers.onDevice).toHaveBeenCalledWith('sensor.temp');
-    expect(handlers.onClimate).toHaveBeenCalledTimes(1);
+    expect(handlers.onTool).toHaveBeenCalledWith('climate');
   });
 
   it('exporting everything builds the file and downloads it', async () => {

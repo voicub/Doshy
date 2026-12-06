@@ -75,7 +75,7 @@ export function SceneControls({ onCinema }: { onCinema: () => void }) {
           aria-pressed={replayOpen}
           onClick={() => {
             toggleReplay();
-            useChromeUi.getState().setMenu(false);
+            useChromeUi.getState().setTools(false);
           }}
         >
           <ClockCounterClockwiseIcon size={18} />
@@ -88,7 +88,7 @@ export function SceneControls({ onCinema }: { onCinema: () => void }) {
           className="more-row"
           onClick={() => {
             useEventsUi.getState().show();
-            useChromeUi.getState().setMenu(false);
+            useChromeUi.getState().setTools(false);
           }}
         >
           <ListMagnifyingGlassIcon size={18} />

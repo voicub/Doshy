@@ -113,7 +113,7 @@ export default function EnergyFlowCard({ card }: CardProps) {
     return (
       <>
         <Empty>
-          Energy is not set up yet. In the 3D home, tap Energy in the dock, then Find them for me to
+          Energy is not set up yet. In the 3D home, open Energy from the mode bar or Tools, then Find them for me to
           pick your solar, grid and battery sensors. They show here as soon as they are picked.
         </Empty>
         <button type="button" className="mv-btn mef-setup" onClick={() => go('home')}>

@@ -1,4 +1,4 @@
-/* The toast after a scene ran: bottom centre, above the dock. Colours and radii come from the HUD tokens in globals.css. */
+/* The toast after a scene ran: bottom centre, above the mode bar. Colours and radii come from the HUD tokens in globals.css. */
 .scn-toast {
   position: absolute;
   z-index: var(--z-toast);

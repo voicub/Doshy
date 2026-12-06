@@ -1,6 +1,6 @@
 # History replay
 
-The History bar (key `Y`, the dock, the command palette) replays the last 24 hours, 7 days or 30 days on the model with every control switched off. What the user sees is in [insights.md](insights.md#history-replay); this page is the code and the safety rule.
+The History bar (key `Y`, the Tools sheet, the command palette) replays the last 24 hours, 7 days or 30 days on the model with every control switched off. What the user sees is in [insights.md](insights.md#history-replay); this page is the code and the safety rule.
 
 ## Layers (`src/features/replay`)
 
@@ -30,7 +30,7 @@ The time cursor (`useTimeCursor` in [time-machine.md](time-machine.md)) is writt
 
 ## What other features use
 
-- `replay-gate.utils` and `IReplayState` (above), `timeline.utils` (the anomaly and routine finders parse the same wire format), `replay.store` (`useReplay`, `toggleReplay`: the dock, the palette, the valve dialog; allowlisted shared kernel).
+- `replay-gate.utils` and `IReplayState` (above), `timeline.utils` (the anomaly and routine finders parse the same wire format), `replay.store` (`useReplay`, `toggleReplay`: the Tools sheet, the palette, the valve dialog; allowlisted shared kernel).
 
 ## Behaviour that is easy to break
 

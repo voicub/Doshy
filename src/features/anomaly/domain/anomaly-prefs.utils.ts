@@ -29,7 +29,7 @@ export type AnomalyPrefs = {
   tolerance: Record<string, number>;
   /** oddity id -> when its banner was last raised */
   raised: Record<string, number>;
-  /** the last scan: when, and how many things were found (so the dock can show a count before the next scan) */
+  /** the last scan: when, and how many things were found (so the Tools sheet can show a count before the next scan) */
   scan: { at: number; count: number } | null;
 };
 

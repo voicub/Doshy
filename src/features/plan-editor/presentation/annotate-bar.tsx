@@ -100,7 +100,7 @@ function Words({ a }: { a: Annotation }) {
 
 const pinnable = (k: AnnotationKind) => k === 'note' || k === 'zone';
 
-/** The bar over the dock while the Notes tool is on: pick what to place (note, arrow, dimension, zone), its colour and whether it shows as a 3D pin; with one picked on the plan it becomes its editor. */
+/** The bar over the mode bar while the Notes tool is on: pick what to place (note, arrow, dimension, zone), its colour and whether it shows as a 3D pin; with one picked on the plan it becomes its editor. */
 export default function AnnotateBar() {
   const ui = useAnnotateUi();
   const a = useStore((s) =>

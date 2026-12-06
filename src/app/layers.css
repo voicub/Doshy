@@ -21,7 +21,7 @@
   --z-panel: 46; /* slide-over panels and drawers */
   --z-card: 48; /* device and camera cards */
   --z-bar: 52; /* compact top strip and mode bar */
-  --z-sheet: 53; /* compact menu sheet */
+  --z-sheet: 53; /* Tools sheet */
   --z-toast: 58; /* alerts, toasts, notices */
   --z-menu: 60; /* drop-downs from the top row, plan list */
 
@@ -37,13 +37,13 @@
   :root {
     --dock-box: 58px;
   }
-} /* the dock's buttons are 44px there */
+} /* the mode bar's buttons are 44px there */
 
 /* derived on .app, not :root: they must see the --top of this element (.app.offline and the compact layouts change it) */
 .app {
   --hud-bottom: calc(
     var(--dock-bottom) + var(--dock-box) + var(--hud-gap) + env(safe-area-inset-bottom, 0px)
-  ); /* lowest y a floating piece may reach: just above the dock */
+  ); /* lowest y a floating piece may reach: just above the mode bar */
   --topbar-h: calc(var(--top) + 32px); /* bottom edge of the top row (brand and telemetry) */
   --hud-top: calc(var(--top) + 52px); /* first y under the top row for side columns */
   --hud-top-stack: calc(var(--top) + 46px); /* first y for the centred messages under the top row */
@@ -52,7 +52,7 @@
   ); /* what the centred stacks keep clear of at the left ... */
   --hud-side-r: var(
     --hud-side-l
-  ); /* ... and at the right: equal, so they stay centred over the dock */
+  ); /* ... and at the right: equal, so they stay centred over the mode bar */
 }
 /* a panel is open at one side: the centred stacks keep clear of the widest panel (400px) on that side only */
 .app.hud-l-panel {

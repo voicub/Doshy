@@ -1,4 +1,4 @@
-// On-screen keyboard detection for touch screens: while someone types, the visible height shrinks. The HUD uses it (`data-kbd-open` on <html>) to hide docks and floating bars.
+// On-screen keyboard detection for touch screens: while someone types, the visible height shrinks. The HUD uses it (`data-kbd-open` on <html>) to hide the mode bar and floating bars.
 // Pure; the browser wiring is src/features/wall-display/presentation/kiosk-touch.tsx.
 
 /** The tallest the viewport has been since the width last changed (a rotation or a window resize starts over). */

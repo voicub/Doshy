@@ -26,7 +26,7 @@ The 2D editor (Plan mode), its inspector panels and the edit helpers they share 
 
 ## Composition
 
-`src/app/_shell/editor-2d.tsx` composes the plan layers with the surroundings underlay and align bar (`site`) and the trace bar (`trace`); `src/app/_shell/edit-strip.tsx` is the compact edit toolbar of the dock. The dashboard loads the editor through `lazyPanels.ts`.
+`src/app/_shell/editor-2d.tsx` composes the plan layers with the surroundings underlay and align bar (`site`) and the trace bar (`trace`); `src/app/_shell/edit-strip.tsx` is the compact edit toolbar above the mode bar. The dashboard loads the editor through `lazyPanels.ts`.
 
 ## Rules of this feature
 

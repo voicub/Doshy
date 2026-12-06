@@ -1,4 +1,4 @@
-/* History replay: the time bar above the dock, the scrubber with its marks, and the "controls are off" strip at the top of the scene */
+/* History replay: the time bar above the mode bar, the scrubber with its marks, and the "controls are off" strip at the top of the scene */
 @keyframes tl-in {
   from {
     opacity: 0;
@@ -367,7 +367,7 @@ html[data-kbd-open='1'] .tl-bar {
 }
 
 /* ---------- step by event, jump to a time, the REPLAY banner ---------- */
-/* regular layout: the bottom slot grows upward from the dock. With legends and a long span note the bar used to reach the REPLAY strip and hide its own header; it now stops under the strip and scrolls inside */
+/* regular layout: the bottom slot grows upward from the mode bar. With legends and a long span note the bar used to reach the REPLAY strip and hide its own header; it now stops under the strip and scrolls inside */
 html[data-vp='regular'] .app .chrome .hud-bottom > .layer-slot {
   display: flex;
   flex-direction: column;

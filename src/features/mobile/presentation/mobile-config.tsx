@@ -23,7 +23,7 @@ const startView = (intent: MobileConfigIntent): View =>
 
 /**
  * The mobile-dashboard configurator, a full-screen overlay: the list of dashboards, the new-dashboard form, and the editor. Opened with `useMobileConfigUi.show()`
- * (the dock, the plan manager, the command palette, and the viewer's pencil).
+ * (the Tools sheet, the plan manager, the command palette, and the viewer's pencil).
  */
 export default function MobileConfig({
   intent,

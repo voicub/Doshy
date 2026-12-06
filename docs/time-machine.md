@@ -13,7 +13,7 @@ Everything here is **read only** and keeps nothing: history stays in Home Assist
 | `application/` | `overlay-layer.registry`, `overlay-layers.store`, `use-overlay-layer`, `time-cursor.store`, `history-series.service` (`loadSeries`, `useHistorySeries`), `events.service` (`loadEvents`), `use-event-feed`, `events-ui.store` |
 | `presentation/` | `overlay-layer-host` (3D), `layers-panel` (Layers button and list), `layer-legends`, `time-chip` (History and Events buttons), `event-timeline-panel`, `event-swimlanes` |
 
-Shell glue: `src/app/_shell/overlay-layers.registry.ts` (one import per layer file), the `OverlayLayerHost` line in `src/features/scene3d/presentation/levels.tsx`, the layer slot of `dashboard.tsx` and the **Layers** group of `scene-controls.tsx` (compact menu), `EventTimelinePanel` in `lazy-panels.tsx`. Allowlisted for other features (`SHARED_KERNEL`): `overlay-layer.registry`, `use-overlay-layer`, `time-cursor.store`, `overlay-layers.store`, `events-ui.store`, `history-series.service`, `events.service`, `overlay-layer-host`.
+Shell glue: `src/app/_shell/overlay-layers.registry.ts` (one import per layer file), the `OverlayLayerHost` line in `src/features/scene3d/presentation/levels.tsx`, the layer slot of `dashboard.tsx` and the **Layers** group of `scene-controls.tsx` (the Scene and sky view of the Tools sheet), `EventTimelinePanel` in `lazy-panels.tsx`. Allowlisted for other features (`SHARED_KERNEL`): `overlay-layer.registry`, `use-overlay-layer`, `time-cursor.store`, `overlay-layers.store`, `events-ui.store`, `history-series.service`, `events.service`, `overlay-layer-host`.
 
 ## Writing an overlay layer
 

@@ -5,23 +5,11 @@ import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { runScene } from '@/features/scenes/application/scenes-run.store';
 
-/** The palette entries of this feature: open Scenes and run each scene. */
-export function sceneCommands(
-  plan: Plan,
-  states: Record<string, HAState>,
-  onScenes: () => void,
-): Cmd[] {
+/** The palette entries of this feature: run each scene (opening the panel is the registry's row). */
+export function sceneCommands(plan: Plan, states: Record<string, HAState>): Cmd[] {
   const scenes = plan.scenes ?? [];
   const live = (s: (typeof scenes)[number]) => s.steps.filter((x) => states[x.entity]).length;
   return [
-    {
-      id: 'act:scenes',
-      group: 'Scenes',
-      label: 'Scenes...',
-      hay: 'Scenes movie night good morning away bedtime edit make new scene',
-      meta: scenes.length ? `${scenes.length} saved` : 'Make one',
-      run: onScenes,
-    },
     ...scenes.map((s): Cmd => ({
       id: `scene:${s.id}`,
       group: 'Scenes',
@@ -35,6 +23,6 @@ export function sceneCommands(
 
 export const scenesCommandProvider: ICommandProvider = {
   blocks: (ctx) => [
-    { slot: COMMAND_SLOT.scenes, rows: sceneCommands(ctx.plan, ctx.states, ctx.handlers.onScenes) },
+    { slot: COMMAND_SLOT.scenes, rows: sceneCommands(ctx.plan, ctx.states) },
   ],
 };

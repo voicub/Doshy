@@ -56,7 +56,7 @@ export function useResetOnView(
     closeCards();
     useRoomSheet.getState().close();
     useMediaUi.getState().close();
-    useChromeUi.setState({ menu: false, house: false });
+    useChromeUi.setState({ tools: false, house: false });
     setLeftBrowser(view === 'ha' && !tiny);
     // only a change of mode resets: the callbacks are stable setters
   }, [view]);

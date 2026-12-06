@@ -14,6 +14,7 @@ export const FEATURES = {
   site: 'The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data.',
   sky: 'Real sky: sun, moon, stars, planets, ISS, sky gradient and chart.',
   weather: 'Forecast, wind, rain and the weather presentation.',
+  tools: 'The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools.',
   live: 'The Live view: layers, live bar, live data, heat map, statistics.',
   devices:
     'Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel.',

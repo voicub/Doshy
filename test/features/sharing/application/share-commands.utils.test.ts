@@ -9,10 +9,9 @@ import {
 describe('shareCommands', () => {
   beforeEach(() => useShareUi.getState().close());
 
-  it('offers the list of ways to share and one row for each of them, all under Actions', () => {
+  it('offers one row for each way to share, all under Actions', () => {
     const rows = shareCommands();
     expect(rows.map((r) => r.id)).toEqual([
-      'act:share',
       'act:snapshot',
       'act:video',
       'act:link',
@@ -25,8 +24,8 @@ describe('shareCommands', () => {
     const rows = shareCommands();
     rows.find((r) => r.id === 'act:video')?.run();
     expect(useShareUi.getState().page).toBe('video');
-    rows.find((r) => r.id === 'act:share')?.run();
-    expect(useShareUi.getState().page).toBe('menu');
+    rows.find((r) => r.id === 'act:pack')?.run();
+    expect(useShareUi.getState().page).toBe('pack');
   });
 
   it('lists its rows in the share block of the palette', () => {
@@ -35,6 +34,6 @@ describe('shareCommands', () => {
     );
     expect(blocks).toHaveLength(1);
     expect(blocks[0].slot).toBe(COMMAND_SLOT.share);
-    expect(blocks[0].rows).toHaveLength(5);
+    expect(blocks[0].rows).toHaveLength(4);
   });
 });

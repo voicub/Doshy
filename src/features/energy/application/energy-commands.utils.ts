@@ -19,7 +19,6 @@ export function energyCommands(view: View): Cmd[] {
     }
   };
   return [
-    actionRow('energy', 'Energy: open', () => energy(false), 'N'),
     actionRow(
       'energy-sources',
       'Energy sources...',

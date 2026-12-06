@@ -4,7 +4,7 @@ Doshy keeps more than one plan: a second home, a garden design, a holiday house,
 
 ## Create a plan
 
-1. Open the plan name in the top-left corner (on a small screen: the name in the top strip), then **New plan**. Or open **Plans** in the dock (the Menu on a small screen), or press the command palette and type "new plan".
+1. Open the plan name in the top-left corner (on a small screen: the name in the top strip), then **New plan**. Or open **Plans** in the Tools sheet (Manage group), or press the command palette and type "new plan".
 2. Choose what to start from: **Blank**, **Starter flat**, **Copy of** the plan on screen, or **Import a file** (a plan file exported from Doshy).
 3. Give it a name, an icon and a colour (a description is optional) and press **Create plan**. The new plan is shown at once.
 
@@ -21,11 +21,11 @@ You can keep up to 24 plans.
 
 ## Manage plans
 
-**Plans** in the dock opens the manager: a card for each plan with its picture, name, what is in it, when it changed, **Default for new devices** and **This device** badges. Under **More**: rename or edit (name, description, icon, colour), duplicate, make default, copy a link, export, move up or down, delete.
+**Plans** in the Tools sheet opens the manager: a card for each plan with its picture, name, what is in it, when it changed, **Default for new devices** and **This device** badges. Under **More**: rename or edit (name, description, icon, colour), duplicate, make default, copy a link, export, move up or down, delete.
 
 - **Default for new devices.** A device that never picked a plan shows the default plan. The **curtain automation reads only the default plan**.
 - **Delete.** Asked first, then a message with **Undo** stays for 10 seconds (the server keeps a deleted plan for 7 days). The default plan and your last plan cannot be deleted; make another plan the default first.
-- **Export this plan** saves `doshy-plan.json`; **Import a file** in New plan reads it as a new plan. (**Import plan** in the Plan dock still replaces the plan on screen, and **Templates** replaces it with a template.)
+- **Export this plan** saves `doshy-plan.json`; **Import a file** in New plan reads it as a new plan. (**Import plan** in the Plan mode Tools sheet still replaces the plan on screen, and **Templates** replaces it with a template.)
 - If a plan is deleted on another device while you have it open, Doshy shows the default plan and says so ("This plan was deleted on another device. Showing Home."); this device's copy is kept in the stash.
 
 ## Pin a device to one plan (wall display)

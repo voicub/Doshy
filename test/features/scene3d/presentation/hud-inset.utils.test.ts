@@ -44,14 +44,14 @@ describe('hudInset', () => {
   it('counts the room bar and the mode bar at the top and the bottom', () => {
     page({
       '.room-bar, .cstrip': [{ left: 0, right: 1200, top: 0, bottom: 56 }],
-      '.cdock, .dock': [{ left: 300, right: 900, top: 740, bottom: 800 }],
+      '.mode-bar': [{ left: 300, right: 900, top: 740, bottom: 800 }],
     });
     expect(hudInset(1200, 800)).toMatchObject({ top: 56, bottom: 60 });
   });
 
   it('takes the deepest of several panels on one edge', () => {
     page({
-      '.cdock, .dock': [
+      '.mode-bar': [
         { left: 0, right: 400, top: 760, bottom: 800 },
         { left: 400, right: 800, top: 700, bottom: 800 },
       ],

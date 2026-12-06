@@ -4,7 +4,7 @@ The garden follows the year, not four steps: trees leaf out in spring, flower, t
 
 ## What you can do
 
-Season chip in the Live bar (the "Season" group of the compact menu on a phone or the 7 inch screen):
+Season chip in the Live bar (on a phone or the 7 inch screen, Scene and sky in the Tools sheet):
 
 - **follow the real date** (the default): the garden shows today. The northern or southern half of the world comes from Home Assistant's home position (`zone.home` latitude): south of the equator the seasons are swapped. No position known: Bucharest.
 - **spring / summer / autumn / winter**: shows that season whatever the date (as it always did; winter is snowy).

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 
 export type TwinTab = 'health' | 'sync';
 
-/** Opens the twin panel (from the chip, the dock, the palette): `n` re-keys it so asking again starts it fresh; `open` tells the dock button whether it is showing. */
+/** Opens the twin panel (from the chip, the Tools sheet, the palette): `n` re-keys it so asking again starts it fresh; `open` tells the tool whether it is showing. */
 export const useTwinUi = create<{
   n: number;
   open: boolean;

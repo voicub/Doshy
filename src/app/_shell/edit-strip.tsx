@@ -37,7 +37,7 @@ import { useFreeArea } from '@/features/plan-editor/application/use-free-area';
 import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import QuickToolbar from '@/features/plan-editor/presentation/edit/quick-toolbar';
-import { TOOLS } from './dock';
+import { PLAN_TOOLS } from '@/features/plan-editor/application/plan-tools.constants';
 import { exportPlan, readPlanFile } from '@/features/plans/application/plan-file.service';
 import './compact-editors.css';
 
@@ -229,7 +229,7 @@ function PlanTools({
   const setTool = useStore((s) => s.setTool);
   return (
     <>
-      {TOOLS.map((t) => (
+      {PLAN_TOOLS.map(({ icon: ToolIcon, ...t }) => (
         <button
           key={t.tool}
           type="button"
@@ -240,7 +240,7 @@ function PlanTools({
           onClick={() => setTool(t.tool)}
         >
           <span className="es-ico" aria-hidden>
-            {t.icon}
+            <ToolIcon size={18} />
           </span>
           {tool === t.tool && <span>{t.label}</span>}
         </button>
@@ -337,7 +337,7 @@ function FurnitureTools({ catalog, onCatalog }: Pick<Props, 'catalog' | 'onCatal
   );
 }
 
-/** The bars above the dock reserve their height for the sheets and the 3D view (--tools-h on <html>). */
+/** The bars above the mode bar reserve their height for the sheets and the 3D view (--tools-h on <html>). */
 function useToolsHeight(ref: RefObject<HTMLElement | null>, on: boolean) {
   useEffect(() => {
     if (!on) return;
@@ -380,7 +380,7 @@ function useOnePanelRules({ on, catalog, left, onCloseLeft }: PanelRules) {
 }
 
 /**
- * Compact screens (data-vp tiny and small): the editing tools of Plan, Furniture and Link mode as ONE row above the dock. Undo and redo stay pinned at the left, "Edit" (the inspector sheet) at the right,
+ * Compact screens (data-vp tiny and small): the editing tools of Plan, Furniture and Link mode as ONE row above the mode bar. Undo and redo stay pinned at the left, "Edit" (the inspector sheet) at the right,
  * the tools scroll in between. In the furniture view a selected piece's quick buttons (turn, lift, lock, copy, delete) take the middle; placing a piece shows Cancel / Turn / Place.
  * Also draws the one-line hint above the row. Renders nothing on the regular desktop layout and in Live mode.
  */

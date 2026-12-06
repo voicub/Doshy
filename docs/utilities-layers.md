@@ -18,7 +18,7 @@ Eco and Light draw one still picture per change at every layer (no loops at any 
 ## Circuits
 
 1. Place an Electrical fuse box (catalog: Lighting and devices). Sockets and switches are the new kinds **Wall socket** and **Wall light switch** (`ut_socket`, `ut_switch`, same category).
-2. Plan mode, dock tool **Circuits**. Add a circuit, name it, set the breaker rating (default 16 A) and, if you have an energy monitor, its power sensor.
+2. Plan mode, Tools sheet (Edit group) tool **Circuits**. Add a circuit, name it, set the breaker rating (default 16 A) and, if you have an energy monitor, its power sensor.
 3. Tap an item to put it on the circuit (tap again to take it off), tap an empty floor for the whole room, or drag a rectangle for everything inside (one undo step). An item and a room are on one circuit at most; assigning moves them.
 4. The furniture inspector has a **Circuit** field for any powered piece and says "Fed by Kitchen sockets (16 A) through Kitchen" when the room feeds it.
 5. The Layers panel lists every circuit with items, live load against the rating (green under 80%, amber up to the rating, red above: "Above the breaker rating"), the total over measured circuits (it says how many have no sensor, so the total is never passed off as the whole house), the powered pieces that have no breaker yet, and **Add circuits from these sensors** when Home Assistant has power sensors named like breakers (circuit, breaker, channel, fuse, MCB, phase). You confirm before anything is added.
@@ -57,7 +57,7 @@ The pipes are the existing `plan.utilities` (kind, diameter `width`, height `h`,
 
 ### Signal survey
 
-Plan mode, dock tool **Wi-Fi survey**: stand somewhere, tap that spot on the plan, type the dBm your phone shows (a negative number), **Add reading here**. Tap a reading to select and remove it. With three or more readings on a band the model refits `offset`, `n` and `k` for that band by ridge regression pulled towards the defaults (two readings move almost nothing; the fit is bounded: offset within 20 dB, `n` 1.5 to 5, `k` 0.2 to 3). The Wi-Fi panel shows "typical error 9 dB before, 3 dB after". A reading is matched to the access point the model predicts strongest there.
+Plan mode, Tools sheet (Edit group) tool **Wi-Fi survey**: stand somewhere, tap that spot on the plan, type the dBm your phone shows (a negative number), **Add reading here**. Tap a reading to select and remove it. With three or more readings on a band the model refits `offset`, `n` and `k` for that band by ridge regression pulled towards the defaults (two readings move almost nothing; the fit is bounded: offset within 20 dB, `n` 1.5 to 5, `k` 0.2 to 3). The Wi-Fi panel shows "typical error 9 dB before, 3 dB after". A reading is matched to the access point the model predicts strongest there.
 
 Browsers cannot read the signal strength of the device's own Wi-Fi, so the number is typed by hand.
 

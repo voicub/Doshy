@@ -149,7 +149,7 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     setCatalog(false);
     setLeft(null);
   }, [setCatalog]);
-  // "Find routines" from the palette, the dock or a chip in another panel (src/features/routines/application/routines-ui.store.ts): open the panel, and tell the dock button whether it is open
+  // "Find routines" from the palette, the Tools sheet or a chip in another panel (src/features/routines/application/routines-ui.store.ts): open the panel, and tell the tool whether it is open
   const routinesAsked = useRoutinesUi((s) => s.n);
   useEffect(() => {
     if (routinesAsked) openPlain('routines');

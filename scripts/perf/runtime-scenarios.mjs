@@ -6,7 +6,8 @@
 import { sleep } from './runtime-cdp.mjs';
 import { canvasBox, click, clickAt, centerOf, drag, hoverSweep } from './runtime-ui.mjs';
 
-const MENU = '.cs-menu';
+const TOOLS = '.mode-bar [aria-haspopup="dialog"]'; // the Tools button of the mode bar
+const TILE = '.ts-tile'; // a tool of the Tools sheet
 const SHEET_ROWS = ['Entities', 'Statistics', 'Climate', 'Scenes', 'Energy', 'Media'];
 const LAYER_ROWS = [
   'Room climate',
@@ -36,12 +37,21 @@ const stats = async (ctx) => ({
 });
 const tierOf = (ctx) => ctx.opts.sceneTier;
 
-/** Open the menu sheet and click the row whose label contains `text`. */
+/** Open the Tools sheet and click the tool (or, for a layer, the row of the Scene and sky view) whose label contains `text`. */
 async function openRow(ctx, text) {
   const { tab, meter } = ctx;
-  if (!(await centerOf(meter.ev, '.more-row, .lp-row', text))) await click(tab, meter.ev, MENU);
+  const layer = LAYER_ROWS.includes(text);
+  const row = layer ? '.lp-row' : TILE;
+  if (!(await centerOf(meter.ev, row, text))) {
+    if (!(await centerOf(meter.ev, '.tools-sheet'))) await click(tab, meter.ev, TOOLS);
+    await sleep(250);
+    if (layer) {
+      await click(tab, meter.ev, TILE, 'Scene and sky');
+      await sleep(250);
+    }
+  }
   await sleep(250);
-  await click(tab, meter.ev, '.more-row, .lp-row', text);
+  await click(tab, meter.ev, row, text);
   await sleep(350);
 }
 
@@ -145,7 +155,7 @@ export const SCENARIOS = {
         await sleep(500);
         await escape(ctx.tab);
         await sleep(300);
-        if (await centerOf(ctx.meter.ev, '.more-row', 'Entities')) await escape(ctx.tab); // the menu itself
+        if (await centerOf(ctx.meter.ev, '.tools-sheet')) await escape(ctx.tab); // the Tools sheet itself
         await sleep(200);
       }
     });
@@ -201,7 +211,7 @@ export const SCENARIOS = {
     await ctx.load({ tier: tierOf(ctx) });
     const before = await stats(ctx);
     const entered = await ctx.meter.measure(async () => {
-      await openRow(ctx, 'Walk through');
+      await openRow(ctx, 'Walk');
       await sleep(4000);
     });
     const inside = await scene(ctx);
@@ -217,7 +227,7 @@ export const SCENARIOS = {
     await ctx.load({ tier: tierOf(ctx) });
     const before = await stats(ctx);
     const on = await ctx.meter.measure(async () => {
-      await openRow(ctx, 'History replay');
+      await openRow(ctx, 'History');
       await sleep(4000);
     });
     const off = await ctx.meter.measure(async () => {

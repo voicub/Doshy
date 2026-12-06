@@ -4,7 +4,7 @@ When nobody has touched the screen for a while, Doshy can show a calm slideshow 
 
 ## Turn it on
 
-**Display** (in the menu) > **Wall display** > **On**. Everything is saved on this device only.
+**Display** (Tools > Manage) > **Wall display** > **On**. Everything is saved on this device only.
 
 | Setting | What it does |
 | --- | --- |

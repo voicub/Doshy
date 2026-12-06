@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { VIEWS } from '@/features/plans/domain/plan-view-state.model';
 import { useStore } from '@/features/plans/application/plans.store';
 import { findLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
-import { TOOLS } from './dock';
+import { PLAN_TOOLS } from '@/features/plan-editor/application/plan-tools.constants';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import {
   cycleTime,
@@ -76,7 +76,8 @@ export default function useHotkeys(h: Handlers) {
         catalog();
       } else if (k === 'b' && (s.view === 'plan' || s.view === 'furniture'))
         s.setTool(s.tool === 'paint' ? 'select' : 'paint');
-      else if (s.view === 'plan' && /^[1-9]$/.test(e.key)) s.setTool(TOOLS[Number(e.key) - 1].tool);
+      else if (s.view === 'plan' && /^[1-9]$/.test(e.key))
+        s.setTool(PLAN_TOOLS[Number(e.key) - 1].tool);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

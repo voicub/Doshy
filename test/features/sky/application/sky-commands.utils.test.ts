@@ -7,13 +7,9 @@ const sky = vi.hoisted(() => ({
   setSeasonMode: vi.fn(),
   setHolidayMode: vi.fn(),
 }));
-const show = vi.hoisted(() => vi.fn());
 const setTimeChoice = vi.hoisted(() => vi.fn());
 vi.mock('@/features/sky/application/sky-settings.store', () => ({
   useSkySettings: { getState: () => sky },
-}));
-vi.mock('@/features/sky/application/sky-chart-ui.store', () => ({
-  useSkyChartUi: { getState: () => ({ show }) },
 }));
 vi.mock('@/features/sky/application/sky-controls.utils', () => ({
   TIME_CHOICES: ['auto', 'dawn', 'noon'],
@@ -29,10 +25,10 @@ const ctx = (over: Partial<PaletteContext>) =>
 describe('the sky commands of the palette', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('has the sky block then the night sky block', () => {
+  it('has one sky block', () => {
     const blocks = skyCommandProvider.blocks(ctx({}));
 
-    expect(blocks.map((b) => b.slot)).toEqual([COMMAND_SLOT.sky, COMMAND_SLOT.nightSky]);
+    expect(blocks.map((b) => b.slot)).toEqual([COMMAND_SLOT.sky]);
     const ids = blocks[0].rows.map((r) => r.id);
     expect(ids.slice(0, 5)).toEqual([
       'act:time:auto',
@@ -43,7 +39,6 @@ describe('the sky commands of the palette', () => {
     ]);
     expect(ids).toContain('act:season:auto');
     expect(ids).toContain('act:holiday:none');
-    expect(blocks[1].rows.map((r) => r.id)).toEqual(['act:night-sky']);
   });
 
   it('marks the current time and weather', () => {
@@ -65,19 +60,17 @@ describe('the sky commands of the palette', () => {
   });
 
   it('running a row calls its setter', () => {
-    const [blockSky, blockNight] = skyCommandProvider.blocks(ctx({}));
+    const [blockSky] = skyCommandProvider.blocks(ctx({}));
     const run = (id: string) => blockSky.rows.find((r) => r.id === id)?.run();
 
     run('act:time:dawn');
     run('act:weather:rain');
     run('act:season:auto');
     run('act:holiday:none');
-    blockNight.rows[0].run();
 
     expect(setTimeChoice).toHaveBeenCalledWith('dawn');
     expect(sky.setWeatherMode).toHaveBeenCalledWith('rain');
     expect(sky.setSeasonMode).toHaveBeenCalledWith('auto');
     expect(sky.setHolidayMode).toHaveBeenCalledWith('none');
-    expect(show).toHaveBeenCalledTimes(1);
   });
 });

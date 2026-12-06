@@ -1,6 +1,6 @@
 # Garden lines
 
-The **Garden lines** tool (Plan mode, dock; also the command palette and the "Roads, paths and fences" fold at the top of the Furniture catalog) draws roads, walkways, fences and lamp lines with one gesture: pick a kind, click points on the plan (a finger places a point when it lifts), double-click, Enter, Esc or the edit strip's **Done** finishes. The tool then returns to Select with the new thing selected, and the whole line is one undo step.
+The **Garden lines** tool (Plan mode, Tools sheet; also the command palette and the "Roads, paths and fences" fold at the top of the Furniture catalog) draws roads, walkways, fences and lamp lines with one gesture: pick a kind, click points on the plan (a finger places a point when it lifts), double-click, Enter, Esc or the edit strip's **Done** finishes. The tool then returns to Select with the new thing selected, and the whole line is one undo step.
 
 What a line becomes depends on its family. Nothing new is stored beyond optional fields, so plans saved earlier load unchanged.
 

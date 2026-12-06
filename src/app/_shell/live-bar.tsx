@@ -78,7 +78,7 @@ function PeopleRow({ persons }: { persons: HouseLive['persons'] }) {
 
 /** Whole-flat live HUD: power with a 5-minute trace, indoor / outside climate, people, and a tile per room that has sensors. `sheet`: the compact layout's "house now" card (always open, closed with its X). */
 export default function LiveBar({ sheet }: { sheet?: () => void } = {}) {
-  // collapsed by default on narrow (tablet portrait / phone) screens, where it would cover the scene and the dock
+  // collapsed by default on narrow (tablet portrait / phone) screens, where it would cover the scene and the mode bar
   const [openState, setOpen] = useState(
     () => typeof window === 'undefined' || window.matchMedia('(min-width: 901px)').matches,
   );

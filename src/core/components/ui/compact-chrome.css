@@ -248,55 +248,7 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
   }
 }
 
-/* ---------- bottom mode bar ---------- */
-.chrome .cdock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: var(--z-bar);
-  height: var(--dock-h);
-  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
-    env(safe-area-inset-left, 0px);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  border-width: 1px 0 0;
-  border-radius: 0;
-  background: var(--panel);
-}
-.cd-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 44px;
-  min-height: 56px;
-  color: var(--muted);
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition:
-    color 0.15s,
-    background 0.15s;
-}
-.cd-btn svg {
-  width: 24px;
-  height: 24px;
-}
-.cd-btn[aria-pressed='true'],
-.cd-btn[aria-expanded='true'] {
-  color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 0 2px 0 var(--accent);
-}
-html[data-vp='small'] .cd-btn {
-  flex-direction: row;
-  gap: 10px;
-}
-html[data-kbd-open='1'] :is(.cdock, .rail) {
-  display: none;
-}
+/* ---------- bottom mode bar: src/app/_shell/mode-bar.css ---------- */
 
 /* ---------- sheets: a side sheet in landscape, a bottom sheet in portrait ---------- */
 .csheet-scrim {
@@ -396,19 +348,7 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
-/* menu rows */
-.cm-sec {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.cm-sec + .cm-sec {
-  padding-top: 14px;
-  border-top: 1px solid var(--accent-line);
-}
-.cm-title {
-  color: var(--accent);
-}
+/* rows of the Scene and sky view of the Tools sheet */
 .more-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -466,13 +406,6 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.more-sep {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin: 2px 0;
-  border: 0;
-  border-top: 1px solid var(--accent-line);
 }
 .cm-group {
   display: flex;
@@ -787,7 +720,7 @@ html:not([data-vp='regular']) .gp-notice p,
 html:not([data-vp='regular']) .inbox-toast-main span {
   font-size: 13px;
 }
-html:not([data-vp='regular']) .chrome .dock-hint {
+html:not([data-vp='regular']) .chrome .mode-hint {
   bottom: calc(var(--dock-h) + var(--tools-h, 0px) + 8px);
   max-width: calc(100% - 16px);
   font-size: 13px;
@@ -877,15 +810,9 @@ html:not([data-vp='regular']) .sc-grid {
 }
 
 /* ---------- a wall display ---------- */
-html[data-kiosk='1'] [data-dev] {
-  display: none !important;
-}
 html[data-kiosk='1'][data-coarse='1'],
 html[data-kiosk='1'][data-coarse='1'] * {
   cursor: none !important;
-}
-html[data-kiosk='1'] .app .dock-hint:not(.err) {
-  display: none;
 }
 
 /* ---------- finger-sized controls inside the live panels ---------- */

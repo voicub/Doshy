@@ -58,7 +58,7 @@
   flex: none;
 }
 
-/* compact screens: the chip sits just under the top strip, the toast above the dock; finger-sized buttons, text of 12 px or more */
+/* compact screens: the chip sits just under the top strip, the toast above the mode bar; finger-sized buttons, text of 12 px or more */
 html:not([data-vp='regular']) .ofl-chip {
   top: calc(var(--strip-h) + 6px);
   font-size: 12px;

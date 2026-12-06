@@ -84,7 +84,7 @@ Any page that can show a web page (an `iframe`, Home Assistant's Webpage card, a
 
 | Parameter | Meaning |
 |---|---|
-| `embed=1` | Required, spelled exactly like this. Shows only the 3D scene: no panels, menu, dock, brand, toasts, alert banner or keyboard help. Being inside a frame is not enough. |
+| `embed=1` | Required, spelled exactly like this. Shows only the 3D scene: no panels, mode bar, brand, toasts, alert banner or keyboard help. Being inside a frame is not enough. |
 | `plan=<id>` | The plan to show. Without it, the home plan (not the plan this browser last used). |
 | `view=overview` or `view=room:<name>` | The whole plan (default) or one room, matched by name without regard to case. |
 | `interactive=1` | Taps switch devices. Without it the 3D view takes no pointer or touch input at all, so the page behind it keeps scrolling. |

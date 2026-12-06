@@ -6,7 +6,7 @@ Three features that turn the model into something you can talk to. Everything th
 
 A scene is a named set of device targets over the devices linked in the **active plan**: "Movie night" dims the living room, closes the curtains, turns the TV on.
 
-- **Open**: the Scenes button in the Live dock (and the compact menu), or the palette (`Scenes...`, `Run scene: <name>`).
+- **Open**: the Scenes pin in the mode bar (also in the Tools sheet, Control group), or the palette (`Scenes...`, `Run scene: <name>`).
 - **Make one**: pick a template (Movie night, Good morning, Away, Bedtime, Dinner, Cleaning, Party, Guests) or a blank scene. The editor lists the plan's lights, curtains, TVs and speakers, thermostats, fans and plugs by room. Each gets big buttons (Leave / Off / On, Close / Part / Open, Set) and sliders (brightness, warm to cool, colour swatches, opening, volume, temperature). **Try it** runs the draft now, **Save** keeps it.
 - **Running** shows a toast ("Movie night is on", or which devices did not answer). **Restore previous** puts every touched device back as it was just before (lights, covers, thermostat setpoint, plugs; a TV goes back to off or on, not to the programme it was playing). Scenes or scripts started by a scene cannot be undone.
 - **On room cards**: under "Show this scene on room cards" a scene can be pinned to rooms; the room's device sheet then has a button for it.

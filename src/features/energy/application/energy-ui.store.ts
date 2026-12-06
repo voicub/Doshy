@@ -11,7 +11,7 @@ type EnergyUi = {
   clearSetup: () => void;
 };
 
-/** Whether the live Energy panel is open (the Dock button and the N key toggle it; the dashboard closes it on a mode change). */
+/** Whether the live Energy panel is open (the Energy tool and the N key toggle it; the dashboard closes it on a mode change). */
 export const useEnergyUi = create<EnergyUi>()((set) => ({
   open: false,
   setup: false,

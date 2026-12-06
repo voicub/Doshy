@@ -65,3 +65,4 @@ export const HomeHealthPanel = dynamic(
 );
 export const AdvisorPanel = dynamic(() => import('@/features/advisor/presentation/advisor-panel'));
 export const TwinPanel = dynamic(() => import('./twin-host'));
+export const ToolsSheet = dynamic(() => import('./tools-sheet'));

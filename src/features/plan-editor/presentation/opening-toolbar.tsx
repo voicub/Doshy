@@ -21,7 +21,7 @@ function fit(d: OpeningSize): OpeningSize {
   };
 }
 
-/** Look and size of the next door or window the user places: shown above the dock while the Door or Window tool is active. On compact screens it is one row that scrolls sideways, with colour, glass and exact sizes behind one chip. */
+/** Look and size of the next door or window the user places: shown above the mode bar while the Door or Window tool is active. On compact screens it is one row that scrolls sideways, with colour, glass and exact sizes behind one chip. */
 export default function OpeningToolbar() {
   const tool = useStore((s) => s.tool);
   const defaults = useStore((s) => s.openingDefaults);

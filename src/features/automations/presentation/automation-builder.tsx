@@ -253,7 +253,7 @@ export function AutomationBuilder({
             </label>
           ) : (
             <p className="field-note warn">
-              Make a scene first (Scenes in the dock), then it can run by itself.
+              Make a scene first (Scenes in Tools), then it can run by itself.
             </p>
           )}
           <label className="am-field">

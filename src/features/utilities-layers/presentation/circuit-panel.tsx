@@ -55,7 +55,7 @@ export default function CircuitPanel() {
   if (!rows.length && !suggestions.length)
     return (
       <p className="ul-note">
-        No circuits yet. In Plan mode pick Circuits in the dock, add a circuit and tap the sockets
+        No circuits yet. In Plan mode pick Circuits in the Edit group of Tools or the edit strip, add a circuit and tap the sockets
         and lights it feeds.
       </p>
     );

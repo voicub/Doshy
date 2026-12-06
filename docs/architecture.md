@@ -64,7 +64,7 @@ All of it is an error (`arch/imports`), in `src`, `test` and the scripts the rul
 
 ## The shell and slots (`src/app/_shell`)
 
-The shell is the one place that imports every feature's presentation and application entries; no feature ever imports it. It holds the composition components (`dashboard.tsx` with `dashboard-panels.tsx`, `use-left-panel.ts`, `use-device-cards.ts`, `use-dashboard-effects.ts`, `lazy-panels.tsx`, `inspector.tsx`; `scene-3d.tsx` and `item-mesh.tsx`; `dock*.tsx`, `compact-strip.tsx`, `compact-menu.tsx`, `brand.tsx`, `compass-hud.tsx`; `app-root.tsx`, `embed-dashboard.tsx`, `mobile-viewer.tsx` with `mobile-panels.tsx`, `guest-page.tsx` with `guest-scene.tsx`, `command-providers.registry.ts`) and the root effects the layout mounts (`theme-class.tsx`, `viewport-class.tsx`, `crash-screen.tsx`, `open-room.tsx`). Each feature exposes one presentation entry (a Panel, Host or scene part) that the shell mounts. `src/app/layout.tsx`, `page.tsx`, `error.tsx`, `global-error.tsx` and `manifest.ts` stay thin Next entries that mount shell components.
+The shell is the one place that imports every feature's presentation and application entries; no feature ever imports it. It holds the composition components (`dashboard.tsx` with `dashboard-panels.tsx`, `use-left-panel.ts`, `use-device-cards.ts`, `use-dashboard-effects.ts`, `lazy-panels.tsx`, `inspector.tsx`; `scene-3d.tsx` and `item-mesh.tsx`; `mode-bar.tsx` with `tools-sheet.tsx`, `tools-grid.tsx`, `tool-tile.tsx` and `tools.registry.ts` (the mode bar and the Tools sheet, fed by the `tools` feature: [tools.md](tools.md)), `compact-strip.tsx`, `brand.tsx`, `compass-hud.tsx`; `app-root.tsx`, `embed-dashboard.tsx`, `mobile-viewer.tsx` with `mobile-panels.tsx`, `guest-page.tsx` with `guest-scene.tsx`, `command-providers.registry.ts`) and the root effects the layout mounts (`theme-class.tsx`, `viewport-class.tsx`, `crash-screen.tsx`, `open-room.tsx`). Each feature exposes one presentation entry (a Panel, Host or scene part) that the shell mounts. `src/app/layout.tsx`, `page.tsx`, `error.tsx`, `global-error.tsx` and `manifest.ts` stay thin Next entries that mount shell components.
 
 When a feature needs a piece of another feature, the shell hands it in (a slot) instead of the feature reaching for it:
 
@@ -225,55 +225,64 @@ Tooling notes: `typescript` in `package.json` is the JavaScript API build (`@typ
 <!-- STATUS:BEGIN -->
 | feature | files | lines | what |
 |---|---|---|---|
-| advisor | 44 | 3846 | The energy advisor: prices, forecast, reminders. |
-| alerts | 31 | 2630 | Alarm focus, banners and beeps. |
+| advisor | 44 | 3847 | The energy advisor: prices, forecast, reminders. |
+| alerts | 32 | 2646 | Alarm focus, banners and beeps. |
 | ambient | 21 | 3541 | Ambient life: vacuum map and drive, pets, critters, smoke. |
-| anomaly | 28 | 2544 | Home health: unusual behaviour found in history. |
-| appliances | 53 | 5353 | Appliance cards: curtains, laundry (washdata), pressure. |
-| arrival | 11 | 2399 | The arrival scene: lights and sounds when you come home. |
-| assist | 18 | 1129 | Assist voice and text conversation. |
-| automations | 23 | 2192 | Creating Home Assistant automations from the plan. |
-| calendar | 25 | 2908 | The calendar panel and its events. |
-| cars | 66 | 16338 | Procedural cars: designs, builder, models, paint, energy ring. |
-| catalog | 90 | 30220 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
-| commands | 18 | 1896 | The command box and the command palette. |
-| core | 153 | 11627 | Cross-cutting services, libs and UI primitives (src/core). |
-| daylight | 16 | 2458 | Daylight study: sun path, rays, preview. |
-| devices | 96 | 11170 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
-| energy | 29 | 3266 | Energy flow, energy insights and sources. |
-| floor-photo | 23 | 1938 | Making a floor from a photo. |
+| anomaly | 28 | 2545 | Home health: unusual behaviour found in history. |
+| appliances | 54 | 5379 | Appliance cards: curtains, laundry (washdata), pressure. |
+| arrival | 11 | 2400 | The arrival scene: lights and sounds when you come home. |
+| assist | 18 | 1134 | Assist voice and text conversation. |
+| automations | 23 | 2199 | Creating Home Assistant automations from the plan. |
+| calendar | 26 | 2922 | The calendar panel and its events. |
+| cars | 66 | 16346 | Procedural cars: designs, builder, models, paint, energy ring. |
+| catalog | 173 | 41617 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
+| commands | 20 | 1954 | The command box and the command palette. |
+| core | 165 | 12245 | Cross-cutting services, libs and UI primitives (src/core). |
+| daylight | 19 | 2899 | Daylight study: sun path, rays, preview. |
+| devices | 98 | 11280 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
+| energy | 30 | 3290 | Energy flow, energy insights and sources. |
+| floor-import | 38 | 4174 | Floor plan import: DXF, SVG, GeoJSON and RoomPlan drawings, preview, snapping and north. |
+| floor-photo | 23 | 1942 | Making a floor from a photo. |
 | garden | 45 | 9829 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
-| guests | 44 | 2700 | Guest links, guest view and the guest API. |
-| homes | 21 | 1338 | Several Home Assistant homes: connections, home switcher, home names. |
-| live | 37 | 5228 | The Live view: layers, live bar, live data, heat map, statistics. |
-| maintenance | 23 | 2312 | Maintenance board and reminders. |
+| guests | 44 | 2724 | Guest links, guest view and the guest API. |
+| homes | 21 | 1340 | Several Home Assistant homes: connections, home switcher, home names. |
+| live | 38 | 5257 | The Live view: layers, live bar, live data, heat map, statistics. |
+| lovelace | 265 | 38249 |  |
+| maintenance | 22 | 2275 | Maintenance board and reminders. |
 | map | 35 | 3999 | Zones and persons map. |
-| mdi-icons | 22 | 1513 | The Material Design icon library. |
+| mdi-icons | 22 | 1518 | The Material Design icon library. |
 | measure | 26 | 2136 | Measuring on the plan. |
-| mobile | 139 | 21547 | Mobile dashboards: model, cards, templates, viewer and configurator. |
-| models | 39 | 2439 | Imported 3D models: search, import, library, rank. |
-| offline | 12 | 523 | Offline worker, offline chip and cache. |
-| plan-editor | 176 | 19613 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
-| plans | 97 | 13562 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
-| polyhaven | 38 | 4896 | Poly Haven: HDRI, materials and models. |
-| presence | 14 | 1558 | People as avatars on the plan. |
-| replay | 20 | 1630 | History replay and the timeline. |
-| routines | 32 | 2737 | The routine finder: habits found in history and their recipes. |
-| scene3d | 84 | 9391 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
-| scenes | 25 | 2487 | Scenes and the scene editor. |
-| sharing | 12 | 1357 | Sharing plans and packs: export, import, preview. |
-| shell | 53 | 8205 | Composition components where features meet (src/app/_shell). |
-| site | 124 | 12036 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
-| sky | 49 | 5846 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
+| mobile | 227 | 33880 | Mobile dashboards: model, cards, templates, viewer and configurator. |
+| models | 40 | 2453 | Imported 3D models: search, import, library, rank. |
+| occupancy | 19 | 1784 | Who is where: fused presence, radar and phone signals, figures, privacy and radar calibration. |
+| offline | 12 | 528 | Offline worker, offline chip and cache. |
+| plan-editor | 187 | 20970 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
+| plans | 102 | 14127 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
+| polyhaven | 38 | 4905 | Poly Haven: HDRI, materials and models. |
+| presence | 13 | 1476 | People as avatars on the plan. |
+| replay | 22 | 1989 | History replay and the timeline. |
+| routines | 32 | 2739 | The routine finder: habits found in history and their recipes. |
+| scene3d | 89 | 9855 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
+| scenes | 26 | 2497 | Scenes and the scene editor. |
+| sharing | 13 | 1366 | Sharing plans and packs: export, import, preview. |
+| shell | 68 | 8663 | Composition components where features meet (src/app/_shell). |
+| site | 124 | 12043 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
+| sky | 50 | 5854 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
 | snapshots | 12 | 1354 | Snapshots, images and turntable video. |
-| trace | 39 | 2613 | Tracing a floor plan from an image. |
-| utilities | 17 | 2504 | Utility lines (water, power, gas) and shut-off safety. |
+| standing-desk | 15 | 1031 |  |
+| thermal | 38 | 4614 |  |
+| time-machine | 43 | 2929 | The overlay layer registry, the history series and event feed, the layers panel. |
+| tools | 8 | 340 | The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools. |
+| trace | 43 | 3268 | Tracing a floor plan from an image. |
+| twin-sync | 34 | 3832 |  |
+| utilities | 17 | 2519 | Utility lines (water, power, gas) and shut-off safety. |
+| utilities-layers | 30 | 3212 | The Electrical, Water, Network and Wi-Fi overlay layers: circuits, leak drill-down, cables and signal survey. |
 | vegetation | 46 | 11271 | Plants, trees, lawns, foliage atlases and the seasons. |
-| walkthrough | 18 | 2509 | Walking through the home in first person. |
+| walkthrough | 29 | 3377 | Walking through the home in first person. |
 | wall-display | 11 | 875 | Wall display, kiosk and embed shells. |
-| weather | 19 | 1681 | Forecast, wind, rain and the weather presentation. |
+| weather | 19 | 1685 | Forecast, wind, rain and the weather presentation. |
 
-Total: 2074 files in 47 areas.
+Total: 2814 files in 56 areas.
 <!-- STATUS:END -->
 
 ## Coverage
@@ -302,7 +311,7 @@ Total: 2074 files in 47 areas.
 ## Known backlog
 
 - **Features below 85% lines**: app 12.4 (route shells and shell components are out of scope, as in the reference), snapshots 39.4, weather 43.1, scene3d 72.7, devices 77.6, plan-editor 77.8, floor-photo 80.1, assist 81.9, commands 82.1, trace 82.6, mobile 83.2.
-- **Files over 300 lines**: 140 (a lint warning, `npm run lint:all 2>&1 | grep max-lines` lists them). Catalog 36, vegetation 13, garden 12, cars 11, mobile 10, devices 7, plans 7, shell 5, the rest 1 to 4 each. Many are data tables (catalog pieces, car designs, plant species); the logic files and components to split first are the largest ones (`plans.store.ts`, `advisor-panel.tsx`, `live-layers.tsx`, `dock-actions.tsx`). Split by responsibility when touching them, not mechanically.
+- **Files over 300 lines**: 140 (a lint warning, `npm run lint:all 2>&1 | grep max-lines` lists them). Catalog 36, vegetation 13, garden 12, cars 11, mobile 10, devices 7, plans 7, shell 5, the rest 1 to 4 each. Many are data tables (catalog pieces, car designs, plant species); the logic files and components to split first are the largest ones (`plans.store.ts`, `advisor-panel.tsx`, `live-layers.tsx`). Split by responsibility when touching them, not mechanically.
 - **Hook dependency warnings**: 58 `react-hooks/exhaustive-deps` (scene3d 20, shell 8, plan-editor 6, garden 5, site 5, vegetation 5, others fewer) and 14 `@next/next/no-img-element`. Review each when touching the file: fix the dependency list, or say why it is left out.
 - **No Zod.** The wire models keep their hand written validators and sanitisers on purpose: no new dependency, and they clamp and default instead of rejecting a saved plan. A schema library would change what an old plan loads as.
 - **`http.refuse` stays** for the routes that have no database scope (Home Assistant, site, icons, guests, models, polyhaven, sky): they need the same-origin check and the write rate limit but no `DbScope`.

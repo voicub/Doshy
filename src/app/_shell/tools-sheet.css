@@ -1,0 +1,240 @@
+/*
+ * The Tools sheet and its tiles. On the compact layouts the sheet is the `.csheet` of src/core/components/ui/compact-chrome.css (bottom sheet in portrait, side sheet in landscape);
+ * on the regular layout it is the popover `.tools-pop` above the mode bar. Tokens only (docs/design-system.md); tiles are 44px or taller on touch.
+ */
+.tools-pop {
+  position: absolute;
+  z-index: var(--z-sheet);
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* centred without a transform: the rise animation owns it */
+  bottom: calc(
+    var(--dock-bottom) + var(--dock-box) + var(--hud-gap) + env(safe-area-inset-bottom, 0px)
+  );
+  display: flex;
+  flex-direction: column;
+  width: min(640px, calc(100vw - 2 * var(--hud-edge)));
+  max-height: calc(
+    100% - var(--hud-top-stack) - var(--dock-box) - var(--dock-bottom) - 2 * var(--hud-gap)
+  );
+  background: rgb(var(--panel-rgb) / 0.97); /* the fill of the compact sheets: a popover full of small text over the scene needs it nearly opaque */
+  box-shadow: var(--elev-2);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  animation: rise var(--dur-2) var(--ease-out);
+}
+.tools-pop.brackets::after {
+  display: none;
+}
+.tools-pop:focus-visible {
+  outline: 0;
+}
+.tools-pop .csheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ts-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  color: var(--accent);
+}
+.ts-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.ts-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.ts-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  color: var(--muted);
+}
+.ts-search:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ts-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--hit);
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font: 400 var(--fs-md) / var(--lh-body) var(--sans);
+}
+.ts-chip {
+  flex: none;
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  color: var(--text);
+  font: 500 var(--fs-sm) / 1 var(--mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.ts-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ts-note,
+.ts-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+}
+.ts-note:empty {
+  display: none;
+}
+.ts-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ts-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.ts-head .label {
+  color: var(--accent);
+}
+.ts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--sp-2);
+}
+.ts-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: 72px;
+  padding: var(--sp-2);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: rgb(var(--fg-rgb) / 0.03);
+  color: var(--text);
+  font: 500 var(--fs-md) / var(--lh-tight) var(--sans);
+  text-align: center;
+  transition:
+    color var(--dur-1),
+    background var(--dur-1),
+    border-color var(--dur-1);
+}
+.ts-tile svg {
+  color: var(--muted);
+}
+.ts-tile:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ts-tile.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ts-tile.on svg {
+  color: var(--accent);
+}
+.ts-tile:disabled {
+  opacity: 0.35;
+}
+.ts-tile.pinmode {
+  border-style: dashed;
+}
+.ts-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ts-star {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-1);
+  color: var(--warn);
+}
+.ts-tile .ts-star {
+  color: var(--warn);
+}
+.ts-badge {
+  position: absolute;
+  top: var(--sp-1);
+  left: var(--sp-1);
+  min-width: var(--sp-4);
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--bg);
+  font: 600 var(--fs-xs) / var(--sp-4) var(--mono);
+}
+.ts-key {
+  position: absolute;
+  bottom: var(--sp-1);
+  right: var(--sp-1);
+  color: var(--muted);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+}
+/* keyboard keys mean nothing without a keyboard */
+@media (pointer: coarse) {
+  .ts-key {
+    display: none;
+  }
+}
+.ts-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+/* a group with no visible tile (every tool of it needs a TV, say) leaves no heading behind */
+.ts-sec:not(:has(.ts-tile)):not(:has(.ts-empty)) {
+  display: none;
+}
+
+/* compact layouts: three columns on a phone, more on a landscape panel; tighter, so the whole sheet is about one and a half screens on a phone (docs/ux-redesign-progress.md) */
+html:not([data-vp='regular']) .tools-sheet .ts-body {
+  gap: var(--sp-2);
+}
+html:not([data-vp='regular']) .ts-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+html:not([data-vp='regular'])[data-orient='landscape'] .ts-grid {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+html:not([data-vp='regular']) .ts-sec {
+  gap: var(--sp-1);
+}
+html:not([data-vp='regular']) .ts-tile {
+  min-height: calc(var(--hit) + var(--sp-4));
+  padding: var(--sp-1);
+  font-size: var(--fs-sm);
+}
+html:not([data-vp='regular']) .tools-sheet .csheet-body {
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
+}
+
+/* regular layout: a tap outside the popover closes it (the compact layouts use `.csheet-scrim` of compact-chrome.css); the bar and the popover sit above it */
+.tools-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-bar) - 1);
+}

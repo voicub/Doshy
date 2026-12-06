@@ -1173,7 +1173,7 @@ html[data-saver] .tip-pop {
 }
 
 /* ===== Touch layer (tablets / touchscreens) ===== */
-.app :where(button, [role='button'], .seg, .dock, .rail, .hud-head, .eb-head, .level-chip) {
+.app :where(button, [role='button'], .seg, .mode-bar, .rail, .hud-head, .eb-head, .level-chip) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -1260,7 +1260,7 @@ html[data-saver] .tip-pop {
     position: absolute;
     inset: -11px -6px;
   }
-  /* keyboard hints mean nothing without a keyboard; tapping a dock icon shows its label (src/core/components/ui/tip-layer.tsx) */
+  /* keyboard hints mean nothing without a keyboard; tapping a mode bar icon shows its label (src/core/components/ui/tip-layer.tsx) */
   .kbd[aria-hidden='true'],
   .kbd[aria-hidden] {
     display: none;

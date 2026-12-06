@@ -1,4 +1,4 @@
-/* Floating toolbar above the dock while an opening is selected */
+/* Floating toolbar above the mode bar while an opening is selected */
 .opening-toolbar {
   position: absolute;
   left: 50%;

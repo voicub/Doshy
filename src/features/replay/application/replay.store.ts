@@ -268,7 +268,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
   };
 });
 
-/** The dock button, the palette command and the hotkey: open the time bar, or close it (which also leaves any replay). */
+/** The History tool, the palette command and the hotkey: open the time bar, or close it (which also leaves any replay). */
 export function toggleReplay() {
   const s = useReplay.getState();
   if (s.open) s.close();

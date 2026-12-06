@@ -1,4 +1,4 @@
-/* Media panel (MediaPanel.tsx), mini player (MiniPlayer.tsx) and the dock equaliser */
+/* Media panel (MediaPanel.tsx), mini player (MiniPlayer.tsx) and the mode bar equaliser */
 .hud.mp {
   position: absolute;
   z-index: var(--z-panel);
@@ -325,7 +325,7 @@
   white-space: nowrap;
 }
 
-/* mini player: placed by the .hud-bottom slot (hudSlots.css), the closest piece to the dock */
+/* mini player: placed by the .hud-bottom slot (hudSlots.css), the closest piece to the mode bar */
 .mini {
   position: relative;
   z-index: var(--z-hud-host);

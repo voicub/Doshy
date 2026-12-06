@@ -4,7 +4,7 @@ A list of the upkeep your home needs. It has two kinds of items: **your own recu
 
 ## Using it
 
-- **Open**: the wrench button in the dock ("Maintenance", with "· N due" when something is due), or the command palette entry "Maintenance". A wrench dot on the 3D model opens the board on that item.
+- **Open**: Maintenance in the Tools sheet (Insight group, wrench icon; "Maintenance", with "· N due" when something is due), or the command palette entry "Maintenance". A wrench dot on the 3D model opens the board on that item.
 - **Sections**: "Due now", "Soon · next 14 days", "Later" and "Healthy". Your tasks come first inside a section, most overdue first; automatic items follow, lowest level first. A **Room** filter above the list narrows it ("All rooms", "No room / whole home", or one room).
 - **Add task** opens the editor. "Start with a template" fills name, icon and interval in one tap. Fields: Task name (80 characters), Repeat every + Interval (days, weeks, months or years), Next due, Last done, Room, Item on the model, Icon, Notes (400 characters). Choosing an item also fills the room when it is empty.
 - **Each card** shows what it is, the room ("Whole home" if none), "Yours" or "Automatic", and words like "Overdue 3 days", "Due tomorrow", "Due in 5 days", "Due in about 3 months". Buttons: **Done**, **Snooze 1 day**, **Snooze 1 week**, **Edit**, **Delete** (yours) or **Hide** (automatic), and **Show on the model** when the item has a furniture piece or room.

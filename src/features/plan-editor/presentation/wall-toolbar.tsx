@@ -20,7 +20,7 @@ function Swatch({ id }: { id: WallStyle }) {
   );
 }
 
-/** What the next wall is made of: a house wall, or a fence, garden wall or hedge. Shown above the dock while the Wall tool is active. */
+/** What the next wall is made of: a house wall, or a fence, garden wall or hedge. Shown above the mode bar while the Wall tool is active. */
 export default function WallToolbar() {
   const chosen = useWallUi((s) => s.style);
   const choose = useWallUi((s) => s.setStyle);

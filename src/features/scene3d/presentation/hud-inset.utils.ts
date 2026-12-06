@@ -32,7 +32,7 @@ export function hudInset(width: number, height: number): Inset {
   cover('.rd-dock', (r) => (column(r) ? 'right' : 'bottom')); // the device list: a column at the right on a wide screen, a sheet over the bottom on a narrow one
   cover('.rail', (r) => (column(r) ? 'left' : 'bottom')); // the room strip: a column down the left edge, or a row of chips over the bottom when upright
   cover('.room-bar, .cstrip', () => 'top'); // the bar naming the room, and the compact top strip
-  cover('.cdock, .dock', () => 'bottom'); // the mode bar
+  cover('.mode-bar', () => 'bottom'); // the mode bar
   const share = (a: number, b: number, size: number): [number, number] => {
     const k = Math.min(1, (size * MAX_COVER) / Math.max(1, a + b));
     return [a * k, b * k];

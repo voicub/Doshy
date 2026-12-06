@@ -91,7 +91,7 @@ function AreaBody() {
   );
 }
 
-/** Options of the Measure tool, above the dock while it is active: what to measure, its numbers, and the two always-on labels. */
+/** Options of the Measure tool, above the mode bar while it is active: what to measure, its numbers, and the two always-on labels. */
 export default function MeasureBar() {
   const mode = useMeasureUi((s) => s.mode);
   const kept = useMeasureUi((s) => s.measures.length);

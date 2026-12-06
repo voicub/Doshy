@@ -4,7 +4,7 @@ The Advisor reads electricity prices, the sun forecast and the weather forecast 
 
 ## Using it
 
-1. Open **Advisor** from the Live dock, or the command palette (`Advisor`).
+1. Open **Advisor** from the Tools sheet (Control group), or the command palette (`Advisor`).
 2. If no source is set yet, the **Sources and preferences** section opens by itself. Pick where prices, solar and weather come from, then **Save**. The panel refreshes after saving.
 3. Read the cards. **Refresh** recalculates; "Updated HH:MM" shows when.
 4. Optional: tick **Show a Today card on the Live screen** (two best ideas, a button that opens the panel). The wall display has an "advisor" slide (up to four ideas) that asks for its own update once.

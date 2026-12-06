@@ -47,7 +47,7 @@ function useHint(view: 'furniture' | 'ha'): string {
   if (gesture?.mode === 'elev')
     return 'Release to set  /  sticks to 0.45 / 0.75 / 0.90 / 1.50 / 1.85 m  /  Alt = free';
   if (pass)
-    return 'Pick through is on: a click selects what lies behind the piece under the pointer  /  turn it off in the dock';
+    return 'Pick through is on: a click selects what lies behind the piece under the pointer  /  turn it off with Pick through in Tools';
   if (sel)
     return 'Drag to move  /  ring turns  /  arrow lifts  /  Tab next piece  /  Alt-click lists what is here  /  R rotates  /  Del removes';
   return 'Click a piece to select  /  drag it across the floor  /  click again for the one behind  /  drag from the catalog to place';

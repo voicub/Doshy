@@ -6,13 +6,6 @@ import { useShareUi } from './share-ui.store';
 
 const ENTRIES: { id: string; page: SharePage; label: string; hay: string; meta: string }[] = [
   {
-    id: 'share',
-    page: 'menu',
-    label: 'Share...',
-    hay: 'Share picture snapshot video link guest pieces pack',
-    meta: 'Picture, video, link, pieces',
-  },
-  {
     id: 'snapshot',
     page: 'snapshot',
     label: 'Take a picture of the 3D view...',
@@ -42,7 +35,7 @@ const ENTRIES: { id: string; page: SharePage; label: string; hay: string; meta: 
   },
 ];
 
-/** The palette entries of the Share dialog: one for the list, one for each thing it can do. */
+/** The palette entries of the Share dialog: one for each thing it can do (the Share menu is a registered tool). */
 export function shareCommands(): Cmd[] {
   return ENTRIES.map((e): Cmd => ({
     id: `act:${e.id}`,

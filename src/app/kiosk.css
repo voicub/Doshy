@@ -94,7 +94,7 @@ html[data-saver] .chrome {
 }
 
 /* No hover on a touch screen: a tapped control would stay "hovered" until the next tap elsewhere, which reads as selected. These put the shared controls from globals.css back to their resting look
-   (the values mirror the base rules there; pressed / active / lit states are left alone). The hover-only dock labels already show on press (src/core/components/ui/tip-layer.tsx). Panel-specific hover rules belong to their panels. */
+   (the values mirror the base rules there; pressed / active / lit states are left alone). The hover-only mode bar labels already show on press (src/core/components/ui/tip-layer.tsx). Panel-specific hover rules belong to their panels. */
 @media (hover: none) {
   .seg button:not([aria-pressed='true']):hover,
   .tab:not(.active):hover {

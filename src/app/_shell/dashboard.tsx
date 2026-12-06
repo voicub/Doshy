@@ -21,7 +21,13 @@ import GraphicsNotice from '@/core/components/ui/graphics-notice';
 import CompassHud from './compass-hud';
 import WashWatch from '@/features/appliances/presentation/wash-watch';
 import { washdataOf } from '@/features/appliances/domain/washdata.utils';
-import Dock from './dock';
+import ModeBar from './mode-bar';
+import ModeHint from './mode-hint';
+import './tools.registry';
+import { ToolHostContext } from './tool-shell.context';
+import { toolShellOf } from './use-tool-shell';
+import { runTool } from '@/features/tools/application/run-tool.utils';
+import { toolById } from '@/features/tools/application/tool-registry.store';
 import SyncStatus from '@/features/plans/presentation/sync-status';
 import OfflineClient from '@/features/offline/presentation/offline-client';
 import UpdateToast from '@/features/offline/presentation/update-toast';
@@ -82,6 +88,7 @@ import {
   PeopleSheet,
   OccupancySheet,
   StatsPanel,
+  ToolsSheet,
 } from './lazy-panels';
 import { EventTimelinePanel, Timeline } from './lazy-panels';
 import { AskAssist } from './ask-assist';
@@ -128,7 +135,8 @@ export default function Dashboard() {
   const tool = useStore((s) => s.tool);
   const live = view === 'live';
   const compact = useVp().vp !== 'regular'; // tiny and small screens: top strip + bottom mode bar + menu sheet, one panel at a time
-  const menu = useChromeUi((s) => s.menu);
+  const tools = useChromeUi((s) => s.tools);
+  const toolsScene = useChromeUi((s) => s.tools && s.toolsView === 'scene');
   const house = useChromeUi((s) => s.house);
   const plansSheet = useChromeUi((s) => s.plans);
   const multiLevel = useStore((s) => levelsOf(s.plan).length > 1);
@@ -151,21 +159,7 @@ export default function Dashboard() {
   const mobileConfig = useMobileConfigUi((s) => s.intent !== null);
 
   const lp = useLeftPanel(setCatalog);
-  const {
-    left,
-    setLeft,
-    browser,
-    climate,
-    plex,
-    building,
-    newPlan,
-    data,
-    graphics,
-    site,
-    plans,
-    openClimate,
-    openGraphics,
-  } = lp;
+  const { left, setLeft, browser, climate, openClimate, openGraphics } = lp;
   usePlanEffects();
   useSiteSession();
   const cards = useDeviceCards(openClimate, lp.openPlex);
@@ -200,7 +194,7 @@ export default function Dashboard() {
   useReplayEffects(live, palette || help);
 
   const open = openPanels({
-    menu,
+    tools,
     house,
     plans: plansSheet,
     live,
@@ -222,7 +216,7 @@ export default function Dashboard() {
     mobile: mobileConfig,
   });
   const closers: Record<PanelKey, () => void> = {
-    menu: () => useChromeUi.getState().setMenu(false),
+    tools: () => useChromeUi.getState().setTools(false),
     house: () => useChromeUi.getState().setHouse(false),
     plans: () => useChromeUi.getState().setPlans(false),
     stats: () => setStats(false),
@@ -244,7 +238,7 @@ export default function Dashboard() {
   };
   usePanelStack(open, closers, compact, palette || help);
 
-  /** Dock shows the TV button only when the plan has a TV linked to a TV entity. */
+  /** The Tools sheet shows the TV tool only when the plan has a TV linked to a TV entity. */
   const hasTv = useStore((s) =>
     s.plan.items.some((i) => i.entity && isTvIn(tvPick(s), s.states, i.entity)),
   );
@@ -262,6 +256,18 @@ export default function Dashboard() {
     setLeft(null);
     setCatalog((c) => !c);
   };
+  const shell = toolShellOf({
+    lp,
+    catalog,
+    setCatalog,
+    stats,
+    setStats,
+    palette,
+    setPalette,
+    help,
+    setHelp,
+    scene: toolsScene,
+  });
 
   return (
     <div
@@ -284,170 +290,151 @@ export default function Dashboard() {
       </main>
       <Atmosphere view={view} />
 
-      <div className="chrome">
-        {haError && (
-          <div className="banner" role="alert">
-            {homeLabel ? `${homeLabel} is offline` : 'Home Assistant unreachable'}
-            <span>
-              {plainError(haError)}
-              {entities > 0 ? ' Showing the last known state.' : ''}
-            </span>
+      {/* the provider sits inside the chrome only: a context above the 3D canvas is bridged into it and would re-render the scene on every dashboard render */}
+      <ToolHostContext.Provider value={{ shell, hasTv }}>
+        <div className="chrome">
+          {haError && (
+            <div className="banner" role="alert">
+              {homeLabel ? `${homeLabel} is offline` : 'Home Assistant unreachable'}
+              <span>
+                {plainError(haError)}
+                {entities > 0 ? ' Showing the last known state.' : ''}
+              </span>
+            </div>
+          )}
+          {!compact && <Brand status={status} entities={entities} onPlans={lp.openPlans} />}
+          <OfflineClient />
+          <LevelSwitcher />
+          {compact ? (
+            <CompactStrip status={status} lit={litCount} total={linked.length} live={live} />
+          ) : (
+            <TelemetryBar
+              lit={litCount}
+              total={linked.length}
+              climate={!!climate}
+              onClimate={lp.toggleClimate}
+            />
+          )}
+          {compact && (tools || plansSheet || (house && live)) && (
+            <div
+              className="csheet-scrim"
+              aria-hidden
+              onPointerDown={() =>
+                useChromeUi.setState({ tools: false, house: false, plans: false })
+              }
+            />
+          )}
+          {!compact && tools && (
+            <div
+              className="tools-scrim"
+              aria-hidden
+              onPointerDown={() => useChromeUi.getState().setTools(false)}
+            />
+          )}
+          <div className="hud-slot hud-left">
+            {live && !left && !(compact && open.size > 0) && <CompassHud />}
+            {(compact ? live && open.size === 0 : view !== 'plan' && !left && !catalog) && (
+              <RoomRail compact={!live} loading={status === 'loading'} />
+            )}
           </div>
-        )}
-        {!compact && <Brand status={status} entities={entities} onPlans={lp.openPlans} />}
-        <OfflineClient />
-        <LevelSwitcher />
-        {compact ? (
-          <CompactStrip status={status} lit={litCount} total={linked.length} live={live} />
-        ) : (
-          <TelemetryBar
-            lit={litCount}
-            total={linked.length}
-            climate={!!climate}
-            onClimate={lp.toggleClimate}
-          />
-        )}
-        {compact && (menu || plansSheet || (house && live)) && (
-          <div
-            className="csheet-scrim"
-            aria-hidden
-            onPointerDown={() => useChromeUi.setState({ menu: false, house: false, plans: false })}
-          />
-        )}
-        <div className="hud-slot hud-left">
-          {live && !left && !(compact && open.size > 0) && <CompassHud />}
-          {(compact ? live && open.size === 0 : view !== 'plan' && !left && !catalog) && (
-            <RoomRail compact={!live} loading={status === 'loading'} />
-          )}
-        </div>
-        <div className="hud-slot hud-bottom">
-          <SceneToast />
-          <GraphicsNotice onOpen={openGraphics} />
-          <UpdateToast />
-          {live && !compact && <LevelViewToggle />}
-          {live && !compact && (
-            <div className="layer-slot">
-              {replayOpen && <Timeline />}
-              <LayerLegends />
-              <div className="lp-bar">
-                <LayersMenu />
-                <TimeChip />
+          <div className="hud-slot hud-bottom">
+            <SceneToast />
+            <GraphicsNotice onOpen={openGraphics} />
+            <UpdateToast />
+            {live && !compact && <LevelViewToggle />}
+            {live && !compact && (
+              <div className="layer-slot">
+                {replayOpen && <Timeline />}
+                <LayerLegends />
+                <div className="lp-bar">
+                  <LayersMenu />
+                  <TimeChip />
+                </div>
+                <LiveLayerSwitch />
               </div>
-              <LiveLayerSwitch />
-            </div>
+            )}
+            {live && linked.length === 0 && status !== 'loading' && (
+              <p className="mode-hint hud">
+                Link furniture to Home Assistant lights in Link mode and they will glow here.
+              </p>
+            )}
+            {live && !compact && <MiniPlayer />}
+          </div>
+          <div className="hud-slot hud-right">
+            <InboxToast />
+            {live && !compact && rightEdgeFree && !isolated && <LiveBar />}
+            {live && !compact && rightEdgeFree && !isolated && <CalendarCard />}
+          </div>
+          {live && compact && house && (
+            <LiveBar sheet={() => useChromeUi.getState().setHouse(false)} />
           )}
-          {live && linked.length === 0 && status !== 'loading' && (
-            <p className="dock-hint hud">
-              Link furniture to Home Assistant lights in Link mode and they will glow here.
-            </p>
+          {live && compact && replayOpen && <Timeline />}
+          {view === 'furniture' && catalog && <CatalogDrawer onClose={() => setCatalog(false)} />}
+          <LeftPanels lp={lp} view={view} />
+          <ThermalHost />
+          {stats && live && <StatsPanel onClose={() => setStats(false)} />}
+          {eventsOpen && live && <EventTimelinePanel />}
+          {energy && live && <EnergyPanel onClose={() => useEnergyUi.getState().set(false)} />}
+          {inbox && <InboxPanel />}
+          {cal && <CalendarPanel />}
+          {live && <MediaPanel />}
+          <div className="hud-slot hud-top">
+            {live && !compact && !left && (
+              <div className="hh-chip-slot">
+                <HomeHealthChip />
+                <AdvisorToday />
+                <TwinHealthChip />
+              </div>
+            )}
+            <AlertBanner />
+            <SyncStatus />
+            <PlanNotices />
+            {live && <RoomIsolate />}
+          </div>
+          {people && <PeopleSheet />}
+          {whoIsWhere && <OccupancySheet />}
+          {compact && plansSheet && (
+            <PlanSheet onNew={() => lp.openPlans({ do: 'new' })} onManage={() => lp.openPlans()} />
           )}
-          {live && !compact && <MiniPlayer />}
+          <WashWatch />
+          <DeviceCardPanels cards={cards} isWasher={washDevice} openClimate={openClimate} />
+          {view === 'plan' && (tool === 'door' || tool === 'window') && <OpeningToolbar />}
+          {view === 'plan' && tool === 'pillar' && <PillarToolbar />}
+          {view === 'plan' && tool === 'wall' && <WallToolbar />}
+          {view === 'plan' && tool === 'ruler' && <MeasureBar />}
+          {view === 'plan' && tool === 'annotate' && <AnnotateBar />}
+          {view === 'plan' && tool === 'pipes' && <UtilityBar />}
+          {view === 'plan' && tool === 'circuits' && <CircuitBar />}
+          {view === 'plan' && tool === 'wifi' && <WifiSurveyBar />}
+          {!live &&
+            (hasSel || tool === 'paint' || tool === 'garden' || tool === 'lines') &&
+            !(compact && (left || catalog)) && <Inspector />}
+          <ModeHint />
+          <ModeBar onPalette={() => setPalette(true)} />
+          {tools && <ToolsSheet />}
+          <EditStrip
+            catalog={catalog}
+            onCatalog={toggleCatalog}
+            browser={!!browser}
+            onBrowser={lp.toggleBrowser}
+            onAreas={lp.onAreas}
+            building={!!lp.building}
+            onBuilding={lp.toggleBuilding}
+            site={!!lp.site}
+            onSite={lp.toggleSite}
+            daylight={!!lp.daylight}
+            onDaylight={lp.toggleDaylight}
+            trace={!!lp.trace}
+            onTrace={lp.toggleTrace}
+            newPlan={!!lp.newPlan}
+            onNewPlan={lp.toggleNewPlan}
+            left={!!left}
+            onCloseLeft={lp.closeLeft}
+          />
+          <RoomDevices />
+          <WalkHud />
         </div>
-        <div className="hud-slot hud-right">
-          <InboxToast />
-          {live && !compact && rightEdgeFree && !isolated && <LiveBar />}
-          {live && !compact && rightEdgeFree && !isolated && <CalendarCard />}
-        </div>
-        {live && compact && house && (
-          <LiveBar sheet={() => useChromeUi.getState().setHouse(false)} />
-        )}
-        {live && compact && replayOpen && <Timeline />}
-        {view === 'furniture' && catalog && <CatalogDrawer onClose={() => setCatalog(false)} />}
-        <LeftPanels lp={lp} view={view} />
-        <ThermalHost />
-        {stats && live && <StatsPanel onClose={() => setStats(false)} />}
-        {eventsOpen && live && <EventTimelinePanel />}
-        {energy && live && <EnergyPanel onClose={() => useEnergyUi.getState().set(false)} />}
-        {inbox && <InboxPanel />}
-        {cal && <CalendarPanel />}
-        {live && <MediaPanel />}
-        <div className="hud-slot hud-top">
-          {live && !compact && !left && (
-            <div className="hh-chip-slot">
-              <HomeHealthChip />
-              <AdvisorToday />
-              <TwinHealthChip />
-            </div>
-          )}
-          <AlertBanner />
-          <SyncStatus />
-          <PlanNotices />
-          {live && <RoomIsolate />}
-        </div>
-        {people && <PeopleSheet />}
-        {whoIsWhere && <OccupancySheet />}
-        {compact && plansSheet && (
-          <PlanSheet onNew={() => lp.openPlans({ do: 'new' })} onManage={() => lp.openPlans()} />
-        )}
-        <WashWatch />
-        <DeviceCardPanels cards={cards} isWasher={washDevice} openClimate={openClimate} />
-        {view === 'plan' && (tool === 'door' || tool === 'window') && <OpeningToolbar />}
-        {view === 'plan' && tool === 'pillar' && <PillarToolbar />}
-        {view === 'plan' && tool === 'wall' && <WallToolbar />}
-        {view === 'plan' && tool === 'ruler' && <MeasureBar />}
-        {view === 'plan' && tool === 'annotate' && <AnnotateBar />}
-        {view === 'plan' && tool === 'pipes' && <UtilityBar />}
-        {view === 'plan' && tool === 'circuits' && <CircuitBar />}
-        {view === 'plan' && tool === 'wifi' && <WifiSurveyBar />}
-        {!live &&
-          (hasSel || tool === 'paint' || tool === 'garden' || tool === 'lines') &&
-          !(compact && (left || catalog)) && <Inspector />}
-        <Dock
-          compact={compact}
-          onHelp={() => setHelp(true)}
-          catalog={catalog}
-          onCatalog={toggleCatalog}
-          browser={!!browser}
-          onBrowser={lp.toggleBrowser}
-          onAreas={lp.onAreas}
-          climate={!!climate}
-          onClimate={lp.toggleClimate}
-          stats={stats}
-          onStats={() => setStats((v) => !v)}
-          plex={hasTv ? !!plex : undefined}
-          onPlex={lp.togglePlex}
-          building={!!building}
-          onBuilding={lp.toggleBuilding}
-          newPlan={!!newPlan}
-          onNewPlan={lp.toggleNewPlan}
-          site={!!site}
-          onSite={lp.toggleSite}
-          daylight={!!lp.daylight}
-          onDaylight={lp.toggleDaylight}
-          trace={!!lp.trace}
-          onTrace={lp.toggleTrace}
-          data={!!data}
-          onData={lp.toggleData}
-          graphics={!!graphics}
-          onGraphics={lp.toggleGraphics}
-          plans={!!plans}
-          onPlans={lp.togglePlans}
-          scenes={!!lp.scenes}
-          onScenes={lp.toggleScenes}
-          onPalette={() => setPalette(true)}
-        />
-        <EditStrip
-          catalog={catalog}
-          onCatalog={toggleCatalog}
-          browser={!!browser}
-          onBrowser={lp.toggleBrowser}
-          onAreas={lp.onAreas}
-          building={!!building}
-          onBuilding={lp.toggleBuilding}
-          site={!!site}
-          onSite={lp.toggleSite}
-          daylight={!!lp.daylight}
-          onDaylight={lp.toggleDaylight}
-          trace={!!lp.trace}
-          onTrace={lp.toggleTrace}
-          newPlan={!!newPlan}
-          onNewPlan={lp.toggleNewPlan}
-          left={!!left}
-          onCloseLeft={lp.closeLeft}
-        />
-        <RoomDevices />
-        <WalkHud />
-      </div>
+      </ToolHostContext.Provider>
 
       <TipLayer />
       <RainOverlay />
@@ -457,20 +444,18 @@ export default function Dashboard() {
           onClose={() => setPalette(false)}
           providers={COMMAND_PROVIDERS}
           assist={AskAssist}
-          onHelp={() => setHelp(true)}
           onBrowser={lp.openBrowser}
-          onClimate={() => openClimate()}
           onDevice={(entity) => cards.openDevice({ entity })}
-          onStats={() => setStats(true)}
-          onPlex={lp.openPlex}
           onBuilding={lp.openBuilding}
           onSite={lp.openSite}
-          onDaylight={lp.openDaylight}
           onTrace={lp.openTrace}
           onData={lp.openData}
           onGraphics={openGraphics}
           onPlans={lp.openPlans}
-          onScenes={lp.openScenes}
+          onTool={(id) => {
+            const tool = toolById(id);
+            if (tool) runTool(tool, shell, 'open');
+          }}
         />
       )}
       <AutomationHost />

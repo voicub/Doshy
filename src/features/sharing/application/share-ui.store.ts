@@ -11,7 +11,7 @@ type ShareUi = {
   close: () => void;
 };
 
-/** Whether the Share dialog is open and on which page (the Share dock button, the command palette, "My pieces" and a plan's menu open it). */
+/** Whether the Share dialog is open and on which page (the Share tool, the command palette, "My pieces" and a plan's menu open it). */
 export const useShareUi = create<ShareUi>()((set) => ({
   page: null,
   planId: null,

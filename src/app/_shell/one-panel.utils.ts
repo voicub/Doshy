@@ -2,7 +2,7 @@
 
 /** Every slide-over, sheet, card or full-screen layer the dashboard can open (the modal dialogs, palette and help own their Esc). */
 export type PanelKey =
-  | 'menu'
+  | 'tools'
   | 'house'
   | 'plans'
   | 'stats'
@@ -36,7 +36,7 @@ export const EDGE: Record<PanelKey, Edge> = {
   calendar: 'right',
   roomSheet: 'right',
   events: 'right',
-  menu: 'sheet',
+  tools: 'sheet',
   house: 'sheet',
   device: 'card',
   camera: 'card',
@@ -99,7 +99,7 @@ export function escapeAction(i: EscapeInput): EscapeAction {
 }
 
 export type OpenState = {
-  menu: boolean;
+  tools: boolean;
   house: boolean;
   plans: boolean;
   live: boolean;
@@ -124,7 +124,7 @@ export type OpenState = {
 /** Which panels are open now. */
 export function openPanels(o: OpenState): Set<PanelKey> {
   const open = new Set<PanelKey>();
-  if (o.menu) open.add('menu');
+  if (o.tools) open.add('tools');
   if (o.house && o.live) open.add('house');
   if (o.plans) open.add('plans');
   if (o.stats) open.add('stats');

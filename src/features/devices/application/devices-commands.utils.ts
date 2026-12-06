@@ -23,7 +23,7 @@ export function deviceCommands(
   plan: Plan,
   states: Record<string, HAState>,
   cards: boolean,
-  { onDevice, onClimate }: Pick<PaletteHandlers, 'onDevice' | 'onClimate'>,
+  { onDevice, onTool }: Pick<PaletteHandlers, 'onDevice' | 'onTool'>,
 ): Cmd[] {
   const out: Cmd[] = [];
   const seen: Record<string, true> = {};
@@ -72,7 +72,7 @@ export function deviceCommands(
       meta: on ? 'On' : 'Off',
       on,
       color: isLight ? rgbCss(info.rgb) : '#5ad7ff',
-      run: domain === 'climate' ? onClimate : () => void useStore.getState().toggle(id),
+      run: domain === 'climate' ? () => onTool('climate') : () => void useStore.getState().toggle(id),
       card,
     });
   }

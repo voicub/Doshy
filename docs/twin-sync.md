@@ -4,7 +4,7 @@ The plan is a digital twin of the house only while it matches the house. This fe
 
 ## Where to find it
 
-- **Twin chip** in the Live view's top HUD (`Twin 87`), the **Twin** button in the dock and the palette rows "Twin health" and "Sync plan from Home Assistant". All open one panel (`src/app/_shell/twin-host.tsx`) with two tabs: **Health** and **Sync from Home Assistant**.
+- **Twin chip** in the Live view's top HUD (`Twin 87`), **Twin health** in the Tools sheet (Insight group) and the palette rows "Twin health" and "Sync plan from Home Assistant". All open one panel (`src/app/_shell/twin-host.tsx`) with two tabs: **Health** and **Sync from Home Assistant**.
 - The chip is plain text with a colour band (90 and up good, 70 and up fine, below that needs attention); it does not rely on colour alone because the number is shown.
 
 ## The diff engine

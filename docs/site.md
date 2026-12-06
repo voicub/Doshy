@@ -4,7 +4,7 @@ The real neighbourhood around your home, drawn from public data: nearby building
 
 ## Using it (the Surroundings panel)
 
-Open it in **Plan** mode: the globe button in the dock, or `CMD K` / `CTRL K` and type "surroundings".
+Open it in **Plan** mode: the Surroundings tool (Tools sheet, Edit group; globe icon), or `CMD K` / `CTRL K` and type "surroundings".
 
 1. **Show the real surroundings of my home**: the big switch. The first time it uses the usual layers (buildings, trees, roads, water, ground height; the satellite photo stays off).
 2. **Where**: the place used is Home Assistant's home location (the `zone.home` coordinates). If Home Assistant has none, or you want another place, turn on **Use other coordinates** and type latitude and longitude, or paste a pair such as `51.4779, -0.0015` from a map app into either box (`51.48N 0.12E` and `51,48 0,12` work too).

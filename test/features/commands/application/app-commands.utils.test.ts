@@ -20,14 +20,10 @@ describe('appCommandProvider', () => {
     expect(slots).toEqual([
       COMMAND_SLOT.ask,
       COMMAND_SLOT.theme,
-      COMMAND_SLOT.browse,
-      COMMAND_SLOT.data,
       COMMAND_SLOT.importAll,
       COMMAND_SLOT.graphics,
       COMMAND_SLOT.quality,
-      COMMAND_SLOT.plex,
       COMMAND_SLOT.cards,
-      COMMAND_SLOT.help,
     ]);
   });
 
@@ -42,24 +38,13 @@ describe('appCommandProvider', () => {
     expect(narrow.mock.calls).toEqual([['ask'], ['cards']]);
   });
 
-  it('hands the panel rows to the shell callbacks', () => {
+  it('hands the import and lighting rows to the shell callbacks', () => {
     const ctx = makePaletteContext();
     const { handlers } = ctx;
-    find(ctx, 'act:entities').run();
-    find(ctx, 'act:climate').run();
-    find(ctx, 'act:data').run();
     find(ctx, 'act:import-all').run();
     find(ctx, 'act:lighting').run();
-    find(ctx, 'act:plex').run();
-    find(ctx, 'act:stats').run();
-    find(ctx, 'act:help').run();
-    expect(handlers.onBrowser).toHaveBeenCalledWith();
-    expect(handlers.onClimate).toHaveBeenCalledTimes(1);
-    expect(handlers.onData).toHaveBeenCalledTimes(2);
+    expect(handlers.onData).toHaveBeenCalledTimes(1);
     expect(handlers.onGraphics).toHaveBeenCalledTimes(1);
-    expect(handlers.onPlex).toHaveBeenCalledTimes(1);
-    expect(handlers.onStats).toHaveBeenCalledTimes(1);
-    expect(handlers.onHelp).toHaveBeenCalledTimes(1);
   });
 
   it('marks the current graphics choice and applies another', () => {

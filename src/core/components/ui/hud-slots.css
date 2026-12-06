@@ -2,9 +2,9 @@
  * HUD slots of the regular layout (docs/small-screens.md, "Layers and slots"). The floating pieces of the Live view used to sit at their own magic offsets from the screen edge
  * and ran into each other. Now each belongs to one of four slots, and a slot lays its pieces out in a flex column, so they stack instead of overlapping:
  *   .hud-top     centred, under the top row: alerts, notices, replay strip, room bar, health chips
- *   .hud-left    room rail (scrolls when short) over the compass, above the dock
- *   .hud-right   inbox toast, calendar card and live bar, from under the top row to above the dock (the live bar scrolls when short)
- *   .hud-bottom  centred, above the dock: toasts, level view, layer switch (with the replay bar), hint, mini player
+ *   .hud-left    room rail (scrolls when short) over the compass, above the mode bar
+ *   .hud-right   inbox toast, calendar card and live bar, from under the top row to above the mode bar (the live bar scrolls when short)
+ *   .hud-bottom  centred, above the mode bar: toasts, level view, layer switch (with the replay bar), hint, mini player
  * The edges come from src/app/layers.css (--hud-top, --hud-bottom, --hud-side-l / -r), which also move when a panel opens. The compact layouts (html[data-vp] tiny and small) do not use
  * slots: the wrapper has no box there and every piece keeps the position compactChrome.css gives it.
  */
@@ -106,7 +106,7 @@ html[data-vp='regular'] .app .chrome .hud-right > .livebar {
   max-height: 100%;
 }
 
-/* ---------- bottom: centred above the dock; the stack grows upward, so what is closest to the dock never moves ---------- */
+/* ---------- bottom: centred above the mode bar; the stack grows upward, so what is closest to the mode bar never moves ---------- */
 html[data-vp='regular'] .app .chrome .hud-bottom {
   left: 0;
   right: 0;

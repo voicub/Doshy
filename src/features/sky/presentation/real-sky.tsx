@@ -50,7 +50,7 @@ export function RealSkyButton() {
   );
 }
 
-/** The same switch as a full-width row for the compact menus. */
+/** The same switch as a full-width row for the Scene and sky view of the Tools sheet. */
 export function RealSkyRow() {
   const real = useFollowsReality();
   const sky = useSky();
@@ -109,7 +109,7 @@ export function WeatherSourceItems({ onPick }: { onPick: () => void }) {
   );
 }
 
-/** The same choice as inline buttons for the compact menus. */
+/** The same choice as inline buttons for the Scene and sky view of the Tools sheet. */
 export function WeatherSourceChoices() {
   const { options, shown, set } = useWeatherSource();
   if (options.length < 3) return null;
