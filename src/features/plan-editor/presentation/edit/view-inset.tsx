@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import type { OrbitControls } from 'three-stdlib';
-import { useVp } from '@/core/hooks/use-vp';
 import { contentShift, panToFree } from '@/core/lib/view-inset.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { useFreeArea } from '@/features/plan-editor/application/use-free-area';
@@ -14,31 +13,30 @@ const EASE = 8; // pan damping: settles in ~0.4 s
 const SETTLED = 0.002; // metres
 
 /**
- * Compact screens: the top strip, the bottom bars and the open panel cover part of the canvas. This shifts the picture so the middle of what stays visible shows the middle of the scene,
- * and when a panel opens it pans the camera so the selected piece is not behind it. Inside the Canvas of the furniture and Home Assistant views. Renders nothing; does nothing on bigger screens.
+ * The tool rail, the sheets and the left and right panels cover part of the canvas (on a compact screen also the top strip and the bottom bars). This shifts the picture so the middle of
+ * what stays visible shows the middle of the scene, and when a panel opens it pans the camera so the selected piece is not behind it. Inside the Canvas of the furniture and Link views.
+ * Renders nothing; with nothing covering the canvas the picture is left exactly as it is.
  */
 export default function ViewInset() {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls) as OrbitControls | null;
-  const { vp } = useVp();
   const { panel, free } = useFreeArea(size.width, size.height);
   const pan = useRef(new Vector3()); // world distance still to travel
 
   useEffect(() => {
     if (!isOrtho(camera)) return;
-    if (vp !== 'regular') {
-      const s = contentShift(size.width, size.height, free);
-      camera.setViewOffset(size.width, size.height, -s.x, -s.y, size.width, size.height);
-      useInsets.getState().setFree(free);
-    } else camera.clearViewOffset();
+    const s = contentShift(size.width, size.height, free);
+    if (s.x === 0 && s.y === 0) camera.clearViewOffset();
+    else camera.setViewOffset(size.width, size.height, -s.x, -s.y, size.width, size.height);
+    useInsets.getState().setFree(free);
     camera.updateProjectionMatrix();
     return () => {
       camera.clearViewOffset();
       camera.updateProjectionMatrix();
       useInsets.getState().setFree(null);
     };
-  }, [camera, vp, size.width, size.height, free]);
+  }, [camera, size.width, size.height, free]);
 
   // a panel opened or grew: bring the selected piece into the part that is still visible (next frame, once the selection box is measured through the new picture)
   const covered = panel.left + panel.right + panel.top + panel.bottom > 0;
@@ -49,7 +47,7 @@ export default function ViewInset() {
     if (asked.current !== key) {
       asked.current = key;
       const r = useEditUi.getState().selRect;
-      if (vp !== 'regular' && covered && r) {
+      if (covered && r) {
         const d = panToFree(r, free);
         if (d.x || d.y) {
           const perPx = (camera.right - camera.left) / camera.zoom / size.width; // metres per screen px

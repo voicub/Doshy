@@ -66,7 +66,8 @@ type ReplayState = {
   at: number;
   playing: boolean;
   speed: Speed;
-  show: () => void;
+  /** Open the time bar, on `hours` when given (an open bar changes to it). */
+  show: (hours?: ReplayHours) => void;
   close: () => void;
   setHours: (h: ReplayHours) => void;
   retry: () => void;
@@ -188,9 +189,12 @@ export const useReplay = create<ReplayState>()((set, get) => {
     at: 0,
     playing: false,
     speed: 60,
-    show: () => {
-      if (get().open) return;
-      set({ open: true });
+    show: (hours) => {
+      if (get().open) {
+        if (hours) get().setHours(hours);
+        return;
+      }
+      set(hours ? { open: true, hours } : { open: true });
       void load(get().hours);
     },
     close: () => {

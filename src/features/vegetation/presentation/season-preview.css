@@ -55,6 +55,3 @@ html:not([data-vp='regular']) .sp-prev-back {
 html:not([data-vp='regular']) :is(.sp-prev-words, .sp-prev-date, .sp-prev-ticks) {
   font-size: 12px;
 }
-.t-menu.t-season-menu {
-  min-width: 264px;
-}

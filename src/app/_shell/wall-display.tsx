@@ -254,7 +254,7 @@ function WallStage({ onLeave }: { onLeave: () => void }) {
         )}
         {shown?.kind === 'advisor' && (
           <div className="wall-card">
-            <AdvisorToday wall />
+            <AdvisorToday />
           </div>
         )}
         {scene && shown?.kind !== 'alert' && <SceneCaption roomId={room} />}

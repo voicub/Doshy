@@ -7,12 +7,17 @@ export type Rect = { left: number; top: number; right: number; bottom: number };
 
 export const NO_INSETS: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
 
-/** Which side of a `w` x `h` screen a panel covers: one spanning (nearly) the whole width is a bottom inset (from its top edge down), one on the right edge that does not is a right inset. Anything else covers nothing we steer around. */
-export function insetOf(r: Rect, w: number, h: number): Insets {
+/**
+ * Which side of a `w` x `h` screen a panel covers: one spanning (nearly) the whole width is a bottom inset (from its top edge down), one on the right edge that does not is a right
+ * inset, one on the left edge a left inset (to its right edge). Anything else covers nothing we can keep the scene out of. `edge` is how far from the screen edge still counts
+ * as on it: 2 px for the flush sheets of the compact layouts, about the HUD margin for the floating rail and drawers of the regular layout.
+ */
+export function insetOf(r: Rect, w: number, h: number, edge = 2): Insets {
   if (r.right - r.left <= 0 || r.bottom - r.top <= 0) return NO_INSETS;
   if (r.right - r.left >= w * 0.9)
     return { ...NO_INSETS, bottom: Math.max(0, Math.round(h - r.top)) };
-  if (r.right >= w - 2) return { ...NO_INSETS, right: Math.round(w - r.left) };
+  if (r.right >= w - edge) return { ...NO_INSETS, right: Math.round(w - r.left) };
+  if (r.left <= edge) return { ...NO_INSETS, left: Math.round(r.right) };
   return NO_INSETS;
 }
 

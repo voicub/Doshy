@@ -4,6 +4,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Pt, Sel } from '@/features/plans/domain/plan.model';
 import { turnVoid } from '@/features/plans/domain/voids.utils';
 import { useLinesDraft } from '@/features/garden/application/lines-tool.store';
+import { escapeTaken } from '@/core/utils/escape-claim.utils';
 import { inOneStep } from './one-step.utils';
 
 /** What the keys (and the strip's Done) ask of the editor: end the gesture in progress, fit the view, end the garden line being drawn. Always the latest render's. */
@@ -33,6 +34,7 @@ function endKey(
   live: MutableRefObject<PlanActions>,
   setWallStart: (p: null) => void,
 ): boolean {
+  if (escapeTaken(e)) return false; // a panel or dialog is open: its Esc comes first
   if ((e.key === 'Enter' || e.key === 'Escape') && lineDrawn()) {
     live.current.finishLine();
     return true;

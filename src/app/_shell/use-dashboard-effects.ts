@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
-import { useLiveLayer } from '@/features/live/application/live-layer.store';
+import { cycleLayer } from '@/features/live/application/use-layer-choice';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
@@ -110,7 +110,7 @@ export function useDashboardKeys({
       else if (k === 's') setStats((x) => !x);
       else if (k === 'n') useEnergyUi.getState().toggle();
       else if (k === 'p') togglePlex();
-      else if (k === 'l') useLiveLayer.getState().cycleLayer();
+      else if (k === 'l') cycleLayer();
       else toggleClimate();
     };
     window.addEventListener('keydown', onKey);

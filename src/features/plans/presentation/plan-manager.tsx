@@ -73,7 +73,7 @@ function initialView(intent: PlansIntent | undefined, list: Dashboard[] | null):
 
 /**
  * The plan manager (left panel): a card for every plan with its picture and numbers, "Show this plan", and under More: rename or edit, duplicate, make default,
- * copy a link, export, move, delete. New plans start from a form with big choices. Delete asks first and then the Undo message stays for 10 s (PlanNotices).
+ * copy a link, export, move, delete. New plans start from a form with big choices. Delete asks first and then the Undo message stays for 10 s (a notice of the tray: use-plan-notices.ts).
  */
 export default function PlanManager({
   onClose,

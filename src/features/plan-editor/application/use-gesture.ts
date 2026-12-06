@@ -3,6 +3,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { View } from '@/features/plans/domain/plan-view.utils';
 import type { Pt } from '@/features/plans/domain/plan.model';
 import type { Drag } from './drag-move.utils';
+import type { RectPress } from './rect-draw.utils';
 import { groundSettle } from '@/features/garden/application/ground-tool.store';
 import type { Ptr } from '@/features/plan-editor/domain/plan-point.utils';
 
@@ -43,6 +44,8 @@ export type Gesture = {
   alignDrag: Ref<{ from: Pt; dx: number; dy: number } | null>;
   /** A finger that has not lifted yet: wall, door, window, pillar and path points land when it does, so a second finger can cancel them. */
   tap: Ref<number | null>;
+  /** The press of the Room or Stairs opening tool that is going on: where it began and whether it is the second tap of a pending corner. */
+  rectPress: Ref<RectPress | null>;
   wallStartRef: Ref<Pt | null>;
   begin: () => void;
   end: () => void;
@@ -67,6 +70,7 @@ export function useGesture(): Gesture {
   const roomTotal = useRef<Pt>({ x: 0, y: 0 });
   const alignDrag = useRef<{ from: Pt; dx: number; dy: number } | null>(null); // "Drag the map": where the pointer started (plan metres) and the map's offset at that moment
   const tap = useRef<number | null>(null); // a finger that has not lifted yet: wall, door, window, pillar and path points land when it does, so a second finger can cancel them
+  const rectPress = useRef<RectPress | null>(null);
   const wallStartRef = useRef<Pt | null>(null);
   wallStartRef.current = wallStart;
 
@@ -90,6 +94,7 @@ export function useGesture(): Gesture {
     setPanning(false);
     pan.current = null;
     tap.current = null;
+    rectPress.current = null;
     alignDrag.current = null;
     end();
   };
@@ -121,6 +126,7 @@ export function useGesture(): Gesture {
     roomTotal,
     alignDrag,
     tap,
+    rectPress,
     wallStartRef,
     begin,
     end,

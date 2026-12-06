@@ -158,19 +158,20 @@ export default function Timeline() {
           </p>
         )}
         {status === 'ready' && timeline && (
-          <JumpRow from={timeline.from} to={timeline.to} at={at} />
-        )}
-        {status === 'ready' && (
-          <p className="tl-legend">
-            <span>
-              <i className="tl-key event" /> a door or window opened
-            </span>
-            <span>
-              <i className="tl-key sun" /> sunrise and sunset
-            </span>
-            <span>{SPAN_NOTE[hours]}</span>
-            <span>60x is an hour a minute. The sky and the weather stay live.</span>
-          </p>
+          <details className="tl-more">
+            <summary>Jump to a moment and notes</summary>
+            <JumpRow from={timeline.from} to={timeline.to} at={at} />
+            <p className="tl-legend">
+              <span>
+                <i className="tl-key event" /> a door or window opened
+              </span>
+              <span>
+                <i className="tl-key sun" /> sunrise and sunset
+              </span>
+              <span>{SPAN_NOTE[hours]}</span>
+              <span>60x is an hour a minute. The sky and the weather stay live.</span>
+            </p>
+          </details>
         )}
       </section>
     </>

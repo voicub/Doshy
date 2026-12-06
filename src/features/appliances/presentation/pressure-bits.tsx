@@ -2,11 +2,7 @@
 import { GaugeIcon } from '@phosphor-icons/react';
 import { displayUnit, formatPressure, fromHpa } from '@/core/lib/pressure-unit.utils';
 import { tendencyArrow } from '@/features/appliances/domain/pressure-trend.utils';
-import {
-  pressureChip,
-  pressureSentence,
-  pressureTip,
-} from '@/features/appliances/domain/pressure-text.utils';
+import { pressureSentence, pressureTip } from '@/features/appliances/domain/pressure-text.utils';
 import { useDisplay } from '@/core/lib/display.store';
 import { usePressure } from '@/features/appliances/application/use-pressure';
 import MonoLabel from '@/core/components/ui/mono-label';
@@ -19,23 +15,6 @@ function usePressureText() {
   if (!reading) return null;
   const tip = pressureTip(reading, tendency, forecast, pref);
   return { reading, tendency, pref, tip, sentence: pressureSentence(reading, tendency, pref) };
-}
-
-/** The telemetry bar's pressure cell: "1013 hPa ↗". The tooltip has the three hour change, the Zambretti indication and where the number comes from. */
-export function PressureChip() {
-  const p = usePressureText();
-  if (!p) return null;
-  return (
-    <div
-      className="t-cell t-pressure"
-      title={p.tip}
-      role="img"
-      aria-label={`Air pressure ${p.sentence}`}
-    >
-      <GaugeIcon size={15} aria-hidden />
-      <span className="t-val">{pressureChip(p.reading, p.tendency, p.pref)}</span>
-    </div>
-  );
 }
 
 /** The compact strip's item (inside the house button, which opens the house card): the number and the arrow, the unit when there is room. */

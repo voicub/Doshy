@@ -16,7 +16,7 @@ export type ShellState = {
   setPalette: Dispatch<SetStateAction<boolean>>;
   help: boolean;
   setHelp: Dispatch<SetStateAction<boolean>>;
-  /** The Tools sheet is on its Scene and sky view. */
+  /** The Scene popover (sky, time, weather, surroundings, compass) is open. */
   scene: boolean;
 };
 
@@ -68,7 +68,7 @@ const OPEN: Record<ShellPanel, (s: ShellState) => void> = {
     useStore.getState().setTool('select');
     s.setCatalog(false);
   },
-  scene: () => useChromeUi.getState().setTools(true, 'scene'),
+  scene: () => useChromeUi.getState().setScene(true),
   palette: (s) => s.setPalette(true),
   help: (s) => s.setHelp(true),
 };
@@ -88,7 +88,7 @@ const TOGGLE: Partial<Record<ShellPanel, (s: ShellState) => void>> = {
   daylight: (s) => s.lp.toggleDaylight(),
   trace: (s) => s.lp.toggleTrace(),
   catalog: (s) => (s.catalog ? s.setCatalog(false) : openCatalog(s)),
-  scene: (s) => useChromeUi.getState().setTools(true, s.scene ? 'grid' : 'scene'),
+  scene: (s) => useChromeUi.getState().setScene(!s.scene),
   help: (s) => s.setHelp((v) => !v),
 };
 

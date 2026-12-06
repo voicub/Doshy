@@ -48,7 +48,7 @@ export function ToolTile({
       onClick={() => {
         if (pinMode) return onPin();
         runTool(tool, shell, 'toggle');
-        if (tool.panel !== 'scene') onDone();
+        onDone();
       }}
     >
       <Icon size={24} />

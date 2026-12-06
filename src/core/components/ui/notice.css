@@ -79,6 +79,27 @@
   color: var(--accent);
   background: var(--accent-soft);
 }
+.notice-btn-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+/* below 640 px an action with an icon shows the icon alone: the label stays in the DOM as the accessible name */
+@media (max-width: 639px) {
+  .notice-btn-icon {
+    justify-content: center;
+    padding: 0;
+  }
+  .notice-btn-icon .notice-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .notice-x {
   display: grid;
   place-items: center;

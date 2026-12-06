@@ -1,6 +1,6 @@
 # Design system
 
-Status: **phases 0 and 2 are built** (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
+Status: **phases 0, 2 and 4 are built** (phase 4: the Notices tray, [notices.md](notices.md)) (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
 
 ## What exists and stays
 
@@ -83,7 +83,7 @@ Each is a presentation component in `src/core/components/ui` (shared) or its fea
 
 | Component | Variants | Status | Notes |
 |---|---|---|---|
-| **Notice** | info, success, warning, critical | Built: `src/core/components/ui/notice.tsx` | the single alert surface. Props: `severity`, `title`, children (detail text), `actions` (`{label, onClick}`, inline buttons at `--hit`), `onDismiss` and `dismissLabel` (close button), `layout` (`row` or `banner`). `role="alert"` for critical only, `role="status"` for the rest, never both for one event; the severity icon (info, check, warning triangle, octagon) says it as well as the colour. Phase 4 puts every banner, toast and chip into the tray as one of these |
+| **Notice** | info, success, warning, critical | Built: `src/core/components/ui/notice.tsx` | the single alert surface. Props: `severity`, `title`, children (detail text), `actions` (`{label, onClick}`, inline buttons at `--hit`), `onDismiss` and `dismissLabel` (close button), `layout` (`row` or `banner`). `role="alert"` for critical only, `role="status"` for the rest, never both for one event; the severity icon (info, check, warning triangle, octagon) says it as well as the colour. `actions` may carry an `icon` (shown alone below 640 px, the label stays the accessible name). Phase 4: every banner, toast and chip is one of these in the **Notices tray** ([notices.md](notices.md)) |
 | **Banner** | warning, critical | Built: `banner.tsx` | a Notice in the `banner` layout (full width, a tint of its severity over `--panel-solid`, square, bottom rule) plus `more` for a "+N more" count of the notices waiting behind it |
 | **Skeleton** | lines, block, circle | Built: `skeleton.tsx` | one status region with a name (`label`), `aria-busy`, bars `aria-hidden`; fill is `rgb(var(--fg-rgb) / .08)` so it shows on dark and light themes; opacity pulse only, **off on Eco**, and the global reduced-motion rule stops it |
 | **EmptyState** | with or without icon and action | Built: `empty-state.tsx` | icon, `title`, one sentence of cause (`text`), one primary `action` node |
@@ -94,7 +94,7 @@ Each is a presentation component in `src/core/components/ui` (shared) or its fea
 | **Switch** | default | Plan | 44 x 24 hit area minimum; label on the left |
 | **Slider** | single, range | Exists | value shown; `Increase` and `Decrease` buttons on touch |
 | **Select / Menu** | native on touch, popover on pointer | Plan | |
-| **Tabs** | 2 to 5 | Plan | in sheets and panels, scroll with fade edges |
+| **Tabs** | 2 to 5 | Built: `src/core/components/ui/tabs.tsx`, `tabs.css` | equal columns, the selected tab underlined in the accent; `role=tablist` with `aria-selected`, `aria-controls`, one tab stop (roving) and Left, Right, Home, End; `tabId` and `tabPanelId` tie a tab to its `role=tabpanel`. First user: the Layers sheet (Overlay, Time, Events). No scroll fade edges yet |
 | **Panel** (side) | left, right | Exists: `hud-panel.tsx` | one per edge, 400px (480 for statistics), header with title, optional subtitle, close; `role="dialog"` `aria-modal="false"`, focus moves in and returns to the opener |
 | **Sheet** | bottom (portrait), side (landscape) | Exists: `sheet.tsx`, `sheet.css`, unchanged in phase 0 | states `peek` and `full` today; the third detent (half), a labelled dialog role and the shared Esc stack come with phases 1 and 6, not 2, so nothing was added here. `aria-modal="true"` below `regular` |
 | **Mode bar** | regular (floating capsule), compact (full-width bottom bar) | Built: `src/app/_shell/mode-bar.tsx`, `mode-bar.css` | four labelled modes, undo and redo (regular, Plan and Furniture), the pinned tools, Tools, the Cmd K hint (regular); 56px on touch, 46px with a mouse; pins and layout rules in [tools.md](tools.md) |
@@ -123,10 +123,15 @@ Also existing and to be extended, not replaced: the command palette (`src/featur
 
 ## Layout primitives (reuse, do not reinvent)
 
-- **Slots** (`hud-top`, `hud-left`, `hud-right`, `hud-bottom`) stay the only way to place a floating piece; the plan adds one slot, `hud-notices`, inside `hud-top`.
+- **Slots** (`hud-top`, `hud-left`, `hud-right`, `hud-bottom`) stay the only way to place a floating piece; the Notices tray (`src/app/_shell/notices-tray.tsx`, [notices.md](notices.md)) is the first child of `hud-top` (no extra slot was needed).
 - **Mode bar** (`src/app/_shell/mode-bar.tsx`) is the same component in all layouts: four labelled modes, the pinned tools and Tools, 56px on touch, 46px with a mouse; a floating capsule on the regular layout, the full-width bottom bar on compact layouts ([tools.md](tools.md)).
 - **Sheets** replace panels below the `regular` breakpoint. A panel and a sheet are the same component with a different presentation (`presentation="panel" | "sheet"`), so a feature writes its body once.
 - **Density.** `--hit` is 44px on `(pointer: coarse)` and 32px otherwise (see Tokens); it is derived, not a user setting. The `html[data-density]` attribute of the plan was not needed and was not added.
+
+- **Glance strip** (`src/app/_shell/glance-strip.tsx` on the regular layout, `compact-strip.tsx` on the compact ones, both from `glance-parts.tsx`): the few numbers worth a look (lights, open windows, thermostat, outside, power), the calendar, the bell and the **Scene** button. The strip is `role="toolbar"` and one tab stop (`useRovingToolbar`, `src/core/hooks/use-roving-toolbar.ts`; pure rule in `roving.utils.ts`): Left, Right, Home and End move inside it. Use the hook for any new row of buttons that sits before the mode bar.
+- **Scene popover** (`src/app/_shell/scene-popover.tsx`): sky, time, weather, season, surroundings, cut-away, tidy labels, cinema, levels shown and the compass. A popover under the strip on the regular layout, a `HudPanel` sheet with a half and a full detent on compact layouts (`detents={['half','full']}`). Opened by the strip button, Tools Explore and the palette; `useChromeUi.scene`.
+- **House now card** is on demand (the strip's outside and power numbers) and pinned only from 1600 px (`useWideScreen`); calendar card likewise.
+- **Scene last in the DOM**: the scene's markers follow the strip, the mode bar and the panels in the tab order; stacking comes from z-index.
 
 ## Governance
 

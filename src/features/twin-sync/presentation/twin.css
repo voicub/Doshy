@@ -215,28 +215,7 @@
   font-size: 13px;
   min-height: 28px;
 }
-.tw-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  background: var(--sunken);
-  color: var(--text-dim);
-  font: 11px var(--mono);
-}
-.tw-chip[data-band='good'] {
-  color: var(--ok-text);
-}
-.tw-chip[data-band='ok'] {
-  color: var(--info-text);
-}
-.tw-chip[data-band='low'] {
-  color: var(--warn-text);
-}
-html:not([data-vp='regular']) .tw :is(button, select, summary, input:not([type='checkbox'])),
-html:not([data-vp='regular']) .tw-chip {
+html:not([data-vp='regular']) .tw :is(button, select, summary, input:not([type='checkbox'])) {
   min-height: 44px;
 }
 html:not([data-vp='regular']) .tw .tw-check input {
@@ -244,8 +223,7 @@ html:not([data-vp='regular']) .tw .tw-check input {
   height: 22px;
 }
 @media (pointer: coarse) {
-  .tw :is(button, select, summary),
-  .tw-chip {
+  .tw :is(button, select, summary) {
     min-height: 44px;
   }
 }

@@ -14,6 +14,22 @@ test('a side sheet on the right edge is a right inset, a bottom sheet a bottom i
   assert.deepEqual(insetOf({ left: 10, top: 10, right: 100, bottom: 50 }, 800, 480), NO_INSETS);
 });
 
+test('a panel on the left edge is a left inset; a floating rail counts when it is within the edge margin', () => {
+  assert.deepEqual(insetOf({ left: 0, top: 40, right: 72, bottom: 432 }, 800, 480), {
+    ...NO_INSETS,
+    left: 72,
+  });
+  assert.deepEqual(insetOf({ left: 20, top: 98, right: 92, bottom: 376 }, 1366, 768), NO_INSETS);
+  assert.deepEqual(insetOf({ left: 20, top: 98, right: 92, bottom: 376 }, 1366, 768, 24), {
+    ...NO_INSETS,
+    left: 92,
+  });
+  assert.deepEqual(
+    insetOf({ left: 104, top: 98, right: 476, bottom: 676 }, 1366, 768, 24),
+    NO_INSETS,
+  );
+});
+
 test('the free area is what the bars leave, never less than a quarter of the canvas', () => {
   assert.deepEqual(freeArea(800, 480, { left: 0, right: 380, top: 44, bottom: 112 }), {
     x0: 0,

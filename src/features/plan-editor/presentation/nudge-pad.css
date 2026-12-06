@@ -1,0 +1,50 @@
+/* The nudge pad: four arrows that move the selected piece, pillar, room or stairs opening a few centimetres (the tap alternative to dragging). */
+.nudge-pad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--hit));
+  grid-auto-rows: var(--hit);
+  gap: var(--sp-1);
+}
+.nudge-pad__btn {
+  display: grid;
+  place-items: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  color: var(--text);
+  background: var(--accent-soft);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.nudge-pad__btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nudge-pad__btn:active {
+  border-color: var(--accent);
+  background: var(--accent-line);
+}
+.nudge-pad__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nudge-pad__btn--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.nudge-pad__btn--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.nudge-pad__btn--down {
+  grid-column: 2;
+  grid-row: 2;
+}
+.nudge-pad__btn--right {
+  grid-column: 3;
+  grid-row: 2;
+}

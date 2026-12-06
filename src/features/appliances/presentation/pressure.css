@@ -1,11 +1,4 @@
-/* Air pressure spots: the telemetry cell, the compact strip item, the house card row, the device card section. Colours come from theme tokens only. */
-.t-pressure {
-  gap: 7px;
-}
-.t-pressure svg {
-  color: var(--accent);
-  flex: none;
-}
+/* Air pressure spots: the compact strip item, the house card row, the device card section. Colours come from theme tokens only. */
 .cs-trend {
   font-style: normal;
   margin-left: 2px;

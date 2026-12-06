@@ -1,0 +1,249 @@
+/*
+ * The glance strip of the regular layout, and the chip styles (`t-*`) it shares with the compact strip, the calendar and the bell.
+ * Calm: one row, centred at the top, numbers in mono. Tokens only (docs/design-system.md); nothing under --fs-xs; 44px targets on touch through --hit.
+ */
+.glance {
+  position: absolute;
+  z-index: var(--z-bar);
+  top: var(--top);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 calc(var(--hud-edge) + 244px + var(--hud-gap)); /* clears the brand (a 224px corner) on both sides, so the strip stays centred */
+}
+.glance-row {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--hit);
+  max-width: 100%;
+  pointer-events: auto;
+  --l: 6px;
+}
+.glance-row > * {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  border-left: 1px solid var(--accent-line);
+}
+.glance-row > :first-child {
+  border-left: 0;
+}
+.gl-clock {
+  font: 600 var(--fs-md) / 1 var(--mono);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.gl-house {
+  gap: var(--sp-2);
+}
+.gl-scene > span {
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.glance-row .t-cal-text {
+  display: none;
+} /* the calendar says what is next in its label and its panel; the strip stays calm */
+@media (max-width: 1500px) {
+  .gl-clock {
+    display: none;
+  }
+}
+@media (max-width: 1440px) {
+  .glance-row > * {
+    padding: 0 var(--sp-2);
+  }
+}
+@media (max-width: 1280px) {
+  .gl-power {
+    display: none;
+  }
+}
+
+/* ---------- chips shared with the compact strip ---------- */
+.t-cell {
+  gap: var(--sp-2);
+}
+.t-val {
+  font: 500 var(--fs-sm) / 1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.t-val i {
+  font-style: normal;
+  color: var(--muted);
+  margin: 0 1px;
+}
+.t-btn {
+  gap: var(--sp-2);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  transition:
+    color var(--dur-1),
+    background var(--dur-1);
+}
+.t-btn:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.t-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.t-btn[aria-pressed='true'],
+.t-btn[aria-expanded='true'] {
+  color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+.t-weather {
+  position: relative;
+  padding: 0;
+}
+.t-act {
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--text-2);
+}
+.t-climate {
+  gap: var(--sp-2);
+  height: 100%;
+  padding: 0 var(--sp-3);
+}
+.t-climate.heating .t-act {
+  color: var(--lg-ffb066);
+}
+.t-climate.heating svg {
+  color: var(--lg-ff9d2e);
+  animation: warm 2.4s ease-in-out infinite;
+}
+@keyframes warm {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(var(--lg-255-157-46) / 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 5px rgb(var(--lg-255-157-46) / 0.9));
+  }
+}
+/* The pulse fades a glow layer in and out (opacity runs on the compositor); animating box-shadow itself repaints the strip on every frame for as long as a window stays open. */
+.t-open {
+  position: relative;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: 0 var(--sp-3);
+  color: var(--err-text);
+  box-shadow: inset 0 0 0 1px rgb(var(--bad-rgb) / 0.55);
+}
+.t-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--bad-rgb) / 0.95),
+    0 0 12px rgb(var(--bad-rgb) / 0.25);
+  opacity: 0;
+  animation: open-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-open::after {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+.t-open .t-val,
+.t-open .t-act {
+  color: var(--err-text);
+}
+.t-open.rain .t-act {
+  background: var(--err);
+  padding: 3px var(--sp-1);
+  border-radius: var(--r-sm);
+  color: var(--lg-1a0903);
+  font-weight: 600;
+}
+.t-open:hover {
+  background: rgb(var(--bad-rgb) / 0.12);
+}
+@keyframes open-pulse {
+  50% {
+    opacity: 1;
+  }
+}
+.t-val.warn {
+  color: var(--err-text);
+}
+
+/* the drop-down list of open windows */
+.t-menu {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  z-index: var(--z-menu);
+  min-width: 168px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-1);
+  background: var(--panel);
+  animation: rise var(--dur-2) var(--ease-out);
+}
+.t-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--hit);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  text-align: left;
+}
+.t-item small {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+.t-item:hover,
+.t-item:focus-visible {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.t-openlist {
+  min-width: 260px;
+}
+.t-openlist .t-item {
+  height: auto;
+  padding: var(--sp-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.t-openlist .t-item small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+}
+
+@media (pointer: coarse) {
+  .glance-row .t-btn,
+  .glance-row .gl-cell {
+    min-height: var(--hit);
+  }
+  .t-btn {
+    min-height: var(--hit);
+    min-width: var(--hit);
+  }
+}

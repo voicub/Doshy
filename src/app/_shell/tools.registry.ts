@@ -19,6 +19,7 @@ import '@/features/maintenance/application/maintenance-tool.registry';
 import '@/features/occupancy/application/occupancy-tool.registry';
 import '@/features/replay/application/replay-tool.registry';
 import '@/features/time-machine/application/events-tool.registry';
+import '@/features/time-machine/application/layers-tool.registry';
 import '@/features/walkthrough/application/walk-tool.registry';
 import '@/features/daylight/application/daylight-tool.registry';
 import '@/features/sky/application/sky-tool.registry';

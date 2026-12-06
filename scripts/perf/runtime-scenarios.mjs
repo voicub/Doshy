@@ -37,21 +37,32 @@ const stats = async (ctx) => ({
 });
 const tierOf = (ctx) => ctx.opts.sceneTier;
 
-/** Open the Tools sheet and click the tool (or, for a layer, the row of the Scene and sky view) whose label contains `text`. */
+/** Open the Layers sheet (the pill) and pick the layer whose label starts with `text`, or the Tools sheet and the tool whose label contains `text`. History is the Y key (the bar's own door). */
 async function openRow(ctx, text) {
   const { tab, meter } = ctx;
-  const layer = LAYER_ROWS.includes(text);
-  const row = layer ? '.lp-row' : TILE;
-  if (!(await centerOf(meter.ev, row, text))) {
+  if (text === 'History') {
+    await key(tab, 'y', 'KeyY', 89);
+    return sleep(350);
+  }
+  const layer = LAYER_ROWS.includes(text) || text === 'None';
+  if (layer) {
+    if (!(await centerOf(meter.ev, '.lay-panel'))) {
+      await click(tab, meter.ev, '.lpill-btn');
+      await sleep(1500); // the sheet is a lazy chunk
+    }
+    await meter.ev(
+      `[...document.querySelectorAll('.lyr-row')].find((b) => b.textContent.trim().startsWith(${JSON.stringify(text)}))?.scrollIntoView({ block: 'center' })`,
+    ); // the list scrolls inside the sheet
+    await sleep(150);
+    await click(tab, meter.ev, '.lyr-row', text);
+    return sleep(350);
+  }
+  if (!(await centerOf(meter.ev, TILE, text))) {
     if (!(await centerOf(meter.ev, '.tools-sheet'))) await click(tab, meter.ev, TOOLS);
     await sleep(250);
-    if (layer) {
-      await click(tab, meter.ev, TILE, 'Scene and sky');
-      await sleep(250);
-    }
   }
   await sleep(250);
-  await click(tab, meter.ev, row, text);
+  await click(tab, meter.ev, TILE, text);
   await sleep(350);
 }
 
@@ -237,7 +248,7 @@ export const SCENARIOS = {
     return { before, on, off, after: await stats(ctx) };
   },
 
-  /** Each overlay layer on for 4 s and off again: idle cost of the layer, and what it leaves behind. */
+  /** Each overlay layer on for 4 s and off again (the Layers sheet's None row): idle cost of the layer, and what it leaves behind. */
   async layers(ctx) {
     await ctx.load({ tier: tierOf(ctx) });
     const baseline = await ctx.meter.measure(() => sleep(4000));
@@ -249,7 +260,7 @@ export const SCENARIOS = {
           await sleep(4000);
         });
         const off = await ctx.meter.measure(async () => {
-          await openRow(ctx, text); // the same row toggles it back
+          await openRow(ctx, 'None'); // one layer at a time: None turns it off
           await sleep(1500);
         });
         out[text] = { on, off, sceneOff: await scene(ctx) };

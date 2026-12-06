@@ -1,4 +1,5 @@
 import { useEffect, useRef, type PointerEvent as RPE } from 'react';
+import { escapeTaken } from '@/core/utils/escape-claim.utils';
 import type { Pt } from '@/features/plans/domain/plan.model';
 
 type Ev = RPE<SVGRectElement>;
@@ -136,7 +137,7 @@ export function useFinishKeys(keys: Keys) {
     const onKey = (e: KeyboardEvent) => {
       if (typing(e) || e.metaKey || e.ctrlKey) return;
       const k = live.current;
-      if (e.key === 'Escape' && k.pending()) {
+      if (e.key === 'Escape' && !escapeTaken(e) && k.pending()) {
         k.cancel();
         take(e);
       } else if (e.key === 'Enter' && k.finish?.()) take(e);

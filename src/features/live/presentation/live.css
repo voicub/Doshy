@@ -1,15 +1,4 @@
 /* live statistics: room rail extras, live bar, layer switch (LiveStats) */
-.rail-live {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
-}
 .rail-top small[data-c],
 .lb-tile b[data-c],
 .lb-v[data-c] {
@@ -76,7 +65,7 @@
   white-space: nowrap;
 }
 .lb-sum small {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .lb-row {
@@ -124,7 +113,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font: 500 9.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -171,7 +160,7 @@
   padding: 0 4px;
   border: 1px solid var(--accent);
   border-radius: var(--r);
-  font: 500 10px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.08em;
   color: var(--accent);
   background: var(--accent-soft);
@@ -203,7 +192,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font: 500 9.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -225,34 +214,11 @@
   white-space: nowrap;
 }
 .lb-tile small {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .lb-tile .spark {
   margin-top: 1px;
-}
-
-.livelayers {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 4px 3px 10px;
-  --l: 6px;
-}
-.livelayers .seg button {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-}
-.livelayers .kbd {
-  height: 20px;
-  margin-left: 4px;
-}
-@media (max-width: 1240px) {
-  .livelayers > .label {
-    display: none;
-  }
 }
 
 .rail-level {
@@ -264,7 +230,7 @@
   padding: 8px 10px 4px;
   margin-top: 4px;
   text-align: left;
-  font: 500 10px/1 var(--mono);
+  font: 500 var(--fs-xs) / 1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -274,11 +240,21 @@
   margin-top: 0;
 }
 .rail-level small {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .rail-level:hover span {
   text-decoration: underline;
+}
+.rail-level:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .rail-level {
+    min-height: var(--hit);
+    align-items: center;
+  }
 }

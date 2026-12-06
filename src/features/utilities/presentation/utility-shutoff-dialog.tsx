@@ -252,7 +252,7 @@ function ShutoffDialog({ request }: { request: ShutoffRequest }) {
   );
 }
 
-/** Always mounted alongside AlertBanner, so anomaly cards can request a review even without an active alarm. */
+/** Always mounted alongside the alerts (AlertEngine, in the Notices tray), so anomaly cards can request a review even without an active alarm. */
 export default function UtilityShutoffDialog() {
   const request = useUtilitySafety((s) => s.request);
   useEffect(() => {

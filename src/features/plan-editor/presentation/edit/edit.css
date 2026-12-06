@@ -7,7 +7,7 @@
 }
 .cam-chips {
   position: absolute;
-  top: var(--top);
+  top: calc(var(--top) + 58px); /* under the glance strip, which owns the top centre */
   left: 50%;
   transform: translateX(-50%);
   display: flex;

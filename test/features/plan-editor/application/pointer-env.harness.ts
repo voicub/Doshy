@@ -61,6 +61,7 @@ export function makeGesture(): Gesture {
     roomTotal: { current: { x: 0, y: 0 } },
     alignDrag: { current: null },
     tap: { current: null },
+    rectPress: { current: null },
     wallStartRef: { current: null },
     begin: () => {
       if (g.editing.current) return;

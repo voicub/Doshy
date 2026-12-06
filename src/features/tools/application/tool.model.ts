@@ -76,6 +76,8 @@ export type ToolDef = {
   needs?: ToolNeed;
   /** False: no palette row (another provider already has the rows for it, or it is a mode-local control). */
   palette?: boolean;
+  /** False: no tile in the Tools sheet and no pin, the command palette row only (the tool's real door is somewhere else: History and Events live in the Layers sheet). */
+  tile?: boolean;
   panel?: ShellPanel;
   run?: (how: ToolHow) => void;
   /** Hooks: whether the tool's panel is open, whether it has nothing to act on (no piece selected), and a count to show on its tile. Called by its tile, so they may read stores. */

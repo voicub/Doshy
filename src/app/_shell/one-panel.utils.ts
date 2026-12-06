@@ -3,6 +3,7 @@
 /** Every slide-over, sheet, card or full-screen layer the dashboard can open (the modal dialogs, palette and help own their Esc). */
 export type PanelKey =
   | 'tools'
+  | 'scene'
   | 'house'
   | 'plans'
   | 'stats'
@@ -11,7 +12,7 @@ export type PanelKey =
   | 'media'
   | 'calendar'
   | 'roomSheet'
-  | 'events'
+  | 'layers'
   | 'left'
   | 'catalog'
   | 'device'
@@ -22,7 +23,7 @@ export type PanelKey =
   | 'map'
   | 'mobile';
 
-/** Where a panel sits. `sheet`: the compact bottom sheets. `card`: the centred device cards. `bottom`: the history time bar. `full`: a layer over the whole screen. */
+/** Where a panel sits. `sheet`: the compact bottom sheets and the popovers above and below the bars (Tools, Scene). `card`: the centred device cards. `bottom`: the history time bar. `full`: a layer over the whole screen. The house card is a right panel on a regular screen. */
 export type Edge = 'left' | 'right' | 'sheet' | 'card' | 'bottom' | 'full';
 
 export const EDGE: Record<PanelKey, Edge> = {
@@ -35,9 +36,10 @@ export const EDGE: Record<PanelKey, Edge> = {
   media: 'right',
   calendar: 'right',
   roomSheet: 'right',
-  events: 'right',
+  layers: 'right',
   tools: 'sheet',
-  house: 'sheet',
+  scene: 'sheet',
+  house: 'right',
   device: 'card',
   camera: 'card',
   curtain: 'card',
@@ -100,6 +102,7 @@ export function escapeAction(i: EscapeInput): EscapeAction {
 
 export type OpenState = {
   tools: boolean;
+  scene: boolean;
   house: boolean;
   plans: boolean;
   live: boolean;
@@ -109,7 +112,7 @@ export type OpenState = {
   media: boolean;
   cal: boolean;
   roomSheet: boolean;
-  events: boolean;
+  layers: boolean;
   left: boolean;
   catalog: boolean;
   device: boolean;
@@ -125,6 +128,7 @@ export type OpenState = {
 export function openPanels(o: OpenState): Set<PanelKey> {
   const open = new Set<PanelKey>();
   if (o.tools) open.add('tools');
+  if (o.scene) open.add('scene');
   if (o.house && o.live) open.add('house');
   if (o.plans) open.add('plans');
   if (o.stats) open.add('stats');
@@ -133,7 +137,7 @@ export function openPanels(o: OpenState): Set<PanelKey> {
   if (o.media) open.add('media');
   if (o.cal) open.add('calendar');
   if (o.roomSheet) open.add('roomSheet');
-  if (o.events && o.live) open.add('events');
+  if (o.layers && o.live) open.add('layers');
   if (o.left) open.add('left');
   if (o.catalog) open.add('catalog');
   if (o.device) open.add('device');

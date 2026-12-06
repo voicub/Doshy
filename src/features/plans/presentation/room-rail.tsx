@@ -1,22 +1,16 @@
 'use client';
-import {
-  BrowserIcon,
-  CubeFocusIcon,
-  ListBulletsIcon,
-  PersonSimpleWalkIcon,
-} from '@phosphor-icons/react';
+import { BrowserIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { fmtRh, fmtTemp, sinceLabel, type RoomLive } from '@/features/live/domain/live.utils';
 import { levelIdOf, sortedLevels } from '@/features/plans/domain/levels.utils';
-import { walkHere } from '@/features/walkthrough/application/walk.store';
 import { openOpenings } from '@/features/plans/domain/openings.utils';
 import { lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
 import { roomSummary, type RoomSummary } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useLiveRooms } from '@/features/live/application/live.store';
 import MonoLabel from '@/core/components/ui/mono-label';
-import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
+import { useVp } from '@/core/hooks/use-vp';
 import './room-rail.css';
 import '@/features/live/presentation/live.css';
 import './room-isolate.css';
@@ -34,18 +28,11 @@ type RailRowProps = {
   isIsolated: boolean;
 };
 
-/** One room: focus button (name, live metrics, light bars) with the Enter-room and Devices buttons beside it. */
-function RailRow({
-  r,
-  compact,
-  live: l,
-  states,
-  isOpen,
-  isFocused: active,
-  isIsolated,
-}: RailRowProps) {
+/** One room, one button. Live: tap enters the room (tap again leaves). Plan, Furniture, Link: tap focuses the room. */
+function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }: RailRowProps) {
   const setFocusRoom = useStore((s) => s.setFocusRoom);
   const setIsolatedRoom = useStore((s) => s.setIsolatedRoom);
+  const pressed = compact ? isFocused : isIsolated;
   const bars = r.lights.entities.slice(0, MAX_BARS);
   const occ = l?.presence;
   const occTip =
@@ -61,87 +48,53 @@ function RailRow({
   ]
     .filter(Boolean)
     .join(', ');
+  const onClick = () =>
+    compact ? setFocusRoom(isFocused ? null : r.id) : setIsolatedRoom(isIsolated ? null : r.id);
   return (
-    <div className="rail-row">
-      <button
-        className={`rail-item ${active ? 'active brackets' : ''}`}
-        aria-pressed={active}
-        aria-label={`${r.name}, ${r.lights.on} of ${r.lights.total} lights on${liveLabel ? `, ${liveLabel}` : ''}${isOpen ? ', window open' : ''}`}
-        onClick={() => setFocusRoom(active ? null : r.id)}
-      >
-        <span className="rail-top">
-          <span>{r.name}</span>
-          {isOpen && (
-            <span className="rail-open" title="Window or door open">
-              <BrowserIcon size={12} />
-            </span>
-          )}
-          {occ != null && <i className={`occ ${occ ? 'on' : ''}`} title={occTip} />}
-          {l?.temp && <small data-c={l.tempComfort}>{fmtTemp(l.temp)}</small>}
+    <button
+      type="button"
+      className={`rail-item ${pressed ? 'active brackets' : ''}`}
+      aria-pressed={pressed}
+      aria-label={`${r.name}, ${r.lights.on} of ${r.lights.total} lights on${liveLabel ? `, ${liveLabel}` : ''}${isOpen ? ', window open' : ''}`}
+      title={liveLabel ? `${r.name}: ${liveLabel}` : undefined}
+      onClick={onClick}
+    >
+      <span className="rail-top">
+        <span>{r.name}</span>
+        {isOpen && (
+          <span className="rail-open" title="Window or door open">
+            <BrowserIcon size={12} />
+          </span>
+        )}
+        {occ != null && <i className={`occ ${occ ? 'on' : ''}`} title={occTip} />}
+        {l?.temp && <small data-c={l.tempComfort}>{fmtTemp(l.temp)}</small>}
+      </span>
+      {bars.length ? (
+        <span className="rail-bottom" aria-hidden>
+          <span className="bars">
+            {bars.map((id) => {
+              const info = lightInfo(states[id], FALLBACK_LIGHT);
+              return (
+                <i
+                  key={id}
+                  className={info.on ? 'on' : ''}
+                  style={info.on ? { ['--c' as string]: rgbCss(info.rgb) } : undefined}
+                />
+              );
+            })}
+          </span>
+          <small className={r.lights.on ? 'lit' : ''}>{`${r.lights.on}/${r.lights.total}`}</small>
         </span>
-        {(l?.humidity || watts !== undefined) && (
-          <span className="rail-live" aria-hidden>
-            <span data-c={l?.humidityComfort}>{l?.humidity ? `${fmtRh(l.humidity)} RH` : ''}</span>
-            <span>{watts === undefined ? '' : `${Math.round(watts)} W`}</span>
-          </span>
-        )}
-        {bars.length ? (
-          <span className="rail-bottom" aria-hidden>
-            <span className="bars">
-              {bars.map((id) => {
-                const info = lightInfo(states[id], FALLBACK_LIGHT);
-                return (
-                  <i
-                    key={id}
-                    className={info.on ? 'on' : ''}
-                    style={info.on ? { ['--c' as string]: rgbCss(info.rgb) } : undefined}
-                  />
-                );
-              })}
-            </span>
-            <small className={r.lights.on ? 'lit' : ''}>{`${r.lights.on}/${r.lights.total}`}</small>
-          </span>
-        ) : (
-          <span className="bars none" aria-hidden>
-            --
-          </span>
-        )}
-      </button>
-      {!compact && (
-        <button
-          type="button"
-          className="rail-enter"
-          aria-pressed={isIsolated}
-          aria-label={isIsolated ? `Leave ${r.name}` : `Enter ${r.name}`}
-          title={isIsolated ? 'Back to the whole home' : 'Enter this room'}
-          onClick={() => setIsolatedRoom(isIsolated ? null : r.id)}
-        >
-          <CubeFocusIcon size={14} />
-        </button>
+      ) : (
+        <span className="bars none" aria-hidden>
+          --
+        </span>
       )}
-      <button
-        type="button"
-        className="rail-dev"
-        aria-label={`Devices in ${r.name}`}
-        title="Devices"
-        onClick={() => useRoomSheet.getState().open(r.id)}
-      >
-        <ListBulletsIcon size={14} />
-      </button>
-      <button
-        type="button"
-        className="rail-walk"
-        aria-label={`Walk in ${r.name}`}
-        title="Walk in this room"
-        onClick={() => walkHere(r.id)}
-      >
-        <PersonSimpleWalkIcon size={14} />
-      </button>
-    </div>
+    </button>
   );
 }
 
-/** `compact`: names, lights and the open-window glyph only (no live metrics). */
+/** `compact` (Plan, Furniture, Link): rows focus the room and show no live metrics; otherwise a row enters the room. */
 export default function RoomRail({
   loading,
   compact = false,
@@ -154,6 +107,7 @@ export default function RoomRail({
   const focusRoom = useStore((s) => s.focusRoom);
   const isolated = useStore((s) => s.isolatedRoom);
   const live = useLiveRooms();
+  const { vp, orient } = useVp();
   // alcoves are part of their parent room (its summary already includes them)
   const openRooms = useMemo(
     () => new Set(openOpenings(plan, states).flatMap((o) => o.roomIds)),
@@ -169,6 +123,9 @@ export default function RoomRail({
     // several levels: lowest first, plan order kept within a level
     return multi ? levels.flatMap((lv) => list.filter((r) => r.level === lv.id)) : list;
   }, [plan, states, levels, multi]);
+
+  // a phone held upright: the Room bar and the docked device list take over from the chips
+  if (!compact && isolated && vp === 'tiny' && orient === 'portrait') return null;
 
   return (
     <nav className="rail" aria-label="Rooms" aria-busy={loading}>

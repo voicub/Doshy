@@ -19,7 +19,7 @@ import {
   weatherText,
 } from '@/features/wall-display/domain/wall-facts.utils';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
-import { WEATHER_ICON } from './telemetry-bar';
+import { WEATHER_ICON } from './glance-parts';
 import { useNow } from '@/core/hooks/use-now';
 
 const CLOCK_TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second

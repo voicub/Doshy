@@ -1,4 +1,4 @@
-import type { PointerEvent as RPE } from 'react';
+import { useEffect, type PointerEvent as RPE } from 'react';
 import { useStore } from '@/features/plans/application/plans.store';
 import { siteOf } from '@/features/site/domain/site.model';
 import { dragSite } from '@/features/site/domain/site-ui.utils';
@@ -8,14 +8,12 @@ import { createGrabs, type Grabs } from './grabs.utils';
 import { groundMove, groundUp } from '@/features/garden/application/ground-tool.store';
 import { lvPlan } from './level-plan.utils';
 import { paintAt } from './paint-at.utils';
-import { placeWithTool } from './place-with-tool.utils';
+import { placeWithTool, releaseRectangles } from './place-with-tool.utils';
 import { planGrid } from '@/features/plan-editor/domain/plan-point.utils';
 import { groundCtx, type PointerEnv } from './pointer-env.utils';
 import { linesPoint } from '@/features/garden/application/lines-tool.store';
 import { withinTapSlop } from '@/core/utils/tap-slop.utils';
 
-const MIN_ROOM_DRAW = 0.5; // smallest room a drag can draw (m)
-const MIN_VOID_DRAW = 0.4; // smallest stairs opening a drag can draw (m)
 const PAN_PICK_SLOP = 8; // px a mouse may wander on a room's floor and still count as a tap (a finger: src/core/utils/tap-slop.utils.ts)
 
 /** The handlers of the plan canvas, and the grab helpers that handles inside it call. */
@@ -34,6 +32,13 @@ export function usePlanPointer(env: PointerEnv): PlanPointer {
   const { tool, g, point, px } = env;
   const grabs = createGrabs(env);
   const align = useSiteAlign((s) => s.align);
+
+  const { setRoomStart, setVoidStart } = g;
+  useEffect(() => {
+    // a corner waiting for its second tap belongs to the tool that set it
+    setRoomStart(null);
+    setVoidStart(null);
+  }, [tool, setRoomStart, setVoidStart]);
 
   const panStart = (e: RPE) => {
     if (e.button !== 1 && !(g.space && e.button === 0)) return;
@@ -145,43 +150,9 @@ export function usePlanPointer(env: PointerEnv): PlanPointer {
       return;
     }
     groundUp(groundCtx(env, e));
-    commitRectangles(e, env);
+    if (releaseRectangles(e, env)) return; // first corner kept: the next tap finishes the rectangle
     g.finish();
   };
 
   return { ...grabs, down, move, up, panStart, alignStart };
-}
-
-/** Releasing a dragged rectangle: a stairs opening or a room, if it is big enough. */
-function commitRectangles(e: RPE, { g }: PointerEnv) {
-  const { cur, voidStart, roomStart } = g;
-  const store = useStore.getState();
-  if (voidStart) {
-    const w = Math.abs(cur.x - voidStart.x);
-    const h = Math.abs(cur.y - voidStart.y);
-    if (w >= MIN_VOID_DRAW && h >= MIN_VOID_DRAW)
-      store.addVoid({ x: Math.min(cur.x, voidStart.x), y: Math.min(cur.y, voidStart.y), w, h });
-  }
-  if (!roomStart) return;
-  const w = Math.abs(cur.x - roomStart.x);
-  const h = Math.abs(cur.y - roomStart.y);
-  if (w < MIN_ROOM_DRAW || h < MIN_ROOM_DRAW) return;
-  // Shift held on release, starting inside a room: the new rectangle extends that room (L, T and U shaped rooms are rectangles joined into one)
-  const host = e.shiftKey
-    ? lvPlan().rooms.find(
-        (r) =>
-          !r.parent &&
-          roomStart.x >= r.x &&
-          roomStart.x <= r.x + r.w &&
-          roomStart.y >= r.y &&
-          roomStart.y <= r.y + r.h,
-      )
-    : undefined;
-  store.addRoom({
-    x: Math.min(cur.x, roomStart.x),
-    y: Math.min(cur.y, roomStart.y),
-    w,
-    h,
-    ...(host ? { parent: host.id } : {}),
-  });
 }

@@ -54,6 +54,7 @@ import OccupancyFigures from '@/features/occupancy/presentation/occupancy-figure
 import AlertFx from '@/features/alerts/presentation/alert-fx';
 import SunHeat from '@/features/daylight/presentation/sun-heat';
 import FootprintHalo from '@/features/scene3d/presentation/footprint-halo';
+import LiveInset from '@/features/scene3d/presentation/live-inset';
 import AnnotationPins from '@/features/scene3d/presentation/annotation-pins';
 import MaintenanceMarkers from '@/features/maintenance/presentation/maintenance-markers';
 import { useThemeColors } from '@/core/hooks/use-theme-colors';
@@ -288,6 +289,7 @@ function SceneContents({
       <PipesLayer />
       <ItemPulse />
       {view === 'live' && <OccupancyFigures />}
+      {view === 'live' && <LiveInset />}
       <AlertFx />
       <SunHeat />
       {!direct && (

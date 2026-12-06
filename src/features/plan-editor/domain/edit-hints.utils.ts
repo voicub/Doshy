@@ -19,12 +19,13 @@ type HintContext = {
 const PLAN: Record<string, string> = {
   select: 'Tap to select. Drag a wall or door to move it. Drag the floor to look around.',
   wall: 'Tap to start a wall, tap again to carry on. Press Done to finish.',
-  room: 'Drag a rectangle to paint a floor area.',
+  room: 'Drag a rectangle to paint a floor area, or tap two opposite corners.',
   door: 'Tap a wall to put a door there.',
   window: 'Tap a wall to put a window there.',
   pillar: 'Pick a shape, then tap where the pillar stands.',
   paint: 'Pick a material and colour, then tap walls and rooms.',
-  stairwell: 'Drag a rectangle where the stairs go up through the floor.',
+  stairwell:
+    'Drag a rectangle where the stairs go up through the floor, or tap two opposite corners.',
   garden: 'Pick a surface, then drag a patio, lawn or pond.',
   lines: 'Pick a kind, then tap points on the plan. Press Done to finish.',
   ruler: 'Tap the first point, then the second. The distance appears on the plan.',

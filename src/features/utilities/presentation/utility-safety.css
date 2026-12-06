@@ -1,12 +1,12 @@
+/* the shut-off step under a leak alert: the body of its notice in the tray */
 .utility-alert-step {
-  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  border-top: 1px solid var(--ab-btn-line);
-  padding-top: 6px;
-  font: 500 12px/1.45 var(--mono);
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  color: var(--text);
 }
 .utility-alert-step > span {
   flex: 1 1 230px;

@@ -82,3 +82,112 @@ Deviations and decisions for the lead:
 - Events got its own icon (list), Routines (repeat), Twin health (stethoscope) and Night sky (moon) too: the plan's rule "one icon, one meaning" had the dock reusing two icons.
 - The Scene and sky controls the old phone menu had in its Scene section are the second view of the Tools sheet on compact layouts (phase 6 moves them to the Scene popover). The desktop top bar keeps its own copies until then.
 - Not verified: real touch hardware, a real Pi, the 1024x600 viewport, the amber, graphite and blueprint themes (neon, daylight and high contrast were looked at), screen reader output, and the file picker of "Import plan" on the regular layout (the old one lived in the dock).
+
+## Phase 3: Layers and time
+
+Method: the working tree in a git worktree under /tmp (dev server, a `VACUUM INTO` copy of the owner database, `scripts/perf/fake-ha.mjs` with 150 entities, writes never sent), headless Chrome 150 with software GL at Eco and Light. Touch layouts: a second Chrome started with `--blink-settings=primaryPointerType=2,...` and raw CDP metrics override plus touch emulation (the browser tool's own emulation turned `pointer: coarse` off), so `--hit` was 44 px there. "Before" is the phase 2 build (HEAD `526ad36`) read from the screenshot at the top of this work and from the code.
+
+| Metric | Before | After | How measured |
+|---|---|---|---|
+| Places that change what the house is painted with (Live, regular layout) | 6 pieces over 3 rows at the bottom centre: Layers button, History button, Events button, Layer segmented (6 options), Show segmented (6 options), heat legend card | **1 pill** (Layers) bottom left; one colour key chip beside it only while a layer is on | `.hud-bottom` children in the browser: only the mini player is left; `.livelayers`, `.heatpick`, `.lp-bar`, `.tm-chip`, `.layer-slot`, `.livestack`: 0 of each |
+| Taps to a layer (every one of the 19: 5 heat maps, 5 live layers, 9 registered layers) | 2 to 3 (Layers, row; or Layer segmented, one tap; Show segmented, one tap; on a phone Tools, Scene and sky, row = 3) | **2 on every layout** (pill, row); the six overlay rows of the bench scenario were reached the same way | `scripts/perf/runtime-scenarios.mjs` layers scenario now clicks the pill and the row (no click error for all six) |
+| Doors to History / Events | Time chip button, the Tools tile, the Scene and sky row (3 each), plus Y and the palette | the pill's Time and Events tabs; Y and the palette rows stay; no tile (`tile: false`) | `test/app/_shell/layers-doors.test.ts` |
+| Layer off cost, 800x500, tier low (the bench `layers` scenario, `None` row) | n/a | DOM nodes 573 with the sheet closed against 652 to 659 at baseline, listeners 1,685 against 1,689 (no leak), React commits 5 to 8 in 1.5 s, draw calls per frame 726 to 1,179 (software GL, varies with the camera), R3F commits 2 | `node scripts/perf/runtime-bench.mjs --scenarios layers --tier low` (dev build, one run). The sheet is a lazy chunk and mounted only while open; the pill subscribes to three values |
+| One layer at a time | any mix (a heat map over a live layer over three overlays) | exactly one, in all three stores; strengths kept; the L key and the palette rows go through the same function | `use-layer-choice.test.ts` (6), `overlay-layers.store.test.ts` (+2) |
+| Touch targets under `--hit` in the sheet and the pill (coarse, 390x844) | n/a | 0: pill 44 px, rows, tabs and Options summaries `var(--hit)` | `getBoundingClientRect` of the pill (114x44) and the CSS (`min-height: var(--hit)`); not every row was measured |
+| Unit tests | none for the UI | layer list 4, layer choice 6, legend maths 5, sheet state 3, tabs 2, doors 4, replay `show(hours)` 3, store `select` 2, palette commands 2 | `npx vitest run` on those files |
+
+Looked at: 1366x768 pill, key chip, sheet on each tab and on Heat leaks with its key; 390x844 pill and chip, peek sheet; 800x480 side sheet. Not looked at: other themes than Neon (the CSS uses theme tokens only), High contrast, Daylight, 1024x600, 1920x1080, the sheet with Options open on every layer, Wi-Fi and Circuits Options on a plan that has them.
+
+Decisions and deviations for the lead:
+
+- **One layer at a time is a loss of the old stacking** (circuits with water, or presence with a heat map). The plan asks for it; the stores still hold lists and `toggle` still stacks, only the UI and `chooseLayer` go one at a time. Say if stacking of hidden layers should come back as checkboxes in an Energy and utilities group.
+- The live layers `heat` and `humidity` (room glow with numbers) are rows "Room temperature" and "Room humidity" next to the heat maps Temperature and Humidity; `presence` and Presence sensors are two rows. Merging each pair behind an Options style choice is possible, not done.
+- The heat-leak card was the legend of the Heat leaks layer, so it is now the legend chip (not a notice); open-window alerts stay in the tray.
+- History and Events are no Tools tiles; the Layers tile (Explore) and the pill replace them. New `ToolDef.tile` flag (false = palette row only). New primitive `Tabs` (`src/core/components/ui/tabs.tsx`).
+- The Layers pill stays out of hud-left and the slots (own absolute container). On the regular layout `.app:has(.lchip) .hud-left` lifts the rail by one hit height while a key chip shows. In the phase 2 worktree the compass sat under the pill at bottom right on compact layouts; UxGlance moves the compass, I hid it with a CSS line in the worktree to measure. The portrait phone pill sits 80 px above the bar to clear the room strip: re-check after the rooms rail change.
+- The History bar is cleaner: the jump row and the notes are one folded "Jump to a moment and notes" line.
+- `runtime-scenarios.mjs`: layers go through the pill and the `None` row; History is the Y key.
+- `.lp-bar` (a global class of the removed `layers-panel.css`) no longer leaks into the Link progress chip.
+- Not verified: the tray's Esc order with the sheet and the bar both open on a compact screen (the bar is its own `history` key, the sheet `layers`), screen reader output of the tabs, keyboard arrows on the tab list in a browser (unit-tested markup only), `npm run check` as a whole (typecheck, style check and the touched suites were run; the CSS ratchet script failed on another agent's deleted `telemetry-bar.css` at that moment).
+
+## Phase 4: Notices
+
+Method: the working tree in a git worktree under /tmp (dev server, a `VACUUM INTO` copy of the owner database), a scratch Home Assistant in front of `scripts/perf/fake-ha.mjs` that can switch an entity on, go down, delay or fail a toggle, headless Chrome 150 without WebGL (the 3D card shows), writes to Home Assistant blocked in the tab. Touch layouts were emulated with touch and a mobile viewport (Chrome did not report `pointer: coarse` in this setup, so the compact layouts force 44 px themselves). Rules and sources: [notices.md](notices.md).
+
+| Metric | Before | After | How measured |
+|---|---|---|---|
+| Alert at 800x480 | banner 54 px | **51 px** (limit 56), one row, three labelled buttons beside the text | `.ntr` box with a leak alert, 800x480 |
+| Alert on a 390x844 phone | 95 px (buttons wrapped under the text) | **67 px** with a "+1" chip (icon buttons of 44 px, title on its own line) | same, 390x844 |
+| Alert on desktop (critical, text) | 54 px banner | 70 px banner (title, two text lines, actions) | same, 1366x768 |
+| Surfaces that draw a notice | 9 (banner, offline strip and chip, inbox toast, update toast, scene toast, graphics notice, plan notices, sync banners) plus 3 chips | **1** tray; the bell and the save status light stay as indicators | code: `dashboard.tsx` hud-top has `NoticesTray` and `SyncStatus` only |
+| Same notice shown twice | possible (offline strip plus chip, alert plus toast) | never: one `key` per subject, tested | `test/core/utils/notice-queue.utils.test.ts`; offline, leak and window alerts looked at together (one row, the rest behind "+N") |
+| Expanded rows at once | up to 5 | **1** plus the count chip | DOM count with a leak, a window alert and Twin health: 1 row, chip "+2" |
+| Auto-dismiss | per component, from mount | critical never; others after their `ttl` once shown, paused under the pointer | looked at: a failed toggle row gone after 11.5 s, kept for 12 s under the pointer, gone 11 s after release |
+| Toggle feedback | the control waited for Home Assistant and the 400 ms poll; a failure turned the whole app "offline" | the row and the count change in the first sample (130 ms) while the server took 3 s; on failure it went back after 1.7 s with "Could not reach Home Assistant. Tried 1 switch." and Try again | sampled the room device row and the Lights count every 150 ms with the scratch server delaying or failing the toggle. The "before" is from reading the code, not measured |
+| Offline | a 24 to 28 px strip that moved the whole HUD down, plus a chip | one critical notice with Try again, no layout shift | looked at: Home Assistant down, then up |
+| First run | nothing | four step checklist (connect, link devices, link a room, theme), closes for good, 156 px at 800x480, two columns | looked at at 1366x768 and 800x480; remembered after reload |
+| Unit tests | none for the tray | queue rules 10, first run 7, tray view 6, alert mapping 3, scene words 4, optimistic toggle 10, feedback store 1 | `npx vitest run` on those files |
+
+Looked at: critical, warning and info rows in Neon, Daylight and High contrast at 1366x768; the count list; the Pi and phone alert; the first run card; the scene "did not run" row with Restore previous. Not looked at: graphics, update, inbox and Advisor notices (code path only), the plan Undo and sync conflict notices, Amber, Graphite and Blueprint, a real coarse pointer, screen reader output.
+
+Decisions and deviations for the lead:
+
+- Home health, Twin health and Advisor show only while there is something to say and wait behind the count chip ("All normal", "Twin 99" are gone from the HUD; Tools Insight still opens them). Twin counts as healthy from 90.
+- The first run steps follow the assignment (connect, link devices, link a room, theme) rather than the plan's wording (map areas, sync devices, add a device).
+- "Saving" and "Saved" stay as the status light next to the brand: a status, not a notice.
+- The 24 to 28 px offline strip and the `.app.offline` layout shift were removed (compact-chrome.css and globals.css), so the HUD no longer jumps when Home Assistant drops.
+- `--alert-h` and `html[data-alert]` are kept as the tray height contract for the compact bars below it.
+- `SceneToast` stays for the mobile dashboard (`src/features/mobile` untouched); the tray uses the same words (`scene-run-text.utils.ts`).
+- Runtime bench: not completed (see the lead's note in the report).
+
+## Phase 6: Glance, rooms, compact polish
+
+Method: the working tree (every agent's edits at that moment) synced into a git worktree under /tmp, `next dev` on a `VACUUM INTO` copy of the owner database, `scripts/perf/fake-ha.mjs` (150 entities), headless Chrome 150 with software GL at Eco, writes never sent. Chrome did not report `pointer: coarse` in this setup, so for the compact layouts the 44 px token was forced on `<html>` (`--hit`); rules written under `@media (pointer: coarse)` (the rail rows at 44 px) were not exercised. Coverage is the audit probe (8 px grid, `.chrome` surfaces) with the notices of the `hud-top` slot hidden (my scratch plan could not save, which raised a permanent notice that is not part of this phase).
+
+| Metric | Before | After | How measured |
+|---|---|---|---|
+| HUD coverage 1366x768 Live | 36.5 % | **20.5 %** (target 22) | audit probe, mouse; includes the Layers pill and the heat card still on screen |
+| HUD coverage 390x844 Live | 29.1 % | **20.6 %** (target 22) | audit probe, rooms chips row, strip, bar |
+| HUD coverage 800x480 Live | 43.4 % | **32.1 %** (target 28, **not met**) | strip 40 px + bar 48 px are 18 %, the rooms column (128 px wide, 6 rooms) about 9 %, the rest is the Layers pill and the heat card of other phases; see the note below |
+| Visible text under 11 px | 96 of 148 (1366x768) | **0 of 61** at 1366x768, 0 of 42 at 800x480, 0 of 30 at 390x844 | audit probe; 19 shorthand and 2 `font-size` rules of `globals.css`, 6 of `live.css`, 3 of `level-switcher.css` and others moved to `--fs-xs`; SVG compass letters now 11 px. The 3D room chips (23 px tall, 11 px text) belong to the scene |
+| Tab stops before the mode bar | 25 (800x480) | **3 counted** on the phone and the Pi (two skip links, the plan chip; the glance strip is one stop with arrow keys); the first stop of every run was the Next dev overlay button | tab-order probe; the scene is now last in the DOM, so room chips and device markers come after the bar; the rooms rail and the right slot come after the bar too |
+| Controls of the top row (desktop) | 15 cells (clock, lights, open, climate, real sky, time of day, weather, pressure, season, environment, declutter, cut-away, cinema, calendar, bell) | **7 cells** (clock above 1500 px, lights, open when a window is, climate, outside and power, calendar, bell) plus **Scene** | DOM |
+| Room entered | focus tap, then the cube button (2 taps), Devices and Walk 2 more buttons per row | **1 tap** on the row; Walk is a button in the room sheet header; a row is one tab stop (it was four) | looked at on desktop (the room bar and docked list open) |
+| Scene, sky, time and weather controls | desktop top bar menus plus the phone Tools "Scene and sky" view | one **Scene popover** (under the strip on desktop, a sheet with a half and a full detent on the compact layouts) opened by the strip button, Tools Explore and the palette; compass inside it (a small ring stays at the right edge on the regular layout) | looked at on desktop and on the phone strip |
+| House now card | open by default beside the scene at 901 px and wider | on demand (tap the outside and power numbers), pinned only from 1600 px | looked at on desktop |
+| Compact strip and bar heights at 800x480 | 44 and 56 px | **40 and 48 px** (`--strip-core`, `--dock-core`) | `.cstrip` and `.mode-bar` boxes |
+| Unit tests | none | `roving.utils` 4, panel stack +2, sheet detents (sheet.utils) extended | `npx vitest run` |
+
+Notes and decisions for the lead:
+
+- 800x480 is 4 points above the target. What is left is the Layers pill and the heat card (phase 3, phase 4 turns the card into a notice) and the rooms column. A Pi with the heat card gone and an icon-only pill would land at about 28 %; otherwise the rooms column would have to collapse behind a button, which costs the one-tap entry the plan asks for.
+- The level view toggle (All, Up to here, Only here) moved from the bottom centre into the Scene popover (a "Levels shown" group, multi-level homes only), not under the strip: it keeps the strip calm and the coverage low. It is now two taps.
+- The calendar card (right column) and the House now card show without a tap only from 1600 px.
+- The camera inset in Live (`live-inset.tsx`) shifts the picture on compact layouts only, from the sheets' reported insets; Room mode keeps its own framing. The runtime bench was not run for it (see below).
+- Not verified: the half detent by touch drag, Esc ordering with two sheets, the Live camera shift with a sheet open (no screenshot of it), the amber, graphite, blueprint and daylight themes and High contrast for the new strip and popover, 1024x600, a 360 px phone, real touch, the runtime bench (`scripts/perf/runtime-bench.mjs`, layer-off scenario) and `npm run check:bundle`. Dead `.rail-walk` rules remain in `src/features/walkthrough/presentation/walk-hud.css`, and `docs/ux-icon-audit.md` still lists the removed rail buttons.
+
+## Phase 5: Edit modes
+
+Method: a `next dev` of the working tree in a git worktree under /tmp with a copy of the owner's database and the fake Home Assistant (150 entities), headless Chrome 150 with software GL, writes never sent, touch emulated with a coarse pointer. Looked at: Pi 800x480 (Plan, Plan with the wall tool, Furniture with the catalog, Furniture with a piece selected, Link with the entity browser), phone 390x844 (Furniture with the catalog, Plan with a flyout), desktop 1366x768 (Plan, Furniture with the catalog, Furniture with a piece selected and the inspector). Neon only.
+
+| Metric | Before | After | How measured |
+|---|---|---|---|
+| Plan tool buttons | 15 tools + 9 buttons | 5 group buttons + the Plan menu (+ undo and redo on compact layouts) | `test/app/_shell/tool-rail.test.ts` |
+| Editor controls lost | n/a | 0: every control of the old strip is walked against the rail, the Plan menu and the context bar (59 tests) | same test |
+| Pi Furniture scene height (free area, catalog open) | 324 px (strip 44, edit strip 57, bar 55) | 392 px (strip 40, bar 48, no strip under the rail; UxGlance ships 40 and 48) | `.drawer.catalog` box 40 to 432 at 800x480 |
+| Phone catalog: scene share of the height | 36 percent (sheet at 46 percent) | 38 percent sheet: scene about 47 percent (not measured with a screenshot after the change) | CSS arithmetic at 390x844 |
+| Rail buttons on the Pi | strip scrolled sideways | 8 buttons of 44 px fit the 392 px column without scrolling | button boxes |
+| Esc with a panel open in Plan (wall tool, Building panel) | closed the panel and ended the tool | first Esc closes the panel, tool stays; second ends the tool | real key events in the browser; `use-plan-keys.test.ts`, `use-furniture-keys.test.ts`, `escape-claim.utils.test.ts` |
+| Two taps draw a room | drag only | works with touch (Room 15 drawn, undo enabled) | looked at; tests by UxTapAlt |
+| Piece selected: inspector placement, regular layout | picture not moved | right panel, camera shifted so the piece stays clear | looked at |
+
+Link progress chip: "0 of 26 devices linked" in the Link context bar and in the entity browser; a tap shows the next unlinked device (highlight and scroll, not arming).
+
+Deviations and decisions for the lead:
+
+- The Tools sheet keeps its Edit group (regular layout) next to the rail: search finds the tools and the sheet shows their keys. Drop it if you want one door only.
+- The Link chip jumps to the entity row (highlight) instead of opening the Twin sync tab; Sync is its own Link rail button.
+- `useFreeArea` and `ViewInset` now apply on the regular layout (rail and drawers report through `use-editor-insets.ts`); only edit modes report there, so Live is unchanged.
+- Camera presets moved below the glance strip on the regular layout (they were under it).
+- Not verified: the runtime bench for these scenes (no edit-mode scenario exists; run `scripts/perf/runtime-bench.mjs --scenarios panels,levels`), `npm run check`, other themes and High contrast, a real Pi, 1024x600, Daylight, the nudge pad and Link chip by touch, keyboard arrows in the rail (code only). `tools.registry.test.ts` has 2 failures from phase 3 (History moved).

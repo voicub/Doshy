@@ -1,0 +1,51 @@
+/*
+ * The Scene popover. On the compact layouts it is the `.csheet` of src/core/components/ui/compact-chrome.css; on the regular layout it drops from the glance strip,
+ * right aligned under the Scene button. Tokens only (docs/design-system.md); the rows and groups reuse the `.more-row` and `.cm-*` styles of compact-chrome.css.
+ */
+.scene-pop {
+  position: absolute;
+  z-index: var(--z-sheet);
+  top: var(--hud-top);
+  right: calc(var(--hud-edge) + env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 2 * var(--hud-edge)));
+  max-height: calc(100% - var(--hud-top) - var(--hud-bottom));
+  padding: 0;
+  background: var(--elev-fill);
+  backdrop-filter: var(--elev-blur);
+  box-shadow: var(--elev-2);
+  border-radius: var(--r-lg);
+  animation: rise var(--dur-2) var(--ease-out);
+}
+.scene-pop.brackets::after {
+  display: none;
+}
+.scene-pop:focus-visible {
+  outline: 0;
+}
+.scene-pop .csheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* the compact sheet (HudPanel) lays its children out in a column; the groups keep the same rhythm as the popover */
+.scene-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+/* the shared compact rows are 44px tall for a finger; with a mouse they follow --hit (32px), on touch it is 44px again */
+.scene-pop .cm-seg.seg button {
+  height: var(--hit);
+  font-size: var(--fs-sm);
+}
+.scene-pop .more-row {
+  min-height: calc(var(--hit) + var(--sp-2));
+}
+/* a tap outside the popover closes it: the bar and the popover sit above this layer */
+.scene-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-bar) - 1);
+}

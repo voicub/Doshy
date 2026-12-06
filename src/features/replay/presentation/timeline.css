@@ -5,7 +5,7 @@
   }
 }
 
-/* ---------- the bar (compact layouts position it below; on desktop it sits inside the layer switch's slot in the .hud-bottom slot, hudSlots.css) ---------- */
+/* ---------- the bar (compact layouts position it below; on desktop it sits in the .hud-bottom slot, hud-slots.css) ---------- */
 .app .tl-bar {
   position: absolute;
   z-index: var(--z-hud);
@@ -16,7 +16,7 @@
   --l: 7px;
   animation: tl-in 0.2s ease-out;
 }
-.app .layer-slot .tl-bar {
+.app .hud-bottom > .tl-bar {
   position: relative;
   width: clamp(460px, calc(100vw - 760px), 720px);
   margin: 0 auto 6px;
@@ -78,6 +78,23 @@
 }
 .tl-error {
   color: var(--err-text);
+}
+/* the jump row and the notes: closed, so the bar is the title row and the scrubber */
+.tl-more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  font: 600 var(--fs-xs) / var(--lh-tight) var(--mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.tl-more[open] > summary {
+  margin-bottom: var(--sp-2);
+}
+.tl-more > * + * {
+  margin-top: var(--sp-2);
 }
 .tl-legend {
   display: flex;
@@ -367,18 +384,11 @@ html[data-kbd-open='1'] .tl-bar {
 }
 
 /* ---------- step by event, jump to a time, the REPLAY banner ---------- */
-/* regular layout: the bottom slot grows upward from the mode bar. With legends and a long span note the bar used to reach the REPLAY strip and hide its own header; it now stops under the strip and scrolls inside */
-html[data-vp='regular'] .app .chrome .hud-bottom > .layer-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 0 1 auto;
-  min-height: 0;
-}
-html[data-vp='regular'] .app .chrome .hud-bottom:has(> .layer-slot .tl-bar) {
+/* regular layout: the bottom slot grows upward from the mode bar. A long span note used to reach the REPLAY strip and hide the bar's own header; it now stops under the strip and scrolls inside */
+html[data-vp='regular'] .app .chrome .hud-bottom:has(> .tl-bar) {
   max-height: calc(100vh - var(--hud-bottom) - var(--hud-top-stack) - 64px);
 }
-html[data-vp='regular'] .app .layer-slot .tl-bar {
+html[data-vp='regular'] .app .hud-bottom > .tl-bar {
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;

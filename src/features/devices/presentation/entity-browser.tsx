@@ -24,10 +24,14 @@ import {
   type Row,
 } from '@/features/devices/domain/entity-browser-model.utils';
 import { BrowserToolbar, EntityRow, GroupHead, MapSheet } from './entity-browser-rows';
+import LinkProgressChip from './link-progress-chip';
 import './entity-browser.css';
 import '@/core/components/ui/compact-link.css';
 
 const ARM_MS = 4000;
+const ENTITY_ID = /^[a-z0-9_]+\.[a-z0-9_]+$/;
+/** The entity id when the query is exactly one (how a context bar chip opens the browser on a device), else null. */
+const jumpId = (query: string) => (ENTITY_ID.test(query.trim()) ? query.trim() : null);
 const SCROLL_STEP_PX = 48; // the window of mounted rows reaches at least six rows (> 200 px) past the view, so a scroll position up to this stale shows no gap; a finger scroll fires an event per frame, each used to re-render the list (158 -> 53 renders for a 1300 px scroll)
 
 /** Keeps `viewH` equal to the scroller's height (re-attached whenever the scroller is remounted, `key`). */
@@ -69,7 +73,9 @@ export default function EntityBrowser({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const tiny = useVp().vp !== 'regular'; // compact layout: tiny and small screens
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [jumped, setJumped] = useState<string | null>(() => jumpId(initialQuery));
+  const [scrollTarget, setScrollTarget] = useState<string | null>(jumped);
+  const [openId, setOpenId] = useState<string | null>(tiny ? jumped : null);
 
   useRestoreFocus();
   const viewH = useViewHeight(scroller, mapRoom);
@@ -107,16 +113,36 @@ export default function EntityBrowser({
     else onClose();
   };
 
-  const bulk = editing && (
+  const bulk = editing && pending.length > 0 && (
     <button
       className="eb-act eb-bulk-btn"
-      disabled={!pending.length}
       onClick={() => mapAllDevices(pending)}
       title="Adds a marker for every light, speaker, climate and appliance device that is not linked to furniture yet, inside the room of its Home Assistant area"
     >
-      {pending.length ? `Map ${pending.length} devices to rooms` : 'All devices mapped'}
+      {`Map ${pending.length} devices to rooms`}
     </button>
   );
+  const jumpTo = (id: string) => {
+    setQ('');
+    setChips([]);
+    setMapRoom(null);
+    setJumped(id);
+    setScrollTarget(id);
+    if (tiny) setOpenId(id);
+  };
+  useEffect(() => {
+    if (!scrollTarget) return;
+    const i = rows.findIndex((r) => r.t === 'ent' && r.id === scrollTarget);
+    if (i < 0) {
+      const g = groups.find((x) => x.shown.includes(scrollTarget));
+      if (g) setCollapsed((c) => ({ ...c, [g.key]: false })); // the row is in a closed group: open it, then this runs again
+      return;
+    }
+    const top = Math.max(0, offsets[i] - viewH / 3);
+    scroller.current?.scrollTo({ top });
+    setScrollTop(top);
+    setScrollTarget(null);
+  }, [scrollTarget, rows, offsets, groups, viewH]);
   const roomOf = (roomId: string | undefined) =>
     roomId ? plan.rooms.find((x) => x.id === roomId) : undefined;
   return (
@@ -131,6 +157,7 @@ export default function EntityBrowser({
           q={q}
           onQuery={(next) => {
             setQ(next);
+            setJumped(null);
             setScrollTop(0);
             scroller.current?.scrollTo({ top: 0 });
           }}
@@ -144,7 +171,11 @@ export default function EntityBrowser({
           loaded={loaded}
           onRetry={() => void load()}
         />
-
+        {editing && !mapping && (
+          <div className="eb-link-progress">
+            <LinkProgressChip onJump={jumpTo} />
+          </div>
+        )}
         {mapping ? (
           <MapSheet
             room={mapping}
@@ -195,6 +226,7 @@ export default function EntityBrowser({
                     isOpen={tiny && openId === r.id}
                     isArmed={armed === r.id}
                     editing={editing}
+                    isJump={jumped === r.id}
                     plan={plan}
                     states={states}
                     sel={sel}

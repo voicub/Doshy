@@ -9,9 +9,17 @@ import { paintAt } from './paint-at.utils';
 import { presetOf, usePillarUi } from './pillar-ui.store';
 import { groundCtx, type PointerEnv } from './pointer-env.utils';
 import { openingAt } from '@/features/plan-editor/domain/plan-point.utils';
+import {
+  cornersRect,
+  hostRoom,
+  isRectTap,
+  MIN_ROOM_DRAW,
+  MIN_VOID_DRAW,
+  rectRelease,
+} from './rect-draw.utils';
 import { useWallUi } from './wall-ui.store';
 
-/** The primary button (or a finger lifting) with the current tool: place a wall or garden line point, start a room or stairs rectangle, place an opening or pillar, paint, start a garden shape, or select nothing. */
+/** The primary button (or a finger lifting) with the current tool: place a wall or garden line point, start (or finish) a room or stairs rectangle, place an opening or pillar, paint, start a garden shape, or select nothing. */
 export function placeWithTool(e: RPE, env: PointerEnv, startPan: (e: RPE) => void) {
   const { tool, g, point, px } = env;
   const store = useStore.getState();
@@ -23,10 +31,8 @@ export function placeWithTool(e: RPE, env: PointerEnv, startPan: (e: RPE) => voi
     g.end();
     g.setCur(p);
     g.setWallStart(p); // keep chaining; Esc or Done ends
-  } else if (tool === 'room') {
-    point.capture(e);
-    g.begin();
-    g.setRoomStart(point.toPlan(e));
+  } else if (tool === 'room' || tool === 'stairwell') {
+    pressRect(e, env);
   } else if (tool === 'door' || tool === 'window') {
     const o = openingAt(
       tool,
@@ -58,12 +64,48 @@ export function placeWithTool(e: RPE, env: PointerEnv, startPan: (e: RPE) => voi
     groundDown(groundCtx(env, e));
   } else if (tool === 'lines') {
     linesDown(linesPoint(point, e));
-  } else if (tool === 'stairwell') {
-    point.capture(e);
-    g.begin();
-    g.setVoidStart(point.toPlan(e));
   } else {
     store.select(null);
     if (e.pointerType === 'touch' && tool === 'select') startPan(e); // touch: dragging empty canvas pans, like a map
   }
+}
+
+/** A press with the Room or Stairs opening tool: the first one sets the corner, one that finds a corner pending is the second tap and sets the opposite one. */
+function pressRect(e: RPE, { tool, g, point }: PointerEnv) {
+  const room = tool === 'room';
+  const pending = room ? g.roomStart : g.voidStart;
+  const at = point.toPlan(e);
+  point.capture(e);
+  g.begin();
+  g.rectPress.current = { x: e.clientX, y: e.clientY, second: !!pending };
+  g.setCur(at);
+  if (!pending) (room ? g.setRoomStart : g.setVoidStart)(at);
+}
+
+/**
+ * Releasing the pointer on a rectangle: a drag commits where it ends if big enough; a tap keeps the first corner pending (true, the undo step is closed, no edit made) and the
+ * next tap commits. The caller ends the gesture when this returns false.
+ */
+export function releaseRectangles(e: RPE, { g, point }: PointerEnv): boolean {
+  const press = g.rectPress.current;
+  g.rectPress.current = null;
+  const isVoid = !!g.voidStart;
+  const start = g.voidStart ?? g.roomStart;
+  if (!press || !start) return false;
+  const end = press.second ? point.toPlan(e) : g.cur;
+  const min = isVoid ? MIN_VOID_DRAW : MIN_ROOM_DRAW;
+  const r = rectRelease({ start, end, tap: isRectTap(press, e), second: press.second, min });
+  if (r === 'pend') {
+    g.setCur(end);
+    g.end();
+    return true;
+  }
+  if (r === 'drop') return false;
+  const store = useStore.getState();
+  if (isVoid) store.addVoid(cornersRect(start, end));
+  else {
+    const host = e.shiftKey ? hostRoom(lvPlan().rooms, start) : undefined;
+    store.addRoom({ ...cornersRect(start, end), ...(host ? { parent: host.id } : {}) });
+  }
+  return false;
 }

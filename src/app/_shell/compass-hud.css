@@ -1,19 +1,34 @@
-/* Compass: rose, sun marker, bearing readout and its popover */
+/* Compass: rose, sun marker, bearing readout and its popover. `.is-mini`: the ring alone at the right edge of the regular layout (placed by the .hud-right slot, hud-slots.css).
+   `.is-inline`: ring and readouts in flow inside the Scene popover. */
 .compass {
-  position: absolute;
+  position: relative;
   z-index: var(--z-hud-host);
-  left: calc(20px + env(safe-area-inset-left, 0px));
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 6px;
+  gap: var(--sp-3);
   --l: 7px;
-} /* regular layout: placed by the .hud-left slot (hudSlots.css) */
+}
+.compass.is-mini {
+  padding: var(--sp-1);
+}
+.compass.is-mini svg {
+  width: 80px;
+  height: 80px;
+}
+.compass.is-mini .cl:not(.n) {
+  display: none;
+}
+.compass.is-inline {
+  padding: 0;
+}
 .compass-btn {
   display: block;
   border-radius: 50%;
   line-height: 0;
+}
+.compass-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .compass-btn svg {
   overflow: visible;
@@ -35,7 +50,9 @@
   stroke-width: 0.8;
 }
 .compass .cl {
-  font: 500 9.5px var(--mono);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
   fill: var(--muted);
   letter-spacing: 0.04em;
 }
@@ -67,38 +84,33 @@
 .compass-read {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--sp-2);
   min-width: 92px;
 }
 .cread {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 .compass-pop {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + var(--sp-2));
   width: 220px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
   background: var(--panel);
   --l: 7px;
-  animation: rise 0.15s var(--ease);
+  animation: rise var(--dur-2) var(--ease-out);
 }
-@media (max-height: 700px) {
-  .compass-read {
-    display: none;
-  }
+.compass.is-mini .compass-pop {
+  right: 0;
 }
-@media (max-width: 900px) {
-  .compass {
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-    padding: 4px;
-  }
-  .compass-read {
-    display: none;
-  }
+.compass.is-inline .compass-pop {
+  position: static;
+  align-self: flex-start;
+}
+.compass.is-inline {
+  flex-wrap: wrap;
 }

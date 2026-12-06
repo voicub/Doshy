@@ -37,9 +37,7 @@ export const DaylightPanel = dynamic(
 );
 export const TracePanel = dynamic(() => import('./floor-plan-panel'));
 export const Timeline = dynamic(() => import('@/features/replay/presentation/timeline'));
-export const EventTimelinePanel = dynamic(
-  () => import('@/features/time-machine/presentation/event-timeline-panel'),
-);
+export const LayersSheet = dynamic(() => import('./layers-sheet'));
 export const PeopleSheet = dynamic(() => import('@/features/presence/presentation/people.sheet'));
 export const OccupancySheet = dynamic(
   () => import('@/features/occupancy/presentation/occupancy.sheet'),
@@ -66,3 +64,4 @@ export const HomeHealthPanel = dynamic(
 export const AdvisorPanel = dynamic(() => import('@/features/advisor/presentation/advisor-panel'));
 export const TwinPanel = dynamic(() => import('./twin-host'));
 export const ToolsSheet = dynamic(() => import('./tools-sheet'));
+export const ScenePopover = dynamic(() => import('./scene-popover'));

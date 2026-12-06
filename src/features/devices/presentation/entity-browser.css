@@ -87,6 +87,10 @@
 .eb-ent:hover {
   background: var(--accent-soft);
 }
+.eb-ent.jump {
+  background: var(--accent-soft);
+  box-shadow: inset var(--sp-1) 0 0 var(--accent);
+}
 .eb-l {
   display: flex;
   align-items: center;
@@ -246,4 +250,8 @@
     background: transparent;
     color: inherit;
   }
+}
+.eb-link-progress {
+  display: flex;
+  padding: 0 var(--sp-2) var(--sp-1);
 }

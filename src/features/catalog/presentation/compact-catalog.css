@@ -230,3 +230,11 @@ html:not([data-vp='regular']) .cat-own .label {
 html:not([data-vp='regular']) .cmr-check {
   min-height: 44px;
 }
+
+/* a portrait phone: the catalog rests low so the scene keeps at least 45 percent of the screen height (the sheet's own peek is 46 percent); half and full are one tap on the handle */
+html:not([data-vp='regular'])[data-orient='portrait'] .app .hud.drawer.catalog[data-sheet='peek'] {
+  height: min(
+    calc(38 * var(--vh, 1dvh)),
+    calc(100 * var(--vh, 1dvh) - var(--strip-h, 44px) - var(--dock-h, 56px) - var(--tools-h, 0px))
+  );
+}

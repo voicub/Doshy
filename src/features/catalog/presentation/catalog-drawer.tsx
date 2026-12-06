@@ -37,6 +37,7 @@ import { useCatalogList } from '@/features/catalog/application/use-catalog-list'
 import './catalog-drawer.css';
 import './compact-catalog.css';
 
+const CATALOG_DETENTS = ['peek', 'half', 'full'] as const; // on a phone: the list low, the list and the scene, the list alone
 const OFFERED = KINDS.filter((k) => !CATALOG[k].legacy && !CATALOG[k].pillar).length; // old car models are not offered, only kept for saved plans
 
 type Modal =
@@ -210,6 +211,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       meta={`${kinds.length} / ${OFFERED + pieces.length}`}
       onClose={onClose}
       className="drawer dock-left catalog"
+      detents={CATALOG_DETENTS}
     >
       <CatalogSearch
         value={q}

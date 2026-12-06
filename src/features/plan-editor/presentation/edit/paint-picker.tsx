@@ -1,5 +1,6 @@
 'use client';
 import { useThree } from '@react-three/fiber';
+import { escapeTaken } from '@/core/utils/escape-claim.utils';
 import { useEffect, useRef, type RefObject } from 'react';
 import { Raycaster, type Group, type Intersection } from 'three';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
@@ -155,6 +156,7 @@ export default function PaintPicker() {
     const onKey = (e: KeyboardEvent) => {
       if (
         e.key === 'Escape' &&
+        !escapeTaken(e) &&
         !(e.target instanceof Element && e.target.matches('input,textarea,select'))
       )
         st().setTool('select');

@@ -21,23 +21,32 @@ export default function Brand({
   onPlans: (intent?: PlansIntent) => void;
 }) {
   const home = useHomeLabel(); // null while there is only one home: the chip reads as it always did
+  const label = `Home Assistant ${TEXT[status]}${home ? `, ${home}` : ''}`;
+  // a healthy link with one home is just a green dot beside the plan chip; anything else gets its words under the row
+  const quiet = status === 'online' && !home;
   return (
     <div className="brand">
       <div className="brand-row">
         <span className="reactor" aria-hidden />
         <h1 className="wordmark">DOSHY</h1>
         <PlanSwitcher onNew={() => onPlans({ do: 'new' })} onManage={() => onPlans()} />
+        {quiet && (
+          <span
+            className={`ha-dot ${CLASS[status]}`}
+            role="status"
+            aria-label={label}
+            title={label}
+          />
+        )}
       </div>
-      <div
-        className={`ha ${CLASS[status]}`}
-        role="status"
-        aria-label={`Home Assistant ${TEXT[status]}${home ? `, ${home}` : ''}`}
-      >
-        <i className="dot" />
-        <span>{`HA ${TEXT[status]}`}</span>
-        {home && <span className="ha-home" title={home}>{`· ${home}`}</span>}
-        {status === 'online' && <span>{`${entities} ent`}</span>}
-      </div>
+      {!quiet && (
+        <div className={`ha ${CLASS[status]}`} role="status" aria-label={label}>
+          <i className="dot" />
+          <span>{`HA ${TEXT[status]}`}</span>
+          {home && <span className="ha-home" title={home}>{`· ${home}`}</span>}
+          {status === 'online' && <span>{`${entities} ent`}</span>}
+        </div>
+      )}
     </div>
   );
 }

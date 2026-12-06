@@ -1,0 +1,37 @@
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: 500 12px/1 var(--mono);
+  white-space: nowrap;
+}
+button.lp-chip {
+  cursor: pointer;
+}
+button.lp-chip:hover {
+  border-color: var(--accent);
+}
+.lp-chip.done {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ok);
+}
+.lp-bar {
+  width: 4em;
+  height: 0.5em;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--r);
+  background: var(--accent-line);
+}
+.lp-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

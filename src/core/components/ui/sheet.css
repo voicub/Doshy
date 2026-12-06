@@ -1,7 +1,7 @@
 /* Sheets: the editing panels (catalog, inspectors, building, surroundings, entities, ...) on compact screens (data-vp tiny and small; Sheet.tsx and HudPanel.tsx).
    Landscape (800x480, phone on its side): a side sheet on the right, from under the top strip to the bottom bars; the scene stays visible on the left.
-   Portrait (phone): a bottom sheet with a drag handle: "peek" leaves the scene visible, "full" is for long forms.
-   Insets come from the chrome (--strip-h top strip, --dock-h bottom bar) and from the edit strip (--tools-h, EditStrip.tsx); the 3D view keeps the scene in what they leave free (ViewInset.tsx). */
+   Portrait (phone): a bottom sheet with a drag handle: "peek" leaves the scene visible, "half" (a panel that asks for it) is a middle stop, "full" is for long forms.
+   Insets come from the chrome (--strip-h top strip, --dock-h bottom bar) and from the edit strip (--tools-h, EditStrip.tsx); the 3D view keeps the scene in what they leave free (ViewInset.tsx in the editors, LiveInset.tsx in Live). */
 
 .sheet-grab {
   display: none;
@@ -64,6 +64,21 @@ html:not([data-vp='regular'])[data-orient='portrait']
   );
   transition: height 0.2s var(--ease);
   animation-name: sheet-in-b;
+}
+/* half: 60 percent of the free height (what the strip and the bars leave), never lower than peek */
+html:not([data-vp='regular'])[data-orient='portrait']
+  .app
+  .hud:is(.drawer, .inspector, .flow-panel, .sheet)[data-sheet='half'] {
+  height: max(
+    min(
+      calc(46 * var(--vh, 1dvh)),
+      calc(100 * var(--vh, 1dvh) - var(--strip-h, 44px) - var(--dock-h, 56px) - var(--tools-h, 0px))
+    ),
+    calc(
+      0.6 *
+        (100 * var(--vh, 1dvh) - var(--strip-h, 44px) - var(--dock-h, 56px) - var(--tools-h, 0px))
+    )
+  );
 }
 html:not([data-vp='regular'])[data-orient='portrait']
   .app

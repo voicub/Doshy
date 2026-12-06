@@ -17,7 +17,9 @@
   max-height: calc(
     100% - var(--hud-top-stack) - var(--dock-box) - var(--dock-bottom) - 2 * var(--hud-gap)
   );
-  background: rgb(var(--panel-rgb) / 0.97); /* the fill of the compact sheets: a popover full of small text over the scene needs it nearly opaque */
+  background: rgb(
+    var(--panel-rgb) / 0.97
+  ); /* the fill of the compact sheets: a popover full of small text over the scene needs it nearly opaque */
   box-shadow: var(--elev-2);
   border-radius: var(--r-lg);
   overflow: hidden;

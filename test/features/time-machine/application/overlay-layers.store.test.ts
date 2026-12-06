@@ -80,3 +80,27 @@ describe('overlay layer choices', () => {
     });
   });
 });
+
+describe('select (the Layers sheet shows one layer at a time)', () => {
+  it('turns exactly one layer on, whichever group the others were in, and none for null', async () => {
+    const { useOverlayLayers } = await load(undefined, LAYERS);
+    const s = () => useOverlayLayers.getState();
+    s().toggle(7, 'circuits', 'infrastructure');
+    s().toggle(7, 'wifi', 'infrastructure');
+    s().select(7, 'temperature');
+    expect(s().byPlan[7].on).toEqual(['temperature']);
+    s().select(7, null);
+    expect(s().byPlan[7].on).toEqual([]);
+  });
+
+  it('keeps every strength and leaves other plans alone', async () => {
+    const { useOverlayLayers } = await load(undefined, LAYERS);
+    const s = () => useOverlayLayers.getState();
+    s().setOpacity(7, 'wifi', 0.4);
+    s().toggle(8, 'circuits', 'infrastructure');
+    s().select(7, 'wifi');
+    s().select(7, null);
+    expect(s().byPlan[7].opacity).toEqual({ wifi: 0.4 });
+    expect(s().byPlan[8].on).toEqual(['circuits']);
+  });
+});

@@ -1,16 +1,12 @@
 /* The walkthrough (docs/walkthrough.md). Colours come from the theme tokens (src/app/theme-tokens.css): nothing here is a colour literal. */
 
-/* While a walk is on, the dashboard's own HUD is out of the way: only the walk HUD, the device cards, alerts and toasts stay. */
-html[data-walk]
-  .chrome
-  > :not(.walk-hud):not(.devcard):not(.camcard):not(.alert-banner):not(.scn-toast):not(.banner):not(
-    .hud-slot
-  ) {
+/* While a walk is on, the dashboard's own HUD is out of the way: only the walk HUD, the device cards and the Notices tray stay. */
+html[data-walk] .chrome > :not(.walk-hud):not(.devcard):not(.camcard):not(.hud-slot) {
   display: none !important;
 }
-html[data-walk] .chrome > .hud-slot > :not(.alert-banner):not(.scn-toast) {
+html[data-walk] .chrome > .hud-slot > :not(.ntr) {
   display: none !important;
-} /* the slots stay, with only the alert and the scene toast in them */
+} /* the slots stay, with only the tray in them */
 html[data-walk] .dc-layer,
 html[data-walk] .scene-html {
   display: none !important;

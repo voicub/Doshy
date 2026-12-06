@@ -6,11 +6,16 @@ import {
   WarningOctagonIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import './notice.css';
 
 export type NoticeSeverity = 'info' | 'success' | 'warning' | 'critical';
-export type NoticeAction = { label: string; onClick: () => void };
+/** `icon`: shown beside the label, and alone on narrow screens (the label stays as the accessible name). */
+export type NoticeAction = {
+  label: string;
+  onClick: () => void;
+  icon?: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
+};
 
 const ICON = {
   info: InfoIcon,
@@ -65,8 +70,14 @@ export default function Notice({
         {children ? <p className="notice-text">{children}</p> : null}
       </div>
       {actions?.map((a) => (
-        <button key={a.label} type="button" className="notice-btn" onClick={a.onClick}>
-          {a.label}
+        <button
+          key={a.label}
+          type="button"
+          className={`notice-btn${a.icon ? ' notice-btn-icon' : ''}`}
+          onClick={a.onClick}
+        >
+          {a.icon ? <a.icon size={18} aria-hidden /> : null}
+          <span className="notice-btn-label">{a.label}</span>
         </button>
       ))}
       {onDismiss ? (

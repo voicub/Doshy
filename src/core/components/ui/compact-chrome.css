@@ -8,20 +8,18 @@
 /* ---------- insets every compact panel can rely on ---------- */
 html:not([data-vp='regular']) .app {
   --banner-h: 0px;
-  --strip-h: calc(env(safe-area-inset-top, 0px) + var(--banner-h) + 44px);
-  --dock-h: calc(56px + env(safe-area-inset-bottom, 0px));
+  --strip-core: 44px; /* the strip proper, without the notch: 40 on a phone held sideways and on the 7 inch panel (below) */
+  --dock-core: 56px;
+  --strip-h: calc(env(safe-area-inset-top, 0px) + var(--banner-h) + var(--strip-core));
+  --dock-h: calc(var(--dock-core) + env(safe-area-inset-bottom, 0px));
   --top: calc(
-    var(--strip-h) - 44px
+    var(--strip-h) - var(--strip-core)
   ); /* the older panels sit at var(--top) + 52px: just under the strip */
 }
-html:not([data-vp='regular']) .app.offline {
-  --banner-h: 28px;
-  --top: calc(var(--strip-h) - 44px);
-}
-html:not([data-vp='regular']) .banner {
-  top: env(safe-area-inset-top, 0px);
-  height: 28px;
-  font-size: 12px;
+/* a short landscape screen (800x480): every pixel of height is scene, so the strip is 40 and the bar 48 (a 44px button still fits the bar) */
+html[data-vp='tiny'][data-orient='landscape'] .app {
+  --strip-core: 40px;
+  --dock-core: 48px;
 }
 
 /* a flat panel over a 3D canvas: opaque enough to read, no backdrop blur */
@@ -207,6 +205,11 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
 @container cs (max-width: 640px) {
   .cs-lights,
   .cstrip .t-cal {
+    display: none;
+  }
+}
+@container cs (max-width: 359px) {
+  .cstrip .cs-scene {
     display: none;
   }
 }
@@ -507,15 +510,16 @@ html:not([data-vp='regular']) .chrome .livebar.csheet {
 }
 
 /* ---------- room strip ---------- */
-/* landscape: a column down the left edge. Each room is one big chip (name, temperature, lights on); the chosen room unfolds its two actions. */
+/* landscape: a column down the left edge. Each room is one chip, one line (name, lights on); tapping enters the room. */
 html:not([data-vp='regular']) .chrome .rail {
   left: calc(8px + env(safe-area-inset-left, 0px));
   top: calc(var(--strip-h) + 8px);
   bottom: calc(var(--dock-h) + 8px);
-  width: 156px;
+  width: min(128px, 40%);
   max-height: none;
   gap: 4px;
-  padding: 0;
+  padding: 3px;
+  margin: -3px;
   pointer-events: none;
   overflow-y: auto;
   scrollbar-width: none;
@@ -527,21 +531,18 @@ html:not([data-vp='regular']) .rail > * {
   pointer-events: auto;
 }
 html:not([data-vp='regular']) .rail-title,
-html:not([data-vp='regular']) .rail-live {
+html:not([data-vp='regular']) .bars,
+html:not([data-vp='regular']) .rail-top small {
   display: none;
 }
-html:not([data-vp='regular']) .rail-bottom {
-  display: flex;
-}
-html:not([data-vp='regular']) .rail-row {
-  flex-wrap: wrap;
-  gap: 2px;
-}
 html:not([data-vp='regular']) .rail-item {
-  flex: 1 1 100%;
-  min-height: 52px;
-  gap: 6px;
-  padding: 7px 9px;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2);
   background: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
   border-color: var(--accent-line);
   color: var(--text);
@@ -551,96 +552,81 @@ html:not([data-vp='regular']) .rail-item.active {
   background: rgb(var(--lg-10-22-30) / 0.95);
 }
 html:not([data-vp='regular']) .rail-top {
-  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
   letter-spacing: 0.05em;
 }
-html:not([data-vp='regular']) .rail-top small,
+html:not([data-vp='regular']) .rail-bottom {
+  flex: none;
+  display: flex;
+}
 html:not([data-vp='regular']) .rail-bottom small {
-  font-size: 13px;
-}
-html:not([data-vp='regular']) .bars {
-  height: 3px;
-}
-html:not([data-vp='regular']) .bars i {
-  width: 10px;
-  height: 3px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .rail-open {
-  font-size: 12px;
-}
-html:not([data-vp='regular']) :is(.rail-enter, .rail-dev) {
-  display: none;
-}
-html:not([data-vp='regular']) .rail-item.active ~ :is(.rail-enter, .rail-dev) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: 1 1 calc(50% - 1px);
-  width: auto;
-  min-height: 44px;
-  border: 1px solid var(--accent-line);
-  background: rgb(var(--panel-rgb) / 0.9);
-  color: var(--text);
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-html:not([data-vp='regular']) .rail-enter::after {
-  content: 'Enter';
-}
-html:not([data-vp='regular']) .rail-enter[aria-pressed='true']::after {
-  content: 'Leave';
-}
-html:not([data-vp='regular']) .rail-dev::after {
-  content: 'Devices';
-}
-html:not([data-vp='regular']) .rail-enter svg,
-html:not([data-vp='regular']) .rail-dev svg {
-  width: 16px;
-  height: 16px;
-  color: var(--accent);
+  font-size: var(--fs-xs);
 }
 html:not([data-vp='regular']) .rail-level {
-  min-height: 44px;
+  flex: none;
+  min-height: 40px;
   align-items: center;
-  padding: 0 9px;
-  font-size: 12px;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
   background: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
 }
 html:not([data-vp='regular']) .sk {
-  height: 52px;
+  height: 40px;
 }
-/* portrait: a row of chips above the mode bar that you swipe sideways */
+@media (pointer: coarse) {
+  html:not([data-vp='regular']) :is(.rail-item, .rail-level) {
+    min-height: var(--hit);
+  }
+  html:not([data-vp='regular']) .sk {
+    height: var(--hit);
+  }
+}
+/* portrait: one scrollable row of chips (44 px tall) above the mode bar, snapping sideways */
 html[data-orient='portrait']:not([data-vp='regular']) .chrome .rail {
   left: 0;
   right: 0;
   top: auto;
   bottom: calc(var(--dock-h) + 8px);
   width: auto;
+  margin: 0;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 6px;
-  padding: 0 8px;
+  padding: 3px 8px;
   overflow: auto hidden;
   scroll-snap-type: x proximity;
+  scroll-padding: 0 8px;
 }
 html[data-orient='portrait']:not([data-vp='regular']) .app.multi-level .chrome .rail {
   top: auto;
 }
-html[data-orient='portrait']:not([data-vp='regular']) .rail-row {
-  flex: none;
-  width: 156px;
+html[data-orient='portrait']:not([data-vp='regular']) .rail-item {
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  max-width: 180px;
+  white-space: nowrap;
   scroll-snap-align: start;
 }
-html[data-orient='portrait']:not([data-vp='regular']) .rail-level {
+html[data-orient='portrait']:not([data-vp='regular']) :is(.rail-level, .sk) {
+  height: 44px;
+  min-height: 44px;
   flex: none;
   width: auto;
   margin: 0;
+  scroll-snap-align: start;
+}
+html[data-orient='portrait']:not([data-vp='regular']) .rail-level small {
+  display: none;
 }
 html[data-orient='portrait']:not([data-vp='regular']) .sk {
-  flex: none;
-  width: 156px;
+  width: 96px;
 }
 
 /* level chips (several storeys): one row under the strip; one storey needs no label */
@@ -695,30 +681,11 @@ html[data-orient='portrait']:not([data-vp='regular']) .compass-pop {
   top: calc(100% + 8px);
 }
 
-/* ---------- toasts, hints, banners ---------- */
-html:not([data-vp='regular']) .chrome .inbox-toast {
-  top: calc(var(--strip-h) + 6px);
-  left: calc(8px + env(safe-area-inset-left, 0px));
-  right: calc(8px + env(safe-area-inset-right, 0px));
-  width: auto;
-  max-width: 520px;
-  margin-left: auto;
-}
-html:not([data-vp='regular']) :is(.sync-toast, .sync-banner) {
-  top: calc(var(--strip-h) + 6px);
-}
+/* ---------- hints and the save light (the notices are in the tray: src/app/_shell/notices-tray.css) ---------- */
 html:not([data-vp='regular']) .sync {
   top: auto;
   left: calc(8px + env(safe-area-inset-left, 0px));
   bottom: calc(var(--dock-h) + var(--tools-h, 0px) + 6px);
-}
-html:not([data-vp='regular']) .chrome .gp-notice {
-  bottom: calc(var(--dock-h) + var(--tools-h, 0px) + 8px);
-  width: min(460px, calc(100% - 16px));
-}
-html:not([data-vp='regular']) .gp-notice p,
-html:not([data-vp='regular']) .inbox-toast-main span {
-  font-size: 13px;
 }
 html:not([data-vp='regular']) .chrome .mode-hint {
   bottom: calc(var(--dock-h) + var(--tools-h, 0px) + 8px);

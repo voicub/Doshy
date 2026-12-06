@@ -1,0 +1,17 @@
+/* Strength and the layer's own controls, inside the Options disclosure of a layer row (overlay-options.tsx) */
+.ovo-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.ovo-strength {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.ovo-strength input {
+  flex: 1;
+  min-height: var(--hit);
+}

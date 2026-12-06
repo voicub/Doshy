@@ -1,8 +1,9 @@
 import { VIEWS } from '@/features/plans/domain/plan-view-state.model';
 import { GROUP_LABEL, TOOL_GROUPS, type ToolDef, type ToolEnv, type ToolGroup } from './tool.model';
 
-/** Everything but the mode: the kiosk hides the developer rows, a TV tool needs a TV, a layout tool needs its layout. */
+/** Everything but the mode: the kiosk hides the developer rows, a palette-only tool is no tile, a TV tool needs a TV, a layout tool needs its layout. */
 export function usable(tool: ToolDef, env: ToolEnv): boolean {
+  if (tool.tile === false) return false;
   if (env.kiosk && tool.kiosk === false) return false;
   if (tool.needs === 'tv') return env.hasTv;
   if (tool.needs === 'compact') return env.compact;

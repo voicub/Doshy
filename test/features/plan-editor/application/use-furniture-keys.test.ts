@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerEscapeClaim } from '@/core/utils/escape-claim.utils';
 import { setCameraYaw } from '@/features/scene3d/domain/camera-yaw.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import useFurnitureKeys from '@/features/plan-editor/application/use-furniture-keys';
@@ -18,7 +19,9 @@ vi.mock('react', () => ({
   },
 }));
 
-type Key = Partial<Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>> & {
+type Key = Partial<
+  Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'defaultPrevented'>
+> & {
   target?: unknown;
 };
 
@@ -159,6 +162,31 @@ describe('furniture keys', () => {
       expect(useEditUi.getState()).toMatchObject({ ghost: null, placeRot: 0 });
       press('Escape');
       expect(get().sel).toBeNull();
+    });
+
+    it('Escape with a panel open closes the panel only: the tool and the selection stay', () => {
+      load(makePlan({ items: [sofa()] }));
+      get().setTool('add:ektorp');
+      const release = registerEscapeClaim(() => true); // the panel stack: a panel is open and takes this Esc
+      press('Escape');
+      expect(get().tool).toBe('add:ektorp');
+      release();
+      press('Escape'); // the panel is gone: the next Esc is the editor's
+      expect(get().tool).toBe('select');
+    });
+
+    it('Escape with a panel open does not drop the selection either', () => {
+      load(makePlan({ items: [sofa()] }));
+      const release = registerEscapeClaim(() => true);
+      press('Escape');
+      expect(get().sel).toEqual({ type: 'item', id: 'a' });
+      release();
+    });
+
+    it('leaves an Escape that a menu or field already used', () => {
+      load(makePlan({ items: [sofa()] }));
+      press('Escape', { defaultPrevented: true });
+      expect(get().sel).toEqual({ type: 'item', id: 'a' });
     });
   });
 

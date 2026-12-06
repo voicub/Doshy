@@ -1,10 +1,10 @@
 /*
  * HUD slots of the regular layout (docs/small-screens.md, "Layers and slots"). The floating pieces of the Live view used to sit at their own magic offsets from the screen edge
  * and ran into each other. Now each belongs to one of four slots, and a slot lays its pieces out in a flex column, so they stack instead of overlapping:
- *   .hud-top     centred, under the top row: alerts, notices, replay strip, room bar, health chips
- *   .hud-left    room rail (scrolls when short) over the compass, above the mode bar
- *   .hud-right   inbox toast, calendar card and live bar, from under the top row to above the mode bar (the live bar scrolls when short)
- *   .hud-bottom  centred, above the mode bar: toasts, level view, layer switch (with the replay bar), hint, mini player
+ *   .hud-top     centred, under the top row: the Notices tray first, then the save light, replay strip and room bar
+ *   .hud-left    room rail (scrolls when short), above the mode bar
+ *   .hud-right   the House now card (on demand, pinned from 1600 px), the calendar card (1600 px and wider) and the mini compass at the bottom
+ *   .hud-bottom  centred, above the mode bar: the history bar, hint, mini player (the Layers pill is placed by src/app/_shell/layers-pill.css, not by a slot)
  * The edges come from src/app/layers.css (--hud-top, --hud-bottom, --hud-side-l / -r), which also move when a panel opens. The compact layouts (html[data-vp] tiny and small) do not use
  * slots: the wrapper has no box there and every piece keeps the position compactChrome.css gives it.
  */
@@ -13,7 +13,7 @@
 }
 :where(.hud-slot > *) {
   pointer-events: auto;
-} /* zero specificity: a piece that sets its own pointer-events (.sync, .pn-stack) keeps it */
+} /* zero specificity: a piece that sets its own pointer-events (.sync) keeps it */
 
 html[data-vp='regular'] .app .chrome > .hud-slot {
   position: absolute;
@@ -42,12 +42,8 @@ html[data-vp='regular'] .app .chrome .hud-top {
   align-items: center;
   gap: 8px;
 }
-html[data-vp='regular'] .app .chrome .hud-top > .alert-banner {
+html[data-vp='regular'] .app .chrome .hud-top > .ntr {
   order: -3;
-  width: min(760px, 100%);
-}
-html[data-vp='regular'] .app .chrome .hud-top > :is(.sync-toast, .sync-banner) {
-  order: -2;
 }
 html[data-vp='regular'] .app .chrome .hud-top > .rp-strip {
   order: -1;
@@ -55,14 +51,8 @@ html[data-vp='regular'] .app .chrome .hud-top > .rp-strip {
 html[data-vp='regular'] .app .chrome .hud-top > .room-bar {
   order: 0;
 }
-html[data-vp='regular'] .app .chrome .hud-top > .pn-stack {
-  order: 1;
-}
-html[data-vp='regular'] .app .chrome .hud-top > .hh-chip-slot {
-  order: 2;
-}
 
-/* ---------- left: rail over compass ---------- */
+/* ---------- left: the rooms rail ---------- */
 html[data-vp='regular'] .app .chrome .hud-left {
   left: calc(var(--hud-edge) + env(safe-area-inset-left, 0px));
   top: calc(var(--top) + 78px);
@@ -79,14 +69,8 @@ html[data-vp='regular'] .app .chrome .hud-left > .rail {
   min-height: 0;
   flex: 0 1 auto;
 }
-html[data-vp='regular'] .app .chrome .hud-left > .compass {
-  order: 1;
-  margin-top: auto;
-  align-self: flex-start;
-  max-width: none;
-}
 
-/* ---------- right: calendar card over the live bar ---------- */
+/* ---------- right: calendar card over the live bar, the mini compass at the bottom ---------- */
 html[data-vp='regular'] .app .chrome .hud-right {
   right: calc(var(--hud-edge) + env(safe-area-inset-right, 0px));
   top: var(--hud-top);
@@ -102,8 +86,12 @@ html[data-vp='regular'] .app .chrome .hud-right > .livebar {
   order: 2;
   flex: 0 1 auto;
   min-height: 0;
-  margin-top: auto;
   max-height: 100%;
+}
+html[data-vp='regular'] .app .chrome .hud-right > .compass {
+  order: 3;
+  margin-top: auto;
+  max-width: none;
 }
 
 /* ---------- bottom: centred above the mode bar; the stack grows upward, so what is closest to the mode bar never moves ---------- */
@@ -116,17 +104,9 @@ html[data-vp='regular'] .app .chrome .hud-bottom {
   justify-content: flex-end;
   gap: 8px;
 }
-html[data-vp='regular'] .app .chrome .hud-bottom > :is(.scn-toast, .gp-notice, .ofl-toast) {
-  width: max-content;
-  animation-name: rise;
-}
 html[data-vp='regular'] .app .chrome .hud-bottom > .mini {
   width: min(420px, 100%);
 }
-html[data-vp='regular'] .app .chrome .hud-bottom > .layer-slot .tl-bar {
+html[data-vp='regular'] .app .chrome .hud-bottom > .tl-bar {
   width: min(clamp(460px, calc(100vw - 760px), 720px), 100%);
-}
-html[data-vp='regular'] .app .chrome .hud-bottom .livelayers {
-  flex-wrap: wrap;
-  max-width: 100%;
 }

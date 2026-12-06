@@ -7,8 +7,8 @@ import './theme-legacy.css';
 import './layers.css';
 import './globals.css';
 import './theme-light.css';
-// The telemetry (.t-*) and device-card (.dc*) rules sit at the same specificity as rules in the inbox, laundry, curtain and compact-chrome sheets that restyle them, so these two must load before every component sheet (the .t-btn / .t-inbox gap, .lc, .dc / .wc gap, ...). Importing them from their components would put them after those sheets.
-import './_shell/telemetry-bar.css';
+// The glance strip chips (.t-*) and device-card (.dc*) rules sit at the same specificity as rules in the inbox, laundry, curtain and compact-chrome sheets that restyle them, so these two must load before every component sheet (the .t-btn / .t-inbox gap, .lc, .dc / .wc gap, ...). Importing them from their components would put them after those sheets.
+import './_shell/glance-strip.css';
 import '@/features/devices/presentation/device-card.css';
 import './kiosk.css';
 import './embed.css';

@@ -18,7 +18,10 @@
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-sm);
   background: var(--scene-text-bg);
-  font: 600 13px/1 var(--mono);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.44em;
   color: var(--text);
 }
@@ -78,6 +81,20 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--scene-text);
+}
+/* a healthy link with one home: just a dot beside the plan chip (the words come back whenever the link is not fine) */
+.ha-dot {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ha-dot.ok {
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+.ha-dot.wait {
+  animation: blink 1s steps(2) infinite;
 }
 .ha .dot {
   width: 5px;

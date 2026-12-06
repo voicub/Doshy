@@ -493,3 +493,31 @@ describe('time machine: jump, step, shift and the time cursor', () => {
     quality.tier = 'high';
   });
 });
+
+describe('show on a span (the Time tab of the Layers sheet)', () => {
+  it('opens straight on the span asked for, with one load for it', async () => {
+    const { repo, state } = await load();
+    state().show(168);
+    await settle();
+    expect(state()).toMatchObject({ open: true, hours: 168, status: 'ready' });
+    expect(repo.callsTo('load')).toHaveLength(1);
+    expect(repo.callsTo('load')[0].args[1]).toBe(168);
+  });
+
+  it('changes the span of a bar that is already open', async () => {
+    const { repo, state } = await opened();
+    state().show(720);
+    await settle();
+    expect(state().hours).toBe(720);
+    expect(repo.callsTo('load').map((c) => c.args[1])).toEqual([24, 720]);
+  });
+
+  it('keeps the span it had when none is given', async () => {
+    const { state } = await load();
+    state().setHours(168);
+    state().close();
+    state().show();
+    await settle();
+    expect(state().hours).toBe(168);
+  });
+});

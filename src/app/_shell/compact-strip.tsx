@@ -1,13 +1,12 @@
 'use client';
-import { HouseIcon, LightbulbIcon, MoonIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { HouseIcon, LightbulbIcon } from '@phosphor-icons/react';
+import { useRef } from 'react';
 import { useHomeLabel } from '@/features/homes/application/homes.store';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useHouseLive } from '@/features/live/application/live.store';
-import { useSky } from '@/features/sky/application/use-sky';
 import type { HaStatus } from './brand';
 import CalendarChip from '@/features/calendar/presentation/calendar-chip';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
+import useRovingToolbar from '@/core/hooks/use-roving-toolbar';
 import InboxChip from '@/features/alerts/presentation/inbox-chip';
 import LaundryChip from '@/features/devices/presentation/laundry-chip';
 import { Equaliser } from '@/features/devices/presentation/media-bits';
@@ -15,7 +14,7 @@ import { useMediaUi } from '@/features/devices/application/media-ui.store';
 import { OpenChip } from '@/features/live/presentation/status-chips';
 import { PlanChip } from '@/features/plans/presentation/plan-switcher';
 import { PressureStripItem } from '@/features/appliances/presentation/pressure-bits';
-import { WEATHER_ICON } from './telemetry-bar';
+import { useClockText, useGlance } from './glance-parts';
 import '@/core/components/ui/compact-chrome.css';
 import '@/core/components/ui/home-chip.css';
 
@@ -25,24 +24,10 @@ const STATUS_TEXT: Record<HaStatus, string> = {
   offline: 'offline',
 };
 
-/** HH:MM, refreshed every few seconds. Empty until mounted so the server markup stays stable. */
-function Clock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 5000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <time className="cs-clock">
-      {now ? now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--'}
-    </time>
-  );
-}
-
 /**
  * The always-on top strip of the compact layout: Home Assistant state, the time, the numbers you glance at on a wall display (outside and inside temperature, power, lights on)
- * and alerts (open windows, notifications). Tapping the numbers opens the "house now" card. Calendar and inbox keep polling from here. The menu is the More button of the bottom bar.
+ * and alerts (open windows, notifications). Tapping the numbers opens the "house now" card. The Scene button (sky, time, weather, compass) shows where the strip has room; on a phone
+ * it is in Tools. Calendar and inbox keep polling from here. One tab stop: arrow keys move inside, like a toolbar. The menu is the Tools button of the bottom bar.
  */
 export default function CompactStrip({
   status,
@@ -55,11 +40,10 @@ export default function CompactStrip({
   total: number;
   live: boolean;
 }) {
-  const sky = useSky();
   const home = useHomeLabel(); // null while there is only one home
-  const house = useHouseLive();
   const plansOpen = useChromeUi((s) => s.plans);
   const houseOpen = useChromeUi((s) => s.house);
+  const sceneOpen = useChromeUi((s) => s.scene);
   const mediaOpen = useMediaUi((s) => s.open);
   const playing = useStore((s) =>
     Object.values(s.states).some(
@@ -68,17 +52,13 @@ export default function CompactStrip({
         (e.state === 'playing' || e.state === 'buffering'),
     ),
   );
-
-  const w = sky.weather;
-  const Glyph = w.kind === 'clear' && sky.phase === 'night' ? MoonIcon : WEATHER_ICON[w.kind];
-  const outside = house.outsideTemp ?? w.temp;
-  const out = outside === undefined ? '--' : `${Math.round(outside)}°`;
-  const inside = house.meanTemp === undefined ? '--' : `${house.meanTemp.toFixed(1)}°`;
-  const power = house.powerW === undefined ? undefined : Math.round(house.powerW);
-  const summary = `Outside ${out === '--' ? 'unknown' : `${out} C`}, inside ${inside === '--' ? 'unknown' : `${inside} C`}${power === undefined ? '' : `, ${power} watts`}`;
+  const clock = useClockText();
+  const { Glyph, out, inside, power, summary } = useGlance();
+  const row = useRef<HTMLElement>(null);
+  useRovingToolbar(row);
 
   return (
-    <header className="cstrip hud" data-live={live} role="toolbar" aria-label="Status">
+    <header className="cstrip hud" data-live={live} role="toolbar" aria-label="Status" ref={row}>
       <span
         className={`cs-ha ${status}`}
         role="status"
@@ -89,7 +69,7 @@ export default function CompactStrip({
         {status !== 'online' && <span className="cs-ha-text">{STATUS_TEXT[status]}</span>}
         {home && <span className="cs-ha-home">{home}</span>}
       </span>
-      <Clock />
+      <time className="cs-clock">{clock}</time>
       <PlanChip
         compact
         open={plansOpen}
@@ -148,6 +128,18 @@ export default function CompactStrip({
       )}
       <CalendarChip />
       <InboxChip />
+      {live && (
+        <button
+          type="button"
+          className="t-btn cs-scene"
+          aria-haspopup="dialog"
+          aria-expanded={sceneOpen}
+          aria-label="Scene and sky"
+          onClick={() => useChromeUi.getState().setScene(!sceneOpen)}
+        >
+          <Glyph size={20} aria-hidden />
+        </button>
+      )}
     </header>
   );
 }

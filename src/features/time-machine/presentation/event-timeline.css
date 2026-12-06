@@ -1,31 +1,8 @@
-/* The event timeline panel (src/features/time-machine/presentation/event-timeline-panel.tsx): a right-docked slide-over like Statistics */
-/* the panel owns the right edge: the centred stack (History bar, Layers chips) keeps clear of it, as for the statistics panel (src/app/layers.css) */
-:root .app:has(.ev-panel) {
-  --hud-side-r: calc(20px + 440px + var(--hud-gap));
-}
-.ev-panel {
-  position: absolute;
-  z-index: 46;
-  right: 20px;
-  top: calc(var(--top) + 52px);
-  bottom: 92px;
-  width: min(440px, calc(100vw - 40px));
+/* The Events tab of the Layers sheet (src/features/time-machine/presentation/events-tab.tsx): the controls, the lanes and the list; the panel itself is src/app/_shell/layers-sheet.css */
+.ev-tab {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px 12px;
-  background: rgb(var(--lg-5-8-11) / 0.9);
-  overflow-y: auto;
-  overflow-x: hidden;
-  --bi: 0px; /* the bracket pseudo element sits inside: at -1px it added a horizontal scrollbar */
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ev-panel {
-    animation: slide-in-r 0.3s var(--ease);
-  }
-}
-.app.cinema .ev-panel {
-  display: none;
+  gap: var(--sp-3);
 }
 .ev-controls {
   display: flex;
@@ -35,13 +12,13 @@
 }
 .ev-select {
   flex: 1 1 140px;
-  min-height: 32px;
-  padding: 0 8px;
+  min-height: var(--hit);
+  padding: 0 var(--sp-2);
   border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text);
-  font: 500 12px/1 var(--mono);
+  font: 500 var(--fs-sm) / var(--lh-tight) var(--mono);
 }
 .ev-chips {
   display: flex;
@@ -49,13 +26,13 @@
   gap: 6px;
 }
 .ev-chip {
-  min-height: 28px;
-  padding: 0 10px;
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
   border: 1px solid var(--accent-line);
-  border-radius: 14px;
+  border-radius: var(--r-pill);
   background: transparent;
-  color: var(--muted);
-  font: 500 11px/1 var(--sans);
+  color: var(--text-2);
+  font: 500 var(--fs-sm) / var(--lh-tight) var(--sans);
   cursor: pointer;
 }
 .ev-chip[aria-pressed='true'] {
@@ -66,8 +43,8 @@
 .ev-msg,
 .ev-foot {
   margin: 0;
-  font: 400 12px/1.5 var(--sans);
-  color: var(--muted);
+  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  color: var(--text-2);
 }
 
 .ev-lanes,
@@ -95,7 +72,7 @@
   background: none;
   border: 0;
   color: var(--text);
-  font: 500 11px/1.6 var(--sans);
+  font: 500 var(--fs-xs) / 1.6 var(--sans);
   text-align: left;
   cursor: pointer;
 }
@@ -140,8 +117,8 @@
   grid-template-columns: 82px 1fr;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
-  padding: 6px 4px 6px 8px;
+  min-height: var(--hit);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-2);
   background: none;
   border: 0;
   border-left: 3px solid var(--ev, var(--dim));
@@ -154,18 +131,15 @@
   background: rgb(var(--accent-hi-rgb) / 0.08);
 }
 .ev-when {
-  font: 500 11px/1.4 var(--mono);
-  color: var(--muted);
+  font: 500 var(--fs-xs) / var(--lh-body) var(--mono);
+  color: var(--text-2);
   font-variant-numeric: tabular-nums;
 }
 .ev-text {
   display: flex;
   flex-direction: column;
-  font: 400 12px/1.4 var(--sans);
+  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
 }
 .ev-text small {
-  color: var(--muted);
-}
-html:not([data-vp='regular']) :is(.ev-chip, .ev-select, .ev-row) {
-  min-height: 44px;
+  color: var(--text-2);
 }

@@ -1,0 +1,33 @@
+/* The Layers sheet (layers-sheet.tsx): a right panel on the regular layout; the compact layouts use the shared sheet rules (src/core/components/ui/sheet.css) */
+html[data-vp='regular'] .app .lay-panel {
+  position: absolute;
+  z-index: var(--z-panel);
+  right: calc(var(--hud-edge) + env(safe-area-inset-right, 0px));
+  top: var(--hud-top);
+  bottom: var(--hud-bottom);
+  width: min(400px, calc(100vw - 2 * var(--hud-edge)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  overflow: hidden;
+  --bi: 0px; /* the bracket pseudo element sits inside: at -1px it added a scrollbar */
+  animation: slide-in-r var(--dur-3) var(--ease-out);
+}
+.app.cinema .lay-panel {
+  display: none;
+}
+.lay-sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.lay-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--sp-2);
+}

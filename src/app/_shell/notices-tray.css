@@ -1,0 +1,187 @@
+/*
+ * The Notices tray (notices-tray.tsx): one row under the top strip, a count chip for the rest, an optional body (the first run steps, the plan conflict choice) and the list behind the chip.
+ * Built on the Notice primitive (src/core/components/ui/notice.css); tokens only. Regular layout: a child of the .hud-top slot (hud-slots.css puts it first). Compact layouts: just under the strip.
+ * `--alert-h` and `html[data-alert]` are written by the tray while it takes room, so the compact bars below it (room bar, room rail) step down.
+ */
+.ntr {
+  z-index: var(--z-toast);
+  width: min(760px, 100%);
+}
+.ntr-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.ntr-main {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.ntr-main > .notice {
+  flex: 1;
+  min-width: 0;
+}
+/* a critical row is the one that must read at once: bolder title, a stronger edge */
+.ntr .notice-critical {
+  border-left-width: 6px;
+}
+.ntr .notice-critical .notice-title {
+  font-size: var(--fs-md);
+}
+.ntr .notice-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* the count chip: "+2", or "3 notices" when only quiet ones wait */
+.ntr-chip {
+  flex: none;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--panel-solid);
+  box-shadow: var(--elev-1);
+  color: var(--text);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+  letter-spacing: var(--tracking-caps);
+  white-space: nowrap;
+}
+.ntr-chip:hover,
+.ntr-chip[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ntr-stack[data-chip-only] .ntr-main {
+  justify-content: flex-end;
+}
+
+/* rich content under the row */
+.ntr-body {
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+}
+.ntr-body:empty {
+  display: none;
+}
+.ntr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* the first run steps */
+.ntr-steps {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-1);
+  display: flex;
+  flex-direction: column;
+}
+.ntr-step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  text-align: left;
+  color: var(--text);
+}
+.ntr-step:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+.ntr-step:disabled {
+  color: var(--text-2);
+}
+.ntr-step svg {
+  flex: none;
+  color: var(--accent);
+}
+.ntr-step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ntr-step-text b {
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+.ntr-step-text small {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+/* a short screen (the 7 inch panel, a phone on its side): two columns, one line each, so the card stays near a third of the height */
+@media (max-height: 560px) {
+  .ntr-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ntr-step-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* compact layouts: no slots, so the tray sits under the strip by itself, full width */
+html:not([data-vp='regular']) .chrome .ntr {
+  position: absolute;
+  top: calc(var(--strip-h) + 6px);
+  left: calc(8px + env(safe-area-inset-left, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  width: auto;
+}
+html:not([data-vp='regular']) .ntr .notice-text,
+html:not([data-vp='regular']) .ntr .notice-title {
+  font-size: var(--fs-sm);
+}
+/* finger-sized whatever the pointer: the compact layouts are touch layouts */
+html:not([data-vp='regular']) .ntr :is(.notice, .notice-btn, .notice-x, .ntr-chip, .ntr-step) {
+  min-height: 44px;
+}
+html:not([data-vp='regular']) .ntr :is(.notice-btn, .notice-x, .ntr-chip) {
+  min-width: 44px;
+}
+/* a landscape panel (800x480) has the width for one row of 56 px at most: one line of text, the actions beside it */
+@media (min-width: 640px) {
+  html:not([data-vp='regular']) .ntr .notice-text {
+    -webkit-line-clamp: 1;
+  }
+  html:not([data-vp='regular']) .ntr .notice-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+/* a phone: the icon actions sit close together so the title keeps a line of its own: about 60 px with one alert, no 95 px wrap */
+@media (max-width: 639px) {
+  html:not([data-vp='regular']) .ntr .notice {
+    gap: var(--sp-1);
+    padding-left: var(--sp-2);
+  }
+  html:not([data-vp='regular']) .ntr .notice-critical {
+    border-left-width: 3px;
+  }
+  html:not([data-vp='regular']) .ntr .ntr-main {
+    gap: 2px;
+  }
+}
+/* the compact bars just under the strip make room for the tray */
+html[data-alert]:not([data-vp='regular']) .app .chrome .room-bar {
+  top: calc(var(--strip-h) + 6px + var(--alert-h, 0px));
+}
+html[data-alert]:not([data-vp='regular']):not([data-orient='portrait']) .app .chrome .rail {
+  top: calc(var(--strip-h) + 8px + var(--alert-h, 0px));
+}

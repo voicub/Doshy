@@ -123,7 +123,7 @@ export function ToolsGrid({ onDone }: { onDone: () => void }) {
               if (e.key !== 'Enter' || !found[0]) return;
               e.preventDefault();
               runTool(found[0], shell, 'toggle');
-              if (found[0].panel !== 'scene') onDone();
+              onDone();
             }}
           />
         </label>

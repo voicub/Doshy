@@ -36,7 +36,7 @@ export const PLAN_TOOLS: readonly { tool: Tool; label: string; icon: Icon; hint:
     tool: 'room',
     label: 'Room',
     icon: SquareIcon,
-    hint: 'Drag a rectangle to paint a floor area.',
+    hint: 'Drag a rectangle to paint a floor area, or tap two opposite corners.',
   },
   {
     tool: 'door',
@@ -66,7 +66,7 @@ export const PLAN_TOOLS: readonly { tool: Tool; label: string; icon: Icon; hint:
     tool: 'stairwell',
     label: 'Stairs opening',
     icon: StairsIcon,
-    hint: 'Drag a rectangle where the stairs go up through the floor. The stairs themselves come from the Furniture catalog.',
+    hint: 'Drag a rectangle where the stairs go up through the floor, or tap two opposite corners. The stairs themselves come from the Furniture catalog.',
   },
   {
     tool: 'garden',

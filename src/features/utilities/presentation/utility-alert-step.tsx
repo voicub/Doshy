@@ -27,7 +27,7 @@ export default function UtilityAlertStep({ alert }: { alert: Alert }) {
           ? 'The drawn supply is shut off. It will not reopen automatically.'
           : suggestion.headline}
       </span>
-      <button type="button" className="alert-btn" onClick={() => openShutoff(target)}>
+      <button type="button" className="notice-btn" onClick={() => openShutoff(target)}>
         {closed ? 'Valve closed · Reopen…' : suggestion.question || 'Review pipe path'}
       </button>
     </div>

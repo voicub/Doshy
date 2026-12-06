@@ -1,0 +1,46 @@
+/* The full colour key of an overlay layer inside the Layers sheet (overlay-legend.tsx) */
+.olg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.olg-title {
+  font: 600 var(--fs-xs) / var(--lh-tight) var(--mono);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.olg-ramp {
+  height: var(--sp-2);
+  border-radius: var(--r-sm);
+}
+.olg-scale {
+  display: flex;
+  justify-content: space-between;
+  font: 500 var(--fs-xs) / var(--lh-tight) var(--mono);
+  color: var(--text-2);
+}
+.olg-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.olg-items i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--sp-1);
+  border-radius: var(--r-sm);
+  vertical-align: -1px;
+}
+.olg-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}

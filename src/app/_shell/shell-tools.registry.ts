@@ -1,5 +1,5 @@
-// The tools the shell itself owns: the panels the dashboard holds (Data and backups, Graphics), the Display settings, the shortcuts, the command palette and the Scene and sky view
-// of the Tools sheet. Registered like a feature's tools; imported by tools.registry.ts.
+// The tools the shell itself owns: the panels the dashboard holds (Data and backups, Graphics), the Display settings, the shortcuts, the command palette and the Scene popover
+// (the strip's Scene button). Registered like a feature's tools; imported by tools.registry.ts.
 import {
   DatabaseIcon,
   FilmSlateIcon,
@@ -63,13 +63,11 @@ registerTool({
 registerTool({
   id: 'scene',
   label: 'Scene and sky',
-  hint: 'Layers, levels, time of day, weather, season, cinema',
+  hint: 'Time of day, weather, season, surroundings, cut-away, cinema, compass',
   keywords:
-    'layers cut-away tidy labels cinema surroundings environment time of day weather wind season holiday sky',
+    'cut-away tidy labels declutter cinema surroundings environment time of day weather wind season holiday sky compass north levels',
   icon: FilmSlateIcon,
   group: 'explore',
   modes: ['live'],
-  needs: 'compact',
-  palette: false,
   panel: 'scene',
 });

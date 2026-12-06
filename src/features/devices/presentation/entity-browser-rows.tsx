@@ -164,6 +164,7 @@ type EntityRowProps = {
   tiny: boolean;
   isOpen: boolean;
   isArmed: boolean;
+  isJump?: boolean;
   editing: boolean;
   plan: Plan;
   states: Record<string, HAState>;
@@ -251,7 +252,8 @@ function EntityActions({
 }
 
 export function EntityRow(p: EntityRowProps) {
-  const { id, top, height, tiny, isOpen, states } = p;
+  const { id, top, height, tiny, isOpen, states, isJump } = p;
+  const cls = `eb-ent${isJump ? ' jump' : ''}`;
   const st = states[id];
   const bad = st?.state === 'unavailable' || st?.state === 'unknown';
   const name = nameOf(id, states);
@@ -263,7 +265,7 @@ export function EntityRow(p: EntityRowProps) {
     // a finger: the whole row is one big tap target that unfolds its buttons (no tiny buttons crammed beside the name)
     const open = isOpen;
     return (
-      <div className="eb-ent eb-ent-tiny" style={{ top, height }} role="listitem">
+      <div className={`${cls} eb-ent-tiny`} style={{ top, height }} role="listitem">
         <button type="button" className="eb-tap" aria-expanded={open} onClick={p.onToggleOpen}>
           <span className="eb-l">
             <span className="eb-name">{name}</span>
@@ -278,7 +280,7 @@ export function EntityRow(p: EntityRowProps) {
     );
   }
   return (
-    <div className="eb-ent" style={{ top, height }} role="listitem">
+    <div className={cls} style={{ top, height }} role="listitem">
       <div className="eb-l">
         <span className="eb-name" title={name}>
           {name}

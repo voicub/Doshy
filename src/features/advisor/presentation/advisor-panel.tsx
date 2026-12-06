@@ -439,7 +439,7 @@ function Settings({
           checked={draft.todayCard}
           onChange={(e) => set({ ...draft, todayCard: e.target.checked })}
         />
-        Show a Today card on the Live screen
+        Show today's best idea in the notices on the Live screen
       </label>
     </div>
   );

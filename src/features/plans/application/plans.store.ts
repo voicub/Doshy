@@ -15,6 +15,14 @@ import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { currentHome, homeKnown, onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
+import {
+  flipStates,
+  holdFlips,
+  revertFlips,
+  toggleFailureText,
+  type Pending,
+} from '@/features/devices/domain/optimistic-toggle.utils';
+import { useToggleFeedback } from '@/core/services/toggle-feedback.store';
 import { mergeStates } from '@/features/devices/domain/states-merge.utils';
 import { isReplaying, rememberPoll } from '@/features/replay/domain/replay-gate.utils';
 import { onGuestPage } from '@/core/lib/guest-mode.utils';
@@ -263,6 +271,8 @@ const storage = dbStorage('housey-plan', 'plan', STARTER_VERSION, isStarterPlan)
 
 /** When the last states poll succeeded. `states` keeps its identity while Home Assistant reports nothing new, so readers that need every poll (power history, run detection) listen here instead. */
 export const usePoll = create<{ at: number }>(() => ({ at: 0 }));
+let pending: Record<string, Pending> = {}; // optimistic flips the server has not confirmed yet
+const HOLD_MS = 2500;
 let lastList: HAState[] | null = null; // the array the previous poll returned (the same one again means "unchanged")
 let lastMerged: Record<string, HAState> | null = null; // the map that poll produced
 
@@ -589,7 +599,12 @@ export const useStore = create<State>()(
           const { states, haError } = get();
           // An unchanged poll hands back the same array. Skip it too, unless something wrote `states` meanwhile (an optimistic update the server never confirmed): then merge, which restores the server's values.
           const settled = list === lastList && states === lastMerged;
-          const next = settled ? states : mergeStates(states, list);
+          let next = settled ? states : mergeStates(states, list);
+          if (Object.keys(pending).length) {
+            const held = holdFlips(next, pending, Date.now());
+            next = held.states;
+            pending = held.pending;
+          }
           lastList = list;
           lastMerged = next;
           if (next !== states || haError) set({ states: next, haError: null });
@@ -602,11 +617,21 @@ export const useStore = create<State>()(
       toggle: async (entityId) => get().toggleMany([entityId]),
       toggleMany: async (entityIds) => {
         if (isReplaying() || onGuestPage()) return; // controls are off while the history is replayed, and always on the read-only guest page
+        const before = get().states;
+        const { next, flipped } = flipStates(before, entityIds);
+        if (next !== before) set({ states: next }); // the new state shows at once
+        for (const [id, { to }] of Object.entries(flipped)) pending[id] = { to, until: Infinity };
         try {
           await Promise.all(entityIds.map((id) => statesRepository().toggleEntity(id)));
-          setTimeout(() => void get().refreshStates(), 400); // HA needs a moment to publish the new state
-        } catch (e) {
-          set({ haError: errorMessage(e) });
+          const until = Date.now() + HOLD_MS; // HA needs a moment to publish the new state
+          for (const id of Object.keys(flipped))
+            if (pending[id]) pending[id] = { ...pending[id], until };
+          setTimeout(() => void get().refreshStates(), 400);
+        } catch {
+          for (const [id, { to }] of Object.entries(flipped))
+            if (pending[id]?.to === to) delete pending[id];
+          set({ states: revertFlips(get().states, flipped) });
+          useToggleFeedback.getState().report(entityIds, toggleFailureText(entityIds, before));
         }
       },
     }),
@@ -666,6 +691,7 @@ export const useStore = create<State>()(
 onHomeChange(() => {
   lastList = null;
   lastMerged = null;
+  pending = {};
   useStore.setState({ states: {}, haError: null });
   usePoll.setState({ at: 0 });
   void useStore.getState().refreshStates();

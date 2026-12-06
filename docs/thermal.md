@@ -1,6 +1,6 @@
 # Thermal layers: room climate, heat leaks, why was it cold, overheating
 
-Three layers of the Live view (Layers panel, see [time-machine.md](time-machine.md)) and two panels that turn the sensors and the history of Home Assistant into answers. Read only: nothing here changes a device. Code: `src/features/thermal` (domain, application, presentation) and the pure sun and room maths in `src/features/daylight/domain` (`outdoor-day.utils.ts`, `solar-gain.utils.ts`, `overheat.utils.ts`). Tests: `test/features/thermal`, `test/features/daylight/domain`.
+Three layers of the Live view (the Layers sheet, see [time-machine.md](time-machine.md)) and two panels that turn the sensors and the history of Home Assistant into answers. Read only: nothing here changes a device. Code: `src/features/thermal` (domain, application, presentation) and the pure sun and room maths in `src/features/daylight/domain` (`outdoor-day.utils.ts`, `solar-gain.utils.ts`, `overheat.utils.ts`). Tests: `test/features/thermal`, `test/features/daylight/domain`.
 
 ## Room climate layer (`room-climate`, analysis)
 

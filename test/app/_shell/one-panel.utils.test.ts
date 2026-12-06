@@ -15,6 +15,7 @@ const set = (...k: PanelKey[]) => new Set<PanelKey>(k);
 
 const closed: OpenState = {
   tools: false,
+  scene: false,
   house: false,
   plans: false,
   live: false,
@@ -24,7 +25,7 @@ const closed: OpenState = {
   media: false,
   cal: false,
   roomSheet: false,
-  events: false,
+  layers: false,
   history: false,
   sky: false,
   map: false,
@@ -72,10 +73,10 @@ describe('openPanels', () => {
     expect(openPanels({ ...closed, house: true, live: true }).has('house')).toBe(true);
   });
 
-  it('counts the events panel and the time bar only in the Live view', () => {
-    expect(openPanels({ ...closed, events: true, history: true, live: false }).size).toBe(0);
-    expect([...openPanels({ ...closed, events: true, history: true, live: true })]).toEqual([
-      'events',
+  it('counts the Layers sheet and the time bar only in the Live view', () => {
+    expect(openPanels({ ...closed, layers: true, history: true, live: false }).size).toBe(0);
+    expect([...openPanels({ ...closed, layers: true, history: true, live: true })]).toEqual([
+      'layers',
       'history',
     ]);
   });
@@ -91,7 +92,10 @@ describe('openPanels', () => {
 
 describe('one panel per edge', () => {
   it('on a compact screen every panel shares one room', () => {
-    expect(othersOf(set('stats', 'left', 'tools'), 'tools', true).sort()).toEqual(['left', 'stats']);
+    expect(othersOf(set('stats', 'left', 'tools'), 'tools', true).sort()).toEqual([
+      'left',
+      'stats',
+    ]);
   });
 
   it('on a regular screen only the panels of the same edge make room', () => {
@@ -102,10 +106,23 @@ describe('one panel per edge', () => {
   });
 
   it('the two right slide-overs that used to overlap now exclude each other', () => {
-    expect(othersOf(set('roomSheet', 'stats', 'events'), 'stats', false).sort()).toEqual([
-      'events',
+    expect(othersOf(set('roomSheet', 'stats', 'layers'), 'stats', false).sort()).toEqual([
+      'layers',
       'roomSheet',
     ]);
+  });
+
+  it('the House now card is a right panel on a regular screen and shares the room on a compact one', () => {
+    expect(othersOf(set('house', 'stats', 'left'), 'house', false)).toEqual(['stats']);
+    expect(othersOf(set('house', 'stats', 'left'), 'house', true).sort()).toEqual([
+      'left',
+      'stats',
+    ]);
+  });
+
+  it('the Scene popover and the Tools popover exclude each other, and the Scene popover leaves the right edge alone', () => {
+    expect(othersOf(set('scene', 'tools', 'stats'), 'scene', false)).toEqual(['tools']);
+    expect(openPanels({ ...closed, scene: true }).has('scene')).toBe(true);
   });
 
   it('the time bar and the full-screen layers never close a panel, on either layout', () => {
@@ -118,7 +135,7 @@ describe('one panel per edge', () => {
 
   it('gives every panel an edge', () => {
     const keys = Object.keys(EDGE) as PanelKey[];
-    expect(keys).toHaveLength(19);
+    expect(keys).toHaveLength(20);
     expect(new Set(keys.map((k) => EDGE[k]))).toEqual(
       new Set(['left', 'right', 'sheet', 'card', 'bottom', 'full']),
     );

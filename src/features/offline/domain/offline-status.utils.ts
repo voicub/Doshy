@@ -1,5 +1,5 @@
 /**
- * What the "Offline" chip says (src/features/offline/presentation/offline-chip.tsx) and the one fact it needs from the network layer: whether the last states
+ * What the "Offline" notice says (src/features/offline/presentation/use-connection-notice.ts) and the one fact it needs from the network layer: whether the last states
  * answer was a copy kept by the offline worker (public/sw.js). Pure apart from a tiny listener list, so it is tested by plain node.
  */
 

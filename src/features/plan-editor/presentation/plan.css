@@ -11,7 +11,9 @@
 }
 .bp-title {
   position: absolute;
-  left: calc(20px + env(safe-area-inset-left, 0px));
+  left: calc(
+    var(--hud-edge) + var(--rail-w) + var(--hud-gap) + env(safe-area-inset-left, 0px)
+  ); /* right of the tool rail */
   bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   width: 224px;
   z-index: 6;

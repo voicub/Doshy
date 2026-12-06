@@ -1,15 +1,12 @@
 'use client';
-import { ArrowCircleUpIcon, BellIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowCircleUpIcon, BellIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { updatesAvailable } from '@/features/alerts/domain/updates.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { freshCount, useInbox } from '@/features/alerts/application/inbox.store';
-import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
-import { openMaintenance } from '@/features/maintenance/application/maintenance-ui.store';
 import './inbox.css';
 
 const POLL_MS = 30_000;
-const TOAST_MS = 8_000;
 
 /** Bell with the number of notifications, and the number of updates waiting. Polls Home Assistant every 30 s while the tab is visible. */
 export default function InboxChip() {
@@ -47,43 +44,5 @@ export default function InboxChip() {
       <span className="t-val">{updates}</span>
       {fresh > 0 && <i className="t-inbox-dot" aria-hidden />}
     </button>
-  );
-}
-
-/** A new notification appears for 8 seconds, one at a time, unless the panel is open. */
-export function InboxToast() {
-  const toast = useInbox((s) => s.toast);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => useInbox.getState().clearToast(), TOAST_MS);
-    return () => clearTimeout(t);
-  }, [toast]);
-  if (!toast) return null;
-  return (
-    <div className="hud brackets inbox-toast" role="status">
-      <button
-        className="inbox-toast-main"
-        onClick={() => {
-          if (toast.id.startsWith('maintenance:')) {
-            openMaintenance();
-            useInbox.getState().clearToast();
-            return;
-          }
-          if (!toast.entity) return useInbox.getState().openTab('notifications');
-          window.dispatchEvent(new CustomEvent(DEVICE_EVENT, { detail: { entity: toast.entity } })); // an appliance toast opens the appliance card
-          useInbox.getState().clearToast();
-        }}
-      >
-        <strong>{toast.title}</strong>
-        <span>{toast.message.replace(/[\r\n]+/g, ' ').slice(0, 120)}</span>
-      </button>
-      <button
-        className="icon-btn"
-        aria-label="Hide notification"
-        onClick={() => useInbox.getState().clearToast()}
-      >
-        <XIcon size={14} />
-      </button>
-    </div>
   );
 }

@@ -1,6 +1,6 @@
 # Utilities layers: circuits, water, network and Wi-Fi
 
-Four layers in the Live view (Layers button, group "Hidden layers" and "Analysis") that map the infrastructure behind the walls, plus two plan tools to draw it. Code: `src/features/utilities-layers`; the pipes themselves, the leak trace and the valve dialog stay in [utilities.md](utilities.md) (`src/features/utilities`). The layer registry is [time-machine.md](time-machine.md).
+Four layers in the Live view (Layers pill: sections "Energy and utilities" and "Analysis") that map the infrastructure behind the walls, plus two plan tools to draw it. Code: `src/features/utilities-layers`; the pipes themselves, the leak trace and the valve dialog stay in [utilities.md](utilities.md) (`src/features/utilities`). The layer registry is [time-machine.md](time-machine.md).
 
 All of it is a drawn model. It says which breaker probably feeds a socket and where Wi-Fi is probably weak. It does not replace a wiring diagram or a site survey.
 
@@ -21,7 +21,7 @@ Eco and Light draw one still picture per change at every layer (no loops at any 
 2. Plan mode, Tools sheet (Edit group) tool **Circuits**. Add a circuit, name it, set the breaker rating (default 16 A) and, if you have an energy monitor, its power sensor.
 3. Tap an item to put it on the circuit (tap again to take it off), tap an empty floor for the whole room, or drag a rectangle for everything inside (one undo step). An item and a room are on one circuit at most; assigning moves them.
 4. The furniture inspector has a **Circuit** field for any powered piece and says "Fed by Kitchen sockets (16 A) through Kitchen" when the room feeds it.
-5. The Layers panel lists every circuit with items, live load against the rating (green under 80%, amber up to the rating, red above: "Above the breaker rating"), the total over measured circuits (it says how many have no sensor, so the total is never passed off as the whole house), the powered pieces that have no breaker yet, and **Add circuits from these sensors** when Home Assistant has power sensors named like breakers (circuit, breaker, channel, fuse, MCB, phase). You confirm before anything is added.
+5. The Options of the Circuits layer (Layers sheet) list every circuit with items, live load against the rating (green under 80%, amber up to the rating, red above: "Above the breaker rating"), the total over measured circuits (it says how many have no sensor, so the total is never passed off as the whole house), the powered pieces that have no breaker yet, and **Add circuits from these sensors** when Home Assistant has power sensors named like breakers (circuit, breaker, channel, fuse, MCB, phase). You confirm before anything is added.
 
 Load needs a power sensor in W or kW per circuit. Without one a circuit shows "No power sensor" and keeps its own colour. The line geometry is up, along the ceiling, down: a schematic of what is fed, not where the cable runs.
 

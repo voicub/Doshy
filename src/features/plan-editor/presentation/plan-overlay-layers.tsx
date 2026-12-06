@@ -15,6 +15,7 @@ import { PaintHover } from './paint2d';
 import { presetOf, usePillarUi } from '@/features/plan-editor/application/pillar-ui.store';
 import { openingAt } from '@/features/plan-editor/domain/plan-point.utils';
 import { ROOM_DRAG } from '@/features/plan-editor/application/grabs.utils';
+import { ACCENT, INK } from '@/features/plan-editor/domain/plan-style.utils';
 import TraceLayer from '@/features/trace/presentation/trace-layer';
 import FloorImportLayer from '@/features/floor-import/presentation/floor-import-layer';
 import { PlanAnnotations } from './annotate-layer';
@@ -54,6 +55,7 @@ export function OverlayLayers({
   const opGhostWall = opGhost ? plan.walls.find((x) => x.id === opGhost.wallId) : undefined;
   const dragRoom = drag?.kind === 'room' ? plan.rooms.find((r) => r.id === drag.id) : undefined;
   const fingerWall = touch > 1 && tool === 'wall' && wallStart;
+  const corner = voidStart ?? roomStart; // first corner of a rectangle, kept while it waits for the second tap
   return (
     <>
       <GroundHandles
@@ -136,6 +138,17 @@ export function OverlayLayers({
       )}
       {voidStart && <RectDraft start={voidStart} cur={cur} u={u} dashed />}
       {roomStart && <RectDraft start={roomStart} cur={cur} u={u} />}
+      {corner && (
+        <circle
+          cx={corner.x}
+          cy={corner.y}
+          r={7 * px}
+          fill={ACCENT}
+          stroke={INK}
+          strokeWidth={1.5 * px}
+          pointerEvents="none"
+        />
+      )}
       {dragRoom && <DragRoomOutline plan={plan} room={dragRoom} px={px} />}
       <TraceLayer vb={vb} px={px} touch={touch} tool={tool} />
       <FloorImportLayer vb={vb} px={px} touch={touch} />
@@ -177,19 +190,19 @@ export function OverlayLayers({
         tool !== 'pipes' &&
         tool !== 'circuits' &&
         tool !== 'wifi' && (
-        <SnapCursor
-          cur={cur}
-          vb={vb}
-          u={u}
-          px={px}
-          finger={touch > 1}
-          free={free}
-          delta={drag ? delta : null}
-          wallLen={
-            fingerWall && wallStart ? Math.hypot(cur.x - wallStart.x, cur.y - wallStart.y) : null
-          }
-        />
-      )}
+          <SnapCursor
+            cur={cur}
+            vb={vb}
+            u={u}
+            px={px}
+            finger={touch > 1}
+            free={free}
+            delta={drag ? delta : null}
+            wallLen={
+              fingerWall && wallStart ? Math.hypot(cur.x - wallStart.x, cur.y - wallStart.y) : null
+            }
+          />
+        )}
     </>
   );
 }

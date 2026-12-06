@@ -1,5 +1,5 @@
 'use client';
-import { InfoIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { InfoIcon, MagnifyingGlassIcon, PersonSimpleWalkIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, useState, type PointerEvent } from 'react';
 import { useItemFocus } from '@/features/devices/application/item-focus.store';
 import {
@@ -15,6 +15,7 @@ import {
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Room } from '@/features/plans/domain/plan.model';
 import { isolationOf, type Zone } from '@/features/plans/domain/room-isolate.utils';
+import { walkHere } from '@/features/walkthrough/application/walk.store';
 import HudPanel from '@/core/components/ui/hud-panel';
 import PinnedScenes from '@/features/scenes/presentation/pinned-scenes';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
@@ -78,7 +79,20 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
   return (
     <HudPanel
       title="Devices"
-      meta={`${name} · ${rows.length}`}
+      meta={
+        <span className="rd-meta">
+          <span className="rd-meta-text">{`${name} · ${rows.length}`}</span>
+          <button
+            type="button"
+            className="rd-walk"
+            title="Walk around in this room"
+            onClick={() => walkHere(zone ? (zone.hosts[0] ?? room.id) : room.id)}
+          >
+            <PersonSimpleWalkIcon size={14} aria-hidden />
+            Walk
+          </button>
+        </span>
+      }
       onClose={close}
       className={zone ? 'rd rd-dock sheet' : 'rd sheet'}
     >

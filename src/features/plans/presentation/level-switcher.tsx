@@ -1,4 +1,6 @@
 'use client';
+import { useRef } from 'react';
+import useRovingToolbar from '@/core/hooks/use-roving-toolbar';
 import { useStore } from '@/features/plans/application/plans.store';
 import { findLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
 import './level-switcher.css';
@@ -9,11 +11,8 @@ const m = (n: number) => `${n >= 0 ? '+' : '-'}${Math.abs(n).toFixed(2)} M`;
 export default function LevelSwitcher() {
   const plan = useStore((s) => s.plan);
   const active = useStore((s) => s.activeLevel);
-  const setActive = useStore((s) => s.setActiveLevel);
-  const levels = sortedLevels(plan);
   const current = findLevel(plan, active);
-
-  if (levels.length < 2) {
+  if (sortedLevels(plan).length < 2) {
     return (
       <div
         className="levels single"
@@ -22,8 +21,20 @@ export default function LevelSwitcher() {
       >{`${current.name} ${m(current.elevation)}`}</div>
     );
   }
+  return <LevelChips />;
+}
+
+/** One tab stop for all the chips (arrow keys move between them): a tall building would cost a keyboard user a Tab press per storey before the mode bar. */
+function LevelChips() {
+  const plan = useStore((s) => s.plan);
+  const active = useStore((s) => s.activeLevel);
+  const setActive = useStore((s) => s.setActiveLevel);
+  const row = useRef<HTMLDivElement>(null);
+  useRovingToolbar(row);
+  const levels = sortedLevels(plan);
+  const current = findLevel(plan, active);
   return (
-    <div className="levels" role="group" aria-label="Level">
+    <div className="levels" role="toolbar" aria-label="Level" ref={row}>
       {levels.map((l) => (
         <button
           key={l.id}

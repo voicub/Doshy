@@ -185,8 +185,11 @@ function CompassRing({ north, sky }: { north: number; sky: SkyState }) {
   );
 }
 
-/** Rotating compass ring: true north stays true on screen as the camera orbits; the sun rides the ring at its real azimuth. */
-export default function CompassHud() {
+/**
+ * Rotating compass ring: true north stays true on screen as the camera orbits; the sun rides the ring at its real azimuth.
+ * `mini`: the ring alone, a small control at the right edge of the regular layout. `inline`: ring and readouts in flow, inside the Scene popover.
+ */
+export default function CompassHud({ variant = 'mini' }: { variant?: 'mini' | 'inline' }) {
   const yaw = useCameraYaw();
   const bearing = useStore((s) => s.plan.bearing ?? 0);
   const sky = useSky();
@@ -208,7 +211,7 @@ export default function CompassHud() {
   const windFrom = sky.weather.windFrom;
 
   return (
-    <div className="compass hud brackets" ref={root}>
+    <div className={`compass is-${variant}${variant === 'mini' ? ' hud brackets' : ''}`} ref={root}>
       <button
         ref={btn}
         className="compass-btn"
@@ -220,28 +223,30 @@ export default function CompassHud() {
       >
         <CompassRing north={north} sky={sky} />
       </button>
-      <div className="compass-read">
-        <div className="cread">
-          <MonoLabel>Facing</MonoLabel>
-          <span className="t-val">{facingText}</span>
-        </div>
-        <div
-          className="cread"
-          title={`Sun azimuth and elevation (${sky.source === 'sun.sun' ? 'Home Assistant sun.sun' : sky.source})`}
-        >
-          <MonoLabel>Sun</MonoLabel>
-          <span className="t-val">{sunText}</span>
-        </div>
-        {windFrom !== undefined && (
+      {variant === 'inline' && (
+        <div className="compass-read">
+          <div className="cread">
+            <MonoLabel>Facing</MonoLabel>
+            <span className="t-val">{facingText}</span>
+          </div>
           <div
             className="cread"
-            title={`${beaufort(sky.weather.wind).name}: wind from ${pad3(windFrom)} degrees`}
+            title={`Sun azimuth and elevation (${sky.source === 'sun.sun' ? 'Home Assistant sun.sun' : sky.source})`}
           >
-            <MonoLabel>Wind</MonoLabel>
-            <span className="t-val">{`${sky.weather.wind.toFixed(1)} m/s ${compass8(windFrom)}`}</span>
+            <MonoLabel>Sun</MonoLabel>
+            <span className="t-val">{sunText}</span>
           </div>
-        )}
-      </div>
+          {windFrom !== undefined && (
+            <div
+              className="cread"
+              title={`${beaufort(sky.weather.wind).name}: wind from ${pad3(windFrom)} degrees`}
+            >
+              <MonoLabel>Wind</MonoLabel>
+              <span className="t-val">{`${sky.weather.wind.toFixed(1)} m/s ${compass8(windFrom)}`}</span>
+            </div>
+          )}
+        </div>
+      )}
       {open && <BearingForm bearing={bearing} onClose={() => setOpen(false)} />}
     </div>
   );

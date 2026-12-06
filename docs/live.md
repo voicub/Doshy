@@ -8,10 +8,10 @@ The Live view of the 3D home: the live layers over the rooms (heat, humidity, pr
 |---|---|
 | `domain/` | `live.utils` (room and house figures from the states: `roomLive`, `houseLive`, comfort bands, `stabilize`, `pushSample`), `stats.utils` (series, resampling, formatting, ticks), `stats-spec.utils` (what the statistics panel asks for), `heatmap.utils`, `heatmap-field.utils`, `heatmap-palette.utils` (the heat map maths and colour ramps), `history-query.utils` (the checked query of `/api/ha/history`), the interfaces and `live.types.ts`, `live.module.ts`, `live.server.module.ts` |
 | `data/` | `history.http.repository` (browser), `history.gateway` and `history.usecase` (server) |
-| `application/` | `live.store` (the room and house figures and the 5 minute ring buffers, fed by the app's states poll), `use-house-day` (today's kWh and the 24 h peak), `live-layer.store` and `heatmap.store` (the persisted choices), `use-stats-data` |
-| `presentation/` | `live-layers` and `heat-map` (3D, drawn by the scene), `live-layer-switch`, `heat-picker`, `heat-legend`, `stats-panel` with `stats/`, `status-chips` (open doors and windows, climate), `live-bar-parts`, `live-number` |
+| `application/` | `live.store` (the room and house figures and the 5 minute ring buffers, fed by the app's states poll), `use-house-day` (today's kWh and the 24 h peak), `live-layer.store` and `heatmap.store` (the persisted choices), `use-layer-choice` and `layer-choice.utils` (the three layer stores switched as one: `chooseLayer`, `useActiveLayerKeys`, `cycleLayer`; the sections of the Layers sheet), `use-stats-data` |
+| `presentation/` | `live-layers` and `heat-map` (3D, drawn by the scene), `heat-legend-body` (the heat map's key, short and full, and its colour choice, drawn by the Layers pill and sheet), `stats-panel` with `stats/`, `status-chips` (open doors and windows, climate), `live-bar-parts`, `live-number` |
 
-The live bar (`src/app/_shell/live-bar.tsx`) and the telemetry bar (`src/app/_shell/telemetry-bar.tsx`) are composition components in the shell: they place pieces of live, presence (the people row), devices (laundry), appliances (pressure), sky, weather, vegetation, calendar and alerts, so they sit where features meet.
+The live bar (`src/app/_shell/live-bar.tsx`) and the glance strip (`src/app/_shell/glance-strip.tsx`) and the Scene popover (`src/app/_shell/scene-popover.tsx`) are composition components in the shell: they place pieces of live, presence (the people row), devices (laundry), appliances (pressure), sky, weather, vegetation, calendar and alerts, so they sit where features meet.
 
 ## Dependency injection (`LIVE_TYPES`)
 

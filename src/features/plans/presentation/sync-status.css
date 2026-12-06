@@ -1,4 +1,4 @@
-/* save status next to the brand (quiet when all is well) and the "newer version on the server" choice */
+/* the save status light next to the brand (quiet when all is well); the plan conflict choice lives in the Notices tray */
 .sync {
   position: absolute;
   top: calc(var(--top) + 21px);
@@ -27,15 +27,6 @@
   background: var(--accent);
   animation: sync-blink 1s steps(2) infinite;
 }
-.sync.offline,
-.sync.error {
-  color: var(--err-text);
-}
-.sync.offline .dot,
-.sync.error .dot {
-  background: var(--err);
-  box-shadow: 0 0 6px var(--err);
-}
 @keyframes sync-blink {
   50% {
     opacity: 0.25;
@@ -48,88 +39,32 @@
   }
 }
 
-.sync-toast {
-  position: absolute;
-  top: calc(var(--top) + 44px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--z-toast);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px 8px 14px;
-  background: var(--panel);
-  font-size: 12px;
-  max-width: calc(100vw - 32px);
-  --l: 6px;
-}
-.sync-toast span {
-  color: var(--text);
-}
-.sync-toast .btn {
-  height: 28px;
-}
-@media (pointer: coarse) {
-  .sync-toast .btn {
-    min-height: 44px;
-  }
-}
-
-/* the banner for a plan this device kept, and the two-versions choice */
-.sync-banner {
-  position: absolute;
-  top: calc(var(--top) + 44px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: var(--z-toast);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px 8px 14px;
-  background: rgb(var(--panel-rgb) / 0.96);
-  border-color: var(--accent);
-  font-size: 12px;
-  max-width: calc(100vw - 32px);
-  flex-wrap: wrap;
-  --l: 6px;
-}
-.sync-banner .btn {
-  height: 28px;
-}
+/* the two-versions choice: the body of its notice in the tray */
 .sync-choice {
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 12px 14px;
-  max-width: min(520px, calc(100vw - 32px));
-}
-.sync-choice strong {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
 }
 .sync-choice p {
   margin: 0;
   color: var(--text);
-  line-height: 1.4;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 .sync-row {
   display: flex;
-  gap: 8px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
 }
 .sync-confirm {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2);
   border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
 }
-@media (pointer: coarse) {
-  .sync-banner .btn,
-  .sync-choice .btn {
-    min-height: 44px;
-  }
+.sync-choice .btn {
+  min-height: var(--hit);
 }

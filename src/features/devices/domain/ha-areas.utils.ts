@@ -65,7 +65,7 @@ export function entitiesOfRoom(
 }
 
 /** Domains worth a visible marker in the plan when a device is not linked to any furniture yet. */
-const PLACEABLE_DOMAINS = [
+export const PLACEABLE_DOMAINS = [
   'light',
   'media_player',
   'climate',

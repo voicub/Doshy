@@ -39,9 +39,11 @@ export default function CatalogSearch({
         inputMode="search"
         enterKeyHint="search"
         value={value}
+        autoFocus={!keyboardSearch} // a mouse and keyboard can type at once; a finger would only raise the keyboard over the list
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
+            e.preventDefault(); // used: the panel stack must not also close the catalog on the Esc that only cancelled placing
             if (placing) onCancelPlace();
             else onClose();
           } else if (e.key === 'Enter' && tiny)

@@ -1,0 +1,253 @@
+/*
+ * The editing tool rail (tool-rail.tsx) and the flyouts of its groups. Tokens only (docs/design-system.md): buttons are --hit tall (44px on touch), labels --fs-sm (12px), motion --dur-1.
+ * Placement: a floating column at the left on the regular layout (below the brand, level with the left drawers, which step aside for it); a full-height column between the top
+ * strip and the mode bar on compact landscape (a 7 inch panel keeps 392 of its 480 px for the scene: no strip under it); a strip above the mode bar on a portrait phone.
+ */
+:root {
+  --rail-w: 72px;
+}
+
+.app .tool-rail {
+  position: absolute;
+  z-index: var(--z-hud);
+  box-sizing: border-box;
+  display: flex;
+  gap: 2px;
+  padding: var(--sp-1);
+  --l: 7px;
+}
+.app .tool-rail.column {
+  flex-direction: column;
+  width: var(--rail-w);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.tool-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- the buttons: icon over a 12px label ---------- */
+.tr-btn {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: calc(var(--rail-w) - 2 * var(--sp-1) - 2px);
+  min-height: max(var(--hit), 52px);
+  padding: var(--sp-1);
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  font: 500 var(--fs-sm) / 1 var(--sans);
+  white-space: nowrap;
+  transition:
+    color var(--dur-1),
+    background var(--dur-1);
+}
+.tr-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.tr-btn:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+.tr-btn:focus-visible,
+.tr-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tr-btn.on,
+.tr-btn[aria-pressed='true'],
+.tr-btn[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-line),
+    inset 0 -2px 0 var(--accent);
+}
+.tr-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tr-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tr-more {
+  /* the corner mark of a button that opens a flyout */
+  position: absolute;
+  right: var(--sp-1);
+  bottom: var(--sp-1);
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.7;
+}
+.tr-sep {
+  flex: none;
+  align-self: center;
+  width: 60%;
+  height: 1px;
+  margin: var(--sp-1) 0;
+  background: var(--accent-line);
+}
+
+/* ---------- the regular layout: a floating column, level with the left drawers ---------- */
+html[data-vp='regular'] .app .tool-rail.column {
+  left: calc(var(--hud-edge) + env(safe-area-inset-left, 0px));
+  top: calc(var(--top) + 78px);
+  max-height: calc(100% - var(--top) - 78px - var(--hud-bottom));
+}
+html[data-vp='regular'] .app.multi-level .tool-rail.column {
+  top: calc(var(--top) + 100px);
+  max-height: calc(100% - var(--top) - 100px - var(--hud-bottom));
+}
+/* the left drawers (catalog, entities, building, ...) open to the right of the rail */
+html[data-vp='regular'] .app:is(.view-plan, .view-furniture, .view-ha) .drawer {
+  left: calc(var(--hud-edge) + var(--rail-w) + var(--hud-gap) + env(safe-area-inset-left, 0px));
+}
+
+/* ---------- compact landscape: a full-height column under the top strip, above the mode bar ---------- */
+html:not([data-vp='regular']) .app .tool-rail.column {
+  left: env(safe-area-inset-left, 0px);
+  top: var(--strip-h, 44px);
+  bottom: var(--dock-h, 56px);
+  width: calc(var(--rail-w) + env(safe-area-inset-left, 0px));
+  padding-left: calc(var(--sp-1) + env(safe-area-inset-left, 0px));
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+  background: var(--panel);
+}
+html:not([data-vp='regular']) .tool-rail.column .tr-btn {
+  min-height: var(--hit);
+  gap: 2px;
+  padding: 2px;
+}
+html:not([data-vp='regular']) .tool-rail::after {
+  display: none;
+}
+
+/* ---------- a portrait phone: a strip above the mode bar ---------- */
+html:not([data-vp='regular']) .app .tool-rail.strip {
+  left: 0;
+  right: 0;
+  bottom: var(--dock-h, 56px);
+  height: 56px;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0 var(--sp-1);
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: var(--panel);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+}
+.tool-rail.strip .tr-btn {
+  min-width: 60px;
+  min-height: 0;
+  height: 100%;
+}
+.tool-rail.strip .tr-sep {
+  width: 1px;
+  height: 60%;
+  margin: 0 var(--sp-1);
+}
+
+/* ---------- what else sits at the left of the scene steps right of the rail (compact landscape, edit modes) ---------- */
+html:not([data-vp='regular'])[data-orient='landscape']
+  .app:is(.view-plan, .view-furniture, .view-ha) {
+  --rail-inset: calc(var(--rail-w) + env(safe-area-inset-left, 0px));
+}
+html:not([data-vp='regular'])[data-orient='landscape']
+  .app:is(.view-plan, .view-furniture, .view-ha)
+  :is(
+    .plan-corner,
+    .chrome .levels,
+    .sync,
+    .mz-bar,
+    .plan-bar-pop,
+    .sp-touchbar,
+    .wall-toolbar,
+    .pillar-toolbar,
+    .opening-toolbar
+  ) {
+  left: calc(var(--rail-inset) + 8px);
+}
+/* the bars of the drawing tools sit above the context bar (--ctx-h, measured by rail-context.tsx; 44px, one hint line, until it is) */
+html:not([data-vp='regular'])
+  .app:is(.view-plan, .view-furniture, .view-ha)
+  :is(.mz-bar, .wall-toolbar, .pillar-toolbar, .opening-toolbar) {
+  bottom: calc(var(--dock-h, 56px) + var(--tools-h, 0px) + var(--ctx-h, 44px));
+}
+
+/* ---------- the flyout ---------- */
+.tr-flyout {
+  position: absolute;
+  z-index: var(--z-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  max-height: calc(100% - 2 * var(--sp-2));
+  padding: var(--sp-1);
+  overflow-y: auto;
+  background: var(--panel-solid);
+  box-shadow: var(--elev-2);
+  animation: rise var(--dur-2) var(--ease-out);
+  --l: 7px;
+}
+.tr-section + .tr-section {
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-1);
+  border-top: 1px solid var(--accent-line);
+}
+.tr-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font: 400 var(--fs-md) / var(--lh-tight) var(--sans);
+  text-align: left;
+}
+.tr-row:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.tr-row.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tr-row:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tr-row svg {
+  flex: none;
+}
+.tr-key {
+  margin-left: auto;
+  padding-left: var(--sp-3);
+  color: var(--muted);
+  font: 500 var(--fs-xs) / 1 var(--mono);
+}
+@media (pointer: coarse) {
+  .tr-key {
+    display: none;
+  }
+}
+
+/* the on-screen keyboard is up (KioskTouch sets data-kbd-open): the form needs the room */
+html[data-kbd-open='1'] .app :is(.tool-rail.strip, .rail-context) {
+  display: none;
+}

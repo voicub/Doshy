@@ -1,5 +1,6 @@
 'use client';
 import { ArrowsLeftRightIcon, TrashIcon } from '@phosphor-icons/react';
+import { escapeTaken } from '@/core/utils/escape-claim.utils';
 import { useEffect, useMemo, useState } from 'react';
 import {
   autoInvert,
@@ -183,6 +184,7 @@ export default function FlowPanel() {
     const onKey = (e: KeyboardEvent) => {
       if (
         e.key !== 'Escape' ||
+        escapeTaken(e) ||
         (e.target instanceof Element && e.target.matches('input,textarea,select'))
       )
         return;

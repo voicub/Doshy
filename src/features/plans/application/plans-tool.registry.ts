@@ -1,5 +1,5 @@
 // Registers the Plans tool and the plan file tools (templates, export, import, reset) in the tool registry (Tools sheet, mode bar pins, command palette); imported once by src/app/_shell/tools.registry.ts.
-// The file tools show in Plan mode on the regular layout; the compact layouts keep them in the edit strip (src/app/_shell/edit-strip.tsx).
+// The file tools show in Plan mode on the regular layout; the Plan menu of the tool rail (src/app/_shell/tool-rail.tsx) holds them on every layout.
 import {
   ArrowCounterClockwiseIcon,
   DownloadSimpleIcon,

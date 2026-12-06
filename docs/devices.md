@@ -52,6 +52,10 @@ URLs and replies did not change. Each route resolves a use case from the server 
 - Shared kernel for presentation: `presentation/device-glyph.tsx` (allowlisted in `scripts/arch/eslint-plugin.mjs`); the same icon choice on cards, markers, room rows and the mobile cards.
 - Composed in the shell: the media panel is laid over the mobile viewer by `src/app/_shell/mobile-viewer.tsx` (`presentation/media-host.tsx`).
 
+## Link progress
+
+`linkProgress` (`domain/link-progress.utils.ts`) counts the controllable devices (the `PLACEABLE_DOMAINS` of `ha-areas.utils.ts`) present in the live states and how many some plan item links through `item.entity`. The unlinked ones are ordered by room (plan order), then entity id, so "next" is stable. `LinkProgressChip` shows "N of M devices linked" with a progress bar (a button that calls `onJump(next)`), "All M devices linked" when done, and nothing when there are no devices. It reads the stores itself, so it works outside the entity browser. In the browser, a jump clears the search and filters, opens the group, scrolls to the row and highlights it until the search changes (the row is not armed: arming hides Place and Link). The browser also does this when it opens with a query that is exactly one entity id. The "Map N devices to rooms" button hides when nothing is left to map.
+
 ## Behaviour that is easy to break
 
 - `fetchStates` hands back the very same array while the server answers 304, so memoised readers of one entity see no change. The ETag belongs to the home it came from: after a plan switch another home's validator is never sent.

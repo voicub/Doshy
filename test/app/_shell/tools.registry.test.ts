@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import '@/app/_shell/tools.registry';
 import { PLAN_TOOLS } from '@/features/plan-editor/application/plan-tools.constants';
+import { PLAN_MENU, RAIL_GROUPS } from '@/features/plan-editor/application/rail-groups.utils';
 import { VIEWS, type View } from '@/features/plans/domain/plan-view-state.model';
 import { useToolRegistry } from '@/features/tools/application/tool-registry.store';
 import { DEFAULT_PINS } from '@/features/tools/application/tool-pins.utils';
@@ -26,8 +27,8 @@ const regular = (view: View): ToolEnv => ({ view, compact: false, kiosk: false, 
 const compact = (view: View): ToolEnv => ({ view, compact: true, kiosk: false, hasTv: true });
 
 /**
- * Where each control of the old dock and compact menu went: a registry tool (the Tools sheet, two taps, or a pin, one tap), the mode bar itself, or the edit strip
- * of the compact layouts (src/app/_shell/edit-strip.tsx, one tap, listed by its source text). The key is the old accessible name; Paint is two controls, one per mode.
+ * Where each control of the old dock and compact menu went: a registry tool (the Tools sheet, two taps, or a pin, one tap), the mode bar itself, or the tool rail
+ * (src/app/_shell/tool-rail.tsx, one or two taps). The key is the old accessible name; Paint is two controls, one per mode.
  */
 const DRAW = new Map(PLAN_TOOLS.map((t) => [t.label, `draw-${t.tool}`]));
 const MOVED: Record<string, string> = {
@@ -42,7 +43,7 @@ const MOVED: Record<string, string> = {
   Advisor: 'advisor',
   Media: 'media',
   Energy: 'energy',
-  History: 'history',
+  History: 'layers', // the Layers sheet's Time tab (the palette row and the Y key still say History)
   'Sunlight in this room': 'daylight',
   'Night sky': 'night-sky',
   'Map of zones and people': 'map',
@@ -74,7 +75,7 @@ const MOVED: Record<string, string> = {
   Notifications: 'notifications',
   Display: 'display',
   'Keyboard shortcuts': 'help',
-  Events: 'events',
+  Events: 'layers', // the Layers sheet's Events tab
   'Scene and sky': 'scene',
 };
 const BAR = new Set(['Undo', 'Redo']);
@@ -141,26 +142,16 @@ describe('no tool lost: every control of the old dock and compact menu is still 
     expect(bar).toContain('aria-label="Redo"');
   });
 
-  it('keeps the four modes and the palette in the bar, and the edit strip for the compact layouts', () => {
+  it('keeps the four modes and the palette in the bar, and the editing tools in the tool rail (test/app/_shell/tool-rail.test.ts walks the old strip against it)', () => {
     const bar = readFileSync('src/app/_shell/mode-bar.tsx', 'utf8');
     const modes = readFileSync('src/app/_shell/modes.constants.ts', 'utf8');
     for (const m of MODES) expect(modes).toContain(`label: '${m}'`);
     expect(bar).toContain('Open command palette');
     expect(PALETTE).toBe('Search and commands');
     expect(byId('palette')?.label).toBe(PALETTE);
-    const strip = readFileSync('src/app/_shell/edit-strip.tsx', 'utf8');
-    for (const label of [
-      'Building and levels',
-      'Export plan',
-      'Import plan',
-      'Reset to starter',
-      'Templates',
-      'Catalog',
-      'Paint',
-      'Map areas to rooms',
-      'Connect energy',
-    ])
-      expect(strip).toContain(`label="${label}"`);
+    const rail = new Set(RAIL_GROUPS.plan.flatMap((g) => g.items.map((i) => i.id)));
+    for (const t of PLAN_TOOLS) expect(rail.has(`draw-${t.tool}`)).toBe(true);
+    for (const id of PLAN_MENU.flat()) expect(byId(id)).toBeDefined();
   });
 
   it('keeps all fifteen drawing tools of Plan mode', () => {

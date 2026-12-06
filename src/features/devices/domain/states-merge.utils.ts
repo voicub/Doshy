@@ -63,3 +63,6 @@ export function selectStates<T>(
     return out;
   };
 }
+
+/** Home Assistant has told us about at least one entity. A ready-made store selector (it recomputes only for a new map). */
+export const anyState = selectStates((states) => Object.keys(states).length > 0);

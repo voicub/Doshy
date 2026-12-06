@@ -1,5 +1,5 @@
 // Registers the Plan mode tools (the drawing tools and the plan panels and file actions) in the tool registry; imported once by src/app/_shell/tools.registry.ts.
-// They show on the regular layout; the compact layouts keep them in the edit strip (src/app/_shell/edit-strip.tsx).
+// They show in the Edit group of the Tools sheet on the regular layout; the tool rail (src/app/_shell/tool-rail.tsx, groups in rail-groups.utils.ts) starts the same tools on every layout.
 import { BuildingsIcon, GlobeHemisphereEastIcon, ImageSquareIcon } from '@phosphor-icons/react';
 import { PLAN_TOOLS } from '@/features/plan-editor/application/plan-tools.constants';
 import { useStore } from '@/features/plans/application/plans.store';

@@ -25,6 +25,8 @@ type State = {
   /** Turn a layer on or off for a plan. An analysis layer replaces the other analysis layer. */
   toggle: (planId: number, layerId: string, group: OverlayGroup) => void;
   setOpacity: (planId: number, layerId: string, opacity: number) => void;
+  /** Exactly this layer on (or none when null), the others off; every strength is kept. The Layers sheet shows one layer at a time. */
+  select: (planId: number, layerId: string | null) => void;
   /** Everything off for a plan. */
   clear: (planId: number) => void;
 };
@@ -47,6 +49,11 @@ export const useOverlayLayers = create<State>()(
           );
           const on = wasOn ? keep : [...keep, layerId];
           return { byPlan: { ...s.byPlan, [planId]: { ...cur, on } } };
+        }),
+      select: (planId, layerId) =>
+        set((s) => {
+          const cur = s.byPlan[planId] ?? NONE;
+          return { byPlan: { ...s.byPlan, [planId]: { ...cur, on: layerId ? [layerId] : [] } } };
         }),
       setOpacity: (planId, layerId, opacity) =>
         set((s) => {

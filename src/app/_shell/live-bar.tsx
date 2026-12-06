@@ -76,13 +76,19 @@ function PeopleRow({ persons }: { persons: HouseLive['persons'] }) {
   );
 }
 
-/** Whole-flat live HUD: power with a 5-minute trace, indoor / outside climate, people, and a tile per room that has sensors. `sheet`: the compact layout's "house now" card (always open, closed with its X). */
-export default function LiveBar({ sheet }: { sheet?: () => void } = {}) {
+/**
+ * Whole-flat live HUD: power with a 5-minute trace, indoor / outside climate, people, and a tile per room that has sensors. `sheet`: the compact layout's "house now" card (always open, closed with its X).
+ * `onClose`: the regular layout's card opened from the glance numbers (always open, closed with its X); with neither it is the pinned card of a screen 1600 px wide or more, which collapses.
+ */
+export default function LiveBar({
+  sheet,
+  onClose,
+}: { sheet?: () => void; onClose?: () => void } = {}) {
   // collapsed by default on narrow (tablet portrait / phone) screens, where it would cover the scene and the mode bar
   const [openState, setOpen] = useState(
     () => typeof window === 'undefined' || window.matchMedia('(min-width: 901px)').matches,
   );
-  const open = !!sheet || openState;
+  const open = !!sheet || !!onClose || openState;
   const root = useRef<HTMLElement>(null);
   useReportInset(root, !!sheet);
   const swipe = useSwipeClose(() => sheet?.());
@@ -103,10 +109,10 @@ export default function LiveBar({ sheet }: { sheet?: () => void } = {}) {
       ref={root}
       className={`hud livebar brackets${sheet ? ' csheet' : ''}`}
       data-open={open}
-      aria-label={sheet ? 'House now' : 'Live statistics'}
+      aria-label={sheet || onClose ? 'House now' : 'Live statistics'}
     >
       <div className="lb-head" {...(sheet ? swipe : {})}>
-        <MonoLabel>{sheet ? 'House now' : 'Live'}</MonoLabel>
+        <MonoLabel>{sheet || onClose ? 'House now' : 'Live'}</MonoLabel>
         {!open && <CollapsedSummary house={house} />}
         {sheet ? (
           <button
@@ -116,6 +122,15 @@ export default function LiveBar({ sheet }: { sheet?: () => void } = {}) {
             onClick={sheet}
           >
             <XIcon size={18} />
+          </button>
+        ) : onClose ? (
+          <button
+            className="icon-btn"
+            style={{ marginLeft: 'auto' }}
+            aria-label="Close house card"
+            onClick={onClose}
+          >
+            <XIcon size={14} />
           </button>
         ) : (
           <button

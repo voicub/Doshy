@@ -1,8 +1,9 @@
 // Registers the Furniture and Link mode tools in the tool registry; imported once by src/app/_shell/tools.registry.ts.
-// They show on the regular layout; the compact layouts keep them in the edit strip (src/app/_shell/edit-strip.tsx).
+// They show in the Edit group of the Tools sheet on the regular layout; the tool rail (src/app/_shell/tool-rail.tsx, groups in rail-groups.utils.ts) starts the same tools on every layout.
 import {
   ArmchairIcon,
   ArrowClockwiseIcon,
+  ArrowsSplitIcon,
   CopyIcon,
   CursorIcon,
   FlowArrowIcon,
@@ -20,6 +21,7 @@ import {
   toggleLock,
   turnItem,
 } from '@/features/plan-editor/application/item-ops.service';
+import { canSeparate } from '@/features/plan-editor/domain/split-composite.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { registerTool } from '@/features/tools/application/tool-registry.store';
@@ -132,6 +134,15 @@ registerTool({
   icon: StackIcon,
   run: () => useEditUi.getState().set({ passThrough: !useEditUi.getState().passThrough }),
   useActive: () => useEditUi((s) => s.passThrough),
+});
+registerTool({
+  ...furniture,
+  id: 'separate-parts',
+  label: 'Separate parts',
+  hint: 'Split the sinks, hobs and cushions built into older pieces into pieces of their own',
+  icon: ArrowsSplitIcon,
+  run: () => useStore.getState().separateAllParts(),
+  useDisabled: () => useStore((s) => !s.plan.items.some((i) => canSeparate(i.kind))),
 });
 
 const link = { group: 'edit', modes: ['ha'], needs: 'regular', palette: false } as const;

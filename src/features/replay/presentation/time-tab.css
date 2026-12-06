@@ -1,0 +1,32 @@
+/* The Time tab of the Layers sheet (time-tab.tsx) */
+.tt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.tt-now {
+  margin: 0;
+  font: 600 var(--fs-md) / var(--lh-tight) var(--mono);
+  color: var(--text);
+}
+.tt-seg {
+  display: flex;
+}
+.tt-seg button {
+  flex: 1 1 0;
+  min-height: var(--hit);
+}
+.tt-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+.tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.tt-actions .btn {
+  min-height: var(--hit);
+}

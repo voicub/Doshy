@@ -2,7 +2,7 @@
 import { XIcon } from '@phosphor-icons/react';
 import { useId, type ReactNode } from 'react';
 import MonoLabel from './mono-label';
-import { SheetGrab, useSheet } from './sheet';
+import { SheetGrab, useSheet, type SheetOptions } from './sheet';
 
 /**
  * Primary panel: dark glass, hairline border, corner brackets, optional mono header with close. On compact screens the editing panels become sheets (Sheet.tsx, sheet.css).
@@ -13,15 +13,17 @@ export default function HudPanel({
   meta,
   onClose,
   className = '',
+  detents,
+  initial,
   children,
-}: {
+}: SheetOptions & {
   title: string;
   meta?: ReactNode;
   onClose?: () => void;
   className?: string;
   children: ReactNode;
 }) {
-  const { ref, state, grab } = useSheet(onClose);
+  const { ref, state, grab } = useSheet(onClose, { detents, initial });
   const titleId = useId();
   return (
     <aside
@@ -31,7 +33,7 @@ export default function HudPanel({
       aria-labelledby={titleId}
       data-sheet={state}
     >
-      <SheetGrab state={state} grab={grab} />
+      <SheetGrab grab={grab} />
       <header className="hud-head">
         <MonoLabel id={titleId}>{title}</MonoLabel>
         {meta && <span className="hud-meta">{meta}</span>}
