@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/assist/domain/assist.module';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { currentHome, onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { useAssistSettings } from '@/features/assist/application/assist.store';
 import { watchAssistChanges } from './assist-watch.utils';
@@ -60,7 +61,9 @@ export function useAssistConversation(text: string, eligible: boolean) {
       })
       .catch((e: unknown) => {
         if (!controller.signal.aborted)
-          setProblem(e instanceof Error ? e.message : 'Assist agent list is unavailable.');
+          setProblem(
+            plainError(e instanceof Error ? e.message : '', 'Assist agent list is unavailable.'),
+          );
       });
     return () => controller.abort();
   }, [active]);
@@ -101,9 +104,7 @@ export function useAssistConversation(text: string, eligible: boolean) {
         setProblem(
           controller.signal.aborted
             ? STOPPED
-            : e instanceof Error
-              ? e.message
-              : 'Assist could not answer.',
+            : plainError(e instanceof Error ? e.message : '', 'Assist could not answer.'),
         );
     } finally {
       clearTimeout(timer);

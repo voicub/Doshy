@@ -133,7 +133,7 @@ describe('show and load', () => {
     const { repo, state } = await opened(TIMELINE, { states: {} });
     expect(state()).toMatchObject({
       status: 'error',
-      error: 'Could not load the history: Home Assistant has not reported anything yet.',
+      error: 'Home Assistant has not reported anything yet.',
     });
     expect(repo.callsTo('load')).toEqual([]);
   });
@@ -152,14 +152,15 @@ describe('show and load', () => {
     );
   });
 
-  it('shows the message of a failing repository', async () => {
+  it('says it in plain words when the repository fails, and keeps the raw message for Details', async () => {
     const { repo, state } = await load();
     repo.failNext('load', new Error('Home Assistant HTTP 500'));
     state().show();
     await settle();
     expect(state()).toMatchObject({
       status: 'error',
-      error: 'Could not load the history: Home Assistant HTTP 500',
+      error: 'Home Assistant had a problem and could not answer.',
+      errorDetail: 'Home Assistant HTTP 500',
       timeline: null,
     });
   });
@@ -169,7 +170,7 @@ describe('show and load', () => {
     repo.failNext('load', Object.assign(new Error('signal timed out'), { name: 'TimeoutError' }));
     state().show();
     await settle();
-    expect(state().error).toBe('Could not load the history: the dashboard server did not answer');
+    expect(state().error).toBe('The dashboard server did not answer.');
   });
 
   it('retry loads again and recovers', async () => {

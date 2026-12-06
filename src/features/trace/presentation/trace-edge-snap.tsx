@@ -42,9 +42,14 @@ export default function TraceEdgeSnap({
         </>
       )}
       {run.note && (
-        <p className="field-note" role="status">
-          {run.note}
-        </p>
+        <>
+          <p className="field-note warn" role="alert">
+            {run.note}
+          </p>
+          <button type="button" className="btn sp-wide" onClick={() => void start()}>
+            Try again
+          </button>
+        </>
       )}
       {on && found !== null && found > 0 && onLines && (
         <button

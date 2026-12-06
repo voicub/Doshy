@@ -1,3 +1,4 @@
+import { MapClientError } from '@/features/map/domain/map.errors';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindFake, resetFakes } from '@test/core/di/container.fake';
 import { FakeMapRepository } from '@test/features/map/domain/map.repository.fake';
@@ -87,7 +88,7 @@ describe('map store', () => {
 
     it('says why it failed, and is still ready so the view can show the error', async () => {
       const { repo, state, actions } = await load();
-      repo.failNext('readPersons', new Error('Doshy could not be reached.'));
+      repo.failNext('readPersons', new MapClientError('Doshy could not be reached.'));
       await actions().init();
       expect(state()).toMatchObject({
         loading: false,
@@ -147,7 +148,7 @@ describe('map store', () => {
       const { repo, state, actions } = await load({}, true);
       actions().placeZone(3, 4);
       actions().patchZone({ name: 'Gym' });
-      repo.failNext('createZone', new Error('Home Assistant says no.'));
+      repo.failNext('createZone', new MapClientError('Home Assistant says no.'));
       await actions().saveZone();
       expect(state()).toMatchObject({
         busy: false,
@@ -214,7 +215,7 @@ describe('map store', () => {
     it('puts the zone back and says so when Home Assistant refuses', async () => {
       const { repo, state, actions } = await load({ zones: [GYM] }, true);
       actions().patchZone({ name: 'Fitness' }, GYM);
-      repo.failNext('updateZone', new Error('Home Assistant did not accept that change.'));
+      repo.failNext('updateZone', new MapClientError('Home Assistant did not accept that change.'));
       await actions().saveZone();
       expect(state()).toMatchObject({
         busy: false,
@@ -265,7 +266,7 @@ describe('map store', () => {
 
     it('brings the zone back with a sentence when it cannot be deleted', async () => {
       const { repo, state, actions } = await load({ zones: [GYM] }, true);
-      repo.failNext('deleteZone', new Error('That zone cannot be edited here.'));
+      repo.failNext('deleteZone', new MapClientError('That zone cannot be edited here.'));
       await actions().removeZone(GYM);
       expect(state()).toMatchObject({
         zones: [GYM],
@@ -398,7 +399,10 @@ describe('map store', () => {
 
     it('puts a person back with a sentence when saving fails', async () => {
       const { repo, state, actions } = await load({ persons: [ANN] }, true);
-      repo.failNext('updatePerson', new Error('Home Assistant did not accept that change.'));
+      repo.failNext(
+        'updatePerson',
+        new MapClientError('Home Assistant did not accept that change.'),
+      );
       expect(await actions().savePerson(ANN, { name: 'Ann B' })).toBe(false);
       expect(state()).toMatchObject({
         persons: [ANN],

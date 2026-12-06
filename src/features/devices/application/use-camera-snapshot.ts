@@ -11,6 +11,7 @@ export function useCameraSnapshot(
   repository: ICameraRepository,
   entity: string,
   every: number,
+  attempt = 0,
 ): CameraSnapshot {
   const [src, setSrc] = useState<string | null>(null);
   const [status, setStatus] = useState<CameraSnapshot['status']>('loading');
@@ -58,7 +59,7 @@ export function useCameraSnapshot(
       document.removeEventListener('visibilitychange', onVisibility);
       stop();
     };
-  }, [repository, entity, every]);
+  }, [repository, entity, every, attempt]);
   useEffect(
     () => () => {
       if (url.current) URL.revokeObjectURL(url.current);

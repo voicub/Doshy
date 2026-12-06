@@ -1,0 +1,17 @@
+/* PanelLoading (panel-loading.tsx): the placeholder of a lazy panel, in the place of the real one. Compact screens use the `.sheet` rules of sheet.css. */
+html[data-vp='regular'] .app .panel-loading {
+  position: absolute;
+  z-index: var(--z-panel);
+  top: calc(var(--top) + 52px);
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+html[data-vp='regular'] .app .panel-loading[data-side='left'] {
+  left: calc(var(--hud-edge) + env(safe-area-inset-left, 0px));
+}
+html[data-vp='regular'] .app .panel-loading[data-side='right'] {
+  right: var(--hud-edge);
+}

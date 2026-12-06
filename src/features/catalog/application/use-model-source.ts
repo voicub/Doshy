@@ -12,7 +12,7 @@ import {
   startSize,
   type CustomPiece,
 } from '@/features/catalog/domain/custom-catalog.utils';
-import { errorMessage } from '@/core/utils/guards.utils';
+import { MODEL_LOAD_PROBLEM, MODEL_READ_PROBLEM } from './model-problem.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
 import { disposeTemplate, parseModel } from '@/features/models/domain/model-load.utils';
@@ -77,6 +77,11 @@ export function useModelSource(piece: CustomPiece | undefined): ModelSource {
           setErr(
             'The model file for this piece is not on this device any more. You can still rename it.',
           );
+      })
+      .catch(() => {
+        if (!live) return;
+        setBusy(false);
+        setErr(MODEL_LOAD_PROBLEM);
       });
     return () => {
       live = false;
@@ -125,7 +130,7 @@ export function useModelSource(piece: CustomPiece | undefined): ModelSource {
       setDims(startSize(tpl.size));
       setName(cleanName(f.name.replace(/\.(glb|gltf)$/i, '').replace(/[-_]+/g, ' ')));
     } catch (e) {
-      setErr(errorMessage(e));
+      setErr(MODEL_READ_PROBLEM);
     } finally {
       setBusy(false);
     }

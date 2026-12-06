@@ -15,3 +15,15 @@ export class PhRequestError extends Error {
     this.offline = offline;
   }
 }
+
+/**
+ * What to tell the person about a failed Poly Haven step: a `PhRequestError` carries its own plain sentence; anything else gets `fallback` and its raw message is
+ * returned separately as `detail`, for a closed "Details" disclosure only.
+ */
+export function phProblem(
+  e: unknown,
+  fallback = 'Poly Haven could not be reached. Try again in a moment.',
+): { text: string; detail: string | null } {
+  if (e instanceof PhRequestError) return { text: e.message, detail: null };
+  return { text: fallback, detail: e instanceof Error ? e.message : String(e) };
+}

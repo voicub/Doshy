@@ -1,6 +1,6 @@
 # HUD themes
 
-**Display > Appearance** (or the command palette: `Theme: Daylight`, `Status colours: Red-green safe`) switches the whole HUD. Everything applies at once and is saved on **this screen only** (`localStorage` key `doshy-theme`), so a Raspberry Pi wall display can stay dark while a phone is light.
+**Tools > Manage > Settings > Appearance** (or the command palette: `Theme: Daylight`, `Status colours: Red-green safe`) switches the whole HUD. Everything applies at once and is saved on **this screen only** (`localStorage` key `doshy-theme`), so a Raspberry Pi wall display can stay dark while a phone is light.
 
 | theme | look |
 |---|---|

@@ -1,6 +1,5 @@
 import type { BundleModel, CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
-import { errorMessage } from '@/core/utils/guards.utils';
 import { fromBase64, toBase64 } from '@/core/utils/base64.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
@@ -81,7 +80,7 @@ export async function applyImport(plan: ImportPlan): Promise<Added> {
       void modelStore()
         .delete(id)
         .catch(() => undefined);
-    throw new Error(`Nothing was added: ${errorMessage(e)}`);
+    throw e; // the screen says in its own words that nothing was added
   }
   const store = useCustom.getState();
   const before = new Map<string, CustomPiece>(store.pieces.map((p) => [p.kind, p]));

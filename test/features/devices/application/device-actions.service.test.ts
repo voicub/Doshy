@@ -37,15 +37,24 @@ describe('DeviceActionsService.runService', () => {
     expect(refreshStates).toHaveBeenCalledTimes(1);
   });
 
-  it('answers the error message and schedules no refresh when the call is refused', async () => {
+  it('answers a plain sentence (never the raw message) and schedules no refresh when the call is refused', async () => {
     const repo = new FakeHaStatesRepository().failNext(
       'callService',
       new Error('Entity is read only'),
     );
     const out = await new DeviceActionsService(repo).runService(call);
-    expect(out).toBe('Entity is read only');
+    expect(out).toBe('Home Assistant could not do that.');
     vi.advanceTimersByTime(5000);
     expect(refreshStates).not.toHaveBeenCalled();
+  });
+});
+
+describe('DeviceActionsService.runService wording', () => {
+  it('turns a network failure into a sentence about Home Assistant', async () => {
+    const repo = new FakeHaStatesRepository().failNext('callService', new Error('fetch failed'));
+    expect(await new DeviceActionsService(repo).runService(call)).toBe(
+      'Doshy cannot reach Home Assistant.',
+    );
   });
 });
 

@@ -1,67 +1,122 @@
 // Panels the Live view does not need at start. Each one loads the first time it is rendered, so the kiosk (which stays in Live) never downloads, parses or
 // compiles the editors, the catalog (and the model importer / GLTF exporter behind it), the surroundings panel and the rest.
+// A panel that takes a side of the screen shows `PanelLoading` (its frame and a skeleton, in its place) while its code arrives: see `lazyPanel`.
 import dynamic from 'next/dynamic';
+import type { ComponentType } from 'react';
+import PanelLoading from '@/core/components/ui/panel-loading';
 
-export const BuildingPanel = dynamic(
+/** A lazily loaded panel that shows a skeleton frame titled `title` on `side` while it loads. */
+function lazyPanel<P extends object>(
+  load: () => Promise<{ default: ComponentType<P> }>,
+  title: string,
+  side: 'left' | 'right' = 'left',
+) {
+  return dynamic(load, { loading: () => <PanelLoading title={title} side={side} /> });
+}
+
+/**
+ * A lazily loaded piece that shows nothing while its code arrives (a sheet, a card, the palette, the editor). `next/dynamic` without a `loading` option has no Suspense boundary of its own:
+ * the first open would suspend up to the dashboard's boundary, which hides the whole screen behind the boot splash for a moment and drops the keyboard focus.
+ */
+function lazyOverlay<P extends object>(load: () => Promise<{ default: ComponentType<P> }>) {
+  return dynamic(load, { loading: () => null });
+}
+
+export const BuildingPanel = lazyPanel(
   () => import('@/features/plan-editor/presentation/building-panel'),
+  'Building',
 );
-export const CameraCard = dynamic(() => import('@/features/devices/presentation/camera-card'));
-export const CatalogDrawer = dynamic(
+export const CameraCard = lazyOverlay(() => import('@/features/devices/presentation/camera-card'));
+export const CatalogDrawer = lazyPanel(
   () => import('@/features/catalog/presentation/catalog-drawer'),
+  'Furniture',
 );
-export const ClimatePanel = dynamic(
+export const ClimatePanel = lazyPanel(
   () => import('@/features/appliances/presentation/climate-panel'),
+  'Climate',
 );
-export const CommandPalette = dynamic(
+export const CommandPalette = lazyOverlay(
   () => import('@/features/commands/presentation/command-palette'),
 );
-export const CurtainCard = dynamic(() => import('@/features/appliances/presentation/curtain-card'));
-export const DataPanel = dynamic(() => import('./data-panel'));
-export const DeviceCard = dynamic(() => import('@/features/devices/presentation/device-card'));
-export const Editor2D = dynamic(() => import('./editor-2d'));
-export const EntityBrowser = dynamic(
+export const CurtainCard = lazyOverlay(
+  () => import('@/features/appliances/presentation/curtain-card'),
+);
+export const DeviceCard = lazyOverlay(() => import('@/features/devices/presentation/device-card'));
+export const Editor2D = lazyOverlay(() => import('./editor-2d'));
+export const EntityBrowser = lazyPanel(
   () => import('@/features/devices/presentation/entity-browser'),
+  'Entities',
 );
-export const Inspector = dynamic(() => import('./inspector'));
-export const NewPlanPanel = dynamic(() => import('@/features/plans/presentation/new-plan-panel'));
-export const PlanManager = dynamic(() => import('@/features/plans/presentation/plan-manager'));
-export const PlexCard = dynamic(() => import('@/features/devices/presentation/plex-card'));
-export const SitePanel = dynamic(() => import('@/features/site/presentation/site-panel'));
-export const StatsPanel = dynamic(() => import('@/features/live/presentation/stats-panel'));
-export const WashCard = dynamic(() => import('@/features/appliances/presentation/wash-card'));
-export const CalendarPanel = dynamic(
+export const Inspector = lazyPanel(() => import('./inspector'), 'Inspector', 'right');
+export const NewPlanPanel = lazyPanel(
+  () => import('@/features/plans/presentation/new-plan-panel'),
+  'New plan',
+);
+export const PlanManager = lazyPanel(
+  () => import('@/features/plans/presentation/plan-manager'),
+  'Plans',
+);
+export const PlexCard = lazyPanel(() => import('@/features/devices/presentation/plex-card'), 'TV');
+export const SitePanel = lazyPanel(
+  () => import('@/features/site/presentation/site-panel'),
+  'Surroundings',
+);
+export const StatsPanel = lazyPanel(
+  () => import('@/features/live/presentation/stats-panel'),
+  'Statistics',
+  'right',
+);
+export const WashCard = lazyOverlay(() => import('@/features/appliances/presentation/wash-card'));
+export const CalendarPanel = lazyPanel(
   () => import('@/features/calendar/presentation/calendar-panel'),
+  'Calendar',
+  'right',
 );
-export const DaylightPanel = dynamic(
+export const DaylightPanel = lazyPanel(
   () => import('@/features/daylight/presentation/daylight-panel'),
+  'Sunlight',
 );
-export const TracePanel = dynamic(() => import('./floor-plan-panel'));
-export const Timeline = dynamic(() => import('@/features/replay/presentation/timeline'));
-export const LayersSheet = dynamic(() => import('./layers-sheet'));
-export const PeopleSheet = dynamic(() => import('@/features/presence/presentation/people.sheet'));
-export const OccupancySheet = dynamic(
+export const TracePanel = lazyPanel(() => import('./floor-plan-panel'), 'Trace');
+export const Timeline = lazyOverlay(() => import('@/features/replay/presentation/timeline'));
+export const LayersSheet = lazyPanel(() => import('./layers-sheet'), 'Layers', 'right');
+export const PeopleSheet = lazyOverlay(
+  () => import('@/features/presence/presentation/people.sheet'),
+);
+export const OccupancySheet = lazyOverlay(
   () => import('@/features/occupancy/presentation/occupancy.sheet'),
 );
-export const ScenesPanel = dynamic(() => import('@/features/scenes/presentation/scenes-panel'));
-export const RoutinesPanel = dynamic(() =>
-  import('@/features/routines/presentation/routines-panel').then((m) => m.RoutinesPanel),
+export const ScenesPanel = lazyPanel(
+  () => import('@/features/scenes/presentation/scenes-panel'),
+  'Scenes',
 );
-export const MaintenancePanel = dynamic(
+export const RoutinesPanel = lazyPanel<{ onClose: () => void }>(
+  () =>
+    import('@/features/routines/presentation/routines-panel').then((m) => ({
+      default: m.RoutinesPanel,
+    })),
+  'Routines',
+);
+export const MaintenancePanel = lazyPanel(
   () => import('@/features/maintenance/presentation/maintenance-panel'),
+  'Maintenance',
 );
-export const PolyHavenModelPick = dynamic(
+export const PolyHavenModelPick = lazyOverlay(
   () => import('@/features/polyhaven/presentation/poly-haven-model-pick'),
 );
-export const PolyHavenBrowser = dynamic(
+export const PolyHavenBrowser = lazyOverlay(
   () => import('@/features/polyhaven/presentation/poly-haven-browser'),
 );
-export const MaterialBrowse = dynamic(
+export const MaterialBrowse = lazyOverlay(
   () => import('@/features/polyhaven/presentation/material-browse'),
 );
-export const HomeHealthPanel = dynamic(
+export const HomeHealthPanel = lazyPanel(
   () => import('@/features/anomaly/presentation/home-health-panel'),
+  'Home health',
 );
-export const AdvisorPanel = dynamic(() => import('@/features/advisor/presentation/advisor-panel'));
-export const TwinPanel = dynamic(() => import('./twin-host'));
-export const ToolsSheet = dynamic(() => import('./tools-sheet'));
-export const ScenePopover = dynamic(() => import('./scene-popover'));
+export const AdvisorPanel = lazyPanel(
+  () => import('@/features/advisor/presentation/advisor-panel'),
+  'Advisor',
+);
+export const TwinPanel = lazyPanel(() => import('./twin-host'), 'Twin health');
+export const ToolsSheet = lazyOverlay(() => import('./tools-sheet'));
+export const ScenePopover = lazyOverlay(() => import('./scene-popover'));

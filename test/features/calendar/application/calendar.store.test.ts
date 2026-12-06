@@ -218,7 +218,7 @@ describe('calendar store', () => {
       await vi.waitFor(() => expect(client.callsTo('calendars').length).toBeGreaterThan(0));
     });
 
-    it('answers the sentence of a refusal, and the generic one when the failure has none', async () => {
+    it('answers the sentence of a refusal, and a plain one for any other failure', async () => {
       const { client, states, useCalendar, CalendarRefusal } = await load();
       client.failNext('addLocal', new CalendarRefusal('Give the event a name.'));
       expect(await useCalendar.getState().add(LOCAL_CALENDAR, makeEventInput())).toBe(
@@ -227,8 +227,10 @@ describe('calendar store', () => {
       client.failNext('addLocal', new Error(''));
       expect(await useCalendar.getState().add(LOCAL_CALENDAR, makeEventInput())).toBe(SAY);
       states.failNext('callService', new Error('HA says no'));
+      expect(await useCalendar.getState().add('calendar.family', makeEventInput())).toBe(SAY); // a runtime message never reaches the screen
+      states.failNext('callService', new Error('fetch failed'));
       expect(await useCalendar.getState().add('calendar.family', makeEventInput())).toBe(
-        'HA says no',
+        'Doshy cannot reach Home Assistant.',
       );
     });
 

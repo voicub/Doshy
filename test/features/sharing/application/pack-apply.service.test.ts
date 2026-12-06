@@ -115,7 +115,7 @@ describe('applyImport', () => {
         { id: 'm2', ext: 'glb', b64: toBase64(bytes(2)) },
       ],
     });
-    await expect(service.applyImport(plan)).rejects.toThrow('Nothing was added: no room');
+    await expect(service.applyImport(plan)).rejects.toThrow('no room');
     expect(useCustom.getState().pieces).toEqual([]);
     expect(models.files.size).toBe(0);
   });

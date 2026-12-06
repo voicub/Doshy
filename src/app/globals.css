@@ -35,7 +35,7 @@ input {
   color: inherit;
 }
 :focus-visible {
-  outline: var(--focus-w) solid var(--focus);
+  outline: max(var(--focus-w), 2px) solid var(--focus); /* the plan asks for 2 px on every theme: Neon and Blueprint keep a 1 px token for old surfaces */
   outline-offset: 2px;
   box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
 }
@@ -157,7 +157,7 @@ html.idle * {
   background: var(--bg);
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
-  font: 500 calc(10px * var(--ui-scale, 1))/1 var(--mono);
+  font: 500 max(var(--fs-xs), calc(var(--fs-xs) * var(--ui-scale, 1))) / 1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text);

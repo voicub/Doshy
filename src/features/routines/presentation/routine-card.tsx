@@ -10,6 +10,7 @@ import {
 } from '@/features/automations/domain/automations.utils';
 import { startsSomething } from '@/features/devices/domain/device-action.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Suggestion } from '@/features/routines/domain/routines.utils';
 import { recipeOf } from '@/features/routines/domain/routines-recipe.utils';
@@ -115,7 +116,9 @@ export function RoutineCard({
       setStep('done');
       onCreated(checked.words);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(
+        plainError(errorMessage(e), 'Home Assistant could not save the automation. Try again.'),
+      );
       setStep('idle');
     } finally {
       setBusy(false);
@@ -247,7 +250,7 @@ export function RoutineCard({
         <div className="am-confirm" role="alert">
           <span>
             This adds an automation to your Home Assistant. It starts working straight away. You can
-            switch it off or delete it from the Doshy automations list.
+            switch it off or remove it from the Doshy automations list.
           </span>
           <div className="am-actions">
             <button
@@ -256,7 +259,7 @@ export function RoutineCard({
               disabled={busy}
               onClick={() => void create()}
             >
-              {busy ? 'Creating...' : 'Yes, create it'}
+              {busy ? 'Adding...' : 'Yes, add it'}
             </button>
             <button type="button" className="btn" disabled={busy} onClick={() => setStep('idle')}>
               Not yet
@@ -287,7 +290,7 @@ export function RoutineCard({
             Not now
           </button>
           <button type="button" className="btn" onClick={onNever}>
-            Never suggest this
+            Do not suggest again
           </button>
         </div>
       )}

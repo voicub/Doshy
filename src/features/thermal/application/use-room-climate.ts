@@ -56,6 +56,8 @@ export type RoomClimate = {
   values: Record<string, RoomValue>;
   loading: boolean;
   error: string | null;
+  /** Asks the history again after a failure. */
+  retry: () => void;
   /** The window the numbers cover (null for Now). */
   window: { from: number; to: number } | null;
   /** "6 minute averages" and similar, from the history layer; '' for Now. */
@@ -112,6 +114,7 @@ export function useRoomClimate(): RoomClimate {
     values,
     loading: load.status === 'loading',
     error: load.error,
+    retry: load.retry,
     window,
     resolution: first ? resolutionLabel(first) : '',
   };

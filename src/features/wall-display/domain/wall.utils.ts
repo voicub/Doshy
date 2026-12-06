@@ -15,7 +15,7 @@ export const SLIDE_LABEL: Record<SlideKind, string> = {
   clock: 'Clock and weather',
   house: 'House now',
   sky: 'Tonight’s sky',
-  advisor: 'Advisor Today',
+  advisor: 'Advisor today',
 };
 
 /** Seconds a slide stays (a room never stays shorter than 8 or longer than 12: see src/features/plan-editor/domain/rotation.utils.ts). */

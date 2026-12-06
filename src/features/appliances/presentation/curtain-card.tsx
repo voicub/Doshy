@@ -15,6 +15,8 @@ import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model
 import { useStore } from '@/features/plans/application/plans.store';
 import { hudScale, hudViewport } from '@/core/lib/display.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import MonoLabel from '@/core/components/ui/mono-label';
 import type { CurtainTarget, ServiceData } from '@/features/devices/domain/service-actions.utils';
 import { coverCall } from '@/features/appliances/application/cover-call.service';
@@ -158,6 +160,7 @@ export default function CurtainCard({
 }) {
   const item = useStore((s) => s.plan.items.find((i) => i.id === target.itemId));
   const states = useStore((s) => s.states);
+  const ha = useHaStatus();
   const patch = useStore((s) => s.patch);
   const root = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Partial<Record<CurtainLayer, string | null>>>({});
@@ -204,35 +207,50 @@ export default function CurtainCard({
       aria-label={`Curtain ${label ?? item.kind}`}
     >
       <HudPanel title="Curtain" meta={label} onClose={onClose} className="dc cc">
-        {shown.map(({ l, entity }) => {
-          return (
-            <Layer
-              key={l}
-              layer={l}
-              entity={entity}
-              st={states[entity]}
-              itemId={item.id}
-              note={note}
-              error={errors[l] ?? null}
-              setError={(e) => setErrors((x) => ({ ...x, [l]: e }))}
-            >
-              {l === 'blackout' && domainOf(entity) === 'cover' && (
-                <div className="cc-dawn">
-                  <button
-                    role="switch"
-                    aria-checked={dawnOn}
-                    className="cc-sw"
-                    onClick={() => setDawn(!dawnOn)}
-                  >
-                    <i />
-                    <span>Close at dawn</span>
-                  </button>
-                  <small className="field-note">Closes by itself at first light, once a day.</small>
-                </div>
-              )}
-            </Layer>
-          );
-        })}
+        <PanelState
+          loading={ha.loading}
+          label="Loading the curtain"
+          lines={3}
+          error={ha.error}
+          errorTitle="Could not load the curtain"
+          onRetry={ha.retry}
+          still="Your plan and other devices still work."
+          empty={shown.length === 0}
+          emptyTitle="No curtain device linked"
+          emptyText="Link this curtain to a cover in Link mode to control it here."
+        >
+          {shown.map(({ l, entity }) => {
+            return (
+              <Layer
+                key={l}
+                layer={l}
+                entity={entity}
+                st={states[entity]}
+                itemId={item.id}
+                note={note}
+                error={errors[l] ?? null}
+                setError={(e) => setErrors((x) => ({ ...x, [l]: e }))}
+              >
+                {l === 'blackout' && domainOf(entity) === 'cover' && (
+                  <div className="cc-dawn">
+                    <button
+                      role="switch"
+                      aria-checked={dawnOn}
+                      className="cc-sw"
+                      onClick={() => setDawn(!dawnOn)}
+                    >
+                      <i />
+                      <span>Close at dawn</span>
+                    </button>
+                    <small className="field-note">
+                      Closes by itself at first light, once a day.
+                    </small>
+                  </div>
+                )}
+              </Layer>
+            );
+          })}
+        </PanelState>
       </HudPanel>
     </div>
   );

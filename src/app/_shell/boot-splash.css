@@ -1,4 +1,5 @@
-/* The boot splash (boot-splash.tsx): theme tokens only, no motion for people who asked for none, hidden inside an embedded card. */
+/* The boot splash (boot-splash.tsx): the silhouette of the screen (strip, rooms rail, mode bar) round the brand mark. Theme and design tokens only, no motion for people who asked for none
+   or on Eco, hidden inside an embedded card. The shapes are placed like the real strip (44 high, 40 on a short landscape screen), rooms rail and mode bar (56 on touch, 46 with a mouse). */
 .boot {
   position: fixed;
   inset: 0;
@@ -6,42 +7,140 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: var(--sp-4);
   background: var(--bg);
 }
 html[data-embed] .boot {
   display: none;
 }
+.boot-strip,
+.boot-rail,
+.boot-bar {
+  position: absolute;
+  display: flex;
+  gap: var(--sp-2);
+}
+.boot-strip i,
+.boot-rail i,
+.boot-bar i {
+  display: block;
+  border-radius: var(--r-md);
+  background: rgb(var(--fg-rgb) / 0.07);
+}
+.boot-strip {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  align-items: center;
+  padding: 0 var(--sp-3);
+}
+.boot-strip i {
+  width: 72px;
+  height: var(--sp-4);
+}
+.boot-strip i:first-child {
+  width: var(--sp-4);
+  border-radius: var(--r-pill);
+}
+.boot-rail {
+  top: 64px;
+  left: var(--sp-3);
+  width: 144px;
+  flex-direction: column;
+}
+.boot-rail i {
+  height: 52px;
+}
+.boot-bar {
+  bottom: var(--sp-3);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - var(--sp-5)));
+  height: 46px;
+  padding: var(--sp-2);
+  box-sizing: border-box;
+  border-radius: var(--r-lg);
+  background: rgb(var(--fg-rgb) / 0.05);
+}
+.boot-bar i {
+  flex: 1;
+}
+@media (pointer: coarse) {
+  .boot-bar {
+    height: 56px;
+  }
+}
+/* a phone upright: the rooms are a row above the bar, the rail is not a column */
+@media (max-width: 639px) and (orientation: portrait) {
+  .boot-rail {
+    top: auto;
+    bottom: 84px;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    width: auto;
+    flex-direction: row;
+  }
+  .boot-rail i {
+    flex: 1;
+    height: 60px;
+  }
+  .boot-rail i:nth-child(n + 4) {
+    display: none;
+  }
+}
+/* a short landscape screen (800x480): a thinner strip and a narrower rail */
+@media (max-height: 520px) and (orientation: landscape) {
+  .boot-strip {
+    height: 40px;
+  }
+  .boot-rail {
+    top: 52px;
+    width: 120px;
+  }
+  .boot-rail i {
+    height: 44px;
+  }
+}
 .boot-ring {
   position: relative;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   border: 1px solid var(--accent);
 }
 .boot-ring::before {
   content: '';
   position: absolute;
   inset: 7px;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   border: 1px dashed rgb(var(--line-rgb) / 0.65);
 }
 .boot-ring::after {
   content: '';
   position: absolute;
   inset: 15px;
-  border-radius: 50%;
+  border-radius: var(--r-pill);
   background: var(--accent);
   box-shadow: 0 0 12px var(--accent);
 }
 .boot-word {
-  font: 600 13px/1 var(--mono);
+  font: 600 var(--fs-sm) / 1 var(--mono);
   letter-spacing: 0.44em;
   color: var(--text-dim);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .boot-ring {
+  .boot-ring,
+  .boot-strip i,
+  .boot-rail i,
+  .boot-bar i {
     animation: boot-breathe 2.4s ease-in-out infinite;
+  }
+  html[data-lite] .boot-ring,
+  html[data-lite] .boot-strip i,
+  html[data-lite] .boot-rail i,
+  html[data-lite] .boot-bar i {
+    animation: none;
   }
   @keyframes boot-breathe {
     0%,

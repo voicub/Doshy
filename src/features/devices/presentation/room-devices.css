@@ -74,7 +74,7 @@
   padding: 9px 10px 7px;
   background: var(--panel-2);
   border-bottom: 1px solid var(--accent-line);
-  font: 500 10.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);

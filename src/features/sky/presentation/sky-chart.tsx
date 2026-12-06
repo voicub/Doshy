@@ -23,6 +23,7 @@ import {
 } from '@/features/sky/domain/sky-chart-draw.utils';
 import { getStars } from '@/features/sky/domain/stars.utils';
 import { useSky } from '@/features/sky/application/use-sky';
+import PanelState from '@/core/components/ui/panel-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import SeasonPreview from '@/features/vegetation/presentation/season-preview';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
@@ -167,7 +168,8 @@ export function SkyTonight({ compact = false }: { compact?: boolean }) {
     phase.illumination,
     sky.weather.cloud,
   );
-  const station = useIss(issEnabled && limit > -1.5, place);
+  const [issAttempt, setIssAttempt] = useState(0);
+  const station = useIss(issEnabled && limit > -1.5, place, issAttempt);
   const look = station.fix
     ? issLookAt(station.fix, station.prevFix, date, place.lat, place.lon)
     : undefined;
@@ -235,7 +237,7 @@ export function SkyTonight({ compact = false }: { compact?: boolean }) {
               checked={issEnabled}
               onChange={(e) => useNightSkySettings.getState().set({ iss: e.target.checked })}
             />{' '}
-            ISS (optional external position)
+            ISS position (needs internet)
           </label>
         </div>
       )}
@@ -279,19 +281,28 @@ export function SkyTonight({ compact = false }: { compact?: boolean }) {
         </ul>
         {issEnabled && (
           <>
-            <p>
-              {station.status === 'disabled'
-                ? 'ISS disabled by server external-data setting.'
-                : station.status === 'unavailable'
-                  ? 'ISS position unavailable; stars and planets still work offline.'
+            <PanelState
+              error={station.status === 'unavailable'}
+              errorTitle="ISS position not available"
+              errorText="Doshy could not get the station's position right now."
+              still="Stars and planets still work offline."
+              onRetry={() => setIssAttempt((n) => n + 1)}
+              loading={station.status === 'loading'}
+              label="Finding the ISS"
+              lines={1}
+            >
+              <p>
+                {station.status === 'disabled'
+                  ? 'The ISS is switched off in the server settings.'
                   : look && look.elevation > 0
                     ? `ISS overhead for the next minutes · ${Math.round(look.elevation)}° ${directionWord(look.azimuth)}`
                     : station.fix
                       ? 'ISS below the horizon at this time.'
                       : limit <= -1.5
-                        ? 'ISS polling waits for night.'
-                        : 'Finding the ISS…'}
-            </p>
+                        ? 'ISS position is read again when it gets dark.'
+                        : 'Finding the ISS...'}
+              </p>
+            </PanelState>
             <ul>
               {passes.map((p) => (
                 <li key={p.start.toISOString()}>

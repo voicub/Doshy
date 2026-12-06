@@ -13,6 +13,8 @@ import {
   SNAPSHOT_SCALES,
   type SnapshotScale,
 } from '@/features/snapshots/domain/snapshot-size.utils';
+import EmptyState from '@/core/components/ui/empty-state';
+import ErrorState from '@/core/components/ui/error-state';
 import { useVp } from '@/core/hooks/use-vp';
 import { saveBlob } from '@/core/utils/save-blob.utils';
 import {
@@ -21,6 +23,7 @@ import {
   readGlLimits,
   viewSize,
 } from '@/features/snapshots/application/snapshot-capture.service';
+import { snapshotMessage } from '@/features/snapshots/domain/snapshot-error.utils';
 import './snapshot.css';
 
 const SCALE_NAME: Record<SnapshotScale, string> = { 1: 'As on screen', 2: 'Sharp', 4: 'Poster' };
@@ -90,7 +93,7 @@ export default function SnapshotPage() {
     } catch (e) {
       setStatus({
         ok: false,
-        text: e instanceof Error ? e.message : 'The picture could not be made.',
+        text: snapshotMessage(e, 'The picture could not be made.'),
       });
     } finally {
       root.removeAttribute('data-snapping');
@@ -100,9 +103,10 @@ export default function SnapshotPage() {
 
   if (!facts)
     return (
-      <p className="snp-note warn">
-        The 3D view is not on screen, so there is nothing to take a picture of.
-      </p>
+      <EmptyState
+        title="No 3D view to photograph"
+        text="The 3D view is not on screen. Open the plan, then come back to take a picture."
+      />
     );
   return (
     <>
@@ -200,10 +204,18 @@ export default function SnapshotPage() {
           {busy ? 'Taking the picture...' : 'Save picture'}
         </button>
       </div>
-      {status && (
-        <p className={`snp-status ${status.ok ? '' : 'error'}`} role="status">
+      {status?.ok && (
+        <p className="snp-status" role="status">
           {status.text}
         </p>
+      )}
+      {status && !status.ok && (
+        <ErrorState
+          title="The picture could not be made"
+          text={status.text}
+          still="Your plan is untouched."
+          onRetry={busy ? undefined : take}
+        />
       )}
     </>
   );

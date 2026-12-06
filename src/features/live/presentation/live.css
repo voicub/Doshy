@@ -166,10 +166,9 @@
   background: var(--accent-soft);
 }
 .lb-person.away {
-  border-color: rgb(var(--dim-rgb) / 0.3);
-  color: var(--muted);
+  border-color: var(--text-3);
+  color: var(--text-2);
   background: none;
-  opacity: 0.7;
 }
 .lb-tiles {
   display: grid;

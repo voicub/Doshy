@@ -6,6 +6,7 @@ import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import Segmented from '@/core/components/ui/segmented';
 import { useVp } from '@/core/hooks/use-vp';
+import useFocusTrap from '@/core/hooks/use-focus-trap';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import { useDeclutter } from '@/features/scene3d/application/declutter-state.store';
 import type { Environment } from '@/features/plans/domain/plan-view-state.model';
@@ -124,6 +125,7 @@ function SceneBody({ close }: { close: () => void }) {
 function ScenePop({ close }: { close: () => void }) {
   const root = useRef<HTMLElement>(null);
   useRestoreFocus();
+  useFocusTrap(root); // the scrim covers the screen behind the popover
   useEffect(() => root.current?.focus(), []);
   return (
     <aside

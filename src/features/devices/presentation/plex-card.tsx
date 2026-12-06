@@ -12,6 +12,8 @@ import {
 } from '@/features/devices/domain/plex.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import {
   NowPlaying,
   RemoteSection,
@@ -81,11 +83,8 @@ export default function PlexCard({ onClose }: { onClose: () => void }) {
   const [artOk, setArtOk] = useState(true);
   useEffect(() => setArtOk(true), [art]);
 
-  const status = !loaded
-    ? 'Waiting for Home Assistant.'
-    : !tv.power && !tv.remote && !tv.plex
-      ? 'No TV or Plex entities found in Home Assistant.'
-      : null;
+  const ha = useHaStatus();
+  const noTv = loaded && !tv.power && !tv.remote && !tv.plex;
 
   return (
     <HudPanel
@@ -100,15 +99,27 @@ export default function PlexCard({ onClose }: { onClose: () => void }) {
           e.key === 'Escape' && (e.preventDefault(), e.stopPropagation(), onClose())
         }
       >
-        {status ? (
-          <p className="empty">{status}</p>
-        ) : (
+        <PanelState
+          loading={!loaded && ha.loading}
+          label="Loading the TV"
+          error={!loaded ? ha.error : null}
+          errorTitle="Could not load the TV"
+          onRetry={ha.retry}
+          still="Your plan and other devices still work."
+          empty={noTv || !loaded}
+          emptyTitle="No TV found"
+          emptyText="Home Assistant has no TV or Plex device. Add one there and it shows up here."
+        >
           <>
             <div className="pc-power">
               <span className={`pc-dot ${on ? 'on' : ''}`} aria-hidden />
               <span className="t-val">
                 <DeviceGlyph entity={tv.power ?? playId} />{' '}
-                {on ? 'TV ON' : power?.state === 'unavailable' ? 'TV UNAVAILABLE' : 'TV OFF'}
+                {on
+                  ? 'TV is on'
+                  : power?.state === 'unavailable'
+                    ? 'TV is unavailable'
+                    : 'TV is off'}
               </span>
               <button
                 className={`btn pc-pbtn ${on ? '' : 'primary'}`}
@@ -175,7 +186,7 @@ export default function PlexCard({ onClose }: { onClose: () => void }) {
               />
             )}
           </>
-        )}
+        </PanelState>
         {error && (
           <p className="field-note warn" role="alert">
             {error}

@@ -31,6 +31,8 @@ export const WHY_HEIGHT = 130;
 export type WhyCold = {
   status: 'idle' | 'loading' | 'ready' | 'error';
   error: string | null;
+  /** Asks the history again after a failure. */
+  retry: () => void;
   report: ColdReport | null;
   chart: WhyChart | null;
   /** Names of what was used, for the plain "based on" line. */
@@ -177,6 +179,10 @@ export function useWhyCold(roomId: string | null, at: number | null): WhyCold {
             ? 'ready'
             : 'idle',
     error: detail.error,
+    retry: () => {
+      detail.retry();
+      week.retry();
+    },
     ...result,
     coldest,
   };

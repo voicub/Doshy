@@ -266,7 +266,7 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
 html:not([data-vp='regular']) .chrome .csheet {
   position: absolute;
   z-index: var(--z-sheet);
-  top: var(--strip-h);
+  top: calc(var(--strip-h) + var(--alert-h, 0px)); /* under a notice row of the tray */
   bottom: var(--dock-h);
   right: env(safe-area-inset-right, 0px);
   left: auto;
@@ -280,7 +280,7 @@ html:not([data-vp='regular']) .chrome .csheet {
   border-radius: 0;
   background: rgb(var(--panel-rgb) / 0.97);
   overflow: hidden;
-  animation: slide-in-r 0.2s var(--ease);
+  animation: slide-in-r var(--dur-2) var(--ease);
 }
 html[data-vp='small'] .chrome .csheet {
   width: min(420px, 45%);
@@ -370,9 +370,9 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   color: var(--text);
   font: 500 14px/1.25 var(--sans);
   transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
+    color var(--dur-1),
+    background var(--dur-1),
+    border-color var(--dur-1);
 }
 .more-row > svg {
   flex: none;
@@ -858,7 +858,7 @@ html[data-coarse='1'] .cinema-exit {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text);
-  transition: opacity 0.3s;
+  transition: opacity var(--dur-3);
 }
 html.idle .cinema-exit {
   opacity: 0;

@@ -30,6 +30,7 @@ import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 
 export type { HaCalendar };
@@ -237,7 +238,7 @@ const createCalendarStore = (
               data: createEventData(input),
             });
         } catch (e) {
-          return errorMessage(e) || SAY;
+          return e instanceof CalendarRefusal ? e.message : plainError(errorMessage(e), SAY);
         }
         if (get().hidden.includes(calendar))
           get().toggleCalendar(calendar); // a new event on a hidden calendar would not show: show it

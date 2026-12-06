@@ -142,8 +142,8 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
             <button
               className="cat-btn"
               tabIndex={t}
-              aria-label={`Delete ${d.label}`}
-              title="Delete"
+              aria-label={`Remove ${d.label}`}
+              title="Remove"
               onClick={() => act.del(piece)}
             >
               <TrashIcon size={13} />

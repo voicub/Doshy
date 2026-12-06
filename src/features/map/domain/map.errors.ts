@@ -23,3 +23,14 @@ export function plainError(e: unknown, notEditable: string): MapError {
     return new MapError(502, 'Home Assistant refused the access token.');
   return new MapError(502, UNREACHABLE);
 }
+
+/** A request from the browser to our own map routes that did not work. Its message is always a plain sentence (ours, or the one the route answered with), safe to show. */
+export class MapClientError extends Error {
+  override name = 'MapClientError';
+}
+
+/** The sentence to show for a caught failure: a `MapClientError`'s own text, anything else the fallback (never a runtime message). By name: the class can be loaded twice (a module reset in a test). */
+export const clientMessage = (
+  e: unknown,
+  fallback = 'That could not be done right now.',
+): string => (e instanceof Error && e.name === 'MapClientError' ? e.message : fallback);

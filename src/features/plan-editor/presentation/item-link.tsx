@@ -91,9 +91,8 @@ export function ItemLink({ id }: { id: string }) {
       {wash && <WashLine item={it} />}
       {def?.cat === 'Animals' && (
         <small className="field-note">
-          A pet tracker (device_tracker or person) shows the animal as a ghost marked away when it
-          is not home. A feeder, door or motion sensor shows its reading. A switch or light turns
-          the coop or kennel lamp on.
+          A pet tracker shows the animal as a ghost marked away when it is not home. A feeder, door
+          or motion sensor shows its reading. A switch or light turns the coop or kennel lamp on.
         </small>
       )}
       {isVacuumKind(it.kind) && <VacuumPosition item={it} />}

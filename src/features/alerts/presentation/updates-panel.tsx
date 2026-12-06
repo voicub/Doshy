@@ -2,6 +2,8 @@
 import { useMemo } from 'react';
 import { listUpdates, type UpdateItem } from '@/features/alerts/domain/updates.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 
 function Row({ u }: { u: UpdateItem }) {
   return (
@@ -38,12 +40,26 @@ function Row({ u }: { u: UpdateItem }) {
 /** Read-only: what Home Assistant says can be updated. Installing is done in Home Assistant itself. */
 export default function UpdatesPanel() {
   const states = useStore((s) => s.states);
-  const loading = useStore((s) => Object.keys(s.states).length === 0);
+  const ha = useHaStatus();
   const list = useMemo(() => listUpdates(states), [states]);
-  if (loading) return <p className="nt-empty">Waiting for Home Assistant...</p>;
+  if (ha.loading || ha.error)
+    return (
+      <PanelState
+        loading={ha.loading}
+        label="Loading updates"
+        error={ha.error}
+        errorTitle="Could not load updates"
+        onRetry={ha.retry}
+        still="Notifications still work."
+      />
+    );
   return (
     <div className="nt">
-      {list.availableCount === 0 && <p className="nt-empty">Everything is up to date.</p>}
+      <PanelState
+        empty={list.availableCount === 0}
+        emptyTitle="Everything is up to date"
+        emptyText="Home Assistant has no updates waiting."
+      />
       {list.available.map((g) => (
         <section key={g.kind} className="up-group" aria-label={g.label}>
           <span className="label">{g.label}</span>

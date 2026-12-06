@@ -46,8 +46,10 @@
   font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
-  padding: 4px 0;
+  color: var(--scene-text);
+  background: var(--scene-text-bg);
+  border-radius: var(--r);
+  padding: 4px 8px;
 }
 @media (pointer: coarse) {
   .level-chip {

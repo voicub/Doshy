@@ -131,7 +131,7 @@ export default function AnnotateBar() {
           <span className="field-note mz-note">Drag it on the plan to move it.</span>
           <button type="button" className="mz-chip mz-danger" onClick={removeSelected}>
             <TrashIcon size={14} />
-            Delete
+            Remove
           </button>
           <button type="button" className="mz-chip" onClick={() => ui.set({ sel: null })}>
             Done

@@ -5,12 +5,14 @@
 .scene-pop {
   position: absolute;
   z-index: var(--z-sheet);
-  top: var(--hud-top);
+  top: calc(
+    var(--hud-top) + var(--alert-h, 0px)
+  ); /* --alert-h: the notice row of the tray, written while it shows one */
   right: calc(var(--hud-edge) + env(safe-area-inset-right, 0px));
   display: flex;
   flex-direction: column;
   width: min(400px, calc(100vw - 2 * var(--hud-edge)));
-  max-height: calc(100% - var(--hud-top) - var(--hud-bottom));
+  max-height: calc(100% - var(--hud-top) - var(--alert-h, 0px) - var(--hud-bottom));
   padding: 0;
   background: var(--elev-fill);
   backdrop-filter: var(--elev-blur);

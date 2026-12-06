@@ -48,7 +48,13 @@ export type OverheatRun = {
   limit: number;
 };
 
-const useRun = create<{ run: OverheatRun | null }>(() => ({ run: null }));
+const useRun = create<{ run: OverheatRun | null; tries: number }>(() => ({ run: null, tries: 0 }));
+
+/** Works the study out again after a failure (the Try again button). */
+export const retryOverheat = (): void => {
+  inflight = '';
+  useRun.setState((s) => ({ run: null, tries: s.tries + 1 }));
+};
 const ids = new WeakMap<Plan, number>();
 let nextId = 1;
 let inflight = '';
@@ -127,6 +133,7 @@ export function useOverheat(): OverheatRun | null {
   const siteData = useSiteState((s) => s.data);
   const day = useThermalUi((s) => s.ohDay);
   const run = useRun((s) => s.run);
+  const tries = useRun((s) => s.tries);
   useEffect(() => {
     const states = useStore.getState().states;
     const now = new Date();
@@ -201,6 +208,6 @@ export function useOverheat(): OverheatRun | null {
         if (inflight === key) inflight = '';
       }
     })();
-  }, [plan, day, siteData]);
+  }, [plan, day, siteData, tries]);
   return run;
 }

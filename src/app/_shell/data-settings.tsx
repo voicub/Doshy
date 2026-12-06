@@ -1,17 +1,15 @@
 'use client';
-import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import { BackupSection, FilesSection, KeptSection, VersionsSection } from './data-sections';
 import { SyncLine, When, size } from '@/core/components/ui/data-bits';
 import EverythingSection from '@/features/devices/presentation/everything-section';
 import MonoLabel from '@/core/components/ui/mono-label';
 import useDataPanel from './use-data-panel';
 
-/** Data and backups: saved versions of the plan, uploaded files, and a backup to download or import. */
-export default function DataPanel({
-  onClose,
+/** The Data and backups section of Settings: saved versions of the plan, uploaded files, and a backup to download or import. */
+export default function DataSettings({
   onHomes,
 }: {
-  onClose: () => void;
   /** open the Homes manager (the plan manager's homes view) */ onHomes?: () => void;
 }) {
   const d = useDataPanel();
@@ -19,22 +17,16 @@ export default function DataPanel({
   const off = busy !== null;
 
   return (
-    <HudPanel title="Data and backups" onClose={onClose} className="drawer dp">
-      <div className="dp-body">
-        {!data ? (
-          problem ? (
-            <div className="dp-fail" role="alert">
-              <p className="hint">{problem}</p>
-              <button type="button" className="btn" onClick={() => void d.load()}>
-                Try again
-              </button>
-            </div>
-          ) : (
-            <p className="hint" role="status">
-              Loading...
-            </p>
-          )
-        ) : (
+    <div className="dp-body">
+      <PanelState
+        loading={!data && !problem}
+        error={!data && !!problem}
+        errorTitle="Could not load your data"
+        errorText={problem ?? undefined}
+        onRetry={() => void d.load()}
+        label="Loading your data"
+      >
+        {data && (
           <>
             {problem && (
               <p className="field-note warn" role="status">
@@ -108,10 +100,10 @@ export default function DataPanel({
             )}
           </>
         )}
-        <p className={`field-note ${note?.ok ? 'ok' : 'warn'}`} role="status" aria-live="polite">
-          {note?.text}
-        </p>
-      </div>
-    </HudPanel>
+      </PanelState>
+      <p className={`field-note ${note?.ok ? 'ok' : 'warn'}`} role="status" aria-live="polite">
+        {note?.text}
+      </p>
+    </div>
   );
 }

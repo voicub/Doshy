@@ -11,6 +11,7 @@ import {
   THERMAL_DEFS,
 } from '@/features/thermal/domain/thermal-metrics.utils';
 import { THERMAL_METRICS } from '@/features/thermal/domain/thermal.model';
+import PanelState from '@/core/components/ui/panel-state';
 import Segmented from '@/core/components/ui/segmented';
 import './climate.css';
 
@@ -78,16 +79,23 @@ export default function ClimateControls() {
         format={(p) => PALETTE_LABEL[p]}
         onChange={ui.setPalette}
       />
-      <p className="cl-note" role="status">
-        {paint.error
-          ? `The history could not be loaded. ${plainError(paint.error)}`
-          : paint.loading
-            ? `Loading ${RANGE_LABEL[ui.range]} of history...`
-            : ui.range === 'now'
-              ? 'Live readings.'
-              : `${RANGE_LABEL[ui.range]}${paint.resolution ? `, ${paint.resolution}` : ''}.`}
-        {missing > 0 && !paint.loading ? ` ${missing} rooms are grey: no sensor or no data.` : ''}
-      </p>
+      <PanelState
+        loading={paint.loading}
+        label={`Loading ${RANGE_LABEL[ui.range]} of history`}
+        lines={2}
+        error={paint.error}
+        errorTitle="Could not load the history"
+        errorText={plainError(paint.error, 'Doshy could not read the history.')}
+        still="The live readings keep updating."
+        onRetry={paint.retry}
+      >
+        <p className="cl-note" role="status">
+          {ui.range === 'now'
+            ? 'Live readings.'
+            : `${RANGE_LABEL[ui.range]}${paint.resolution ? `, ${paint.resolution}` : ''}.`}
+          {missing > 0 ? ` ${missing} rooms are grey: no sensor or no data.` : ''}
+        </p>
+      </PanelState>
       <div className="cl-actions">
         <button type="button" className="cl-btn" onClick={() => ui.open('hours')}>
           Hours by day

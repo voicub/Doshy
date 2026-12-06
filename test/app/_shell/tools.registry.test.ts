@@ -73,7 +73,7 @@ const MOVED: Record<string, string> = {
   'Graphics quality': 'graphics',
   Calendar: 'calendar',
   Notifications: 'notifications',
-  Display: 'display',
+  Display: 'settings', // Display became the Appearance section of Settings
   'Keyboard shortcuts': 'help',
   Events: 'layers', // the Layers sheet's Events tab
   'Scene and sky': 'scene',
@@ -210,11 +210,12 @@ describe('pins and the bar', () => {
 });
 
 describe('search', () => {
-  it('finds Display and Appearance, which had no door on the desktop', () => {
+  it('finds Settings by what is in it: theme, appearance, screensaver, text size', () => {
     const find = (q: string) => searchTools(tools(), q, regular('live')).map((t) => t.id);
-    expect(find('display')).toContain('display');
-    expect(find('theme')).toContain('display');
-    expect(find('appearance')).toContain('display');
+    expect(find('settings')).toContain('settings');
+    expect(find('theme')).toContain('settings');
+    expect(find('appearance')).toContain('settings');
+    expect(find('screensaver')).toContain('settings');
     expect(find('backup')).toContain('data');
   });
 });

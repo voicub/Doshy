@@ -3,9 +3,8 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import { isPressurePref, type PressurePref } from '@/core/lib/pressure-unit.utils';
 
-/** Window events: the screensaver started or stopped (`detail: { idle: boolean }`, for the 3D view to pause drawing); asking to open the Display settings; asking for the screensaver now / for waking it. */
+/** Window events: the screensaver started or stopped (`detail: { idle: boolean }`, for the 3D view to pause drawing); asking for the screensaver now / for waking it. */
 export const IDLE_EVENT = 'housey:idle';
-export const OPEN_DISPLAY_EVENT = 'housey:display';
 export const SLEEP_EVENT = 'housey:sleep';
 export const WAKE_EVENT = 'housey:wake';
 

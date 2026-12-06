@@ -47,6 +47,9 @@
   border-radius: var(--r);
   overflow: hidden;
 }
+.cc-frame.nopic {
+  aspect-ratio: auto; /* grows with the loading or error state */
+}
 .cc-frame img {
   width: 100%;
   height: 100%;

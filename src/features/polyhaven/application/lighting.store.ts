@@ -9,7 +9,7 @@ export type LightingStatus =
   | { state: 'idle' }
   | { state: 'loading' }
   | { state: 'ready' }
-  | { state: 'failed'; message: string };
+  | { state: 'failed'; message: string; detail?: string };
 
 type State = {
   /** The real sky chosen as the scene's light, or null for the built-in light. Saved on this device (`housey-lighting`). */
@@ -19,6 +19,9 @@ type State = {
   /** Changes some fields; the result is scrubbed again (clamps), so a slider can never store a wrong number. */
   patchHdri: (p: Partial<HdriSetting>) => void;
   setStatus: (s: LightingStatus) => void;
+  /** How many times the picture was asked to load again (the Try again button). Not saved. */
+  tries: number;
+  retry: () => void;
 };
 
 const storage = dbStorage('housey-lighting', 'settings', 0);
@@ -31,6 +34,8 @@ export const useLighting = create<State>()(
       setHdri: (hdri) => set({ hdri: hdri && sanitizeHdri(hdri), status: { state: 'idle' } }),
       patchHdri: (p) => set((s) => (s.hdri ? { hdri: sanitizeHdri({ ...s.hdri, ...p }) } : s)),
       setStatus: (status) => set({ status }),
+      tries: 0,
+      retry: () => set((s) => ({ tries: s.tries + 1, status: { state: 'idle' } })),
     }),
     {
       name: 'housey-lighting',

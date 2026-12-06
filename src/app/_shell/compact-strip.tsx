@@ -19,7 +19,7 @@ import '@/core/components/ui/compact-chrome.css';
 import '@/core/components/ui/home-chip.css';
 
 const STATUS_TEXT: Record<HaStatus, string> = {
-  loading: 'linking',
+  loading: 'connecting',
   online: 'online',
   offline: 'offline',
 };

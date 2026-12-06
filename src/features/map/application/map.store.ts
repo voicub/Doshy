@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
 import '@/features/map/domain/map.module';
-import { errorMessage } from '@/core/utils/guards.utils';
+import { clientMessage } from '@/features/map/domain/map.errors';
 import { draftAt, fieldsOf, zoneChanges } from '@/features/map/domain/map-zone-edit.utils';
 import type { IMapRepository, LayerInfo } from '@/features/map/domain/map.repository.interface';
 import { MAP_TYPES } from '@/features/map/domain/map.types';
@@ -130,7 +130,7 @@ const createStore = (repository: () => IMapRepository) =>
         set({
           busy: false,
           notice: {
-            text: `${what} was not ${verb}: ${errorMessage(e)} It is back as it was.`,
+            text: `${what} was not ${verb}: ${clientMessage(e)} It is back as it was.`,
             bad: true,
           },
         });
@@ -153,7 +153,7 @@ const createStore = (repository: () => IMapRepository) =>
       } catch (e) {
         set({
           busy: false,
-          notice: { text: `The zone was not added: ${errorMessage(e)}`, bad: true },
+          notice: { text: `The zone was not added: ${clientMessage(e)}`, bad: true },
         }); // the draft stays, so it can be fixed and tried again
       }
     }
@@ -172,7 +172,12 @@ const createStore = (repository: () => IMapRepository) =>
           loadError: null,
         });
       } catch (e) {
-        if (!quiet) set({ loading: false, ready: true, loadError: errorMessage(e) });
+        if (!quiet)
+          set({
+            loading: false,
+            ready: true,
+            loadError: clientMessage(e, 'The zones and people could not be loaded.'),
+          });
       }
     };
 
@@ -310,7 +315,7 @@ const createStore = (repository: () => IMapRepository) =>
           } catch (e) {
             set({
               busy: false,
-              notice: { text: `The person was not added: ${errorMessage(e)}`, bad: true },
+              notice: { text: `The person was not added: ${clientMessage(e)}`, bad: true },
             });
             return false;
           }

@@ -273,7 +273,7 @@ function PathActions({ path }: { path: GroundPath }) {
           <CopyIcon size={14} /> Duplicate
         </button>
         <button className="btn danger" onClick={() => remove('path', path.id)}>
-          <TrashIcon size={14} /> Delete
+          <TrashIcon size={14} /> Remove
         </button>
       </div>
     </>
@@ -410,12 +410,12 @@ export default function GroundPanel({ type, id }: { type: 'ground' | 'path'; id:
       {path && <PathActions path={path} />}
       <MonoLabel>
         {type === 'path'
-          ? 'Drag a square to bend it. Delete removes it.'
+          ? 'Drag a square to bend it. Remove takes it away.'
           : 'Drag the squares to resize, the knob to turn. R turns 90 degrees.'}
       </MonoLabel>
       {!path && (
         <button className="btn danger" onClick={() => remove(type, g.id)}>
-          <TrashIcon size={14} /> Delete
+          <TrashIcon size={14} /> Remove
         </button>
       )}
     </HudPanel>

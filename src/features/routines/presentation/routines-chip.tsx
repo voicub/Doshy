@@ -12,7 +12,7 @@ import './routines.css';
 const QUIET_SCAN_MS = 24 * 3_600_000;
 
 /**
- * "3 routine ideas": a quiet button in the Scenes panel and the Automations sheet, there only when the last scan found something the person has not hidden. It never pops up on its
+ * "3 routine suggestions": a quiet button in the Scenes panel and the Automations sheet, there only when the last scan found something the person has not hidden. It never pops up on its
  * own. When the last scan is a day old it looks again once, in the background; not on the Eco tier (a Raspberry Pi kiosk), which only scans when somebody opens Routines.
  */
 export function RoutinesChip({ onOpen }: { onOpen?: () => void }) {
@@ -37,7 +37,8 @@ export function RoutinesChip({ onOpen }: { onOpen?: () => void }) {
         useRoutinesUi.getState().show();
       }}
     >
-      <LightbulbFilamentIcon size={14} aria-hidden /> {`${n} routine idea${n === 1 ? '' : 's'}`}
+      <LightbulbFilamentIcon size={14} aria-hidden />{' '}
+      {`${n} routine suggestion${n === 1 ? '' : 's'}`}
     </button>
   );
 }

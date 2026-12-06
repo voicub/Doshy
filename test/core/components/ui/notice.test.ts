@@ -21,6 +21,11 @@ describe('Notice', () => {
     expect(info).not.toContain('role="alert"');
   });
 
+  it('is no live region when it is only listed (live is false)', () => {
+    const out = html(createElement(Notice, { severity: 'critical', title: 'Leak', live: false }));
+    expect(out).not.toContain('role=');
+  });
+
   it('shows the title, the text, one button per action and a named dismiss button', () => {
     const out = html(
       createElement(

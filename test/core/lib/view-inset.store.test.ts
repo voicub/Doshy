@@ -28,6 +28,14 @@ describe('panel insets', () => {
     expect(get().reports.sheet.bottom).toBe(120);
   });
 
+  it('the same numbers reported again keep the same state (a sheet reports on resize, on its observer and after the slide-in: the canvas must not redraw for each)', () => {
+    get().report('sheet', { ...NO_INSETS, right: 380 });
+    const before = get();
+    get().report('sheet', { ...NO_INSETS, right: 380 });
+    expect(get()).toBe(before);
+    expect(get().reports).toBe(before.reports);
+  });
+
   it('keeps the visible area the scene steers into', () => {
     get().setFree({ x0: 0, y0: 0, x1: 100, y1: 80 });
     expect(get().free).toEqual({ x0: 0, y0: 0, x1: 100, y1: 80 });

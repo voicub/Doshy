@@ -96,7 +96,7 @@ describe('runSteps', () => {
     await runSteps('x', [LAMP, BLIND]);
     expect(run()).toMatchObject({
       phase: 'partial',
-      problems: ['Living blind: Home Assistant refused it (HTTP 500)'],
+      problems: ['Living blind: Home Assistant had a problem and could not answer.'],
     });
     await vi.advanceTimersByTimeAsync(20_000);
     expect(run()).not.toBeNull(); // a problem stays on screen until dismissed
@@ -107,14 +107,14 @@ describe('runSteps', () => {
     await runSteps('x', [LAMP, BLIND]);
     expect(run()).toMatchObject({
       phase: 'failed',
-      problems: ['Living main: no answer', 'Living blind: offline'],
+      problems: ['Living main: no answer', 'Living blind: Doshy cannot reach Home Assistant.'],
     });
   });
 
-  it('says failed with the sentence when the batch is refused', async () => {
+  it('says failed with a plain sentence when the batch is refused', async () => {
     client.failNext('postScene', new Error('Action 1: nope'));
     await runSteps('x', [LAMP]);
-    expect(run()).toMatchObject({ phase: 'failed', problems: ['Action 1: nope'] });
+    expect(run()).toMatchObject({ phase: 'failed', problems: ['Home Assistant did not answer.'] });
   });
 
   it('leaves out devices Home Assistant does not know and says so', async () => {

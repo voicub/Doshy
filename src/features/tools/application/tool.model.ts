@@ -32,8 +32,6 @@ export type ShellPanel =
   | 'stats'
   | 'scenes'
   | 'plans'
-  | 'data'
-  | 'graphics'
   | 'building'
   | 'site'
   | 'daylight'

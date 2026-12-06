@@ -17,7 +17,7 @@ const halo = (px: number) =>
     strokeLinejoin: 'round',
   }) as const;
 
-/** The Add / Discard buttons of the picked suggestion, touch-sized on touch screens. */
+/** The Add wall / Remove buttons of the picked suggestion, touch-sized on touch screens. */
 function Choice({ seg, id, px, touch }: { seg: PlanSeg; id: number; px: number; touch: number }) {
   const [w, h, gap] = [78 * px, (touch > 1 ? 44 : 26) * px, 6 * px];
   const mid = { x: (seg.a.x + seg.b.x) / 2, y: (seg.a.y + seg.b.y) / 2 };
@@ -59,8 +59,8 @@ function Choice({ seg, id, px, touch }: { seg: PlanSeg; id: number; px: number; 
   };
   return (
     <g>
-      {button(0, 'ADD WALL', () => acceptSuggestions([id]))}
-      {button(1, 'DISCARD', () => useTraceUi.getState().drop([id]))}
+      {button(0, 'Add wall', () => acceptSuggestions([id]))}
+      {button(1, 'Remove', () => useTraceUi.getState().drop([id]))}
     </g>
   );
 }
@@ -122,7 +122,7 @@ export default function TraceSuggestions({
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => useTraceUi.getState().pick(id === picked ? null : id)}
           >
-            <title>Suggested wall: tap to add or discard it</title>
+            <title>Suggested wall: tap to add or remove it</title>
           </line>
         </g>
       ))}

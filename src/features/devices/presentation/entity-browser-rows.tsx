@@ -17,6 +17,7 @@ import {
   linkTarget,
   type Group,
 } from '@/features/devices/domain/entity-browser-model.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
 
 /** Search box, domain chips (plus the bulk-map button on compact screens), the bulk button on wide ones, and the areas loading / error note. */
@@ -85,10 +86,12 @@ export function BrowserToolbar({
       {!tiny && bulk && <div className="eb-bulk">{bulk}</div>}
       {(error || !loaded) && (
         <p className={`field-note ${error ? 'warn' : ''}`} role={error ? 'alert' : 'status'}>
-          {error ? `Areas unavailable: ${error}` : 'Loading areas'}
+          {error
+            ? `Rooms from Home Assistant could not load. ${plainError(error)}`
+            : 'Loading rooms'}
           {error && (
             <button className="eb-act" onClick={onRetry}>
-              Retry
+              Try again
             </button>
           )}
         </p>
@@ -348,7 +351,7 @@ export function MapSheet({
             </button>
           );
         })}
-        {!areas.length && <p className="empty">No areas loaded.</p>}
+        {!areas.length && <p className="empty">Home Assistant has no areas to show yet.</p>}
       </div>
     </div>
   );

@@ -19,6 +19,8 @@ import {
 } from '@/features/calendar/application/calendar.store';
 import { AddForm, EventRow } from './calendar-parts';
 import { CalendarBar, DaysView, MonthView } from './calendar-views';
+import { calendarAllFailed } from '@/features/calendar/domain/calendar-status.utils';
+import PanelState from '@/core/components/ui/panel-state';
 import { useNow } from '@/core/hooks/use-now';
 import './calendar.css';
 
@@ -40,7 +42,7 @@ function useCalendarOpen() {
   }, []);
 }
 
-/** Calendar slide-over: the dashboard calendar plus every Home Assistant calendar, as a month grid, a week or an agenda. Nothing is written to Home Assistant except from the Add and Delete buttons. */
+/** Calendar slide-over: the dashboard calendar plus every Home Assistant calendar, as a month grid, a week or an agenda. Nothing is written to Home Assistant except from the Add event and Remove buttons. */
 export default function CalendarPanel() {
   const view = useCalendar((s) => s.view);
   const anchor = useCalendar((s) => s.anchor);
@@ -75,11 +77,17 @@ export default function CalendarPanel() {
     );
   else if (!calendars.length)
     notes.push(
-      'Home Assistant has no calendar set up (Settings, Devices & services, add the Local Calendar). Events you add here are kept in the dashboard.',
+      'Home Assistant has no calendar set up (in Home Assistant, add the Local Calendar integration). Events you add here are kept in the dashboard.',
     );
   if (failed.length)
     notes.push(`Could not load: ${failed.map((f) => nameOf(f, calendars)).join(', ')}.`);
   if (localFailed) notes.push('The dashboard calendar could not be read.');
+  const allFailed = calendarAllFailed({
+    eventCount: events.length,
+    localFailed,
+    haKnown,
+    failedCount: failed.length,
+  });
 
   const renderRow = (ev: CalEvent) => (
     <EventRow
@@ -92,7 +100,7 @@ export default function CalendarPanel() {
       now={now}
     />
   );
-  const listProps = { days, byDay, today, loaded, renderRow };
+  const listProps = { days, byDay, today, renderRow };
 
   return (
     <HudPanel
@@ -129,11 +137,22 @@ export default function CalendarPanel() {
       ))}
 
       <div className="cal-body" aria-busy={!loaded}>
-        {view === 'month' ? (
-          <MonthView {...listProps} anchorDate={anchorDate} dayDate={dayDate} colors={colors} />
-        ) : (
-          <DaysView {...listProps} view={view} />
-        )}
+        <PanelState
+          loading={!loaded}
+          label="Loading the calendar"
+          lines={6}
+          error={allFailed}
+          errorTitle="Could not load the calendar"
+          errorText="Doshy could not read any calendar."
+          still="You can still look around the home."
+          onRetry={() => void st().refresh(true)}
+        >
+          {view === 'month' ? (
+            <MonthView {...listProps} anchorDate={anchorDate} dayDate={dayDate} colors={colors} />
+          ) : (
+            <DaysView {...listProps} view={view} />
+          )}
+        </PanelState>
       </div>
 
       {adding ? (

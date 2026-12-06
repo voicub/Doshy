@@ -2,7 +2,6 @@
 import type { View } from '@/features/plans/domain/plan-view-state.model';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { MaintenancePanel } from './lazy-panels';
-import GraphicsPanel from './graphics-panel';
 import type { DeviceCards } from './use-device-cards';
 import type { LeftPanel } from './use-left-panel';
 import {
@@ -10,7 +9,6 @@ import {
   CameraCard,
   ClimatePanel,
   CurtainCard,
-  DataPanel,
   DaylightPanel,
   DeviceCard,
   EntityBrowser,
@@ -30,8 +28,6 @@ export function LeftPanels({ lp, view }: { lp: LeftPanel; view: View }) {
   const {
     building,
     newPlan,
-    data,
-    graphics,
     site,
     daylight,
     trace,
@@ -51,11 +47,7 @@ export function LeftPanels({ lp, view }: { lp: LeftPanel; view: View }) {
     <>
       {building && plan && <BuildingPanel key={building.n} onClose={close} />}
       {newPlan && plan && <NewPlanPanel key={newPlan.n} onClose={close} />}
-      {data && (
-        <DataPanel key={data.n} onClose={close} onHomes={() => lp.openPlans({ do: 'homes' })} />
-      )}
       {plans && <PlanManager key={plans.n} intent={plans.intent} onClose={close} />}
-      {graphics && <GraphicsPanel key={graphics.n} onClose={close} />}
       {site && plan && <SitePanel key={site.n} onClose={close} />}
       {daylight && (plan || view === 'live') && <DaylightPanel key={daylight.n} onClose={close} />}
       {trace && plan && <TracePanel key={trace.n} onClose={close} />}

@@ -251,7 +251,7 @@ function OpeningFields({ o, wall }: { o: Opening; wall: Wall }) {
         </div>
       )}
       <button className="btn danger" onClick={() => remove('opening', o.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );

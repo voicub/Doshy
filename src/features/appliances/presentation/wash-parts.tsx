@@ -81,7 +81,7 @@ export function WashFacts({ v }: { v: WashView }) {
   );
 }
 
-/** Pause / Resume / Mark unloaded / Force end (with its confirmation). A button shows only when WashData offers it right now. */
+/** Pause / Resume / Mark unloaded / End cycle (with its confirmation). A button shows only when WashData offers it right now. */
 export function WashControls({
   v,
   confirmEnd,
@@ -128,13 +128,13 @@ export function WashControls({
           )}
           {forceEnd && !confirmEnd && (
             <button type="button" className="btn dc-btn danger" onClick={() => setConfirmEnd(true)}>
-              <StopIcon size={14} aria-hidden /> Force end
+              <StopIcon size={14} aria-hidden /> End cycle
             </button>
           )}
         </div>
       )}
       {confirmEnd && forceEnd && (
-        <div className="wc-confirm" role="alertdialog" aria-label="Force end the cycle">
+        <div className="wc-confirm" role="alertdialog" aria-label="End the cycle">
           <p>End the cycle now? WashData will stop following it. The machine itself keeps going.</p>
           <div className="wc-controls">
             <button

@@ -15,7 +15,7 @@
     var(--hud-edge) + var(--rail-w) + var(--hud-gap) + env(safe-area-inset-left, 0px)
   ); /* right of the tool rail */
   bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-  width: 224px;
+  width: 240px;
   z-index: 6;
   pointer-events: none;
   padding: 8px 10px 9px;
@@ -23,7 +23,7 @@
   border: 1px solid rgb(var(--info-rgb) / 0.55);
   color: var(--lg-cfeaf5);
   font:
-    500 10px/1.5 var(--font-geist-mono),
+    500 var(--fs-xs)/1.5 var(--font-geist-mono),
     ui-monospace,
     monospace;
   letter-spacing: 0.06em;

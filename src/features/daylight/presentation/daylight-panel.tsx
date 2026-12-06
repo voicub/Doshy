@@ -27,6 +27,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';
 import { DateBlock, TimeBlock } from './daylight-controls';
 import DaylightSunPath from './daylight-sun-path';
+import EmptyState from '@/core/components/ui/empty-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { useDayResult } from '@/features/daylight/application/use-day-result';
 import './daylight.css';
@@ -277,7 +278,10 @@ export default function DaylightPanel({ onClose }: { onClose: () => void }) {
     <HudPanel title="Sunlight in this room" onClose={onClose} className="drawer dl">
       <div className="dl-body">
         {rooms.length === 0 ? (
-          <p className="hint">Draw a room first, then come back to see where the sun reaches it.</p>
+          <EmptyState
+            title="No rooms yet"
+            text="Draw a room first, then come back to see where the sun reaches it."
+          />
         ) : (
           <label className="field dl-room">
             <span className="label">Room</span>

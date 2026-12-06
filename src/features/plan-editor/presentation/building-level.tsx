@@ -102,7 +102,7 @@ function LevelRow({ level: l, isActive, canDelete, compact, confirming, setConfi
         <button
           type="button"
           className="icon-btn"
-          aria-label={`Delete ${l.name}`}
+          aria-label={`Remove ${l.name}`}
           disabled={!canDelete}
           onClick={() => (compact ? setConfirmId(l.id) : removeLevel(l.id))}
         >
@@ -112,7 +112,7 @@ function LevelRow({ level: l, isActive, canDelete, compact, confirming, setConfi
       {compact && confirming && (
         <div className="level-confirm" role="alert">
           <p className="hint">
-            Delete {l.name} and everything on it (walls, rooms, furniture)? You can bring it back
+            Remove {l.name} and everything on it (walls, rooms, furniture)? You can bring it back
             with Undo.
           </p>
           <div className="presets">
@@ -127,7 +127,7 @@ function LevelRow({ level: l, isActive, canDelete, compact, confirming, setConfi
                 setConfirmId(null);
               }}
             >
-              Delete level
+              Remove level
             </button>
           </div>
         </div>
@@ -168,7 +168,7 @@ export function LevelStack({
   compact: boolean;
 }) {
   const { addLevel } = useStore.getState();
-  const [confirmId, setConfirmId] = useState<string | null>(null); // compact screens: the level waiting for "Delete level"
+  const [confirmId, setConfirmId] = useState<string | null>(null); // compact screens: the level waiting for "Remove level"
   const hasBasement = levels.some((l) => l.name === 'Basement');
   const moreLevels = (
     <>

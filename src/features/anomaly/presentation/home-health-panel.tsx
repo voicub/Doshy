@@ -13,6 +13,7 @@ import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import type { Anomaly, SparkLine } from '@/features/anomaly/domain/anomaly.model';
 import { useItemFocus } from '@/features/devices/application/item-focus.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import './home-health.css';
 
 function Spark({ data }: { data: SparkLine }) {
@@ -121,27 +122,31 @@ export default function HomeHealthPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         {eco && <p className="field-note">Eco: manual Check now only. No background scans.</p>}
-        {error && (
+        {error && list.length > 0 && (
           <p className="field-note warn" role="alert">
-            {plainError(error)}
-            {scannedAt
-              ? ' Showing the last result; it may be out of date.'
-              : ' Live sensor checks are still available.'}
+            {plainError(error)} Showing the last result; it may be out of date.
           </p>
         )}
+        <PanelState
+          loading={status === 'scanning' && !scannedAt && list.length === 0}
+          label="Checking your sensors"
+          error={error && list.length === 0 ? error : null}
+          errorTitle="Could not check your sensors"
+          errorText={plainError(error)}
+          still="Live sensor checks still work."
+          onRetry={() => void scan(true)}
+          empty={status === 'ready' && list.length === 0}
+          emptyTitle="All normal"
+          emptyText="Nothing unusual found in the available history."
+        />
         {wire && Object.keys(wire.series).length === 0 && (
           <p className="field-note">
-            No numeric history was available. Recorder needs 14 to 30 days for useful learned
-            comparisons.
-          </p>
-        )}
-        {status === 'ready' && list.length === 0 && (
-          <p className="hh-normal" role="status">
-            All normal: nothing unusual found in the available history.
+            No numeric history was available. Home Assistant needs 14 to 30 days of history for
+            useful comparisons.
           </p>
         )}
         <label className="hh-setting">
-          Anomaly alerts
+          Alerts for unusual readings
           <select
             value={prefs.alerts}
             onChange={(e) => setMode(ALERT_MODES.find((m) => m === e.target.value) ?? 'banner')}

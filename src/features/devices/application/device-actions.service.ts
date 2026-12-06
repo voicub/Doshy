@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { HAState, ServiceCall } from '@/features/devices/domain/ha-state.model';
@@ -31,13 +32,14 @@ export class DeviceActionsService implements IDeviceActionsService {
     });
   }
 
+  /** Null when it worked, else a plain sentence for the card (never the raw runtime text). */
   async runService(call: ServiceCall): Promise<string | null> {
     try {
       await this.states.callService(call);
       setTimeout(() => void useStore.getState().refreshStates(), REFRESH_AFTER_MS);
       return null;
     } catch (e) {
-      return errorMessage(e);
+      return plainError(errorMessage(e), 'Home Assistant could not do that.');
     }
   }
 }

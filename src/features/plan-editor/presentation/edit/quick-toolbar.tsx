@@ -189,8 +189,8 @@ export default function QuickToolbar({ docked = false }: { docked?: boolean }) {
         <button
           type="button"
           className="quick-btn danger"
-          title="Delete"
-          aria-label="Delete this piece"
+          title="Remove"
+          aria-label="Remove this piece"
           onClick={() => useStore.getState().remove('item', id)}
         >
           <TrashIcon size={16} aria-hidden />

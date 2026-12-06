@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import EmptyState from '@/core/components/ui/empty-state';
 import { useStore } from '@/features/plans/application/plans.store';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { useTimeCursor } from '@/features/time-machine/application/time-cursor.store';
@@ -54,10 +55,10 @@ export default function CircuitPanel() {
 
   if (!rows.length && !suggestions.length)
     return (
-      <p className="ul-note">
-        No circuits yet. In Plan mode pick Circuits in the Edit group of Tools or the edit strip, add a circuit and tap the sockets
-        and lights it feeds.
-      </p>
+      <EmptyState
+        title="No circuits yet"
+        text="In Plan mode pick Circuits, add a circuit and tap the sockets and lights it feeds."
+      />
     );
   return (
     <div className="ul-body">

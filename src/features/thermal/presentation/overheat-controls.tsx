@@ -1,12 +1,13 @@
 'use client';
 import { plainError } from '@/core/utils/plain-error.utils';
-import { useOverheat } from '@/features/thermal/application/use-overheat';
+import { retryOverheat, useOverheat } from '@/features/thermal/application/use-overheat';
 import {
   OVERHEAT_DAYS,
   useThermalUi,
   type OverheatDay,
 } from '@/features/thermal/application/thermal-ui.store';
 import { overheatSentence } from '@/features/daylight/domain/overheat.utils';
+import PanelState from '@/core/components/ui/panel-state';
 import Segmented from '@/core/components/ui/segmented';
 import './climate.css';
 
@@ -45,15 +46,23 @@ export default function OverheatControls() {
         />
         <b>{hh(ui.ohHour)}</b>
       </label>
-      <p className="cl-note" role="status">
-        {!run
-          ? 'Working out the sun through the windows...'
-          : run.status === 'error'
-            ? `The study could not run. ${plainError(run.error)}`
-            : top.length === 0
-              ? `No room is estimated to pass ${run.limit} °C on ${run.dayLabel}.`
-              : top.map((r) => overheatSentence(r, run.limit)).join(' ')}
-      </p>
+      <PanelState
+        loading={!run}
+        label="Working out the sun through the windows"
+        lines={2}
+        error={run?.status === 'error' ? (run.error ?? true) : null}
+        errorTitle="The study could not run"
+        errorText={plainError(run?.error, 'Doshy could not work out the overheating.')}
+        onRetry={retryOverheat}
+      >
+        <p className="cl-note" role="status">
+          {run && top.length === 0
+            ? `No room is estimated to pass ${run.limit} °C on ${run.dayLabel}.`
+            : run
+              ? top.map((r) => overheatSentence(r, run.limit)).join(' ')
+              : ''}
+        </p>
+      </PanelState>
       <div className="cl-actions">
         <button type="button" className="cl-btn" onClick={() => ui.open('overheat')}>
           All rooms and assumptions

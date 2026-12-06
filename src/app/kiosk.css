@@ -8,7 +8,7 @@ body {
   touch-action: manipulation;
 }
 /* No pinch zoom or double-tap zoom on the HUD either (panels still scroll with a finger). Sliders and dials set their own touch-action. The modals (Display, the command palette, the piece and model dialogs, the full-screen entity picker) are not inside `.chrome`: left out, a two-finger touch page-zooms them and a kiosk with no keyboard cannot zoom back out. */
-:is(.chrome, .scrim, .dp-scrim, .pd-scrim, .ep-full) {
+:is(.chrome, .scrim, .set-scrim, .pd-scrim, .ep-full) {
   touch-action: pan-x pan-y;
 }
 .stage canvas {
@@ -22,7 +22,8 @@ body {
    the outer one empty). Add a new panel body to this list. */
 :is(
   .dp-body,
-  .disp-body,
+  .set-nav,
+  .set-body,
   .cl-body,
   .cal-body,
   .inbox-body,
@@ -70,7 +71,7 @@ html:is([data-coarse='1'], [data-kiosk='1'])
 
 /* Press feedback: a finger covers the control, so it lights up while it is held (hover does not exist on a touch screen). */
 @media (pointer: coarse) {
-  :is(.chrome, .dp-scrim) :is(button, [role='button'], summary):not(:disabled):active {
+  :is(.chrome, .set-scrim) :is(button, [role='button'], summary):not(:disabled):active {
     background-color: rgb(var(--accent-rgb) / 0.22);
     transition-duration: 0s;
   }
@@ -82,7 +83,7 @@ html:is([data-coarse='1'], [data-kiosk='1'])
   --vw: 1vw;
   --vh: 1vh;
 }
-html[data-ui-size]:not([data-ui-size='normal']) :is(.chrome, .hud.disp) {
+html[data-ui-size]:not([data-ui-size='normal']) :is(.chrome, .hud.set) {
   zoom: var(--ui-scale);
   --vw: calc(1vw / var(--ui-scale));
   --vh: calc(1vh / var(--ui-scale));

@@ -1,5 +1,4 @@
 'use client';
-import { plainError } from '@/core/utils/plain-error.utils';
 import { LinkBreakIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { autoAreaIds, entitiesOfRoom } from '@/features/devices/domain/ha-areas.utils';
@@ -10,6 +9,7 @@ import type { Room } from '@/features/plans/domain/plan.model';
 import { setRoomSensor, type SensorOverride } from '@/features/thermal/domain/thermal.model';
 import EntityPicker from '@/features/devices/presentation/entity-picker';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import { Group } from './inspector-shared';
 import { closeInspector } from '@/features/plan-editor/application/close-inspector.utils';
 import RoomItems from './room-items';
@@ -31,7 +31,7 @@ export function RoomLink({ id }: { id: string }) {
   const states = useStore((s) => s.states);
   const patch = useStore((s) => s.patch);
   const tiny = useVp().vp !== 'regular';
-  const { areas, entityArea, load, error } = useAreas();
+  const { areas, entityArea, load, error, loaded } = useAreas();
   const r = plan.rooms.find((x) => x.id === id);
   const brought = useMemo(
     () => (r ? entitiesOfRoom(plan, r, entityArea, states, areas) : []),
@@ -55,29 +55,32 @@ export function RoomLink({ id }: { id: string }) {
   return (
     <HudPanel title="Link" meta={r.name} onClose={closeInspector} className="inspector link-sheet">
       <Group label="Home Assistant areas">
-        {!areas.length && (
-          <small className={`field-note ${error ? 'warn' : ''}`}>
-            {error ? `Areas unavailable. ${plainError(error)}` : 'Loading areas'}
-          </small>
-        )}
-        <div className="chips">
-          {areas.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className="preset"
-              aria-pressed={chosen.includes(a.id)}
-              onClick={() => toggleArea(a.id)}
-            >
-              {a.name}
-            </button>
-          ))}
-        </div>
-        {error && (
-          <button type="button" className="btn" onClick={() => void load()}>
-            Retry areas
-          </button>
-        )}
+        <PanelState
+          loading={!loaded && !error && !areas.length}
+          error={!areas.length ? error : null}
+          errorTitle="Home Assistant areas did not load"
+          still="You can still pick sensors one by one below."
+          onRetry={() => void load()}
+          empty={loaded && !areas.length}
+          emptyTitle="No areas in Home Assistant"
+          emptyText="Add areas in Home Assistant and they show up here. Rooms are matched by name until then."
+          label="Loading areas"
+          lines={2}
+        >
+          <div className="chips">
+            {areas.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className="preset"
+                aria-pressed={chosen.includes(a.id)}
+                onClick={() => toggleArea(a.id)}
+              >
+                {a.name}
+              </button>
+            ))}
+          </div>
+        </PanelState>
         {r.areas ? (
           <button type="button" className="btn" onClick={() => set({ areas: undefined })}>
             Match by room name

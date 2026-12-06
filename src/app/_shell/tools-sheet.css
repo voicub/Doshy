@@ -15,8 +15,9 @@
   flex-direction: column;
   width: min(640px, calc(100vw - 2 * var(--hud-edge)));
   max-height: calc(
-    100% - var(--hud-top-stack) - var(--dock-box) - var(--dock-bottom) - 2 * var(--hud-gap)
-  );
+    100% - var(--hud-top-stack) - var(--alert-h, 0px) - var(--dock-box) - var(--dock-bottom) - 2 *
+      var(--hud-gap)
+  ); /* --alert-h: the notice row of the tray, written while it shows one */
   background: rgb(
     var(--panel-rgb) / 0.97
   ); /* the fill of the compact sheets: a popover full of small text over the scene needs it nearly opaque */
@@ -89,7 +90,7 @@
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
-.ts-chip[aria-pressed='true'] {
+.ts-chip.on {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);

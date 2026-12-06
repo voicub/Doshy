@@ -15,8 +15,6 @@ type PlainKind =
   | 'plex'
   | 'building'
   | 'newplan'
-  | 'data'
-  | 'graphics'
   | 'site'
   | 'daylight'
   | 'trace'
@@ -45,8 +43,6 @@ export type LeftPanel = {
   plex: Of<'plex'>;
   building: Of<'building'>;
   newPlan: Of<'newplan'>;
-  data: Of<'data'>;
-  graphics: Of<'graphics'>;
   site: Of<'site'>;
   daylight: Of<'daylight'>;
   trace: Of<'trace'>;
@@ -63,8 +59,6 @@ export type LeftPanel = {
   openClimate: (entity?: string) => void;
   openPlex: () => void;
   openBuilding: () => void;
-  openData: () => void;
-  openGraphics: () => void;
   openSite: () => void;
   openDaylight: () => void;
   openTrace: () => void;
@@ -76,8 +70,6 @@ export type LeftPanel = {
   togglePlex: () => void;
   toggleBuilding: () => void;
   toggleNewPlan: () => void;
-  toggleData: () => void;
-  toggleGraphics: () => void;
   toggleSite: () => void;
   toggleDaylight: () => void;
   toggleTrace: () => void;
@@ -98,8 +90,6 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
   const plex = left?.kind === 'plex' ? left : null;
   const building = left?.kind === 'building' ? left : null;
   const newPlan = left?.kind === 'newplan' ? left : null;
-  const data = left?.kind === 'data' ? left : null;
-  const graphics = left?.kind === 'graphics' ? left : null;
   const site = left?.kind === 'site' ? left : null;
   const daylight = left?.kind === 'daylight' ? left : null;
   const trace = left?.kind === 'trace' ? left : null;
@@ -139,8 +129,6 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
   );
   const openPlex = useCallback(() => openPlain('plex'), [openPlain]);
   const openBuilding = useCallback(() => openPlain('building'), [openPlain]);
-  const openData = useCallback(() => openPlain('data'), [openPlain]);
-  const openGraphics = useCallback(() => openPlain('graphics'), [openPlain]);
   const openSite = useCallback(() => openPlain('site'), [openPlain]);
   const openDaylight = useCallback(() => openPlain('daylight'), [openPlain]);
   const openTrace = useCallback(() => openPlain('trace'), [openPlain]);
@@ -203,8 +191,6 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     plex,
     building,
     newPlan,
-    data,
-    graphics,
     site,
     daylight,
     trace,
@@ -220,8 +206,6 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     openClimate,
     openPlex,
     openBuilding,
-    openData,
-    openGraphics,
     openSite,
     openDaylight,
     openTrace,
@@ -232,8 +216,6 @@ export function useLeftPanel(setCatalog: (open: boolean) => void): LeftPanel {
     togglePlex: () => toggle(!!plex, openPlex),
     toggleBuilding: () => toggle(!!building, openBuilding),
     toggleNewPlan: () => toggle(!!newPlan, () => openPlain('newplan')),
-    toggleData: () => toggle(!!data, openData),
-    toggleGraphics: () => toggle(!!graphics, openGraphics),
     toggleSite: () => toggle(!!site, openSite),
     toggleDaylight: () => toggle(!!daylight, openDaylight),
     toggleTrace: () => toggle(!!trace, openTrace),

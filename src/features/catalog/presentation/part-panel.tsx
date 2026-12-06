@@ -47,7 +47,7 @@ export default function PartPanel({
           className="icon-btn"
           onClick={onRemove}
           disabled={!canDelete}
-          aria-label="Delete this shape"
+          aria-label="Remove this shape"
         >
           <TrashIcon size={14} />
         </button>

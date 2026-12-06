@@ -36,7 +36,7 @@ A serious alert also **wakes the screensaver** and leaves **cinema mode**, so it
 
 ## Settings
 
-**Menu > Settings > Display > Alerts** (saved with your other settings):
+**Tools > Manage > Settings > Notifications** (saved with your other settings):
 
 - **Focus the camera** (the default): banner + camera + red pulse.
 - **Banner only**: only the banner. The camera and the 3D view are left alone.

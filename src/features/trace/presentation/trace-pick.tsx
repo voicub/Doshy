@@ -1,5 +1,7 @@
 'use client';
 import { ImageSquareIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import ErrorState from '@/core/components/ui/error-state';
 import type { Trace } from '@/features/plans/domain/design-types.model';
 import { PDF_MESSAGE } from '@/features/trace/domain/trace-upload.utils';
 import { Block } from '@/features/site/presentation/site-bits';
@@ -69,15 +71,31 @@ export function PickBlock({ i }: { i: Importer }) {
 
 /** Once there is a picture: how it looks, and choosing another. */
 export function PictureBlock({ t, i }: { t: Trace; i: Importer }) {
+  const [attempt, setAttempt] = useState(0);
+  const [missing, setMissing] = useState(false);
   return (
     <Block title="Picture" name="picture">
       <div className="tr-pic">
-        <img
-          className="tr-thumb"
-          src={traceUrl(t.resourceId)}
-          alt="The floor plan picture"
-          draggable={false}
-        />
+        {missing ? (
+          <ErrorState
+            title="The picture did not load"
+            text="The server could not send the picture."
+            still="Your plan and walls are unchanged. You can choose the picture again."
+            onRetry={() => {
+              setMissing(false);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        ) : (
+          <img
+            key={attempt}
+            onError={() => setMissing(true)}
+            className="tr-thumb"
+            src={traceUrl(t.resourceId)}
+            alt="The floor plan picture"
+            draggable={false}
+          />
+        )}
         <p className="field-note">
           {t.w} x {t.h} px. A copy is kept on the server, so the plan keeps its picture.
         </p>

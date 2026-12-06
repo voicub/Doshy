@@ -17,6 +17,8 @@ import type { Room } from '@/features/plans/domain/plan.model';
 import { isolationOf, type Zone } from '@/features/plans/domain/room-isolate.utils';
 import { walkHere } from '@/features/walkthrough/application/walk.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import PinnedScenes from '@/features/scenes/presentation/pinned-scenes';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import { DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
@@ -24,8 +26,6 @@ import { WASH_ICON } from '@/features/appliances/domain/wash-icons.constants';
 import DeviceGlyph from './device-glyph';
 import '@/features/appliances/presentation/wash-data.css';
 import './room-devices.css';
-
-const EMPTY = 'No linked devices in this room yet. Link furniture in Link mode.';
 
 /** The room's linked devices as a touch-friendly sheet; rows point at their item in 3D, toggles act only on a tap. */
 export default function RoomDevices() {
@@ -47,6 +47,7 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
     () => (isDocked ? setIsolatedRoom(null) : closeSheet()),
     [isDocked, closeSheet, setIsolatedRoom],
   );
+  const ha = useHaStatus();
   const [q, setQ] = useState('');
   const [type, setType] = useState<DeviceType | null>(null);
 
@@ -97,9 +98,29 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
       className={zone ? 'rd rd-dock sheet' : 'rd sheet'}
     >
       <PinnedScenes roomId={room.id} />
-      {rows.length === 0 ? (
-        <p className="rd-empty">{EMPTY}</p>
-      ) : (
+      <PanelState
+        loading={rows.length === 0 && ha.loading}
+        label="Loading devices"
+        error={rows.length === 0 ? ha.error : null}
+        errorTitle="Could not load devices"
+        onRetry={ha.retry}
+        still="Your plan and furniture still work."
+        empty={rows.length === 0}
+        emptyTitle="No devices in this room"
+        emptyText="No furniture here is linked to a device yet."
+        emptyAction={
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              close();
+              useStore.getState().setView('ha');
+            }}
+          >
+            Open Link mode
+          </button>
+        }
+      >
         <>
           <label className="search">
             <MagnifyingGlassIcon size={14} />
@@ -135,7 +156,7 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
             </div>
           )}
           <div className="rd-list" aria-live="polite">
-            {shown === 0 && <p className="rd-empty">Nothing matches that search.</p>}
+            {shown === 0 && <p className="rd-empty">No device matches that search.</p>}
             {groups.map((g) => (
               <section key={g.type} aria-label={g.title}>
                 <h3 className="rd-group">
@@ -151,7 +172,7 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
             ))}
           </div>
         </>
-      )}
+      </PanelState>
     </HudPanel>
   );
 }

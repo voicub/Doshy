@@ -21,6 +21,11 @@ export function insetOf(r: Rect, w: number, h: number, edge = 2): Insets {
   return NO_INSETS;
 }
 
+/** True when both insets cover the same px on every side. */
+export function sameInsets(a: Insets, b: Insets): boolean {
+  return a.left === b.left && a.right === b.right && a.top === b.top && a.bottom === b.bottom;
+}
+
 /** The largest inset on each side. */
 export function mergeInsets(list: Insets[]): Insets {
   return list.reduce(

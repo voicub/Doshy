@@ -3,8 +3,8 @@ import { forwardRef } from 'react';
 import Notice from '@/core/components/ui/notice';
 import type { TrayNotice } from '@/core/components/ui/notice-tray.model';
 
-/** One tray row: a Notice (a critical one as the full-width banner), its text and actions; `dismiss` is the close button or nothing. */
-function Row({ n, dismiss }: { n: TrayNotice; dismiss?: () => void }) {
+/** One tray row: a Notice (a critical one as the full-width banner), its text and actions; `dismiss` is the close button or nothing. Only the shown row is a live region: the rows of the opened list were announced when they arrived. */
+function Row({ n, dismiss, live }: { n: TrayNotice; dismiss?: () => void; live?: boolean }) {
   return (
     <Notice
       severity={n.severity}
@@ -13,6 +13,7 @@ function Row({ n, dismiss }: { n: TrayNotice; dismiss?: () => void }) {
       actions={n.actions}
       onDismiss={dismiss}
       dismissLabel={n.dismissLabel}
+      live={live}
     >
       {n.text}
     </Notice>
@@ -56,7 +57,7 @@ const NoticesTrayView = forwardRef<HTMLDivElement, TrayViewProps>(function Notic
         <ul id="ntr-list" className="ntr-list" aria-label="More notices">
           {rest.map((n) => (
             <li key={n.id}>
-              <Row n={n} dismiss={dismissOf(n)} />
+              <Row n={n} dismiss={dismissOf(n)} live={false} />
             </li>
           ))}
         </ul>

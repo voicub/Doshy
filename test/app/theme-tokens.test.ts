@@ -228,6 +228,42 @@ for (const id of THEME_IDS)
     });
   }
 
+// The shell surfaces (glance strip, mode bar, Tools and Scene sheets, Layers pill and sheet, notices tray, tool rail, rooms rail) draw their text on --panel, --panel-solid or --elev-fill (--panel, 94 %; it was the 55 % --glass, which failed over a white wall),
+// and mark a selected or hovered row with a tint of the accent or of the ink (--accent-soft, rgb(var(--fg-rgb) / .03 to .08)). The plain pairs are proven above; these are the tinted ones.
+for (const id of THEME_IDS)
+  for (const status of STATUS_PALETTES) {
+    test(`readable: text on the tinted fills and the glass of the shell: ${id} with ${status} status colours`, () => {
+      const t = effective(id, status);
+      const surf = surfaces(t);
+      const min = id === 'contrast' ? 7 : 4.5;
+      const fails: string[] = [];
+      const white: Rgb = [255, 255, 255];
+      const bases: [string, Rgb][] = [
+        ['panel-solid', surf['panel-solid']],
+        ['panel', surf.panel],
+        ['glass', surf.glass],
+        // the usual 94 % panel over a white wall, which is what --elev-fill is: the 55 % glass failed 4.5:1 there on the dark themes
+        [
+          'panel over white',
+          blend(color(t, '--panel-rgb'), Math.min(1, 0.94 * num(t, '--panel-k')), white),
+        ],
+      ];
+      for (const [name, base] of bases) {
+        const fills: [string, Rgb][] = [
+          [`${name} + accent-soft`, blend(color(t, '--accent-rgb'), 0.08, base)],
+          [`${name} + ink .08`, blend(color(t, '--fg-rgb'), 0.08, base)],
+          [`${name}`, base],
+        ];
+        for (const [label, fill] of fills)
+          for (const fg of ['--text', '--text-2', '--text-dim', '--accent']) {
+            const r = contrast(color(t, fg), fill);
+            if (r < min) fails.push(`${fg} on ${label}: ${r.toFixed(2)} < ${min}`);
+          }
+      }
+      assert.deepEqual(fails, [], `${id}/${status}`);
+    });
+  }
+
 test('the high contrast theme reaches AAA (7:1) for its text', () => {
   const t = effective('contrast', 'standard');
   const surf = surfaces(t);
@@ -439,6 +475,7 @@ test('Eco, the screensaver and reduced motion zero every duration; Eco and reduc
   );
   assert.equal(design('html[data-lite]').get('--elev-blur'), 'none');
   assert.equal(design('html[data-lite]').get('--elev-fill'), 'var(--panel-solid)');
+  assert.match(DESIGN_CSS, /--elev-fill:\s*var\(--panel\);/); // never the see-through glass again: text on it is not readable over a white wall
   assert.match(
     DESIGN_CSS,
     /prefers-reduced-transparency: reduce\)\s*\{\s*:root\s*\{\s*--elev-blur: none/,

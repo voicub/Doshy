@@ -281,7 +281,7 @@ export function liveSummary(sky: Pick<SkyState, 'source' | 'weather' | 'moonSour
       ? 'a weather you picked'
       : sky.weather.entity
         ? `the weather from "${entityLabel(sky.weather.entity)}"`
-        : 'no weather entity found (clear sky)';
+        : 'no weather found in Home Assistant (clear sky)';
   const moon =
     sky.moonSource === 'ha' ? 'the moon from Home Assistant' : 'the moon worked out from the date';
   return `${sun}, ${weather}, ${moon}`;

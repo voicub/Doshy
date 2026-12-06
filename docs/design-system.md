@@ -1,6 +1,6 @@
 # Design system
 
-Status: **phases 0, 2 and 4 are built** (phase 4: the Notices tray, [notices.md](notices.md)) (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
+Status: **phases 0, 2, 4 and 7 are built** (phase 7: Settings and the panel states, [settings.md](settings.md); phase 4: the Notices tray, [notices.md](notices.md)) (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
 
 ## What exists and stays
 
@@ -61,7 +61,7 @@ Density follows the pointer, not the screen size: a 1280x800 touch panel gets 44
 | `--elev-1` | hairline `--border` plus `--shade-35` | resting widgets |
 | `--elev-2` | hairline plus `--shade-50`, 24px blur | panels, sheets |
 | `--elev-3` | `--border-strong` plus `--shade-60`, 48px blur | modals, the palette (with `--scrim` behind) |
-| `--elev-fill` / `--elev-blur` | `--glass` / `blur(var(--blur)) saturate(120%)` | the fill and backdrop filter of a floating panel; **Eco and `prefers-reduced-transparency` swap them for `--panel-solid` and `none`** (the rule of small-screens.md, made structural) |
+| `--elev-fill` / `--elev-blur` | `--panel` (94 %; the 55 % `--glass` failed 4.5:1 for text over a white wall on the dark themes) / `blur(var(--blur)) saturate(120%)` | the fill and backdrop filter of a floating panel; **Eco and `prefers-reduced-transparency` swap them for `--panel-solid` and `none`** (the rule of small-screens.md, made structural) |
 | `--dur-1` / `--dur-2` / `--dur-3` | 120 / 200 / 320 ms | press and hover / panel and chip / sheet and mode change |
 | `--ease-out` | `cubic-bezier(.2, .8, .2, 1)` | everything that enters |
 | `--ease-in` | `cubic-bezier(.4, 0, 1, 1)` | everything that leaves (shorter: `--dur-1`) |
@@ -88,6 +88,9 @@ Each is a presentation component in `src/core/components/ui` (shared) or its fea
 | **Skeleton** | lines, block, circle | Built: `skeleton.tsx` | one status region with a name (`label`), `aria-busy`, bars `aria-hidden`; fill is `rgb(var(--fg-rgb) / .08)` so it shows on dark and light themes; opacity pulse only, **off on Eco**, and the global reduced-motion rule stops it |
 | **EmptyState** | with or without icon and action | Built: `empty-state.tsx` | icon, `title`, one sentence of cause (`text`), one primary `action` node |
 | **ErrorState** | with Retry, with Details | Built: `error-state.tsx` | `role="alert"`; `title`, `text` (plain language, written by the caller), `still` (what still works), `onRetry` and `retryLabel`, `details` (the raw runtime message, under a closed "Details" disclosure). **Never pass `error.message` as `text`.** The Retry button is `.btn.primary` at `--hit` |
+| **PanelState** | loading, error, empty, body | Built (phase 7): `panel-state.tsx` | the body of every panel in one of four states, in this order: `loading` (a named Skeleton), `error` (ErrorState with Retry; the sentence is `errorText` or `plainError(error)`, the raw message only under Details), `empty` (EmptyState), else the children. Every panel that fetches or lists wraps its body in it: [ux-states-audit.md](ux-states-audit.md) |
+| **PanelLoading** | left, right | Built (phase 7): `panel-loading.tsx` | the frame and a Skeleton a lazily loaded panel shows in its place while its code downloads (`lazyPanel` in `src/app/_shell/lazy-panels.tsx`); same place as the real panel, so nothing jumps |
+| **Settings** | two panes, one pane | Built (phase 7): `src/app/_shell/settings-panel.tsx` | the one list of every setting, a modal dialog: [settings.md](settings.md) |
 | **Button** | primary (accent fill), secondary (border), ghost, danger, icon, icon with label | Exists: `.btn`, `.icon-btn` in `src/app/globals.css` | min height `--hit` (the old `.btn` is 32px fixed and 10.5px type: migrate it with the type tokens); label always visible in nav surfaces; loading shows a spinner and keeps width |
 | **Chip** | status (dot plus text), filter (toggle), count | Exists, several copies | never the only carrier of a state: colour plus shape or text |
 | **Segmented** | 2 to 5 options | Exists: `segmented.tsx` | one control for "choose one": replaces the Layer and Show rows and the Eco to Ultra choice |

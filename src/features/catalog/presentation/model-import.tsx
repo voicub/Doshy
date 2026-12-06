@@ -1,4 +1,5 @@
 'use client';
+import { keepProblem } from '@/features/catalog/application/model-problem.utils';
 import { LockSimpleIcon, LockSimpleOpenIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { creditLine, PH_CREDIT, type PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
@@ -18,7 +19,6 @@ import {
   type CustomPiece,
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
-import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
@@ -182,7 +182,7 @@ export default function ModelImport({
         name,
       );
     } catch (e) {
-      return m.setErr(`Could not keep the model: ${errorMessage(e)}`);
+      return m.setErr(keepProblem(e));
     }
     getInjection<IModelTemplates>(MODELS_TYPES.ModelTemplates).prime(id, src.tpl);
     m.own.current = null;

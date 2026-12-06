@@ -12,6 +12,7 @@ import {
   type TestHomeInput,
   type TestResult,
 } from '@/features/homes/domain/homes.model';
+import { HomesError } from '@/features/homes/domain/homes.errors';
 import { HOMES_TYPES } from '@/features/homes/domain/homes.types';
 import { useActivePlan, reloadPlans } from '@/features/plans/application/active-plan.store';
 import { useHomeId } from './use-home-id';
@@ -69,7 +70,7 @@ const createStore = (client: IHomesClient) =>
           .list()
           .then((a) => set({ ...a, loaded: true, error: null }))
           .catch((e: unknown) =>
-            set({ error: e instanceof Error ? e.message : 'The homes could not be read.' }),
+            set({ error: e instanceof HomesError ? e.message : 'The homes could not be read.' }),
           )
           .finally(() => {
             loading = null;

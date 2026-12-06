@@ -8,6 +8,7 @@ import { scanKeyOf, useRoutines } from '@/features/routines/application/routines
 import { agoWords } from '@/features/routines/domain/routines-words.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import { RoutineCard } from './routine-card';
 import '@/features/automations/presentation/automation.css';
 import './routines.css';
@@ -100,22 +101,28 @@ export function RoutinesPanel({ onClose }: { onClose: () => void }) {
             <ArrowsClockwiseIcon size={14} aria-hidden /> Scan again
           </button>
         </div>
-        {error && (
-          <p className="field-note warn" role="alert">
-            {plainError(error)}
-          </p>
-        )}
+        <PanelState
+          loading={scanning && shown.length === 0}
+          label="Reading your home's history"
+          error={!scanning && status === 'error' ? error || true : null}
+          errorTitle="Could not read your home's history"
+          errorText={plainError(error)}
+          still="Your scenes and automations still work."
+          onRetry={() => void scan(true)}
+          empty={!scanning && !error && status === 'ready' && shown.length === 0}
+          emptyTitle="No routines found"
+          emptyText="Doshy needs a habit it has seen at about the same time on most days. Check again in a week or so."
+          emptyAction={
+            <button type="button" className="btn" onClick={() => void scan(true)}>
+              <ArrowsClockwiseIcon size={14} aria-hidden /> Scan again
+            </button>
+          }
+        />
         {notes.map((n) => (
           <p key={n} className="field-note">
             {n}
           </p>
         ))}
-        {!scanning && !error && status === 'ready' && shown.length === 0 && (
-          <p className="field-note">
-            No routines found right now. Doshy needs a habit it has seen at about the same time on
-            most days or nights; check again after a week or so.
-          </p>
-        )}
         <ul className="rt-list">
           {shown.map((s) =>
             recent[s.id] ? (
@@ -163,7 +170,7 @@ export function RoutinesPanel({ onClose }: { onClose: () => void }) {
             type="button"
             className="rt-link"
             onClick={bringBackAll}
-          >{`Show the ${hiddenCount} idea${hiddenCount === 1 ? '' : 's'} I hid`}</button>
+          >{`Show the ${hiddenCount} suggestion${hiddenCount === 1 ? '' : 's'} you hid`}</button>
         )}
       </div>
     </HudPanel>

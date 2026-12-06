@@ -2,6 +2,7 @@
 // goes through haFetch (so it reaches the home on screen) and fails with one plain sentence. The rules a body must meet are src/features/map/domain/map-zones.utils.ts, the same ones the server applies.
 import { injectable } from 'inversify';
 import { isRecord } from '@/core/utils/guards.utils';
+import { MapClientError } from '@/features/map/domain/map.errors';
 import type {
   IMapRepository,
   LayerInfo,
@@ -29,7 +30,13 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
 
 async function call(method: Method, url: string, body?: unknown): Promise<Record<string, unknown>> {
-  if (method !== 'GET') assertLive();
+  if (method !== 'GET') {
+    try {
+      assertLive();
+    } catch (e) {
+      throw new MapClientError(e instanceof Error ? e.message : UNREACHABLE); // the replay and guest sentences are ours
+    }
+  }
   let res: Response;
   try {
     res = await haFetch(url, {
@@ -40,16 +47,16 @@ async function call(method: Method, url: string, body?: unknown): Promise<Record
         : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     });
   } catch {
-    throw new Error(UNREACHABLE);
+    throw new MapClientError(UNREACHABLE);
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok)
-    throw new Error(
+    throw new MapClientError(
       isRecord(json) && typeof json.error === 'string' && json.error
         ? json.error
         : `Home Assistant did not accept that (error ${res.status}).`,
     );
-  if (!isRecord(json)) throw new Error(UNEXPECTED);
+  if (!isRecord(json)) throw new MapClientError(UNEXPECTED);
   return json;
 }
 
@@ -59,16 +66,16 @@ const editError = (j: Record<string, unknown>) =>
 
 /** Check a body with the shared rules, so a mistake is told in words before anything is sent. */
 function checked<T>(r: Checked<T>): T {
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new MapClientError(r.error);
   return r.value;
 }
 
 function zoneOf(j: Record<string, unknown>): ZoneRow {
-  if (!isRecord(j.zone)) throw new Error(UNEXPECTED);
+  if (!isRecord(j.zone)) throw new MapClientError(UNEXPECTED);
   return j.zone as ZoneRow;
 }
 function personOf(j: Record<string, unknown>): PersonRow {
-  if (!isRecord(j.person)) throw new Error(UNEXPECTED);
+  if (!isRecord(j.person)) throw new MapClientError(UNEXPECTED);
   return j.person as PersonRow;
 }
 

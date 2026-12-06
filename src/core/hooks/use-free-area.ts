@@ -5,6 +5,7 @@ import {
   freeArea,
   mergeInsets,
   NO_INSETS,
+  sameInsets,
   type Box,
   type Insets,
 } from '@/core/lib/view-inset.utils';
@@ -35,7 +36,11 @@ export function useBarInsets(): Insets {
   const [bars, setBars] = useState<Insets>(NO_INSETS);
   useEffect(() => {
     if (vp === 'regular') return void setBars(NO_INSETS);
-    const measure = () => setBars(barInsets());
+    const measure = () =>
+      setBars((prev) => {
+        const next = barInsets();
+        return sameInsets(prev, next) ? prev : next; // the <html> style changes for other reasons too: keep the identity so the canvas does not redraw
+      });
     measure();
     const mo = new MutationObserver(measure);
     mo.observe(document.documentElement, {

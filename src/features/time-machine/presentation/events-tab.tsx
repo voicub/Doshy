@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import Segmented from '@/core/components/ui/segmented';
 import { useStore } from '@/features/plans/application/plans.store';
 import EmptyState from '@/core/components/ui/empty-state';
+import Skeleton from '@/core/components/ui/skeleton';
 import ErrorState from '@/core/components/ui/error-state';
 import { plainError } from '@/core/utils/plain-error.utils';
 import { useReplay } from '@/features/replay/application/replay.store';
@@ -111,15 +112,11 @@ export default function EventsTab({ onJumped }: { onJumped?: () => void }) {
           </button>
         ))}
       </div>
-      {feed.status === 'loading' && (
-        <p className="ev-msg" role="status">
-          Loading events...
-        </p>
-      )}
+      {feed.status === 'loading' && <Skeleton label="Loading events" lines={5} />}
       {feed.status === 'error' && (
         <ErrorState
           title="Could not load the events"
-          text={plainError(feed.error)}
+          text={plainError(feed.error, 'Doshy could not read the events.')}
           still="The house and the rest of the panels keep working."
           onRetry={feed.retry}
           details={feed.error ?? undefined}

@@ -70,7 +70,8 @@
 /* ---------- derived from theme colours: the same selector as the derived block of theme-tokens.css ---------- */
 :root,
 [data-theme] {
-  --elev-fill: var(--glass);
+  /* 94 %: text on a floating widget stays readable over a white wall (the 55 % --glass was 3.9:1 on Neon; test/app/theme-tokens.test.ts) */
+  --elev-fill: var(--panel);
   --elev-1: 0 0 0 1px var(--border), 0 2px 8px var(--shade-35); /* resting widgets */
   --elev-2: 0 0 0 1px var(--border), 0 8px 24px var(--shade-50); /* panels, sheets */
   --elev-3:

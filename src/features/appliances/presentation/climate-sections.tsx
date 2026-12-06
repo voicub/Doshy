@@ -77,7 +77,7 @@ export function RoomsSection({
 }) {
   return (
     <div className="cl-sec">
-      <MonoLabel>Rooms vs target, last 6 h</MonoLabel>
+      <MonoLabel>Rooms against the target, last 6 hours</MonoLabel>
       <ul className="cl-rooms">
         {rooms.map((r) => {
           const d = r.value - target;

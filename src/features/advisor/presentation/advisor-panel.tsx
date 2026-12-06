@@ -19,6 +19,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { useQuality } from '@/core/lib/quality.store';
 import AdvisorCard from './advisor-card';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import './advisor.css';
 
 const PRICE_LABEL: Record<(typeof PRICE_SOURCES)[number], string> = {
@@ -482,10 +483,11 @@ export default function AdvisorPanel({ onClose }: { onClose: () => void }) {
       setMsg('Saved.');
       setSetup(false);
     } catch (e) {
-      setMsg(errorMessage(e));
+      setMsg(plainError(errorMessage(e), 'Could not save. Try again.'));
     }
   };
   const advice = result?.advice ?? [];
+  const unset = loaded && !isConfigured(settings);
   return (
     <HudPanel
       title="Advisor"
@@ -511,17 +513,34 @@ export default function AdvisorPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         {eco && <p className="field-note">Eco: updates only when you press Refresh.</p>}
-        {error && (
+        {error && result && (
           <p className="field-note warn" role="alert">
-            {plainError(error)}
-            {result ? ' Showing the last result.' : ''}
+            {plainError(error, 'The advisor could not refresh.')} Showing the last result.
           </p>
         )}
-        {result && advice.length === 0 && (
-          <p className="adv-none" role="status">
-            Nothing worth changing right now.
-          </p>
-        )}
+        <PanelState
+          loading={busy && !result}
+          label="Working out ideas"
+          error={error && !result ? error : null}
+          errorTitle="Could not work out ideas"
+          errorText={plainError(error, 'The advisor could not work out its ideas.')}
+          still="Your devices and scenes still work."
+          onRetry={() => void refresh()}
+          empty={(!!result && advice.length === 0) || (unset && !result && !busy)}
+          emptyTitle={unset ? 'Not set up yet' : 'Nothing to change'}
+          emptyText={
+            unset
+              ? 'Choose where prices and solar data come from, under Sources and preferences.'
+              : 'Nothing worth changing right now.'
+          }
+          emptyAction={
+            unset ? (
+              <button className="btn" type="button" onClick={() => setSetup(true)}>
+                Open sources and preferences
+              </button>
+            ) : undefined
+          }
+        />
         {advice.map((a) => (
           <AdvisorCard key={a.id} advice={a} />
         ))}

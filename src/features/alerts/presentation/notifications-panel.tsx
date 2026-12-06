@@ -4,6 +4,7 @@ import { attentionItems, relativeTime } from '@/features/alerts/domain/notificat
 import type { Notification } from '@/features/alerts/domain/notification.model';
 import type { Block, Inline } from '@/core/utils/safe-markdown.utils';
 import { parseMarkdown } from '@/core/utils/safe-markdown.utils';
+import PanelState from '@/core/components/ui/panel-state';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useInbox } from '@/features/alerts/application/inbox.store';
 
@@ -87,18 +88,26 @@ export default function NotificationsPanel() {
           {error}
         </p>
       )}
-      {unavailable && (
+      {unavailable && loaded && (
         <p className="nt-note" role="status">
-          {loaded
-            ? 'Could not refresh. Showing the last list.'
-            : 'Notifications are not available right now.'}
+          Could not refresh. Showing the last list.{' '}
+          <button className="nt-btn" onClick={() => void useInbox.getState().refresh(true)}>
+            Try again
+          </button>
         </p>
       )}
-      {!unavailable && loaded && notifications.length === 0 && (
-        <p className="nt-empty">
-          Nothing needs your attention. New notifications from Home Assistant show up here.
-        </p>
-      )}
+      <PanelState
+        loading={!loaded && !unavailable}
+        label="Loading notifications"
+        error={unavailable && !loaded}
+        errorTitle="Could not load notifications"
+        errorText="Home Assistant did not give the notifications."
+        still="Sensors that need a look still show below."
+        onRetry={() => void useInbox.getState().refresh(true)}
+        empty={!unavailable && loaded && notifications.length === 0}
+        emptyTitle="No notifications"
+        emptyText="Nothing needs your attention. New notifications from Home Assistant show up here."
+      />
       {notifications.length > 0 && (
         <>
           <div className="nt-bar">

@@ -1,5 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
+import PanelState from '@/core/components/ui/panel-state';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useTwin } from '@/features/twin-sync/application/twin.store';
 import type {
   Category,
@@ -58,16 +60,18 @@ export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpen
       })).filter((g) => g.list.length),
     [report],
   );
-  if (status === 'error' && !report)
+  if (!report)
     return (
-      <p className="field-note warn" role="alert">
-        {error ?? 'Home Assistant could not be read.'}{' '}
-        <button className="btn" onClick={() => void load(true)}>
-          Try again
-        </button>
-      </p>
+      <PanelState
+        loading={status !== 'error'}
+        label="Reading Home Assistant"
+        error={status === 'error' ? error || true : null}
+        errorTitle="Could not read Home Assistant"
+        errorText={plainError(error, 'Home Assistant could not be read.')}
+        still="Your plan and furniture still work."
+        onRetry={() => void load(true)}
+      />
     );
-  if (!report) return <p className="field-note">Reading Home Assistant...</p>;
   const { health } = report;
   return (
     <>
@@ -113,7 +117,7 @@ export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpen
           Check again
         </button>
         <button className="btn" onClick={onOpenHealth}>
-          Unusual behaviour: Home health
+          Open Home health
         </button>
       </div>
       {grouped.length === 0 && health.score !== null && (
@@ -150,7 +154,7 @@ export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpen
                 )
               }
             >
-              Snooze all 7 days
+              Snooze all for 7 days
             </button>
             <ul className="tw-list">
               {g.list.map((f) => (

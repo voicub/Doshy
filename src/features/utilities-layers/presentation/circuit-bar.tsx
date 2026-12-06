@@ -87,7 +87,7 @@ export default function CircuitBar() {
                 useInfraUi.getState().set({ circuit: null });
               }}
             >
-              Delete circuit
+              Remove circuit
             </button>
           </>
         )}

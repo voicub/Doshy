@@ -5,6 +5,7 @@ import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { useVp } from '@/core/hooks/use-vp';
 import useReportInset from '@/core/hooks/use-report-inset';
+import useFocusTrap from '@/core/hooks/use-focus-trap';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import useSwipeClose from '@/core/hooks/use-swipe-close';
 import { ToolsGrid } from './tools-grid';
@@ -24,6 +25,7 @@ export default function ToolsSheet() {
   useReportInset(root, compact);
 
   useRestoreFocus();
+  useFocusTrap(root); // a scrim covers the screen behind the sheet: Tab stays inside it
   useEffect(() => {
     // a keyboard has the search box; a finger does not need the on-screen keyboard to pop up over the grid
     const fine = !document.documentElement.matches('[data-coarse="1"]');

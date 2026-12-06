@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import type { TrayNotice } from '@/core/components/ui/notice-tray.model';
 import { useGraphicsTrayNotice } from '@/core/components/ui/use-graphics-notice';
-import { openDisplaySettings } from '@/core/lib/display-ui.utils';
+import { openSettings } from '@/core/lib/settings-ui.utils';
 import { useAdvisorNotice } from '@/features/advisor/presentation/use-advisor-notice';
 import { useAlertNotices } from '@/features/alerts/presentation/use-alert-notices';
 import { useInboxNotice } from '@/features/alerts/presentation/use-inbox-notice';
@@ -20,7 +20,7 @@ import { useFirstRunNotice } from './use-first-run-notice';
 
 /**
  * Every source of the Notices tray in one list, unranked (src/core/utils/notice-queue.utils.ts does the ranking). One hook per source: a source owns its own state and words,
- * the tray only sees `TrayNotice`s. `openTool` opens a tool of the Tools registry by id; `openGraphics` the Graphics panel.
+ * the tray only sees `TrayNotice`s. `openTool` opens a tool of the Tools registry by id; `openGraphics` the Graphics section of Settings.
  */
 export function useTrayNotices(
   openTool: (id: string) => void,
@@ -38,7 +38,7 @@ export function useTrayNotices(
   const health = useHealthNotice();
   const twin = useTwinNotice();
   const advisor = useAdvisorNotice();
-  const firstRun = useFirstRunNotice(openTool, openDisplaySettings);
+  const firstRun = useFirstRunNotice(openTool, () => openSettings('appearance'));
   const reached = useStore(anyState);
   return useMemo(() => {
     // before Home Assistant was ever reached the first step of the checklist says why: the connection notice would only repeat it

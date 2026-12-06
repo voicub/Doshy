@@ -14,6 +14,8 @@ import { useStore } from '@/features/plans/application/plans.store';
 import ClimateDial from './climate-dial';
 import { ChipSection, OutsideSection, RoomsSection } from './climate-sections';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import { getInjection } from '@/core/di/container';
 import '@/features/devices/domain/devices.module';
 import type { IDeviceActionsService } from '@/features/devices/domain/device-actions.service.interface';
@@ -35,6 +37,7 @@ export default function ClimatePanel({
   entity?: string;
 }) {
   const states = useStore((s) => s.states);
+  const ha = useHaStatus();
   const plan = useStore((s) => s.plan);
   const { areas, entityArea } = useAreas();
   const ids = useMemo(() => climateIds(states), [states]);
@@ -126,78 +129,84 @@ export default function ClimatePanel({
             ))}
           </div>
         )}
-        {!st || !info ? (
-          <p className="empty">
-            {ids.length === 0 && Object.keys(states).length
-              ? 'No thermostat in Home Assistant.'
-              : 'Waiting for Home Assistant.'}
-          </p>
-        ) : (
-          <>
-            {ids.length === 1 && (
-              <div aria-hidden>
-                <DeviceGlyph entity={id} size={20} />
-              </div>
-            )}
-            <ClimateDial
-              name={info.name}
-              current={info.current}
-              action={info.action}
-              target={target}
-              min={min}
-              max={max}
-              step={step}
-              isOff={st.state === 'off'}
-              onCommit={commit}
-            />
-            <p className="field-note" role="status">
-              {error ? (
-                <span className="warn">{error}</span>
-              ) : draft != null ? (
-                'Applying...'
-              ) : (
-                `Range ${min} to ${max} C. Arrow keys ${step} C, Shift 0.5 C.`
+        <PanelState
+          loading={!st && ha.loading}
+          label="Loading the thermostat"
+          error={!st ? ha.error : null}
+          errorTitle="Could not load the thermostat"
+          onRetry={ha.retry}
+          still="Your plan and other devices still work."
+          empty={!st || !info}
+          emptyTitle="No thermostat found"
+          emptyText="Home Assistant has no thermostat. Add one there and it shows up here."
+        >
+          {st && info && (
+            <>
+              {ids.length === 1 && (
+                <div aria-hidden>
+                  <DeviceGlyph entity={id} size={20} />
+                </div>
               )}
-            </p>
-
-            {hvacModes.length > 0 && (
-              <ChipSection
-                title="Mode"
-                ariaLabel="HVAC mode"
-                modes={hvacModes}
-                isOn={(m) => st.state === m}
-                onPick={async (m) =>
-                  (await send({
-                    domain: 'climate',
-                    service: 'set_hvac_mode',
-                    entity_id: st.entity_id,
-                    data: { hvac_mode: m },
-                  })) && actions().patchState(st.entity_id, {}, m)
-                }
+              <ClimateDial
+                name={info.name}
+                current={info.current}
+                action={info.action}
+                target={target}
+                min={min}
+                max={max}
+                step={step}
+                isOff={st.state === 'off'}
+                onCommit={commit}
               />
-            )}
-            {presets.length > 0 && (
-              <ChipSection
-                title="Preset"
-                ariaLabel="Preset"
-                modes={presets}
-                isOn={(m) => (a?.preset_mode ?? 'none') === m}
-                onPick={async (m) =>
-                  (await send({
-                    domain: 'climate',
-                    service: 'set_preset_mode',
-                    entity_id: st.entity_id,
-                    data: { preset_mode: m },
-                  })) && actions().patchState(st.entity_id, { preset_mode: m })
-                }
-              />
-            )}
+              <p className="field-note" role="status">
+                {error ? (
+                  <span className="warn">{error}</span>
+                ) : draft != null ? (
+                  'Applying...'
+                ) : (
+                  `Range ${min} to ${max} C. Arrow keys ${step} C, Shift 0.5 C.`
+                )}
+              </p>
 
-            <OutsideSection weather={wx} indoorHumidity={a?.current_humidity} />
+              {hvacModes.length > 0 && (
+                <ChipSection
+                  title="Mode"
+                  ariaLabel="Heating and cooling mode"
+                  modes={hvacModes}
+                  isOn={(m) => st.state === m}
+                  onPick={async (m) =>
+                    (await send({
+                      domain: 'climate',
+                      service: 'set_hvac_mode',
+                      entity_id: st.entity_id,
+                      data: { hvac_mode: m },
+                    })) && actions().patchState(st.entity_id, {}, m)
+                  }
+                />
+              )}
+              {presets.length > 0 && (
+                <ChipSection
+                  title="Preset"
+                  ariaLabel="Preset"
+                  modes={presets}
+                  isOn={(m) => (a?.preset_mode ?? 'none') === m}
+                  onPick={async (m) =>
+                    (await send({
+                      domain: 'climate',
+                      service: 'set_preset_mode',
+                      entity_id: st.entity_id,
+                      data: { preset_mode: m },
+                    })) && actions().patchState(st.entity_id, { preset_mode: m })
+                  }
+                />
+              )}
 
-            {rooms.length > 0 && <RoomsSection rooms={rooms} target={target} trends={trends} />}
-          </>
-        )}
+              <OutsideSection weather={wx} indoorHumidity={a?.current_humidity} />
+
+              {rooms.length > 0 && <RoomsSection rooms={rooms} target={target} trends={trends} />}
+            </>
+          )}
+        </PanelState>
       </div>
     </HudPanel>
   );

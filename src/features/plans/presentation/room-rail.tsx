@@ -38,7 +38,7 @@ function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }:
   const occTip =
     occ == null || l?.presenceSince === undefined
       ? ''
-      : `${occ ? 'OCCUPIED' : 'EMPTY'} ${sinceLabel(l.presenceSince, Date.now())}`;
+      : `${occ ? 'Occupied' : 'Empty'} ${sinceLabel(l.presenceSince, Date.now())}`;
   const watts = l?.powerW;
   const liveLabel = [
     l?.temp ? fmtTemp(l.temp) : '',
@@ -133,6 +133,9 @@ export default function RoomRail({
         <span>Rooms</span>
         <b>{String(rooms.length).padStart(2, '0')}</b>
       </MonoLabel>
+      {!loading && rooms.length === 0 && (
+        <p className="hint">No rooms yet. Draw walls in Plan and the rooms appear here.</p>
+      )}
       {loading
         ? Array.from({ length: Math.min(Math.max(rooms.length, 3), 7) }, (_, i) => (
             <div key={i} className="sk" style={{ animationDelay: `${i * 90}ms` }} />
@@ -151,7 +154,7 @@ export default function RoomRail({
                 title={`Show ${lv.name}`}
               >
                 <span>{lv.name}</span>
-                <small>{`${lv.elevation >= 0 ? '+' : '-'}${Math.abs(lv.elevation).toFixed(2)} M`}</small>
+                <small>{`${lv.elevation >= 0 ? '+' : '-'}${Math.abs(lv.elevation).toFixed(2)} m`}</small>
               </button>
             ) : null;
             const item = (

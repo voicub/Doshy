@@ -21,7 +21,7 @@
   gap: 7px;
   padding: 0 12px;
   border-left: 1px solid var(--accent-line);
-  font: 500 10.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
@@ -45,7 +45,7 @@
   max-width: clamp(300px, calc(100vw - 900px), 720px);
   margin: 0;
   padding: 7px 14px;
-  font: 500 10.5px/1.5 var(--mono);
+  font: 500 var(--fs-xs)/1.5 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -58,7 +58,7 @@
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
   background: rgb(var(--panel-rgb) / calc(0.8 * var(--panel-k)));
-  font: 500 10px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.08em;
   color: var(--text);
   white-space: nowrap;
@@ -83,7 +83,7 @@
   border-radius: 999px;
   background: rgb(var(--panel-rgb) / calc(0.5 * var(--panel-k)));
   color: var(--lg-9ab0bc);
-  font: 500 10px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;

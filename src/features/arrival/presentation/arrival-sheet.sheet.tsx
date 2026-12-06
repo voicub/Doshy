@@ -23,6 +23,9 @@ import {
 } from '@/features/automations/domain/automations.utils';
 import { automationChoices } from '@/features/automations/domain/automation-choices.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/automations/domain/automations.module';
@@ -81,6 +84,8 @@ export default function ArrivalSheet() {
   const [draft, setDraft] = useState(() => blank(initialKind, plan));
   const [notify, setNotify] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const ha = useHaStatus();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -123,7 +128,15 @@ export default function ArrivalSheet() {
   useRestoreFocus();
   useEffect(() => {
     dialog.current?.showModal();
+    const unsubscribe = onHomeChange(close);
+    return () => {
+      unsubscribe();
+      useArrivalPreview.getState().stop();
+    };
+  }, [close]);
+  useEffect(() => {
     let alive = true;
+    setLoadError(null);
     void client.loadAutomations().then(
       (data) => {
         if (alive) setNotify(data.notify);
@@ -132,13 +145,10 @@ export default function ArrivalSheet() {
         if (alive) setLoadError(errorMessage(e));
       },
     );
-    const unsubscribe = onHomeChange(close);
     return () => {
       alive = false;
-      unsubscribe();
-      useArrivalPreview.getState().stop();
     };
-  }, [close]);
+  }, [attempt]);
 
   const change = (next: Choreography) => {
     preview.stop();
@@ -155,10 +165,12 @@ export default function ArrivalSheet() {
     setError(null);
     try {
       await client.createAutomation(checked.recipe);
-      setMessage('Created in Home Assistant. It works even with this browser closed.');
+      setMessage('Added to Home Assistant. It works even with this browser closed.');
       setConfirming(false);
     } catch (e) {
-      setError(errorMessage(e));
+      setError(
+        plainError(errorMessage(e), 'Home Assistant could not save the automation. Try again.'),
+      );
       setConfirming(false);
     } finally {
       setBusy(false);
@@ -195,12 +207,12 @@ export default function ArrivalSheet() {
             · model only, controls off
           </p>
           <button autoFocus type="button" className="btn primary" onClick={preview.stop}>
-            Stop preview / Back to editor
+            Stop preview and go back
           </button>
         </div>
       ) : (
         <>
-          <div className="seg am-tabs" role="group" aria-label="Choreography kind">
+          <div className="seg am-tabs" role="group" aria-label="Kind of sequence">
             {(['arrival', 'departure'] as const).map((kind) => (
               <button
                 type="button"
@@ -214,7 +226,7 @@ export default function ArrivalSheet() {
             ))}
           </div>
           <div className="am-body ar-body" inert={busy}>
-            <section className="ar-saved" aria-label="Saved choreographies">
+            <section className="ar-saved" aria-label="Saved sequences">
               <span className="label">
                 Saved in this plan ({saved.length}/{MAX_CHOREOGRAPHIES})
               </span>
@@ -243,18 +255,18 @@ export default function ArrivalSheet() {
                   <button
                     type="button"
                     className="btn danger"
-                    aria-label={`Delete ${c.name}`}
+                    aria-label={`Remove ${c.name}`}
                     onClick={() => setDeleting(c.id)}
                   >
-                    Delete
+                    Remove
                   </button>
                 </div>
               ))}
               {deleting && (
                 <div className="am-confirm" role="alert">
                   <p>
-                    Delete this saved choreography? This is undoable. An automation already created
-                    in Home Assistant stays there.
+                    Remove this saved sequence? You can undo it. An automation already created in
+                    Home Assistant stays there.
                   </p>
                   <div className="am-actions">
                     <button
@@ -267,7 +279,7 @@ export default function ArrivalSheet() {
                         setDeleting(null);
                       }}
                     >
-                      Delete saved choreography
+                      Remove saved sequence
                     </button>
                     <button type="button" className="btn" onClick={() => setDeleting(null)}>
                       Keep it
@@ -329,11 +341,18 @@ export default function ArrivalSheet() {
                   </button>
                 ))}
               </div>
-              {!people.length && (
-                <p className="field-note warn">
-                  Add people in Home Assistant Settings &gt; People before creating an automation.
-                </p>
-              )}
+              <PanelState
+                loading={!people.length && ha.loading}
+                label="Loading people"
+                lines={2}
+                error={!people.length ? ha.error : null}
+                errorTitle="Could not load people"
+                onRetry={ha.retry}
+                still="You can still save this plan draft."
+                empty={!people.length}
+                emptyTitle="No people yet"
+                emptyText="Add people in Home Assistant under Settings, People before adding an automation."
+              />
             </fieldset>
             {draft.kind === 'arrival' && (
               <fieldset className="ar-group">
@@ -443,16 +462,20 @@ export default function ArrivalSheet() {
             )}
             {!capacity && (
               <p className="field-note warn">
-                This plan already has 12 choreographies. Reopen or delete one before saving another.
+                This plan already has 12 sequences. Open one and remove it before saving another.
               </p>
             )}
             {loadError && (
-              <p className="field-note warn">
-                Notification targets could not be loaded: {loadError}
+              <p className="field-note warn" role="alert">
+                Notification targets could not be loaded.{' '}
+                {plainError(loadError, 'Home Assistant did not answer.')}{' '}
+                <button type="button" className="btn" onClick={() => setAttempt((n) => n + 1)}>
+                  Try again
+                </button>
               </p>
             )}
             <p className="field-note">
-              Save only keeps the plan draft. Create makes a real Home Assistant automation; it runs
+              Save only keeps the plan draft. Add to Home Assistant makes a real automation; it runs
               with no browser open. Never locks, alarms, gates or garage doors.
             </p>
           </div>
@@ -480,7 +503,7 @@ export default function ArrivalSheet() {
                     disabled={busy || !fieldsValid}
                     onClick={() => void create()}
                   >
-                    {busy ? 'Creating...' : 'Yes, create it'}
+                    {busy ? 'Adding...' : 'Yes, add it'}
                   </button>
                   <button
                     type="button"
@@ -524,7 +547,7 @@ export default function ArrivalSheet() {
                     setConfirming(true);
                   }}
                 >
-                  Create in Home Assistant
+                  Add to Home Assistant
                 </button>
                 <button
                   type="button"

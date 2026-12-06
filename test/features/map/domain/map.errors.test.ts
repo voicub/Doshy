@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MapError, NOT_ADMIN, UNREACHABLE, plainError } from '@/features/map/domain/map.errors';
+import {
+  clientMessage,
+  MapClientError,
+  MapError,
+  NOT_ADMIN,
+  UNREACHABLE,
+  plainError,
+} from '@/features/map/domain/map.errors';
 
 const NOT_EDITABLE = 'That zone cannot be edited here.';
 const haFailure = (haCode: string) =>
@@ -43,5 +50,18 @@ describe('plainError', () => {
       message: UNREACHABLE,
     });
     expect(plainError('boom', NOT_EDITABLE)).toMatchObject({ status: 502, message: UNREACHABLE });
+  });
+});
+
+describe('clientMessage', () => {
+  it('shows the sentence of a map request error', () => {
+    expect(clientMessage(new MapClientError('The name needs 1 to 64 characters.'))).toBe(
+      'The name needs 1 to 64 characters.',
+    );
+  });
+
+  it('never shows the text of any other error', () => {
+    expect(clientMessage(new TypeError('fetch failed'))).toBe('That could not be done right now.');
+    expect(clientMessage('boom', 'Try later.')).toBe('Try later.');
   });
 });

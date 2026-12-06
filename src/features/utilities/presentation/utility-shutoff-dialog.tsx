@@ -26,6 +26,8 @@ import {
   SHUTOFF_EVENT,
   useUtilitySafety,
 } from '@/features/utilities/application/utility-safety-ui.store';
+import ErrorState from '@/core/components/ui/error-state';
+import { plainError } from '@/core/utils/plain-error.utils';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import './utility-safety.css';
 
@@ -188,9 +190,14 @@ function ShutoffDialog({ request }: { request: ShutoffRequest }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="utility-warning">
-          {error} Some valves may already have moved; check every state before trying again.
-        </p>
+        <ErrorState
+          className="utility-warning"
+          title="The command did not go through"
+          text={plainError(error, 'The command could not be sent to Home Assistant.')}
+          still="Some valves may already have moved; check every state before trying again."
+          onRetry={canSend && !busy ? () => void confirm() : undefined}
+          details={error}
+        />
       )}
       {sent && <p role="status">{sent}</p>}
       {confirmation && (

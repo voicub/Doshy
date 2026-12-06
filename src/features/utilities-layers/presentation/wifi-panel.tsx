@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import EmptyState from '@/core/components/ui/empty-state';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useInfraUi } from '@/features/utilities-layers/application/infra-ui.store';
@@ -41,10 +42,10 @@ export default function WifiPanel() {
         ))}
       </div>
       {!view.aps.length ? (
-        <p className="ul-note">
-          No access point on the plan. Place a router, mesh node or ceiling access point from the
-          Appliances catalog.
-        </p>
+        <EmptyState
+          title="No access point yet"
+          text="Place a router, mesh node or ceiling access point from the Appliances catalog."
+        />
       ) : (
         <>
           <p className="ul-sum">

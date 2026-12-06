@@ -13,7 +13,9 @@ html:not([data-vp='regular']) .app .hud:is(.drawer, .inspector, .flow-panel, .sh
   box-sizing: border-box;
   left: auto;
   right: env(safe-area-inset-right, 0px);
-  top: var(--strip-h, 44px);
+  top: calc(
+    var(--strip-h, 44px) + var(--alert-h, 0px)
+  ); /* a notice row of the tray sits under the strip: the sheet starts below it */
   bottom: calc(var(--dock-h, 56px) + var(--tools-h, 0px));
   width: min(380px, calc(55 * var(--vw, 1vw)));
   height: auto;
@@ -26,7 +28,7 @@ html:not([data-vp='regular']) .app .hud:is(.drawer, .inspector, .flow-panel, .sh
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: sheet-in-r 0.22s var(--ease);
+  animation: sheet-in-r var(--dur-2) var(--ease);
 }
 @keyframes sheet-in-r {
   from {
@@ -62,7 +64,7 @@ html:not([data-vp='regular'])[data-orient='portrait']
     calc(46 * var(--vh, 1dvh)),
     calc(100 * var(--vh, 1dvh) - var(--strip-h, 44px) - var(--dock-h, 56px) - var(--tools-h, 0px))
   );
-  transition: height 0.2s var(--ease);
+  transition: height var(--dur-2) var(--ease);
   animation-name: sheet-in-b;
 }
 /* half: 60 percent of the free height (what the strip and the bars leave), never lower than peek */

@@ -1,3 +1,4 @@
+import { MapClientError } from '@/features/map/domain/map.errors';
 import { FakeBase } from '@test/support/fake-base';
 import type { IMapRepository, LayerInfo } from '@/features/map/domain/map.repository.interface';
 import {
@@ -51,7 +52,7 @@ export class FakeMapRepository extends FakeBase<keyof IMapRepository> implements
   async createZone(body: unknown): Promise<ZoneRow> {
     await this.enter('createZone', [body]);
     const parsed = parseZoneInput(body, 'create');
-    if (!parsed.ok) throw new Error(parsed.error);
+    if (!parsed.ok) throw new MapClientError(parsed.error);
     const zoneId = `zone_${this.next++}`;
     const row: ZoneRow = { ...parsed.value, entityId: `zone.${zoneId}`, zoneId, editable: true };
     this.zones = [...this.zones, row];
@@ -61,10 +62,10 @@ export class FakeMapRepository extends FakeBase<keyof IMapRepository> implements
   async updateZone(body: unknown): Promise<ZoneRow> {
     await this.enter('updateZone', [body]);
     const parsed = parseZoneInput(body, 'update');
-    if (!parsed.ok) throw new Error(parsed.error);
+    if (!parsed.ok) throw new MapClientError(parsed.error);
     const { zoneId, ...fields } = parsed.value;
     const old = this.zones.find((z) => z.zoneId === zoneId);
-    if (!old) throw new Error(UNKNOWN_ZONE);
+    if (!old) throw new MapClientError(UNKNOWN_ZONE);
     const row = { ...old, ...fields };
     this.zones = this.zones.map((z) => (z === old ? row : z));
     return row;
@@ -73,15 +74,15 @@ export class FakeMapRepository extends FakeBase<keyof IMapRepository> implements
   async deleteZone(zoneId: string): Promise<void> {
     await this.enter('deleteZone', [zoneId]);
     const checked = parseDelete({ zoneId, confirm: true }, 'zone');
-    if (!checked.ok) throw new Error(checked.error);
-    if (!this.zones.some((z) => z.zoneId === zoneId)) throw new Error(UNKNOWN_ZONE);
+    if (!checked.ok) throw new MapClientError(checked.error);
+    if (!this.zones.some((z) => z.zoneId === zoneId)) throw new MapClientError(UNKNOWN_ZONE);
     this.zones = this.zones.filter((z) => z.zoneId !== zoneId);
   }
 
   async createPerson(body: unknown, known: ReadonlySet<string>): Promise<PersonRow> {
     await this.enter('createPerson', [body, known]);
     const parsed = parsePersonInput(body, 'create', known);
-    if (!parsed.ok) throw new Error(parsed.error);
+    if (!parsed.ok) throw new MapClientError(parsed.error);
     const personId = `person_${this.next++}`;
     const row: PersonRow = {
       ...parsed.value,
@@ -96,10 +97,10 @@ export class FakeMapRepository extends FakeBase<keyof IMapRepository> implements
   async updatePerson(body: unknown, known: ReadonlySet<string>): Promise<PersonRow> {
     await this.enter('updatePerson', [body, known]);
     const parsed = parsePersonInput(body, 'update', known);
-    if (!parsed.ok) throw new Error(parsed.error);
+    if (!parsed.ok) throw new MapClientError(parsed.error);
     const { personId, ...fields } = parsed.value;
     const old = this.persons.find((p) => p.personId === personId);
-    if (!old) throw new Error(UNKNOWN_PERSON);
+    if (!old) throw new MapClientError(UNKNOWN_PERSON);
     const row = { ...old, ...fields };
     this.persons = this.persons.map((p) => (p === old ? row : p));
     return row;
@@ -108,8 +109,9 @@ export class FakeMapRepository extends FakeBase<keyof IMapRepository> implements
   async deletePerson(personId: string): Promise<void> {
     await this.enter('deletePerson', [personId]);
     const checked = parseDelete({ personId, confirm: true }, 'person');
-    if (!checked.ok) throw new Error(checked.error);
-    if (!this.persons.some((p) => p.personId === personId)) throw new Error(UNKNOWN_PERSON);
+    if (!checked.ok) throw new MapClientError(checked.error);
+    if (!this.persons.some((p) => p.personId === personId))
+      throw new MapClientError(UNKNOWN_PERSON);
     this.persons = this.persons.filter((p) => p.personId !== personId);
   }
 

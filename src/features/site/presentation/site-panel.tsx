@@ -8,6 +8,7 @@ import { creditsOf, enablePatch, siteSummary } from '@/features/site/domain/site
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import SiteAlignControls from './site-align-controls';
 import CityBlock from './site-city-block';
 import { LayersBlock, RadiusBlock } from './site-blocks';
@@ -26,20 +27,23 @@ function Status({ layers, fromCity }: { layers: SiteLayers; fromCity: boolean })
   const refresh = useSiteState((s) => s.refresh);
   return (
     <Block title="Status" name="status">
-      {status === 'error' ? (
-        <p className="sp-status bad" role="alert">
-          {error || 'The surroundings could not be loaded.'}
-        </p>
-      ) : status === 'ready' && data ? (
-        <p className="sp-status" role="status">
-          {siteSummary(data, layers, fromCity)}.
-          <small>Loaded {new Date(data.fetchedAt).toLocaleString()}.</small>
-        </p>
-      ) : (
-        <p className="sp-status" role="status">
-          Loading the surroundings...
-        </p>
-      )}
+      <PanelState
+        loading={status !== 'error' && !(status === 'ready' && data)}
+        error={status === 'error'}
+        errorTitle="The surroundings did not load"
+        errorText={error || 'The surroundings could not be loaded.'}
+        still="Your plan keeps working without them."
+        onRetry={() => void refresh(true)}
+        label="Loading the surroundings"
+        lines={2}
+      >
+        {data && (
+          <p className="sp-status" role="status">
+            {siteSummary(data, layers, fromCity)}.
+            <small>Loaded {new Date(data.fetchedAt).toLocaleString()}.</small>
+          </p>
+        )}
+      </PanelState>
       {status === 'ready' &&
         data?.notes.map((n) => (
           <p key={n} className="field-note">

@@ -132,9 +132,12 @@ export async function readPlanImport(
   return { plan, identity, note };
 }
 
+/** A pieces file that cannot be used; its message is a plain sentence for the person. */
+export class PiecesFileError extends Error {}
+
 /** "Import pieces" in My pieces: takes only the custom pieces out of a plan file. Returns how many were new. */
 export async function readPiecesFile(f: File): Promise<number> {
   const { custom } = JSON.parse(await f.text()) as PlanFile;
-  if (!custom) throw new Error('this file has no custom pieces in it');
+  if (!custom) throw new PiecesFileError('This file has no custom pieces in it.');
   return restore(custom);
 }

@@ -76,6 +76,11 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
   const open = (id: string, button: HTMLElement) =>
     setOpened((o) => (o?.id === id ? null : { id, button }));
   const close = () => setOpened(null);
+  // a row that ran its tool hands focus back to the group button, so a panel the tool opens has an opener to return to
+  const done = () => {
+    opened?.button.focus();
+    close();
+  };
   const group = opened ? RAIL_GROUPS[mode].find((g) => g.id === opened.id) : undefined;
 
   return (
@@ -110,7 +115,7 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
       {opened && group && (
         <RailFlyout anchor={opened.button} vertical={!strip} label={group.label} onClose={close}>
           {registered(group.items.map((i) => i.id)).map((t) => (
-            <FlyoutRow key={t.id} tool={t} onDone={close} />
+            <FlyoutRow key={t.id} tool={t} onDone={done} />
           ))}
         </RailFlyout>
       )}
@@ -119,7 +124,7 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
           {PLAN_MENU.map((section, n) => (
             <div key={n} className="tr-section" role="group">
               {registered(section).map((t) => (
-                <FlyoutRow key={t.id} tool={t} onDone={close} />
+                <FlyoutRow key={t.id} tool={t} onDone={done} />
               ))}
             </div>
           ))}

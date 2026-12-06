@@ -20,11 +20,14 @@ import { homeAltitude } from '@/features/appliances/domain/pressure-prefs.utils'
 import { useSiteState } from '@/features/site/application/site.store';
 import { useDisplay } from '@/core/lib/display.store';
 import Sparkline from '@/core/components/ui/sparkline';
+import PanelState from '@/core/components/ui/panel-state';
 import Segmented from '@/core/components/ui/segmented';
 
 export default function PressureCard({ st }: { st: HAState }) {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const pref = useDisplay((s) => s.pressureUnit);
   const setUnit = useDisplay((s) => s.setPressureUnit);
   const p = usePressurePrefs();
@@ -35,6 +38,7 @@ export default function PressureCard({ st }: { st: HAState }) {
   useEffect(() => {
     const ctl = new AbortController();
     setSamples([]);
+    setLoading(true);
     const load = async () => {
       try {
         const loaded = await loadPressureSamples(st.entity_id, native, 24, 288, ctl.signal);
@@ -43,8 +47,9 @@ export default function PressureCard({ st }: { st: HAState }) {
           setError('');
         }
       } catch {
-        if (!ctl.signal.aborted) setError('Pressure history is not available from Home Assistant.');
+        if (!ctl.signal.aborted) setError('Home Assistant could not give the pressure history.');
       }
+      if (!ctl.signal.aborted) setLoading(false);
     };
     void load();
     const timer = setInterval(() => void load(), 300_000);
@@ -52,7 +57,7 @@ export default function PressureCard({ st }: { st: HAState }) {
       ctl.abort();
       clearInterval(timer);
     };
-  }, [st.entity_id, native]);
+  }, [st.entity_id, native, attempt]);
   const altitude = homeAltitude(p, terrain);
   const corrected =
     p.correct &&
@@ -81,16 +86,30 @@ export default function PressureCard({ st }: { st: HAState }) {
           : 'Three hours of history needed for a tendency.'}
       </p>
       <small>Last 24 h · {unit}</small>
-      <Sparkline
-        width={260}
-        height={44}
-        line={{ t: series.map((s) => s.t), v: series.map((s) => fromHpa(s.hpa, unit)) }}
-      />
-      {error && (
-        <p className="field-note warn" role="status">
-          {error}
-        </p>
-      )}
+      <PanelState
+        loading={loading}
+        label="Loading pressure history"
+        lines={2}
+        error={!!error && series.length === 0}
+        errorTitle="No pressure history"
+        errorText={error}
+        still="The current reading still shows."
+        onRetry={() => setAttempt((n) => n + 1)}
+        empty={series.length === 0}
+        emptyTitle="No history yet"
+        emptyText="Home Assistant has not recorded this sensor yet."
+      >
+        <Sparkline
+          width={260}
+          height={44}
+          line={{ t: series.map((s) => s.t), v: series.map((s) => fromHpa(s.hpa, unit)) }}
+        />
+        {error && (
+          <p className="field-note warn" role="status">
+            {error}
+          </p>
+        )}
+      </PanelState>
     </section>
   );
 }

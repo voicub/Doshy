@@ -128,7 +128,7 @@ export function RoomTiles({
         const tip =
           occ == null || l.presenceSince === undefined
             ? ''
-            : `${occ ? 'OCCUPIED' : 'EMPTY'} ${sinceLabel(l.presenceSince, Date.now())}`;
+            : `${occ ? 'Occupied' : 'Empty'} ${sinceLabel(l.presenceSince, Date.now())}`;
         return (
           <div
             key={r.id}

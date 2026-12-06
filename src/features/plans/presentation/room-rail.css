@@ -159,3 +159,38 @@
     display: none;
   }
 }
+
+/* Room mode on a landscape compact screen: the device sheet docks at the right (380 px) and the rooms column holds the left (about 144 px), so the bar naming the room centres in what lies between them instead of sliding under the sheet and hiding its header.
+   The rooms column already enters any room in one tap, so the bar drops its tag and arrows: the name on one line, the two choices side by side below. */
+html:not([data-vp='regular']):not([data-orient='portrait']) .app:has(.rd-dock) .chrome .room-bar {
+  left: calc(144px + (100% - 532px) / 2);
+  max-width: calc(100% - 532px);
+}
+html:not([data-vp='regular']):not([data-orient='portrait'])
+  .app:has(.rd-dock)
+  .chrome
+  .room-bar
+  :is(.room-bar-tag, .room-bar-btn) {
+  display: none;
+}
+html:not([data-vp='regular']):not([data-orient='portrait'])
+  .app:has(.rd-dock)
+  .chrome
+  .room-bar-name {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html:not([data-vp='regular']):not([data-orient='portrait'])
+  .app:has(.rd-dock)
+  .chrome
+  .room-bar
+  :is(.room-bar-chip, .room-bar-exit) {
+  flex: 1 1 0;
+  padding: 0 var(--sp-2);
+  letter-spacing: 0.02em;
+  font-size: var(--fs-xs);
+}

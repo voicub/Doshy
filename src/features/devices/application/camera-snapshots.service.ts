@@ -9,5 +9,5 @@ import type { ICameraSnapshotsService } from '@/features/devices/domain/camera-s
 export const createCameraSnapshotsService = (
   repository: ICameraRepository,
 ): ICameraSnapshotsService => ({
-  useSnapshot: (entity, every) => useCameraSnapshot(repository, entity, every),
+  useSnapshot: (entity, every, attempt) => useCameraSnapshot(repository, entity, every, attempt),
 });

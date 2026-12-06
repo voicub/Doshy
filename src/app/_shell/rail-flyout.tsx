@@ -92,11 +92,16 @@ export function RailFlyout({
         h: host.offsetHeight,
       }),
     );
-    (
-      el.querySelector<HTMLElement>('.on:not(:disabled)') ??
-      el.querySelector('button:not(:disabled)')
-    )?.focus();
   }, [anchor, vertical]);
+  // after the position is applied: the menu is `visibility: hidden` until then, and a hidden element cannot take focus
+  const placed = at !== null;
+  useLayoutEffect(() => {
+    if (!placed) return;
+    (
+      ref.current?.querySelector<HTMLElement>('.on:not(:disabled)') ??
+      ref.current?.querySelector<HTMLElement>('button:not(:disabled)')
+    )?.focus();
+  }, [placed]);
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape' || (vertical && e.key === 'ArrowLeft')) {
       e.preventDefault();

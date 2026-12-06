@@ -1,6 +1,7 @@
 // Records the turntable video: the camera turns once round the building (src/features/snapshots/domain/snapshot-video.utils.ts) while `canvas.captureStream` feeds a MediaRecorder. Everything it changes is put back in
 // `finally`: the camera and its controls, the render size, the frame pacing and the HUD. The camera is turned the way Rig's cinema drift turns it (about the controls' target, once
 // per drawn frame, from inside the frame loop): Rig's own goal tween is a fixed 0.65 s move, too short for a spin, and a second controller is not wanted.
+import { SnapshotError, snapshotMessage } from '@/features/snapshots/domain/snapshot-error.utils';
 import { Vector3, type EventDispatcher, type OrthographicCamera } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
@@ -51,20 +52,20 @@ export async function recordTurntable({
   format,
 }: RecordOptions): Promise<Blob | null> {
   if (!canRecord())
-    throw new Error(
+    throw new SnapshotError(
       'This browser cannot record video. Try Chrome, Edge, Firefox or Safari, or take a picture instead.',
     );
   const state = liveScene();
   const camera = state.camera;
   const controls = state.controls;
   if (!isOrtho(camera) || !isOrbit(controls))
-    throw new Error('The 3D view is not ready. Close this and try again in a moment.');
+    throw new SnapshotError('The 3D view is not ready. Close this and try again in a moment.');
   if (state.frameloop === 'never')
-    throw new Error(
+    throw new SnapshotError(
       'The 3D view is paused right now (the screensaver). Wake the screen and try again.',
     );
   if (document.hidden)
-    throw new Error('This tab is in the background. Bring it to the front and try again.');
+    throw new SnapshotError('This tab is in the background. Bring it to the front and try again.');
 
   const { gl } = state;
   const canvas = gl.domElement;
@@ -145,10 +146,10 @@ export async function recordTurntable({
     if (recorder.state !== 'inactive') recorder.stop();
     await stopped.promise;
     if (end === 'cancel') return null;
-    if (end !== 'done') throw new Error(end.error);
+    if (end !== 'done') throw new SnapshotError(end.error);
     const blob = new Blob(chunks, { type: format.mime.split(';')[0] });
     if (blob.size === 0)
-      throw new Error('The video came out empty. Try again, or try another browser.');
+      throw new SnapshotError('The video came out empty. Try again, or try another browser.');
     return blob;
   } finally {
     clearInterval(watch);
@@ -188,6 +189,6 @@ export async function runTurntable(o: RecordOptions & { fileName: string }): Pro
     saveBlob(blob, o.fileName);
     ui.finish('done', `Saved ${o.fileName} (${megabytes(blob.size)}).`);
   } catch (e) {
-    ui.finish('failed', e instanceof Error ? e.message : 'The video could not be made.');
+    ui.finish('failed', snapshotMessage(e, 'The video could not be made.'));
   }
 }

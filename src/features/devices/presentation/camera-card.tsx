@@ -9,6 +9,7 @@ import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import { useStore } from '@/features/plans/application/plans.store';
 import { hudScale, hudViewport } from '@/core/lib/display.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import { useNow } from '@/core/hooks/use-now';
 import MonoLabel from '@/core/components/ui/mono-label';
 import type { DeviceTarget } from '@/features/devices/domain/service-actions.utils';
@@ -43,9 +44,11 @@ export default function CameraCard({
   const plan = useStore((s) => s.plan);
   const states = useStore((s) => s.states);
   const [big, setBig] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const { src, status, at } = cameras().useSnapshot(
     target.entity,
     big ? REFRESH_BIG_MS : REFRESH_MS,
+    attempt,
   );
   useNow(1000); // re-renders so "x s ago" stays honest between snapshots
   const root = useRef<HTMLDivElement>(null);
@@ -80,7 +83,7 @@ export default function CameraCard({
         <h2 className="hud-name">
           <DeviceGlyph entity={target.entity} size={20} /> {name}
         </h2>
-        <div className="cc-frame">
+        <div className={`cc-frame${src ? '' : ' nopic'}`}>
           {src && (
             <img
               src={src}
@@ -89,13 +92,20 @@ export default function CameraCard({
             />
           )}
           {!src && (
-            <p className="field-note" role="status">
-              {status === 'error' ? 'No picture. Is the camera online?' : 'Loading picture...'}
-            </p>
+            <PanelState
+              loading={status !== 'error'}
+              label="Loading the camera picture"
+              lines={3}
+              error={status === 'error'}
+              errorTitle="No picture"
+              errorText="Home Assistant did not send a picture. The camera may be offline."
+              still="The state and last motion below still work."
+              onRetry={() => setAttempt((n) => n + 1)}
+            />
           )}
           {src && status === 'error' && (
             <p className="cc-stale field-note warn" role="status">
-              Connection lost: showing the last picture
+              Lost the connection. Showing the last picture.
             </p>
           )}
         </div>

@@ -27,7 +27,7 @@ export default function SensorOptions({ item }: { item: Item }) {
     patch('item', item.id, { params: { ...item.params, ...p } });
   const seen = entity ? planTargets(item, states, entity) : null;
   const note = !entity
-    ? 'Link this sensor to a Home Assistant entity (Home Assistant view) and Doshy shows people near it.'
+    ? 'Link this sensor to a device in Link mode and Doshy shows people near it.'
     : !reading
       ? 'This sensor only says on or off, so Doshy puts the figure near it and aims the cone the way the piece faces.'
       : `The radar reports positions: ${seen?.points.length ?? 0} in view now${reading.points.length > (seen?.points.length ?? 0) ? ` (${reading.points.length - (seen?.points.length ?? 0)} outside the cone, ignored)` : ''}. Walk across the room: the white dots should follow you. Turn the piece to aim it.`;

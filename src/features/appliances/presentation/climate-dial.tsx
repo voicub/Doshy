@@ -82,7 +82,7 @@ export default function ClimateDial({
   };
 
   const heating = action === 'heating';
-  const actionText = isOff ? 'OFF' : heating ? 'HEATING' : (action ?? 'idle').toUpperCase();
+  const actionText = isOff ? 'Off' : heating ? 'Heating' : (action ?? 'idle');
   const thumb = point(f(target) * SWEEP - SWEEP / 2, R);
   const cur = current != null ? point(f(current) * SWEEP - SWEEP / 2, R) : null;
   const curIn = current != null ? point(f(current) * SWEEP - SWEEP / 2, R - 9) : null;

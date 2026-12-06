@@ -141,7 +141,7 @@ export default function UtilityBar() {
               Duplicate
             </button>
             <button className="mz-chip mz-danger" onClick={deleteUtility}>
-              Delete pipe
+              Remove pipe
             </button>
           </>
         )}

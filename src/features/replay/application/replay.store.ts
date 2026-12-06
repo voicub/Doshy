@@ -6,6 +6,7 @@ import { getInjection } from '@/core/di/container';
 import '@/features/replay/domain/replay.module';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import type { IReplayHistoryRepository } from '@/features/replay/domain/replay-history.repository.interface';
 import type { IReplayState } from '@/features/replay/domain/replay-state.service.interface';
@@ -58,7 +59,10 @@ type ReplayState = {
   open: boolean;
   hours: ReplayHours;
   status: Status;
+  /** Why the history is not there, as a plain sentence (never a runtime message). */
   error: string | null;
+  /** The raw runtime message behind `error`, for a closed Details disclosure; null when `error` says it all. */
+  errorDetail: string | null;
   timeline: Timeline | null;
   /** True while a past moment is on screen (controls off). False at the live end of the bar. */
   replaying: boolean;
@@ -141,12 +145,13 @@ export const useReplay = create<ReplayState>()((set, get) => {
     if (!Object.keys(states).length)
       return set({
         status: 'error',
-        error: 'Could not load the history: Home Assistant has not reported anything yet.',
+        error: 'Home Assistant has not reported anything yet.',
+        errorDetail: null,
         timeline: null,
       });
     if (!ids.some((id) => id !== SUN))
-      return set({ status: 'error', error: NOTHING, timeline: null });
-    set({ status: 'loading', error: null, timeline: null });
+      return set({ status: 'error', error: NOTHING, errorDetail: null, timeline: null });
+    set({ status: 'loading', error: null, errorDetail: null, timeline: null });
     try {
       const timeline = await history().load(ids, hours, ctl.signal);
       if (ctl.signal.aborted) return;
@@ -154,14 +159,19 @@ export const useReplay = create<ReplayState>()((set, get) => {
         return set({
           status: 'error',
           error: EMPTY[hours],
+          errorDetail: null,
           timeline: null,
         });
       set({ status: 'ready', timeline, at: timeline.to });
     } catch (e) {
       if (ctl.signal.aborted) return; // closed, or another load took over
+      const raw = errorMessage(e);
       set({
         status: 'error',
-        error: `Could not load the history: ${timedOut(e) ? 'the dashboard server did not answer' : errorMessage(e)}`,
+        error: timedOut(e)
+          ? 'The dashboard server did not answer.'
+          : plainError(raw, 'Doshy could not read the history.'),
+        errorDetail: raw,
         timeline: null,
       });
     }
@@ -184,6 +194,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
     hours: 24,
     status: 'idle',
     error: null,
+    errorDetail: null,
     timeline: null,
     replaying: false,
     at: 0,
@@ -205,6 +216,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
         open: false,
         status: 'idle',
         error: null,
+        errorDetail: null,
         timeline: null,
         replaying: false,
         playing: false,

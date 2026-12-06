@@ -16,6 +16,8 @@ import { useNow } from '@/core/hooks/use-now';
 import { usePeople } from './map-persons';
 import { PersonDetail, PersonForm } from './map-person-editor';
 import MapZoneEditor from './map-zone-editor';
+import ErrorState from '@/core/components/ui/error-state';
+import PanelState from '@/core/components/ui/panel-state';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { MapNotice } from './map-fields';
 import { useMapUi } from '@/features/map/application/map.store';
@@ -106,14 +108,12 @@ function Lists({ people, onNewPerson }: { people: MapPerson[]; onNewPerson: () =
   const noPos = people.filter((p) => !p.at);
   if (loadError)
     return (
-      <div className="map-form">
-        <p className="map-notice bad" role="alert">
-          {loadError}
-        </p>
-        <button type="button" className="btn" onClick={() => void load()}>
-          Try again
-        </button>
-      </div>
+      <ErrorState
+        title="Could not load zones and people"
+        text={loadError}
+        still="You can still look around the map."
+        onRetry={() => void load()}
+      />
     );
   return (
     <div className="map-lists">
@@ -130,15 +130,20 @@ function Lists({ people, onNewPerson }: { people: MapPerson[]; onNewPerson: () =
             <PlusIcon size={14} /> Add a zone
           </button>
         </header>
-        {loading && !zones.length ? (
-          <p className="hint">Loading…</p>
-        ) : (
+        <PanelState
+          loading={loading && !zones.length}
+          label="Loading zones"
+          lines={3}
+          empty={!zones.length}
+          emptyTitle="No zones yet"
+          emptyText="Home Assistant has no zones. Add one to see it on the map."
+        >
           <ul>
             {sorted.map((z) => (
               <ZoneRowButton key={z.entityId} z={z} />
             ))}
           </ul>
-        )}
+        </PanelState>
       </section>
       <section aria-label="People">
         <header className="map-sec">

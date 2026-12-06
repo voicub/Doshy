@@ -21,6 +21,17 @@
   flex: 1;
   min-width: 0;
 }
+/* the tray box is as wide as the strip, but only a row, the chip, the body and the list take taps: the rest of it is the scene and the rooms under it (a tap on the first room row used to hit it) */
+.ntr,
+.ntr-stack,
+.ntr-main {
+  pointer-events: none;
+}
+.ntr-main > *,
+.ntr-body,
+.ntr-list {
+  pointer-events: auto;
+}
 /* a critical row is the one that must read at once: bolder title, a stronger edge */
 .ntr .notice-critical {
   border-left-width: 6px;
@@ -57,6 +68,14 @@
 }
 .ntr-stack[data-chip-only] .ntr-main {
   justify-content: flex-end;
+}
+
+/* a chip that only counts quiet notices gives way to a popover (regular layout) or a sheet (compact layouts): at the end of the tray it would sit across the header of the panel */
+.app:has(.chrome :is(.tools-pop, .scene-pop)) .ntr:has(> .ntr-stack[data-chip-only]),
+html:not([data-vp='regular'])
+  .app:has(.chrome :is(.csheet, .hud:is(.drawer, .inspector, .flow-panel, .sheet)))
+  .ntr:has(> .ntr-stack[data-chip-only]) {
+  display: none;
 }
 
 /* rich content under the row */

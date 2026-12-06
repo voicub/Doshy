@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import Skeleton from '@/core/components/ui/skeleton';
 import GuestPin from './guest-pin';
 import { useGuestView } from '@/features/guests/application/use-guest-view';
 import './guest.css';
@@ -50,9 +51,7 @@ export default function GuestViewer({ token, scene }: { token: string; scene: Gu
     default:
       return (
         <Card>
-          <p className="guest-wait" role="status">
-            Opening the home...
-          </p>
+          <Skeleton label="Opening the home" lines={3} className="guest-wait" />
         </Card>
       );
   }

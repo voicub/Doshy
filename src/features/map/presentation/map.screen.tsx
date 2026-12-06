@@ -51,6 +51,7 @@ export default function MapScreen() {
       : START,
   );
   const [info, setInfo] = useState<LayerInfo | null>(null);
+  const [probeTry, setProbeTry] = useState(0);
   const size = useRef<Size>({ w: 0, h: 0 });
   const fitted = useRef(false);
   const root = useRef<HTMLDivElement>(null);
@@ -71,7 +72,7 @@ export default function MapScreen() {
     setInfo(null);
     void probeLayer(layer).then((i) => live && setInfo(i));
     return () => void (live = false);
-  }, [layer, probeLayer]);
+  }, [layer, probeLayer, probeTry]);
 
   const maxZoom = info?.maxZoom ?? STREETS_MAX_ZOOM;
   const fit = useCallback(
@@ -170,7 +171,10 @@ export default function MapScreen() {
           </MapView>
           {info && !info.ok && (
             <p className="map-banner hud" role="status">
-              {info.message || 'The map pictures could not be loaded.'} Zones and people still work.
+              {info.message || 'The map pictures could not be loaded.'} Zones and people still work.{' '}
+              <button type="button" className="btn" onClick={() => setProbeTry((n) => n + 1)}>
+                Try again
+              </button>
             </p>
           )}
           {adding && (

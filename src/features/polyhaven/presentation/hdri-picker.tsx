@@ -1,6 +1,9 @@
 'use client';
 import { useId, useState } from 'react';
 import { PolyHavenBrowser } from './polyhaven-lazy';
+import ErrorState from '@/core/components/ui/error-state';
+import Skeleton from '@/core/components/ui/skeleton';
+import { PhRequestError } from '@/features/polyhaven/domain/polyhaven.errors';
 import { useLighting } from '@/features/polyhaven/application/lighting.store';
 import { hdriResFor, PH_SITE, type PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
 import {
@@ -26,6 +29,7 @@ export default function HdriPicker() {
   const hdri = useLighting((s) => s.hdri);
   const status = useLighting((s) => s.status);
   const setHdri = useLighting((s) => s.setHdri);
+  const retry = useLighting((s) => s.retry);
   const patch = useLighting((s) => s.patchHdri);
   const tier = useQuality((s) => s.tier);
   const studio = useStore((s) => s.environment) === 'studio';
@@ -48,7 +52,7 @@ export default function HdriPicker() {
       res,
       sun: undefined,
     });
-    if (!next) throw new Error('That lighting picture could not be kept.');
+    if (!next) throw new PhRequestError('That lighting picture could not be kept.', false);
     setHdri(next);
     setBrowsing(false);
   };
@@ -121,15 +125,15 @@ export default function HdriPicker() {
               <span>{hdri.credit}</span>
             </div>
           </div>
-          {status.state === 'loading' && (
-            <p className="hint" role="status">
-              Loading the sky...
-            </p>
-          )}
+          {status.state === 'loading' && <Skeleton label="Loading the sky" lines={1} />}
           {status.state === 'failed' && (
-            <p className="hint hp-bad" role="alert">
-              {status.message} The built-in light is used until it works.
-            </p>
+            <ErrorState
+              title="Could not load the sky"
+              text={status.message}
+              still="The built-in light is used until it works."
+              onRetry={retry}
+              details={status.detail}
+            />
           )}
           <div className="hp-buttons">
             <button

@@ -102,6 +102,20 @@ html:not([data-vp='regular']) .app .chrome > .lpill {
 html[data-orient='portrait']:not([data-vp='regular']) .app .chrome > .lpill {
   bottom: calc(var(--dock-h) + 80px);
 }
+/* 7 inch landscape (800x480): the key wraps to three short lines instead of a 320 px card (3.9 to 2.3 points of the screen) */
+html[data-vp='tiny'][data-orient='landscape'] .lchip {
+  max-width: 190px;
+}
+/* a sheet docked at the right of a landscape compact screen covers the corner where the pill sits: pill and key wait until it closes (the Layers sheet itself keeps its pill: it is the button that closes it) */
+html:not([data-vp='regular']):not([data-orient='portrait'])
+  .app:has(.chrome .hud:is(.drawer, .inspector, .flow-panel, .sheet):not(.lay-panel))
+  .lpill {
+  display: none;
+}
+/* regular layout: a left panel (Climate, Energy) covers the key above the pill; the pill stays, the key waits */
+html[data-vp='regular'] .app.hud-l-panel .lpill .lchip {
+  display: none;
+}
 .app.cinema .lpill {
   display: none;
 }

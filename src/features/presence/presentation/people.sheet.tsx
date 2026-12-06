@@ -17,6 +17,8 @@ import { usePresence } from '@/features/presence/application/presence.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import EntityPicker from '@/features/devices/presentation/entity-picker';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { usePeopleUi } from '@/features/presence/application/people-ui.store';
 import Segmented from '@/core/components/ui/segmented';
@@ -25,9 +27,9 @@ import './people.css';
 
 const ON_OFF = ['on', 'off'] as const;
 const onOff = (o: (typeof ON_OFF)[number]) => (o === 'on' ? 'On' : 'Off');
-const WHERE_LABEL: Record<Where, string> = { auto: 'Auto', fixed: 'Fixed room', hidden: 'Hidden' };
+const WHERE_LABEL: Record<Where, string> = { auto: 'Auto', fixed: 'One room', hidden: 'Hidden' };
 const WHERE_HELP: Record<Where, string> = {
-  auto: 'Follows a room sensor if there is one (for example sensor.anna_room). Without one, they wait in the living room.',
+  auto: 'Follows a room sensor if there is one. Without one, they wait in the living room.',
   fixed: 'Always shown in the room you pick, whenever they are home.',
   hidden: 'Counted as home on the House now bar, but never drawn in the 3D view.',
 };
@@ -102,7 +104,7 @@ function WhereControls({
       )}
       {prefs.where === 'auto' && (
         <details className="ppl-adv" open={advanced}>
-          <summary>Advanced: use a specific sensor</summary>
+          <summary>More: pick a sensor</summary>
           <EntityPicker
             label="Use this sensor"
             value={prefs.sensor}
@@ -204,6 +206,7 @@ export default function PeopleSheet() {
   const close = () => usePeopleUi.getState().setOpen(false);
   const root = useRef<HTMLDivElement>(null);
   const view = usePresenceView();
+  const ha = useHaStatus();
   const show = usePresence((s) => s.show);
   const trackers = usePresence((s) => s.trackers);
   const roomNames = useRoomNames();
@@ -253,12 +256,17 @@ export default function PeopleSheet() {
             with their letter on a small screen), and walks to the next room when they move. People
             who are away are not drawn.
           </p>
-          {view.length === 0 && (
-            <p className="hint ppl-empty">
-              Home Assistant has not reported any people yet. Add a phone or other tracker below, or
-              create people in Home Assistant under Settings, People.
-            </p>
-          )}
+          <PanelState
+            loading={view.length === 0 && ha.loading}
+            label="Loading people"
+            error={view.length === 0 ? ha.error : null}
+            errorTitle="Could not load people"
+            onRetry={ha.retry}
+            still="You can still add a tracker below."
+            empty={view.length === 0}
+            emptyTitle="No people yet"
+            emptyText="Home Assistant has not reported anyone. Add a phone or tracker below, or add people in Home Assistant under Settings, People."
+          />
           {view.map((r) => (
             <PersonCard
               key={r.entity}

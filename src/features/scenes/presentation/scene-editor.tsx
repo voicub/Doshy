@@ -12,6 +12,8 @@ import {
 } from '@/features/scenes/domain/scenes.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { uid } from '@/core/utils/uid.utils';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import SceneControls from './scene-controls';
 import { runSteps } from '@/features/scenes/application/scenes-run.store';
 
@@ -30,6 +32,7 @@ export default function SceneEditor({
 }) {
   const plan = useStore((s) => s.plan);
   const states = useStore((s) => s.states);
+  const ha = useHaStatus();
   const [draft, setDraft] = useState(scene);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const devices = useMemo(() => sceneDevices(plan, states), [plan, states]);
@@ -101,10 +104,29 @@ export default function SceneEditor({
         Pick what each device should do. Devices set to Leave are not touched.
       </p>
       {!groups.length && (
-        <p className="field-note warn">
-          No controllable devices are linked yet. Link lights, curtains, TVs and thermostats to
-          furniture in Link mode.
-        </p>
+        <PanelState
+          loading={ha.loading}
+          label="Loading devices"
+          error={ha.error}
+          errorTitle="Could not load devices"
+          onRetry={ha.retry}
+          still="You can still save this scene and run it later."
+          empty
+          emptyTitle="No devices to control"
+          emptyText="No light, curtain, TV or thermostat is linked to furniture yet."
+          emptyAction={
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                onDone();
+                useStore.getState().setView('ha');
+              }}
+            >
+              Open Link mode
+            </button>
+          }
+        />
       )}
       <div className="scn-body">
         {groups.map((g) => (
@@ -187,13 +209,13 @@ export default function SceneEditor({
             Duplicate
           </button>
           <button type="button" className="btn danger" onClick={() => setConfirmDelete(true)}>
-            Delete
+            Remove
           </button>
         </div>
       )}
       {confirmDelete && (
         <div className="scn-confirm" role="alert">
-          <span>{`Delete "${scene.name}"? You can undo it with Undo.`}</span>
+          <span>{`Remove "${scene.name}"? You can bring it back with Undo.`}</span>
           <div className="scn-actions">
             <button
               type="button"
@@ -203,7 +225,7 @@ export default function SceneEditor({
                 onDone();
               }}
             >
-              Delete scene
+              Remove scene
             </button>
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
               Keep it

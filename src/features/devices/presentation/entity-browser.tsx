@@ -13,6 +13,8 @@ import { devicePlacements } from '@/features/devices/domain/ha-areas.utils';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import {
   buildGroups,
@@ -62,6 +64,7 @@ export default function EntityBrowser({
   const view = useStore((s) => s.view);
   const sel = useStore((s) => s.sel);
   const { areas, entityArea, loaded, error, load } = useAreas();
+  const ha = useHaStatus();
 
   const [q, setQ] = useState(initialQuery);
   const [chips, setChips] = useState<string[]>([]);
@@ -238,9 +241,34 @@ export default function EntityBrowser({
               })}
             </div>
             {!rows.length && (
-              <p className="empty">
-                {Object.keys(states).length ? 'No entities match.' : 'Waiting for Home Assistant.'}
-              </p>
+              <PanelState
+                loading={ha.loading}
+                label="Loading devices from Home Assistant"
+                error={ha.error}
+                errorTitle="Could not load devices"
+                onRetry={ha.retry}
+                still="Your plan and furniture still work."
+                empty
+                emptyTitle={Object.keys(states).length ? 'No match' : 'No devices yet'}
+                emptyText={
+                  Object.keys(states).length
+                    ? 'Nothing fits this search. Clear it or switch a filter off.'
+                    : 'Home Assistant has not listed any devices yet.'
+                }
+                emptyAction={
+                  Object.keys(states).length ? (
+                    <button
+                      className="btn"
+                      onClick={() => {
+                        setQ('');
+                        setChips([]);
+                      }}
+                    >
+                      Clear search
+                    </button>
+                  ) : undefined
+                }
+              />
             )}
           </div>
         )}

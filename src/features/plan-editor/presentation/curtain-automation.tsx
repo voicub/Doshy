@@ -41,7 +41,7 @@ export function CurtainAutomation({ item }: { item: Item }) {
   const stopped =
     status && !status.running
       ? status.off
-        ? 'Automatic curtains are switched off on the dashboard server (HOUSEY_AUTOMATION=off).'
+        ? 'Automatic curtains are switched off on the dashboard server.'
         : !status.haConfigured
           ? 'Home Assistant is not set up on the dashboard server, so nothing can run by itself.'
           : 'The automatic part starts when the dashboard server is restarted.'

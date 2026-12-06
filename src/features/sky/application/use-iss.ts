@@ -11,8 +11,12 @@ const OFF: IssReading = { fix: null, prevFix: null, status: 'off' };
 const POLL_MS = 10_000;
 const client = getInjection<IIssClient>(SKY_TYPES.IssClient);
 
-/** One bootstrap fix is needed to know the orbit. Thereafter only poll upstream near a possible pass, and never in a hidden tab or with the sky unmounted. */
-export function useIss(enabled: boolean, place: { lat: number; lon: number }): IssReading {
+/** One bootstrap fix is needed to know the orbit. Thereafter only poll upstream near a possible pass, and never in a hidden tab or with the sky unmounted. A new `attempt` number reads again at once (the Try again button). */
+export function useIss(
+  enabled: boolean,
+  place: { lat: number; lon: number },
+  attempt = 0,
+): IssReading {
   const [reading, setReading] = useState<IssReading>(OFF);
   const { lat, lon } = place;
   useEffect(() => {
@@ -45,6 +49,6 @@ export function useIss(enabled: boolean, place: { lat: number; lon: number }): I
       clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [enabled, lat, lon]);
+  }, [enabled, lat, lon, attempt]);
   return enabled ? reading : OFF;
 }

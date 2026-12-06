@@ -2,7 +2,7 @@
 
 Doshy has a layout made for small touch screens (800x480, 1024x600, 1280x800 and phones). This page shows how to turn a Raspberry Pi with a 7 inch touch display into an always-on wall dashboard, and what to set in the app.
 
-> **What was and was not tested.** The app side (layouts, Display settings, screensaver, wake lock code, manifest) was tried in a desktop Chromium with a screen size and touch emulated. **No Raspberry Pi hardware was available**, so everything about the Pi itself (the commands, file names and flags below, GPU speed, the real touch screen, the on-screen keyboard) comes from documentation and common practice and is **unverified here**. Flags and paths are marked "verify" where they change between Raspberry Pi OS and Chromium versions. Run `chromium --help`-style checks and `chrome://version`, `chrome://gpu` on your Pi before trusting any of it.
+> **What was and was not tested.** The app side (layouts, Settings, screensaver, wake lock code, manifest) was tried in a desktop Chromium with a screen size and touch emulated. **No Raspberry Pi hardware was available**, so everything about the Pi itself (the commands, file names and flags below, GPU speed, the real touch screen, the on-screen keyboard) comes from documentation and common practice and is **unverified here**. Flags and paths are marked "verify" where they change between Raspberry Pi OS and Chromium versions. Run `chromium --help`-style checks and `chrome://version`, `chrome://gpu` on your Pi before trusting any of it.
 
 ## 1. The best set-up: the server on another machine
 
@@ -120,7 +120,7 @@ What the flags do (all are standard Chromium switches; their effect still depend
 | `--autoplay-policy=no-user-gesture-required` | Camera and media cards may start by themselves. |
 | `--check-for-update-interval=31536000` | Do not nag about browser updates. |
 
-**Pull to refresh:** Doshy sets `overscroll-behavior: none` on the page, which stops it; `--disable-pull-to-refresh-effect` removes the effect in Chromium itself. **If taps do nothing** try adding `--touch-events=enabled` (the default `auto` turns touch events on when a touch screen is attached). **If you want a bigger interface** without touching the app: `--force-device-scale-factor=1.25` (or use Display > Interface size inside Doshy, section 3). **Smooth scrolling:** `--disable-smooth-scrolling` (listed by Chromium as a testing switch) makes panel scrolling follow the finger exactly with less work per frame, but flick scrolling loses its easing; try it only if scrolling feels laggy on your Pi. **Cursor:** hide it with labwc's `HideCursor` action (see the TOLDOTECHNIK kiosk script for a working `rc.xml` + autostart recipe) or `unclutter` on X11.
+**Pull to refresh:** Doshy sets `overscroll-behavior: none` on the page, which stops it; `--disable-pull-to-refresh-effect` removes the effect in Chromium itself. **If taps do nothing** try adding `--touch-events=enabled` (the default `auto` turns touch events on when a touch screen is attached). **If you want a bigger interface** without touching the app: `--force-device-scale-factor=1.25` (or use Settings > Accessibility > Text and button size inside Doshy, section 3). **Smooth scrolling:** `--disable-smooth-scrolling` (listed by Chromium as a testing switch) makes panel scrolling follow the finger exactly with less work per frame, but flick scrolling loses its easing; try it only if scrolling feels laggy on your Pi. **Cursor:** hide it with labwc's `HideCursor` action (see the TOLDOTECHNIK kiosk script for a working `rc.xml` + autostart recipe) or `unclutter` on X11.
 
 ### Graphics: what to expect, what to try
 
@@ -152,7 +152,7 @@ Small and tiny screens (800x480, 1024x600, phones) get their own layout instead 
 
 ## 3. Settings in the app (Display)
 
-Open **Tools > Manage > Display**. Everything is saved **on that screen's browser**, so set it up once on the Pi.
+Open **Tools > Manage > Settings** (the sections Wall display and Pi, Accessibility and Graphics are the ones for a screen on the wall; see [settings.md](settings.md)). Everything is saved **on that screen's browser**, so set it up once on the Pi.
 
 | Setting | What it does |
 | --- | --- |
@@ -204,7 +204,7 @@ The dashboard can switch lights, locks and anything else you linked in Home Assi
 | --- | --- |
 | The 3D picture is **black** or disappears after a while | WebGL lost its context (the GPU ran out of memory or reset). Reload (F5 on a keyboard, or restart Chromium). Then pick **Eco** in Graphics, make sure `chrome://gpu` shows hardware WebGL, update the OS, and remove any experimental GL flags. |
 | It is **slow or stutters** | Graphics > **Eco**. Run the server on another machine. Turn off the Declutter switch if the room has very many devices. Check cooling (`vcgencmd get_throttled`). |
-| Everything is **too small** | Display > Interface size > Large / Extra large. |
+| Everything is **too small** | Settings > Accessibility > Text and button size > Large / Extra large. |
 | **Taps land in the wrong place** | After rotating the screen the touch matrix must rotate too (section 2). |
 | The **screen goes black** after some time | System blanking (section 3), or on plain http the wake lock is not available. |
 | The text boxes **disappear behind the keyboard** or the keyboard never shows | Section 2, on-screen keyboard. |
@@ -239,4 +239,4 @@ The Live view has many floating pieces (compass, live bar, calendar card, layer 
 - **Do not act on `pointerdown` in a scroll list.** Act on release (`click`, or `pointerup` after a movement check), so a finger that starts scrolling over a button does nothing. A press that wanders counts as a tap within `src/core/utils/tap-slop.utils.ts`: 15 px for a finger (what Chromium itself allows for a click), 10 for a pen, the old 6 for a mouse.
 - **A "load more" `IntersectionObserver` takes the real scroller as `root`**, found with `src/core/utils/scroll-parent.utils.ts`: on a compact screen the sheet scrolls and the card grid is as tall as its cards, so a grid root made every sentinel "visible" and all 1,100 catalog cards mounted at once.
 - **Do not scroll an item into view from an effect that depends on a list that is rebuilt** (it pulls the list back under the finger); scroll when the selection or the query changes.
-- **Class names are global**: the Display modal used `.dp`, `.dp-body` and `.dp-sec`, which the Data panel also owns; its two-column rule turned the Data body into a sideways scroller on a short landscape screen. The Display modal is `.disp*` now.
+- **Class names are global**: the old Display modal used `.dp`, `.dp-body` and `.dp-sec`, which the Data panel also owns; its two-column rule turned the Data body into a sideways scroller on a short landscape screen. The Display modal is `.disp*` now.

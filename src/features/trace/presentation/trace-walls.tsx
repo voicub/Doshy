@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Trace } from '@/features/plans/domain/design-types.model';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Sensitivity } from '@/features/trace/domain/trace-detect.utils';
+import ErrorState from '@/core/components/ui/error-state';
 import { useVp } from '@/core/hooks/use-vp';
 import { Block } from '@/features/site/presentation/site-bits';
 import { acceptSuggestions } from '@/features/trace/application/trace-accept.service';
@@ -87,10 +88,19 @@ export default function TraceWalls({
           Look for walls
         </button>
       )}
-      {run.note && (
-        <p className="field-note" role="status">
-          {run.note}
-        </p>
+      {run.failed && run.note ? (
+        <ErrorState
+          title="Could not look for walls"
+          text={run.note}
+          still="You can still trace the walls by hand."
+          onRetry={() => void start()}
+        />
+      ) : (
+        run.note && (
+          <p className="field-note" role="status">
+            {run.note}
+          </p>
+        )
       )}
       {added !== null && !count && (
         <p className="field-note ok" role="status">
@@ -103,7 +113,7 @@ export default function TraceWalls({
           <p className="sp-status" role="status">
             Suggestions: check them
             <small>
-              {count} dashed {count === 1 ? 'wall' : 'walls'} on the plan. Tap one to add or discard
+              {count} dashed {count === 1 ? 'wall' : 'walls'} on the plan. Tap one to add or remove
               it.
             </small>
           </p>

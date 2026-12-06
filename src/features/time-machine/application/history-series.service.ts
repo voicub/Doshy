@@ -1,6 +1,6 @@
 // The history data layer, the browser client (a window is cut to whole minutes: the start down, the end up, so a window never shrinks to nothing): ONE request for every entity asked, cached per (entities, window, points), identical in-flight requests shared.
 // Overlay layers call `loadSeries` (a promise) or `useHistorySeries` (a hook); neither resolves the repository while rendering.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/time-machine/domain/time-machine.module';
 import { abortable } from '@/features/time-machine/application/abortable.utils';
@@ -71,6 +71,8 @@ export async function loadSeries(req: SeriesRequest, signal?: AbortSignal): Prom
 /** Forget every cached answer (tests, a home switch). */
 export const clearSeriesCache = (): void => cache.clear();
 
+const IDLE = { status: 'idle', bundle: null, error: null } as const;
+
 export type SeriesLoad =
   | { status: 'idle' | 'loading'; bundle: null; error: null }
   | { status: 'ready'; bundle: SeriesBundle; error: null }
@@ -78,26 +80,29 @@ export type SeriesLoad =
 
 /**
  * `loadSeries` as a hook. Pass `entities` as a stable list (memoise it); `from` and `to` in ms. `enabled: false` loads nothing (idle).
- * Re-asks when the entity list, the window (to the minute) or `points` change; a request made obsolete is dropped.
+ * Re-asks when the entity list, the window (to the minute) or `points` change; a request made obsolete is dropped. `retry` asks again after a failure.
  */
 export function useHistorySeries(
   entities: readonly string[],
   from: number,
   to: number,
   opts: { points?: number; enabled?: boolean } = {},
-): SeriesLoad {
+): SeriesLoad & { retry: () => void } {
   const { points, enabled = true } = opts;
+  const [nonce, setNonce] = useState(0);
+  const retry = useCallback(() => setNonce((n) => n + 1), []);
   const key = useMemo(
     () => seriesKey({ entities, from, to, points }),
     [entities, from, to, points],
   );
   const [state, setState] = useState<{ key: string; load: SeriesLoad }>({
     key: '',
-    load: { status: 'idle', bundle: null, error: null },
+    load: IDLE,
   });
   useEffect(() => {
     if (!enabled || !entities.length) return;
     const ctl = new AbortController();
+    setState((c) => (c.load.status === 'error' ? { key: '', load: IDLE } : c)); // Try again shows the skeleton while it asks
     loadSeries({ entities, from, to, points }, ctl.signal)
       .then((bundle) => setState({ key, load: { status: 'ready', bundle, error: null } }))
       .catch((e: unknown) => {
@@ -108,7 +113,9 @@ export function useHistorySeries(
     return () => ctl.abort();
     // `key` stands for entities, window and points
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enabled]);
-  if (!enabled || !entities.length) return { status: 'idle', bundle: null, error: null };
-  return state.key === key ? state.load : { status: 'loading', bundle: null, error: null };
+  }, [key, enabled, nonce]);
+  if (!enabled || !entities.length) return { status: 'idle', bundle: null, error: null, retry };
+  return state.key === key
+    ? { ...state.load, retry }
+    : { status: 'loading', bundle: null, error: null, retry };
 }

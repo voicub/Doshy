@@ -1,6 +1,8 @@
 'use client';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
+import EmptyState from '@/core/components/ui/empty-state';
+import ErrorState from '@/core/components/ui/error-state';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { errorMessage } from '@/core/utils/guards.utils';
 import {
@@ -23,7 +25,7 @@ export default function SharePackExport() {
   const [author, setAuthor] = useState('');
   const [licence, setLicence] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; bad?: boolean; detail?: string } | null>(null);
 
   const chosen = useMemo(() => pieces.filter((p) => !off.has(p.kind)), [pieces, off]);
   const size = useMemo(() => estimatePackBytes(chosen), [chosen]);
@@ -53,7 +55,7 @@ export default function SharePackExport() {
       const file = downloadPack(made.text, name);
       setNote({ text: `Saved ${file} (${sizeLabel(made.bytes)}, ${plural(chosen.length)}).` });
     } catch (e) {
-      setNote({ text: `The pack could not be saved: ${errorMessage(e)}`, bad: true });
+      setNote({ text: 'The pack could not be saved.', bad: true, detail: errorMessage(e) });
     } finally {
       setBusy(false);
     }
@@ -61,10 +63,10 @@ export default function SharePackExport() {
 
   if (!pieces.length) {
     return (
-      <p className="field-note">
-        You have not made any pieces yet. Open the catalog, go to My pieces, and build a piece or
-        import a 3D model. Then come back here to share them.
-      </p>
+      <EmptyState
+        title="No pieces of your own yet"
+        text="Open the catalog, go to My pieces, and build a piece or import a 3D model. Then come back here to share them."
+      />
     );
   }
 
@@ -148,7 +150,15 @@ export default function SharePackExport() {
           <DownloadSimpleIcon size={14} /> {busy ? 'Saving...' : 'Save pack'}
         </button>
       </div>
-      {note && (
+      {note?.detail && (
+        <ErrorState
+          title="The pack could not be saved"
+          text="Doshy could not write the file. Your pieces are untouched."
+          onRetry={busy ? undefined : () => void save()}
+          details={note.detail}
+        />
+      )}
+      {note && !note.detail && (
         <p className={`field-note${note.bad ? ' warn' : ' ok'}`} role="status">
           {note.text}
         </p>

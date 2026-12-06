@@ -314,7 +314,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
         <RoomItems type="item" id={it.id} />
       )}
       <button className="btn danger ins-del" onClick={() => remove('item', it.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );

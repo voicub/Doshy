@@ -1,6 +1,7 @@
 'use client';
 import { CopyIcon, TrashIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
+import PanelState from '@/core/components/ui/panel-state';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { useGuestLinks } from '@/features/guests/application/use-guest-links';
 import type { Expiry } from '@/features/guests/domain/guest-link.model';
@@ -25,7 +26,16 @@ export default function GuestLinks({ planId }: SharePageProps) {
   const activeId = useActivePlan((s) => s.id);
   const id = planId ?? activeId;
   const plan = useActivePlan((s) => s.list?.find((d) => d.id === id));
-  const { links, error, setError, busy, make: makeLink, turnOff: revoke } = useGuestLinks(id);
+  const {
+    links,
+    listError,
+    reload,
+    error,
+    setError,
+    busy,
+    make: makeLink,
+    turnOff: revoke,
+  } = useGuestLinks(id);
   const [label, setLabel] = useState('');
   const [pin, setPin] = useState('');
   const [expires, setExpires] = useState<Expiry>('1d');
@@ -164,13 +174,21 @@ export default function GuestLinks({ planId }: SharePageProps) {
 
       <section className="shr-section" aria-label="Links already made">
         <span className="label">Links for this plan</span>
-        {links === null ? (
-          <p className="field-note">Loading...</p>
-        ) : links.length === 0 ? (
-          <p className="field-note">No links yet.</p>
-        ) : (
+        <PanelState
+          loading={links === null && !listError}
+          label="Loading your links"
+          lines={2}
+          error={listError}
+          errorTitle="Could not load your links"
+          errorText={listError ?? undefined}
+          still="You can still make a new link above."
+          onRetry={() => void reload()}
+          empty={links?.length === 0}
+          emptyTitle="No links yet"
+          emptyText="Make a link above to let someone look around this plan."
+        >
           <ul className="guest-links">
-            {links.map((l) => (
+            {(links ?? []).map((l) => (
               <li key={l.id} className="guest-link" data-expired={l.expired}>
                 <div className="guest-link-head">
                   <b>{l.label || 'Link'}</b>
@@ -203,7 +221,7 @@ export default function GuestLinks({ planId }: SharePageProps) {
               </li>
             ))}
           </ul>
-        )}
+        </PanelState>
       </section>
     </>
   );

@@ -6,7 +6,7 @@ Every person Home Assistant knows (`person.*`) who is **home** shows up in the L
 
 Nothing to set up: everybody is on, with a colour and a letter chosen for you. They appear in the room named by a room sensor if you have one (see below). Without one, a person who is home waits in the living room (else the first indoor room of the lowest floor).
 
-To change it: **Menu > Settings > Display > People in the home > Choose who shows up**, the pencil next to **People** in the House now bar, or the command palette (**People: choose who shows up in the home**).
+To change it: **Tools > Manage > Settings > Home Assistant > People in the home > Choose who shows up**, the pencil next to **People** in the House now bar, or the command palette (**People: choose who shows up in the home**).
 
 ## The People sheet
 
@@ -57,6 +57,6 @@ The feature lives in `src/features/presence/` (layers as in `docs/architecture.m
 - `domain/presence.utils.ts`: who exists (`peopleOf`), name and area matching, sensor discovery, the home/away and room answer (`resolveAll`), last known room (`rememberRooms`). `domain/presence-walk.utils.ts`: standing spots and walks on the vacuum floor grid (`src/features/ambient/domain/vacuum-grid.utils.ts`, `vacuum-search.utils.ts`).
 - `application/presence.store.ts`: persisted zustand store `usePresence` (`housey-presence`, version 1). `application/use-presence-view.ts`: `usePresenceView`, the answer for everybody, a new array only when something changed. `application/people-ui.store.ts`: whether the People sheet is open.
 - 3D: the scene mount is `src/features/occupancy/presentation/occupancy-figures.tsx` (placement, one floor grid per storey, fused with the room sensors: see [occupancy.md](occupancy.md)); `presentation/presence-avatar.tsx` (one person; moves its group from `useFrame` and calls `keepAlive` only during a walk or grow-in, no DI in the frame loop), `presence-figure.utils.ts` (shared geometry). The letter is a declutter marker (`kind="badge"`).
-- UI: `presentation/people.sheet.tsx` (lazy, opened through `people-ui.store.ts`), `people-switch.tsx` (the Display row), the chips in the live bar (`src/features/live/presentation/live-bar-parts.tsx`); styles in `people.css` and `presence-avatar.css`.
+- UI: `presentation/people.sheet.tsx` (lazy, opened through `people-ui.store.ts`), `people-switch.tsx` (the row in Settings), the chips in the live bar (`src/features/live/presentation/live-bar-parts.tsx`); styles in `people.css` and `presence-avatar.css`.
 - Other features read the settings through `presence.store`, `people-ui.store` and `people.css` (shared kernel entries in `scripts/arch/eslint-plugin.mjs`): the map, the mobile people and presence cards, the live bar.
 - Tests: `test/features/presence/domain/` (`presence.utils`, `presence-settings.model`, `presence-walk.utils`), `test/features/presence/application/` (`presence.store` on a stubbed `dbStorage`, `people-ui.store`).

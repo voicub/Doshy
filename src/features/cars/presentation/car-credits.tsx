@@ -1,4 +1,5 @@
 'use client';
+import EmptyState from '@/core/components/ui/empty-state';
 import { useMemo, useState } from 'react';
 import { useCarModels } from '@/features/cars/application/car-model.store';
 import { creditsOf, LICENSE_SHORT } from '@/features/cars/domain/car-models.utils';
@@ -35,10 +36,10 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
           plan you share.
         </p>
         {list.length === 0 ? (
-          <p className="field-note">
-            No real car models are in use. Open a car, then press &ldquo;Make this car look
-            exact&rdquo;.
-          </p>
+          <EmptyState
+            title="No real car models in use"
+            text={`Open a car, then press "Make this car look exact".`}
+          />
         ) : (
           <ul className="cmc-list">
             {list.map(({ attribution: a, carIds }) => (

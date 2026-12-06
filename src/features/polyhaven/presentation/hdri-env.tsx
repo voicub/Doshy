@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fetchResourceFile } from '@/core/services/db/db-resources.utils';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import { errorMessage } from '@/core/utils/guards.utils';
 import { useLighting } from '@/features/polyhaven/application/lighting.store';
 import {
   hdriGain,
@@ -14,7 +13,7 @@ import {
 } from '@/features/polyhaven/domain/polyhaven-env.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/polyhaven/domain/polyhaven.module';
-import { PhRequestError } from '@/features/polyhaven/domain/polyhaven.errors';
+import { phProblem } from '@/features/polyhaven/domain/polyhaven.errors';
 import { POLYHAVEN_TYPES } from '@/features/polyhaven/domain/polyhaven.types';
 import type { IPolyHavenClient } from '@/features/polyhaven/domain/polyhaven.repository.interface';
 import type { BuiltEnv } from './hdri-build.adapter';
@@ -58,6 +57,7 @@ function HdriLoad({ hdri, studio, skyGone, onReady }: LoadProps) {
   const turned = useRef(0);
   const needSun = hdri.matchSun && hdri.sun === undefined;
   const key = `${hdri.resourceId}|${hdri.assetId}|${hdri.res}`;
+  const tries = useLighting((s) => s.tries);
 
   // load and prefilter (again only when the picture changes, or when "match the sun" needs the pixels for the first time)
   useEffect(() => {
@@ -89,16 +89,14 @@ function HdriLoad({ hdri, studio, skyGone, onReady }: LoadProps) {
       } catch (e) {
         if (!alive) return;
         // the previous sky (or the built-in one) stays; the picker says why
-        setStatus({
-          state: 'failed',
-          message: e instanceof PhRequestError ? e.message : errorMessage(e),
-        });
+        const { text, detail } = phProblem(e, 'The sky picture could not be loaded.');
+        setStatus({ state: 'failed', message: text, ...(detail ? { detail } : {}) });
       }
     })();
     return () => {
       alive = false;
     };
-  }, [gl, key, needSun, onReady]);
+  }, [gl, key, needSun, onReady, tries]);
 
   useEffect(() => () => built?.target.dispose(), [built]);
   useEffect(

@@ -114,7 +114,11 @@ export default function RoomItems({ type, id }: { type: 'item' | 'room'; id: str
           );
         })}
         {!rows.length && (
-          <li className="ri-empty">{q ? 'Nothing matches.' : 'Nothing here yet.'}</li>
+          <li className="ri-empty">
+            {q
+              ? 'No item matches that name.'
+              : 'No items here yet. Add furniture from the Furniture drawer.'}
+          </li>
         )}
       </ul>
     </details>

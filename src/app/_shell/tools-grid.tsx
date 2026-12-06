@@ -1,4 +1,5 @@
 'use client';
+import EmptyState from '@/core/components/ui/empty-state';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import MonoLabel from '@/core/components/ui/mono-label';
@@ -129,9 +130,8 @@ export function ToolsGrid({ onDone }: { onDone: () => void }) {
         </label>
         <button
           type="button"
-          className="ts-chip"
+          className={`ts-chip${pinMode ? ' on' : ''}`}
           title="A right click or a long press on a tool also pins it"
-          aria-pressed={pinMode}
           onClick={() => setPinMode((p) => !p)}
         >
           {pinMode ? 'Done pinning' : 'Edit pins'}
@@ -147,10 +147,10 @@ export function ToolsGrid({ onDone }: { onDone: () => void }) {
         found.length ? (
           <div className="ts-grid">{found.map(tile)}</div>
         ) : (
-          <p className="ts-empty">
-            No tool matches &quot;{q.trim()}&quot;. The command palette searches rooms and devices
-            too.
-          </p>
+          <EmptyState
+            title={`No tool matches "${q.trim()}"`}
+            text="Try another word. The command palette also finds rooms and devices."
+          />
         )
       ) : (
         <>

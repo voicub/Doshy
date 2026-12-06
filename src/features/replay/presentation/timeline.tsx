@@ -7,6 +7,7 @@ import { SPEEDS, useReplay } from '@/features/replay/application/replay.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { fmtIsoMinute, SPAN_NOTE } from '@/features/replay/domain/timeline.utils';
 import { useVp } from '@/core/hooks/use-vp';
+import PanelState from '@/core/components/ui/panel-state';
 import MonoLabel from '@/core/components/ui/mono-label';
 import Segmented from '@/core/components/ui/segmented';
 import TimelineTrack from './timeline-track';
@@ -29,7 +30,7 @@ function ReplayStrip() {
     <div className="rp-strip hud" role="status" aria-live={playing ? 'off' : 'polite'}>
       <span className="rp-dot" aria-hidden />
       <span className="rp-text">
-        <b className="rp-tag">REPLAY {fmtIsoMinute(at)}</b> Controls are off.
+        <b className="rp-tag">Replay {fmtIsoMinute(at)}</b> Controls are off.
       </span>
       <button type="button" className="btn primary rp-live" onClick={goLive}>
         Live
@@ -44,10 +45,11 @@ export default function Timeline() {
   const root = useRef<HTMLElement>(null);
   const compact = useVp().vp !== 'regular';
   useReportInset(root, compact);
-  const { status, error, timeline, hours, replaying, playing, speed, at } = useReplay(
+  const { status, error, errorDetail, timeline, hours, replaying, playing, speed, at } = useReplay(
     useShallow((s) => ({
       status: s.status,
       error: s.error,
+      errorDetail: s.errorDetail,
       timeline: s.timeline,
       hours: s.hours,
       replaying: s.replaying,
@@ -145,17 +147,17 @@ export default function Timeline() {
               format={(s) => `${s}x`}
             />
           </div>
-        ) : status === 'error' ? (
-          <p className="tl-msg tl-error" role="alert">
-            {error}
-            <button type="button" className="btn" onClick={retry}>
-              Retry
-            </button>
-          </p>
         ) : (
-          <p className="tl-msg" role="status">
-            Loading the last {SPAN_LABEL[String(hours) as '24' | '168' | '720']}...
-          </p>
+          <PanelState
+            loading={status !== 'error'}
+            label={`Loading the last ${SPAN_LABEL[String(hours) as '24' | '168' | '720']}`}
+            lines={2}
+            error={status === 'error' ? (errorDetail ?? true) : null}
+            errorTitle="Could not load the history"
+            errorText={error ?? undefined}
+            still="The house keeps showing live values."
+            onRetry={retry}
+          />
         )}
         {status === 'ready' && timeline && (
           <details className="tl-more">

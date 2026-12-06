@@ -1,5 +1,6 @@
 // Takes a picture of the 3D view: draws one frame at a larger pixel ratio, copies it out in the same task (the drawing buffer is not preserved, it is gone once the browser
 // shows the next frame), and puts the view back. Sizes: src/features/snapshots/domain/snapshot-size.utils.ts. The canvas only is captured, so the HUD is never in the picture.
+import { SnapshotError } from '@/features/snapshots/domain/snapshot-error.utils';
 import type { RootState } from '@react-three/fiber';
 import {
   ACESFilmicToneMapping,
@@ -21,7 +22,7 @@ const finite = (v: unknown): number => (typeof v === 'number' && Number.isFinite
 export function liveScene(): RootState {
   const state = sceneBridge.get?.();
   if (!state || !state.gl.domElement.isConnected)
-    throw new Error('The 3D view is not ready. Close this and try again in a moment.');
+    throw new SnapshotError('The 3D view is not ready. Close this and try again in a moment.');
   return state;
 }
 
@@ -86,7 +87,7 @@ function withCaption(src: HTMLCanvasElement, text: string): HTMLCanvasElement {
     height: src.height,
   });
   const ctx = out.getContext('2d');
-  if (!ctx) throw new Error('This browser cannot draw the caption.');
+  if (!ctx) throw new SnapshotError('This browser cannot draw the caption.');
   ctx.drawImage(src, 0, 0);
   const family = monoFamily();
   const font = (px: number) => `500 ${px}px ${family}`;
@@ -119,7 +120,7 @@ function grab(canvas: HTMLCanvasElement, caption: string | null): Promise<Blob> 
       b
         ? resolve(b)
         : reject(
-            new Error(
+            new SnapshotError(
               'The browser could not make the picture (it may have run out of memory). Try a smaller size.',
             ),
           ),

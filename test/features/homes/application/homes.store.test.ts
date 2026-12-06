@@ -35,8 +35,10 @@ async function load(seed = [CABIN, GARAGE]) {
   ) as FakeHomesClient;
   const plans = await import('@/features/plans/application/active-plan.store');
   const store = await import('@/features/homes/application/homes.store');
+  const { HomesError } = await import('@/features/homes/domain/homes.errors'); // the same module the store was loaded with
   return {
     client,
+    HomesError,
     ...store,
     activePlan: plans.useActivePlan,
     reloadPlans: vi.mocked(plans.reloadPlans),
@@ -73,9 +75,9 @@ describe('useHomes store', () => {
     });
 
     it('keeps what it had and says why when the server cannot be reached', async () => {
-      const { client, useHomes, loadHomes } = await load();
+      const { client, useHomes, loadHomes, HomesError } = await load();
       await loadHomes();
-      client.failNext('list', new Error('The Doshy server cannot be reached.'));
+      client.failNext('list', new HomesError(0, 'offline', 'The Doshy server cannot be reached.'));
       await loadHomes();
       expect(useHomes.getState()).toMatchObject({
         loaded: true,

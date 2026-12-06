@@ -96,7 +96,7 @@ What embed mode does and does not do:
 - **Light.** It does not download the panels, the catalog or the editor, and works at every graphics quality, including Eco. The graphics quality is the one chosen in that browser.
 - **Plan changes** made later in Doshy show after the frame reloads (the card reloads with the dashboard page). Device states keep updating.
 - A small frame is treated like a small screen by Doshy's layout rules.
-- The screensaver is hidden, but if you set a screensaver in Doshy's Display settings in the same browser it can still pause drawing after its idle time. Leave the screensaver off for a browser that shows cards.
+- The screensaver is hidden, but if you set a screensaver in Doshy's Settings in the same browser it can still pause drawing after its idle time. Leave the screensaver off for a browser that shows cards.
 
 ## How it works
 

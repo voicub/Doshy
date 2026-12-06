@@ -14,7 +14,6 @@ import {
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { clamp } from '@/core/utils/math-util.utils';
-import { errorMessage } from '@/core/utils/guards.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
 import { useCarModels } from '@/features/cars/application/car-model.store';
@@ -32,6 +31,7 @@ import { CarTools } from '@/features/cars/presentation/car-auto';
 import PieceBuilder, { type Draft } from './piece-builder';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import { piecesFileProblem } from '@/features/catalog/application/model-problem.utils';
 import { readPiecesFile } from '@/features/plans/application/plan-file.service';
 import { useCatalogList } from '@/features/catalog/application/use-catalog-list';
 import './catalog-drawer.css';
@@ -160,8 +160,8 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       del: (p) => {
         const used = useStore.getState().plan.items.filter((i) => i.kind === p.kind).length;
         const text = used
-          ? `Delete "${p.name}"? The ${used} in your plan will turn into grey boxes.`
-          : `Delete "${p.name}"?`;
+          ? `Remove "${p.name}"? The ${used} in your plan will turn into grey boxes.`
+          : `Remove "${p.name}"?`;
         if (confirm(text)) useCustom.getState().remove(p.kind);
       },
       focus: setRove,
@@ -186,7 +186,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           : 'Those pieces are already here.',
       });
     } catch (e) {
-      setNote({ text: `Could not import: ${errorMessage(e)}`, bad: true });
+      setNote({ text: `Could not import. ${piecesFileProblem(e)}`, bad: true });
     }
   };
   const chooseGroup = (id: string) => {

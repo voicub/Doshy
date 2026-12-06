@@ -152,7 +152,7 @@ export default function PillarPanel({ id }: { id: string }) {
         Drag it in the plan; the corner handles resize it. Furniture keeps clear of it.
       </p>
       <button className="btn danger" onClick={() => remove('item', it.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );

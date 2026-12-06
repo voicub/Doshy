@@ -85,4 +85,13 @@ describe('NoticesTrayView', () => {
     expect(closable).toContain('aria-label="Hide it"');
     expect(view({ top: n('a') })).not.toContain('notice-x');
   });
+
+  it('keeps the shown row as the only live region: the opened list is not announced again', () => {
+    const rest = [n('b', { severity: 'critical' }), n('c', { severity: 'warning' })];
+    const html = view({ top: n('a', { severity: 'critical' }), rest, listOpen: true });
+    expect(count(html, 'role="alert"')).toBe(1);
+    expect(count(html, 'role="status"')).toBe(0);
+    const list = html.slice(html.indexOf('id="ntr-list"'));
+    expect(list).not.toContain('role=');
+  });
 });

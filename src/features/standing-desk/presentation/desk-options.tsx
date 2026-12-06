@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 import NumField from '@/core/components/ui/num-field';
@@ -43,6 +43,7 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
   const range = deskRange(def);
   const st = useStore((s) => (item.entity ? s.states[item.entity] : undefined));
   const timer = useRef<number | undefined>(undefined);
+  const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   if (!range) return null;
 
@@ -53,11 +54,14 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
   const change = (v: number) => {
     commitDeskHeight(item.id, v);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => void sendDeskHeight(item.id), SEND_DELAY_MS);
+    timer.current = window.setTimeout(
+      () => void sendDeskHeight(item.id).then(setProblem),
+      SEND_DELAY_MS,
+    );
   };
   const go = (v: number) => {
     window.clearTimeout(timer.current);
-    void moveDesk(item.id, v);
+    void moveDesk(item.id, v).then(setProblem);
   };
   const near = (v: number | null) => v !== null && Math.abs(h - v) < 0.005;
 
@@ -86,11 +90,11 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
           aria-label="Desktop height"
           aria-valuetext={`${h.toFixed(2)} metres`}
           onChange={(e) => change(Number(e.target.value))}
-          onKeyUp={() => void sendDeskHeight(item.id)}
+          onKeyUp={() => void sendDeskHeight(item.id).then(setProblem)}
           {...gesture}
           onPointerUp={() => {
             gesture.onPointerUp();
-            void sendDeskHeight(item.id);
+            void sendDeskHeight(item.id).then(setProblem);
           }}
         />
       </label>
@@ -144,6 +148,11 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
         view, hold the arrows on the keypad under the front edge, or double click an arrow for
         memory 1 or 2.
       </small>
+      {problem && (
+        <small className="field-note warn" role="alert">
+          {problem}
+        </small>
+      )}
       {item.entity && (
         <small className="field-note" role="status">
           {real !== null

@@ -12,9 +12,8 @@ import {
 } from '@/core/lib/quality.store';
 import { GODRAYS_CHOICES, GODRAYS_LABEL, type GodraysChoice } from '@/core/lib/godrays.utils';
 import { useGraphicsNotice } from '@/core/lib/graphics-notice.store';
-import HudPanel from '@/core/components/ui/hud-panel';
 import HdriPicker from '@/features/polyhaven/presentation/hdri-picker';
-import './graphics-panel.css';
+import './graphics-settings.css';
 
 const CHOICES: readonly QualityChoice[] = ['auto', ...[...TIER_ORDER].reverse()];
 
@@ -61,8 +60,8 @@ const RAYS_ABOUT: Record<GodraysChoice, string> = {
   rich: 'The same beams with finer, fuller detail. Costs the most.',
 };
 
-/** Graphics setting: Automatic or one of the five tiers. A tier picked here is the owner's own choice and the automatic governor never changes it. */
-export default function GraphicsPanel({ onClose }: { onClose: () => void }) {
+/** The Graphics section of Settings: Automatic or one of the five tiers. A tier picked here is the owner's own choice and the automatic governor never changes it. */
+export default function GraphicsSettings() {
   const tier = useQuality((s) => s.tier);
   const manual = useQuality((s) => s.manual);
   const device = useQuality((s) => s.device);
@@ -83,12 +82,11 @@ export default function GraphicsPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <HudPanel
-      title="Graphics"
-      meta={`Now: ${TIER_LABEL[tier]}${manual ? '' : ' (automatic)'}`}
-      onClose={onClose}
-      className="drawer gp"
-    >
+    <div className="gp">
+      <p className="hint gp-now">
+        Now: <strong>{TIER_LABEL[tier]}</strong>
+        {manual ? '' : ' (automatic)'}
+      </p>
       <p className="hint">
         How much detail the 3D view draws. More detail looks closer to real life but asks more of
         your computer. Changes apply at once and are saved on this device.
@@ -207,6 +205,6 @@ export default function GraphicsPanel({ onClose }: { onClose: () => void }) {
         The picture may pause for a moment while it rebuilds. If it ever feels slow, pick a lighter
         choice. Your own choice is never changed by the app.
       </p>
-    </HudPanel>
+    </div>
   );
 }

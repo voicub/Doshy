@@ -1,6 +1,8 @@
 'use client';
 import { plainError } from '@/core/utils/plain-error.utils';
 import { useMemo, useState } from 'react';
+import EmptyState from '@/core/components/ui/empty-state';
+import PanelState from '@/core/components/ui/panel-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { paletteGradient } from '@/features/live/domain/heatmap-palette.utils';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -87,10 +89,10 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         {rooms.length === 0 ? (
-          <p>
-            No room has a {THERMAL_DEFS[metric].label.toLowerCase()} sensor yet. Put one in a room
-            in Link mode, or pick another metric.
-          </p>
+          <EmptyState
+            title={`No ${THERMAL_DEFS[metric].label.toLowerCase()} sensor yet`}
+            text="Put a sensor in a room in Link mode, or pick another metric above."
+          />
         ) : (
           <label className="cl-field">
             <span>Room</span>
@@ -109,93 +111,102 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
             </select>
           </label>
         )}
-        {load.status === 'loading' && <p role="status">Loading seven days of history...</p>}
-        {load.error && (
-          <p role="alert">The history could not be loaded. {plainError(load.error)}</p>
-        )}
-        {matrix && (
-          <>
-            <div className="cl-hours" aria-hidden>
-              <span />
-              {HOURS.map((h) => (
-                <span key={h}>{h % 6 === 0 ? h : ''}</span>
-              ))}
-            </div>
-            <div
-              className="cl-grid"
-              role="grid"
-              aria-label={`${room?.name ?? 'Room'} ${THERMAL_DEFS[metric].label.toLowerCase()} by hour`}
-            >
-              {matrix.days.map((day, d) => (
-                <div key={day} role="row" style={{ display: 'contents' }}>
-                  <b role="rowheader">{dayLabelOf(day)}</b>
-                  {HOURS.map((h) => {
-                    const v = matrix.cells[d][h];
-                    const label = v === null ? 'no data' : formatThermal(metric, 'mean', v);
-                    return (
-                      <button
-                        key={h}
-                        type="button"
-                        role="gridcell"
-                        className="cl-cell"
-                        data-empty={v === null}
-                        disabled={v === null}
-                        aria-label={`${dayLabelOf(day)} ${String(h).padStart(2, '0')}:00, ${label}`}
-                        aria-selected={sel?.d === d && sel.h === h}
-                        title={`${String(h).padStart(2, '0')}:00  ${label}`}
-                        style={
-                          v === null
-                            ? undefined
-                            : {
-                                background: `rgb(${colorOf(metric, v, range, palette).join(',')})`,
-                                outline:
-                                  sel?.d === d && sel.h === h ? '2px solid var(--text)' : undefined,
-                              }
-                        }
-                        onClick={() => setSel({ d, h })}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-            <div
-              className="cl-scale"
-              style={{ background: paletteGradient(palette) }}
-              role="img"
-              aria-label="Colour scale"
-            />
-            <div className="cl-scale-ends">
-              <span>{formatThermal(metric, 'mean', range[0])}</span>
-              <span>{formatThermal(metric, 'mean', range[1])}</span>
-            </div>
-            <p className="cl-sentence">
-              {sel && chosen !== null
-                ? `${dayLabelOf(matrix.days[sel.d])} ${String(sel.h).padStart(2, '0')}:00: ${formatThermal(metric, 'mean', chosen)}.`
-                : 'Tap an hour to see it. Grey hours have no data.'}
-            </p>
-            {sel && chosen !== null && (
-              <div className="cl-actions">
-                {metric === 'temperature' && (
+        <PanelState
+          loading={load.status === 'loading'}
+          label="Loading seven days of history"
+          lines={5}
+          error={load.error}
+          errorTitle="Could not load the history"
+          errorText={plainError(load.error, 'Doshy could not read the last seven days.')}
+          still="The live temperatures on the plan keep updating."
+          onRetry={load.retry}
+        >
+          {matrix && (
+            <>
+              <div className="cl-hours" aria-hidden>
+                <span />
+                {HOURS.map((h) => (
+                  <span key={h}>{h % 6 === 0 ? h : ''}</span>
+                ))}
+              </div>
+              <div
+                className="cl-grid"
+                role="grid"
+                aria-label={`${room?.name ?? 'Room'} ${THERMAL_DEFS[metric].label.toLowerCase()} by hour`}
+              >
+                {matrix.days.map((day, d) => (
+                  <div key={day} role="row" style={{ display: 'contents' }}>
+                    <b role="rowheader">{dayLabelOf(day)}</b>
+                    {HOURS.map((h) => {
+                      const v = matrix.cells[d][h];
+                      const label = v === null ? 'no data' : formatThermal(metric, 'mean', v);
+                      return (
+                        <button
+                          key={h}
+                          type="button"
+                          role="gridcell"
+                          className="cl-cell"
+                          data-empty={v === null}
+                          disabled={v === null}
+                          aria-label={`${dayLabelOf(day)} ${String(h).padStart(2, '0')}:00, ${label}`}
+                          aria-selected={sel?.d === d && sel.h === h}
+                          title={`${String(h).padStart(2, '0')}:00  ${label}`}
+                          style={
+                            v === null
+                              ? undefined
+                              : {
+                                  background: `rgb(${colorOf(metric, v, range, palette).join(',')})`,
+                                  outline:
+                                    sel?.d === d && sel.h === h
+                                      ? '2px solid var(--text)'
+                                      : undefined,
+                                }
+                          }
+                          onClick={() => setSel({ d, h })}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+              <div
+                className="cl-scale"
+                style={{ background: paletteGradient(palette) }}
+                role="img"
+                aria-label="Colour scale"
+              />
+              <div className="cl-scale-ends">
+                <span>{formatThermal(metric, 'mean', range[0])}</span>
+                <span>{formatThermal(metric, 'mean', range[1])}</span>
+              </div>
+              <p className="cl-sentence">
+                {sel && chosen !== null
+                  ? `${dayLabelOf(matrix.days[sel.d])} ${String(sel.h).padStart(2, '0')}:00: ${formatThermal(metric, 'mean', chosen)}.`
+                  : 'Tap an hour to see it. Grey hours have no data.'}
+              </p>
+              {sel && chosen !== null && (
+                <div className="cl-actions">
+                  {metric === 'temperature' && (
+                    <button
+                      type="button"
+                      className="cl-btn"
+                      onClick={() => open('why', room?.id, cellTime(sel.d, sel.h))}
+                    >
+                      Why was it like this?
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="cl-btn"
-                    onClick={() => open('why', room?.id, cellTime(sel.d, sel.h))}
+                    onClick={() => void useReplay.getState().jumpTo(cellTime(sel.d, sel.h))}
                   >
-                    Why was it like this?
+                    Show the house then
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="cl-btn"
-                  onClick={() => void useReplay.getState().jumpTo(cellTime(sel.d, sel.h))}
-                >
-                  Show the house then
-                </button>
-              </div>
-            )}
-          </>
-        )}
+                </div>
+              )}
+            </>
+          )}
+        </PanelState>
       </div>
     </HudPanel>
   );

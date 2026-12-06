@@ -11,7 +11,7 @@ export function useToolActive(tool: ToolDef): boolean {
   return tool.panel ? shell.isOpen(tool.panel) : own;
 }
 
-/** One tile of the Tools sheet: icon over label. In pin mode a tap pins or unpins instead of opening; a right click or a long press pins anywhere. */
+/** One tile of the Tools sheet: icon over label. In pin mode a tap pins or unpins instead of opening (named "Pin <tool>" and pressed while pinned: a name that flips with the state would be read twice); a right click or a long press pins anywhere. */
 export function ToolTile({
   tool,
   pinned,
@@ -40,7 +40,7 @@ export function ToolTile({
       title={tool.hint}
       disabled={disabled && !pinMode}
       aria-pressed={pinMode ? pinned : toggles ? active : undefined}
-      aria-label={pinMode ? `${pinned ? 'Unpin' : 'Pin'} ${tool.label}` : undefined}
+      aria-label={pinMode ? `Pin ${tool.label}` : undefined}
       onContextMenu={(e) => {
         e.preventDefault();
         onPin();

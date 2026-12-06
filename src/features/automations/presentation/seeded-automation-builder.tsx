@@ -8,6 +8,7 @@ import {
   validateRecipe,
 } from '@/features/automations/domain/automations.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/automations/domain/automations.module';
 import type { IAutomationsClient } from '@/features/automations/domain/automations.http.repository.interface';
@@ -60,7 +61,9 @@ export function SeededAutomationBuilder({
       await client.createAutomation(checked.recipe);
       onCreated();
     } catch (e) {
-      setError(errorMessage(e));
+      setError(
+        plainError(errorMessage(e), 'Home Assistant could not save the automation. Try again.'),
+      );
     } finally {
       setBusy(false);
     }
@@ -125,7 +128,7 @@ export function SeededAutomationBuilder({
               disabled={busy}
               onClick={() => void create()}
             >
-              {busy ? 'Creating...' : 'Yes, create it'}
+              {busy ? 'Adding...' : 'Yes, add it'}
             </button>
             <button
               type="button"
@@ -144,7 +147,7 @@ export function SeededAutomationBuilder({
           disabled={!checked.ok}
           onClick={() => setConfirming(true)}
         >
-          Create in Home Assistant
+          Add to Home Assistant
         </button>
       )}
     </div>

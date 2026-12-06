@@ -211,14 +211,14 @@ export function PersonForm({
             disabled={busy}
             onClick={() => setConfirming(true)}
           >
-            Delete…
+            Remove...
           </button>
         )}
       </div>
       {row && confirming && (
         <MapConfirm
-          question={`Delete person ${row.name}? Their device trackers stay, but automations that use this person stop working.`}
-          yes="Delete person"
+          question={`Remove person ${row.name}? Their device trackers stay, but automations that use this person stop working.`}
+          yes="Remove person"
           busy={busy}
           onYes={() => void removePerson(row)}
           onNo={() => setConfirming(false)}

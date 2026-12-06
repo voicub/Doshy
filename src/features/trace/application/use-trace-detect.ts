@@ -6,7 +6,7 @@ import type { ITraceDetectUseCase } from '@/features/trace/domain/trace-detect.u
 import { TRACE_TYPES } from '@/features/trace/domain/trace.types';
 import { useTraceUi } from './trace-ui.store';
 
-type Run = { busy: boolean; progress: number; note: string | null };
+type Run = { busy: boolean; progress: number; note: string | null; failed?: boolean };
 
 /** Looks for walls in the picture, in slices so the screen keeps working; cancelled when the panel goes away. */
 export function useTraceDetect(t: Trace) {
@@ -19,14 +19,16 @@ export function useTraceDetect(t: Trace) {
     control.current = mine;
     setRun({ busy: true, progress: 0, note: null });
     const ui = useTraceUi.getState();
-    const got = await getInjection<ITraceDetectUseCase>(TRACE_TYPES.DetectUseCase).detect(
-      t.resourceId,
-      ui.sensitivity,
-      mine.signal,
-      (progress) => !mine.signal.aborted && setRun((r) => ({ ...r, progress })),
-    );
+    const got = await getInjection<ITraceDetectUseCase>(TRACE_TYPES.DetectUseCase)
+      .detect(
+        t.resourceId,
+        ui.sensitivity,
+        mine.signal,
+        (progress) => !mine.signal.aborted && setRun((r) => ({ ...r, progress })),
+      )
+      .catch(() => ({ ok: false as const, message: 'Looking for walls stopped unexpectedly.' }));
     if (mine.signal.aborted) return;
-    if (!got.ok) return setRun({ busy: false, progress: 0, note: got.message });
+    if (!got.ok) return setRun({ busy: false, progress: 0, note: got.message, failed: true });
     ui.setSuggestions(t.resourceId, got.segs);
     setRun({
       busy: false,

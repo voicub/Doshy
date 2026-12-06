@@ -76,7 +76,6 @@ type ViewProps = {
   days: Date[];
   byDay: Map<string, CalEvent[]>;
   today: Date;
-  loaded: boolean;
   renderRow: (ev: CalEvent) => ReactNode;
 };
 
@@ -85,7 +84,6 @@ export function MonthView({
   days,
   byDay,
   today,
-  loaded,
   renderRow,
   anchorDate,
   dayDate,
@@ -131,7 +129,7 @@ export function MonthView({
         {dayList(dayDate).length ? (
           dayList(dayDate).map(renderRow)
         ) : (
-          <li className="cal-empty">{loaded ? 'Nothing planned.' : 'Loading...'}</li>
+          <li className="cal-empty">Nothing planned.</li>
         )}
       </ul>
     </>
@@ -139,14 +137,7 @@ export function MonthView({
 }
 
 /** Week (every day) or agenda (only days with events), one section per day. */
-export function DaysView({
-  view,
-  days,
-  byDay,
-  today,
-  loaded,
-  renderRow,
-}: ViewProps & { view: CalView }) {
+export function DaysView({ view, days, byDay, today, renderRow }: ViewProps & { view: CalView }) {
   const dayList = (d: Date) => byDay.get(ymd(d)) ?? [];
   return (
     <div className="cal-days">
@@ -169,9 +160,7 @@ export function DaysView({
           </section>
         ))}
       {view === 'agenda' && !days.some((d) => dayList(d).length) && (
-        <p className="cal-empty">
-          {loaded ? 'Nothing planned in the next 30 days.' : 'Loading...'}
-        </p>
+        <p className="cal-empty">Nothing planned in the next 30 days. Use Add event below.</p>
       )}
     </div>
   );

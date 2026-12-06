@@ -30,7 +30,7 @@ export function skyCommands(time: string, timeMode: string, weatherMode: string)
         `weather:${w}`,
         `Weather: ${w}`,
         () => useSkySettings.getState().setWeatherMode(w),
-        w === weatherMode ? 'Current' : w === 'auto' ? 'Follows HA' : undefined,
+        w === weatherMode ? 'Current' : w === 'auto' ? 'Follows Home Assistant' : undefined,
       ),
     );
   for (const se of ['auto', ...SEASONS] as const)

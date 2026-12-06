@@ -2,6 +2,8 @@
 import { PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { loadHomes, useHomes } from '@/features/homes/application/homes.store';
+import ErrorState from '@/core/components/ui/error-state';
+import Skeleton from '@/core/components/ui/skeleton';
 import HomeForm from './home.form';
 import HomeRow, { type HomeJob } from './home-row';
 import MonoLabel from '@/core/components/ui/mono-label';
@@ -31,20 +33,19 @@ export default function HomesManager() {
         home.
       </p>
       {error && (
-        <p className="field-note warn" role="alert">
-          {error}
-        </p>
+        <ErrorState
+          title="Could not load your homes"
+          text={error}
+          still="The Main home keeps working."
+          onRetry={() => void loadHomes()}
+        />
       )}
       {locked && (
         <p className="hint hm-locked" role="note">
           {locked}
         </p>
       )}
-      {!loaded && !error && (
-        <p className="hint" role="status">
-          Loading your homes...
-        </p>
-      )}
+      {!loaded && !error && <Skeleton label="Loading your homes" lines={2} />}
       <MonoLabel>Your homes</MonoLabel>
       <ul className="hm-list" aria-label="Homes">
         <li className="hm-row">
@@ -56,6 +57,11 @@ export default function HomesManager() {
             </p>
           </div>
         </li>
+        {loaded && homes.length === 0 && (
+          <li className="hint">
+            No other home yet. Use Add a home to show a second Home Assistant.
+          </li>
+        )}
         {homes.map((h) => (
           <HomeRow
             key={h.id}

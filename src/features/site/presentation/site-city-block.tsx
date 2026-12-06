@@ -1,12 +1,13 @@
 'use client';
-import { ArrowsClockwiseIcon, FileArrowUpIcon } from '@phosphor-icons/react';
+import { FileArrowUpIcon } from '@phosphor-icons/react';
 import { useRef, useState, type ChangeEvent } from 'react';
-import { placeProblem } from '@/features/site/domain/site-city-state.utils';
+import { cityReason, placeProblem } from '@/features/site/domain/site-city-state.utils';
 import { useCityState } from '@/features/site/application/site-city.store';
 import { CITY_TILES, DEFAULT_CITY } from '@/features/site/domain/site-city.model';
 import type { Site } from '@/features/site/domain/site.model';
 import { parseNumber } from '@/features/site/domain/site-ui.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import ErrorState from '@/core/components/ui/error-state';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { Block, Switch } from './site-bits';
 
@@ -18,15 +19,12 @@ function CityStatus({ fromFile }: { fromFile: boolean }) {
   const refresh = useCityState((s) => s.refresh);
   if (status === 'error') {
     return (
-      <>
-        <p className="sp-status bad" role="alert">
-          {error}
-        </p>
-        <p className="field-note">The OpenStreetMap buildings and roads are shown meanwhile.</p>
-        <button type="button" className="btn sp-wide" onClick={() => void refresh()}>
-          <ArrowsClockwiseIcon size={16} aria-hidden /> Try again
-        </button>
-      </>
+      <ErrorState
+        title="The city model did not load"
+        text={error ?? 'The city model could not be loaded.'}
+        still="The OpenStreetMap buildings and roads are shown meanwhile."
+        onRetry={() => void refresh()}
+      />
     );
   }
   if (status === 'loading')
@@ -87,7 +85,7 @@ function ImportForm({ file, onDone }: { file: File; onDone: () => void }) {
       setSite({ buildingsFrom: 'city', city: { file: stored } });
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The city model could not be imported.');
+      setError(cityReason(e));
       setBusy(false);
     }
   };
@@ -190,7 +188,7 @@ export default function CityBlock({ site }: { site: Site }) {
             <>
               <p className="sp-status">
                 Using your file: {city.file.name}
-                <small>It stays under Data and backups until you delete it there.</small>
+                <small>It stays under Data and backups until you remove it there.</small>
               </p>
               <button
                 type="button"

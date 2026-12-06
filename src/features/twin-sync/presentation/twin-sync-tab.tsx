@@ -1,5 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
+import PanelState from '@/core/components/ui/panel-state';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { levelsOf } from '@/features/plans/domain/levels.utils';
 import { useTwin } from '@/features/twin-sync/application/twin.store';
@@ -236,15 +238,16 @@ export default function TwinSyncTab() {
   const [done, setDone] = useState<SyncResult | null>(null);
   const [round, setRound] = useState(0);
   if (!registry)
-    return status === 'error' ? (
-      <p className="field-note warn" role="alert">
-        {error ?? 'Home Assistant could not be read.'}{' '}
-        <button className="btn" onClick={() => void load(true)}>
-          Try again
-        </button>
-      </p>
-    ) : (
-      <p className="field-note">Reading Home Assistant...</p>
+    return (
+      <PanelState
+        loading={status !== 'error'}
+        label="Reading Home Assistant"
+        error={status === 'error' ? error || true : null}
+        errorTitle="Could not read Home Assistant"
+        errorText={plainError(error, 'Home Assistant could not be read.')}
+        still="Your plan and furniture still work."
+        onRetry={() => void load(true)}
+      />
     );
   return (
     <>

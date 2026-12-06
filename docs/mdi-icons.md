@@ -4,7 +4,7 @@ Home Assistant's own icon set (Material Design Icons, `mdi:lightbulb`) can be us
 
 ## What it does
 
-- **Device icons** (Display panel): "From Home Assistant" (default) or "Doshy's own". With the first, a linked device wears the icon Home Assistant gives it: its own `mdi:` icon attribute, or a usual one for its kind (a door shows open or closed). A device with no icon keeps Doshy's marker. Saved on this device.
+- **Device icons** (Settings > Home Assistant): "From Home Assistant" (default) or "Doshy's own". With the first, a linked device wears the icon Home Assistant gives it: its own `mdi:` icon attribute, or a usual one for its kind (a door shows open or closed). A device with no icon keeps Doshy's marker. Saved on this device.
 - **Choose icon** (inspector, on a linked device): tab "Doshy icons" is the built-in set of 90 icons; tab "Home Assistant (MDI)" has search over all Material Design icons, ready-made groups and "Used lately". An icon you pick always wins over the automatic one and is saved with the plan.
 - "Automatic" clears your choice.
 

@@ -5,5 +5,6 @@ import type { CameraSnapshot } from './camera-snapshot.model';
  * picture every `every` ms while the component is mounted and the page visible, and only then; read only.
  */
 export interface ICameraSnapshotsService {
-  useSnapshot(entity: string, every: number): CameraSnapshot;
+  /** `attempt` is a counter: bumping it starts over at once (a Try again button), the earlier timer is cancelled. */
+  useSnapshot(entity: string, every: number, attempt?: number): CameraSnapshot;
 }

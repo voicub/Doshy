@@ -22,6 +22,7 @@ import PlanLook from './plan-look';
 import PlanThumb from './plan-thumb';
 import { readPlanImport } from '@/features/plans/application/plan-file.service';
 import { problemText, say } from '@/features/plans/application/plan-ui.store';
+import { planErrorText } from '@/features/plans/application/plan-error.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 
 type Start = 'blank' | 'starter' | 'duplicate' | 'import';
@@ -208,13 +209,7 @@ export function NewPlanForm({
     } catch (e) {
       const why = useActivePlan.getState().error;
       clearError(); // shown here, next to the form, not as a message over the screen
-      setProblem(
-        why
-          ? problemText(why)
-          : e instanceof Error
-            ? e.message
-            : 'Something went wrong. Please try again.',
-      );
+      setProblem(why ? problemText(why) : planErrorText(e));
       setBusy(false);
     }
   };
@@ -369,13 +364,7 @@ export function EditPlanForm({
     } catch (e) {
       const why = useActivePlan.getState().error;
       clearError();
-      setProblem(
-        why
-          ? problemText(why)
-          : e instanceof Error
-            ? e.message
-            : 'Something went wrong. Please try again.',
-      );
+      setProblem(why ? problemText(why) : planErrorText(e));
       setBusy(false);
     }
   };

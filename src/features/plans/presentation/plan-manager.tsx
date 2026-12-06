@@ -5,6 +5,7 @@ import {
   clearError,
   createPlan,
   deletePlan,
+  reloadPlans,
   reorderPlans,
   setDefaultPlan,
   useActivePlan,
@@ -16,10 +17,12 @@ import { homeName, loadHomes, useHomes } from '@/features/homes/application/home
 import { MAX_PLANS } from '@/features/plans/domain/plan-identity.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
 import HomesManager from '@/features/homes/presentation/homes-manager';
 import MonoLabel from '@/core/components/ui/mono-label';
 import PlanCard, { type CardActions } from './plan-card';
 import { EditPlanForm, NewPlanForm } from './plan-form.form';
+import { PlanMessage, planErrorText } from '@/features/plans/application/plan-error.utils';
 import { exportPlan } from '@/features/plans/application/plan-file.service';
 import {
   copyPlanLink,
@@ -51,7 +54,7 @@ async function exportOf(d: Dashboard, onScreen: boolean): Promise<void> {
       identityOf(d, d.haConnection ? homeName(d.haConnection) : undefined),
     );
   const plan = await fetchPlanDrawing(d.id);
-  if (!plan) throw new Error('This plan has no drawing yet.');
+  if (!plan) throw new PlanMessage('This plan has no drawing yet.');
   await exportPlan(plan, identityOf(d, d.haConnection ? homeName(d.haConnection) : undefined));
 }
 
@@ -110,8 +113,7 @@ export default function PlanManager({
       await fn();
       if (done) say(done);
     } catch (e) {
-      if (!useActivePlan.getState().error)
-        say(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+      if (!useActivePlan.getState().error) say(planErrorText(e));
     }
     setBusy(false);
   };
@@ -175,7 +177,7 @@ export default function PlanManager({
             New plan
           </button>
           {full && (
-            <p className="hint">{`You have ${MAX_PLANS} plans, the most Doshy keeps. Delete one to make room.`}</p>
+            <p className="hint">{`You have ${MAX_PLANS} plans, the most Doshy keeps. Remove one to make room.`}</p>
           )}
         </div>
         {plans.length === 1 && !full && (
@@ -187,11 +189,16 @@ export default function PlanManager({
             </p>
           </section>
         )}
-        {list === null ? (
-          <p className="hint" role="status">
-            Loading your plans...
-          </p>
-        ) : (
+        <PanelState
+          loading={list === null && !error}
+          error={list === null && error ? true : undefined}
+          errorTitle="Your plans did not load"
+          errorText={error ? problemText(error) : undefined}
+          still="The plan on screen keeps working."
+          onRetry={() => void reloadPlans().catch(() => undefined)}
+          label="Loading your plans"
+          lines={3}
+        >
           <ul className="pm-grid" aria-label="Plans">
             {plans.map((d, i) => (
               <PlanCard
@@ -214,7 +221,7 @@ export default function PlanManager({
               />
             ))}
           </ul>
-        )}
+        </PanelState>
         <section className="hm-link" aria-label="Homes">
           <p>
             <b>Homes:</b> {extraHomes === 0 ? 'Main home' : `Main home + ${extraHomes} more`}
@@ -267,11 +274,11 @@ export default function PlanManager({
       className="drawer pm"
     >
       <div className="pm-body">
-        {error && mode === 'list' && (
+        {error && mode === 'list' && list !== null && (
           <div className="pm-error" role="alert">
             <p>{problemText(error)}</p>
             <button type="button" className="btn" onClick={clearError}>
-              Dismiss
+              Close
             </button>
           </div>
         )}

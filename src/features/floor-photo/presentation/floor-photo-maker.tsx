@@ -17,8 +17,10 @@ import {
   type Built,
   type Pixels,
 } from '@/features/floor-photo/domain/floor-photo-pixels.utils';
+import { pictureProblemText } from '@/features/floor-photo/domain/floor-photo-problem.utils';
 import FloorPhotoCrop, { type CropState } from './floor-photo-crop';
 import FloorPhotoPick from './floor-photo-pick';
+import ErrorState from '@/core/components/ui/error-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
@@ -27,6 +29,7 @@ import './floor-photo-maker.css';
 type Step = 'pick' | 'crop' | 'look';
 const STEP_NO: Record<Step, number> = { pick: 1, crop: 2, look: 3 };
 const PRESET_CM = [20, 40, 60, 100] as const;
+const BUILD_PROBLEM = 'The floor picture could not be made from this photo.';
 const PREVIEW_TILE_PX = 64; // each of the 3 x 3 copies in the preview
 const MIN_CM = SCALE_RANGE_M.min * 100;
 const MAX_CM = SCALE_RANGE_M.max * 100;
@@ -59,6 +62,7 @@ export default function FloorPhotoMaker({
   const [seamless, setSeamless] = useState(true);
   const [cmText, setCmText] = useState('40');
   const [busy, setBusy] = useState<string | null>(null);
+  const [buildFailed, setBuildFailed] = useState(0); // counts failed builds; Try again re-runs the build
   const [problem, setProblem] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLCanvasElement>(null);
@@ -91,7 +95,7 @@ export default function FloorPhotoMaker({
       setBuilt(null);
       setStep('crop');
     } catch (err) {
-      setProblem(err instanceof Error ? err.message : 'This picture could not be opened.');
+      setProblem(pictureProblemText(err));
     } finally {
       setBusy(null);
     }
@@ -110,13 +114,15 @@ export default function FloorPhotoMaker({
     if (step !== 'look' || !patch) return;
     let current = true;
     setBuilt(null);
-    void buildFloorTexture(patch, { flatten, seamless }, breathe).then(
+    setProblem(null);
+    buildFloorTexture(patch, { flatten, seamless }, breathe).then(
       (b) => current && setBuilt(b),
+      () => current && setProblem(BUILD_PROBLEM),
     );
     return () => {
       current = false;
     };
-  }, [step, patch, flatten, seamless]);
+  }, [step, patch, flatten, seamless, buildFailed]);
 
   // the preview: nine copies side by side, the way the floor will repeat it
   useEffect(() => {
@@ -299,10 +305,19 @@ export default function FloorPhotoMaker({
               {busy}
             </p>
           )}
-          {problem && (
-            <p className="field-note warn" role="alert">
-              {problem}
-            </p>
+          {problem === BUILD_PROBLEM ? (
+            <ErrorState
+              title="The floor did not build"
+              text={problem}
+              still="Go back to pick another photo, or use a colour only."
+              onRetry={() => setBuildFailed((n) => n + 1)}
+            />
+          ) : (
+            problem && (
+              <p className="field-note warn" role="alert">
+                {problem}
+              </p>
+            )
           )}
         </div>
       </HudPanel>

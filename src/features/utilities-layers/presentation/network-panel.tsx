@@ -1,5 +1,6 @@
 'use client';
 import { useMemo } from 'react';
+import EmptyState from '@/core/components/ui/empty-state';
 import { useStore } from '@/features/plans/application/plans.store';
 import {
   liveLinks,
@@ -22,17 +23,17 @@ export default function NetworkPanel() {
   const links = useMemo(() => liveLinks(plan), [plan]);
   if (!gear.length)
     return (
-      <p className="ul-note">
-        No network gear yet. Place a router, mesh node, switch or access point from the Appliances
-        catalog.
-      </p>
+      <EmptyState
+        title="No network gear yet"
+        text="Place a router, mesh node, switch or access point from the Appliances catalog."
+      />
     );
   return (
     <div className="ul-body">
       <p className="ul-sum">
         {gear.length} device{gear.length === 1 ? '' : 's'} · {links.length} cable
-        {links.length === 1 ? '' : 's'}. Link a piece to a Home Assistant device tracker or ping
-        sensor to see if it is up.
+        {links.length === 1 ? '' : 's'}. Link a device to a Home Assistant tracker or ping sensor to
+        see if it is up.
       </p>
       <ul className="ul-list">
         {gear.map((i) => {

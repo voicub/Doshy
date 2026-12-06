@@ -16,6 +16,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { useEnergySources } from '@/features/energy/application/use-energy';
 import EnergyInsights from './energy-insights';
 import EnergySourcesSection from './energy-sources';
+import PanelState from '@/core/components/ui/panel-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import './energy.css';
@@ -188,36 +189,35 @@ export default function EnergyPanel({ onClose }: { onClose: () => void }) {
   return (
     <HudPanel title="Energy" meta="Live" onClose={onClose} className="energy sheet">
       {configured && <EnergyInsights />}
-      {s.live ? (
-        <div className="en-body">
-          {configured && <MonoLabel>Lines you connected in the plan</MonoLabel>}
-          {k.total > 0 ? (
-            <SankeyView k={k} />
-          ) : (
-            <p className="en-empty">Everything is idle right now.</p>
-          )}
-          <Totals s={s} roles={roles} />
-          {batteries && s.soc !== undefined && (
-            <div
-              className="en-soc"
-              role="img"
-              aria-label={`Battery charge ${Math.round(s.soc)} percent`}
-            >
-              <MonoLabel>Charge</MonoLabel>
-              <div className="lb-meter">
-                <i style={{ width: `${s.soc}%` }} />
+      <PanelState
+        empty={!s.live && !configured}
+        emptyTitle="No energy lines yet"
+        emptyText="In Link mode, choose Connect energy and link a power sensor between two items. Or pick your sources below."
+      >
+        {s.live && (
+          <div className="en-body">
+            {configured && <MonoLabel>Lines you connected in the plan</MonoLabel>}
+            {k.total > 0 ? (
+              <SankeyView k={k} />
+            ) : (
+              <p className="en-empty">Everything is idle right now.</p>
+            )}
+            <Totals s={s} roles={roles} />
+            {batteries && s.soc !== undefined && (
+              <div
+                className="en-soc"
+                role="img"
+                aria-label={`Battery charge ${Math.round(s.soc)} percent`}
+              >
+                <MonoLabel>Charge</MonoLabel>
+                <div className="lb-meter">
+                  <i style={{ width: `${s.soc}%` }} />
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      ) : (
-        !configured && (
-          <p className="en-empty">
-            No energy lines yet. In Link mode, choose Connect energy and link a power
-            sensor between two items.
-          </p>
-        )
-      )}
+            )}
+          </div>
+        )}
+      </PanelState>
       <EnergySourcesSection startOpen={startOpen} />
     </HudPanel>
   );

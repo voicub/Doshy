@@ -101,15 +101,15 @@ export function EventRow({
           )}
           {canDelete && !ask && (
             <button type="button" className="cal-del" onClick={() => setAsk(true)}>
-              <TrashIcon size={13} /> Delete
+              <TrashIcon size={13} /> Remove
             </button>
           )}
           {canDelete && ask && (
-            <div className="cal-ask" role="group" aria-label="Delete this event?">
+            <div className="cal-ask" role="group" aria-label="Remove this event?">
               <span>
                 {isRecurring(ev) && ev.calendar !== LOCAL_CALENDAR
-                  ? 'Delete which?'
-                  : 'Delete this event?'}
+                  ? 'Remove which?'
+                  : 'Remove this event?'}
               </span>
               {isRecurring(ev) && ev.calendar !== LOCAL_CALENDAR && ev.recurrenceId ? (
                 <>
@@ -145,7 +145,7 @@ export function EventRow({
                   disabled={busy}
                   onClick={() => void remove('all')}
                 >
-                  Yes, delete
+                  Yes, remove
                 </button>
               )}
               <button

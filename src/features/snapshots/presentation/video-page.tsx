@@ -13,6 +13,7 @@ import {
   VIDEO_SECONDS,
   VIDEO_SECONDS_WEAK,
 } from '@/features/snapshots/domain/snapshot-video.utils';
+import EmptyState from '@/core/components/ui/empty-state';
 import { useVp } from '@/core/hooks/use-vp';
 import type { SharePageProps } from '@/features/sharing/domain/share-page.model';
 import { readGlLimits, viewSize } from '@/features/snapshots/application/snapshot-capture.service';
@@ -48,15 +49,18 @@ export default function VideoPage({ onClose }: SharePageProps) {
 
   if (!format) {
     return (
-      <p className="snp-note warn">
-        This browser cannot record video from the 3D view. Chrome, Edge, Firefox and Safari can:
-        open Doshy there, or take a picture instead.
-      </p>
+      <EmptyState
+        title="This browser cannot record video"
+        text="Chrome, Edge, Firefox and Safari can. Open Doshy there, or take a picture instead."
+      />
     );
   }
   if (!frame)
     return (
-      <p className="snp-note warn">The 3D view is not on screen, so there is nothing to record.</p>
+      <EmptyState
+        title="No 3D view to record"
+        text="The 3D view is not on screen. Open the plan, then come back to record."
+      />
     );
 
   const start = () => {

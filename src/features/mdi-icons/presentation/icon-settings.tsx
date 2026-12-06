@@ -5,7 +5,7 @@ import Segmented from '@/core/components/ui/segmented';
 
 const LABEL: Record<IconSource, string> = { ha: 'From Home Assistant', doshy: "Doshy's own" };
 const HINT: Record<IconSource, string> = {
-  ha: "A linked device wears the icon Home Assistant gives it: the icon you set in Home Assistant, or the usual one for its kind (a door shows open or closed). An icon you pick yourself always wins, and a device without an icon keeps Doshy's.",
+  ha: "A linked device shows the icon Home Assistant gives it: the one you set in Home Assistant, or the usual one for its kind (a door shows open or closed). An icon you pick yourself always wins, and a device without an icon keeps Doshy's.",
   doshy: "Linked devices keep Doshy's own icons. Icons you pick yourself still show.",
 };
 

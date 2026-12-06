@@ -42,6 +42,8 @@ export type NoticeProps = {
   /** `banner` is the full-width strip (see Banner); `row` is a card in a tray or a panel. */
   layout?: 'row' | 'banner';
   className?: string;
+  /** False for a row that is only listed (the expanded tray list): it is not announced again. */
+  live?: boolean;
 };
 
 /**
@@ -57,12 +59,13 @@ export default function Notice({
   dismissLabel = 'Dismiss',
   layout = 'row',
   className = '',
+  live = true,
 }: NoticeProps) {
   const Icon = ICON[severity];
   return (
     <div
       className={`notice notice-${severity} notice-${layout} ${className}`.trim()}
-      role={noticeRole(severity)}
+      role={live ? noticeRole(severity) : undefined}
     >
       <Icon className="notice-icon" size={20} aria-hidden />
       <div className="notice-body">

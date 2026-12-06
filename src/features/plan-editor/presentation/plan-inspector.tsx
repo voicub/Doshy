@@ -84,9 +84,9 @@ function WallPanel({ id }: { id: string }) {
           </small>
         </Group>
       )}
-      <p className="hint">Drag to move; delete and redraw to resize.</p>
+      <p className="hint">Drag to move; remove and redraw to resize.</p>
       <button className="btn danger" onClick={() => remove('wall', w.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );
@@ -210,7 +210,7 @@ function RoomPanel({ id }: { id: string }) {
         </small>
       )}
       <button className="btn danger ins-del" onClick={() => remove('room', r.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );

@@ -61,7 +61,7 @@ export function SkyControls({ seasonPreview }: { seasonPreview: ReactNode }) {
           value={s.weatherMode}
           options={WEATHER_CHOICES}
           onChange={s.setWeatherMode}
-          format={(c) => (c === 'auto' ? 'auto (from HA)' : c)}
+          format={(c) => (c === 'auto' ? 'auto (from Home Assistant)' : c)}
         />
         <WeatherSourceChoices />
       </Group>

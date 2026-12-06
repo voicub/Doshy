@@ -11,8 +11,10 @@ import {
 import { formatPower, isIdle } from '@/features/energy/domain/flows.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useEnergyNow, useEnergySources } from '@/features/energy/application/use-energy';
-import { useEnergyDay } from '@/features/energy/application/use-energy-day';
+import { useEnergyDayState } from '@/features/energy/application/use-energy-day';
 import { useLiveRooms } from '@/features/live/application/live.store';
+import PanelState from '@/core/components/ui/panel-state';
+import { plainError } from '@/core/utils/plain-error.utils';
 import MonoLabel from '@/core/components/ui/mono-label';
 import './energy-insights.css';
 
@@ -38,7 +40,7 @@ export default function EnergyInsights() {
   const now = useEnergyNow();
   const plan = useStore((s) => s.plan);
   const live = useLiveRooms();
-  const day = useEnergyDay(true);
+  const { day, loading: dayLoading, error: dayError, retry } = useEnergyDayState(true);
   const { available: av } = now;
 
   const shares = useMemo(() => {
@@ -146,10 +148,21 @@ export default function EnergyInsights() {
           />
         )}
       </div>
-      {today.length > 0 && (
+      {(today.length > 0 || dayLoading || dayError) && (
         <>
           <MonoLabel>Today</MonoLabel>
-          <div className="en-rows">{today}</div>
+          <PanelState
+            loading={dayLoading && !today.length}
+            label="Loading today's totals"
+            lines={3}
+            error={dayError && !today.length ? dayError : null}
+            errorTitle="Could not load today's totals"
+            errorText={plainError(dayError, 'Doshy could not read today from Home Assistant.')}
+            still="The figures above are live and keep updating."
+            onRetry={retry}
+          >
+            <div className="en-rows">{today}</div>
+          </PanelState>
         </>
       )}
       {shares.length > 0 && (

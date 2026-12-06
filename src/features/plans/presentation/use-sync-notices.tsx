@@ -49,7 +49,8 @@ export function useSyncNotices(): TrayNotice[] {
     if (phase === 'offline' && !conflict)
       out.push({
         id: 'sync:offline',
-        key: 'plan-sync',
+        key: 'connection', // the same fact as the connection notice ("showing the last known state"): one row, and this one wins because it says what happens to the changes
+        weight: 10,
         severity: 'warning',
         title: 'Offline: your changes will sync when the server is back.',
       });

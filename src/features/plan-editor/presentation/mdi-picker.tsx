@@ -14,6 +14,8 @@ import {
   useIconSettings,
   useMdiIcons,
 } from '@/features/mdi-icons/application/mdi.store';
+import { MdiError } from '@/features/mdi-icons/domain/mdi-icons.errors';
+import ErrorState from '@/core/components/ui/error-state';
 import { useMdiIcon } from '@/features/mdi-icons/application/use-mdi-icon';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
@@ -64,6 +66,7 @@ export default function MdiPicker({ item, onChosen }: { item: Item; onChosen: ()
   const [group, setGroup] = useState(MDI_CATEGORIES[0].id);
   const [found, setFound] = useState<Found | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
+  const [tries, setTries] = useState(0); // Try again after a failed search bumps this to run it again
   const term = searchTerm(q);
 
   useEffect(() => {
@@ -76,7 +79,8 @@ export default function MdiPicker({ item, onChosen }: { item: Item; onChosen: ()
           !stop.signal.aborted &&
           setFound({
             term,
-            error: e instanceof Error ? e.message : 'Icons could not be searched right now.',
+            error:
+              e instanceof MdiError ? e.message : 'The icon search could not be reached right now.',
           }),
       );
     }, SEARCH_DELAY_MS);
@@ -84,7 +88,7 @@ export default function MdiPicker({ item, onChosen }: { item: Item; onChosen: ()
       clearTimeout(timer);
       stop.abort();
     };
-  }, [term]);
+  }, [term, tries]);
 
   const pick = (name: string, icon: MdiIcon) => {
     const plan = useStore.getState().plan;
@@ -105,14 +109,13 @@ export default function MdiPicker({ item, onChosen }: { item: Item; onChosen: ()
       ? shown.names
       : []
     : (MDI_CATEGORIES.find((c) => c.id === group)?.names ?? []);
+  const searchError = shown && 'error' in shown ? shown.error : null;
   const message =
-    shown && 'error' in shown
-      ? shown.error
-      : problem === 'off'
-        ? 'Downloads from the internet are switched off on this server (DOSHY_EXTERNAL_DATA=0), so new icons cannot be fetched. Icons you already used still work.'
-        : problem === 'offline'
-          ? 'The icon service cannot be reached right now. Icons you already used still work.'
-          : null;
+    problem === 'off'
+      ? 'Downloads from the internet are switched off on this server, so new icons cannot be fetched. Icons you already used still work.'
+      : problem === 'offline'
+        ? 'The icon service cannot be reached right now. Icons you already used still work.'
+        : null;
 
   return (
     <div className="ip-mdi">
@@ -167,6 +170,17 @@ export default function MdiPicker({ item, onChosen }: { item: Item; onChosen: ()
         )}
         {term && !shown && <p className="field-note">Searching...</p>}
       </div>
+      {searchError && (
+        <ErrorState
+          title="The icon search failed"
+          text={searchError}
+          still="The groups above and icons you used lately still work."
+          onRetry={() => {
+            setFound(null);
+            setTries((n) => n + 1);
+          }}
+        />
+      )}
       {message && (
         <p className="field-note" role="status">
           {message}

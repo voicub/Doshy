@@ -16,6 +16,7 @@ import {
   recipesFor,
 } from '@/features/automations/domain/automation-choices.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/automations/domain/automations.module';
 import type { IAutomationsClient } from '@/features/automations/domain/automations.http.repository.interface';
@@ -68,7 +69,7 @@ function recipeOf(
 
 /**
  * "Make it do something": pick a recipe, fill in a few plain choices, read what it will do (in words and as the Home Assistant automation), and only then press
- * Create in Home Assistant. The server builds and checks the automation itself from the same recipe, so what is shown here is what gets made.
+ * Add to Home Assistant. The server builds and checks the automation itself from the same recipe, so what is shown here is what gets made.
  */
 export function AutomationBuilder({
   target,
@@ -147,7 +148,9 @@ export function AutomationBuilder({
       await client.createAutomation(recipe);
       onCreated();
     } catch (e) {
-      setError(errorMessage(e));
+      setError(
+        plainError(errorMessage(e), 'Home Assistant could not save the automation. Try again.'),
+      );
       setConfirming(false);
     } finally {
       setBusy(false);
@@ -321,7 +324,7 @@ export function AutomationBuilder({
         <div className="am-confirm" role="alert">
           <span>
             This adds an automation to your Home Assistant. It starts working straight away. You can
-            switch it off or delete it from the Doshy automations list.
+            switch it off or remove it from the Doshy automations list.
           </span>
           <div className="am-actions">
             <button
@@ -330,7 +333,7 @@ export function AutomationBuilder({
               disabled={busy}
               onClick={() => void create(checked.recipe)}
             >
-              {busy ? 'Creating...' : 'Yes, create it'}
+              {busy ? 'Adding...' : 'Yes, add it'}
             </button>
             <button
               type="button"
@@ -350,7 +353,7 @@ export function AutomationBuilder({
             disabled={!checked.ok}
             onClick={() => setConfirming(true)}
           >
-            Create in Home Assistant
+            Add to Home Assistant
           </button>
         </div>
       )}

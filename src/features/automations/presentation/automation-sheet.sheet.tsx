@@ -2,6 +2,8 @@
 import { XIcon } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
+import PanelState from '@/core/components/ui/panel-state';
 import { getInjection } from '@/core/di/container';
 import '@/features/automations/domain/automations.module';
 import type {
@@ -54,7 +56,7 @@ function Row({
       {sure ? (
         <div className="am-actions">
           <button type="button" className="btn danger" disabled={busy} onClick={onDelete}>
-            Delete it
+            Remove it
           </button>
           <button type="button" className="btn" onClick={() => setSure(false)}>
             Keep it
@@ -77,7 +79,7 @@ function Row({
             disabled={busy}
             onClick={() => setSure(true)}
           >
-            Delete
+            Remove
           </button>
         </div>
       )}
@@ -85,15 +87,17 @@ function Row({
   );
 }
 
-/** Doshy's automations in Home Assistant: switch one on or off, or delete it. Only ids Doshy made (starting doshy_) are ever listed or touched. */
+/** Doshy's automations in Home Assistant: switch one on or off, or remove it. Only ids Doshy made (starting doshy_) are ever listed or touched. */
 function List({
   data,
   error,
   onChanged,
+  onNew,
 }: {
-  data: AutomationList | null;
+  data: AutomationList;
   error: string | null;
   onChanged: () => void;
+  onNew: () => void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -104,26 +108,28 @@ function List({
       await fn();
       onChanged();
     } catch (e) {
-      setProblem(errorMessage(e));
+      setProblem(plainError(errorMessage(e), 'Home Assistant could not do that. Try again.'));
     } finally {
       setBusy(null);
     }
   };
-  if (error)
-    return (
-      <p className="field-note warn" role="alert">
-        {error}
-      </p>
-    );
-  if (!data) return <p className="field-note">Asking Home Assistant...</p>;
   return (
     <>
-      {data.automations.length === 0 && (
-        <p className="field-note">
-          Doshy has not made any automations yet. Open a device card and press "Make it do
-          something..." to start.
+      {error && (
+        <p className="field-note warn" role="alert">
+          {plainError(error, 'Could not refresh the list.')} Showing the last list.
         </p>
       )}
+      <PanelState
+        empty={data.automations.length === 0}
+        emptyTitle="No automations yet"
+        emptyText="Doshy has not made any automations yet. Make the first one from a device card."
+        emptyAction={
+          <button type="button" className="btn primary" onClick={onNew}>
+            Make a new one
+          </button>
+        }
+      />
       <ul className="am-list">
         {data.automations.map((a) => (
           <Row
@@ -204,27 +210,35 @@ export function AutomationSheet() {
         </div>
         <RoutinesChip onOpen={close} />
         <div className="am-body">
-          {tab === 'new' ? (
-            error && !data ? (
-              <p className="field-note warn" role="alert">
-                {error}
-              </p>
-            ) : data ? (
-              <AutomationBuilder
-                key={entity ?? 'none'}
-                target={entity}
-                notify={data.notify}
-                onCreated={() => {
-                  setTab('list');
-                  void load();
-                }}
-              />
-            ) : (
-              <p className="field-note">Asking Home Assistant what it has...</p>
-            )
-          ) : (
-            <List data={data} error={error} onChanged={() => void load()} />
-          )}
+          <PanelState
+            loading={!data && !error}
+            label="Asking Home Assistant"
+            error={!data ? error || true : null}
+            errorTitle="Could not reach Home Assistant"
+            errorText={plainError(error, 'Home Assistant did not answer.')}
+            still="Scenes and device controls still work."
+            onRetry={() => void load()}
+          >
+            {data &&
+              (tab === 'new' ? (
+                <AutomationBuilder
+                  key={entity ?? 'none'}
+                  target={entity}
+                  notify={data.notify}
+                  onCreated={() => {
+                    setTab('list');
+                    void load();
+                  }}
+                />
+              ) : (
+                <List
+                  data={data}
+                  error={error}
+                  onChanged={() => void load()}
+                  onNew={() => setTab('new')}
+                />
+              ))}
+          </PanelState>
         </div>
       </div>
     </div>

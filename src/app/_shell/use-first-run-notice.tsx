@@ -1,6 +1,6 @@
 'use client';
 import { CheckCircleIcon, CircleIcon } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { TrayNotice } from '@/core/components/ui/notice-tray.model';
 import { useTheme } from '@/core/lib/theme.store';
 import { THEME_DEFAULTS } from '@/core/lib/theme.utils';
@@ -19,7 +19,7 @@ const TOOL_OF: Record<Exclude<FirstRunStepId, 'theme'>, string> = {
 
 /**
  * The first run checklist as one notice with the steps in its body: connect Home Assistant, link devices, link a room, pick a theme. It stays until the twin has a connection,
- * a linked device and a mapped room, or until the person closes it (remembered on this screen). `openTool` opens a tool by id, `openDisplay` the Display settings.
+ * a linked device and a mapped room, or until the person closes it (remembered on this screen). `openTool` opens a tool by id, `openDisplay` Settings, on Appearance.
  */
 export function useFirstRunNotice(
   openTool: (id: string) => void,
@@ -38,6 +38,8 @@ export function useFirstRunNotice(
     settings.theme !== THEME_DEFAULTS.theme ||
     settings.status !== THEME_DEFAULTS.status ||
     settings.accent !== null;
+  // a short screen (the 7 inch panel on its side) starts with the one row and its Next step: the four steps would take a third of the height until they are asked for
+  const [stepsOpen, setStepsOpen] = useState(() => !matchMedia('(max-height: 560px)').matches);
 
   return useMemo<TrayNotice | null>(() => {
     const run = firstRun(
@@ -61,11 +63,19 @@ export function useFirstRunNotice(
       id: 'first-run',
       severity: 'info',
       title: `Get started with Doshy: ${run.done} of ${run.steps.length} done`,
-      actions: run.next ? [{ label: 'Next step', onClick: () => go(run.next!.id) }] : undefined,
+      actions: run.next
+        ? [
+            {
+              label: stepsOpen ? 'Hide steps' : 'Show steps',
+              onClick: () => setStepsOpen((o) => !o),
+            },
+            { label: 'Next step', onClick: () => go(run.next!.id) },
+          ]
+        : undefined,
       onDismiss: () => useFirstRun.getState().dismiss(),
       dismissLabel: 'Hide the checklist',
       weight: 80,
-      body: (
+      body: stepsOpen ? (
         <ol className="ntr-steps" aria-label="First steps">
           {run.steps.map((s) => (
             <li key={s.id}>
@@ -83,7 +93,18 @@ export function useFirstRunNotice(
             </li>
           ))}
         </ol>
-      ),
+      ) : undefined,
     };
-  }, [polled, haError, hasStates, devices, rooms, themeChosen, dismissed, openTool, openDisplay]);
+  }, [
+    polled,
+    haError,
+    hasStates,
+    devices,
+    rooms,
+    themeChosen,
+    dismissed,
+    stepsOpen,
+    openTool,
+    openDisplay,
+  ]);
 }

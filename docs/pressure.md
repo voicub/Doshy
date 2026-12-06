@@ -13,7 +13,7 @@ Doshy shows the air pressure from a barometer in your Home Assistant, how fast i
 ## Using it
 
 1. Nothing to set up if Home Assistant has a pressure sensor or a `weather.*` entity with a `pressure` value. Doshy picks one by itself.
-2. Settings > Display > **Units > Pressure**: Auto (the unit the entity reports), hPa, kPa, inHg or mmHg. This is a per-device display choice.
+2. Settings > **Units > Pressure**: Auto (the unit the entity reports), hPa, kPa, inHg or mmHg. This is a per-device display choice.
 3. **Barometer source**: choose a sensor by hand if the automatic pick is wrong. A hand-picked sensor skips the name guessing.
 4. **Correct to sea level**: tick it if your sensor shows pressure at your own altitude (most home sensors do). Enter the altitude in metres, or leave it empty to use the ground height found for your Surroundings. Weather maps and the forecast indication expect sea-level pressure.
 5. **Pressure alerts**: off by default.

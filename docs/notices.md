@@ -37,7 +37,7 @@ Phase 4 of [ux-redesign-plan.md](ux-redesign-plan.md). Before, nine pieces drew 
 
 ## First run checklist
 
-A notice with four steps in its body: **Connect Home Assistant** (opens Plans, Homes), **Link your devices** (the entity list), **Link a room** (Map areas, in Link mode), **Pick a theme** (Display settings). It shows once the first states poll has answered, until the twin has a connection, a linked device and a mapped room, or until the close button is used (remembered on this screen: `doshy-first-run` in localStorage). Rules in `src/app/_shell/first-run.utils.ts` (tested). Before Home Assistant was ever reached the connection notice is left out: the first step says why. On a short screen the steps are two columns.
+A notice with four steps in its body: **Connect Home Assistant** (opens Plans, Homes), **Link your devices** (the entity list), **Link a room** (Map areas, in Link mode), **Pick a theme** (Settings, Appearance). It shows once the first states poll has answered, until the twin has a connection, a linked device and a mapped room, or until the close button is used (remembered on this screen: `doshy-first-run` in localStorage). Rules in `src/app/_shell/first-run.utils.ts` (tested). Before Home Assistant was ever reached the connection notice is left out: the first step says why. On a short screen the steps are two columns.
 
 ## Optimistic toggles
 

@@ -111,6 +111,8 @@ import { useLeftPanel } from './use-left-panel';
 import { HomeHealthDriver } from '@/features/anomaly/presentation/home-health-driver';
 import AdvisorDriver from '@/features/advisor/presentation/advisor-driver';
 import { TwinDriver } from '@/features/twin-sync/presentation/twin-driver';
+import { openSettings } from '@/core/lib/settings-ui.utils';
+import SettingsHost from './settings-host';
 
 const entityCount = selectStates((states) => Object.keys(states).length);
 const tvPick = selectStates(pickTv);
@@ -153,7 +155,7 @@ export default function Dashboard() {
   const mobileConfig = useMobileConfigUi((s) => s.intent !== null);
 
   const lp = useLeftPanel(setCatalog);
-  const { left, setLeft, climate, openClimate, openGraphics } = lp;
+  const { left, setLeft, climate, openClimate } = lp;
   usePlanEffects();
   useSiteSession();
   const cards = useDeviceCards(openClimate, lp.openPlex);
@@ -293,27 +295,16 @@ export default function Dashboard() {
             <div
               className="csheet-scrim"
               aria-hidden
-              onPointerDown={() =>
-                useChromeUi.setState({ tools: false, house: false, plans: false })
-              }
+              onClick={() => useChromeUi.setState({ tools: false, house: false, plans: false })}
             />
           )}
           {!compact && (tools || sceneOn) && (
             <div
               className={tools ? 'tools-scrim' : 'scene-scrim'}
               aria-hidden
-              onPointerDown={() => useChromeUi.setState({ tools: false, scene: false })}
+              onClick={() => useChromeUi.setState({ tools: false, scene: false })}
             />
           )}
-          <div className="hud-slot hud-bottom">
-            {live && !compact && replayOpen && <Timeline />}
-            {live && linked.length === 0 && status !== 'loading' && (
-              <p className="mode-hint hud">
-                Link furniture to Home Assistant lights in Link mode and they will glow here.
-              </p>
-            )}
-            {live && !compact && <MiniPlayer />}
-          </div>
           {live && compact && house && (
             <LiveBar sheet={() => useChromeUi.getState().setHouse(false)} />
           )}
@@ -328,7 +319,7 @@ export default function Dashboard() {
           {cal && <CalendarPanel />}
           {live && <MediaPanel />}
           <div className="hud-slot hud-top">
-            <NoticesTray onGraphics={openGraphics} />
+            <NoticesTray onGraphics={() => openSettings('graphics')} />
             <SyncStatus />
             {live && <RoomIsolate />}
           </div>
@@ -352,6 +343,16 @@ export default function Dashboard() {
             !(compact && (left || catalog)) && <Inspector />}
           <ModeHint />
           <ModeBar onPalette={() => setPalette(true)} />
+          {/* after the mode bar in the DOM: the mini player and the history bar come after it in the tab order (hud-slots.css places the slot) */}
+          <div className="hud-slot hud-bottom">
+            {live && !compact && replayOpen && <Timeline />}
+            {live && linked.length === 0 && status !== 'loading' && (
+              <p className="mode-hint hud">
+                Link furniture to Home Assistant lights in Link mode and they will glow here.
+              </p>
+            )}
+            {live && !compact && <MiniPlayer />}
+          </div>
           {live && !(compact && (open.size > 0 || replayOpen)) && <LayersPill />}
           {tools && <ToolsSheet />}
           {sceneOn && <ScenePopover />}
@@ -396,8 +397,8 @@ export default function Dashboard() {
           onBuilding={lp.openBuilding}
           onSite={lp.openSite}
           onTrace={lp.openTrace}
-          onData={lp.openData}
-          onGraphics={openGraphics}
+          onData={() => openSettings('data')}
+          onGraphics={() => openSettings('graphics')}
           onPlans={lp.openPlans}
           onTool={(id) => {
             const tool = toolById(id);
@@ -405,6 +406,7 @@ export default function Dashboard() {
           }}
         />
       )}
+      <SettingsHost onHomes={() => lp.openPlans({ do: 'homes' })} />
       <AutomationHost />
       <ArrivalHost />
       <SkyChartHost />

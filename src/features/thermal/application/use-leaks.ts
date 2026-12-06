@@ -70,6 +70,7 @@ export function useLeakHistory(hours: number | null): {
   history: LeakHistory | null;
   loading: boolean;
   error: string | null;
+  retry: () => void;
 } {
   const plan = useStore((s) => s.plan);
   const states = useStore((s) => s.states);
@@ -105,5 +106,5 @@ export function useLeakHistory(hours: number | null): {
       settings: resolveThermal(plan),
     });
   }, [load.bundle, plan, from, to, picks, outEntity]);
-  return { history, loading: load.status === 'loading', error: load.error };
+  return { history, loading: load.status === 'loading', error: load.error, retry: load.retry };
 }

@@ -11,7 +11,7 @@ export type FirstRunFacts = {
   devicesLinked: boolean;
   /** At least one room is matched to a Home Assistant area. */
   roomsMapped: boolean;
-  /** This device's theme was changed, or the Display settings were opened from the checklist. */
+  /** This device's theme was changed, or Settings was opened on Appearance from the checklist. */
   themeChosen: boolean;
   /** The person closed the checklist. */
   dismissed: boolean;

@@ -20,7 +20,8 @@ export function ClimateChip({ onClick, active }: { onClick: () => void; active: 
   const c = climateInfo(st);
   const off = st.state === 'off';
   const heating = c.action === 'heating';
-  const action = off ? 'OFF' : heating ? 'HEATING' : (c.action ?? 'idle').toUpperCase();
+  const word = off ? 'off' : (c.action ?? 'idle');
+  const action = word.charAt(0).toUpperCase() + word.slice(1);
   const temps = `${c.current != null ? f1(c.current) : '--'} > ${c.target != null ? f1(c.target) : '--'}`;
   return (
     <button

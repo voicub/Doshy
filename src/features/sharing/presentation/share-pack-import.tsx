@@ -1,4 +1,5 @@
 'use client';
+import ErrorState from '@/core/components/ui/error-state';
 import { ArrowCounterClockwiseIcon, FolderOpenIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
@@ -23,7 +24,7 @@ import './share-packs.css';
 
 type Ok = Extract<PackResult, { ok: true }>;
 type Step =
-  | { t: 'pick'; problem?: string }
+  | { t: 'pick'; problem?: string; detail?: string }
   | { t: 'reading' }
   | { t: 'preview'; read: Ok; stored: ReadonlyMap<string, ModelState>; at: number }
   | { t: 'done'; text: string; added: Added | null };
@@ -66,7 +67,11 @@ export default function SharePackImport() {
       if (!read.ok) return setStep({ t: 'pick', problem: read.reason });
       setStep({ t: 'preview', read, stored: await modelStates(read.pack.models), at: Date.now() });
     } catch (e) {
-      setStep({ t: 'pick', problem: `This file could not be read: ${errorMessage(e)}` });
+      setStep({
+        t: 'pick',
+        problem: 'This file could not be read as a pack.',
+        detail: errorMessage(e),
+      });
     }
   };
   const drop = (e: DragEvent) => {
@@ -98,7 +103,7 @@ export default function SharePackImport() {
         text: `Added ${plural(added.count)} from ${preview.read.info.name}.`,
       });
     } catch (e) {
-      setError(errorMessage(e));
+      setError(errorMessage(e)); // the raw message goes under Details only
     } finally {
       setBusy(false);
     }
@@ -145,9 +150,14 @@ export default function SharePackImport() {
             </button>
           </div>
           {step.t === 'pick' && step.problem && (
-            <p className="field-note warn" role="alert">
-              {step.problem}
-            </p>
+            <ErrorState
+              title="This pack could not be opened"
+              text={step.problem}
+              still="Your pieces are untouched."
+              onRetry={() => input.current?.click()}
+              retryLabel="Choose another file"
+              details={step.detail}
+            />
           )}
         </>
       )}
@@ -180,9 +190,12 @@ export default function SharePackImport() {
             </button>
           </div>
           {error && (
-            <p className="field-note warn" role="alert">
-              {error}
-            </p>
+            <ErrorState
+              title="Nothing was added"
+              text="The pieces could not be stored on this device, so your pieces are unchanged."
+              onRetry={busy ? undefined : () => void add()}
+              details={error}
+            />
           )}
         </>
       )}

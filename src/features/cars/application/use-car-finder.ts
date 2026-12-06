@@ -130,6 +130,8 @@ export type CarFinder = {
   setDraft: (e: CarModelEntry | null) => void;
   /** Download, optimise and fit a model; a Sketchfab link or id works too. */
   use: (hit: Pick<SearchHit, 'uid'>) => Promise<void>;
+  /** Runs the search or the import that failed once more. */
+  retry: () => void;
   /** Stop the download in progress and go back to the search. */
   cancel: () => void;
   /** Throw the prepared model away and go back to the search. */
@@ -155,7 +157,15 @@ export function useCarFinder(
   const saved = useRef(false);
   const draftRef = useRef<CarModelEntry | null>(null);
   draftRef.current = draft;
-  const search = useCarSearch(words, live, setErr);
+  const last = useRef<(() => Promise<void>) | null>(null); // what the Try again button runs: the search or the import that failed
+  const base = useCarSearch(words, live, setErr);
+  const search: CarSearch = {
+    ...base,
+    search: (query, more, widen) => {
+      last.current = () => base.search(query, more, widen);
+      return base.search(query, more, widen);
+    },
+  };
 
   // a model that was prepared but never kept is deleted again
   useEffect(
@@ -166,7 +176,8 @@ export function useCarFinder(
     [],
   );
 
-  const use: CarFinder['use'] = async (hit) => {
+  const importHit: CarFinder['use'] = async (hit) => {
+    last.current = () => importHit(hit);
     const mine = ++run.current;
     const stale = () => !live.alive.current || mine !== run.current;
     setErr(null);
@@ -192,7 +203,9 @@ export function useCarFinder(
           ? e
           : new FinderError(
               'invalid_model',
-              (e instanceof Error && e.message) || 'That model could not be read. Try another one.',
+              'That model could not be read. Try another one.',
+              undefined,
+              e instanceof Error ? e.message : undefined,
             ),
       );
       setStep('search');
@@ -215,17 +228,20 @@ export function useCarFinder(
     onClose();
   };
 
+  const retry = () => void (last.current ?? (() => base.search(base.q.trim(), false, true)))();
+
   return {
     words,
     step,
     err,
+    retry,
     search,
     fullDetail,
     setFullDetail,
     progress,
     draft,
     setDraft,
-    use,
+    use: importHit,
     cancel,
     discard,
     keep,

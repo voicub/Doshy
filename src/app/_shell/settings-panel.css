@@ -1,0 +1,245 @@
+/* Settings (settings-panel.tsx): the section list, the section pane, and the controls inside them. Tokens only (docs/design-system.md). The `disp-*` classes are shared with the
+   rows other features draw inside Settings (alerts, device icons, wall display, units, offline copy). */
+.set-head {
+  flex: none;
+}
+.set-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+.set-nav,
+.set-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.set-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.set-row {
+  width: 100%;
+  min-height: var(--hit);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+}
+.set-row:hover {
+  background: var(--accent-soft);
+}
+.set-row[aria-current='page'] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.set-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.set-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.set-row-name {
+  font: 500 var(--fs-md) / var(--lh-tight) var(--sans);
+  color: var(--text);
+}
+.set-row-hint {
+  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  color: var(--text-dim);
+}
+.set-row-go {
+  display: none;
+  color: var(--text-dim);
+}
+.set-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-right: var(--sp-1);
+}
+.set-title {
+  margin: 0;
+  font: 600 var(--fs-lg) / var(--lh-tight) var(--sans);
+  color: var(--text);
+}
+.set-title:focus {
+  outline: none;
+}
+.set-back {
+  margin-right: var(--sp-2);
+}
+.set-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--accent-line);
+}
+.set-foot .hint {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+/* the shared setting block */
+.disp-sec {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.disp-h {
+  margin: 0;
+  font-weight: 500;
+}
+.disp-sec .seg {
+  flex-wrap: wrap;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+}
+.disp-sec .seg button {
+  min-height: var(--hit);
+}
+.disp-sec .hint {
+  max-width: 62ch;
+}
+
+/* the "right now" list of the Wall display and Pi section */
+.set-sum {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.set-sum-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 128px) minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--shade-25);
+}
+.set-sum-row dt,
+.set-sum-row dd {
+  margin: 0;
+}
+.set-sum-row dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+}
+.set-sum-row .hint {
+  margin: 0;
+}
+
+/* connection status: a dot and the sentence, never colour alone */
+.set-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 500 var(--fs-md) / var(--lh-body) var(--sans);
+  color: var(--text);
+}
+.set-dot {
+  flex: none;
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--text-dim);
+}
+.set-status.ok .set-dot {
+  background: var(--ok);
+}
+.set-status.bad .set-dot {
+  background: var(--bad);
+}
+
+/* narrow screens (a phone): the list first, the section after a tap */
+@media (max-width: 639px) {
+  .set-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hud.set[data-view='list'] .set-body,
+  .hud.set[data-view='section'] .set-nav,
+  .hud.set[data-view='section'] .set-foot {
+    display: none;
+  }
+  .set-row-go {
+    display: block;
+  }
+  /* a phone: the dialog takes the whole height; the footer keeps its button only */
+  .hud.set {
+    height: 100%;
+  }
+  .set-foot .hint {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .set-back {
+    display: none;
+  }
+}
+/* a short screen (7 inch landscape): the footer keeps its button, loses its sentence */
+@media (max-height: 560px) {
+  .hud.set {
+    gap: var(--sp-2);
+    padding-block: var(--sp-2);
+  }
+  .set-foot {
+    padding-top: var(--sp-2);
+  }
+  .set-foot .hint {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .disp-sec .btn,
+  .set-foot .btn {
+    min-height: var(--hit);
+  }
+  .disp-sec .seg button {
+    padding: 0 var(--sp-3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud.set {
+    animation: set-rise var(--dur-2) var(--ease-out);
+  }
+}
+@keyframes set-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--sp-2));
+  }
+}
+
+/* a checkbox in a labelled row keeps its own size (the shared `.field input` rule stretches inputs to the full width) */
+.disp-sec .field input[type='checkbox'] {
+  width: auto;
+}

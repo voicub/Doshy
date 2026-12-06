@@ -27,6 +27,8 @@ import {
 } from '@/features/devices/domain/media.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import { Art, Progress, Volume } from './media-bits';
 import {
   PROGRESS_TICK_MS,
@@ -309,6 +311,7 @@ export default function MediaPanel() {
   const { open, focus, error, close } = useMediaUi();
   const states = useStore((s) => s.states);
   const { areas, entityArea } = useAreas();
+  const ha = useHaStatus();
   const all = useMemo(() => listPlayers(states), [states]);
   const live = all.filter((p) => !isDead(p));
   const cards = sortPlayers(live.filter((p) => isActive(p) || p.id === focus));
@@ -333,11 +336,17 @@ export default function MediaPanel() {
             {error}
           </p>
         )}
-        {Object.keys(states).length === 0 ? (
-          <p className="mp-empty">Waiting for Home Assistant.</p>
-        ) : live.length === 0 ? (
-          <p className="mp-empty">No speakers or TVs are reachable right now.</p>
-        ) : (
+        <PanelState
+          loading={ha.loading}
+          label="Loading players"
+          error={ha.error}
+          errorTitle="Could not load players"
+          onRetry={ha.retry}
+          still="Your plan and lights still work."
+          empty={live.length === 0}
+          emptyTitle="No players found"
+          emptyText="No speaker or TV answers in Home Assistant right now. Turn one on and it shows up here."
+        >
           <>
             {cards.length === 0 && <p className="mp-empty">Nothing is playing.</p>}
             {cardGroups.map((g) => (
@@ -363,9 +372,9 @@ export default function MediaPanel() {
                 ))}
               </details>
             )}
-            {dead > 0 && <p className="mp-note">{dead} unavailable</p>}
+            {dead > 0 && <p className="mp-note">{dead} not answering</p>}
           </>
-        )}
+        </PanelState>
       </div>
     </HudPanel>
   );

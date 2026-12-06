@@ -6,16 +6,25 @@ import type { FinderError } from '@/features/cars/domain/car-import.errors';
 import { LICENSE_SHORT } from '@/features/cars/domain/car-models.utils';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import type { SearchHit } from '@/features/models/domain/model-library.model';
+import EmptyState from '@/core/components/ui/empty-state';
+import ErrorState from '@/core/components/ui/error-state';
+import Skeleton from '@/core/components/ui/skeleton';
 import { AutoButton, AutoStatus, TokenCard } from './car-auto';
 
 const mb = (n: number) => `${Math.max(1, Math.round(n / 1024 / 1024))} MB`;
 const faces = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : String(n)) + ' triangles';
 
-function ErrorNote({ err }: { err: FinderError | null }) {
+function ErrorNote({ err, onRetry }: { err: FinderError | null; onRetry: () => void }) {
   if (!err) return null;
   return (
-    <div className="cmf-err" role="alert">
-      <p>{err.message}</p>
+    <div className="cmf-err">
+      <ErrorState
+        title="Could not get a model"
+        text={err.message}
+        still="The built-in car model keeps working."
+        onRetry={onRetry}
+        details={err.detail}
+      />
       {err.steps && (
         <ol>
           {err.steps.map((s) => (
@@ -166,7 +175,7 @@ export function FinderSearch({
           </label>
         </div>
         {!s.canDownload && <TokenCard onFound={() => s.setCanDownload(true)} />}
-        <ErrorNote err={err} />
+        <ErrorNote err={err} onRetry={finder.retry} />
         <div className="cmf-results" aria-busy={s.searching}>
           {s.hits.map((h) => (
             <Card
@@ -177,15 +186,12 @@ export function FinderSearch({
               onUse={(x) => void use(x)}
             />
           ))}
-          {s.searching && (
-            <p className="field-note" role="status">
-              Searching...
-            </p>
-          )}
+          {s.searching && <Skeleton label="Searching for models" lines={3} />}
           {!s.searching && s.searched && s.hits.length === 0 && !err && (
-            <p className="field-note" role="status">
-              No reusable models found. Try a shorter search, or one of the other names above.
-            </p>
+            <EmptyState
+              title="No reusable models found"
+              text="Try a shorter search, or one of the other names above."
+            />
           )}
           {!s.searching && s.next && (
             <button type="button" className="btn" onClick={() => void s.search(s.q.trim(), true)}>

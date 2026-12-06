@@ -16,6 +16,8 @@ const SHARED_KERNEL = new Set([
   'src/features/catalog/presentation/item-parts',
   // devices: the Home Assistant area list store (areas and entity -> area map) that presence, live, mobile and the plan editor read
   'src/features/devices/application/ha-areas.store',
+  // devices: loading, error and retry of the Home Assistant states poll, for every panel that lists devices and must say "waiting" or "could not reach"
+  'src/features/devices/application/use-ha-status',
   // plans: the plan store, the plan on screen (id, list, switching) and the small plan controls other surfaces embed
   'src/features/plans/application/plans.store',
   'src/features/plans/application/active-plan.store',

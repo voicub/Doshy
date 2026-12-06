@@ -65,7 +65,10 @@ export default function HomeRow({
           : { ok: false, text: `Not reachable: ${r.error}` },
       );
     } catch (e) {
-      setAnswer({ ok: false, text: e instanceof Error ? e.message : 'The test could not run.' });
+      setAnswer({
+        ok: false,
+        text: e instanceof HomesError ? e.message : 'The test could not run. Try again.',
+      });
     }
     setTesting(false);
     void loadHomes();
@@ -80,7 +83,7 @@ export default function HomeRow({
     } catch (e) {
       onJob(null);
       setProblem(
-        e instanceof HomesError ? e.message : 'The home could not be deleted. Please try again.',
+        e instanceof HomesError ? e.message : 'The home could not be removed. Please try again.',
       );
     }
   };
@@ -134,7 +137,7 @@ export default function HomeRow({
           )}
           <button type="button" className="btn hm-danger" onClick={() => onJob('delete')}>
             <TrashIcon size={14} aria-hidden />
-            Delete
+            Remove
           </button>
         </div>
       )}
@@ -142,16 +145,16 @@ export default function HomeRow({
       {job === 'token' && <HomeForm mode={{ is: 'token', home }} onDone={done} onCancel={done} />}
       {job === 'delete' && (
         <Confirm
-          label={`Delete ${home.name}`}
+          label={`Remove ${home.name}`}
           text={
             n > 0
               ? `These plans show this home: ${using.length ? using.join(', ') : plansText}. They will switch to Main home.`
-              : `Delete "${home.name}"? Its address and token are removed from this server.`
+              : `Remove "${home.name}"? Its address and token are removed from this server.`
           }
           yes={
             n > 0
-              ? `Delete and switch ${n} ${n === 1 ? 'plan' : 'plans'} to Main home`
-              : 'Delete home'
+              ? `Remove and switch ${n} ${n === 1 ? 'plan' : 'plans'} to Main home`
+              : 'Remove home'
           }
           onYes={() => void remove()}
           onNo={done}

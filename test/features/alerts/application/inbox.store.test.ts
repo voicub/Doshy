@@ -188,6 +188,8 @@ describe('useInbox.dismiss', () => {
     states.failNext('callService', new Error('denied'));
     await useInbox.getState().dismiss(['a']);
     expect(useInbox.getState().notifications.map((n) => n.id)).toEqual(['a', 'b']);
-    expect(useInbox.getState().error).toBe('Could not dismiss it: denied');
+    expect(useInbox.getState().error).toBe(
+      'Could not dismiss it. Home Assistant did not accept it.',
+    );
   });
 });

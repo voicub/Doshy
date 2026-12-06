@@ -154,14 +154,14 @@ export default function MapZoneEditor({ row }: { row: ZoneRow | null }) {
             disabled={busy}
             onClick={() => setConfirming(true)}
           >
-            Delete…
+            Remove...
           </button>
         )}
       </div>
       {row && confirming && (
         <MapConfirm
-          question={`Delete zone ${row.name}? Automations that use it stop working.`}
-          yes="Delete zone"
+          question={`Remove zone ${row.name}? Automations that use it stop working.`}
+          yes="Remove zone"
           busy={busy}
           onYes={() => void removeZone(row)}
           onNo={() => setConfirming(false)}

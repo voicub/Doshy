@@ -28,6 +28,8 @@ import {
 } from '@/features/maintenance/application/use-maintenance-plan';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import MaintenanceEditor from './maintenance-editor';
 import MaintenanceIcon from './maintenance-icon';
 import { useMaintenanceUi } from '@/features/maintenance/application/maintenance-ui.store';
@@ -35,7 +37,7 @@ import './maintenance.css';
 
 const TITLES: Record<Section, string> = {
   now: 'Due now',
-  soon: 'Soon · next 14 days',
+  soon: 'Soon, in the next 14 days',
   later: 'Later',
   healthy: 'Healthy',
 };
@@ -44,6 +46,7 @@ export default function MaintenancePanel({ onClose }: { onClose: () => void }) {
   const board = useMaintenanceUi((s) => s.board);
   const target = useMaintenanceUi((s) => s.taskId);
   const { plan, undoable, redoable } = useMaintenancePlan();
+  const ha = useHaStatus();
   const [room, setRoom] = useState('');
   const [editor, setEditor] = useState<MaintenanceTask | 'new' | null>(null);
   const [notice, setNotice] = useState('');
@@ -114,6 +117,15 @@ export default function MaintenancePanel({ onClose }: { onClose: () => void }) {
           Your upkeep and read-only checks from Home Assistant. Changes are saved with this plan and
           can be undone.
         </p>
+        <PanelState
+          loading={ha.loading}
+          label="Loading automatic checks"
+          lines={1}
+          error={ha.error}
+          errorTitle="Could not load automatic checks"
+          still="Your own tasks still work."
+          onRetry={ha.retry}
+        />
         {notice && (
           <p role="status" className="field-note">
             {notice}
@@ -146,7 +158,7 @@ export default function MaintenancePanel({ onClose }: { onClose: () => void }) {
               </select>
             </label>
             <details className="mt-settings" id="maintenance-settings">
-              <summary>Automatic checks & battery threshold</summary>
+              <summary>Automatic checks and battery level</summary>
               <label>
                 Low battery at or below
                 <select
@@ -272,12 +284,12 @@ export default function MaintenancePanel({ onClose }: { onClose: () => void }) {
                                     ? removeTask(p, item.id)
                                     : ignoreAuto(p, item.id),
                                 item.source === 'user'
-                                  ? 'Task deleted. Use Undo to restore it.'
+                                  ? 'Task removed. Use Undo to bring it back.'
                                   : 'Automatic check hidden. You can restore it below.',
                               )
                             }
                           >
-                            {item.source === 'user' ? 'Delete' : 'Hide'}
+                            {item.source === 'user' ? 'Remove' : 'Hide'}
                           </button>
                           {(item.itemId || item.roomId) && (
                             <button

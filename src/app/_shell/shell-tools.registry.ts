@@ -1,16 +1,25 @@
-// The tools the shell itself owns: the panels the dashboard holds (Data and backups, Graphics), the Display settings, the shortcuts, the command palette and the Scene popover
+// The tools the shell itself owns: Settings (and its Data and backups and Graphics sections), the shortcuts, the command palette and the Scene popover
 // (the strip's Scene button). Registered like a feature's tools; imported by tools.registry.ts.
 import {
   DatabaseIcon,
+  GearSixIcon,
   FilmSlateIcon,
   KeyboardIcon,
   MagnifyingGlassIcon,
-  MonitorIcon,
   SlidersHorizontalIcon,
 } from '@phosphor-icons/react';
-import { openDisplaySettings } from '@/core/lib/display-ui.utils';
+import { openSettings, SETTINGS_KEYWORDS } from '@/core/lib/settings-ui.utils';
 import { registerTool } from '@/features/tools/application/tool-registry.store';
 
+registerTool({
+  id: 'settings',
+  label: 'Settings',
+  hint: 'Appearance, accessibility, graphics, wall display, notifications, Home Assistant, backups',
+  keywords: SETTINGS_KEYWORDS,
+  icon: GearSixIcon,
+  group: 'manage',
+  run: () => openSettings(),
+});
 registerTool({
   id: 'data',
   label: 'Data and backups',
@@ -18,7 +27,7 @@ registerTool({
   keywords: 'export import everything backup restore',
   icon: DatabaseIcon,
   group: 'manage',
-  panel: 'data',
+  run: () => openSettings('data'),
 });
 registerTool({
   id: 'graphics',
@@ -27,16 +36,7 @@ registerTool({
   keywords: 'graphics quality light ultra eco lighting real sky performance',
   icon: SlidersHorizontalIcon,
   group: 'manage',
-  panel: 'graphics',
-});
-registerTool({
-  id: 'display',
-  label: 'Display',
-  hint: 'Theme, layout, interface size, full screen, screensaver',
-  keywords: 'appearance theme colours dark light text size layout screensaver wake lock',
-  icon: MonitorIcon,
-  group: 'manage',
-  run: openDisplaySettings,
+  run: () => openSettings('graphics'),
 });
 registerTool({
   id: 'help',

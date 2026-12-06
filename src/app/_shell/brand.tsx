@@ -7,7 +7,11 @@ import './brand.css';
 import '@/core/components/ui/home-chip.css';
 
 export type HaStatus = 'loading' | 'online' | 'offline';
-const TEXT: Record<HaStatus, string> = { loading: 'linking', online: 'online', offline: 'offline' };
+const TEXT: Record<HaStatus, string> = {
+  loading: 'connecting',
+  online: 'online',
+  offline: 'offline',
+};
 const CLASS: Record<HaStatus, string> = { loading: 'wait', online: 'ok', offline: 'err' };
 
 /** The top-left corner: the wordmark, the plan switcher (which plan is on screen, and a list to change it) and the Home Assistant link status. */
@@ -42,9 +46,9 @@ export default function Brand({
       {!quiet && (
         <div className={`ha ${CLASS[status]}`} role="status" aria-label={label}>
           <i className="dot" />
-          <span>{`HA ${TEXT[status]}`}</span>
+          <span>{`Home Assistant ${TEXT[status]}`}</span>
           {home && <span className="ha-home" title={home}>{`· ${home}`}</span>}
-          {status === 'online' && <span>{`${entities} ent`}</span>}
+          {status === 'online' && <span>{`${entities} devices`}</span>}
         </div>
       )}
     </div>

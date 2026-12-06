@@ -193,7 +193,7 @@ export default function PlanCard({ d, s, a }: { d: Dashboard; s: CardState; a: C
           />
           <Row
             icon={<TrashIcon size={16} aria-hidden />}
-            label="Delete"
+            label="Remove"
             danger
             onClick={a.ask}
             disabled={s.busy || s.keepReason !== null}
@@ -204,9 +204,9 @@ export default function PlanCard({ d, s, a }: { d: Dashboard; s: CardState; a: C
       {s.asking && (
         <div ref={question}>
           <Confirm
-            label={`Delete ${d.name}`}
-            text={`Delete "${d.name}"${d.summary ? ` (${countsText(d.summary)})` : ''}? You can bring it back right afterwards with Undo.`}
-            yes="Delete plan"
+            label={`Remove ${d.name}`}
+            text={`Remove "${d.name}"${d.summary ? ` (${countsText(d.summary)})` : ''}? You can bring it back right afterwards with Undo.`}
+            yes="Remove plan"
             onYes={a.remove}
             onNo={a.stopAsking}
           />

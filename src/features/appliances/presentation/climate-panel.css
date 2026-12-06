@@ -113,7 +113,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font: 500 10.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.18em;
   color: var(--muted);
 }
@@ -179,7 +179,7 @@
 }
 .cl-room small {
   text-align: right;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }

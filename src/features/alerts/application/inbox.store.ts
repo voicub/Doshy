@@ -6,6 +6,7 @@ import '@/features/devices/domain/devices.module';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { ALERTS_TYPES } from '@/features/alerts/domain/alerts.types';
 import type { Notification } from '@/features/alerts/domain/notification.model';
@@ -126,7 +127,7 @@ const createInbox = (client: INotificationsClient, seenRepository: INotification
           local: s.local.filter((n) => !gone.has(n.id)),
           notifications: s.notifications.filter((n) => !gone.has(n.id)),
           error: failed.length
-            ? `Could not dismiss ${failed.length === 1 ? 'it' : `${failed.length} of them`}: ${errorMessage(failed[0].reason)}`
+            ? `Could not dismiss ${failed.length === 1 ? 'it' : `${failed.length} of them`}. ${plainError(errorMessage(failed[0].reason), 'Home Assistant did not accept it.')}`
             : null,
         }));
         if (gone.size) {

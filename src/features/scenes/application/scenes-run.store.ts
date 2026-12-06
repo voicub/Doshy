@@ -1,5 +1,6 @@
 'use client';
 import { create } from 'zustand';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { restoreSteps, snapshotFor } from '@/features/scenes/domain/scene-restore.utils';
@@ -93,7 +94,7 @@ async function send(steps: SceneStep[], id: number, extra: string[] = []): Promi
   try {
     const results = await client().postScene(actions);
     const failed = results.flatMap((r, i) =>
-      r.ok ? [] : [`${nameOf(actions[i].entity_id)}: ${r.error ?? 'no answer'}`],
+      r.ok ? [] : [`${nameOf(actions[i].entity_id)}: ${plainError(r.error, 'no answer')}`],
     );
     const problems = [...failed, ...extra];
     patch({
@@ -101,7 +102,10 @@ async function send(steps: SceneStep[], id: number, extra: string[] = []): Promi
       problems,
     });
   } catch (e) {
-    patch({ phase: 'failed', problems: [errorMessage(e)] });
+    patch({
+      phase: 'failed',
+      problems: [plainError(errorMessage(e), 'Home Assistant did not answer.')],
+    });
   }
   // the dashboard re-reads a moment later: lights answer at once, covers and thermostats take a while
   for (const ms of [700, 3000]) setTimeout(() => void useStore.getState().refreshStates(), ms);

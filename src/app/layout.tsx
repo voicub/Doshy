@@ -20,7 +20,6 @@ import Screensaver from '@/features/wall-display/presentation/screensaver';
 import ViewportClass from './_shell/viewport-class';
 import WallDisplay from './_shell/wall-display';
 import ThemeClass from './_shell/theme-class';
-import DisplayHost from './_shell/display-host';
 
 export const metadata: Metadata = {
   title: 'Doshy',
@@ -65,7 +64,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <KioskTouch />
         <LiteClass />
         {children}
-        <DisplayHost />
         <WallDisplay />
         <Screensaver />
       </body>

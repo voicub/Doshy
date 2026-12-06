@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { contentShift, freeArea, insetOf, NO_INSETS, panToFree } from '@/core/lib/view-inset.utils';
+import {
+  contentShift,
+  freeArea,
+  insetOf,
+  NO_INSETS,
+  panToFree,
+  sameInsets,
+} from '@/core/lib/view-inset.utils';
 
 test('a side sheet on the right edge is a right inset, a bottom sheet a bottom inset', () => {
   assert.deepEqual(insetOf({ left: 420, top: 44, right: 800, bottom: 372 }, 800, 480), {
@@ -55,4 +62,10 @@ test('a selection already in the free area is left alone, one behind a sheet is 
     x: 210 - 640,
     y: 206 - 130,
   });
+});
+
+test('sameInsets compares all four sides', () => {
+  assert.equal(sameInsets({ ...NO_INSETS, right: 380 }, { ...NO_INSETS, right: 380 }), true);
+  assert.equal(sameInsets({ ...NO_INSETS, right: 380 }, { ...NO_INSETS, right: 379 }), false);
+  assert.equal(sameInsets(NO_INSETS, { ...NO_INSETS, top: 1 }), false);
 });

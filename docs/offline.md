@@ -67,7 +67,7 @@ The worker's address carries the app version (`/sw.js?v=<package.json version>`;
 
 ## Clear offline cache
 
-**Menu > Settings > Display > Offline copy > Clear offline cache** unregisters the worker, deletes every `doshy-*` cache and reloads. Use it if a stored copy ever misbehaves. Your plan and settings are not touched (they live in the browser's storage and the database). In a production build a fresh worker registers again after the reload. The row is hidden where the browser has no service worker support (plain http). In `next dev` the app also removes any Doshy worker an earlier production run left on the same address, so hot reload is never served from a cache.
+**Tools > Manage > Settings > Wall display and Pi > Offline copy > Clear offline cache** unregisters the worker, deletes every `doshy-*` cache and reloads. Use it if a stored copy ever misbehaves. Your plan and settings are not touched (they live in the browser's storage and the database). In a production build a fresh worker registers again after the reload. The row is hidden where the browser has no service worker support (plain http). In `next dev` the app also removes any Doshy worker an earlier production run left on the same address, so hot reload is never served from a cache.
 
 ## Raspberry Pi kiosk
 
@@ -92,5 +92,5 @@ On a **production build** (`npm run build && npm start`, or the Docker image) op
 5. Open a guest link (`/view/<token>`) offline: the browser's own offline error, not the owner's dashboard.
 6. Update flow: change `version` in `package.json`, rebuild, restart, reload the page: a worker with the new version waits ("waiting to activate"), the toast appears; tap **Reload**: the page reloads once, the new worker is active and the old `doshy-*-v<old>` caches are gone.
 7. **Clear offline cache** (Display): the worker disappears from the Service Workers panel, no `doshy-*` caches remain, and the page reloads (and registers again).
-8. Over plain `http://<other-host>:3000`: no worker registers, the Display row is absent, the app works as before.
+8. Over plain `http://<other-host>:3000`: no worker registers, the Offline copy row is absent, the app works as before.
 9. `next dev`: no worker registers, and a worker left from step 1 on the same address is removed.

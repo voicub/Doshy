@@ -4,6 +4,7 @@ import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/features/plans/application/plans.store';
 import { fmtClock } from '@/features/live/domain/stats.utils';
+import PanelState from '@/core/components/ui/panel-state';
 import HudPanel from '@/core/components/ui/hud-panel';
 import Segmented from '@/core/components/ui/segmented';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
@@ -41,7 +42,7 @@ export default function StatsPanel({ onClose }: { onClose: () => void }) {
     slot.current?.querySelector<HTMLElement>('.icon-btn')?.focus();
   }, []);
 
-  const meta = data ? `UPDATED ${fmtClock(data.at)}` : busy ? 'SYNCING' : '';
+  const meta = data ? `Updated ${fmtClock(data.at)}` : busy ? 'Syncing' : '';
   return (
     <div ref={slot} style={{ display: 'contents' }}>
       <HudPanel title="Statistics" meta={meta} onClose={onClose} className="stats sheet">
@@ -57,22 +58,21 @@ export default function StatsPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <div className="stats-body" aria-busy={!data && !error}>
-          {error && !data ? (
-            <div className="st-error" role="alert">
-              <b>Could not load history</b>
-              <span>{plainError(error)}</span>
-              <button className="btn" onClick={reload}>
-                Retry
-              </button>
-            </div>
-          ) : !ready ? (
-            <p className="st-empty">Waiting for Home Assistant entities.</p>
-          ) : (
+          <PanelState
+            error={error && !data ? error : null}
+            errorTitle="Could not load history"
+            errorText={plainError(error, 'Doshy could not read the history.')}
+            still="The live values on the plan keep updating."
+            onRetry={reload}
+            empty={!ready}
+            emptyTitle="No devices yet"
+            emptyText="Statistics appear once Home Assistant has reported its devices."
+          >
             <>
               {spec && <KpiRow spec={spec} data={data} />}
               {data && data.failed.length > 0 && (
                 <p className="st-warn" role="status">
-                  Partial data: {data.failed.length} history request(s) failed ({data.failed[0]}).
+                  Some of the history could not be loaded, so a few charts may be incomplete.
                 </p>
               )}
               {spec && data ? (
@@ -93,7 +93,7 @@ export default function StatsPanel({ onClose }: { onClose: () => void }) {
                 </>
               )}
             </>
-          )}
+          </PanelState>
         </div>
       </HudPanel>
     </div>

@@ -62,11 +62,11 @@
 .eb-on {
   color: var(--ok);
   letter-spacing: 0.08em;
-  font-size: 10px;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 .eb-tag {
-  font: 500 9.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -129,17 +129,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 400 10px/1 var(--mono);
+  font: 400 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.02em;
   color: var(--muted);
 }
 .eb-act {
-  height: 20px;
+  min-height: 20px;
   padding: 0 7px;
   flex: none;
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
-  font: 500 9.5px/1 var(--mono);
+  font: 500 var(--fs-xs)/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text);
@@ -148,6 +148,11 @@
     color 0.15s,
     background 0.15s,
     border-color 0.15s;
+}
+@media (pointer: coarse) {
+  .eb-act {
+    min-height: var(--hit);
+  }
 }
 .eb-act:hover:not(:disabled) {
   border-color: var(--accent);

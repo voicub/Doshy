@@ -12,6 +12,8 @@ import {
 import { washdataOf } from '@/features/appliances/domain/washdata.utils';
 import { washView } from '@/features/appliances/domain/wash-view.utils';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import type { DeviceTarget } from '@/features/devices/domain/service-actions.utils';
 import { washCall } from '@/features/appliances/application/wash-call.service';
 import { useDismiss } from '@/core/hooks/use-dismiss';
@@ -24,7 +26,7 @@ const WIDTH = 320;
 
 /**
  * Floating card for a WashData appliance (washing machine, dryer, dishwasher): the state in big words, progress, program, time left and expected finish, power,
- * the last cycle and the totals, plus Pause / Resume / Mark unloaded / Force end and the program choice. A control shows only when WashData offers it right now.
+ * the last cycle and the totals, plus Pause, Resume, Mark unloaded and End now and the program choice. A control shows only when WashData offers it right now.
  * Only taps send anything (washUi.ts); WashData cannot start a cycle, so there is no Start button.
  */
 export default function WashCard({
@@ -35,6 +37,7 @@ export default function WashCard({
   onClose: () => void;
 }) {
   const states = useStore((s) => s.states);
+  const ha = useHaStatus();
   const root = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -70,7 +73,18 @@ export default function WashCard({
         aria-label="Appliance"
       >
         <HudPanel title="Appliance" meta={target.entity} onClose={onClose} className="dc wc">
-          <p className="field-note warn">Not reported by Home Assistant.</p>
+          <PanelState
+            loading={ha.loading}
+            label="Loading the appliance"
+            lines={3}
+            error={ha.error}
+            errorTitle="Could not load the appliance"
+            onRetry={ha.retry}
+            still="Your plan and other devices still work."
+            empty
+            emptyTitle="No data for this appliance"
+            emptyText="Home Assistant does not report it. It may have been removed there."
+          />
         </HudPanel>
       </div>
     );

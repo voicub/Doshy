@@ -2,6 +2,8 @@
 import { useEffect, useRef } from 'react';
 import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import Segmented from '@/core/components/ui/segmented';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
 import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
@@ -54,6 +56,7 @@ export default function OccupancySheet() {
   const close = () => useOccupancyUi.getState().setOpen(false);
   const root = useRef<HTMLDivElement>(null);
   const house = useOccupancy();
+  const ha = useHaStatus();
   const people = usePresenceView();
   const privacy = useOccupancySettings((s) => s.privacy);
   const hold = useOccupancySettings((s) => s.hold);
@@ -99,12 +102,17 @@ export default function OccupancySheet() {
               ))}
             </ul>
           )}
-          {house.occupants.length === 0 && (
-            <p className="hint">
-              Nobody is seen right now. A room counts as occupied while a presence or motion sensor
-              of it is on, and for a while after.
-            </p>
-          )}
+          <PanelState
+            loading={house.occupants.length === 0 && ha.loading}
+            label="Loading who is where"
+            error={house.occupants.length === 0 ? ha.error : null}
+            errorTitle="Could not load who is where"
+            onRetry={ha.retry}
+            still="Your plan and settings still work."
+            empty={house.occupants.length === 0}
+            emptyTitle="Nobody is seen"
+            emptyText="A room counts as occupied while a presence or motion sensor in it is on, and for a while after."
+          />
           <div className="ppl-card">
             <div className="ppl-master">
               <MonoLabel>Privacy</MonoLabel>

@@ -17,6 +17,8 @@ import { hexToRgb, lightInfo, rgbCss } from '@/features/devices/domain/light.uti
 import { useStore } from '@/features/plans/application/plans.store';
 import { hudScale, hudViewport } from '@/core/lib/display.store';
 import HudPanel from '@/core/components/ui/hud-panel';
+import PanelState from '@/core/components/ui/panel-state';
+import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import MonoLabel from '@/core/components/ui/mono-label';
 import type { DeviceTarget, ServiceData } from '@/features/devices/domain/service-actions.utils';
 import { getInjection } from '@/core/di/container';
@@ -422,6 +424,7 @@ export default function DeviceCard({
 }) {
   const st = useStore((s) => s.states[target.entity]);
   const [error, setError] = useState<string | null>(null);
+  const ha = useHaStatus();
   const root = useRef<HTMLDivElement>(null);
   const pressure = !!st && isPressureEntity(st);
   const numeric = domainOf(target.entity) === 'sensor' && st && Number.isFinite(Number(st.state));
@@ -455,8 +458,8 @@ export default function DeviceCard({
   const open =
     domain === 'binary_sensor' && isOpenState(st)
       ? st?.attributes.device_class === 'door' || st?.attributes.device_class === 'window'
-        ? 'OPEN'
-        : 'ON'
+        ? 'open'
+        : 'on'
       : undefined;
 
   return (
@@ -477,28 +480,39 @@ export default function DeviceCard({
           <DeviceGlyph entity={target.entity} size={20} />{' '}
           {st?.attributes.friendly_name ?? target.entity}
         </h2>
-        {!st ? (
-          <p className="field-note warn">Not reported by Home Assistant.</p>
-        ) : (
-          <>
-            <div className="dc-state">
-              <span className={`t-val ${bad ? 'warn' : ''}`}>
-                {open ?? `${st.state.replace(/_/g, ' ')}${unit && !bad ? ` ${unit}` : ''}`}
-              </span>
-              <small>{`changed ${ago(st.last_changed)}`}</small>
-            </div>
-            {domain === 'vacuum' && <VacuumNote entity={target.entity} />}
-            {pressure && <PressureCard st={st} />}
-            {trend && (
-              <div className="dc-trend">
-                <MonoLabel>Last 6 h</MonoLabel>
-                <Sparkline line={trend} width={200} height={34} />
+        <PanelState
+          loading={!st && ha.loading}
+          label="Loading this device"
+          lines={3}
+          error={!st ? ha.error : null}
+          errorTitle="Could not load this device"
+          onRetry={ha.retry}
+          still="Your plan and other devices still work."
+          empty={!st}
+          emptyTitle="No data for this device"
+          emptyText="Home Assistant does not report it. It may have been removed there."
+        >
+          {st && (
+            <>
+              <div className="dc-state">
+                <span className={`t-val ${bad ? 'warn' : ''}`}>
+                  {open ?? `${st.state.replace(/_/g, ' ')}${unit && !bad ? ` ${unit}` : ''}`}
+                </span>
+                <small>{`changed ${ago(st.last_changed)}`}</small>
               </div>
-            )}
-            {!bad && <Controls st={st} send={send} onClimate={onClimate} />}
-            {!bad && <MakeItButton entity={target.entity} onOpen={onClose} />}
-          </>
-        )}
+              {domain === 'vacuum' && <VacuumNote entity={target.entity} />}
+              {pressure && <PressureCard st={st} />}
+              {trend && (
+                <div className="dc-trend">
+                  <MonoLabel>Last 6 h</MonoLabel>
+                  <Sparkline line={trend} width={200} height={34} />
+                </div>
+              )}
+              {!bad && <Controls st={st} send={send} onClimate={onClimate} />}
+              {!bad && <MakeItButton entity={target.entity} onOpen={onClose} />}
+            </>
+          )}
+        </PanelState>
         {error && (
           <p className="field-note warn" role="alert">
             {error}

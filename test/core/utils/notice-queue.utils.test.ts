@@ -24,6 +24,14 @@ describe('rankOf', () => {
 });
 
 describe('pickTray', () => {
+  it('shows one row when the connection and the plan sync both say the server is offline (the sync one wins: it says what happens to the changes)', () => {
+    const stale = n('connection:stale', { severity: 'warning', key: 'connection' });
+    const sync = n('sync:offline', { severity: 'warning', key: 'connection', weight: 10 });
+    const pick = pickTray([stale, sync]);
+    expect(pick.top?.id).toBe('sync:offline');
+    expect(pick.rest).toEqual([]);
+  });
+
   it('shows nothing and lists nothing for no notices', () => {
     expect(pickTray([])).toEqual({ top: null, rest: [] });
   });

@@ -44,7 +44,8 @@ export default function LinkProgressChip({ onJump }: { onJump: (entityId: string
       >
         <span className="lp-fill" style={{ width: `${(p.linked / p.total) * 100}%` }} />
       </span>
-      {p.linked} of {p.total} devices linked
+      {p.linked} of {p.total}
+      <span className="lp-opt"> devices</span> linked
     </button>
   );
 }

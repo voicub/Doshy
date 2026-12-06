@@ -53,7 +53,7 @@ export default function AdvisorCard({ advice }: { advice: Advice }) {
           }}
         />
       )}
-      {created && <p role="status">Routine created in Home Assistant. Manage it in Automations.</p>}
+      {created && <p role="status">Routine added to Home Assistant. Manage it in Automations.</p>}
     </article>
   );
 }

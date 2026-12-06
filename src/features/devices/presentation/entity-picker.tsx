@@ -111,8 +111,15 @@ function TinyPicker({ label, value, onChange, domains, preferAreas, fit, filter 
         )}
       </div>
       {haError && (
-        <small className="field-note warn">
-          Home Assistant unreachable. Entity list unavailable.
+        <small className="field-note warn" role="alert">
+          Doshy cannot reach Home Assistant, so the entity list is empty.{' '}
+          <button
+            type="button"
+            className="eb-act"
+            onClick={() => void useStore.getState().refreshStates()}
+          >
+            Try again
+          </button>
         </small>
       )}
       {open && (
@@ -124,7 +131,11 @@ function TinyPicker({ label, value, onChange, domains, preferAreas, fit, filter 
           fit={fit ?? domains}
           prefer={preferAreas ?? NO_AREAS}
           note={
-            haError ? 'Home Assistant offline.' : loading ? 'Linking Home Assistant' : undefined
+            haError
+              ? 'Doshy cannot reach Home Assistant.'
+              : loading
+                ? 'Waiting for Home Assistant'
+                : undefined
           }
           onPick={onChange}
           onClose={() => setOpen(false)}
@@ -331,9 +342,9 @@ function DesktopPicker({ label, value, onChange, domains, preferAreas, filter }:
         value={query}
         placeholder={
           haError
-            ? 'Home Assistant offline'
+            ? 'Cannot reach Home Assistant'
             : loading
-              ? 'Linking Home Assistant'
+              ? 'Waiting for Home Assistant'
               : value
                 ? 'Change entity'
                 : 'Search by name, id or area'
@@ -361,8 +372,15 @@ function DesktopPicker({ label, value, onChange, domains, preferAreas, filter }:
         />
       )}
       {haError && (
-        <small className="field-note warn">
-          Home Assistant unreachable. Entity list unavailable.
+        <small className="field-note warn" role="alert">
+          Doshy cannot reach Home Assistant, so the entity list is empty.{' '}
+          <button
+            type="button"
+            className="eb-act"
+            onClick={() => void useStore.getState().refreshStates()}
+          >
+            Try again
+          </button>
         </small>
       )}
       {!haError && !loading && value && (

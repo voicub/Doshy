@@ -4,6 +4,7 @@
 import { fetchResources } from '@/core/services/db/db-resources.utils';
 import { averageColour } from '@/features/floor-photo/domain/floor-photo-pixels.utils';
 import { MATERIAL_DEFAULT_AVG, type MaterialRef } from './material-ref.utils';
+import { PhRequestError } from './polyhaven.errors';
 import { initialScaleM } from '@/features/plans/domain/plan-materials.utils';
 import type { PhItem } from './polyhaven.utils';
 import { getInjection } from '@/core/di/container';
@@ -62,7 +63,7 @@ export async function useTexture(item: PhItem): Promise<MaterialRef> {
   const client = getInjection<IPolyHavenClient>(POLYHAVEN_TYPES.Client);
   const bytes = await client.download('material', item.id);
   const read = readMaterial(new Uint8Array(bytes));
-  if (!read) throw new Error('Poly Haven sent a texture this app could not read.');
+  if (!read) throw new PhRequestError('Poly Haven sent a texture this app could not read.', false);
   const resourceId = await client.keepAsResource('material', item, bytes);
   names.set(resourceId, read.info.name);
   return {

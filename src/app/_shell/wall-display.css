@@ -49,7 +49,7 @@
 
 /* the HUD is not drawn at all while the slides are up (its glass panels are the costliest thing to paint on a Pi); modals and sheets outside it go too */
 html[data-wall] .chrome,
-html[data-wall] :is(.dp-scrim, .scrim, [role='dialog']):not(.wall) {
+html[data-wall] :is(.set-scrim, .scrim, [role='dialog']):not(.wall) {
   visibility: hidden;
 }
 /* burn-in protection: the interface moves a few pixels every minute too (`translate` leaves `transform` to the panels) */

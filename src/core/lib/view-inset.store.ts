@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { mergeInsets, NO_INSETS, type Box, type Insets } from './view-inset.utils';
+import { mergeInsets, NO_INSETS, sameInsets, type Box, type Insets } from './view-inset.utils';
 
 /** The parts of the canvas that panels (sheets) cover on compact screens: each open panel reports its own, `ViewInset` (editors) and `LiveInset` (Live) keep the scene in what is left. Not part of the plan, never saved. */
 type InsetStore = {
@@ -14,7 +14,11 @@ type InsetStore = {
 export const useInsets = create<InsetStore>((set) => ({
   reports: {},
   free: null,
-  report: (id, i) => set((s) => ({ reports: { ...s.reports, [id]: i } })),
+  // the same numbers again (a sheet's ResizeObserver, resize and slide-in timer all report) change nothing: no new `reports`, so the canvas is neither re-rendered nor redrawn
+  report: (id, i) =>
+    set((s) =>
+      s.reports[id] && sameInsets(s.reports[id], i) ? s : { reports: { ...s.reports, [id]: i } },
+    ),
   clear: (id) =>
     set((s) => {
       if (!(id in s.reports)) return s;

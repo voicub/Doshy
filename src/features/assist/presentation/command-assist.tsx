@@ -62,13 +62,13 @@ export function CommandAssist({ text, eligible }: { text: string; eligible: bool
             disabled={busy || (!settings.explained && !consent)}
             onClick={() => void ask()}
           >
-            Ask Home Assistant Assist
+            {problem ? 'Try again' : 'Ask Home Assistant Assist'}
           </button>
         </>
       )}
       {busy && (
         <div role="status">
-          Assist is thinking…{' '}
+          Assist is working...{' '}
           <button type="button" className="btn" onClick={cancel}>
             Cancel
           </button>

@@ -85,7 +85,7 @@ export default function VoidPanel({ id }: { id: string }) {
         />
       </details>
       <button className="btn danger" onClick={() => remove('void', v.id)}>
-        <TrashIcon size={14} /> Delete
+        <TrashIcon size={14} /> Remove
       </button>
     </HudPanel>
   );

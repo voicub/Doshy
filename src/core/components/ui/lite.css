@@ -43,16 +43,19 @@ html[data-lite]
     .chip-occ,
     .occ.on,
     .reactor,
-    .reactor::before,
     .badge.warn,
     .wfx.attention,
     .sfx-badge[data-anim],
     .t-climate.heating svg,
     .dial.heating .d-fill,
     .dial.heating .d-action i,
-    .lc.attention::after,
     .rail-open svg
   ) {
+  animation: none !important;
+}
+/* pseudo-elements cannot sit inside :is() (the browser drops them from the list, so these two loops used to keep running on Eco) */
+html[data-lite] .reactor::before,
+html[data-lite] .lc.attention::after {
   animation: none !important;
 }
 html[data-lite] .t-open::after {

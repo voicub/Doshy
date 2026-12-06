@@ -19,9 +19,7 @@ const MAX_NAME = 40;
 const tidy = (url: string): string => url.trim().replace(/\/+$/, '');
 
 const message = (e: unknown): string =>
-  e instanceof HomesError || e instanceof Error
-    ? e.message
-    : 'Something went wrong. Please try again.';
+  e instanceof HomesError ? e.message : 'Something went wrong. Please try again.'; // a HomesError is written in plain words
 
 /**
  * One form for the three jobs. A wrong answer keeps every typed value. The token is only ever typed here, never shown back: after saving the row shows its last 4 characters.

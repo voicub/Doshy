@@ -18,7 +18,7 @@ When you type something in the command box that Doshy's own parser does not unde
 5. The answer appears as a short conversation. A follow-up such as "and the kitchen too" continues the same conversation. **Reset conversation** starts over.
 6. After the answer, Doshy watches the normal state polls for about 10 seconds and shows a toast "Home Assistant changed: ..." naming the devices that changed. Changed devices on the model pulse. Doshy never claims a change from the spoken answer alone.
 
-Settings (Display panel, "Home Assistant Assist"):
+Settings (Tools > Manage > Settings > Home Assistant, "Home Assistant Assist"):
 
 | setting | meaning |
 |---|---|
