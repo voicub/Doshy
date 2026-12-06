@@ -23,16 +23,16 @@ import {
   WALL_SURFACE,
   type Surface,
 } from '@/features/plans/domain/shell-look.utils';
-import BoxInstances, { type BoxSpec } from './box-instances';
+import BoxInstances from './box-instances';
 import { WALL_EDGE, shellBox } from '@/features/scene3d/domain/shell-geometry.utils';
 import { surfaceMaterial } from '@/features/scene3d/domain/shell-materials.utils';
+import { hallTrim } from '@/features/scene3d/domain/hallway-trim.utils';
 import { useIsoSink, useIsoZone } from '@/features/scene3d/application/iso-state.store';
 import { useCutaway } from '@/features/scene3d/application/use-level';
 import {
   CAP,
   CONCRETE,
   DADO,
-  DADO_H,
   FLOOR_T,
   FLOOR_TINT,
   NONE,
@@ -40,6 +40,9 @@ import {
   SKIRT,
 } from '@/features/scene3d/presentation/hallway-parts';
 import { Feature, Lights } from '@/features/scene3d/presentation/hallway-fixtures';
+
+/** The floor stands this far inside the corridor's outer faces: its edge must not lie in the plane of a wall's face (the two z-fight along the foot of the wall). */
+const SEAM = 0.004;
 
 function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
   const plan = useStore((s) => s.plan);
@@ -73,6 +76,9 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
 
   const cd = zEnd - h.face;
   const cz = (h.face + zEnd) / 2;
+  const fw = L + 2 * HALL_WALL - 2 * SEAM; // the floor stands a hair inside the walls' outer faces
+  const fd = cd - SEAM;
+  const fz = cz - SEAM / 2;
   const tile = (s?: Surface) => () => ({ tile: s?.tile ?? 1, swap: s?.swap });
   const far = useMemo(
     () =>
@@ -128,17 +134,9 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
   const floor = useMemo(
     () =>
       floorSurf
-        ? shellBox(
-            L + 2 * HALL_WALL,
-            FLOOR_T,
-            cd,
-            k.bevelSegments,
-            0.008,
-            [cx, FLOOR_T / 2, cz],
-            tile(floorSurf),
-          )
+        ? shellBox(fw, FLOOR_T, fd, k.bevelSegments, 0.008, [cx, FLOOR_T / 2, fz], tile(floorSurf))
         : null,
-    [floorSurf, L, cd, cx, cz, k.bevelSegments],
+    [floorSurf, fw, fd, cx, fz, k.bevelSegments],
   );
   useEffect(
     () => () => {
@@ -178,53 +176,16 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
     />
   );
   const cap = <meshStandardMaterial attach="material-2" color={CAP} roughness={0.7} />;
-  const deco = useMemo(() => {
-    const t = 0.012;
-    const skirt: BoxSpec[] = [];
-    const dado: BoxSpec[] = [];
-    const rail: BoxSpec[] = [];
-    const upper: BoxSpec[] = [];
-    const band = (b: BoxSpec, sx: number, sz: number) => {
-      skirt.push({ ...b, y: 0.05, sy: 0.1, sx: sx + 0.01, sz: sz + 0.01 });
-      dado.push({ ...b, y: (0.1 + DADO_H) / 2, sy: DADO_H - 0.1 });
-      rail.push({ ...b, y: DADO_H + 0.015, sy: 0.03, sx: sx + 0.016, sz: sz + 0.016 });
-    };
-    const at = (x: number, z: number, sx: number, sz: number): BoxSpec => ({
-      x,
-      y: 0,
-      z,
-      sx,
-      sy: 0,
-      sz,
-    });
-    band(at(cx, zf - t / 2, L, t), L, t); // far wall
-    for (const [x, s] of [
-      [h.x1, -1],
-      [h.x0, 1],
-    ] as const)
-      band(at(x + (s * t) / 2, h.face + h.depth / 2, t, h.depth), t, h.depth); // end walls
-    for (const [a, b] of h.spans) {
-      band(at((a + b) / 2, h.face + t / 2, b - a, t), b - a, t); // the flat's wall, between its openings
-      upper.push({
-        x: (a + b) / 2,
-        y: DADO_H + 0.03 + (H - DADO_H - 0.03) / 2,
-        z: h.face + t / 2,
-        sx: b - a,
-        sy: Math.max(0.001, H - DADO_H - 0.03),
-        sz: t,
-      });
-    }
-    return { skirt, dado, rail, upper };
-  }, [h, cx, zf, L, H]);
+  const trim = useMemo(() => hallTrim(h, H), [h, H]);
 
   return (
     <>
       {/* floor, and the slab it rests on when the flat is raised */}
-      <mesh position={[cx, FLOOR_T / 2, cz]} receiveShadow raycast={NONE}>
+      <mesh position={[cx, FLOOR_T / 2, fz]} receiveShadow raycast={NONE}>
         {floor ? (
           <primitive object={floor} attach="geometry" />
         ) : (
-          <boxGeometry args={[L + 2 * HALL_WALL, FLOOR_T, cd]} />
+          <boxGeometry args={[fw, FLOOR_T, fd]} />
         )}
         {[0, 1, 3, 4, 5].map((i) => (
           <meshStandardMaterial key={i} attach={`material-${i}`} color={CONCRETE} roughness={0.9} />
@@ -289,10 +250,10 @@ function Shell({ h, cut }: { h: Hallway; cut: boolean }) {
           <meshStandardMaterial color="#3a3a3a" roughness={1} />
         </mesh>
       )}
-      <BoxInstances boxes={deco.upper} color={look.wallColor} roughness={0.92} shadow={false} />
-      <BoxInstances boxes={deco.dado} color={DADO} roughness={0.92} shadow={false} />
-      <BoxInstances boxes={deco.rail} color={RAIL} shadow={false} />
-      <BoxInstances boxes={deco.skirt} color={SKIRT} shadow={false} />
+      <BoxInstances boxes={trim.upper} color={look.wallColor} roughness={0.92} shadow={false} />
+      <BoxInstances boxes={trim.dado} color={DADO} roughness={0.92} shadow={false} />
+      <BoxInstances boxes={trim.rail} color={RAIL} shadow={false} />
+      <BoxInstances boxes={trim.skirt} color={SKIRT} shadow={false} />
     </>
   );
 }

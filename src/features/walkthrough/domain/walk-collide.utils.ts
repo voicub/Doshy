@@ -51,6 +51,8 @@ const WORLD_MARGIN = 20;
 const LATERAL_SLACK = 0.1;
 /** A stair's footprint is solid except at its mouths; the solid part starts this far in so a person reaches the mouth before touching it. */
 const MOUTH = WALK_RADIUS + 0.02;
+/** A walker this close to a stair's end (m, on the outer side of it) is at its mouth: pressing in puts them on it, however they got there (a stall against the solid part, sliding along it, is not a way to be stuck). */
+const MOUTH_REACH = MOUTH - WALK_RADIUS + 0.01;
 /** Trees collide with their trunk, not their crown. */
 const TREE = /tree|conifer|palm|birch|maple|oak|pine|cypress|willow|olive|poplar|spruce|fir\b/i;
 const TRUNK = 0.4;
@@ -61,7 +63,12 @@ type Obb = { cx: number; cy: number; ax: number; ay: number; ha: number; hb: num
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type End = { level: string; y: number };
 
-/** A staircase seen from above: `u` points from its foot to its head; walking in at the foot (on `lower.level`) or the head (on `upper.level`) puts a person on it. */
+/**
+ * A staircase seen from above: `u` points from its foot to its head; walking in at the foot (on `lower.level`) or the head (on `upper.level`) puts a person on it.
+ * `landing` is the stretch at the head that is level at the upper height (the landing of drawn steps: the floor climbs only over the rest). `gate` says the head meets a doorway in a wall:
+ * `clear` is the width of the gap between the wall ends and `back` how far before the head the wall stands; the stair is wider than the door, so a walker is guided into the gap
+ * (see sideLimit) rather than stopped by the wall beside it.
+ */
 export type Ramp = {
   id: string;
   cx: number;
@@ -72,6 +79,8 @@ export type Ramp = {
   wid: number;
   lower: End;
   upper: End;
+  landing?: number;
+  gate?: { clear: number; back: number };
 };
 
 type LevelWorld = {
@@ -180,8 +189,31 @@ function onRampAxes(r: Ramp, x: number, y: number): { s: number; l: number } {
   const [dx, dy] = [x - r.cx, y - r.cy];
   return { s: dx * r.ux + dy * r.uy + r.len / 2, l: -dx * r.uy + dy * r.ux };
 }
-const rampY = (r: Ramp, s: number): number =>
-  r.lower.y + clamp(s / r.len, 0, 1) * (r.upper.y - r.lower.y);
+/** The floor's height at `s` metres from the foot: it climbs over the slope and stays level over the landing at the head. */
+const rampY = (r: Ramp, s: number): number => {
+  const slope = r.len - (r.landing ?? 0);
+  return r.lower.y + (slope > 0 ? clamp(s / slope, 0, 1) : 1) * (r.upper.y - r.lower.y);
+};
+
+/** The stair narrows to the doorway over this many metres before it. */
+const FUNNEL = 1.5;
+/** What a walker's centre keeps clear of a wall end beyond its own radius at a doorway, and the lead the narrow part has on the wall. */
+const GATE_SLACK = 0.01;
+const GATE_LEAD = 0.1;
+
+/**
+ * How far off the middle of a staircase a walker's centre may be at `s`: nearly to its sides, narrowing along the last stretch to what gets through the doorway at its head.
+ * Without this a person climbing beside the middle walks into the wall next to the door and stays there, since the stair is wider than the door.
+ */
+function sideLimit(r: Ramp, s: number): number {
+  const wide = r.wid / 2 - LATERAL_SLACK;
+  if (!r.gate) return wide;
+  const narrow = clamp(r.gate.clear / 2 - WALK_RADIUS - GATE_SLACK, 0, wide);
+  const end = r.len - r.gate.back - WALK_RADIUS - GATE_LEAD; // from here to the head the narrow part holds
+  const start = Math.max(0, end - FUNNEL);
+  const t = end > start ? clamp((s - start) / (end - start), 0, 1) : 1;
+  return wide + (narrow - wide) * t;
+}
 
 /** The solid part of a ramp's footprint on `levelId`: all of it except the mouth where the staircase is entered from that level. */
 function rampBox(r: Ramp, levelId: string): Obb {
@@ -231,11 +263,11 @@ function stairRamps(plan: Plan): Ramp[] {
 function entranceRamps(plan: Plan, groundId: string): Ramp[] {
   return entrySteps(plan).flatMap((s) => {
     const len = s.blocks.at(-1)?.s1;
-    const wall = plan.walls.find(
-      (w) => w.id === plan.openings.find((o) => o.id === s.openingId)?.wallId,
-    );
-    if (!len || !wall) return [];
-    const from = (wall.thickness ?? WALL_T) / 2 + len / 2; // the steps start at the wall's outer face
+    const door = plan.openings.find((o) => o.id === s.openingId);
+    const wall = plan.walls.find((w) => w.id === door?.wallId);
+    if (!len || !door || !wall) return [];
+    const t = wall.thickness ?? WALL_T;
+    const from = t / 2 + len / 2; // the steps start at the wall's outer face
     return [
       {
         id: `entry:${s.openingId}`,
@@ -247,6 +279,8 @@ function entranceRamps(plan: Plan, groundId: string): Ramp[] {
         wid: s.width,
         lower: { level: groundId, y: 0 },
         upper: { level: groundId, y: s.elevation },
+        landing: s.blocks[0]?.s1,
+        gate: { clear: door.width - t, back: 0 }, // the wall's rounded ends narrow the gap by its thickness
       },
     ];
   });
@@ -423,17 +457,18 @@ function enterRamp(lv: LevelWorld, w: Walker, nx: number, ny: number): Walker | 
     const a = onRampAxes(r, nx, ny);
     if (Math.abs(a.l) > r.wid / 2 - LATERAL_SLACK || a.s < 0 || a.s > r.len) continue;
     const s0 = onRampAxes(r, w.x, w.y).s;
-    const atFoot = r.lower.level === lv.id && s0 < 0;
-    const atHead = r.upper.level === lv.id && s0 > r.len;
+    const atFoot = r.lower.level === lv.id && s0 < MOUTH_REACH && a.s >= s0;
+    const atHead = r.upper.level === lv.id && s0 > r.len - MOUTH_REACH && a.s <= s0;
     if (atFoot || atHead) return { x: nx, y: ny, level: lv.id, h: rampY(r, a.s), ramp: r.id };
   }
   return null;
 }
 
-/** One step on a staircase: stay between its sides, follow its slope, and step off at either end onto that end's storey. */
+/** One step on a staircase: stay between its sides (narrowing to the doorway at its head), follow its slope, and step off at either end onto that end's storey. */
 function stepOnRamp(world: WalkWorld, w: Walker, r: Ramp, dx: number, dy: number): Walker {
   const a = onRampAxes(r, w.x + dx, w.y + dy);
-  const l = clamp(a.l, -(r.wid / 2 - LATERAL_SLACK), r.wid / 2 - LATERAL_SLACK);
+  const side = sideLimit(r, a.s);
+  const l = clamp(a.l, -side, side);
   let [x, y] = [
     r.cx + r.ux * (a.s - r.len / 2) - r.uy * l,
     r.cy + r.uy * (a.s - r.len / 2) + r.ux * l,

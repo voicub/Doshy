@@ -14,6 +14,7 @@ import {
   type WalkWorld,
 } from '@/features/walkthrough/domain/walk-collide.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { drive } from '@test/features/walkthrough/domain/walk-drive.harness';
 import type { Item, Opening, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
 
 const wall = (
@@ -295,6 +296,71 @@ test("a flat entered from the building's hallway walks out onto the corridor at 
     path.every((p) => p.h === 1 && p.ramp === null),
     'no drop to the ground, no steps',
   );
+});
+
+test('the front steps are walked back up from anywhere across them, into the door and not the wall beside it, and are level on the landing', () => {
+  const raised = [{ id: 'L0', name: 'Ground', elevation: 1, height: 2.78 }];
+  // the south wall carries the door and the steps; thick walls and wide doors narrow the way in differently
+  for (const [thickness, width] of [
+    [0.12, 0.9],
+    [0.3, 0.9],
+    [0.12, 1.2],
+  ])
+    for (const sprint of [false, true]) {
+      const w = buildWalkWorld(
+        plan({
+          levels: raised,
+          building: { type: 'house', entry: 'stairs' },
+          rooms: [room('r', 0, 0, 6, 4)],
+          walls: [
+            wall('n', 0, 0, 6, 0),
+            wall('e', 6, 0, 6, 4),
+            wall('s', 6, 4, 0, 4, { thickness }),
+            wall('w', 0, 4, 0, 0),
+          ],
+          openings: [opening('d', 's', 'door', { t: 0.5, width })],
+        }),
+      );
+      const [first] = w.ramps;
+      assert.equal(first.id, 'entry:d');
+      for (const side of [-0.6, -0.3, 0, 0.3, 0.6])
+        for (const aim of [-0.4, 0, 0.4]) {
+          const path = drive(w, at(w, 3 + side, 8.5), { x: 3 + aim, y: 2.5 }, { sprint });
+          const end = path.at(-1)!.walker;
+          const where = `wall ${thickness}, door ${width}, from ${side} aiming ${aim}, sprint ${sprint}`;
+          assert.ok(end.y < 3.7 && end.ramp === null, `${where}: inside the house, at ${end.y}`);
+          near(end.h, 1, 1e-9);
+          for (const b of path)
+            if (b.walker.ramp !== null && b.walker.y < 4 + thickness / 2 + 0.85)
+              near(b.walker.h, 1, 1e-9); // the landing is level
+        }
+    }
+});
+
+test('a walker sliding into the foot of a staircase along its side is put on it, not left standing against it', () => {
+  const w = buildWalkWorld(
+    plan({
+      levels: [{ id: 'L0', name: 'Ground', elevation: 1, height: 2.78 }],
+      building: { type: 'house', entry: 'stairs' },
+      rooms: [room('r', 0, 0, 6, 4)],
+      walls: [
+        wall('n', 0, 0, 6, 0),
+        wall('e', 6, 0, 6, 4),
+        wall('s', 6, 4, 0, 4),
+        wall('w', 0, 4, 0, 0),
+      ],
+      openings: [opening('d', 's', 'door', { t: 0.5 })],
+    }),
+  );
+  for (const [side, aim] of [
+    [-0.9, -0.3],
+    [-0.9, 0.1],
+    [0.9, 0.3],
+    [0.9, -0.1],
+  ]) {
+    const path = drive(w, at(w, 3 + side, 8.2), { x: 3 + aim, y: 2.5 });
+    assert.equal(path.at(-1)!.walker.h, 1, `from ${side} aiming ${aim}`);
+  }
 });
 
 test('the nearest free spot is outside a piece of furniture', () => {

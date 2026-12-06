@@ -20,8 +20,17 @@ import {
   rideTimes,
   type RideTimes,
 } from '@/features/walkthrough/domain/walk-ride.utils';
-import { hallwayOf, hallwayToPlan, type Hallway } from '@/features/plans/domain/hallway.utils';
+import {
+  HALL_WALL,
+  STAIR_DOOR_W,
+  hallwayOf,
+  hallwayToPlan,
+  planToHallway,
+  type Hallway,
+} from '@/features/plans/domain/hallway.utils';
 import type { HallwayLook, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
+import { facadeFlat } from '@test/features/plans/domain/hallway.fixture';
+import { drive } from '@test/features/walkthrough/domain/walk-drive.harness';
 
 const room = (id: string, x: number, y: number, w: number, h: number): Room => ({
   id,
@@ -224,4 +233,186 @@ test('the ride has four stages that add up, none under reduced motion, and a slo
     'the car doors are open at the end of the cabin stage',
   );
   assert.equal(rideFrame(full.dim + 0.1, full).doors, 0);
+});
+
+// ---- climbing back up from the street ----
+
+type Stair = { p: Plan; w: WalkWorld; h: Hallway; foot: number };
+/** A flat whose stairwell door is on the given end and facade, the world a walker sees, and how far from the end wall's inner face the foot of the stair is. */
+function stairOf(
+  quarters: number,
+  end: 'left' | 'right',
+  elevation = 1,
+  look: HallwayLook = {},
+): Stair {
+  const p = facadeFlat(quarters, elevation, { ...look, stairDoor: { end, ...look.stairDoor } });
+  const h = hallOf(p);
+  const run = h.exit.stairs?.blocks.at(-1)?.s1 ?? 0;
+  return { p, w: buildWalkWorld(p), h, foot: run + HALL_WALL };
+}
+/** A spot `out` metres outward from the stairwell end wall's inner face (negative: inside the corridor) and `side` metres across the stair from its middle. */
+const stairSpot = (h: Hallway, out: number, side: number) => {
+  const xe = h.stairEnd === 1 ? h.x1 : h.x0;
+  return hallwayToPlan(h, xe + h.stairEnd * out, h.face + h.depth / 2 + side);
+};
+const ground = (w: WalkWorld, p: { x: number; y: number }): Walker => {
+  const s = standAt(w, 'L0', p.x, p.y);
+  assert.ok(s, `no ground at ${p.x},${p.y}`);
+  return s;
+};
+/** On the corridor's own floor: inside its walls, not on a stair. */
+const inCorridor = (h: Hallway, s: Walker): boolean => {
+  const q = planToHallway(h, s.x, s.y);
+  return (
+    s.ramp === null &&
+    s.h === h.elevation &&
+    q.x > h.x0 &&
+    q.x < h.x1 &&
+    q.z > h.face &&
+    q.z < h.face + h.depth
+  );
+};
+
+test('climbing back up from the street: from anywhere across the stair, at any heading to the door, walking or running, slow frames or fast', () => {
+  const { w, h, foot } = stairOf(1, 'right');
+  for (const fps of [30, 144])
+    for (const sprint of [false, true])
+      for (const side of [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6])
+        for (const aim of [-0.6, 0, 0.6]) {
+          const path = drive(
+            w,
+            ground(w, stairSpot(h, foot + 1.5, side)),
+            stairSpot(h, -1.5, aim),
+            {
+              fps,
+              sprint,
+            },
+          );
+          assert.ok(
+            inCorridor(h, path.at(-1)!.walker),
+            `fps ${fps} sprint ${sprint} from ${side} aiming ${aim}: stopped at h ${path.at(-1)!.walker.h}`,
+          );
+        }
+});
+
+test('climbing back up when the approach is steered by hand, hopping on the way, and when the walker slides into the foot along its side', () => {
+  const { w, h, foot } = stairOf(3, 'left');
+  for (const sprint of [false, true]) {
+    const hop = drive(w, ground(w, stairSpot(h, foot + 2, 0.3)), stairSpot(h, -1.5, 0), {
+      sprint,
+      jumpEvery: 7,
+    });
+    assert.ok(
+      hop.some((b) => inCorridor(h, b.walker)),
+      `hopping, sprint ${sprint}`,
+    );
+    // a start wide of the stair aiming at its middle meets the foot at the side: it must slide in, not stand against the side of the steps
+    for (const [side, aim] of [
+      [-0.8, -0.6],
+      [-0.8, -0.3],
+      [0.8, 0.2],
+      [0.8, 0.6],
+    ])
+      assert.ok(
+        inCorridor(
+          h,
+          drive(w, ground(w, stairSpot(h, foot + 1.7, side)), stairSpot(h, -1.5, aim), {
+            sprint,
+          }).at(-1)!.walker,
+        ),
+        `slid in from ${side} aiming ${aim}`,
+      );
+    const steered = drive(w, ground(w, stairSpot(h, foot + 2, 0.5)), stairSpot(h, -1.5, 0), {
+      steer: true,
+      sprint,
+    });
+    assert.ok(inCorridor(h, steered.at(-1)!.walker), 'steered');
+  }
+});
+
+test('out through the stairwell door, down to the street and back up into the corridor, again and again: every facade, either end, every elevation, the door auto or held open', () => {
+  for (const quarters of [0, 1, 2, 3])
+    for (const end of ['left', 'right'] as const)
+      for (const elevation of [0, 0.2, 1.0])
+        for (const state of ['auto', 'open'] as const) {
+          const { w, h, foot } = stairOf(quarters, end, elevation, { stairDoor: { state } });
+          const where = `facade ${quarters} ${end} ${elevation} m ${state}`;
+          let at = ground(w, hallwayToPlan(h, 0, h.face + h.depth / 2));
+          assert.equal(at.h, elevation, where);
+          for (let round = 0; round < 2; round++) {
+            const street = stairSpot(h, foot + 2, 0);
+            const down = drive(w, at, street, { steer: true, sprint: round === 1 });
+            at = down.at(-1)!.walker;
+            assert.equal(at.h, 0, `${where}: down on the street`);
+            assert.equal(at.ramp, null, where);
+            if (elevation > 0.01)
+              assert.ok(
+                down.some((b) => b.walker.ramp !== null),
+                `${where}: the stair is a ramp`,
+              );
+            const back = drive(w, at, hallwayToPlan(h, 0, h.face + h.depth / 2), {
+              steer: true,
+              sprint: round === 1,
+            });
+            at = back.at(-1)!.walker;
+            assert.ok(inCorridor(h, at), `${where}: back in the corridor, round ${round}`);
+          }
+        }
+});
+
+test('the floor under the walker is the floor as drawn: level on the doorway and the landing, climbing over the treads, never a riser off', () => {
+  const { w, h, foot } = stairOf(2, 'left');
+  const st = h.exit.stairs!;
+  const path = drive(w, ground(w, stairSpot(h, foot + 1, 0)), stairSpot(h, -1, 0), {
+    seconds: 30,
+  }).map((b) => b.walker);
+  const xe = h.stairEnd === 1 ? h.x1 : h.x0;
+  const outward = (s: Walker) => (planToHallway(h, s.x, s.y).x - xe) * h.stairEnd - HALL_WALL; // from the end wall's outer face, as the stair is measured
+  let last = -1;
+  let sawTreads = false;
+  for (const s of path) {
+    assert.ok(s.h >= last - 1e-9, 'the floor never drops on the way up');
+    last = s.h;
+    if (s.ramp === null && s.h === 0) continue; // still on the street
+    const out = outward(s);
+    if (out <= st.blocks[0].s1)
+      assert.ok(Math.abs(s.h - h.elevation) < 1e-9, `level at ${out} m: ${s.h}`);
+    else {
+      sawTreads = true;
+      const drawn = st.blocks.find((b) => out >= b.s0 && out < b.s1)?.top ?? 0;
+      assert.ok(
+        Math.abs(s.h - drawn) <= st.riser + 0.03,
+        `${s.h} against the step at ${out} m, ${drawn}`,
+      );
+    }
+  }
+  assert.ok(sawTreads);
+  assert.equal(path.at(-1)!.h, h.elevation);
+});
+
+test('a stairwell door held shut: its stair is still walked up to the door, and no further, from the street', () => {
+  const { w, h, foot } = stairOf(0, 'left', 1, { stairDoor: { state: 'closed' } });
+  assert.equal(stairExitOpen(h), false);
+  assert.ok(
+    w.ramps.some((r) => r.id === 'hall-exit'),
+    'the stair is drawn, so it can be climbed',
+  );
+  const path = drive(w, ground(w, stairSpot(h, foot + 1.5, 0)), stairSpot(h, -1.5, 0)).map(
+    (b) => b.walker,
+  );
+  const end = path.at(-1)!;
+  assert.ok(end.h > 0.9, `up on the landing: ${end.h}`);
+  assert.ok(!inCorridor(h, end), 'the shut door stops the walker outside it');
+  assert.ok(path.every((s) => !inCorridor(h, s)));
+});
+
+test('the exit ramp is the stair as drawn: a gate as wide as the door in a wider stair, and a landing that runs through the wall', () => {
+  const { w, h } = stairOf(0, 'left');
+  const r = w.ramps.find((q) => q.id === 'hall-exit')!;
+  assert.equal(r.gate?.clear, STAIR_DOOR_W);
+  assert.ok(r.wid > STAIR_DOOR_W, 'the stair is wider than the door');
+  assert.ok(
+    r.landing! >= (h.exit.stairs?.blocks[0].s1 ?? 0) + HALL_WALL,
+    'the landing runs through the wall',
+  );
 });

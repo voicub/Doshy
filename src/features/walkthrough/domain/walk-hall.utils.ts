@@ -2,8 +2,9 @@
 // (src/features/walkthrough/presentation/walk-hall-ride.tsx) uses the lift geometry and the arrival spots, the scene draws the doors from the same corridor layout.
 //
 // Two exits. The stairwell door at one end of the corridor opens (it swings as the walker comes near) onto a landing and a short stair down to the ground, drawn like the front steps
-// and walked like them (a ramp); a door held shut is solid, and so is one with a wall or room outside it. The lift takes a walker from the corridor to the street and back: doors slide
-// open, the walker steps in, the doors close, the car rides, and the doors open at the other end.
+// and walked like them (a ramp, level over the landing); the stair is there whenever it is drawn, and a door held shut is solid at the top of it, as is one with a wall or room outside
+// it (then there is no stair). The lift takes a walker from the corridor to the street and back: doors slide open, the walker steps in, the doors close, the car rides, and the doors
+// open at the other end.
 import type { Ramp } from './walk-collide.utils';
 import {
   HALL_WALL,
@@ -20,13 +21,14 @@ export const stairExitOpen = (h: Hallway): boolean => stairDoorPasses(h.look) &&
 const INTO_HALL = 0.05;
 
 /**
- * The stair down from the stairwell door as a ramp on the ground storey, or null (the flat is not raised, or the exit is shut or blocked). It runs from the foot of the stair, over the
- * thickness of the end wall, to just inside the corridor.
+ * The stair down from the stairwell door as a ramp on the ground storey, or null (the flat is not raised, or a wall or room outside the door leaves no stair). It runs from the foot of
+ * the stair, over the thickness of the end wall, to just inside the corridor. As drawn, the landing at the door and the doorway are level; the floor climbs over the treads only. The
+ * stair is wider than the door (a gate): the walker is guided into the doorway as they climb. A door held shut leaves the stair walkable and the wall closed (hallWallSegs).
  */
 export function hallExitRamp(h: Hallway, groundId: string): Ramp | null {
   const st = h.exit.stairs;
   const run = st?.blocks.at(-1)?.s1;
-  if (!st || !run || !stairExitOpen(h)) return null;
+  if (!st || !run || !h.exit.clear) return null;
   const len = run + HALL_WALL + INTO_HALL;
   const s = h.stairEnd;
   const xe = s === 1 ? h.x1 : h.x0;
@@ -41,6 +43,8 @@ export function hallExitRamp(h: Hallway, groundId: string): Ramp | null {
     wid: st.width,
     lower: { level: groundId, y: 0 },
     upper: { level: groundId, y: h.elevation },
+    landing: (st.blocks[0]?.s1 ?? 0) + HALL_WALL + INTO_HALL,
+    gate: { clear: STAIR_DOOR_W, back: INTO_HALL },
   };
 }
 

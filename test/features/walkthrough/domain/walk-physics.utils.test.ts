@@ -263,7 +263,7 @@ test('a jump on the front steps lands back on the step under the feet', () => {
   assert.ok(onSteps.walker.ramp !== null && onSteps.walker.h > 0.1, 'climbing the steps');
   const path = ticks(w, onSteps, 300, { ...north, jump: true });
   assert.ok(
-    path.some((p) => p.air && p.feet > p.walker.h + 0.3),
+    path.some((p) => p.air && p.feet > p.walker.h + 0.15), // the treads rise 0.67 m per metre run: the jump clears them by less than a standing one
     'left the step',
   );
   const end = path.at(-1)!;

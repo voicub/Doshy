@@ -26,8 +26,6 @@ export const DOORS = ['#5b4332', '#34414d', '#6b6a62'];
 
 export const BRASS = '#c9a95a';
 
-export const DADO_H = 1.05;
-
 export const NONE = () => null;
 
 /** A small texture with centred text, drawn once. */

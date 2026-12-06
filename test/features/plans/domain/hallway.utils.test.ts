@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {
   HALL_LEN,
   HALL_W,
+  HALL_WALL,
+  STAIR_DOOR_H,
+  STAIR_DOOR_W,
+  endWallPieces,
   entrySteps,
   entryOf,
   hallwayOf,
@@ -10,13 +14,22 @@ import {
   hallwayToPlan,
   type Hallway,
 } from '@/features/plans/domain/hallway.utils';
+import { WALL_CUT_H, WALL_H } from '@/features/plans/domain/geometry.utils';
+import { facadeFlat } from '@test/features/plans/domain/hallway.fixture';
 import {
   setEntryIn,
   setBuildingTypeIn,
   withDefaultLevels,
 } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import { starterPlan } from '@/features/plans/domain/starter-plan.utils';
-import { entranceStairs, type Rect } from '@/features/plans/domain/stairs.utils';
+import {
+  LANDING_D,
+  MAX_RISER,
+  TREAD,
+  entranceStairs,
+  stairCount,
+  type Rect,
+} from '@/features/plans/domain/stairs.utils';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';
 
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -223,4 +236,81 @@ test('hallwayProblem names what stops the corridor, and is silent when it is not
   assert.equal(hallwayProblem(flat()), null);
   assert.equal(hallwayProblem(flat({ openings: [] })), 'no-door');
   assert.equal(hallwayProblem(setEntryIn(flat(), 'stairs')), null);
+});
+
+const ends = ['left', 'right'] as const;
+const hallOf = (quarters: number, end: 'left' | 'right', elevation = 1): Hallway => {
+  const h = hallwayOf(facadeFlat(quarters, elevation, { stairDoor: { end } }));
+  assert.ok(h);
+  return h;
+};
+
+test('the stairwell end wall has its doorway cut out (a piece each side, one over it), at either end and on every facade', () => {
+  for (const quarters of [0, 1, 2, 3])
+    for (const end of ends) {
+      const h = hallOf(quarters, end);
+      const zc = h.face + h.depth / 2;
+      const pieces = endWallPieces(h, h.stairEnd, WALL_H);
+      assert.equal(pieces.length, 3, `${quarters} ${end}`);
+      const [side0, side1, lintel] = pieces;
+      near(side0.z0, h.face);
+      near(side0.z1, zc - STAIR_DOOR_W / 2);
+      near(side1.z0, zc + STAIR_DOOR_W / 2);
+      near(side1.z1, h.face + h.depth);
+      for (const p of [side0, side1]) assert.deepEqual([p.y0, p.y1], [0, WALL_H]);
+      near(lintel.z0, side0.z1);
+      near(lintel.z1, side1.z0);
+      assert.deepEqual([lintel.y0, lintel.y1], [STAIR_DOOR_H, WALL_H]);
+      // the doorway is the one hole: pieces and the doorway add up to the wall's length, and the opening is as wide as the door
+      near(side0.z1 - side0.z0 + (side1.z1 - side1.z0) + STAIR_DOOR_W, h.depth);
+      // the far end is a whole wall
+      assert.deepEqual(endWallPieces(h, -h.stairEnd as 1 | -1, WALL_H), [
+        { z0: h.face, z1: h.face + h.depth, y0: 0, y1: WALL_H },
+      ]);
+    }
+});
+
+test('at the cut-away height the doorway has no lintel, and a doorway that is blocked is a whole wall', () => {
+  const h = hallOf(0, 'left');
+  assert.equal(endWallPieces(h, h.stairEnd, WALL_CUT_H).length, 2, 'two pieces, the gap between');
+  const blocked = facadeFlat(0, 1, { stairDoor: { end: 'left' } });
+  blocked.walls.push({ id: 'x', a: { x: 2, y: -3 }, b: { x: 2, y: 0 }, style: 'plaster' });
+  const shut = hallwayOf(blocked)!;
+  assert.equal(shut.exit.clear, false);
+  assert.equal(endWallPieces(shut, shut.stairEnd, WALL_H).length, 1);
+  assert.equal(shut.exit.stairs?.count, 6, 'the stair is still worked out');
+});
+
+test('the stair outside the stairwell door: step count, rise, run, width and where it stands, at every elevation, end and facade', () => {
+  for (const quarters of [0, 1, 2, 3])
+    for (const end of ends)
+      for (const elevation of [0, 0.2, 1.0]) {
+        const h = hallOf(quarters, end, elevation);
+        const st = h.exit.stairs;
+        if (elevation === 0) {
+          assert.equal(st, null, 'a flat on the ground opens onto the street');
+          continue;
+        }
+        assert.ok(st);
+        const count = stairCount(elevation);
+        assert.equal(st.count, count);
+        assert.ok(st.riser <= MAX_RISER + 1e-9 && st.riser > 0.05, `riser ${st.riser}`);
+        near(st.riser * count, elevation);
+        assert.equal(st.blocks.length, count, 'a landing and the treads below it');
+        near(st.blocks[0].s1 - st.blocks[0].s0, LANDING_D);
+        near(st.blocks[0].top, elevation - 0.02);
+        near(st.blocks.at(-1)!.s1, LANDING_D + (count - 1) * TREAD);
+        for (let i = 1; i < count; i++) near(st.blocks[i].top, elevation - i * st.riser);
+        near(st.width, STAIR_DOOR_W + 0.5);
+        // it stands on the middle of the end wall, in line with the doorway, and leads away from the corridor
+        const xe = h.stairEnd === 1 ? h.x1 : h.x0;
+        const zc = h.face + h.depth / 2;
+        const mid = hallwayToPlan(h, xe + (h.stairEnd * HALL_WALL) / 2, zc);
+        near(st.x, mid.x);
+        near(st.y, mid.y);
+        const out = hallwayToPlan(h, xe + h.stairEnd, zc);
+        const into = hallwayToPlan(h, xe, zc);
+        near(st.nx, out.x - into.x);
+        near(st.ny, out.y - into.y);
+      }
 });
