@@ -9,13 +9,13 @@ Pieces with one layer (a plain curtain, the sheer or blackout curtains in Decor)
 
 ## Link both layers
 
-1. In Home Assistant mode select the curtain. The inspector shows **Curtain (sheer)** and **Sun-blocking curtain**, each with its own **Cover or sensor** picker.
+1. In Link mode select the curtain. The inspector shows **Curtain (sheer)** and **Sun-blocking curtain**, each with its own **Cover or sensor** picker.
 2. Pick a `cover.*` for each (or any sensor, switch or the sun: the layer then follows it). Each layer has its own **Reverse** and **Open at or above** setting and a live "Now: open / closed / 60% open".
 3. A layer with no reading, or no link, keeps the look the piece was modelled with. Nothing changes for curtains you do not link.
 
 In the 3D view each layer moves by itself: the heavy panels draw across in front, the net gathers toward the side it is nearest to. The rod, rings and tie-backs never move.
 
-## Control it from Home Assistant mode and Live mode
+## Control it from Link mode and Live mode
 
 - **Room device list**: a linked curtain lists one row per layer, "<name> (sheer)" and "<name> (sun-blocking)", each with its open/closed switch and its state ("Open", "Closed", "60% open").
 - **Tap the curtain** in Live mode (a cover must be linked to either layer): a small Curtain card opens with **Open / Stop / Close** per layer and, when the cover reports a position, a position slider. Only your taps send commands. If Home Assistant refuses one, the card goes back to what it was and says so in plain words. Without a linked cover a tap does what it did before (nothing, or a toggle for a switch).

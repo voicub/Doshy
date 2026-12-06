@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useEffect, useState } from 'react';
 import { useAnomaly } from '@/features/anomaly/application/anomaly.store';
 import {
@@ -122,7 +123,7 @@ export default function HomeHealthPanel({ onClose }: { onClose: () => void }) {
         {eco && <p className="field-note">Eco: manual Check now only. No background scans.</p>}
         {error && (
           <p className="field-note warn" role="alert">
-            {error}
+            {plainError(error)}
             {scannedAt
               ? ' Showing the last result; it may be out of date.'
               : ' Live sensor checks are still available.'}

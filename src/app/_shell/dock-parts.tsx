@@ -134,23 +134,23 @@ export const MODES: Record<View, { label: string; icon: ReactNode; hint: string 
     hint: 'Furniture: pick from the catalog, click the floor to place, drag to move.',
   },
   ha: {
-    label: 'Home Assistant',
+    label: 'Link',
     icon: <PlugsConnectedIcon size={15} />,
-    hint: 'Home Assistant: select furniture, a room or a door and link an entity, or place a marker for a sensor.',
+    hint: 'Link: select furniture, a room or a door and link a Home Assistant entity, or place a marker for a sensor.',
   },
 };
 const SHORT: Record<View, string> = {
   live: 'Live',
   plan: 'Plan',
   furniture: 'Furniture',
-  ha: 'HA',
+  ha: 'Link',
 };
 
 export function Sep() {
   return useContext(RowsCtx) ? <hr className="more-sep" /> : <i className="dock-sep" />;
 }
 
-/** LIVE | PLAN | FURNITURE | HA: which job the user is doing. Labels collapse to icons on narrow screens. */
+/** LIVE | PLAN | FURNITURE | LINK: which job the user is doing. Labels collapse to icons on narrow screens. */
 export function ModeSwitch() {
   const view = useStore((s) => s.view);
   const setView = useStore((s) => s.setView);
@@ -180,7 +180,7 @@ export function CompactBar() {
   const setView = useStore((s) => s.setView);
   const menu = useChromeUi((s) => s.menu);
   return (
-    <nav className="cdock hud" aria-label="Modes">
+    <nav id="doshy-modes" tabIndex={-1} className="cdock hud" aria-label="Modes">
       {VIEWS.map((v) => (
         <button
           key={v}

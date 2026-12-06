@@ -77,7 +77,7 @@ export default function Dock(props: Props) {
     }
   };
 
-  // the 3D edit layer (Furniture and HA modes) draws its own hint line, so only Plan mode and errors toast from here
+  // the 3D edit layer (Furniture and Link modes) draws its own hint line, so only Plan mode and errors toast from here
   const toolHint =
     view === 'plan' && tool !== 'select' ? TOOLS.find((t) => t.tool === tool)?.hint : undefined;
   const hint = error ?? (view === 'plan' ? (toolHint ?? intro) : undefined) ?? undefined;
@@ -111,7 +111,12 @@ export default function Dock(props: Props) {
           )}
         </>
       ) : (
-        <nav className="dock hud brackets" aria-label={`${MODES[view].label} tools`}>
+        <nav
+          id="doshy-modes"
+          tabIndex={-1}
+          className="dock hud brackets"
+          aria-label={`${MODES[view].label} tools`}
+        >
           <ModeSwitch />
           <Sep />
           {actions}

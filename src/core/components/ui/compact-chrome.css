@@ -191,13 +191,6 @@ html:not([data-vp='regular']) .label {
   font: 500 14px/1 var(--mono);
   color: var(--muted);
 }
-.cs-menu {
-  border-left: 1px solid var(--accent-line);
-}
-.cs-menu[aria-expanded='true'] {
-  color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
 .cstrip .cs-media {
   color: var(--accent);
 }
@@ -210,7 +203,7 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
   .cs-pressure {
     display: none;
   }
-} /* 800x480: without this the Menu button was pushed off the screen */
+} /* 800x480: without this the bell was pushed off the screen */
 @container cs (max-width: 640px) {
   .cs-lights,
   .cstrip .t-cal {
@@ -242,6 +235,10 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
   .cs-house {
     gap: 8px;
     padding: 0 4px;
+    flex: 0 1 auto; /* the numbers give way, so the bell is never pushed off a 390 px phone */
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
   }
   .cs-clock {
     font-size: 19px;

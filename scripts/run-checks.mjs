@@ -7,6 +7,11 @@ import { spawnSync } from 'node:child_process';
 
 const suites = [
   ['style rules (dashes, emojis, extensions)', 'node', ['scripts/arch/check-style.mjs']],
+  [
+    'CSS ratchet (numeric font-size, radius, z-index, hex literals only go down)',
+    'node',
+    ['scripts/arch/check-css.mjs'],
+  ],
   ['doc paths exist (docs, README, comments)', 'node', ['scripts/arch/check-docs.mjs']],
   [
     'DI imports (lazy container: modules imported where resolved)',

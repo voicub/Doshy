@@ -152,7 +152,7 @@ function scopeOf(
   if (having.length === 1) return { scope: [having[0].id], explicit: false, used: m.used };
   if (!having.length)
     return no(
-      'I could not find any of those in your plan. Link devices to furniture in Home Assistant mode first.',
+      'I could not find any of those in your plan. Link devices to furniture in Link mode first.',
     );
   return {
     kind: 'ask',
@@ -212,7 +212,7 @@ function devicesFor(
       scope === 'all' || (left.length && !explicitRoom)
         ? ''
         : ` in ${joinNames(rooms(scope, ctx).map((r) => r.name))}`;
-    return `I could not find ${what}${in_}. Only devices linked to furniture in Home Assistant mode can be controlled.`;
+    return `I could not find ${what}${in_}. Only devices linked to furniture in Link mode can be controlled.`;
   }
   return { devices: pool, named: left.length > 0 };
 }

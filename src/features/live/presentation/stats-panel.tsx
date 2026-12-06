@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -38,12 +39,7 @@ export default function StatsPanel({ onClose }: { onClose: () => void }) {
   useRestoreFocus();
   useEffect(() => {
     slot.current?.querySelector<HTMLElement>('.icon-btn')?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   const meta = data ? `UPDATED ${fmtClock(data.at)}` : busy ? 'SYNCING' : '';
   return (
@@ -64,7 +60,7 @@ export default function StatsPanel({ onClose }: { onClose: () => void }) {
           {error && !data ? (
             <div className="st-error" role="alert">
               <b>Could not load history</b>
-              <span>{error}</span>
+              <span>{plainError(error)}</span>
               <button className="btn" onClick={reload}>
                 Retry
               </button>

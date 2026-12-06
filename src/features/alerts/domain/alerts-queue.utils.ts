@@ -47,7 +47,7 @@ export const sameAlerts = (a: readonly Alert[], b: readonly Alert[]): boolean =>
 
 export type FocusContext = {
   mode: AlertMode;
-  /** The live 3D view is showing (not Plan, Furniture or Home Assistant mode). */
+  /** The live 3D view is showing (not Plan, Furniture or Link mode). */
   live: boolean;
   /** The owner is in the middle of something: a drag, a finger on the screen, an open dialog. */
   busy: boolean;

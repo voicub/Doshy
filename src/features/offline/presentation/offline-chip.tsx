@@ -19,7 +19,7 @@ const onlineEvents = (notify: () => void) => {
   };
 };
 
-/** "Offline: showing the last known state (12 min ago)": drawn only while the browser is offline, the states poll fails or the worker answered with a stored copy. Nothing when all is live. */
+/** "Offline: showing the last known state (12 min ago)": drawn while the browser is offline or the worker answered with a stored copy. Nothing when all is live, and nothing while the offline banner (src/app/_shell/dashboard.tsx, the states poll failed) already says it: one notice, once. */
 export default function OfflineChip() {
   const online = useSyncExternalStore(
     onlineEvents,
@@ -30,7 +30,7 @@ export default function OfflineChip() {
   const haError = useStore((s) => s.haError);
   const lastLiveAt = usePoll((s) => s.at);
   const [now, setNow] = useState(Date.now);
-  const note = offlineNote({ online, haError, staleAt, lastLiveAt }, now);
+  const note = haError ? null : offlineNote({ online, haError: null, staleAt, lastLiveAt }, now);
   const shown = note !== null;
 
   useEffect(() => {

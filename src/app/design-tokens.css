@@ -1,0 +1,111 @@
+/*
+ * Design tokens: the non-colour half of the system (type, space, size, radius, elevation, motion) plus the backing for text on the 3D picture.
+ * Colours stay in theme-tokens.css; this file adds names only and changes no existing value. Docs: docs/design-system.md.
+ *
+ * Loaded by src/app/layout.tsx right after theme-tokens.css. Tokens that are built from theme colours (--scene-text-bg, the elevations) sit in the same
+ * `:root, [data-theme]` selector as the derived tokens there, so a swatch with its own data-theme shows its own theme.
+ *
+ * HOW TO USE THEM IN NEW CSS (never write a pixel font-size, a radius, a z-index number or a colour literal; scripts/arch/check-css.mjs counts them):
+ *   type      font-size: var(--fs-xs|sm|md|lg|xl|2xl) · line-height: var(--lh-tight|body) · letter-spacing: var(--tracking-caps) on mono capitals. Nothing below --fs-xs (11px).
+ *   space     padding / gap / margin from var(--sp-1 ... --sp-7)
+ *   size      min-height: var(--hit) on anything tappable · icons var(--icon-sm|icon|icon-lg)
+ *   radius    var(--r-sm|md|lg|pill|0); the old --r (2px) stays for the bracketed HUD frame
+ *   elevation box-shadow: var(--elev-1|2|3) · backdrop-filter: var(--elev-blur) · background: var(--elev-fill)
+ *   motion    transition: ... var(--dur-1|2|3) var(--ease-out|in)
+ *   scene     text over the 3D picture: background var(--scene-text-bg), colour var(--scene-text)
+ */
+
+:root {
+  /* ---------- type (CSS pixels before the --ui-scale zoom) ---------- */
+  --fs-xs: 11px; /* mono captions, units, badges: the smallest text allowed */
+  --fs-sm: 12px; /* secondary text, table cells, chips */
+  --fs-md: 14px; /* body and list rows in panels and sheets */
+  --fs-lg: 16px; /* panel titles, room names in cards, buttons on touch */
+  --fs-xl: 20px; /* sheet titles, big readings */
+  --fs-2xl: 28px; /* the one number a card is about */
+  --lh-tight: 1.15;
+  --lh-body: 1.4;
+  --tracking-caps: 0.08em; /* mono uppercase labels */
+
+  /* ---------- space (base 4) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* ---------- size ---------- */
+  --hit: 32px; /* the minimum size of anything tappable: 32 with a mouse, 44 on touch (below) */
+  --icon-sm: 16px;
+  --icon: 20px;
+  --icon-lg: 24px;
+
+  /* ---------- radius ---------- */
+  --r-0: 0; /* the bracketed HUD frame */
+  --r-sm: 4px; /* chips, inputs, small buttons */
+  --r-md: 8px; /* buttons, cards, rows */
+  --r-lg: 14px; /* sheets, popovers, the dock */
+  --r-pill: 999px; /* toggles, pills */
+
+  /* ---------- motion ---------- */
+  --dur-1: 120ms; /* press and hover */
+  --dur-2: 200ms; /* panel and chip enter */
+  --dur-3: 320ms; /* sheet and mode change */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* everything that enters */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* everything that leaves (use --dur-1) */
+
+  /* ---------- the surface blur and fill of a panel (Eco, reduced transparency: solid, below) ---------- */
+  --elev-blur: blur(var(--blur)) saturate(120%);
+}
+
+/* A finger is bigger than a pointer: density follows the pointer, not the screen size (a 1280x800 touch panel is comfortable too). */
+@media (pointer: coarse) {
+  :root {
+    --hit: 44px;
+  }
+}
+
+/* ---------- derived from theme colours: the same selector as the derived block of theme-tokens.css ---------- */
+:root,
+[data-theme] {
+  --elev-fill: var(--glass);
+  --elev-1: 0 0 0 1px var(--border), 0 2px 8px var(--shade-35); /* resting widgets */
+  --elev-2: 0 0 0 1px var(--border), 0 8px 24px var(--shade-50); /* panels, sheets */
+  --elev-3:
+    0 0 0 1px var(--border-strong), 0 16px 48px var(--shade-60); /* modals, the palette (with --scrim behind) */
+
+  /* Text on the 3D picture (room rail, brand line, labels): always on this backing. --panel-k makes it more opaque on light themes, as it does for panels.
+     test/app/theme-tokens.test.ts proves --text, --text-2 and --text-3 reach 4.5:1 on it (7:1 on High contrast) over a pure white and a pure black scene on every theme and status palette.
+     Status-coloured text (--ok-text ...) is not covered: put it on --panel-solid. */
+  --scene-text-bg: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
+  --scene-text: var(--text-2);
+}
+
+/* Motion off: Eco and the screensaver draw no animation, and the OS setting is honoured. One rule here, so a component never needs its own. */
+html[data-lite],
+html[data-saver] {
+  --dur-1: 0ms;
+  --dur-2: 0ms;
+  --dur-3: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}
+
+/* No blur behind a panel on Eco (the costliest paint on a Pi) or when the OS asks for less transparency: a solid fill keeps the text readable. */
+html[data-lite] {
+  --elev-blur: none;
+  --elev-fill: var(--panel-solid);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --elev-blur: none;
+    --elev-fill: var(--panel-solid);
+  }
+}

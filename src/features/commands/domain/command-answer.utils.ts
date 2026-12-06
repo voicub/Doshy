@@ -55,7 +55,7 @@ export function answerContacts(words: readonly string[], scope: Scope, ctx: Answ
   const noun =
     wantDoors && !wantWindows ? 'door' : wantWindows && !wantDoors ? 'window' : 'window or door';
   if (!pool.length)
-    return `I do not know of a ${noun} sensor${where(scope, ctx)}. Link a contact sensor to a window or door in Home Assistant mode and I can tell you.`;
+    return `I do not know of a ${noun} sensor${where(scope, ctx)}. Link a contact sensor to a window or door in Link mode and I can tell you.`;
   const open = pool.filter((c) => isOpenState(ctx.states[c.entity]));
   const unknown = pool.filter((c) => isGone(ctx.states[c.entity]));
   // "Window" alone says nothing, so it gets its room; a name that already carries the room ("Kitchen window") stands alone
@@ -125,7 +125,7 @@ export function answerTemperature(scope: Scope, ctx: AnswerContext): string {
   });
   return readings.length
     ? `${readings.join('. ')}.`
-    : `I have no temperature reading${where(scope, ctx)}. Link a temperature sensor to the room in Home Assistant mode.`;
+    : `I have no temperature reading${where(scope, ctx)}. Link a temperature sensor to the room in Link mode.`;
 }
 
 export const isKindWord = (w: string) => Object.values(KIND_WORDS).some((list) => list.includes(w));

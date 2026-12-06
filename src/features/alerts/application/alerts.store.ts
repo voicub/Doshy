@@ -134,7 +134,7 @@ storage.bind(() => void useAlerts.persist.rehydrate());
 const THROTTLE_MS = 1000; // a poll or a drag can set the plan and the states many times a second; one pass a second is plenty for something a person reads
 const TICK_MS = 15_000; // a door crosses "open for N minutes" and a snooze runs out with no state change: look again now and then
 
-type Handlers = { onStarted: (alerts: Alert[]) => void; onGone: (ids: string[]) => void };
+type Handlers = { onStarted: (alerts: Alert[]) => void; onGone?: (ids: string[]) => void };
 
 /**
  * Keeps `useAlerts` in step with the plan, the Home Assistant states and the settings. Runs at most once a second, and only when one of them really changed (the states map
@@ -149,7 +149,7 @@ export function startAlertEngine({ onStarted, onGone }: Handlers): () => void {
     const { plan, states } = useStore.getState();
     const { started, gone } = useAlerts.getState().sync(plan, states, last);
     if (started.length) onStarted(started);
-    if (gone.length) onGone(gone);
+    if (gone.length) onGone?.(gone);
   };
   const schedule = () => {
     if (timer === undefined)

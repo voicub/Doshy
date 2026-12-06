@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { LinkBreakIcon } from '@phosphor-icons/react';
 import { useMemo } from 'react';
 import { autoAreaIds, entitiesOfRoom } from '@/features/devices/domain/ha-areas.utils';
@@ -56,7 +57,7 @@ export function RoomLink({ id }: { id: string }) {
       <Group label="Home Assistant areas">
         {!areas.length && (
           <small className={`field-note ${error ? 'warn' : ''}`}>
-            {error ? `Areas unavailable: ${error}` : 'Loading areas'}
+            {error ? `Areas unavailable. ${plainError(error)}` : 'Loading areas'}
           </small>
         )}
         <div className="chips">

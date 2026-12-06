@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EDGE,
+  escapeAction,
+  escapeTarget,
   newestOpen,
+  nextOrder,
   openPanels,
   othersOf,
   type OpenState,
@@ -20,6 +24,11 @@ const closed: OpenState = {
   media: false,
   cal: false,
   roomSheet: false,
+  events: false,
+  history: false,
+  sky: false,
+  map: false,
+  mobile: false,
   left: false,
   catalog: false,
   device: false,
@@ -61,5 +70,121 @@ describe('openPanels', () => {
   it('counts the house sheet only in the Live view', () => {
     expect(openPanels({ ...closed, house: true, live: false }).has('house')).toBe(false);
     expect(openPanels({ ...closed, house: true, live: true }).has('house')).toBe(true);
+  });
+
+  it('counts the events panel and the time bar only in the Live view', () => {
+    expect(openPanels({ ...closed, events: true, history: true, live: false }).size).toBe(0);
+    expect([...openPanels({ ...closed, events: true, history: true, live: true })]).toEqual([
+      'events',
+      'history',
+    ]);
+  });
+
+  it('lists the full-screen layers', () => {
+    expect([...openPanels({ ...closed, sky: true, map: true, mobile: true })]).toEqual([
+      'sky',
+      'map',
+      'mobile',
+    ]);
+  });
+});
+
+describe('one panel per edge', () => {
+  it('on a compact screen every panel shares one room', () => {
+    expect(othersOf(set('stats', 'left', 'menu'), 'menu', true).sort()).toEqual(['left', 'stats']);
+  });
+
+  it('on a regular screen only the panels of the same edge make room', () => {
+    const open = set('left', 'catalog', 'stats', 'calendar', 'device');
+    expect(othersOf(open, 'catalog', false)).toEqual(['left']);
+    expect(othersOf(open, 'calendar', false)).toEqual(['stats']);
+    expect(othersOf(open, 'device', false)).toEqual([]);
+  });
+
+  it('the two right slide-overs that used to overlap now exclude each other', () => {
+    expect(othersOf(set('roomSheet', 'stats', 'events'), 'stats', false).sort()).toEqual([
+      'events',
+      'roomSheet',
+    ]);
+  });
+
+  it('the time bar and the full-screen layers never close a panel, on either layout', () => {
+    for (const compact of [true, false]) {
+      expect(othersOf(set('left', 'history', 'map'), 'history', compact)).toEqual([]);
+      expect(othersOf(set('left', 'history', 'map'), 'map', compact)).toEqual([]);
+      expect(othersOf(set('left', 'history', 'map'), 'left', compact)).toEqual([]);
+    }
+  });
+
+  it('gives every panel an edge', () => {
+    const keys = Object.keys(EDGE) as PanelKey[];
+    expect(keys).toHaveLength(19);
+    expect(new Set(keys.map((k) => EDGE[k]))).toEqual(
+      new Set(['left', 'right', 'sheet', 'card', 'bottom', 'full']),
+    );
+  });
+});
+
+describe('Esc order', () => {
+  it('closes the panel opened last', () => {
+    const order = nextOrder(nextOrder([], set('left')), set('left', 'stats'));
+    expect(order).toEqual(['left', 'stats']);
+    expect(escapeTarget(order, set('left', 'stats'))).toBe('stats');
+  });
+
+  it('falls back to the one before when the newest closed', () => {
+    const order = nextOrder(['left', 'stats'], set('left'));
+    expect(order).toEqual(['left']);
+    expect(escapeTarget(order, set('left'))).toBe('left');
+  });
+
+  it('a panel that reopens goes to the top', () => {
+    let order = nextOrder([], set('left', 'stats'));
+    order = nextOrder(order, set('stats'));
+    order = nextOrder(order, set('stats', 'left'));
+    expect(order).toEqual(['stats', 'left']);
+    expect(escapeTarget(order, set('stats', 'left'))).toBe('left');
+  });
+
+  it('names nothing when nothing is open', () => {
+    expect(escapeTarget(['left'], set())).toBeNull();
+    expect(escapeTarget([], set())).toBeNull();
+  });
+});
+
+describe('escapeAction', () => {
+  const base = {
+    order: ['left', 'stats'] as PanelKey[],
+    open: set('left', 'stats'),
+    used: false,
+    modal: false,
+    cinema: false,
+    typing: false,
+    roomFocused: false,
+  };
+
+  it('closes the panel opened last', () => {
+    expect(escapeAction(base)).toEqual({ do: 'close', panel: 'stats' });
+  });
+
+  it('leaves the key to a modal, to cinema mode and to a menu that used it', () => {
+    expect(escapeAction({ ...base, modal: true })).toEqual({ do: 'none' });
+    expect(escapeAction({ ...base, cinema: true })).toEqual({ do: 'none' });
+    expect(escapeAction({ ...base, used: true })).toEqual({ do: 'none' });
+  });
+
+  it('closes the panel also from a field inside it', () => {
+    expect(escapeAction({ ...base, typing: true })).toEqual({ do: 'close', panel: 'stats' });
+  });
+
+  it('with no panel open it leaves the focused room, not while typing', () => {
+    const none = { ...base, order: [], open: set(), roomFocused: true };
+    expect(escapeAction(none)).toEqual({ do: 'room' });
+    expect(escapeAction({ ...none, typing: true })).toEqual({ do: 'none' });
+    expect(escapeAction({ ...none, roomFocused: false })).toEqual({ do: 'none' });
+  });
+
+  it('an open panel wins over the focused room', () => {
+    expect(escapeAction({ ...base, roomFocused: true })).toEqual({ do: 'close', panel: 'stats' });
   });
 });

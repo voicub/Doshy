@@ -28,7 +28,7 @@ A fence, wall or hedge entirely outside the building on the lowest level of a ra
 
 ## Lights
 
-A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in HA mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`src/features/garden/presentation/lamp-marks.tsx`).
+A lamp line places catalog lamps: classic street light and modern street pole (new `gd_street_classic`, `gd_street_modern`), bollard, garden path light, solar stake, and festoon strings on posts. Each lamp is an ordinary item, so you link it to a Home Assistant light in Link mode, and it glows in Live through the existing lamp mechanism (the tier's `pointLights` budget applies). Linked street lights are not ranked as ceiling fixtures, so they never take real lights from indoor lamps. At most 200 lamps per line. The plan view marks lamps of a lamp line with small dots (`src/features/garden/presentation/lamp-marks.tsx`).
 
 ## Not included
 

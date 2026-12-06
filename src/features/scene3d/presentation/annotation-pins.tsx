@@ -38,7 +38,7 @@ const material = new MeshBasicMaterial({ toneMapped: false }); // unlit: no ligh
 type Pin = { id: string; x: number; y: number; floor: number; color: string; text: string };
 
 /**
- * The annotations marked "show as a 3D pin" (notes and zones): a small pin standing on the floor of their level, in the Live, Furniture and Home Assistant views.
+ * The annotations marked "show as a 3D pin" (notes and zones): a small pin standing on the floor of their level, in the Live, Furniture and Link views.
  * One instanced mesh, built when the annotations change and never touched per frame; nothing at all is rendered without pins. Hovering a pin (or tapping it) shows its words.
  */
 export default function AnnotationPins() {

@@ -1,0 +1,38 @@
+/* Skeleton (skeleton.tsx): a calm fill, no shimmer; the pulse is opacity only and is off on Eco and under reduced motion. */
+.skeleton {
+  display: grid;
+  gap: var(--sp-2);
+}
+.skeleton-bar,
+.skeleton-block,
+.skeleton-circle {
+  display: block;
+  background: rgb(var(--fg-rgb) / 0.08);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+.skeleton-bar {
+  height: var(--sp-3);
+  border-radius: var(--r-sm);
+}
+.skeleton-bar:last-child:not(:only-child) {
+  width: 60%;
+}
+.skeleton-block {
+  min-height: var(--sp-7);
+  border-radius: var(--r-md);
+}
+.skeleton-circle {
+  width: var(--sp-7);
+  height: var(--sp-7);
+  border-radius: var(--r-pill);
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+html[data-lite] .skeleton-bar,
+html[data-lite] .skeleton-block,
+html[data-lite] .skeleton-circle {
+  animation: none;
+}

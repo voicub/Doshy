@@ -4,7 +4,7 @@ Doshy watches the sensors you have put on your plan. When one reports a real pro
 
 ## What counts as an alert
 
-Only things **linked on the plan** are watched: furniture linked to an entity in Home Assistant mode, doors and windows linked to a contact sensor, and a room's own presence sensors. A sensor nobody linked is ignored. A state of `unavailable` or `unknown` never alerts.
+Only things **linked on the plan** are watched: furniture linked to an entity in Link mode, doors and windows linked to a contact sensor, and a room's own presence sensors. A sensor nobody linked is ignored. A state of `unavailable` or `unknown` never alerts.
 
 | What | When | Colour |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ The command palette (Ctrl/Cmd+K) has **Alerts: acknowledge all**, **Alerts: bann
 
 In Focus mode the camera flies to the room **once per alert**, with the normal Room view (it turns to face the room if "Turn to face the room" is on, and jumps without the swing for reduced motion). It never moves while you are:
 
-- in Plan, Furniture or Home Assistant mode (you get the banner only),
+- in Plan, Furniture or Link mode (you get the banner only),
 - touching or dragging the 3D view, or with a dialog open,
 - already in that room.
 
@@ -71,7 +71,7 @@ On a small screen (800x480 and phones) the banner is one line with 44 px buttons
 
 ## Limits
 
-- Only linked entities are watched; link a sensor to a piece of furniture (or a door/window, or a room's presence field) in Home Assistant mode.
+- Only linked entities are watched; link a sensor to a piece of furniture (or a door/window, or a room's presence field) in Link mode.
 - Movement is only counted while an alarm panel is armed away; Doshy does not guess whether anyone is home otherwise.
 - Answers (acknowledge, snooze) are not shared between screens and do not survive a reload.
 - Tested with plain node tests for the rules, not with a real Home Assistant, a Raspberry Pi or a phone.

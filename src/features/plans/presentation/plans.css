@@ -41,7 +41,7 @@
   flex: none;
   color: var(--muted);
 }
-/* in the strip the chip is the one item that gives way: an explicit min-width lets a long name shrink instead of pushing the Menu button off the screen */
+/* in the strip the chip is the one item that gives way: an explicit min-width lets a long name shrink instead of pushing the bell off the screen */
 .ps-chip.compact {
   flex: 0 1 auto;
   min-width: 44px;

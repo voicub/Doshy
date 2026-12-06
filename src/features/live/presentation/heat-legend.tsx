@@ -74,7 +74,7 @@ function Legend({ metric }: { metric: HeatMetric }) {
       </div>
       {a.count === 0 ? (
         <p className="hl-text">
-          No {def.noun} yet. Add one to a room or a piece of furniture in Home Assistant mode.
+          No {def.noun} yet. Add one to a room or a piece of furniture in Link mode.
         </p>
       ) : (
         <>

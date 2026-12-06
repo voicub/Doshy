@@ -27,6 +27,11 @@ const CSS = readFileSync(
   new URL('../../src/app/theme-tokens.css', import.meta.url),
   'utf8',
 ).replace(/\/\*[\s\S]*?\*\//g, '');
+// design-tokens.css holds the non-colour tokens and `--scene-text-bg`, the backing for text drawn over the 3D picture (room rail, brand line, labels).
+const DESIGN_CSS = readFileSync(
+  new URL('../../src/app/design-tokens.css', import.meta.url),
+  'utf8',
+).replace(/\/\*[\s\S]*?\*\//g, '');
 
 type Tokens = Map<string, string>;
 const blocks = new Map<string, Tokens>(); // selector -> its declarations
@@ -332,5 +337,110 @@ test('the built-in Neon colours used before the page has read its CSS equal the 
       studioLine: hex('--studio-line'),
       panelSolid: hex('--panel-solid'),
     },
+  );
+});
+
+// ---------- design-tokens.css ----------
+
+const designBlocks = new Map<string, Tokens>();
+for (const m of DESIGN_CSS.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+  const sel = m[1].trim().replace(/\s+/g, ' ');
+  const t = designBlocks.get(sel) ?? new Map<string, string>();
+  for (const d of m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) t.set(d[1], d[2].trim());
+  designBlocks.set(sel, t);
+}
+const design = (sel: string): Tokens => designBlocks.get(sel) ?? new Map();
+
+/** Alpha of `--scene-text-bg` for a theme: `rgb(var(--panel-rgb) / calc(K * var(--panel-k)))`, clamped to 1 as the browser does. */
+function sceneAlpha(t: Tokens): number {
+  const k = /calc\(([\d.]+) \* var\(--panel-k\)\)/.exec(
+    design(':root, [data-theme]').get('--scene-text-bg') ?? '',
+  )?.[1];
+  assert.ok(k, '--scene-text-bg is defined as rgb(var(--panel-rgb) / calc(K * var(--panel-k)))');
+  return Math.min(1, Number(k) * num(t, '--panel-k'));
+}
+
+// Neutral text only: status colours (--ok-text ...) are tuned for the panel over a dark page and need the opaque --panel-solid over a bright scene.
+const SCENE_TEXT = ['--text', '--text-2', '--text-3'];
+
+for (const id of THEME_IDS)
+  for (const status of STATUS_PALETTES) {
+    test(`text on --scene-text-bg reaches 4.5:1 over a white and a black scene: ${id} with ${status} status colours`, () => {
+      const t = effective(id, status);
+      const alpha = sceneAlpha(t);
+      const min = id === 'contrast' ? 7 : 4.5;
+      const fails: string[] = [];
+      for (const scene of [
+        [255, 255, 255],
+        [0, 0, 0],
+      ] as const) {
+        const backing = blend(color(t, '--panel-rgb'), alpha, scene);
+        for (const fg of SCENE_TEXT) {
+          const r = contrast(color(t, fg), backing);
+          if (r < min)
+            fails.push(
+              `${fg} on the backing over ${scene[0] ? 'white' : 'black'}: ${r.toFixed(2)}`,
+            );
+        }
+      }
+      assert.deepEqual(fails, [], `${id}/${status} (min ${min})`);
+    });
+  }
+
+test('--scene-text is --text-2 and every design token a component may use is defined', () => {
+  const all = new Map<string, string>();
+  for (const t of designBlocks.values()) for (const [k, v] of t) all.set(k, v);
+  assert.equal(all.get('--scene-text'), 'var(--text-2)');
+  for (const k of [
+    ...['xs', 'sm', 'md', 'lg', 'xl', '2xl'].map((s) => `--fs-${s}`),
+    '--lh-tight',
+    '--lh-body',
+    '--tracking-caps',
+    ...[1, 2, 3, 4, 5, 6, 7].map((n) => `--sp-${n}`),
+    '--hit',
+    '--icon-sm',
+    '--icon',
+    '--icon-lg',
+    ...['0', 'sm', 'md', 'lg', 'pill'].map((s) => `--r-${s}`),
+    '--elev-1',
+    '--elev-2',
+    '--elev-3',
+    '--elev-fill',
+    '--elev-blur',
+    '--dur-1',
+    '--dur-2',
+    '--dur-3',
+    '--ease-out',
+    '--ease-in',
+    '--scene-text-bg',
+    '--scene-text',
+  ])
+    assert.ok(all.has(k), `${k} is defined in design-tokens.css`);
+});
+
+test('the type scale never goes below 11px and the hit size is 32px (mouse) and 44px (touch)', () => {
+  const root = design(':root');
+  for (const k of ['--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl'])
+    assert.ok(parseFloat(root.get(k) ?? '0') >= 11, `${k} is at least 11px`);
+  assert.match(DESIGN_CSS, /:root\s*\{[^}]*--hit:\s*32px/);
+  assert.match(DESIGN_CSS, /@media \(pointer: coarse\)\s*\{\s*:root\s*\{\s*--hit:\s*44px/);
+});
+
+test('Eco, the screensaver and reduced motion zero every duration; Eco and reduced transparency drop the blur', () => {
+  assert.deepEqual(
+    ['--dur-1', '--dur-2', '--dur-3'].map((k) =>
+      design('html[data-lite], html[data-saver]').get(k),
+    ),
+    ['0ms', '0ms', '0ms'],
+  );
+  assert.match(
+    DESIGN_CSS,
+    /prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{\s*--dur-1:\s*0ms;\s*--dur-2:\s*0ms;\s*--dur-3:\s*0ms/,
+  );
+  assert.equal(design('html[data-lite]').get('--elev-blur'), 'none');
+  assert.equal(design('html[data-lite]').get('--elev-fill'), 'var(--panel-solid)');
+  assert.match(
+    DESIGN_CSS,
+    /prefers-reduced-transparency: reduce\)\s*\{\s*:root\s*\{\s*--elev-blur: none/,
   );
 });

@@ -54,11 +54,8 @@ export default function CameraCard({
   const motion = item ? lastMotion(plan, states, item) : undefined;
 
   useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', key);
     root.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    return () => document.removeEventListener('keydown', key);
-  }, [onClose]);
+  }, []);
 
   const style =
     !big && target.x != null && target.y != null

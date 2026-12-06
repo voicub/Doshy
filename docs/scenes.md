@@ -23,7 +23,7 @@ Layers of `src/features/scenes` (see [architecture.md](architecture.md)): `domai
 
 ## Automation from the model ("Make it do something...")
 
-Open it from a device card or the Home Assistant mode inspector (a window or door sensor, a motion sensor, a light, a curtain), or from the palette / Scenes panel (`Automations...`).
+Open it from a device card or the Link mode inspector (a window or door sensor, a motion sensor, a light, a curtain), or from the palette / Scenes panel (`Automations...`).
 
 Recipes (`src/features/automations/domain/automations.utils.ts`): tell me if a window or door is open after a time; tell me when it opens; turn lights off after N minutes without motion; close curtains when the sun is higher than N degrees; run a scene at a time (every day, weekdays, weekend). The sheet shows the plain sentence and, folded, the Home Assistant automation (YAML). **Create in Home Assistant** asks once more before anything is sent. Two more recipes, "at a time on some days, do X to a device" and "at sunrise or sunset plus or minus some minutes, do X", are made from the Routines panel ([routines.md](routines.md)); they go through the same route and the same checks.
 

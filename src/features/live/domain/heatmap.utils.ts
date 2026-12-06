@@ -179,7 +179,7 @@ export function heatReading(
 /** Room readings from elsewhere (the live room figures, which also look sensors up through Home Assistant areas). */
 export type RoomReadings = Record<string, { temp?: Reading; humidity?: Reading } | undefined>;
 
-/** A room's own sensor field (set in Home Assistant mode) is trusted by what the owner picked, so any numeric sensor counts, whatever its device class. */
+/** A room's own sensor field (set in Link mode) is trusted by what the owner picked, so any numeric sensor counts, whatever its device class. */
 function explicitReading(
   st: HAState | undefined,
   metric: HeatMetric,

@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useMemo, useState } from 'react';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -41,9 +42,7 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
     <HudPanel title="Why was it cold?" onClose={onClose} className="drawer cl-panel">
       <div className="cl-body">
         {rooms.length === 0 ? (
-          <p>
-            No room has a temperature sensor yet. Put one in a room in Home Assistant mode first.
-          </p>
+          <p>No room has a temperature sensor yet. Put one in a room in Link mode first.</p>
         ) : (
           <>
             <label className="cl-field">
@@ -95,7 +94,9 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
             {why.status === 'loading' && (
               <p role="status">Loading the history around that time...</p>
             )}
-            {why.error && <p role="alert">The history could not be loaded: {why.error}</p>}
+            {why.error && (
+              <p role="alert">The history could not be loaded. {plainError(why.error)}</p>
+            )}
             {report && (
               <>
                 <p className="cl-sentence" role="status">

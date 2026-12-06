@@ -69,9 +69,6 @@
   font: 400 12px/1.5 var(--sans);
   color: var(--muted);
 }
-.ev-error {
-  color: var(--err-text);
-}
 
 .ev-lanes,
 .ev-list {

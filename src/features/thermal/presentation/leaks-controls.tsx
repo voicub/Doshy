@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useState } from 'react';
 import Segmented from '@/core/components/ui/segmented';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -22,7 +23,7 @@ export default function LeaksControls() {
     <div className="cl-controls">
       <p className="cl-note" role="status">
         {total === 0
-          ? 'No window or door can be followed yet: link a contact sensor to a window in Home Assistant mode.'
+          ? 'No window or door can be followed yet: link a contact sensor to a window in Link mode.'
           : tOut === undefined
             ? 'No outdoor temperature was found, so the loss cannot be estimated. Add an outdoor temperature sensor or a weather entity.'
             : leaks.length === 0
@@ -41,7 +42,7 @@ export default function LeaksControls() {
           {span !== 'off' && (
             <p className="cl-note" role="status">
               {error
-                ? `The history could not be loaded: ${error}`
+                ? `The history could not be loaded. ${plainError(error)}`
                 : loading || !history
                   ? 'Loading the history...'
                   : history.totalKwh < 0.05

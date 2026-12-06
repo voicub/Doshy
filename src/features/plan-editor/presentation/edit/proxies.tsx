@@ -63,8 +63,8 @@ const OpeningProxy = memo(function OpeningProxy({
 
 /**
  * The pick targets of an editing view. Items are not meshes: their boxes live in `pickIndex` and are tested as plain maths (src/features/plan-editor/domain/pick-rank.utils.ts), so even a plan of
- * hundreds of pieces costs nothing to keep and only a changed piece is rebuilt. This group holds the rooms and openings (Home Assistant mode) that the controller raycasts.
- * Furniture mode picks the active level's items only; HA mode picks items, rooms and openings on every level.
+ * hundreds of pieces costs nothing to keep and only a changed piece is rebuilt. This group holds the rooms and openings (Link mode) that the controller raycasts.
+ * Furniture mode picks the active level's items only; Link mode picks items, rooms and openings on every level.
  */
 export default function Proxies({ group, all }: { group: RefObject<Group | null>; all: boolean }) {
   const plan = useStore((s) => s.plan);

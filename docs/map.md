@@ -41,7 +41,7 @@ Rows come from the live states (`zone.*`, `person.*`, `device_tracker.*`). With 
 
 ## The map screen (UI)
 
-Open it from the dock (Live and Home Assistant modes, "Map"; in the compact menu under More), or the command palette ("Open the map"). It is a full-screen overlay loaded the first time it is opened (the kiosk never downloads it) and it is not part of the guest page. Esc steps back one level (placing a zone, an edit, a selection) and then closes it.
+Open it from the dock (Live and Link modes, "Map"; in the compact menu under More), or the command palette ("Open the map"). It is a full-screen overlay loaded the first time it is opened (the kiosk never downloads it) and it is not part of the guest page. Esc steps back one level (placing a zone, an edit, a selection) and then closes it.
 
 **The map.** Picture tiles (Streets = OpenStreetMap, Satellite = the Surroundings imagery) placed by the pure `src/features/map/domain/map-view.utils.ts` (Web Mercator, tiles in view, zoom about a point, pan, pinch, fitting places, scale bar) and drawn as plain `<img>` tiles with pointer events: no map library. Drag or one finger pans, the wheel and two fingers zoom about the pointer, double click zooms in, arrow keys pan and `+` / `-` zoom, and the buttons zoom in, out and show everything. The credit of the layer on screen is always shown (Streets: "© OpenStreetMap contributors", linked to the copyright page; Satellite: the credit the tile route sends in `x-tile-credit`). If the pictures cannot load (for example `DOSHY_EXTERNAL_DATA=0` switches the street map off) a notice says why; zones and people still work. Tiles fade in except on Eco and with reduced motion. The scale bar shows how long a distance is on the screen, so a zone's radius can be read off.
 

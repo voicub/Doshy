@@ -31,7 +31,7 @@ export const fullHeight = (plan: Pick<Plan, 'levels'>, levelId: string | undefin
 
 /**
  * Can this view select this item? Plan mode owns pillars (columns, risers) and nothing else of the items;
- * Furniture and Home Assistant modes own every item except pillars. Live selects nothing.
+ * Furniture and Link modes own every item except pillars. Live selects nothing.
  */
 export function viewPicksItem(view: string, kind: string): boolean {
   if (view === 'plan') return isPillar(kind);

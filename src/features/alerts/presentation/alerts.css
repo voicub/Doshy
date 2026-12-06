@@ -126,6 +126,15 @@ html:not([data-vp='regular']) .alert-title,
 html:not([data-vp='regular']) .alert-count {
   font-size: 12px;
 }
+/* a landscape panel (800x480) has the width for one row: 56 px at most, not two stacked rows; a phone upright wraps the buttons under the text */
+@media (min-width: 640px) {
+  html:not([data-vp='regular']) .chrome .alert-banner {
+    flex-wrap: nowrap;
+  }
+  html:not([data-vp='regular']) .alert-min {
+    display: none;
+  }
+}
 html[data-alert]:not([data-vp='regular']) .app .chrome :is(.room-bar, .inbox-toast) {
   top: calc(var(--strip-h) + 6px + var(--alert-h, 0px));
 }

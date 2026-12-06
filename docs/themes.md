@@ -44,6 +44,8 @@ Use these in CSS; never write a colour literal. Full usage notes sit at the top 
 
 Stays literal on purpose: 3D materials, lamp and weather colours, plan photos, colours you choose for rooms and paint, heat-map palettes, car paint, the wall display and screensaver (dark by design, for a dark room and night), the plan-list thumbnails (`src/features/plans/domain/plan-thumb.utils.ts`).
 
+The non-colour tokens (type, space, radius, elevation, motion, the `--hit` size) and `--scene-text-bg`, the backing for text over the 3D picture, are in `src/app/design-tokens.css`; [design-system.md](design-system.md) lists them. The contrast test checks `--scene-text-bg` on every theme and status palette.
+
 ## Add a theme
 
 1. Add the id to `THEME_IDS` (and `LIGHT_THEMES` if light) and its label and note in `src/core/lib/theme.utils.ts`.

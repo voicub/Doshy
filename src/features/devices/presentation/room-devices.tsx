@@ -24,7 +24,7 @@ import DeviceGlyph from './device-glyph';
 import '@/features/appliances/presentation/wash-data.css';
 import './room-devices.css';
 
-const EMPTY = 'No linked devices in this room yet. Link furniture in Home Assistant mode.';
+const EMPTY = 'No linked devices in this room yet. Link furniture in Link mode.';
 
 /** The room's linked devices as a touch-friendly sheet; rows point at their item in 3D, toggles act only on a tap. */
 export default function RoomDevices() {

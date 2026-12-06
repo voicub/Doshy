@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import './theme-tokens.css';
+import './design-tokens.css';
 import './theme-legacy.css';
 import './layers.css';
 import './globals.css';

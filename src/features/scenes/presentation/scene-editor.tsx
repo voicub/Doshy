@@ -103,7 +103,7 @@ export default function SceneEditor({
       {!groups.length && (
         <p className="field-note warn">
           No controllable devices are linked yet. Link lights, curtains, TVs and thermostats to
-          furniture in Home Assistant mode.
+          furniture in Link mode.
         </p>
       )}
       <div className="scn-body">

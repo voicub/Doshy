@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useClimatePaint } from '@/features/thermal/application/use-climate-paint';
 import { useThermalUi } from '@/features/thermal/application/thermal-ui.store';
 import { PALETTES, PALETTE_LABEL } from '@/features/live/domain/heatmap-palette.utils';
@@ -79,7 +80,7 @@ export default function ClimateControls() {
       />
       <p className="cl-note" role="status">
         {paint.error
-          ? `The history could not be loaded: ${paint.error}`
+          ? `The history could not be loaded. ${plainError(paint.error)}`
           : paint.loading
             ? `Loading ${RANGE_LABEL[ui.range]} of history...`
             : ui.range === 'now'

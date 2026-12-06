@@ -62,7 +62,7 @@ describe('what each view selects', () => {
     expect(SEL_VIEWS.furniture).toEqual(['item']);
   });
 
-  it('lets Home Assistant mode link items, rooms and openings, but not walls', () => {
+  it('lets Link mode link items, rooms and openings, but not walls', () => {
     expect([...SEL_VIEWS.ha].sort()).toEqual(['item', 'opening', 'room']);
   });
 

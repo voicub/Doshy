@@ -1,0 +1,79 @@
+'use client';
+import {
+  CheckCircleIcon,
+  InfoIcon,
+  WarningIcon,
+  WarningOctagonIcon,
+  XIcon,
+} from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import './notice.css';
+
+export type NoticeSeverity = 'info' | 'success' | 'warning' | 'critical';
+export type NoticeAction = { label: string; onClick: () => void };
+
+const ICON = {
+  info: InfoIcon,
+  success: CheckCircleIcon,
+  warning: WarningIcon,
+  critical: WarningOctagonIcon,
+} as const;
+
+/** Critical notices interrupt a screen reader (`alert`); everything else waits its turn (`status`). Never both for one event. */
+export const noticeRole = (severity: NoticeSeverity) =>
+  severity === 'critical' ? 'alert' : 'status';
+
+export type NoticeProps = {
+  severity?: NoticeSeverity;
+  /** One short line; the row stays at one line (44 px on touch) when there is no `children`. */
+  title: string;
+  /** Detail under the title. */
+  children?: ReactNode;
+  /** Inline buttons (Acknowledge, Snooze, Details): each is at least `--hit` tall. */
+  actions?: readonly NoticeAction[];
+  /** Adds the close button. */
+  onDismiss?: () => void;
+  dismissLabel?: string;
+  /** `banner` is the full-width strip (see Banner); `row` is a card in a tray or a panel. */
+  layout?: 'row' | 'banner';
+  className?: string;
+};
+
+/**
+ * The one alert surface: a severity icon (the shape says it as well as the colour), a title, optional text, inline actions and a dismiss button.
+ * Phase 4 puts every banner, toast and chip into the tray as one of these; a notice is never shown twice. Docs: docs/design-system.md.
+ */
+export default function Notice({
+  severity = 'info',
+  title,
+  children,
+  actions,
+  onDismiss,
+  dismissLabel = 'Dismiss',
+  layout = 'row',
+  className = '',
+}: NoticeProps) {
+  const Icon = ICON[severity];
+  return (
+    <div
+      className={`notice notice-${severity} notice-${layout} ${className}`.trim()}
+      role={noticeRole(severity)}
+    >
+      <Icon className="notice-icon" size={20} aria-hidden />
+      <div className="notice-body">
+        <p className="notice-title">{title}</p>
+        {children ? <p className="notice-text">{children}</p> : null}
+      </div>
+      {actions?.map((a) => (
+        <button key={a.label} type="button" className="notice-btn" onClick={a.onClick}>
+          {a.label}
+        </button>
+      ))}
+      {onDismiss ? (
+        <button type="button" className="notice-x" aria-label={dismissLabel} onClick={onDismiss}>
+          <XIcon size={16} aria-hidden />
+        </button>
+      ) : null}
+    </div>
+  );
+}

@@ -248,7 +248,7 @@ function LookGroup({
   );
 }
 
-/** A piece of furniture: where it stands, how big it is, how high it sits and what it looks like. Home Assistant links live in the Home Assistant mode. */
+/** A piece of furniture: where it stands, how big it is, how high it sits and what it looks like. Home Assistant links live in the Link mode. */
 export default function FurnitureInspector({ id }: { id: string }) {
   const plan = useStore((s) => s.plan);
   const patch = useStore((s) => s.patch);

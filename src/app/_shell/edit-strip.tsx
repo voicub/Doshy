@@ -267,7 +267,7 @@ function PlanTools({
   );
 }
 
-/** Home Assistant mode's tools. */
+/** Link mode's tools. */
 function HaTools({
   browser,
   onBrowser,
@@ -380,7 +380,7 @@ function useOnePanelRules({ on, catalog, left, onCloseLeft }: PanelRules) {
 }
 
 /**
- * Compact screens (data-vp tiny and small): the editing tools of Plan, Furniture and Home Assistant mode as ONE row above the dock. Undo and redo stay pinned at the left, "Edit" (the inspector sheet) at the right,
+ * Compact screens (data-vp tiny and small): the editing tools of Plan, Furniture and Link mode as ONE row above the dock. Undo and redo stay pinned at the left, "Edit" (the inspector sheet) at the right,
  * the tools scroll in between. In the furniture view a selected piece's quick buttons (turn, lift, lock, copy, delete) take the middle; placing a piece shows Cancel / Turn / Place.
  * Also draws the one-line hint above the row. Renders nothing on the regular desktop layout and in Live mode.
  */

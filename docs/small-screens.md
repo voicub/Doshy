@@ -143,10 +143,10 @@ The app has no hardware keyboard on the wall. Bookworm's Wayland desktop ships a
 
 Small and tiny screens (800x480, 1024x600, phones) get their own layout instead of a shrunk desktop one:
 
-- **One top strip**: status dot, time, outside and inside temperature, power, lights on, an open-window alert, calendar, notifications and the Menu button. Tapping the numbers opens "House now". On a narrow strip the less important items drop out by themselves.
+- **One top strip**: status dot, time, outside and inside temperature, power, lights on, an open-window alert, calendar and notifications (the menu is the More button of the bottom bar). Tapping the numbers opens "House now". On a narrow strip the less important items drop out by themselves.
 - **A bottom bar** with the four modes and **More**, and a **room strip** (a column on the left in landscape, a swipe row in portrait).
-- **Menu** (top-right icon, or More) holds everything else: the mode's actions, Statistics, Energy, Climate, Media, Calendar, Notifications, the scene and sky choices (layer, levels, surroundings, cut-away, tidy labels, cinema, time, weather, wind, season, holidays) and Settings (Data, Graphics, Search, Display, shortcuts).
-- **One panel at a time.** Esc, Close, a tap outside, or a swipe down (portrait) or right (landscape) closes it.
+- **Menu** (More in the bottom bar) holds everything else: the mode's actions, Statistics, Energy, Climate, Media, Calendar, Notifications, the scene and sky choices (layer, levels, surroundings, cut-away, tidy labels, cinema, time, weather, wind, season, holidays) and Settings (Data, Graphics, Search, Display, shortcuts).
+- **One panel at a time (one per edge on a regular screen).** Esc (always the panel opened last), Close, a tap outside, or a swipe down (portrait) or right (landscape) closes it.
 - **Cinema mode** shows an Exit button after any touch, so no keyboard is needed.
 - In **kiosk mode** (`?kiosk=1`) the developer-style rows (Entities, Search, Shortcuts) are hidden and the cursor is off.
 
@@ -188,7 +188,7 @@ The dashboard can switch lights, locks and anything else you linked in Home Assi
 - The Home Assistant token lives only in `.env.local` on the server; the Pi's browser never has it. Give the token its own HA user with only the devices you want to expose, if you can.
 - Kiosk mode hides the address bar, but a USB keyboard still has shortcuts. Treat the Pi as touchable by anyone who can reach its USB ports and SD card. Do not leave a spare keyboard plugged in; put the Pi inside the frame.
 - Pi hardening: change the default password, use SSH keys and turn password logins off, enable automatic security updates (`sudo apt install unattended-upgrades`), and keep the Pi and the server on the same trusted VLAN or at least behind the router's firewall.
-- Anything you save in the 3D editor from the wall display is saved to the server like any other change (Undo works). If children can reach it, consider that the Plan, Furniture and Home Assistant modes are editors.
+- Anything you save in the 3D editor from the wall display is saved to the server like any other change (Undo works). If children can reach it, consider that the Plan, Furniture and Link modes are editors.
 
 ## 6. Keeping it up for months
 
@@ -228,6 +228,7 @@ The Live view has many floating pieces (compass, live bar, calendar card, layer 
 - **Slots, not offsets.** On the regular layout the floating pieces are not positioned one by one: each belongs to a slot in `Dashboard.tsx` and the slot stacks them (`src/core/components/ui/hud-slots.css`). `.hud-top` (centred under the top row: alerts, sync messages, replay strip, room bar, notices, health chips, in that order), `.hud-left` (room rail, scrolls when short, over the compass), `.hud-right` (inbox toast, calendar card, live bar, which scrolls when short), `.hud-bottom` (toasts, level view, layer switch with the replay bar, hint, mini player: the one closest to the dock never moves). The edges are variables on `.app`: `--hud-top`, `--hud-bottom` (just above the dock: dock offset + `--dock-box` + gap, 58px box on a touch screen), `--hud-col-l` / `--hud-col-r` (the side columns), and `--hud-side-l` / `--hud-side-r`, what the centred slots keep clear of (the resting column, or 400px at the side where a panel is open: `Dashboard` adds `hud-l-panel` / `hud-r-panel` to `.app`). A new piece goes into a slot in `Dashboard.tsx` and gets `position: relative` there, never its own `top` / `bottom` / `left: 50%`.
 - **Compact layouts have no slots.** Below `html[data-vp="regular"]` the slot wrappers are `display: contents`, so every piece keeps the position `compactChrome.css` gives it (`--strip-h`, `--dock-h`). The slot rules are all scoped `html[data-vp="regular"]`.
 - **Top row.** The telemetry row must end before the brand on the narrowest regular screens (1101px wide): `src/app/_shell/telemetry-bar.css` drops the pressure, real-sky and season cells at 1360 / 1240px. The strip drops cells by container width in the compact layout (`compactChrome.css`, `@container cs`); a new cell there needs a rule for 800px.
+- **Density and tokens.** `--hit` (the smallest tappable size) is 44px on `(pointer: coarse)` and 32px with a mouse, and Eco, the screensaver and `prefers-reduced-motion` zero the motion durations: `src/app/design-tokens.css`, listed in [design-system.md](design-system.md). Text drawn over the 3D picture sits on `--scene-text-bg`.
 
 ### Scrolling and touch
 

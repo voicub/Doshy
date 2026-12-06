@@ -116,9 +116,10 @@ function Banner({ queue }: { queue: Alert[] }) {
         <button
           type="button"
           className="alert-btn"
+          aria-label="Snooze 10 minutes"
           onClick={() => useAlerts.getState().snooze([a.id])}
         >
-          Snooze 10 min
+          Snooze<span className="alert-min"> 10 min</span>
         </button>
         <button type="button" className="alert-btn" onClick={() => openDetails(a)}>
           Details

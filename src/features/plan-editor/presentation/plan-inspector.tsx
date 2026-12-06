@@ -216,7 +216,7 @@ function RoomPanel({ id }: { id: string }) {
   );
 }
 
-/** Walls, rooms, doors and windows: geometry and looks only. Entities and sensors live in the Home Assistant mode. */
+/** Walls, rooms, doors and windows: geometry and looks only. Entities and sensors live in the Link mode. */
 export default function PlanInspector({
   type,
   id,

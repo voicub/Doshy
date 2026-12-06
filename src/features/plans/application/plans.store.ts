@@ -322,7 +322,7 @@ export const useStore = create<State>()(
             if (!e || levelIdOf(s.plan, e) !== activeLevelId(s)) return {};
           }
           if (sel.type === 'item') {
-            // pillars are edited in Plan mode, every other item in Furniture mode and Home Assistant mode
+            // pillars are edited in Plan mode, every other item in Furniture mode and Link mode
             const it = s.plan.items.find((o) => o.id === sel.id);
             if (!it || !viewPicksItem(s.view, it.kind)) return {};
           }

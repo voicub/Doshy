@@ -12,7 +12,6 @@ import {
   type CalEvent,
 } from '@/features/calendar/domain/calendar.utils';
 import HudPanel from '@/core/components/ui/hud-panel';
-import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import {
   CLOCK_TICK_MS,
   useCalendar,
@@ -28,7 +27,7 @@ const REFRESH_MS = 60_000;
 const nameOf = (id: string, calendars: HaCalendar[]) =>
   id === LOCAL_CALENDAR ? LOCAL_NAME : (calendars.find((c) => c.entity_id === id)?.name ?? id);
 
-/** While the panel is open: load now, refresh every minute (not while the tab is hidden), Escape closes. */
+/** While the panel is open: load now, refresh every minute (not while the tab is hidden). Esc is the dashboard's panel stack (src/app/_shell/use-panel-stack.ts). */
 function useCalendarOpen() {
   useEffect(() => {
     const st = useCalendar.getState();
@@ -37,15 +36,7 @@ function useCalendarOpen() {
     const t = setInterval(() => {
       if (!document.hidden) void useCalendar.getState().refresh();
     }, REFRESH_MS);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || isTypingTarget(e.target)) return;
-      useCalendar.getState().close();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      clearInterval(t);
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => clearInterval(t);
   }, []);
 }
 

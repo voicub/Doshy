@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useMemo, useState } from 'react';
 import HudPanel from '@/core/components/ui/hud-panel';
 import { paletteGradient } from '@/features/live/domain/heatmap-palette.utils';
@@ -88,7 +89,7 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
         {rooms.length === 0 ? (
           <p>
             No room has a {THERMAL_DEFS[metric].label.toLowerCase()} sensor yet. Put one in a room
-            in Home Assistant mode, or pick another metric.
+            in Link mode, or pick another metric.
           </p>
         ) : (
           <label className="cl-field">
@@ -109,7 +110,9 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
           </label>
         )}
         {load.status === 'loading' && <p role="status">Loading seven days of history...</p>}
-        {load.error && <p role="alert">The history could not be loaded: {load.error}</p>}
+        {load.error && (
+          <p role="alert">The history could not be loaded. {plainError(load.error)}</p>
+        )}
         {matrix && (
           <>
             <div className="cl-hours" aria-hidden>

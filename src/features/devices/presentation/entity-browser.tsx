@@ -92,7 +92,7 @@ export default function EntityBrowser({
   const { first, slice } = visibleRows(rows, offsets, heightOf, scrollTop, viewH);
 
   const shownTotal = groups.reduce((n, g) => n + g.shown.length, 0);
-  const editing = view === 'ha'; // linking and placing are Home Assistant mode actions
+  const editing = view === 'ha'; // linking and placing are Link mode actions
   const mapping = mapRoom ? plan.rooms.find((r) => r.id === mapRoom) : undefined;
 
   const pending = useMemo(

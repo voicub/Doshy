@@ -45,7 +45,7 @@ describe('closeInspector', () => {
     expect(useEditUi.getState().inspectorOpen).toBe(true);
   });
 
-  it('deselects in Home Assistant mode even on a compact screen', () => {
+  it('deselects in Link mode even on a compact screen', () => {
     viewport('small');
     useStore.setState({ view: 'ha' });
     closeInspector();

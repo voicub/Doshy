@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAdvisor } from '@/features/advisor/application/advisor.store';
 import {
@@ -512,7 +513,7 @@ export default function AdvisorPanel({ onClose }: { onClose: () => void }) {
         {eco && <p className="field-note">Eco: updates only when you press Refresh.</p>}
         {error && (
           <p className="field-note warn" role="alert">
-            {error}
+            {plainError(error)}
             {result ? ' Showing the last result.' : ''}
           </p>
         )}

@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { levelsOf } from '@/features/plans/domain/levels.utils';
@@ -26,6 +27,7 @@ import OfflineClient from '@/features/offline/presentation/offline-client';
 import UpdateToast from '@/features/offline/presentation/update-toast';
 import TipLayer from '@/core/components/ui/tip-layer';
 import '@/core/components/ui/hud-slots.css';
+import './skip-link.css';
 import Letterbox from '@/features/wall-display/presentation/letterbox';
 import LiveBar from './live-bar';
 import LevelSwitcher from '@/features/plans/presentation/level-switcher';
@@ -96,13 +98,16 @@ import WalkHud from '@/features/walkthrough/presentation/walk-hud';
 import { useReplay } from '@/features/replay/application/replay.store';
 import { useReplayEffects } from '@/features/replay/application/use-replay-effects';
 import {
+  useCalendarLeavesRoom,
   useDashboardKeys,
   useHaAreas,
   useHaPolling,
-  useOnePanel,
   useResetOnView,
-  useRightEdge,
 } from './use-dashboard-effects';
+import { usePanelStack } from './use-panel-stack';
+import { useSkyChartUi } from '@/features/sky/application/sky-chart-ui.store';
+import { useMapUi } from '@/features/map/application/map.store';
+import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
 import { useDeviceCards } from './use-device-cards';
 import { useLeftPanel } from './use-left-panel';
 import HomeHealthChip, { HomeHealthDriver } from '@/features/anomaly/presentation/home-health-chip';
@@ -141,6 +146,9 @@ export default function Dashboard() {
   const people = usePeopleUi((s) => s.open); // the People sheet is a modal: it does not take a panel slot
   const whoIsWhere = useOccupancyUi((s) => s.open); // so is the Who is where sheet
   const isolated = useStore((s) => s.isolatedRoom !== null); // the room view docks its device list at the right
+  const skyChart = useSkyChartUi((s) => s.open); // the full-screen layers (night sky, map, mobile dashboards) join the Esc stack
+  const mapOpen = useMapUi((s) => s.open);
+  const mobileConfig = useMobileConfigUi((s) => s.intent !== null);
 
   const lp = useLeftPanel(setCatalog);
   const {
@@ -171,7 +179,7 @@ export default function Dashboard() {
     closeCards: cards.closeAll,
     setLeftBrowser: (open) => setLeft(open ? { kind: 'browser', q: '', n: Date.now() } : null),
   });
-  useRightEdge({ energy, stats, inbox, roomSheet, media, cal, setStats });
+  useCalendarLeavesRoom(cal);
   useHotkeys({
     palette: () => setPalette((p) => !p),
     help: () => setHelp((h) => !h),
@@ -202,11 +210,16 @@ export default function Dashboard() {
     media,
     cal,
     roomSheet,
+    events: eventsOpen,
     left: !!left,
     catalog,
     device: !!device,
     camera: !!camera,
     curtain: !!curtain,
+    history: replayOpen,
+    sky: skyChart,
+    map: mapOpen,
+    mobile: mobileConfig,
   });
   const closers: Record<PanelKey, () => void> = {
     menu: () => useChromeUi.getState().setMenu(false),
@@ -223,8 +236,13 @@ export default function Dashboard() {
     device: cards.closeDevice,
     camera: cards.closeCamera,
     curtain: cards.closeCurtain,
+    events: () => useEventsUi.getState().close(),
+    history: () => useReplay.getState().close(),
+    sky: () => useSkyChartUi.getState().close(),
+    map: () => useMapUi.getState().close(),
+    mobile: () => useMobileConfigUi.getState().close(),
   };
-  useOnePanel(open, closers, compact, palette || help);
+  usePanelStack(open, closers, compact, palette || help);
 
   /** Dock shows the TV button only when the plan has a TV linked to a TV entity. */
   const hasTv = useStore((s) =>
@@ -249,16 +267,31 @@ export default function Dashboard() {
     <div
       className={`app view-${view} ${cinema ? 'cinema' : ''} ${multiLevel ? 'multi-level' : ''} ${haError ? 'offline' : ''} ${left || catalog ? 'hud-l-panel' : ''} ${rightPanel ? 'hud-r-panel' : ''}`}
     >
-      <section className="stage" key={view === 'plan' ? 'plan' : 'scene'}>
+      <a className="skip-link" href="#doshy-main">
+        Skip to the scene
+      </a>
+      <a className="skip-link" href="#doshy-modes">
+        Skip to the mode bar
+      </a>
+      <main
+        className="stage"
+        id="doshy-main"
+        tabIndex={-1}
+        aria-label="Home scene"
+        key={view === 'plan' ? 'plan' : 'scene'}
+      >
         {view === 'plan' ? <Editor2D /> : <Scene3D />}
-      </section>
+      </main>
       <Atmosphere view={view} />
 
       <div className="chrome">
         {haError && (
           <div className="banner" role="alert">
             {homeLabel ? `${homeLabel} is offline` : 'Home Assistant unreachable'}
-            <span>{haError}</span>
+            <span>
+              {plainError(haError)}
+              {entities > 0 ? ' Showing the last known state.' : ''}
+            </span>
           </div>
         )}
         {!compact && <Brand status={status} entities={entities} onPlans={lp.openPlans} />}
@@ -305,8 +338,7 @@ export default function Dashboard() {
           )}
           {live && linked.length === 0 && status !== 'loading' && (
             <p className="dock-hint hud">
-              Link furniture to Home Assistant lights in Home Assistant mode and they will glow
-              here.
+              Link furniture to Home Assistant lights in Link mode and they will glow here.
             </p>
           )}
           {live && !compact && <MiniPlayer />}
@@ -349,7 +381,6 @@ export default function Dashboard() {
         )}
         <WashWatch />
         <DeviceCardPanels cards={cards} isWasher={washDevice} openClimate={openClimate} />
-        <RoomDevices />
         {view === 'plan' && (tool === 'door' || tool === 'window') && <OpeningToolbar />}
         {view === 'plan' && tool === 'pillar' && <PillarToolbar />}
         {view === 'plan' && tool === 'wall' && <WallToolbar />}
@@ -414,6 +445,7 @@ export default function Dashboard() {
           left={!!left}
           onCloseLeft={lp.closeLeft}
         />
+        <RoomDevices />
         <WalkHud />
       </div>
 

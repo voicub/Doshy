@@ -173,7 +173,7 @@ type EntityRowProps = {
   onPlace: (room: Room, entityId: string) => void;
 };
 
-/** The buttons of one entity: open its card, place / link it (Home Assistant mode) and the two-step switch. */
+/** The buttons of one entity: open its card, place / link it (Link mode) and the two-step switch. */
 function EntityActions({
   id,
   room,

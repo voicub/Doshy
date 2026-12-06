@@ -57,7 +57,7 @@ export type LeftPanel = {
   advisor: Of<'advisor'>;
   twin: Of<'twin'>;
   plans: Of<'plans'>;
-  /** HA mode: "Map areas" opens the browser on that room's area sheet. */
+  /** Link mode: "Map areas" opens the browser on that room's area sheet. */
   mapRoom: string | undefined;
   openBrowser: (q?: string, room?: string) => void;
   openClimate: (entity?: string) => void;

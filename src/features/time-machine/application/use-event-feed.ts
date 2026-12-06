@@ -28,6 +28,8 @@ export type EventFeed = {
   /** The window that was asked (ms); 0 until the first answer. */
   from: number;
   to: number;
+  /** Ask again (after an error). */
+  retry: () => void;
 };
 
 const IDLE: EventFeed = {
@@ -37,6 +39,7 @@ const IDLE: EventFeed = {
   error: null,
   from: 0,
   to: 0,
+  retry: () => undefined,
 };
 
 /** The name and device class of an entity from the live states (a replay keeps both). */
@@ -70,7 +73,9 @@ export function useEventFeed(scope: EventScope, hours: EventHours, enabled: bool
   const entityArea = useAreas((s) => s.entityArea);
   const info = useEntityInfo();
   const entities = useMemo(() => scopeEntities(plan, scope, entityArea), [plan, scope, entityArea]);
-  const key = `${entities.join(',')}|${hours}`;
+  const [tries, setTries] = useState(0);
+  const key = `${entities.join(',')}|${hours}|${tries}`; // a retry is a new key: the answer is asked again
+  const retry = () => setTries((n) => n + 1);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   useEffect(() => {
     if (!enabled || !entities.length) return;
@@ -104,5 +109,6 @@ export function useEventFeed(scope: EventScope, hours: EventHours, enabled: bool
     error: mine.error,
     from: mine.from,
     to: mine.to,
+    retry,
   };
 }

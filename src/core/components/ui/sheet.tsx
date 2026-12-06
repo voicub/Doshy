@@ -60,6 +60,7 @@ export function useSheet(onClose?: () => void): {
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || !tiny()) return;
       if (isTypingTarget(e.target)) return;
+      e.preventDefault(); // used: the dashboard's panel stack leaves it alone
       onClose();
     };
     addEventListener('keydown', on);

@@ -54,7 +54,7 @@ type EditUi = {
   passThrough: boolean;
   /** The last press on the canvas (client px), so "Pick another here" asks the same spot again. */
   lastPress: Pt | null;
-  /** Compact screens: the inspector sheet is only open after "Edit" (a tap on a piece must not cover the canvas). Ignored on bigger screens and in Home Assistant mode. */
+  /** Compact screens: the inspector sheet is only open after "Edit" (a tap on a piece must not cover the canvas). Ignored on bigger screens and in Link mode. */
   inspectorOpen: boolean;
   set: (
     p: Partial<

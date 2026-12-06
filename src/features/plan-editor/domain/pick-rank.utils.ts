@@ -107,7 +107,7 @@ type PickType = 'item' | 'room' | 'opening';
  */
 export type Kind = 'real' | 'promoted' | 'pad' | 'dot' | 'room';
 export type Cand = { type: PickType; id: string; t: number; kind: Kind; score: number };
-/** A non-item target the caller raycast itself (HA mode): an opening is real, a room is the floor. */
+/** A non-item target the caller raycast itself (Link mode): an opening is real, a room is the floor. */
 export type Extra = { type: 'room' | 'opening'; id: string; t: number };
 export type RankOpts = {
   /** Smallest on-screen target in metres (0 = no padding). */

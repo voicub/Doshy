@@ -1,10 +1,13 @@
 'use client';
 import { XIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import MonoLabel from './mono-label';
 import { SheetGrab, useSheet } from './sheet';
 
-/** Primary panel: dark glass, hairline border, corner brackets, optional mono header with close. On compact screens the editing panels become sheets (Sheet.tsx, sheet.css). */
+/**
+ * Primary panel: dark glass, hairline border, corner brackets, optional mono header with close. On compact screens the editing panels become sheets (Sheet.tsx, sheet.css).
+ * A panel that can be closed is a (non-modal) dialog named by its title, so a screen reader is told it opened; one without a close button stays a plain complementary region.
+ */
 export default function HudPanel({
   title,
   meta,
@@ -19,11 +22,18 @@ export default function HudPanel({
   children: ReactNode;
 }) {
   const { ref, state, grab } = useSheet(onClose);
+  const titleId = useId();
   return (
-    <aside ref={ref} className={`hud brackets ${className}`} aria-label={title} data-sheet={state}>
+    <aside
+      ref={ref}
+      className={`hud brackets ${className}`}
+      role={onClose ? 'dialog' : undefined}
+      aria-labelledby={titleId}
+      data-sheet={state}
+    >
       <SheetGrab state={state} grab={grab} />
       <header className="hud-head">
-        <MonoLabel>{title}</MonoLabel>
+        <MonoLabel id={titleId}>{title}</MonoLabel>
         {meta && <span className="hud-meta">{meta}</span>}
         {onClose && (
           <button

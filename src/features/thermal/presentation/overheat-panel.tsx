@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import HudPanel from '@/core/components/ui/hud-panel';
 import Segmented from '@/core/components/ui/segmented';
 import { overheatSentence } from '@/features/daylight/domain/overheat.utils';
@@ -33,7 +34,9 @@ export default function OverheatPanel({ onClose }: { onClose: () => void }) {
           onChange={setDay}
         />
         {!run && <p role="status">Working out the sun through the windows...</p>}
-        {run?.status === 'error' && <p role="alert">The study could not run: {run.error}</p>}
+        {run?.status === 'error' && (
+          <p role="alert">The study could not run. {plainError(run.error)}</p>
+        )}
         {run?.status === 'ready' && (
           <>
             <p className="cl-sentence">

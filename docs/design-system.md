@@ -1,6 +1,6 @@
-# Design system (plan)
+# Design system
 
-Status: **a proposal, nothing here is implemented yet.** It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything below is **additive**: no existing token changes value, Neon stays pixel for pixel, the six themes and the contrast test keep working ([themes.md](themes.md)).
+Status: **phase 0 is built** (tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Nothing in the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
 
 ## What exists and stays
 
@@ -14,13 +14,13 @@ Status: **a proposal, nothing here is implemented yet.** It is the design-system
 | Quality tiers, Eco rules (no blur, no endless pulses) | `knobs()` in `src/core/lib/quality.store.ts` | Keep; elevation and motion tokens below honour them. |
 | UI size (`--ui-scale`, `data-ui-size`) | `src/app/kiosk.css` | Keep: the type scale is in CSS pixels before the zoom. |
 
-## What is missing (the audit numbers)
+## What was missing (the audit numbers)
 
-183 CSS files and 34.9 k lines hold 25 distinct `font-size` pixel values in 373 declarations (none from a variable, some at 3.5 to 5 px), 22 distinct `border-radius` values, 81 hex literals outside the theme files, 8 distinct transition durations and 96 numeric `z-index` values. There is no spacing scale, no elevation scale, no motion tokens and no minimum target size token. The fix is a small set of tokens plus a ratchet that stops the numbers growing.
+183 CSS files and 34.9 k lines held 25 distinct `font-size` pixel values in 373 declarations (none from a variable, some at 3.5 to 5 px), 22 distinct `border-radius` values, 8 distinct transition durations and 96 numeric `z-index` values. There was no spacing scale, no elevation scale, no motion tokens and no minimum target size token. The tokens below are the fix and the ratchet (Governance) stops the numbers growing.
 
-## Tokens to add
+## Tokens (as built)
 
-One new file, `design-tokens.css` next to `theme-tokens.css`, imported once by the layout. The values below are the proposal; the old-to-new map is what the migration uses.
+One file, `src/app/design-tokens.css`, imported by `src/app/layout.tsx` right after `src/app/theme-tokens.css`, so every theme gets it. It only adds names. Tokens built from theme colours (`--scene-text-bg`, `--elev-*`) sit in the same `:root, [data-theme]` selector as the derived block of the theme file, so a swatch or preview tile with its own `data-theme` shows its own theme. The header of the file is the cheat sheet; `docs/ux-prototypes/primitives.html` draws every token (below).
 
 ### Type
 
@@ -35,7 +35,7 @@ One new file, `design-tokens.css` next to `theme-tokens.css`, imported once by t
 | `--lh-tight` / `--lh-body` | 1.15 / 1.4 | |
 | `--tracking-caps` | .08em | mono uppercase labels |
 
-Two text styles carry the identity: **Label** (Geist Mono, `--fs-xs`, uppercase, `--tracking-caps`, `--text-dim`) and **Body** (Geist Sans, `--fs-md`, `--text`). Wall text (the room rail and values read from two metres) is `--fs-md` or larger.
+Two text styles carry the identity: **Label** (Geist Mono, `--fs-xs`, uppercase, `--tracking-caps`, `--text-dim`) and **Body** (Geist Sans, `--fs-md`, `--text`). Wall text (the room rail and values read from two metres) is `--fs-md` or larger. The scale is in CSS pixels before the `--ui-scale` zoom of `src/app/kiosk.css`.
 
 Old to new: 3.5, 4, 5, 9, 9.5, 10, 10.5, 11, 11.5 -> `--fs-xs` (the 3.5 to 5 px ones are probably glyph tricks and need a look each); 12, 12.5 -> `--fs-sm`; 13, 13.5, 14, 15 -> `--fs-md`; 16, 17, 18, 19 -> `--fs-lg`; 20, 22 -> `--fs-xl`; 30, 34 -> `--fs-2xl`.
 
@@ -44,10 +44,10 @@ Old to new: 3.5, 4, 5, 9, 9.5, 10, 10.5, 11, 11.5 -> `--fs-xs` (the 3.5 to 5 px 
 | Token | Value |
 |---|---|
 | `--sp-1` ... `--sp-7` | 4, 8, 12, 16, 24, 32, 48 px (base 4) |
-| `--hit` | 44px on `(pointer: coarse)`, 32px with a mouse: the minimum size of anything tappable |
+| `--hit` | 32px with a mouse, 44px under `@media (pointer: coarse)`: the minimum size of anything tappable |
 | `--icon-sm`, `--icon`, `--icon-lg` | 16, 20, 24px (Phosphor `regular`; 24 in the bottom bar) |
 
-`--hud-edge` (20px) and `--hud-gap` (12px) in `src/app/layers.css` stay and are the same scale (`--sp-4` plus `--sp-1`, `--sp-3`). A target smaller than `--hit` pads its hit area with a pseudo element (the 32 px in-scene markers).
+Density follows the pointer, not the screen size: a 1280x800 touch panel gets 44 and a small window with a mouse keeps 32. This is the same `matchMedia('(pointer: coarse)')` that writes `data-coarse` on `<html>`, so no extra attribute was added. `--hud-edge` (20px) and `--hud-gap` (12px) in `src/app/layers.css` stay and are the same scale. A target smaller than `--hit` pads its hit area with a pseudo element (the 32 px in-scene markers).
 
 ### Radius, elevation, motion
 
@@ -57,49 +57,57 @@ Old to new: 3.5, 4, 5, 9, 9.5, 10, 10.5, 11, 11.5 -> `--fs-xs` (the 3.5 to 5 px 
 | `--r-md` | 8px | buttons, cards, rows |
 | `--r-lg` | 14px | sheets, popovers, the dock |
 | `--r-pill` | 999px | toggles, pills |
-| `--r-0` | 0 | the bracketed HUD frame (signature) |
+| `--r-0` | 0 | the bracketed HUD frame (signature); the old `--r` (2px) stays for existing rules |
 | `--elev-1` | hairline `--border` plus `--shade-35` | resting widgets |
-| `--elev-2` | hairline plus `--shade-50` and 24px blur | panels, sheets |
-| `--elev-3` | `--elev-2` plus `--scrim` behind | modals, the palette |
+| `--elev-2` | hairline plus `--shade-50`, 24px blur | panels, sheets |
+| `--elev-3` | `--border-strong` plus `--shade-60`, 48px blur | modals, the palette (with `--scrim` behind) |
+| `--elev-fill` / `--elev-blur` | `--glass` / `blur(var(--blur)) saturate(120%)` | the fill and backdrop filter of a floating panel; **Eco and `prefers-reduced-transparency` swap them for `--panel-solid` and `none`** (the rule of small-screens.md, made structural) |
 | `--dur-1` / `--dur-2` / `--dur-3` | 120 / 200 / 320 ms | press and hover / panel and chip / sheet and mode change |
 | `--ease-out` | `cubic-bezier(.2, .8, .2, 1)` | everything that enters |
 | `--ease-in` | `cubic-bezier(.4, 0, 1, 1)` | everything that leaves (shorter: `--dur-1`) |
 
-Old to new radius: 1 to 4 -> `--r-sm`; 5 to 10 -> `--r-md`; 11 to 18 -> `--r-lg`; 20 and above except pills -> `--r-lg`; 999 -> `--r-pill`. Motion: Eco, `prefers-reduced-motion` and the `data-saver` screensaver set all durations to 0 (one rule, in the token file). Blur lives only in `--elev-2` and `--elev-3`, and Eco swaps it for the solid `--panel-solid` (the rule already in small-screens.md, made structural).
+Old to new radius: 1 to 4 -> `--r-sm`; 5 to 10 -> `--r-md`; 11 to 18 -> `--r-lg`; 20 and above except pills -> `--r-lg`; 999 -> `--r-pill`. Motion: Eco (`html[data-lite]`), the screensaver (`html[data-saver]`) and `prefers-reduced-motion` set all three durations to 0ms, one rule in the token file, so a component that writes `transition: ... var(--dur-1)` needs no rule of its own. `test/app/theme-tokens.test.ts` checks the zeroing, the 11px floor and the 32/44 hit size.
 
 ### Text on the picture
 
-A new rule rather than a token: **text that sits on the 3D picture always has a backing.** Two tokens, built from existing ones so every theme keeps its contrast test:
+A rule rather than a colour: **text that sits on the 3D picture always has a backing.** Two tokens built from existing ones:
 
-- `--scene-text-bg`: `rgb(var(--panel-rgb) / .78)`, with `--panel-k` applied on light themes. The backing for the room rail, the brand sub-line and any label over the scene.
-- `--scene-text`: `--text-2` on that backing. The theme test gains one more pair: `--text-2` on `--scene-text-bg` over the worst scene colours (white and black) must reach 4.5:1.
+- `--scene-text-bg`: `rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)))`. The backing for the room rail, the brand sub-line and any label over the scene.
+- `--scene-text`: `--text-2`.
+
+The theme test proves, for **all six themes and the three status palettes**, that `--text`, `--text-2` and `--text-3` reach 4.5:1 on the backing over a pure white and a pure black scene (7:1 on High contrast). The plan proposed an alpha of .78; at .78 the dim text of the dark themes failed over a white scene, .85 passes with margin on every theme. **Status-coloured text (`--ok-text`, `--warn-text`, `--bad-text`, `--info-text`) is not covered**: those colours are tuned for a dark page and some palettes fail over a white scene even at the usual .94 panel alpha, so put them on `--panel-solid` (a chip or the Notice row), not on the backing.
 
 ## Components
 
-Each is a presentation component in `src/core/components/ui` (shared) or its feature, with all states in one CSS block and a story-like entry on the prototype. "States" means default, hover, pressed, focus-visible, selected, disabled, loading, error; a component lists only the ones that apply.
+Each is a presentation component in `src/core/components/ui` (shared) or its feature, with all states in one CSS block. "States" means default, hover, pressed, focus-visible, selected, disabled, loading, error; a component lists only the ones that apply. **Built** = in code since phase 0; **Exists** = in the repo before, to be extended; **Plan** = a later phase.
 
-| Component | Variants | Notes |
-|---|---|---|
-| **Button** | primary (accent fill), secondary (border), ghost, danger, icon, icon with label | min height `--hit`; label always visible in nav surfaces; loading shows a spinner and keeps width |
-| **Chip** | status (dot plus text), filter (toggle), count | never the only carrier of a state: colour plus shape or text |
-| **Segmented** | 2 to 5 options | one control for "choose one": replaces the Layer and Show rows and the Eco to Ultra choice |
-| **Switch** | default | 44 x 24 hit area minimum; label on the left |
-| **Slider** | single, range | value shown; `Increase` and `Decrease` buttons on touch |
-| **Select / Menu** | native on touch, popover on pointer | |
-| **Tabs** | 2 to 5 | in sheets and panels, scroll with fade edges |
-| **Panel** (side) | left, right | one per edge, 400px (480 for statistics), header with title, optional subtitle, close; `role="dialog"` `aria-modal="false"`, focus moves in and returns to the opener |
-| **Sheet** | bottom (portrait), side (landscape) | detents peek, half, full; grabber; swipe, Esc, scrim tap and the back gesture close; `aria-modal="true"` below `regular` |
-| **Popover / Flyout** | anchored | tool groups, the Layers popover, theme menu; closes on outside press and Esc |
-| **Tooltip** | pointer only | never the only label; touch uses long press for the same text |
-| **Notice** | info, success, warning, critical | the single alert surface (banner or toast by priority), see the plan; `role="status"`, or `role="alert"` only for critical |
-| **Card** | room, device row, metric | one metric style: Label above, `--fs-2xl` number, unit in `--fs-sm` |
-| **List row** | with leading icon, switch, trailing value | 44px, whole row is the hit area |
-| **Empty state** | with action | icon, one sentence of cause, one primary action |
-| **Skeleton** | rail, card, list | a calm fill of `--sunken`, no shimmer on Eco |
-| **Error state** | inline, panel | plain-language cause, what still works, Retry; the raw error text goes under a "Details" disclosure |
-| **Key hint** | Cmd K, Esc | shown only with a fine pointer |
+| Component | Variants | Status | Notes |
+|---|---|---|---|
+| **Notice** | info, success, warning, critical | Built: `src/core/components/ui/notice.tsx` | the single alert surface. Props: `severity`, `title`, children (detail text), `actions` (`{label, onClick}`, inline buttons at `--hit`), `onDismiss` and `dismissLabel` (close button), `layout` (`row` or `banner`). `role="alert"` for critical only, `role="status"` for the rest, never both for one event; the severity icon (info, check, warning triangle, octagon) says it as well as the colour. Phase 4 puts every banner, toast and chip into the tray as one of these |
+| **Banner** | warning, critical | Built: `banner.tsx` | a Notice in the `banner` layout (full width, a tint of its severity over `--panel-solid`, square, bottom rule) plus `more` for a "+N more" count of the notices waiting behind it |
+| **Skeleton** | lines, block, circle | Built: `skeleton.tsx` | one status region with a name (`label`), `aria-busy`, bars `aria-hidden`; fill is `rgb(var(--fg-rgb) / .08)` so it shows on dark and light themes; opacity pulse only, **off on Eco**, and the global reduced-motion rule stops it |
+| **EmptyState** | with or without icon and action | Built: `empty-state.tsx` | icon, `title`, one sentence of cause (`text`), one primary `action` node |
+| **ErrorState** | with Retry, with Details | Built: `error-state.tsx` | `role="alert"`; `title`, `text` (plain language, written by the caller), `still` (what still works), `onRetry` and `retryLabel`, `details` (the raw runtime message, under a closed "Details" disclosure). **Never pass `error.message` as `text`.** The Retry button is `.btn.primary` at `--hit` |
+| **Button** | primary (accent fill), secondary (border), ghost, danger, icon, icon with label | Exists: `.btn`, `.icon-btn` in `src/app/globals.css` | min height `--hit` (the old `.btn` is 32px fixed and 10.5px type: migrate it with the type tokens); label always visible in nav surfaces; loading shows a spinner and keeps width |
+| **Chip** | status (dot plus text), filter (toggle), count | Exists, several copies | never the only carrier of a state: colour plus shape or text |
+| **Segmented** | 2 to 5 options | Exists: `segmented.tsx` | one control for "choose one": replaces the Layer and Show rows and the Eco to Ultra choice |
+| **Switch** | default | Plan | 44 x 24 hit area minimum; label on the left |
+| **Slider** | single, range | Exists | value shown; `Increase` and `Decrease` buttons on touch |
+| **Select / Menu** | native on touch, popover on pointer | Plan | |
+| **Tabs** | 2 to 5 | Plan | in sheets and panels, scroll with fade edges |
+| **Panel** (side) | left, right | Exists: `hud-panel.tsx` | one per edge, 400px (480 for statistics), header with title, optional subtitle, close; `role="dialog"` `aria-modal="false"`, focus moves in and returns to the opener |
+| **Sheet** | bottom (portrait), side (landscape) | Exists: `sheet.tsx`, `sheet.css`, unchanged in phase 0 | states `peek` and `full` today; the third detent (half), a labelled dialog role and the shared Esc stack come with phases 1 and 6, not 2, so nothing was added here. `aria-modal="true"` below `regular` |
+| **Popover / Flyout** | anchored | Plan | tool groups, the Layers popover, theme menu; closes on outside press and Esc |
+| **Tooltip** | pointer only | Exists: `tip-layer.tsx` | never the only label; touch uses long press for the same text |
+| **Card** | room, device row, metric | Exists, several copies | one metric style: Label above, `--fs-2xl` number, unit in `--fs-sm` |
+| **List row** | with leading icon, switch, trailing value | Plan | 44px, whole row is the hit area |
+| **Key hint** | Cmd K, Esc | Plan | shown only with a fine pointer |
 
-Already in `src/core/components/ui` and to be extended, not replaced: Segmented (`segmented.tsx`), Sheet (`sheet.tsx`, `sheet.css`), the panel frame (`hud-panel.tsx`), the tooltip layer (`tip-layer.tsx`), the dock button (`dock-button.tsx`), the command palette in `src/features/commands/presentation/command-palette.tsx`, the theme picker (`theme-picker.tsx`), the number and step fields. New or to be consolidated into one shared component: Notice, Chip, Switch with a 44 px hit area, Empty and Error state, Skeleton, Popover, and the Tools tile (several features style their own chips and switches today).
+Also existing and to be extended, not replaced: the dock button (`dock-button.tsx`), the command palette (`src/features/commands/presentation/command-palette.tsx`), the theme picker (`theme-picker.tsx`), the number and step fields. The classes of the new primitives (`notice-*`, `skeleton-*`, `state-*`) are the only styling they carry; a feature never restyles them.
+
+### Gallery
+
+`docs/ux-prototypes/primitives.html` shows the tokens and every primitive in every state with a theme switch (six themes), Eco and a 44px touch switch. It is generated from the real components (a server render, so it cannot drift from the code) and links the app's own stylesheets; open it from disk. Rebuild it after changing a primitive with `node scripts/build-ui-gallery.mjs`. `test/core/components/ui/notice.test.ts` checks the roles, names and states of the five primitives.
 
 ## Icon rules
 
@@ -109,16 +117,19 @@ Already in `src/core/components/ui` and to be extended, not replaced: Segmented 
 4. Status is never icon colour alone: the status dot, shape and text pair (the colour-blind palettes already do this in the picker).
 5. Device markers in the scene keep their own style (they are scene objects) but get a 44px invisible hit area on touch.
 
+**Audit.** `docs/ux-icon-audit.md`, generated by `node scripts/arch/icon-audit.mjs --write` (a static scan with the TypeScript parser, so it is repeatable and needs no browser), lists every icon-only button, link or role=button under `src` and how it is named: 181 controls, **0 without an accessible name** (every one has an `aria-label`, or is a `DockButton`, whose `label` prop is required), 45 of them the dock icon wall that phase 2 turns into labelled Tools tiles, 92 standard actions (close, back, step, add, delete, edit) that are fine as icons, and 44 to review for a visible label (rule 2). A `data-tip` is a hover label, not a name. Re-run it after each phase; `--count` prints the number of unnamed controls.
+
 ## Layout primitives (reuse, do not reinvent)
 
 - **Slots** (`hud-top`, `hud-left`, `hud-right`, `hud-bottom`) stay the only way to place a floating piece; the plan adds one slot, `hud-notices`, inside `hud-top`.
 - **Bottom bar** is the same component in all layouts: four modes plus Tools, 56px on touch, 46px with a mouse.
 - **Sheets** replace panels below the `regular` breakpoint. A panel and a sheet are the same component with a different presentation (`presentation="panel" | "sheet"`), so a feature writes its body once.
-- **Density.** `html[data-density]` is `comfortable` (touch, `--hit` 44) or `compact` (mouse, `--hit` 32); derived from `data-coarse` and `data-vp`, not a user setting.
+- **Density.** `--hit` is 44px on `(pointer: coarse)` and 32px otherwise (see Tokens); it is derived, not a user setting. The `html[data-density]` attribute of the plan was not needed and was not added.
 
 ## Governance
 
-- A CSS ratchet, `check-css.mjs` in `scripts/arch`, in the style of the coverage ratchet: it counts numeric `font-size` px values, `border-radius` px values, numeric `z-index` and hex literals outside theme files, compares with a committed baseline and fails when a count goes up (and tells you to lower the baseline when it goes down). New CSS uses the variables; old CSS is migrated feature by feature, so the numbers fall without a flag day.
-- `npm test` keeps the contrast test; the new `--scene-text` pair joins it.
-- The prototype (`ux-prototypes/index.html`) is the visual reference for the components until they exist in code. It reads the real `src/app/theme-tokens.css`.
-- Docs: this page moves from "plan" to "reference" as each phase lands and is linked from [themes.md](themes.md) and [small-screens.md](small-screens.md).
+- **The CSS ratchet**, `scripts/arch/check-css.mjs` (part of `npm test`, fast, tests in `scripts/arch/check-css.test.mjs`), counts what the tokens replace over every `src/**/*.css`, compares with the committed baseline `scripts/arch/css-ratchet.json` and **fails when a count goes up**. When one goes down it passes and says so; `node scripts/arch/check-css.mjs --update` writes the lower numbers (it never raises one: raising is a decision, edit the JSON and say why in the commit). `--files <metric>` lists where a count lives. The metrics: `fontSizePx` (`font-size` with a number), `fontShorthandPx` (`font:` with a numeric size, which the audit did not count but which hides as many sizes), `radiusValues` (distinct numeric `border-radius` values, any corner), `radiusPx` (declarations), `zIndexNumeric` (a number, not `var(--z-*)`) and `hexLiterals` (hex colours outside `theme-*.css` and `design-tokens.css`; read from declaration values only, so an id selector or `url(#x)` is not counted). New CSS uses the variables; old CSS migrates feature by feature, so the numbers fall without a flag day. The plan's targets: down by a third after phase 4, by two thirds after phase 7.
+- `npm test` keeps the contrast test; the `--scene-text-bg` pair (neutral text on the backing, all themes and status palettes) is in it.
+- The icon audit (Icon rules) is a report, not a gate: its number is 0 unnamed today; if it goes up, fix the control.
+- The prototype (`docs/ux-prototypes/index.html`) is the visual reference for the screens, the gallery (`docs/ux-prototypes/primitives.html`) for the components. Both read the real stylesheets.
+- Docs: this page is the reference for what is built and is linked from [themes.md](themes.md) and [small-screens.md](small-screens.md); each phase moves its rows from Plan to Built.

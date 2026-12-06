@@ -63,7 +63,7 @@ function PanelRows({ done }: { done: () => void }) {
 }
 
 /**
- * The menu sheet of the compact layout, opened from the strip's Menu button and the dock's More. First what you do in this mode (the dock's buttons as large rows, plus calendar and notifications),
+ * The menu sheet of the compact layout, opened from the dock's More. First what you do in this mode (the dock's buttons as large rows, plus calendar and notifications),
  * then, in Live, the scene and sky choices, then settings. A side sheet in landscape, a bottom sheet in portrait. Esc (the dashboard), the Close button, a tap outside (the dashboard's scrim) or a swipe closes it.
  */
 export default function CompactMenu({

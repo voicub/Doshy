@@ -19,6 +19,9 @@ import type { ICommandProvider } from '@/features/commands/domain/command-provid
 import { rankCommands } from '@/features/commands/domain/command-rank.utils';
 import { AskResult, type AskAssist } from './ask-result';
 import { Mic } from './command-mic';
+import { startRows } from '@/features/commands/domain/command-start.utils';
+import { usePaletteRecent } from '@/features/commands/application/palette-recent.store';
+import { useStore } from '@/features/plans/application/plans.store';
 import '@/core/components/ui/palette.css';
 
 /** The matching commands, grouped under headings (a heading shows where the group changes). */
@@ -64,7 +67,13 @@ function ResultList({
           </div>
         </div>
       ))}
-      {!results.length && <div className="palette-empty">{`No match for "${q}"`}</div>}
+      {!results.length && (
+        <div className="palette-empty">
+          {`No match for "${q}"`}
+          <br />
+          Try a room, a device, a scene or a setting such as "theme" or "graphics".
+        </div>
+      )}
     </div>
   );
 }
@@ -88,12 +97,18 @@ export default function CommandPalette({
   }, []);
   const all = useCommands(providers, handlers, mode, narrow);
   const [q, setQ] = useState('');
+  const recent = usePaletteRecent((s) => s.ids);
+  const focusRoom = useStore((s) => s.focusRoom);
   const [idx, setIdx] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const asking = mode === 'ask';
   const ask = useAsk(asking ? q : '');
 
-  const results = useMemo(() => rankCommands(all, q), [all, q]);
+  const results = useMemo(
+    () =>
+      q.trim() === '' && mode === 'all' ? startRows(all, recent, focusRoom) : rankCommands(all, q),
+    [all, q, mode, recent, focusRoom],
+  );
   const active = Math.min(idx, Math.max(results.length - 1, 0));
 
   useRestoreFocus();
@@ -105,6 +120,7 @@ export default function CommandPalette({
   const run = (c: Cmd | undefined, card = false) => {
     if (!c) return;
     if (c.stay) return c.run(); // narrows this palette instead of closing it
+    usePaletteRecent.getState().push(c.id.replace(/^(recent|sugg):/, ''));
     onClose();
     (card && c.card ? c.card : c.run)();
   };

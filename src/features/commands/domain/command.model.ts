@@ -6,7 +6,16 @@ import type { View } from '@/features/plans/domain/plan-view-state.model';
 import type { PlansIntent } from '@/features/plans/domain/plans-intent.model';
 
 export type CommandGroup =
-  'Rooms' | 'Lights' | 'Appliances' | 'Sensors' | 'Device cards' | 'Plans' | 'Scenes' | 'Actions';
+  | 'Rooms'
+  | 'Lights'
+  | 'Appliances'
+  | 'Sensors'
+  | 'Device cards'
+  | 'Plans'
+  | 'Scenes'
+  | 'Actions'
+  | 'Recent'
+  | 'Suggested';
 
 /** One row of the command palette. `stay`: running it narrows the palette (to device cards, to plans) instead of closing it. */
 export type Cmd = {

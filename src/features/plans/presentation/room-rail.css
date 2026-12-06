@@ -14,8 +14,11 @@
 .rail-title {
   display: flex;
   justify-content: space-between;
-  padding: 0 10px 8px;
-  border-bottom: 1px solid var(--accent-line);
+  padding: 6px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--scene-text-bg);
+  color: var(--scene-text);
   margin-bottom: 4px;
 }
 .rail-title b {
@@ -31,7 +34,10 @@
   text-align: left;
   border: 1px solid transparent;
   border-radius: var(--r);
-  color: var(--muted);
+  background: var(
+    --scene-text-bg
+  ); /* text on the 3D picture always sits on a backing (contrast-tested pair) */
+  color: var(--scene-text);
   transition:
     color 0.15s,
     background 0.15s,
@@ -40,7 +46,6 @@
 }
 .rail-item:hover {
   color: var(--text);
-  background: rgb(var(--panel-rgb) / calc(0.5 * var(--panel-k)));
   border-color: var(--accent-line);
 }
 .rail-item.active {
@@ -54,7 +59,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font: 500 11px/1 var(--mono);
+  font: 500 var(--fs-xs) / 1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -64,8 +69,8 @@
   white-space: nowrap;
 }
 .rail-top small {
-  font-size: 10.5px;
-  color: var(--muted);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
@@ -88,7 +93,7 @@
 }
 .bars.none {
   opacity: 0.5;
-  font: 400 9.5px/2px var(--mono);
+  font: 400 var(--fs-xs) / 2px var(--mono);
   letter-spacing: 0.1em;
   height: auto;
 }
@@ -99,9 +104,9 @@
   gap: 8px;
 }
 .rail-bottom small {
-  font: 500 10px/1 var(--mono);
+  font: 500 var(--fs-xs) / 1 var(--mono);
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
 .rail-bottom small.lit {
@@ -112,7 +117,7 @@
   align-items: center;
   gap: 4px;
   color: var(--err-text);
-  font: 500 9.5px/1 var(--mono);
+  font: 500 var(--fs-xs) / 1 var(--mono);
   letter-spacing: 0.12em;
 }
 .rail-open svg {
@@ -134,8 +139,8 @@
 }
 @media (hover: none) {
   .rail-item:hover {
-    background: transparent;
-    color: inherit;
+    background: var(--scene-text-bg);
+    color: var(--scene-text);
   }
 }
 @media (max-width: 900px) {
@@ -165,15 +170,17 @@
   width: 28px;
   border: 1px solid transparent;
   border-radius: var(--r);
-  color: var(--muted);
+  color: var(--text-3);
   transition:
     color 0.15s,
     background 0.15s,
     border-color 0.15s;
 }
+.rail-row > :is(.rail-dev, .rail-enter, .rail-walk) {
+  background: var(--scene-text-bg);
+}
 .rail-dev:hover {
   color: var(--accent);
-  background: rgb(var(--panel-rgb) / calc(0.5 * var(--panel-k)));
   border-color: var(--accent-line);
 }
 .rail-dev:focus-visible {

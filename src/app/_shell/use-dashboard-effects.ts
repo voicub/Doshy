@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { newestOpen, othersOf, type PanelKey } from './one-panel.utils';
+import { useEffect } from 'react';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useLiveLayer } from '@/features/live/application/live-layer.store';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -39,7 +38,7 @@ export function useHaAreas() {
 type ViewReset = {
   setCatalog: (open: boolean) => void;
   setStats: (open: boolean) => void;
-  /** Open the entity browser (HA mode) or close the left panel. */
+  /** Open the entity browser (Link mode) or close the left panel. */
   setLeftBrowser: (open: boolean) => void;
   closeCards: () => void;
 };
@@ -63,67 +62,11 @@ export function useResetOnView(
   }, [view]);
 }
 
-type RightEdge = {
-  energy: boolean;
-  stats: boolean;
-  inbox: boolean;
-  roomSheet: boolean;
-  media: boolean;
-  cal: boolean;
-  setStats: (open: boolean) => void;
-};
-
-/** The right edge holds one slide-over at a time (statistics, energy, inbox, device sheet, media, calendar): whichever opens last wins. */
-export function useRightEdge({ energy, stats, inbox, roomSheet, media, cal, setStats }: RightEdge) {
+/** The calendar takes the whole right edge, which the room view's device list also uses: opening it leaves the room view. (One panel per edge is `usePanelStack`.) */
+export function useCalendarLeavesRoom(cal: boolean) {
   useEffect(() => {
-    if (energy) {
-      setStats(false);
-      useInbox.getState().setOpen(false);
-      useMediaUi.getState().close();
-    }
-  }, [energy]);
-  useEffect(() => {
-    if (stats) {
-      useEnergyUi.getState().set(false);
-      useInbox.getState().setOpen(false);
-      useMediaUi.getState().close();
-    }
-  }, [stats]);
-  useEffect(() => {
-    if (inbox) {
-      setStats(false);
-      useEnergyUi.getState().set(false);
-      useRoomSheet.getState().close();
-      useMediaUi.getState().close();
-    }
-  }, [inbox]);
-  useEffect(() => {
-    if (roomSheet) {
-      useInbox.getState().setOpen(false);
-      useMediaUi.getState().close();
-    }
-  }, [roomSheet]);
-  useEffect(() => {
-    if (media) {
-      setStats(false);
-      useEnergyUi.getState().set(false);
-      useInbox.getState().setOpen(false);
-      useRoomSheet.getState().close();
-    }
-  }, [media]);
-  useEffect(() => {
-    if (cal) {
-      setStats(false);
-      useEnergyUi.getState().set(false);
-      useInbox.getState().setOpen(false);
-      useRoomSheet.getState().close();
-      useMediaUi.getState().close();
-      useStore.getState().setIsolatedRoom(null);
-    }
+    if (cal) useStore.getState().setIsolatedRoom(null);
   }, [cal]);
-  useEffect(() => {
-    if (energy || stats || inbox || roomSheet || media) useCalendar.getState().close();
-  }, [energy, stats, inbox, roomSheet, media]);
 }
 
 type Keys = {
@@ -198,42 +141,4 @@ export function useDashboardKeys({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [palette, help]);
-}
-
-/** Compact screens: one panel at a time. Whatever opened last keeps the room, Esc closes it. */
-export function useOnePanel(
-  open: ReadonlySet<PanelKey>,
-  closers: Record<PanelKey, () => void>,
-  compact: boolean,
-  modalOpen: boolean,
-) {
-  const prevOpen = useRef<ReadonlySet<PanelKey>>(new Set());
-  const order = useRef<PanelKey[]>([]); // oldest first, newest last
-  useEffect(() => {
-    const keep = compact ? newestOpen(prevOpen.current, open) : null;
-    prevOpen.current = open;
-    order.current = [
-      ...order.current.filter((k) => open.has(k)),
-      ...[...open].filter((k) => !order.current.includes(k)),
-    ];
-    if (keep) for (const k of othersOf(open, keep)) closers[k]();
-  });
-  useEffect(() => {
-    if (!compact) return;
-    const onKey = (e: KeyboardEvent) => {
-      const top = order.current.at(-1);
-      if (
-        e.key !== 'Escape' ||
-        !top ||
-        modalOpen ||
-        document.querySelector('.scrim') ||
-        isTypingTarget(e.target)
-      )
-        return;
-      e.preventDefault();
-      closers[top]();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
 }

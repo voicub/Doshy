@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { isHidden } from '@/features/routines/domain/routines-prefs.utils';
@@ -101,7 +102,7 @@ export function RoutinesPanel({ onClose }: { onClose: () => void }) {
         </div>
         {error && (
           <p className="field-note warn" role="alert">
-            {error}
+            {plainError(error)}
           </p>
         )}
         {notes.map((n) => (

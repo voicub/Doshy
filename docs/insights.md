@@ -53,7 +53,7 @@ A colour picture on the floor of every room that shows how warm, humid, stuffy, 
 
 ### How to use it
 
-1. In **Home Assistant mode**, link sensors to your furniture or lights (any piece with an entity field) and, optionally, set a room's own temperature / humidity sensor. Put the piece where the sensor really is: the colour is drawn around that spot.
+1. In **Link mode**, link sensors to your furniture or lights (any piece with an entity field) and, optionally, set a room's own temperature / humidity sensor. Put the piece where the sensor really is: the colour is drawn around that spot.
 2. Switch to **Live** and look at the bottom-centre control. Under **Layer** there is a second row, **Show**: Off, Temp, Humidity, CO2, Light (and Noise, only when the plan has a sound-level sensor). Or open the command palette and type "Heat map".
 3. A map with no sensor in the plan stays in the row but greyed out. Pressing it tells you why. On a phone or the small kiosk screen the same row sits in the menu.
 4. Above the buttons a small card shows the colour bar with the lowest and highest value, and **Where is it cold?** (the two coldest and the two hottest rooms; for the other maps "lowest" and "highest"). **Colours** (folded) switches between Colour-blind safe (the default), Rainbow and, for temperature only, Blue to red.

@@ -108,22 +108,22 @@ export function roomCommands(plan: Plan): Cmd[] {
   }));
 }
 
-/** The modes (Live, Plan, Furniture, Home Assistant) and, while a room is focused, its release. */
+/** The modes (Live, Plan, Furniture, Link) and, while a room is focused, its release. Link is still found by "home assistant". */
 export function modeCommands(view: View, focusRoom: string | null): Cmd[] {
   const out = [actionRow('live', 'Mode: Live', goLive, view === 'live' ? 'Current' : undefined)];
-  for (const [v, name] of [
-    ['plan', 'Plan'],
-    ['furniture', 'Furniture'],
-    ['ha', 'Home Assistant'],
-  ] as const)
-    out.push(
-      actionRow(
-        `mode:${v}`,
-        `Mode: ${name}`,
-        () => store().setView(v),
-        view === v ? 'Current' : undefined,
-      ),
+  for (const [v, name, also] of [
+    ['plan', 'Plan', ''],
+    ['furniture', 'Furniture', ''],
+    ['ha', 'Link', ' home assistant ha'],
+  ] as const) {
+    const row = actionRow(
+      `mode:${v}`,
+      `Mode: ${name}`,
+      () => store().setView(v),
+      view === v ? 'Current' : undefined,
     );
+    out.push({ ...row, hay: row.hay + also });
+  }
   if (focusRoom)
     out.push(actionRow('unfocus', 'Release room focus', () => store().setFocusRoom(null), 'Esc'));
   return out;

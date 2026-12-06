@@ -23,7 +23,7 @@ const GROUPS: { title: string; rows: [string, string[]][] }[] = [
       ['Room view: next or previous room (Esc leaves)', ['LEFT', 'RIGHT']],
       ['Cycle live layer (heat, humidity, presence, power)', ['L']],
       ['Device card from the palette', ['SHIFT', 'ENTER']],
-      ['Cycle mode: Live, Plan, Furniture, Home Assistant', ['V']],
+      ['Cycle mode: Live, Plan, Furniture, Link', ['V']],
       ['Jump to a mode', ['ALT', '1-4']],
       ['Next or previous level', ['PGUP', 'PGDN']],
       ['Cycle time of day', ['T']],

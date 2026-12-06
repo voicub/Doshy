@@ -213,7 +213,7 @@ export default function EnergyPanel({ onClose }: { onClose: () => void }) {
       ) : (
         !configured && (
           <p className="en-empty">
-            No energy lines yet. In Home Assistant mode, choose Connect energy and link a power
+            No energy lines yet. In Link mode, choose Connect energy and link a power
             sensor between two items.
           </p>
         )

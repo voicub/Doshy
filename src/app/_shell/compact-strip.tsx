@@ -1,5 +1,5 @@
 'use client';
-import { HouseIcon, LightbulbIcon, ListIcon, MoonIcon } from '@phosphor-icons/react';
+import { HouseIcon, LightbulbIcon, MoonIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useHomeLabel } from '@/features/homes/application/homes.store';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -41,8 +41,8 @@ function Clock() {
 }
 
 /**
- * The always-on top strip of the compact layout: Home Assistant state, the time, the numbers you glance at on a wall display (outside and inside temperature, power, lights on),
- * alerts (open windows, notifications) and the Menu button. Tapping the numbers opens the "house now" card. Calendar and inbox keep polling from here.
+ * The always-on top strip of the compact layout: Home Assistant state, the time, the numbers you glance at on a wall display (outside and inside temperature, power, lights on)
+ * and alerts (open windows, notifications). Tapping the numbers opens the "house now" card. Calendar and inbox keep polling from here. The menu is the More button of the bottom bar.
  */
 export default function CompactStrip({
   status,
@@ -58,7 +58,6 @@ export default function CompactStrip({
   const sky = useSky();
   const home = useHomeLabel(); // null while there is only one home
   const house = useHouseLive();
-  const menu = useChromeUi((s) => s.menu);
   const plansOpen = useChromeUi((s) => s.plans);
   const houseOpen = useChromeUi((s) => s.house);
   const mediaOpen = useMediaUi((s) => s.open);
@@ -79,7 +78,7 @@ export default function CompactStrip({
   const summary = `Outside ${out === '--' ? 'unknown' : `${out} C`}, inside ${inside === '--' ? 'unknown' : `${inside} C`}${power === undefined ? '' : `, ${power} watts`}`;
 
   return (
-    <header className="cstrip hud" data-live={live} role="toolbar" aria-label="Status and menu">
+    <header className="cstrip hud" data-live={live} role="toolbar" aria-label="Status">
       <span
         className={`cs-ha ${status}`}
         role="status"
@@ -149,15 +148,6 @@ export default function CompactStrip({
       )}
       <CalendarChip />
       <InboxChip />
-      <button
-        type="button"
-        className="t-btn cs-menu"
-        aria-expanded={menu}
-        aria-label="Menu"
-        onClick={() => useChromeUi.getState().setMenu(!menu)}
-      >
-        <ListIcon size={26} aria-hidden />
-      </button>
     </header>
   );
 }

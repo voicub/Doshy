@@ -29,7 +29,7 @@ export default function useHotkeys(h: Handlers) {
         if (!s.cinema) palette();
         return;
       }
-      // Alt+1..4 jump to LIVE / PLAN / FURNITURE / HA (e.code: Alt changes the typed character on macOS)
+      // Alt+1..4 jump to LIVE / PLAN / FURNITURE / LINK (e.code: Alt changes the typed character on macOS)
       if (
         e.altKey &&
         !e.metaKey &&
@@ -62,9 +62,7 @@ export default function useHotkeys(h: Handlers) {
         e.preventDefault();
         palette();
       } else if (e.key === '?') help();
-      else if (e.key === 'Escape') {
-        if (s.view === 'live' && s.focusRoom) s.setFocusRoom(null);
-      } else if (k === 'c') {
+      else if (k === 'c') {
         s.setView('live');
         s.setCinema(true);
       } else if (k === 'v') s.setView(VIEWS[(VIEWS.indexOf(s.view) + 1) % VIEWS.length]);

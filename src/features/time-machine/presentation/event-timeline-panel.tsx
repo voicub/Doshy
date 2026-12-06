@@ -4,6 +4,9 @@ import { useShallow } from 'zustand/react/shallow';
 import HudPanel from '@/core/components/ui/hud-panel';
 import Segmented from '@/core/components/ui/segmented';
 import { useStore } from '@/features/plans/application/plans.store';
+import EmptyState from '@/core/components/ui/empty-state';
+import ErrorState from '@/core/components/ui/error-state';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useReplay } from '@/features/replay/application/replay.store';
 import { fmtIsoMinute } from '@/features/replay/domain/timeline.utils';
 import { useEventsUi } from '@/features/time-machine/application/events-ui.store';
@@ -111,19 +114,25 @@ export default function EventTimelinePanel() {
         </p>
       )}
       {feed.status === 'error' && (
-        <p className="ev-msg ev-error" role="alert">
-          Could not load the events: {feed.error}
-        </p>
+        <ErrorState
+          title="Could not load the events"
+          text={plainError(feed.error)}
+          still="The house and the rest of the panels keep working."
+          onRetry={feed.retry}
+          details={feed.error ?? undefined}
+        />
       )}
       {feed.status === 'idle' && (
-        <p className="ev-msg">
-          No doors, lights or sensors of this room are linked to Home Assistant yet.
-        </p>
+        <EmptyState
+          title="No events to show yet"
+          text="No doors, lights or sensors of this room are linked to Home Assistant yet. Link them in Link mode."
+        />
       )}
       {feed.status === 'ready' && !shown.length && (
-        <p className="ev-msg">
-          Nothing happened in this time (or Home Assistant no longer keeps it).
-        </p>
+        <EmptyState
+          title="Nothing happened"
+          text="Nothing happened in this time, or Home Assistant no longer keeps it. Try a longer span."
+        />
       )}
       {feed.status === 'ready' && shown.length > 0 && (
         <>

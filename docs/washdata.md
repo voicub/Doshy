@@ -4,7 +4,7 @@
 
 ## Link an appliance
 
-1. Open Home Assistant mode and select the appliance (a washer, a dryer, a dishwasher, or any piece from Appliances or Kitchen & dining).
+1. Open Link mode and select the appliance (a washer, a dryer, a dishwasher, or any piece from Appliances or Kitchen & dining).
 2. At the top of the **Link** panel, **WashData appliances** lists every WashData device found, with its state in words. Tap yours. That is the whole link: no search, no entity ids.
 3. The panel now shows **WashData: <name>**, the state, small chips for what it provides, and a switch **Tell me when it finishes** (on by default). **Clear link** unlinks as for any entity.
 

@@ -10,7 +10,7 @@ type HintContext = {
   selected: boolean;
   /** A drag in progress in the furniture view. */
   gesture?: 'move' | 'rotate' | 'elev' | null;
-  /** Home Assistant mode: the Connect energy tool is on. */
+  /** Link mode: the Connect energy tool is on. */
   connect?: boolean;
   /** "Pick through" is on. */
   passThrough?: boolean;

@@ -40,14 +40,14 @@ test('every plan tool has a hint and an unknown tool falls back to select', () =
   );
 });
 
-test('Home Assistant mode hints differ before and after selecting', () => {
+test('Link mode hints differ before and after selecting', () => {
   assert.notEqual(
     touchHint({ view: 'ha', tool: 'select', selected: false }),
     touchHint({ view: 'ha', tool: 'select', selected: true }),
   );
 });
 
-test('Home Assistant mode while connecting asks for the source first', () => {
+test('Link mode while connecting asks for the source first', () => {
   const connect = touchHint({ view: 'ha', tool: 'select', selected: true, connect: true });
   assert.notEqual(connect, touchHint({ view: 'ha', tool: 'select', selected: true }));
 });

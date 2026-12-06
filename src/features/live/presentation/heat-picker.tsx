@@ -64,7 +64,7 @@ export default function HeatPicker() {
       </div>
       {note && (
         <p className="heat-note" role="status">
-          {note}. Link one to a piece of furniture or a room in Home Assistant mode.
+          {note}. Link one to a piece of furniture or a room in Link mode.
         </p>
       )}
     </>

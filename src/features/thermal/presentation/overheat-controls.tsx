@@ -1,4 +1,5 @@
 'use client';
+import { plainError } from '@/core/utils/plain-error.utils';
 import { useOverheat } from '@/features/thermal/application/use-overheat';
 import {
   OVERHEAT_DAYS,
@@ -48,7 +49,7 @@ export default function OverheatControls() {
         {!run
           ? 'Working out the sun through the windows...'
           : run.status === 'error'
-            ? `The study could not run: ${run.error}`
+            ? `The study could not run. ${plainError(run.error)}`
             : top.length === 0
               ? `No room is estimated to pass ${run.limit} °C on ${run.dayLabel}.`
               : top.map((r) => overheatSentence(r, run.limit)).join(' ')}
