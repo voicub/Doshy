@@ -23,31 +23,41 @@ export const PACE = {
 export const FPS30_MS = 1000 / 30;
 
 export type FramePolicy = {
-  /** Draw only when something asks for a frame (and at the idle heartbeat), instead of on every screen refresh. */
-  demand: boolean;
   /** Shortest time between two frames in ms; 0 = the screen's refresh rate. */
   capMs: number;
   /** Shortest time between two frames while only things that move on their own keep the scene awake (nobody touches it); 0 = same as capMs. */
   ambientMs: number;
-  /** Longest rate at which a moving shadow caster redraws the sun's shadow map. */
+  /** Longest rate at which a moving shadow caster redraws the sun's shadow map while nobody touches the view. */
   shadowMs: number;
+  /** The same while the owner touches the view (PACE.activeMs after the last touch): 0 = every frame, so the shadow of a door the owner just opened stays smooth. */
+  ownerShadowMs: number;
 };
 
 /** Ambient frame spacing per tier (ms): a spinning fan or a pulsing glow does not need 30 pictures a second on a small computer; 10 per second still reads as motion. */
 const AMBIENT_MS: Partial<Record<Tier, number>> = { eco: 100, low: 50 };
-/** Eco redraws the shadow map of a moving caster this often (a fan's shadow barely changes). */
-const ECO_SHADOW_MS = 500;
+/**
+ * How often a moving caster redraws the sun's shadow map: while only things that move on their own keep the scene awake (swaying plants, a turning fan: `ambient`), and while the
+ * owner touches the view (`owner`: an orbit, a door just opened). The shadow pass is about half of a film tier's draw calls (docs/performance-runtime.md) and a plant's shadow moves a few
+ * centimetres, so the film tiers redraw it at 10, 20 and 30 a second when nothing is touched; a still scene redraws it never. Eco: a fan's shadow barely changes. Balanced keeps 30 a
+ * second under the owner's hand, Detailed and Ultra every frame.
+ */
+const SHADOW_MS: Record<Tier, { ambient: number; owner: number }> = {
+  eco: { ambient: 500, owner: 500 },
+  low: { ambient: PACE.shadowMs, owner: PACE.shadowMs },
+  medium: { ambient: PACE.shadowMs, owner: 33 },
+  high: { ambient: 50, owner: 0 },
+  ultra: { ambient: 33, owner: 0 },
+};
 
-/** Which pacing a tier gets. The heavy tiers on a normal desktop screen keep the plain always-drawing loop (exactly what they always did); everything else idles when still. */
+/** Which pacing a tier gets. Every tier idles when nothing moves; the heavy tiers on a normal desktop screen draw at the screen's rate while something moves. */
 export function framePolicy(tier: Tier, vp: Vp, kiosk: boolean): FramePolicy {
   const small = vp !== 'regular';
-  const demand = tier === 'eco' || tier === 'low' || tier === 'medium' || kiosk || small;
   const capMs = tier === 'eco' || (tier === 'low' && (kiosk || small)) ? FPS30_MS : 0;
   return {
-    demand,
     capMs,
     ambientMs: capMs > 0 ? (AMBIENT_MS[tier] ?? 0) : 0,
-    shadowMs: tier === 'eco' ? ECO_SHADOW_MS : PACE.shadowMs,
+    shadowMs: SHADOW_MS[tier].ambient,
+    ownerShadowMs: SHADOW_MS[tier].owner,
   };
 }
 
@@ -64,11 +74,11 @@ type Pacer = {
   hold: (now: number, ms?: number) => void;
 };
 
-type PacerOptions = { ambientMs?: number; shadowMs?: number };
+type PacerOptions = { ambientMs?: number; shadowMs?: number; ownerShadowMs?: number };
 
 export function createPacer(
   capMs: number,
-  { ambientMs = 0, shadowMs = PACE.shadowMs }: PacerOptions = {},
+  { ambientMs = 0, shadowMs = PACE.shadowMs, ownerShadowMs = shadowMs }: PacerOptions = {},
   cfg: typeof PACE = PACE,
 ): Pacer {
   let activeUntil = 0;
@@ -79,6 +89,8 @@ export function createPacer(
   let shadowAt = -Infinity;
   const poke = (now: number, ms: number = cfg.activeMs) =>
     void (activeUntil = Math.max(activeUntil, now + ms));
+  /** The shortest time between two shadow redraws of a moving caster right now: the owner is touching the view, or only ambient motion runs. */
+  const shadowGap = (now: number) => (now < activeUntil ? ownerShadowMs : shadowMs);
   return {
     poke,
     hold: (now, ms = cfg.holdMs) => void (holdUntil = Math.max(holdUntil, now + ms)),
@@ -87,7 +99,7 @@ export function createPacer(
       if (!planned) poke(now, cfg.settleMs);
       if (!planned && !cameraMoved) dirtyUntil = Math.max(dirtyUntil, now + cfg.settleMs);
       // a scene change redraws the shadows every frame of its settle burst; something that moves on its own, at most every shadowMs (a fan turning all day does not need 30 shadow passes a second)
-      if (now >= dirtyUntil && !(shadowPending && now - shadowAt >= shadowMs)) return false;
+      if (now >= dirtyUntil && !(shadowPending && now - shadowAt >= shadowGap(now))) return false;
       shadowPending = false;
       shadowAt = now;
       return true;
@@ -98,13 +110,16 @@ export function createPacer(
       const ambient = kept && !owner; // only things that move on their own keep the scene awake
       if (!kept && !owner)
         return shadowPending
-          ? Math.min(cfg.idleMs, Math.max(started + capMs - now, shadowAt + shadowMs - now, 0))
+          ? Math.min(
+              cfg.idleMs,
+              Math.max(started + capMs - now, shadowAt + shadowGap(now) - now, 0),
+            )
           : cfg.idleMs;
       const wait = Math.max(0, started + (ambient ? Math.max(capMs, ambientMs) : capMs) - now);
       if (ambient && now < holdUntil) return Math.max(wait, holdUntil - now); // a finger scrolls a panel: motion on the side waits, shadows too
       // the last move of an animation must reach the shadow map even if nothing else asks for a frame
       return shadowPending
-        ? Math.min(wait, Math.max(started + capMs - now, shadowAt + shadowMs - now, 0))
+        ? Math.min(wait, Math.max(started + capMs - now, shadowAt + shadowGap(now) - now, 0))
         : wait;
     },
   };

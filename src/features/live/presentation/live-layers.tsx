@@ -1,7 +1,7 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import { useEffect, useMemo, useRef, type MutableRefObject, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import {
   AdditiveBlending,
   CanvasTexture,
@@ -598,20 +598,28 @@ export default function LiveLayers({ levelId, gauge }: { levelId: string; gauge:
   );
   const want = useRef(active);
   want.current = active;
+  // The rooms' holograms, rings, streams and overlays (about ten frame callbacks and as many meshes per room) exist only while a layer is up or still fading out: with the layer off, the default, they did their per-frame work for nothing.
+  const [awake, setAwake] = useState(active !== 'off');
+  const awakeNow = useRef(awake);
+  awakeNow.current = awake;
+  if (active !== 'off' && !awake) setAwake(true);
   useFrame((_, dt) => {
     shared.time.current += Math.min(dt, 0.1);
+    let faded = true;
     for (const k of ['heat', 'humidity', 'presence', 'power'] as const) {
       const want_ = want.current === k ? 1 : 0;
       shared.levels[k] = damp(shared.levels[k], want_, FADE_RATE, Math.min(dt, 0.1));
       if (shared.levels[k] < 0.002) shared.levels[k] = 0;
+      if (shared.levels[k] > 0) faded = false;
       // fading between layers, or a layer is up and shimmering / scanning / pulsing
       if (Math.abs(shared.levels[k] - want_) > 0.002 || (want_ === 1 && !reduced)) keepAlive(false);
     }
+    if (faded && want.current === 'off' && awakeNow.current) setAwake(false);
   });
 
   const lp = useMemo(() => planOfLevel(plan, levelId), [plan, levelId]);
   const top = lp.rooms.filter((r) => !r.parent);
-  if (view !== 'live') return null;
+  if (view !== 'live' || !awake) return null;
   return (
     <>
       {top.map((r) => (

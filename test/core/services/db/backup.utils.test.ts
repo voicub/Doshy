@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { onTestFinished, test } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import {
   dailyBackup,
   lastBackupAt,
   snapshotTo,
+  snapshotToAsync,
 } from '@/core/services/db/backup.utils';
 import { closeDb, getDb, replaceDatabase } from '@/core/services/db/connection.utils';
 import { HttpError } from '@/core/services/http/http.errors';
@@ -26,17 +28,19 @@ const { setSettings } = settingsHelpers();
 const bad = (e: unknown) => e instanceof HttpError && e.status === 400;
 const day = (n: number) => new Date(Date.UTC(2026, 0, 1 + n, 12));
 
-test('a daily backup is made once per day and only the newest 7 are kept', () => {
+test('a daily backup is made once per day and only the newest 7 are kept', async () => {
   const t = tempDb();
   const dir = join(t.dir, 'backups');
   setSettings(t.db, { a: 1 });
-  assert.ok(dailyBackup(t.db, dir, day(0)));
-  assert.equal(dailyBackup(t.db, dir, day(0)), null, 'already done today');
-  for (let i = 1; i < 10; i++) dailyBackup(t.db, dir, day(i));
+  assert.ok(await dailyBackup(t.db, dir, day(0)));
+  assert.equal(await dailyBackup(t.db, dir, day(0)), null, 'already done today');
+  // the days in between are stood in for by files (a real copy waits for the disk to confirm it); one more real copy pushes the oldest out
+  for (let i = 2; i <= 8; i++) writeFileSync(join(dir, `housey-2026-01-0${i}.db`), 'x');
+  await dailyBackup(t.db, dir, day(8));
   const files = readdirSync(dir).sort();
   assert.equal(files.length, KEEP_DAILY);
-  assert.equal(files[0], 'housey-2026-01-04.db');
-  assert.equal(files.at(-1), 'housey-2026-01-10.db');
+  assert.equal(files[0], 'housey-2026-01-03.db');
+  assert.equal(files.at(-1), 'housey-2026-01-09.db');
   assert.ok(lastBackupAt(dir)! > 0);
   t.cleanup();
 });
@@ -57,6 +61,45 @@ test('a backup is a complete, openable copy that passes the check', () => {
   t.cleanup();
 });
 
+test('an async backup is the same complete copy, and the event loop keeps turning while it is made', async () => {
+  const t = tempDb();
+  setSettings(t.db, { keep: { me: true } });
+  t.db
+    .prepare('INSERT INTO blobs (hash, size, data) VALUES (?, ?, ?)')
+    .run('big', 24 * 1024 * 1024, Buffer.alloc(24 * 1024 * 1024, 1)); // 6000 pages: dozens of steps of 100 pages
+  const file = join(t.dir, 'copy.db');
+  let turns = 0;
+  let busy = true;
+  const pump = (async () => {
+    while (busy) {
+      await nextTurn();
+      if (++turns === 3) setSettings(t.db, { during: { write: 1 } }); // a write on the same connection between two steps
+    }
+  })();
+  await snapshotToAsync(t.db, file);
+  busy = false;
+  await pump;
+  assert.ok(turns >= 10, `the loop turned ${turns} times during the copy`);
+  assert.equal(checkBackupFile(file), MIGRATIONS.length);
+  const copy = new DatabaseSync(file);
+  assert.equal(
+    copy.prepare("SELECT value FROM settings WHERE key = 'keep'").get()?.value,
+    '{"me":true}',
+  );
+  assert.equal(
+    copy.prepare("SELECT size FROM blobs WHERE hash = 'big'").get()?.size,
+    24 * 1024 * 1024,
+  );
+  assert.equal(
+    copy.prepare("SELECT value FROM settings WHERE key = 'during'").get()?.value,
+    '{"write":1}',
+    'a write made while the copy ran is in it',
+  );
+  copy.close();
+  assert.ok(!existsSync(`${file}.tmp`));
+  t.cleanup();
+});
+
 test('safety copies made before an import are limited too', () => {
   const t = tempDb();
   const dir = join(t.dir, 'backups');
@@ -65,11 +108,11 @@ test('safety copies made before an import are limited too', () => {
   t.cleanup();
 });
 
-test('pre-migration copies are limited to the newest few (ordered by time, not by name), and are not mistaken for the other kinds', () => {
+test('pre-migration copies are limited to the newest few (ordered by time, not by name), and are not mistaken for the other kinds', async () => {
   const t = tempDb();
   const dir = join(t.dir, 'backups');
   backupBeforeImport(t.db, dir, 5);
-  dailyBackup(t.db, dir, day(0));
+  await dailyBackup(t.db, dir, day(0));
   for (const at of [900, 1000, 20_000, 300_000, 4_000_000]) backupBeforeMigrate(t.db, dir, 4, at);
   assert.deepEqual(
     readdirSync(dir)

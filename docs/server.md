@@ -45,6 +45,7 @@ The panel, the HUD chip and the Live card read two sources: Home Assistant's cal
 
 - **Dawn rule for curtains** (`src/features/appliances/data/curtain-automation.service.ts`, started from `src/instrumentation.ts`): one look a minute. It reads **only the home plan** (the server's default plan, `meta.default_dashboard`; other plans are ignored, because copies of a plan share cover entities and would double-command), re-reading it only when its revision changed or another plan became the home plan, and asks Home Assistant for just the sun and the linked covers (`states/<entity>`, a few small requests; past 8 entities it takes the full list once instead). Each look has a 10 s timeout, a failed look backs off to 15 minutes, and the loop lives on `globalThis`, so a hot reload cannot start a second one.
 - **Daily backup and purge**: see [database.md](database.md#connection). The timer is checked once a minute, is `unref`'d, and does nothing unless the server has been idle for 10 s. It also removes plans deleted more than 7 days ago.
+- Measuring the server (event loop stalls, CPU per request, memory, HA calls per browser, HA down): `docs/performance-server.md` and the `scripts/perf/` harness.
 
 ## Staying responsive (a screen left on for months)
 

@@ -9,13 +9,14 @@ Isometric Home Assistant dashboard and home design tool: Next.js 16, React 19, r
 | Dev server | `npm run dev` (port 3000; do not run `next build` while it runs) |
 | Build, start | `npm run build`, `npm start` |
 | Typecheck (native TypeScript 7) | `npm run typecheck` |
-| Lint | `npm run lint` (errors only), `npm run lint:all` (with warnings), `npm run lint:fix` |
+| Lint | `npm run lint` (errors only), `npm run lint:all` (with warnings), `npm run lint:fix`, `npm run lint:fast` (cached: 2 s on a second run instead of 45, but re-run `npm run lint` after changing `scripts/arch/eslint-plugin.mjs`) |
 | Format | `npm run format -- <paths>`, `npm run format:check` |
 | Unit tests | `npm run test:unit`, `npm run test:watch`, `npm run test:coverage` |
 | Style rules, doc paths, arch and add-on script tests, Python helper, Vitest | `npm test` (also `node scripts/arch/check-style.mjs`, `node scripts/arch/check-docs.mjs`) |
 | Everything before a change goes in | `npm run check` (typecheck, lint, `npm test`) |
 | Feature table of the architecture doc | `npm run arch:status` (`-- --write` rewrites it) |
 | Version sync (add-on, integration) | `npm version` runs `scripts/sync-version.mjs` |
+| Bundle budget (client JS and CSS of a production build) | `npm run check:bundle` (also part of `npm test`; skipped when there is no build newer than the sources); measure and attribute: `docs/performance-load.md` |
 | Native Lovelace card bundle | `npm run build:cards` writes `custom_components/doshy/www/cards/doshy-cards.js` (commit it; `npm test` fails when it is stale); `npm run test:cards-browser` sweeps the fake Lovelace page in Chrome (docs/lovelace-cards.md) |
 
 ## Architecture

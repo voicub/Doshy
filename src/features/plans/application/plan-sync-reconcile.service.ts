@@ -17,6 +17,7 @@ import type {
   ServerSettings,
 } from '@/features/plans/domain/plans.http.repository.interface';
 import { forget, read, write } from './local-copy.utils';
+import { singleFlight } from '@/core/utils/single-flight.utils';
 import { hasKind, type Doc, type PlanSyncContext } from './plan-sync-context.utils';
 
 type Remote = {
@@ -49,9 +50,12 @@ export function createReconciler(c: PlanSyncContext) {
     });
   }
 
+  // Every persisted store reconciles on its own as it is created (stores load lazily, 20 or more in the first second): the settings answer is the same for all that overlap, so they share one request.
+  const settingsOnce = singleFlight(() => client.fetchSettings());
+
   async function fetchRemote(list: Doc[]): Promise<Remote> {
     const [settings, plans, pieces] = await Promise.all([
-      client.fetchSettings(),
+      settingsOnce(),
       list.some((d) => d.kind === 'plan') ? client.fetchDashboards().then((a) => a.list) : null,
       list.some((d) => d.kind === 'pieces')
         ? client.fetchResources('piece', true).then((r) => r.resources.map((x) => x.json))

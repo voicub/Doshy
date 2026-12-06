@@ -16,9 +16,18 @@ const suites = [
   [
     'arch scripts and add-on scripts',
     'node',
-    ['--test', 'scripts/*.test.mjs', 'scripts/arch/*.test.mjs'],
+    ['--test', 'scripts/*.test.mjs', 'scripts/arch/*.test.mjs', 'scripts/build/*.test.mjs'],
   ],
-  ['native cards bundle is fresh (esbuild of src/features/lovelace)', 'node', ['scripts/build-cards.mjs', '--check']],
+  [
+    'bundle budget (skips itself without a production build newer than the sources)',
+    'node',
+    ['scripts/arch/check-bundle.mjs'],
+  ],
+  [
+    'native cards bundle is fresh (esbuild of src/features/lovelace)',
+    'node',
+    ['scripts/build-cards.mjs', '--check'],
+  ],
   ['integration helper (python)', 'python3', ['-m', 'unittest', 'discover', '-s', 'tests']],
   ['unit tests (vitest)', 'node', ['node_modules/vitest/vitest.mjs', 'run', '--maxWorkers=4']],
 ];

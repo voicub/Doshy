@@ -3,8 +3,23 @@ import pkg from './package.json';
 
 // R3F's reconciler logs "synchronously unmount a root" under React Strict Mode double-mounting in dev (harmless, absent in production).
 const config: NextConfig = {
-  turbopack: { root: __dirname },
+  turbopack: {
+    root: __dirname,
+    // Production browser build only: Phosphor icons ship six drawings each and Doshy uses four, so the loader drops the thin and light ones (about 200 KB of the first load, docs/performance-load.md).
+    rules: {
+      '*': {
+        condition: {
+          all: ['production', 'browser', { path: /@phosphor-icons\/react\/dist\/defs\// }],
+        },
+        loaders: ['./scripts/build/phosphor-weights.loader.cjs'],
+      },
+    },
+  },
   reactStrictMode: false,
+  // Measurement only: DOSHY_SOURCEMAPS=1 next build writes the browser source maps that scripts/perf/bundle-report.mjs reads to attribute every output byte to a package or feature (docs/performance-load.md). Off by default.
+  productionBrowserSourceMaps: process.env.DOSHY_SOURCEMAPS === '1',
+  // The Docker image build (Dockerfile) sets HOUSEY_SKIP_BUILD_TYPECHECK=1: CI (.github/workflows/validate.yml) and `npm run check` already type check the same commit with the native compiler, and the build's own second pass is the longest step of `next build` (docs/performance-load.md). Plain `npm run build` still checks.
+  typescript: { ignoreBuildErrors: process.env.HOUSEY_SKIP_BUILD_TYPECHECK === '1' },
   // `next dev` refuses cross-origin requests from other machines: list the LAN addresses you open it from in DOSHY_DEV_ORIGINS (comma separated, e.g. in .env.local).
   allowedDevOrigins: (process.env.DOSHY_DEV_ORIGINS ?? '')
     .split(',')

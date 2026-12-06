@@ -166,7 +166,9 @@ function ItemInner({
     openCurtain: motion.openCurtain,
     toggle,
   });
-  const pointer = edit ? {} : desk ? deskPointer(item.id, plain) : plain; // a desk: hover or a tap opens its Sit and Stand tip
+  // Only an item that does something on a tap carries handlers: every handler makes the item a raycast target for each pointer move, and a lamp or a rug with no entity has nothing to answer.
+  const interactive = !!item.entity || motion.curtainCard;
+  const pointer = edit ? {} : desk ? deskPointer(item.id, plain) : interactive ? plain : {}; // a desk: hover or a tap opens its Sit and Stand tip
 
   return (
     <group

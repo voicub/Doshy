@@ -1,9 +1,9 @@
 'use client';
-import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, type RootState } from '@react-three/fiber';
+import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/core/utils/math-util.utils';
 import { Object3D, Vector3, type DirectionalLight, type HemisphereLight } from 'three';
-import { useKnobs, useQuality, reportRenderer, isLite } from '@/core/lib/quality.store';
+import { useKnobs, useQuality, reportRenderer, isLite, knobsFor } from '@/core/lib/quality.store';
 import { framePolicy, frameFlags, type FramePolicy } from '@/core/lib/frame-pacer.utils';
 import { useVp } from '@/core/hooks/use-vp';
 import { probe } from '@/features/scene3d/presentation/dev-probe.utils';
@@ -30,7 +30,7 @@ import Weather from '@/features/weather/presentation/weather';
 import AmbientLife from '@/features/ambient/presentation/ambient-life';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 import GardenGround from '@/features/garden/presentation/garden-ground';
-import PostFx, { Studio } from '@/features/scene3d/presentation/post-fx';
+import { Studio } from '@/features/scene3d/presentation/studio-env';
 import QualityGovernor from '@/features/scene3d/presentation/quality-governor';
 import FrameDriver from '@/features/scene3d/presentation/frame-driver';
 import { GlGuard, GlNotice } from '@/features/scene3d/presentation/gl-status';
@@ -59,8 +59,15 @@ import MaintenanceMarkers from '@/features/maintenance/presentation/maintenance-
 import { useThemeColors } from '@/core/hooks/use-theme-colors';
 import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
 import { useWalkActive } from '@/features/walkthrough/application/walk.store';
+import { switchPlan } from '@/features/plans/application/active-plan.store';
 
 const WalkLayer = lazy(() => import('@/features/walkthrough/presentation/walk-layer')); // the first-person camera and the lift ride: downloaded the first time somebody walks
+
+// The post stack (postprocessing, N8AO, god rays: ~400 KB) is only mounted by the tiers that draw through it; Eco draws straight to the screen and never downloads it. Started at once for the other tiers, in parallel with the rest of the scene.
+const loadPostFx = () => import('@/features/scene3d/presentation/post-fx');
+if (typeof window !== 'undefined' && knobsFor(useQuality.getState()).fx !== 'none')
+  void loadPostFx();
+const PostFx = lazy(loadPostFx);
 
 const GARDEN_SHADOW_EXTENT = 32; // items on the lawn and drive cast and receive sun shadows this far (m) around the building centre
 const STUDIO_SHADOW_MARGIN = 14; // metres of sun shadow beyond the building's corners on the studio ground
@@ -89,9 +96,8 @@ function Lighting({
   garden: boolean;
   onSun: (light: DirectionalLight | null) => void;
 }) {
-  const { shadowMap, shadowSoft, fx, studioEnv, shadows } = useKnobs();
-  const lazy = fx !== 'film'; // Eco and Light redraw the sun's shadow map only when something that casts a shadow may have changed (the camera alone never does); the film tiers redraw it every frame as always
-  const gl = useThree((s) => s.gl);
+  const { shadowMap, shadowSoft, studioEnv, shadows } = useKnobs();
+  // Every tier redraws the sun's shadow map only when something that casts a shadow may have changed (the camera alone never does) or the sun has moved: a still scene costs no shadow pass, a swaying plant one per tier's `shadowMs` (src/core/lib/frame-pacer.utils.ts). It is the sun's own flag, so the lamps' shadow maps keep their own schedule.
   const radius = clamp((shadowSoft * shadowMap) / (2 * extent), 1, 12); // texels of filter for a constant soft edge in metres
   const target = useMemo(() => new Object3D(), []);
   const hemi = useRef<HemisphereLight>(null);
@@ -99,17 +105,16 @@ function Lighting({
   const sunRef = useCallback(
     (light: DirectionalLight | null) => {
       sun.current = light;
+      if (light) {
+        light.shadow.autoUpdate = false;
+        light.shadow.needsUpdate = true; // a new light (or a new map size) draws its first shadow at once
+      }
       onSun(light);
     },
     [onSun],
   );
   const fill = useRef<DirectionalLight>(null);
   const drawnSun = useRef(new Vector3(Infinity, 0, 0)); // where the sun stood when its shadow map was last drawn
-  useEffect(() => {
-    gl.shadowMap.autoUpdate = !lazy;
-    gl.shadowMap.needsUpdate = true;
-    return () => void (gl.shadowMap.autoUpdate = true);
-  }, [gl, lazy, shadowMap, extent]);
   useFrame(() => {
     const L = live.look;
     const d = live.sunDir;
@@ -127,11 +132,10 @@ function Lighting({
       sun.current.color.copy(L.sunC);
       sun.current.intensity = L.sunI;
       if (
-        lazy &&
-        (frameFlags.shadowsDirty ||
-          drawnSun.current.distanceToSquared(sun.current.position) > SUN_REDRAW_M2)
+        frameFlags.shadowsDirty ||
+        drawnSun.current.distanceToSquared(sun.current.position) > SUN_REDRAW_M2
       ) {
-        gl.shadowMap.needsUpdate = true;
+        sun.current.shadow.needsUpdate = true;
         drawnSun.current.copy(sun.current.position);
       }
     }
@@ -181,10 +185,19 @@ function useGlRecovery(direct: boolean) {
   const canvasKey = `${epoch}-${direct}`;
   const keyRef = useRef(canvasKey);
   keyRef.current = canvasKey; // written during render, before the replaced canvas is torn down
-  const onCreated = ({ gl, scene, camera }: RootState) => {
+  const onCreated = ({ gl, scene, camera, get }: RootState) => {
     const mine = keyRef.current;
     gl.localClippingEnabled = true;
-    probe({ gl, scene, camera, store: useStore, sky: useSkySettings, quality: useQuality });
+    probe({
+      gl,
+      scene,
+      camera,
+      get,
+      store: useStore,
+      switchPlan,
+      sky: useSkySettings,
+      quality: useQuality,
+    });
     reportRenderer(gl.getContext());
     gl.domElement.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
@@ -208,7 +221,7 @@ function SceneContents({
 }: {
   frame: Frame;
   extent: number;
-  pace: FramePolicy | null;
+  pace: FramePolicy;
   direct: boolean;
 }) {
   const k = useKnobs();
@@ -229,9 +242,7 @@ function SceneContents({
       {garden && <SkyBackdrop cx={frame.cx} cz={frame.cz} covered={surroundings} />}
       {k.nightSky !== 0 && <NightSky level={k.nightSky} />}
       <QualityGovernor />
-      {pace && (
-        <FrameDriver capMs={pace.capMs} ambientMs={pace.ambientMs} shadowMs={pace.shadowMs} />
-      )}
+      <FrameDriver {...pace} />
       <Rig />
       <FacingDriver />
       <SnapshotBridge />
@@ -279,17 +290,24 @@ function SceneContents({
       {view === 'live' && <OccupancyFigures />}
       <AlertFx />
       <SunHeat />
-      {!direct && <PostFx sun={sun} />}
+      {!direct && (
+        <Suspense fallback={null}>
+          <PostFx sun={sun} />
+        </Suspense>
+      )}
     </>
   );
 }
 
-/** The 3D view: the canvas, its recovery from a lost graphics context, and the editors' overlays. */
-export default function Scene3D() {
+/** SceneContents with its props compared: the HUD around the canvas re-renders often (a panel opens, a number ticks) and must not drag the whole scene along. */
+const Contents = memo(SceneContents);
+
+/** The 3D view: the canvas, its recovery from a lost graphics context, and the editors' overlays. Memoised for the same reason: it has no props, so it renders only for its own stores. */
+const Scene3D = memo(function Scene3D() {
   const k = useKnobs();
   const tier = useQuality((s) => s.tier);
   const { vp, kiosk } = useVp();
-  const policy = framePolicy(tier, vp, kiosk);
+  const policy = useMemo(() => framePolicy(tier, vp, kiosk), [tier, vp, kiosk]);
   const paused = useFramePaused();
   const plan = useStore((s) => s.plan);
   const environment = useStore((s) => s.environment);
@@ -322,7 +340,7 @@ export default function Scene3D() {
           key={`${direct ? 'direct' : 'post'}-${k.antialias ? 'aa' : 'plain'}-${k.shadows ? 'sh' : 'flat'}`} // the multisampling is fixed when the GL context is made, and the shadow shaders when the materials compile: a change of either builds the canvas again
           shadows={k.shadows ? 'percentage' : false}
           flat={!direct}
-          frameloop={paused || lost ? 'never' : policy.demand || walking ? 'demand' : 'always'} // a walker standing still draws nothing, whatever the tier
+          frameloop={paused || lost ? 'never' : 'demand'} // the FrameDriver (src/features/scene3d/presentation/frame-driver.tsx) asks for every frame: a still scene idles, a moving one draws at the tier's rate
           dpr={
             k.pixelRatio < 1
               ? k.pixelRatio
@@ -333,12 +351,7 @@ export default function Scene3D() {
           gl={{ antialias: direct && k.antialias, powerPreference: 'high-performance' }}
           onCreated={onCreated}
         >
-          <SceneContents
-            frame={frame}
-            extent={extent}
-            pace={policy.demand || walking ? policy : null}
-            direct={direct}
-          />
+          <Contents frame={frame} extent={extent} pace={policy} direct={direct} />
         </Canvas>
       </GlGuard>
       {lost && (
@@ -352,4 +365,6 @@ export default function Scene3D() {
       {(view === 'furniture' || view === 'ha') && <EditOverlay view={view} />}
     </>
   );
-}
+});
+
+export default Scene3D;

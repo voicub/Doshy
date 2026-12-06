@@ -16,11 +16,11 @@ const services = () => ({
   admin: getInjection<IDatabaseAdminUseCase>(DB_TYPES.AdminUseCase),
 });
 
-/** A consistent copy of the whole database as one file (made with VACUUM INTO, so it is safe while the dashboard is saving). */
+/** A consistent copy of the whole database as one file (made with SQLite's online backup in small steps, so the server keeps answering and it is safe while the dashboard is saving). */
 export function GET(req: Request) {
   const { http, admin } = services();
-  return http.handle(req, {}, (scope) => {
-    const { stream, size } = admin.exportBackup(scope);
+  return http.handle(req, {}, async (scope) => {
+    const { stream, size } = await admin.exportBackup(scope);
     const day = new Date().toISOString().slice(0, 10);
     return new Response(stream, {
       headers: {

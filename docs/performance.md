@@ -36,3 +36,5 @@ Frame rate and scene size (527 meshes, 440 geometries) did not change between BE
 ## Guards
 
 `node scripts/arch/check-di.mjs` (DI imports), the `arch/no-di-in-render` lint rule, and the module count per route: `npx esbuild --bundle --metafile ...` on a route should stay in the low hundreds.
+
+Bundle budget and first load: `npm run check:bundle`, numbers and method in [performance-load.md](performance-load.md).

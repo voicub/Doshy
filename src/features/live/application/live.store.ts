@@ -82,6 +82,8 @@ if (typeof window !== 'undefined') {
 
 /** Live figures per room id (alcoves share their parent's). Changes identity only when a value changes. */
 export const useLiveRooms = () => useLive((s) => s.rooms);
+/** One room's figures (an alcove gets its parent's). Unlike `useLiveRooms` it renders again only when this room's own figures change, not when another room's do. */
+export const useLiveRoom = (id: string): RoomLive | undefined => useLive((s) => s.rooms[id]);
 /** Whole-flat figures: power, meter, outside / mean climate, people. */
 export const useHouseLive = () => useLive((s) => s.house);
 /** Rolling samples of the last 5 minutes: "house" (W), `t:<roomId>` (temperature), `h:<roomId>` (humidity). */

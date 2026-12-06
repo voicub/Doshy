@@ -10,11 +10,15 @@ import { MIGRATIONS, migrate, userVersion } from './migrations.registry';
 const SQLITE_CORRUPT = 11;
 const SQLITE_NOTADB = 26;
 const SIDECARS = ['', '-wal', '-shm'];
-const IDLE_MS = 10_000; // the daily backup waits for a quiet moment: it blocks writers while it copies
+const IDLE_MS = 10_000; // the daily backup waits for a quiet moment: it no longer holds the event loop while it copies, but a busy server should not also read the whole file
 const BACKUP_CHECK_MS = 60_000;
 
-/** `HOUSEY_DB_PATH` when set, else `data/housey.db` under the project. */
-export const dbFile = () => resolve(process.env.HOUSEY_DB_PATH || 'data/housey.db');
+/**
+ * `HOUSEY_DB_PATH` when set, else `data/housey.db` under the project. The turbopackIgnore marker keeps the bundler from reading this path as "a file somewhere in the
+ * project" and tracing every source, test and doc file into the server output (5859 files, with `output: "standalone"` all of them go into the image).
+ */
+export const dbFile = () =>
+  resolve(/*turbopackIgnore: true*/ process.env.HOUSEY_DB_PATH || 'data/housey.db');
 export const backupDir = (file = dbFile()) => join(dirname(file), 'backups');
 
 class CorruptError extends Error {}
@@ -114,19 +118,23 @@ export function runDailyTasks(db: DatabaseSync): void {
 function startBackups(slot: Slot) {
   const dir = backupDir(slot.file);
   let doneDay = '';
-  const tick = () => {
+  let running = false; // the copy takes several turns of the event loop: never start a second one on top of it
+  const tick = async () => {
     const day = new Date().toISOString().slice(0, 10);
-    if (day === doneDay || Date.now() - slot.lastUse < IDLE_MS) return; // done today, or busy: look again in a minute
+    if (running || day === doneDay || Date.now() - slot.lastUse < IDLE_MS) return; // done today, busy, or already copying: look again in a minute
+    running = true;
     try {
-      dailyBackup(slot.db, dir);
+      await dailyBackup(slot.db, dir);
       runDailyTasks(slot.db); // after the backup above, which still holds what they purge
       doneDay = day;
     } catch (e) {
       console.error('housey: daily backup failed', e);
+    } finally {
+      running = false;
     }
   };
-  const first = setTimeout(tick, 15_000);
-  const every = setInterval(tick, BACKUP_CHECK_MS);
+  const first = setTimeout(() => void tick(), 15_000);
+  const every = setInterval(() => void tick(), BACKUP_CHECK_MS);
   first.unref();
   every.unref();
   slot.timers.push(first, every);

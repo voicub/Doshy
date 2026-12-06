@@ -1,0 +1,96 @@
+# Performance: bundle, first load, dev experience, offline
+
+Audit of the production client bundle, the first screen, the offline shell and the developer loop, with the fixes that measured better. Runtime (3D, React commits) is in [performance-runtime.md](performance-runtime.md), the server in [performance-server.md](performance-server.md), the earlier module work in [performance.md](performance.md).
+
+## Method
+
+- Production build in a throwaway git worktree (`git worktree add /tmp/x HEAD`, `node_modules` cloned), `next start` on a free port, the owner's plan from a COPY of the database (`VACUUM INTO`), automation off, no Home Assistant (the page shows "unreachable", which is the same for before and after). Home Assistant polling is therefore not in these numbers.
+- `scripts/perf/load-bench.mjs`: private headless Chrome over the DevTools protocol, no dependencies. Per run a fresh profile: a cold visit, a warm reload (HTTP cache plus the service worker), optionally an offline reload. Reports requests, wire and decoded bytes, long tasks, CLS, FCP, LCP, time to the 3D canvas. Medians of 3 runs. `--tier eco|low|medium|high|ultra` pins the graphics tier (software GL, so absolute frame rate means nothing; bytes, request counts and script CPU are the numbers to trust), `--throttle` = 4x CPU plus Slow 4G (1.6 Mbit/s, 150 ms), `--viewport 800x480` (Pi kiosk, the default), `--shot file.png`.
+- `scripts/perf/bundle-report.mjs`: attributes every byte of the client JS to a package or a feature by decoding the source maps (`DOSHY_SOURCEMAPS=1 npx next build` writes them, `next.config.ts`), split into "up front" (scripts named by the page's HTML) and "on demand", and, with `--loaded <load-bench json>`, what the cold first visit really downloaded. Deterministic for one build.
+- `scripts/arch/check-bundle.mjs` (`npm run check:bundle`, also a suite of `npm test`): budgets in `scripts/arch/bundle-budget.json` taken from the numbers below plus 3 percent. It skips itself (passes) when there is no production build newer than the sources; `--require` makes that a failure, `--update` rewrites the budgets (do it in the commit that changes the bundle on purpose).
+- The machine was shared (load average 20 to 230), so wall times moved by a factor of 5 between runs. Quote bytes, request counts and CPU seconds; wall numbers below are marked.
+
+## Findings, by impact
+
+1. **The first screen downloads 5.5 MB of JS (1.8 MB gzip) in 47 scripts, 137 requests.** `ssr: false` page: nothing is rendered by the server, everything the Live view needs is a client chunk. By owner (cold first visit, raw): three 768 KB, the furniture catalog 637 KB (all ~170 kinds, needed synchronously by every item), Phosphor icons 629 KB, Next and React 439 KB, postprocessing + N8AO 380 KB, cars 196 KB (the owner's plan has a car), r3f 172 KB, vegetation 138 KB.
+2. **23 identical `GET /api/db/settings` in the first second** (every lazily created persisted store reconciled on its own). On HTTP/1.1 (6 sockets: `next start`, the add-on's ingress) they queued in front of the small chunk that starts the dashboard (a 4 KB chunk waited 250 ms behind them). 35 API requests at boot, 14 after the fix.
+3. **Phosphor ships six drawings per icon** (thin, light, regular, bold, fill, duotone); the app uses four. 524 icon modules, 1.1 MB repeated across lazy chunks.
+4. **The post stack was loaded by every tier**, including Eco, which draws straight to the screen and never mounts it (380 KB raw, 155 KB gzip).
+5. **Blank screen until the JS runs**: with `ssr: false` the HTML had no content, so first contentful paint equalled "ready": 12.8 s on the low-end preset (4x CPU, Slow 4G).
+6. The layout statically imports the wall display, screensaver and display host, which pull the plan store and so the catalog, three and sky into every route: first load JS of `/`, `/view/[token]`, `/m/[id]` and `/_not-found` is 2.4 MB each (23 chunks). For `/` that is needed anyway; for mobile dashboards and guest links it is not (see the plan).
+7. `next build` spends half its CPU in its own type check (65 s of 94 s on a quiet machine; 4 min on the loaded one) although CI and `npm run check` type check every commit with the native compiler.
+8. Turbopack repeats modules across lazy chunks: 2.6 MB of repeated bytes (1.1 MB Phosphor), none in the first visit (3 KB), so it costs disk and the service worker's cache, not the first load.
+9. Compression is gzip. Brotli (quality 9) on the first-visit JS is only 7.4 percent smaller (1.57 MB to 1.45 MB): not worth a precompression step.
+10. Import cycles (14, `graphify-out/GRAPH_REPORT.md`): 12 go through `core/di/container.ts` and are the documented circular import rule of [architecture.md](architecture.md) (lazy composition); 2 are presentation cycles (`mobile` card-body/embed-card/tab-grid, `cars` car-auto/car-model-finder/car-finder-search). None changes the bundle; left alone.
+
+## Fixed (before and after, same method)
+
+All Eco, 800x480, medians of 3, cold visit unless noted. BEFORE = `1fce2c0`.
+
+| Measure | BEFORE | AFTER | Change |
+|---|---|---|---|
+| requests, first visit | 137 | 114 | -17 % |
+| API requests, first visit | 36 | 14 | -22 |
+| `/api/db/settings` | 23 | 1 to 2 | |
+| JS on the wire (gzip) | 1.80 MB | 1.52 MB | -16 % |
+| JS decoded | 5.49 MB | 4.77 MB | -13 % |
+| scripts | 47 | 46 | |
+| first load JS of `/` (build manifest) | 2,367,761 | 2,330,338 | -1.6 % |
+| all static JS | 9.67 MB (179 chunks) | 8.93 MB (171) | -7.6 % |
+| throttled (4x CPU, Slow 4G) first paint (FCP) | 12.76 s | 0.93 s | splash |
+| throttled time to the canvas (wall, noisy) | 12.8 s | 11.3 s | about -12 % |
+| warm reload, JS bytes on the wire | 0 | 0 | |
+| `next build` CPU, Docker (type check skipped) | 194 s | 92 s | -52 % |
+
+Medium tier (post stack still needed): JS wire 1.80 to 1.72 MB, decoded 5.49 to 5.20 MB, requests 142 to 119. Screenshots of Eco and Medium before and after looked identical (same file size within 0.1 %, icons rendered).
+
+What changed:
+
+- `src/features/plans/application/plan-sync-reconcile.service.ts`: overlapping reconciles share one `fetchSettings` (`singleFlight`, in flight only, nothing cached over time so an own save is never hidden). Test in `plan-sync-engine.test.ts` (4 calls without the fix, 1 with).
+- `src/app/_shell/scene-3d.tsx`, new `src/features/scene3d/presentation/studio-env.tsx`: `PostFx` is `lazy` and is started at module load only when the saved tier uses it (`knobsFor(...).fx !== 'none'`); `Studio` moved out of `post-fx.tsx` (the shared kernel entry in `scripts/arch/eslint-plugin.mjs` and [scene3d.md](scene3d.md) now name `studio-env`). Eco never downloads the post stack.
+- `next.config.ts` plus `scripts/build/phosphor-weights.loader.cjs`: a Turbopack loader (production browser build only) drops the thin and light entries of every Phosphor icon file (a third of the package: -200 KB decoded, -65 KB gzip in the first visit, -736 KB of all static JS). `scripts/build/phosphor-weights.loader.test.mjs` runs over all 1,500 icon files: exactly regular, bold, fill, duotone remain and the file still parses, so a package update that changes the layout fails `npm test`. Do not use `weight="thin"` or `"light"`.
+- `src/app/page.tsx`, `src/app/_shell/app-root.tsx`, `boot-splash.tsx/.css`: the `dynamic` fallbacks are a small theme-token splash (ring and wordmark, no motion under `prefers-reduced-motion`, hidden in `?embed=1`) that is part of the server HTML. CLS unchanged (0.009).
+- `next.config.ts` `typescript.ignoreBuildErrors` only when `HOUSEY_SKIP_BUILD_TYPECHECK=1`, set in the Dockerfile build stage (CI `validate.yml` runs `npm run check`). Plain `npm run build` still checks. Under QEMU for arm64 this is the longest part of the image build.
+- `npm run lint:fast` (eslint `--cache`): 45 CPU s uncached, 2.3 CPU s on a second run (the first cached run costs 62). Not the gate: after changing `scripts/arch/eslint-plugin.mjs` run `npm run lint`.
+
+## Tried and reverted
+
+- Starting the dashboard import in `page.tsx` in parallel with `AppRoot` (to drop one round trip): Turbopack then duplicated 317 KB of modules into the first visit (Eco +0, Medium +242 KB raw). Reverted.
+- `experimental.turbopackChunking` (`minChunkSize 20000`, `maxMergeChunkSize 60000`, `requestCost 50000`): total static JS 9.2 to 8.1 MB but 78 scripts instead of 47 at first load and the same bytes downloaded. Worse on HTTP/1.1. Not applied.
+
+## Not done (plan, in order)
+
+1. **Catalog by category** (637 KB raw, 209 KB gzip, 12 % of the first visit): `CATALOG[kind]` is read synchronously in hundreds of places; split the geometry builders per category behind an async `ensureKinds(plan)` that the scene awaits, keep a small index (name, category, size) for bounds and picking. The golden bounds test must stay untouched. Effort 3 to 5 days, risk medium. Expected: -150 KB gzip on every first load.
+2. **Mobile dashboards and guest links** (`/m/[id]`, `/view/[token]`, 2.4 MB up front): make the layout's wall display, screensaver and display host lazy (client wrapper with `dynamic`, mounted only when a display mode is on) so those routes stop loading the plan store graph. Effort 1 day; measure with `load-bench --url .../m/<id>`.
+3. Dashboard-only toolbars imported statically by `dashboard.tsx` (wall, opening, pillar, measure, annotate, utility, circuit, Wi-Fi bars; plan-editor is 126 KB in the first visit): move behind `lazy-panels.tsx`. Effort 0.5 day.
+4. Phosphor: 262 icons in the first visit; a hand-picked sprite for the Live view icons would drop another ~300 KB raw.
+5. Fonts: GeistMono (71 KB) is preloaded for a handful of numbers; `preload: false` on the mono font trades 71 KB for a font swap on the telemetry bar. Needs a visual decision.
+6. 57 small CSS files load per first visit (each lazy component imports its own); Turbopack offers no merge switch.
+
+## Dev experience
+
+CPU seconds (user + sys) of `/tmp` worktree at HEAD; wall times were useless at load 100 to 230.
+
+| | cold | repeat |
+|---|---|---|
+| `npm run typecheck` (tsc 7, incremental) | 19 CPU s, 2.1 GB | 4.6 CPU s |
+| `npm run lint` | 45 CPU s | `lint:fast`: 2.3 CPU s |
+| `npm test` vitest, 986 files, `--maxWorkers=4` | 454 CPU s, 0.8 GB | |
+| the same with `--pool=threads` | 385 CPU s (-15 %), 1.9 GB | one timing based test flaked under load |
+| the same with `--no-isolate` | 10 files fail | not usable |
+| `next build` | 194 CPU s (type check about 100) | |
+
+Vitest cost is the import graph per file (collect 160 s of 130 s wall); isolation cannot be turned off. Use `npx vitest run --changed` or `vitest related <files>` in the loop. The `next dev` cold compile and HMR times were not measured in this pass (no `dev-bench` script was written); the earlier numbers in [performance.md](performance.md) (about 1026 modules at first load) stand.
+
+## Offline and PWA
+
+Run for real (it was untested in a browser before): production build, `load-bench --offline`. Cold visit, 3 s for the worker to install, warm reload (99 of 135 requests answered by the worker, 62 KB on the wire for the whole page), then offline reload: the app boots in 2.5 s from the worker, the 39 failing requests are all `/api/*` (the chip path). So the offline start works as [offline.md](offline.md) describes, including "reload once while online" (the worker only controls the page from the second load). Observations: the worker precaches only the scripts the HTML names (23 of 47); the rest are stored when first used. `public/sw.js` and icons are `max-age=0` (revalidated, fine for the worker). `/` is `s-maxage=31536000` with an ETag, static chunks `immutable`. Resources (`/api/db/resources/<id>`, 2 MB car model) are `private, no-cache` with an ETag: revalidated, not re-downloaded (server side, PerfServer's area). HTML pages are never cached by the worker for `/view/*`.
+
+## Not verified
+
+A real Raspberry Pi 7 inch screen, a real phone, real Slow 4G, a real GPU (software GL only), the Home Assistant ingress path, `/m/[id]` numbers, the add-on image build time under QEMU, `next dev` cold compile and HMR.
+
+## Decisions for the lead
+
+- Keep `HOUSEY_SKIP_BUILD_TYPECHECK=1` in the Dockerfile (a local `docker compose --build` then no longer type checks; CI still does).
+- Catalog lazy loading is the next big first-load win but touches saved-plan rendering: approve before it is started.

@@ -1,0 +1,254 @@
+// The benchmark's scenarios. Each takes the session context built in runtime-bench.mjs and returns plain JSON (one Measure per step, see runtime-measure.mjs).
+//   ctx.load({ tier, plan })        open the app fresh on a tier and wait until it is drawn and quiet
+//   ctx.meter.measure(async fn)     run fn and report what the page did meanwhile
+//   ctx.meter.ev(expr)              evaluate in the page; window.__scene (renderer, scene, stores) is there (docs/performance-runtime.md)
+// Steps that change the plan do it in the page only: the benchmark swallows every write to /api/db/* (runtime-bench.mjs), the database never changes.
+import { sleep } from './runtime-cdp.mjs';
+import { canvasBox, click, clickAt, centerOf, drag, hoverSweep } from './runtime-ui.mjs';
+
+const MENU = '.cs-menu';
+const SHEET_ROWS = ['Entities', 'Statistics', 'Climate', 'Scenes', 'Energy', 'Media'];
+const LAYER_ROWS = [
+  'Room climate',
+  'Circuits',
+  'Heat leaks',
+  'Network',
+  'Presence sensors',
+  'Overheating',
+];
+
+const key = (tab, name, code, vk) =>
+  tab
+    .send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk })
+    .then(() =>
+      tab.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: name,
+        code,
+        windowsVirtualKeyCode: vk,
+      }),
+    );
+const escape = (tab) => key(tab, 'Escape', 'Escape', 27);
+const scene = (ctx) => ctx.meter.ev('window.__bench.scene()');
+const stats = async (ctx) => ({
+  scene: await scene(ctx),
+  heapMB: (await ctx.meter.metrics()).JSHeapUsedSize / 1048576,
+});
+const tierOf = (ctx) => ctx.opts.sceneTier;
+
+/** Open the menu sheet and click the row whose label contains `text`. */
+async function openRow(ctx, text) {
+  const { tab, meter } = ctx;
+  if (!(await centerOf(meter.ev, '.more-row, .lp-row', text))) await click(tab, meter.ev, MENU);
+  await sleep(250);
+  await click(tab, meter.ev, '.more-row, .lp-row', text);
+  await sleep(350);
+}
+
+export const SCENARIOS = {
+  /** Nothing touched: the cost of just leaving the Live view open, per graphics tier. */
+  async idle(ctx) {
+    const out = {};
+    for (const tier of ctx.opts.tiers) {
+      await ctx.load({ tier });
+      out[tier] = {
+        ...(await ctx.meter.measure(() => sleep(ctx.opts.seconds * 1000))),
+        scene: await scene(ctx),
+      };
+    }
+    return out;
+  },
+
+  /** Pointer moving over the scene, no button: picking and hover handling. */
+  async hover(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const box = await canvasBox(ctx.meter.ev);
+    return ctx.meter.measure(() => hoverSweep(ctx.tab, box, { ms: 5000 }));
+  },
+
+  /** A 3 s drag across the scene (orbit) and then 2 s of easing out. */
+  async orbit(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const b = await canvasBox(ctx.meter.ev);
+    return ctx.meter.measure(async () => {
+      await drag(
+        ctx.tab,
+        { x: b.x + b.w * 0.35, y: b.y + b.h * 0.5 },
+        { x: b.x + b.w * 0.65, y: b.y + b.h * 0.45 },
+        { ms: 3000 },
+      );
+      await sleep(2000);
+    });
+  },
+
+  /** Change the graphics tier through every tier and back, 2 rounds: the canvas is rebuilt each time (heap, geometries, programs must not climb). */
+  async tier(ctx) {
+    await ctx.load({ tier: 'eco' });
+    const before = await stats(ctx);
+    const steps = [];
+    for (let round = 0; round < 2; round++) {
+      for (const tier of ['low', 'medium', 'high', 'ultra', 'eco']) {
+        const m = await ctx.meter.measure(async () => {
+          await ctx.meter.ev(`window.__scene.quality.getState().setTier(${JSON.stringify(tier)})`);
+          await ctx.meter.settle({ needFrames: 2 });
+        });
+        steps.push({
+          tier,
+          round,
+          seconds: m.seconds,
+          longTaskMs: m.longTaskMs,
+          heapMB: m.heapMB,
+          listeners: m.eventListeners,
+        });
+      }
+    }
+    return { before, after: await stats(ctx), steps };
+  },
+
+  /** Level switching x10 on a plan with two levels (one is added in the page if the plan has only one, and removed after). */
+  async levels(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const ids = await ctx.meter.ev(
+      `(() => { const s = window.__scene.store.getState(); const had = (s.plan.levels || []).length; let added = null; if (had < 2) added = s.addLevel(); return JSON.stringify({ ids: window.__scene.store.getState().plan.levels.map((l) => l.id), added }); })()`,
+    );
+    const { ids: all, added } = JSON.parse(ids);
+    await ctx.meter.settle({ needFrames: 2 });
+    const before = await stats(ctx);
+    const m = await ctx.meter.measure(async () => {
+      for (let i = 0; i < 10; i++) {
+        await ctx.meter.ev(
+          `window.__scene.store.getState().setActiveLevel(${JSON.stringify(all[i % all.length])})`,
+        );
+        await sleep(700);
+      }
+    });
+    if (added)
+      await ctx.meter.ev(`window.__scene.store.getState().removeLevel(${JSON.stringify(added)})`);
+    return {
+      levelsOnPlan: all.length,
+      addedForTheTest: Boolean(added),
+      measure: m,
+      before,
+      after: await stats(ctx),
+    };
+  },
+
+  /** Open and close six panels, 10 rounds in total: DOM nodes, listeners and heap must come back. */
+  async panels(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const before = await stats(ctx);
+    const domBefore = await ctx.meter.metrics();
+    const m = await ctx.meter.measure(async () => {
+      for (let round = 0; round < 10; round++) {
+        const text = SHEET_ROWS[round % SHEET_ROWS.length];
+        await openRow(ctx, text);
+        await sleep(500);
+        await escape(ctx.tab);
+        await sleep(300);
+        if (await centerOf(ctx.meter.ev, '.more-row', 'Entities')) await escape(ctx.tab); // the menu itself
+        await sleep(200);
+      }
+    });
+    const domAfter = await ctx.meter.metrics();
+    return {
+      rows: SHEET_ROWS,
+      measure: m,
+      domNodes: [domBefore.Nodes, domAfter.Nodes],
+      listeners: [domBefore.JSEventListeners, domAfter.JSEventListeners],
+      before,
+      after: await stats(ctx),
+    };
+  },
+
+  /** Switch between plans x5 (needs two plans in the database: the benchmark never creates one). */
+  async plans(ctx) {
+    const others = ctx.plans.filter((p) => p.id !== ctx.planId);
+    if (!others.length)
+      return {
+        skipped:
+          'the database has one plan only: create another (Plans, duplicate) in your copy of the data',
+      };
+    await ctx.load({ tier: tierOf(ctx) });
+    const before = await stats(ctx);
+    const steps = [];
+    for (let i = 0; i < 5; i++) {
+      const target = i % 2 === 0 ? others[0].id : ctx.planId;
+      steps.push(
+        await ctx.meter.measure(async () => {
+          await ctx.meter.ev(`window.__scene.switchPlan(${target})`);
+          await sleep(300);
+          await ctx.meter.settle({ needFrames: 2, quietMs: 1500 });
+        }),
+      );
+    }
+    return {
+      before,
+      after: await stats(ctx),
+      steps: steps.map((m) => ({
+        seconds: m.seconds,
+        longTaskMs: m.longTaskMs,
+        longTasks: m.longTasks,
+        commits: m.commitsDom + m.commitsScene,
+        heapMB: m.heapMB,
+        listeners: m.eventListeners,
+        domNodes: m.domNodes,
+      })),
+    };
+  },
+
+  /** Enter the first-person walkthrough, stand 4 s, leave: the walker's scene must unmount completely. */
+  async walk(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const before = await stats(ctx);
+    const entered = await ctx.meter.measure(async () => {
+      await openRow(ctx, 'Walk through');
+      await sleep(4000);
+    });
+    const inside = await scene(ctx);
+    const left = await ctx.meter.measure(async () => {
+      await escape(ctx.tab);
+      await sleep(2500);
+    });
+    return { before, entered, inside, left, after: await stats(ctx) };
+  },
+
+  /** Turn the history replay on, let it run 4 s, turn it off. */
+  async replay(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const before = await stats(ctx);
+    const on = await ctx.meter.measure(async () => {
+      await openRow(ctx, 'History replay');
+      await sleep(4000);
+    });
+    const off = await ctx.meter.measure(async () => {
+      await escape(ctx.tab);
+      await sleep(2500);
+    });
+    return { before, on, off, after: await stats(ctx) };
+  },
+
+  /** Each overlay layer on for 4 s and off again: idle cost of the layer, and what it leaves behind. */
+  async layers(ctx) {
+    await ctx.load({ tier: tierOf(ctx) });
+    const baseline = await ctx.meter.measure(() => sleep(4000));
+    const out = { baseline };
+    for (const text of LAYER_ROWS) {
+      try {
+        const on = await ctx.meter.measure(async () => {
+          await openRow(ctx, text);
+          await sleep(4000);
+        });
+        const off = await ctx.meter.measure(async () => {
+          await openRow(ctx, text); // the same row toggles it back
+          await sleep(1500);
+        });
+        out[text] = { on, off, sceneOff: await scene(ctx) };
+      } catch (e) {
+        out[text] = { error: String(e.message ?? e) };
+      }
+    }
+    return out;
+  },
+};
+
+void clickAt;

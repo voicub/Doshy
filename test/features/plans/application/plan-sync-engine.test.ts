@@ -59,6 +59,17 @@ describe('PlanSyncService', { timeout: 30_000 }, () => {
       expect(t.state()).toMatchObject({ status: 'ready', id: 1 });
       expect(t.useSync.getState().phase).toBe('idle');
     });
+
+    it('shares one settings request between stores created while it is in flight', async () => {
+      const t = await bootEngine();
+      const before = t.client.callsTo('fetchSettings').length;
+      t.sync.storage('doshy-a', 'settings', 1);
+      t.sync.storage('doshy-b', 'settings', 1);
+      t.sync.storage('doshy-c', 'settings', 1);
+
+      await t.settle(0);
+      expect(t.client.callsTo('fetchSettings')).toHaveLength(before + 1);
+    });
   });
 
   describe('saving', () => {

@@ -35,7 +35,7 @@ The function bodies are unchanged by the split; only the module they sit in move
 ## Cross-feature contracts
 
 - `domain`: `camera.utils`, `camera-yaw.utils` (`getCameraYaw`, `planDirOf`, `screenAngleOf`), `look.utils`, `pbr.utils`, `shell-materials.utils`, `point-shadow.utils`, `wall-camera.utils` (what the wall display asks of the camera).
-- SHARED_KERNEL (`scripts/arch/eslint-plugin.mjs`): `declutter-marker`, `scene-html`, `post-fx`, `box-instances`, `use-level`, `facing-state.store`, `iso-state.store`, `declutter-state.store`, `use-material-look`.
+- SHARED_KERNEL (`scripts/arch/eslint-plugin.mjs`): `declutter-marker`, `scene-html`, `studio-env`, `box-instances`, `use-level`, `facing-state.store`, `iso-state.store`, `declutter-state.store`, `use-material-look`.
 - `useReducedMotion` lives in `src/core/hooks/use-reduced-motion.ts` (it was `scene/motion.ts`).
 
 ## Pieces of other features it mounts

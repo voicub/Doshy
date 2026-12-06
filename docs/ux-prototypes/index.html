@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Doshy UX prototype: direction A</title>
+    <!-- The REAL theme tokens of the app. Open this file from disk; the link below is relative to docs/ux-prototypes/. -->
+    <link rel="stylesheet" href="../../src/app/theme-tokens.css" />
+    <link rel="stylesheet" href="prototype.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="viewer">
+        <header class="top">
+          <h1>Doshy prototype</h1>
+          <span class="lbl">Screen</span>
+          <div class="grp" role="group" aria-label="Screen size">
+            <button data-device-btn="phone" aria-pressed="true">Phone 390x844</button>
+            <button data-device-btn="pi" aria-pressed="false">Pi 800x480</button>
+            <button data-device-btn="desktop" aria-pressed="false">Desktop 1366x768</button>
+          </div>
+          <span class="lbl">Theme</span>
+          <div class="grp" role="group" aria-label="Theme">
+            <button data-theme-btn="neon" aria-pressed="true">Neon</button>
+            <button data-theme-btn="daylight" aria-pressed="false">Daylight</button>
+            <button data-theme-btn="contrast" aria-pressed="false">High contrast</button>
+          </div>
+          <div class="grp">
+            <button id="today" aria-pressed="false">Compare: show today's app</button>
+          </div>
+          <div class="grp"><button id="reset">Reset</button></div>
+          <div class="metrics" aria-live="off">
+            Controls on screen, panels closed <b id="m-controls">0</b> (today 118 on desktop, 46 on
+            the phone, 56 on the Pi) &nbsp;|&nbsp; bar elements <b id="m-bar">0</b> (today 27 on
+            desktop) &nbsp;|&nbsp; under <span id="m-small-min">44</span> px: <b id="m-small">0</b>
+          </div>
+        </header>
+
+        <main class="stagewrap" id="stagewrap">
+          <div class="device" id="device">
+            <div class="screen" id="screen" data-device="phone" data-theme="neon"></div>
+          </div>
+        </main>
+      </div>
+
+      <section class="notes" aria-label="Notes">
+        <div>
+          <h2>Try this</h2>
+          <ul>
+            <li>
+              Tap <b>Tools</b>: every feature in five labelled groups with a search. Star a tile to
+              pin it to the bar.
+            </li>
+            <li>
+              Press <kbd>Esc</kbd> with a panel open: it always closes the topmost one (today it
+              works for 3 of 17).
+            </li>
+            <li>
+              Tap a <b>room</b>: one tap enters it and opens its devices; flip a light and watch the
+              counts and the toast with Undo.
+            </li>
+            <li>Tap <b>Layers</b>: one overlay at a time, Time and Events in the same sheet.</li>
+            <li>
+              <kbd>Cmd K</kbd> or <kbd>Ctrl K</kbd>: the palette with Recent and Suggested. Type
+              "theme" or "heat".
+            </li>
+            <li>
+              Switch to <b>Plan</b>, <b>Furniture</b> or <b>Link</b>: tool groups with flyouts, the
+              Plan menu, catalog and entity panels.
+            </li>
+            <li>
+              Tools, Manage, <b>Display</b>: the theme switch that has no door on desktop today.
+            </li>
+            <li>
+              <button id="crit">Simulate a critical alert</button>
+              <button id="ackall">Clear notices</button> <button id="openpal">Open palette</button>
+            </li>
+            <li>
+              <b>Compare: show today's app</b> swaps in the real screenshot of the current app at
+              the same size.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2>What it shows (audit ids)</h2>
+          <ul>
+            <li>N1 N6: Tools launcher replaces 27 icons and the 4.6 screen phone menu.</li>
+            <li>N2 N4: one Layers pill and sheet; no five piece stack at the bottom.</li>
+            <li>N3: one panel per edge, Esc and a close button always work.</li>
+            <li>N8 N9: no Menu button to clip; a room is entered in one tap.</li>
+            <li>A1: one notice row (44 px) with a "+2 more" count, never a banner plus a toast.</li>
+            <li>L1 L2 L3: text 11 px and up, rail on a backing, 44 px targets on touch.</li>
+            <li>N7: on the Pi the scene is 392 px tall in edit modes (324 px today).</li>
+            <li>D1: type, space, radius, elevation, motion tokens from docs/design-system.md.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>What it does not show</h2>
+          <ul>
+            <li>
+              The 3D scene is a still picture of the real scene (fixture plan); overlays are
+              schematic.
+            </li>
+            <li>
+              Fonts are system fonts; the app uses Geist Sans and Geist Mono. Icons are simple
+              stand-ins for Phosphor.
+            </li>
+            <li>
+              Walkthrough, plan canvas, device cards and the other panel bodies keep their current
+              content and are only placeholders here.
+            </li>
+            <li>
+              Only Neon, Daylight and High contrast are shown; the other themes follow the same
+              tokens.
+            </li>
+            <li>No Home Assistant: every number is the audit fixture.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Targets from the plan</h2>
+          <table>
+            <tr>
+              <th>Metric</th>
+              <th>Today</th>
+              <th>Target</th>
+            </tr>
+            <tr>
+              <td>HUD coverage 1366x768</td>
+              <td>36.5 %</td>
+              <td>22 %</td>
+            </tr>
+            <tr>
+              <td>HUD coverage 800x480</td>
+              <td>43.4 %</td>
+              <td>28 %</td>
+            </tr>
+            <tr>
+              <td>HUD coverage 390x844</td>
+              <td>29.1 %</td>
+              <td>22 %</td>
+            </tr>
+            <tr>
+              <td>Phone menu height</td>
+              <td>2,929 px</td>
+              <td>1,100 px</td>
+            </tr>
+            <tr>
+              <td>Alert at 800x480</td>
+              <td>118 px</td>
+              <td>56 px</td>
+            </tr>
+            <tr>
+              <td>Esc closes the topmost</td>
+              <td>3 of 17</td>
+              <td>all</td>
+            </tr>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script src="prototype.js"></script>
+  </body>
+</html>

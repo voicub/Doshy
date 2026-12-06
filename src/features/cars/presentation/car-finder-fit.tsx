@@ -15,7 +15,7 @@ import { BoxGeometry, EdgesGeometry } from 'three';
 import { fitModel, nudge, type CarModelEntry } from '@/features/cars/domain/car-models.utils';
 import { measureTemplate } from '@/features/cars/domain/car-template.utils';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
-import { Studio } from '@/features/scene3d/presentation/post-fx';
+import { Studio } from '@/features/scene3d/presentation/studio-env';
 import CarModelMesh, { useRealTemplate } from './car-model-mesh';
 
 const NUDGE = { up: 0.02, scale: 0.02 };

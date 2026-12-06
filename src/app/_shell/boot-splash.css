@@ -1,0 +1,55 @@
+/* The boot splash (boot-splash.tsx): theme tokens only, no motion for people who asked for none, hidden inside an embedded card. */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--bg);
+}
+html[data-embed] .boot {
+  display: none;
+}
+.boot-ring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+}
+.boot-ring::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1px dashed rgb(var(--line-rgb) / 0.65);
+}
+.boot-ring::after {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.boot-word {
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0.44em;
+  color: var(--text-dim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boot-ring {
+    animation: boot-breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes boot-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}

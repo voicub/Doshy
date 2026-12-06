@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as NodeWebStream } from 'node:stream/web';
 import { inject, injectable } from 'inversify';
 import { HttpError } from '@/core/services/http/http.errors';
-import { checkBackupFile, snapshotTo } from './backup.utils';
+import { checkBackupFile, snapshotToAsync } from './backup.utils';
 import type { IDatabaseAdminUseCase } from './database-admin.usecase.interface';
 import type { DbScope, IDatabaseService } from './database.service.interface';
 import { DB_TYPES } from './db.types';
@@ -35,11 +35,11 @@ export class DatabaseAdminUseCase implements IDatabaseAdminUseCase {
     return this.infoService.info(this.database.open(scope));
   }
 
-  exportBackup(scope: DbScope): { stream: ReadableStream; size: number } {
+  async exportBackup(scope: DbScope): Promise<{ stream: ReadableStream; size: number }> {
     const dir = mkdtempSync(join(tmpdir(), 'housey-backup-'));
     const copy = join(dir, 'housey.db');
     try {
-      snapshotTo(this.database.open(scope), copy);
+      await snapshotToAsync(this.database.open(scope), copy);
     } catch (e) {
       rmSync(dir, { recursive: true, force: true });
       throw e;

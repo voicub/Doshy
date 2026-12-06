@@ -28,7 +28,8 @@ RUN npm ci --no-audit --no-fund
 
 FROM ${NODE} AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1 HOUSEY_STANDALONE=1
+# HOUSEY_SKIP_BUILD_TYPECHECK: the build's own type check is half of `next build`'s CPU (under QEMU for arm64 it is minutes); CI (validate.yml) type checks every commit already.
+ENV NEXT_TELEMETRY_DISABLED=1 HOUSEY_STANDALONE=1 HOUSEY_SKIP_BUILD_TYPECHECK=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

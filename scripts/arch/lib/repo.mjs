@@ -2,10 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 /** Repo-relative paths of every file git knows (tracked or new, not ignored). */
-export function listFiles() {
+export function listFiles(cwd = process.cwd()) {
   const raw = execFileSync('git', ['ls-files', '-z', '-co', '--exclude-standard'], {
     encoding: 'utf8',
     maxBuffer: 1 << 28,
+    cwd,
   });
   return raw.split('\0').filter(Boolean);
 }

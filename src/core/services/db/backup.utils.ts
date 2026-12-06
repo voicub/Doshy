@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { DatabaseSync, backup } from 'node:sqlite';
 import { HttpError } from '@/core/services/http/http.errors';
 import { MIGRATIONS, REQUIRED_TABLES, userVersion } from './migrations.registry';
 
@@ -16,6 +16,19 @@ export function snapshotTo(db: DatabaseSync, dest: string): void {
   const tmp = `${dest}.tmp`;
   rmSync(tmp, { force: true });
   db.prepare('VACUUM INTO ?').run(tmp);
+  renameSync(tmp, dest);
+}
+
+/**
+ * `snapshotTo` without holding the event loop: SQLite's online backup copies the file in steps of 100 pages and hands the loop back between them, where `VACUUM INTO`
+ * is one synchronous call (about 150 ms per 27 MB during which no request is answered). Same guarantees: a consistent copy, written to a temp name first. The copy is a
+ * page for page image (not compacted). Falls back to `snapshotTo` on a Node older than 22.16, which has no `backup`.
+ */
+export async function snapshotToAsync(db: DatabaseSync, dest: string): Promise<void> {
+  if (typeof backup !== 'function') return snapshotTo(db, dest);
+  const tmp = `${dest}.tmp`;
+  rmSync(tmp, { force: true });
+  await backup(db, tmp);
   renameSync(tmp, dest);
 }
 
@@ -46,12 +59,16 @@ function pruneBackups(dir: string): void {
     rmSync(join(dir, n), { force: true });
 }
 
-/** Today's backup, made once per UTC day. Returns the new file, or null when today's already exists. */
-export function dailyBackup(db: DatabaseSync, dir: string, now = new Date()): string | null {
+/** Today's backup, made once per UTC day without blocking requests. Resolves to the new file, or null when today's already exists. */
+export async function dailyBackup(
+  db: DatabaseSync,
+  dir: string,
+  now = new Date(),
+): Promise<string | null> {
   const file = join(dir, `housey-${now.toISOString().slice(0, 10)}.db`);
   if (existsSync(file)) return null;
   mkdirSync(dir, { recursive: true });
-  snapshotTo(db, file);
+  await snapshotToAsync(db, file);
   pruneBackups(dir);
   return file;
 }

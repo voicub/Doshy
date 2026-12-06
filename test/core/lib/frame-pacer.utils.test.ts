@@ -9,23 +9,36 @@ import {
   takeKept,
 } from '@/core/lib/frame-pacer.utils';
 
-test('only the heavy tiers on a normal screen keep the plain always-drawing loop', () => {
+test('every tier is paced: the heavy tiers draw at the screen rate while something moves; Detailed and Ultra follow the owner with a shadow on every frame', () => {
   assert.deepEqual(framePolicy('high', 'regular', false), {
-    demand: false,
     capMs: 0,
     ambientMs: 0,
-    shadowMs: PACE.shadowMs,
+    shadowMs: 50,
+    ownerShadowMs: 0,
   });
   assert.deepEqual(framePolicy('ultra', 'regular', false), {
-    demand: false,
+    capMs: 0,
+    ambientMs: 0,
+    shadowMs: 33,
+    ownerShadowMs: 0,
+  });
+  assert.deepEqual(framePolicy('medium', 'regular', false), {
     capMs: 0,
     ambientMs: 0,
     shadowMs: PACE.shadowMs,
+    ownerShadowMs: 33,
   });
-  assert.equal(framePolicy('high', 'regular', true).demand, true, 'a kiosk idles when still');
-  assert.equal(framePolicy('high', 'tiny', false).demand, true, 'a small screen idles when still');
-  assert.equal(framePolicy('medium', 'regular', false).demand, true);
-  assert.equal(framePolicy('eco', 'regular', false).demand, true);
+  const low = framePolicy('low', 'regular', false);
+  assert.equal(low.ownerShadowMs, low.shadowMs, 'Light keeps one shadow rate');
+  const eco = framePolicy('eco', 'regular', false);
+  assert.equal(eco.ownerShadowMs, eco.shadowMs, 'Eco keeps one shadow rate');
+});
+
+test('a heavier tier never redraws a moving caster less often than a lighter one', () => {
+  const rates = (['eco', 'low', 'medium', 'high', 'ultra'] as const).map(
+    (t) => framePolicy(t, 'regular', false).shadowMs,
+  );
+  for (let i = 1; i < rates.length; i++) assert.ok(rates[i] <= rates[i - 1], `${rates}`);
 });
 
 test('30 fps cap: Eco always, Light on a kiosk or a small screen, never the heavy tiers', () => {
@@ -258,4 +271,29 @@ test("with an ambient rate a still scene is still idle and a fan's shadow map is
     at += p.end(at + 5, true) + 5;
   }
   assert.ok(drawn <= 10_000 / 500 + 2 && drawn >= 10_000 / 600, `${drawn} shadow passes in 10 s`);
+});
+
+test('the owner touching the view brings the shadow back to every frame; ambient motion alone redraws it at shadowMs', () => {
+  const p = createPacer(0, { shadowMs: 100, ownerShadowMs: 0 });
+  let drawn = 0;
+  let at = 1000;
+  p.begin(at, true, false); // first frames draw everything
+  while (at < 3000) {
+    at += p.end(at + 2, true) + 2; // something that casts a shadow keeps moving, nobody touches
+    if (p.begin(at, true, false)) drawn++;
+  }
+  assert.ok(
+    drawn <= 2000 / 100 + 2 && drawn >= 2000 / 110 - 2,
+    `${drawn} shadow passes in 2 s of ambient motion`,
+  );
+  p.poke(at);
+  let owned = 0;
+  let frames = 0;
+  const until = at + 1000;
+  while (at < until) {
+    at += p.end(at + 2, true) + 2;
+    frames++;
+    if (p.begin(at, true, false)) owned++;
+  }
+  assert.equal(owned, frames, 'while the owner touches, every frame carries a shadow pass');
 });

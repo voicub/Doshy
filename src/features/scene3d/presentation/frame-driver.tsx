@@ -29,13 +29,9 @@ const HUD = ".chrome, .scrim, [role='dialog']";
  * Paces a Canvas running `frameloop="demand"` (src/core/lib/frame-pacer.utils.ts): after every frame it asks the pacer when the next one is due and requests it with a timer,
  * so the scene draws at `capMs` while the owner touches it or anything moves (`keepAlive()`), once per idle heartbeat when still, and never while paused (the Canvas
  * switches to frameloop "never"). Frames somebody else asked for (a React change, the camera controls, a resize) start a short settle burst so easings finish.
- * Renders nothing; mounted only for tiers that pace (not in the plain always-drawing loop).
+ * Renders nothing; mounted for every tier (a still scene idles at the heartbeat, a moving one draws at the tier's rate).
  */
-export default function FrameDriver({
-  capMs,
-  ambientMs,
-  shadowMs,
-}: Pick<FramePolicy, 'capMs' | 'ambientMs' | 'shadowMs'>) {
+export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs }: FramePolicy) {
   const getState = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
   const frameloop = useThree((s) => s.frameloop);
@@ -44,7 +40,11 @@ export default function FrameDriver({
   useEffect(() => {
     // the frame itself starts at the next screen refresh after the timer fires (up to 16 ms later on 60 Hz): aim that much early so a 30 fps cap really gives 30, not 20
     const slack = (ms: number) => (ms > 0 ? Math.max(1, ms - VSYNC_SLACK_MS) : 0);
-    const pacer = createPacer(slack(capMs), { ambientMs: slack(ambientMs), shadowMs });
+    const pacer = createPacer(slack(capMs), {
+      ambientMs: slack(ambientMs),
+      shadowMs,
+      ownerShadowMs,
+    });
     let timer: number | undefined;
     let due = Infinity; // when the pending timer fires (performance.now() ms)
     let planned = false; // the next frame is one this driver asked for
@@ -118,7 +118,7 @@ export default function FrameDriver({
       window.removeEventListener(WAKE_EVENT, wake);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [capMs, ambientMs, shadowMs, getState, invalidate]);
+  }, [capMs, ambientMs, shadowMs, ownerShadowMs, getState, invalidate]);
 
   // back from a pause (screensaver, hidden tab): draw at once
   useEffect(() => {

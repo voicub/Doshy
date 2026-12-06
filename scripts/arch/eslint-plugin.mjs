@@ -97,10 +97,10 @@ const SHARED_KERNEL = new Set([
   'src/features/cars/presentation/car-real-model',
   'src/features/cars/presentation/plate-fit-panel',
   'src/features/cars/presentation/real-model-badge',
-  // scene3d: the label every floating device marker is, the scene's DOM label, the post stack of the car finder preview, the storey the scene part belongs to, the camera facing and room isolation state, the declutter switch and the material look garden surfaces wear
+  // scene3d: the label every floating device marker is, the scene's DOM label, the soft-box environment of the car finder preview, the storey the scene part belongs to, the camera facing and room isolation state, the declutter switch and the material look garden surfaces wear
   'src/features/scene3d/presentation/declutter-marker',
   'src/features/scene3d/presentation/scene-html',
-  'src/features/scene3d/presentation/post-fx',
+  'src/features/scene3d/presentation/studio-env',
   'src/features/scene3d/presentation/box-instances',
   'src/features/scene3d/application/use-level',
   'src/features/scene3d/application/facing-state.store',

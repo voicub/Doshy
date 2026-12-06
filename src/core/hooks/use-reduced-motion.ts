@@ -1,17 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import { sharedMediaQuery } from '@/core/utils/shared-media-query.utils';
 
-const REDUCE = '(prefers-reduced-motion: reduce)';
-
-function subscribe(onChange: () => void): () => void {
-  const mq = window.matchMedia(REDUCE);
-  mq.addEventListener('change', onChange);
-  return () => mq.removeEventListener('change', onChange);
-}
+const reduced = sharedMediaQuery('(prefers-reduced-motion: reduce)');
 
 /** True while the user asks for reduced motion. Live: flipping the OS setting updates mounted components. */
 export const useReducedMotion = (): boolean =>
-  useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(REDUCE).matches,
-    () => false,
-  );
+  useSyncExternalStore(reduced.subscribe, reduced.get, () => false);

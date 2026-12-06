@@ -1,5 +1,4 @@
 'use client';
-import { Environment, Lightformer } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   Bloom,
@@ -21,7 +20,7 @@ import {
 } from 'postprocessing';
 import { useRef } from 'react';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import { BackSide, MathUtils, type DirectionalLight, type Vector2Tuple } from 'three';
+import { MathUtils, type DirectionalLight, type Vector2Tuple } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useKnobs } from '@/core/lib/quality.store';
@@ -52,46 +51,6 @@ const AO = {
   tuned: { aoRadius: 1.1, distanceFalloff: 1.6, intensity: 3 },
 };
 const SMAA_PRESET = { medium: SMAAPreset.MEDIUM, high: SMAAPreset.HIGH, ultra: SMAAPreset.ULTRA };
-
-/**
- * Local image-based lighting from soft boxes. No network: the cube map is rendered once on mount.
- * Its strength follows the sky through `scene.environmentIntensity` (see SkyDriver); the colour cast comes from the hemisphere and sun.
- */
-export function Studio() {
-  return (
-    <Environment resolution={256} frames={1}>
-      <mesh scale={80}>
-        <sphereGeometry args={[1, 24, 16]} />
-        <meshBasicMaterial color="#46566c" side={BackSide} />
-      </mesh>
-      <Lightformer
-        form="rect"
-        intensity={3}
-        color="#ffe2c0"
-        position={[0, 9, -2]}
-        rotation-x={Math.PI / 2}
-        scale={[14, 7, 1]}
-      />
-      <Lightformer
-        form="rect"
-        intensity={2}
-        color="#ffe2c0"
-        position={[-9, 3, 4]}
-        rotation-y={Math.PI / 2}
-        scale={[12, 3, 1]}
-      />
-      <Lightformer
-        form="rect"
-        intensity={2.4}
-        color="#7fb2d8"
-        position={[9, 2.5, -5]}
-        rotation-y={-Math.PI / 2}
-        scale={[10, 2, 1]}
-      />
-      <Lightformer form="ring" intensity={1.9} color="#7fb2d8" position={[0, 4, 10]} scale={6} />
-    </Environment>
-  );
-}
 
 /** The finishing passes of the tier (src/core/lib/quality.store.ts `fx`): film = AO, god rays, depth of field, bloom, lens fringing, tone map, colour grade, vignette, anti-aliasing, grain;
  *  lite = tone map, grade and vignette in one pass over a multisampled picture. (Eco draws straight to the screen: Scene3D mounts no PostFx.)

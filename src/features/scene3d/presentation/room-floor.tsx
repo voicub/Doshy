@@ -9,7 +9,8 @@ import type { MeshStandardMaterial } from 'three';
 import { isOn } from '@/features/devices/domain/light.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
-import { useLiveRooms } from '@/features/live/application/live.store';
+import { useLiveRoom } from '@/features/live/application/live.store';
+import { useShallow } from 'zustand/react/shallow';
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
 import { FLOORS, floorOf } from '@/features/polyhaven/domain/materials.utils';
 import { useKnobs } from '@/core/lib/quality.store';
@@ -67,7 +68,6 @@ export default function RoomFloor({ room }: { room: Room }) {
     [plan.voids, plan.levels, room.x, room.y, room.w, room.h, room.level],
   ); // keyed by the room rect values, so dragging another room does not rebuild
   const hole = useHoledSlab(room, holes, FLOOR_T);
-  const states = useStore((s) => s.states);
   // metric uvs in world metres: the planks and tiles keep their size and run on through the next room
   const photoTile = photo?.props ? photo.tile : undefined; // the picture is on the floor: its metres per repeat; otherwise the colour alone needs no uvs
   const photoTurn = photo?.rotation ?? 0;
@@ -93,18 +93,18 @@ export default function RoomFloor({ room }: { room: Room }) {
   const setFocusRoom = useStore((s) => s.setFocusRoom);
   const isLive = useStore((s) => s.view === 'live'); // the room chip toggles lights: editing views must never do that
 
-  const lights = roomLightEntities(plan, room);
+  const lights = useMemo(() => roomLightEntities(plan, room), [plan, room]);
   const linked = useMemo(() => roomItems(plan, room).some((i) => i.entity), [plan, room]); // the devices button only where something is linked
-  const lit = lights.filter((id) => isOn(states[id]));
-  const live = useLiveRooms()[room.id];
+  // This room's own entities, not the whole map: a poll that changes other rooms' lights or any other reading does not render this room (and its label) again
+  const lit = useStore(useShallow((s) => lights.filter((id) => isOn(s.states[id]))));
+  const tempState = useStore((s) => (room.tempEntity ? s.states[room.tempEntity] : undefined));
+  const live = useLiveRoom(room.id);
   const temp =
     live?.temp ??
-    (room.tempEntity
-      ? states[room.tempEntity] && {
-          value: states[room.tempEntity].state,
-          unit: states[room.tempEntity].attributes.unit_of_measurement ?? '',
-        }
-      : undefined);
+    (tempState && {
+      value: tempState.state,
+      unit: tempState.attributes.unit_of_measurement ?? '',
+    });
   const outdoor = def.outdoor;
   const mat = useRef<MeshStandardMaterial>(null);
   const tint = photo
@@ -139,6 +139,7 @@ export default function RoomFloor({ room }: { room: Room }) {
     const d = down.current;
     down.current = null;
     if (d && !withinTapSlop(e.clientX - d.x, e.clientY - d.y, d.type)) return; // pressed, dragged, released on the chip: not a tap
+    const { states } = useStore.getState();
     void toggleMany(lit.length > 0 ? lit : lights.filter((id) => !isOn(states[id])));
   };
 
