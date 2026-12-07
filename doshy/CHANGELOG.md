@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+- **A new interface.** One labelled mode bar (Live, Plan, Furniture, Link) with pinnable tools and a searchable Tools sheet replaces the icon wall. One Layers pill and sheet (Overlay, Time, Events), one Notices tray, one Settings dialog, a tool rail for editing, a glance strip, a Scene popover, one-tap rooms, and skeleton, empty and error states on every panel. The HA mode is now called Link. Esc closes the topmost panel everywhere.
+- **Digital twin.** Twin health score and fixes, sync from Home Assistant areas and devices, floor plan import (DXF, SVG, GeoJSON, RoomPlan JSON, pictures), a history replay bar and event timeline, room climate heatmaps, heat leaks, "why was it cold", overheating analysis, electrical, water and network layers with Wi-Fi coverage, and fused presence with person markers.
+- **Performance.** The sun shadow is redrawn only when something moves, panels no longer re-render the scene, the first load is smaller (about 16 percent less JS on the wire) and paints sooner, and backups no longer block the server.
+- **Hallway.** You can walk back up the exit stair, and the doorway, floor and ceiling render correctly.
+- **Update the add-on and the HACS integration** (the integration changed in 0.4.2 and 0.4.3 only).
+
+## 0.4.5
+
+- KALLSO bench and shoe storage are separate pieces. The building hallway can be left in first person (stair to the street, lift) and its doors and lift can be customised. First person has a jump (Space, or the Jump button on touch). Height-adjustable standing desks with animated legs, items riding the desk top, and optional Home Assistant control. The app can now set `number` and `input_number` entities, within their own range.
+
+## 0.4.4
+
+- Furniture is empty and appliances, pillows, books, gadgets and 3D printers are separate placeable items. "Separate built-in parts in this plan" converts an existing plan in one undo step. Walls that carry a device (a wall-mounted TV, for example) are never cut away. The hallway entrance is drawn for walls a hair off straight.
+
 ## 0.4.3
 
 - **Fix: the HACS integration failed to load in Home Assistant ("Setup failed for custom integration 'doshy': Unable to import component").** Two mistakes that the test stand-ins accepted and the real Home Assistant refuses: the card-look form passed `translation_key=None` to a selector (an import error), and the sidebar panels were registered with a `show_in_sidebar` argument that Home Assistant does not have (a panel with no title and no icon is now what hides it from the sidebar). New tests run the integration inside a real Home Assistant (`tests/real_ha`), and the stand-in refuses unknown panel arguments. **Update the integration in HACS and restart Home Assistant.** No add-on change.
