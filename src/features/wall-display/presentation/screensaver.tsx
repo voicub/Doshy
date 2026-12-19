@@ -8,9 +8,11 @@ import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
 import { useNow } from '@/core/hooks/use-now';
+import { pixelShift } from '@/features/wall-display/domain/wall.utils';
 import './screensaver.css';
 
 const TICK_MS = 20_000; // the clock shows minutes: no need to wake the Pi every second
+const SHIFT_MS = 60_000; // the face moves a few pixels every minute, so the fixed rules and letters never burn into the panel
 
 /** The room temperature: the first thermostat that reports one, else the first room sensor. */
 function indoorTemp(): number | null {
@@ -35,15 +37,17 @@ function facts(now: number) {
 }
 
 function Clock() {
-  const f = facts(useNow(TICK_MS));
+  const now = useNow(TICK_MS);
+  const f = facts(now);
+  const p = pixelShift(now / SHIFT_MS);
   useEffect(() => void useCalendar.getState().loadUpcoming(), []);
   return (
-    <>
+    <div className="saver-face" style={{ translate: `${p.x}px ${p.y}px` }}>
       <span className="saver-time">{f.time}</span>
       <span className="saver-day">{f.day}</span>
       {f.temp && <span className="saver-line">Indoor {f.temp}</span>}
       {f.next && <span className="saver-line saver-next">{f.next}</span>}
-    </>
+    </div>
   );
 }
 

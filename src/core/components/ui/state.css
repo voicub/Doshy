@@ -21,13 +21,18 @@
   margin: 0;
 }
 .state-title {
-  font: var(--fw-state-title) calc(var(--fs-md) * var(--title-k)) / var(--lh-tight)
-    var(--font-title);
-  color: var(--text);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: var(--fw-state-title);
+  line-height: var(--lh-tight);
+  color: var(--hi);
 }
 .state-text {
   max-width: 36ch;
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
 }
 .state-action {
   margin-top: var(--sp-2);
@@ -47,7 +52,10 @@
   display: flex;
   align-items: center;
   min-height: var(--hit);
-  font: 500 var(--fs-xs) / 1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-dim);
@@ -70,7 +78,9 @@
   padding: var(--sp-2);
   background: var(--sunken);
   border-radius: var(--r-sm);
-  font: 400 var(--fs-xs) / var(--lh-body) var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-2);

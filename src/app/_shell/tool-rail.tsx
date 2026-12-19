@@ -87,7 +87,7 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
     <>
       <div
         ref={ref}
-        className={`tool-rail hud brackets ${strip ? 'strip' : 'column'}`}
+        className={`tool-rail hud ${strip ? 'strip' : 'column'}`}
         role="toolbar"
         aria-label="Editing tools"
         aria-orientation={strip ? 'horizontal' : 'vertical'}

@@ -9,24 +9,26 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px 16px 16px;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
   background: var(--panel);
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
   .hud.flow-panel {
-    animation: slide-in-r 0.3s var(--ease);
+    animation: slide-in-r var(--dur-2) var(--ease-out);
   }
 }
 .flow-ends {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  letter-spacing: 0.01em;
+  color: var(--text-dim);
 }
 .flow-ends b {
   color: var(--text);
@@ -35,7 +37,7 @@
 .flow-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .flow-actions .btn[aria-pressed='true'] {
   border-color: var(--accent);
@@ -45,35 +47,36 @@
 .flow-chip {
   height: auto;
   min-height: 24px;
-  padding: 4px 8px;
+  padding: var(--sp-1) var(--sp-2);
   text-transform: none;
   letter-spacing: 0.02em;
   white-space: normal;
   text-align: left;
 }
 .flow-chip b {
-  margin-left: 6px;
+  margin-left: var(--sp-2);
   color: var(--accent);
   font-weight: 500;
 }
 .flow-panel select {
   width: 100%;
-  background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  padding: 8px 9px;
-  font: 400 11.5px/1.2 var(--mono);
+  background: transparent;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
   color: var(--text);
 }
 .flow-panel select:focus-visible {
   border-color: var(--accent);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.15);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .flow-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -82,41 +85,47 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--sp-3);
   width: 100%;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: var(--r);
-  font: 500 10.5px/1.3 var(--mono);
-  letter-spacing: 0.04em;
+  padding: var(--sp-2);
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  border-radius: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tracking-caps);
   color: var(--text);
   text-align: left;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--dur-1) var(--ease-soft),
+    box-shadow var(--dur-1) var(--ease-soft);
+}
+.flow-list li:first-child .flow-row {
+  border-top: 0;
 }
 .flow-row:hover {
   background: var(--accent-soft);
 }
 .flow-row[aria-pressed='true'] {
-  border-color: var(--accent);
   background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .flow-row em {
   flex: none;
   font-style: normal;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 @media (pointer: coarse) {
   .flow-panel .btn,
   .flow-row,
   .flow-chip {
-    min-height: 44px;
+    min-height: var(--touch);
   }
   .flow-panel .icon-btn {
-    width: 44px;
-    height: 44px;
+    width: var(--touch);
+    height: var(--touch);
   }
 }
 
@@ -128,11 +137,11 @@ html:not([data-vp='regular']) .flow-flipnote {
   display: block;
 }
 html:not([data-vp='regular']) .flow-panel .stack {
-  gap: 12px;
+  gap: var(--sp-3);
 }
 html:not([data-vp='regular']) .flow-ends {
-  gap: 10px;
-  font-size: 14px;
+  gap: var(--sp-3);
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .flow-ends b {
   font-weight: 600;
@@ -143,21 +152,17 @@ html:not([data-vp='regular']) .flow-actions .btn {
 }
 html:not([data-vp='regular']) .flow-chip {
   min-height: 52px;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .flow-row {
   align-items: center;
   min-height: 56px;
-  padding: 8px 10px;
-  font-size: 13px;
-  border-bottom-color: rgb(var(--line-rgb) / 0.1);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .flow-row:hover {
   background: transparent;
 }
 html:not([data-vp='regular']) .flow-row[aria-pressed='true']:hover {
   background: var(--accent-soft);
-}
-html:not([data-vp='regular']) .flow-list {
-  gap: 4px;
 }

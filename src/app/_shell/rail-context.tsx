@@ -167,7 +167,7 @@ export default function RailContext({
   return (
     <>
       <div
-        className="rc-nudge hud brackets"
+        className="rc-nudge hud"
         style={{ right: win.w - free.x1 + 8, bottom: win.h - free.y1 + 8 }}
       >
         {!placing && <NudgePad />}
@@ -185,11 +185,7 @@ export default function RailContext({
           {text}
         </p>
         {(actions || editable) && (
-          <div
-            className="rc-row hud brackets"
-            role="group"
-            aria-label="Actions for what you are doing"
-          >
+          <div className="rc-row hud" role="group" aria-label="Actions for what you are doing">
             {actions}
             {editable && (
               <CtxButton

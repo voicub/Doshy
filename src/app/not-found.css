@@ -1,0 +1,40 @@
+/* The 404 page (src/app/not-found.tsx): one plate with registration ticks, centred on the page colour. Classes are `nf-*`: class names are global. */
+.nf-shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--sp-3) + env(safe-area-inset-top, 0px)) var(--sp-3)
+    calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  overflow-y: auto;
+}
+.nf-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: min(400px, 100%);
+  padding: var(--sp-5);
+}
+.nf-card .rule {
+  margin: var(--sp-1) 0 var(--sp-2);
+}
+.nf-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-xl) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: var(--lh-display);
+  color: var(--hi);
+}
+.nf-note {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+.nf-btn {
+  align-self: flex-start;
+  text-decoration: none;
+}

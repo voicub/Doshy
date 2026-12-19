@@ -59,7 +59,7 @@ function Item({ n, busy, onDismiss }: { n: Notification; busy: boolean; onDismis
         </time>
       </div>
       <Message text={n.message} />
-      <button className="nt-btn" disabled={busy} onClick={onDismiss}>
+      <button className="btn nt-btn" disabled={busy} onClick={onDismiss}>
         Dismiss
       </button>
     </li>
@@ -91,7 +91,7 @@ export default function NotificationsPanel() {
       {unavailable && loaded && (
         <p className="nt-note" role="status">
           Could not refresh. Showing the last list.{' '}
-          <button className="nt-btn" onClick={() => void useInbox.getState().refresh(true)}>
+          <button className="btn nt-btn" onClick={() => void useInbox.getState().refresh(true)}>
             Try again
           </button>
         </p>
@@ -117,18 +117,18 @@ export default function NotificationsPanel() {
                   Dismiss all {notifications.length} in Home Assistant?
                 </span>
                 <button
-                  className="nt-btn danger"
+                  className="btn nt-btn danger"
                   disabled={busy}
                   onClick={() => void run(notifications.map((n) => n.id))}
                 >
                   Yes, dismiss all
                 </button>
-                <button className="nt-btn" disabled={busy} onClick={() => setConfirm(false)}>
+                <button className="btn nt-btn" disabled={busy} onClick={() => setConfirm(false)}>
                   Cancel
                 </button>
               </>
             ) : (
-              <button className="nt-btn" disabled={busy} onClick={() => setConfirm(true)}>
+              <button className="btn nt-btn" disabled={busy} onClick={() => setConfirm(true)}>
                 Dismiss all
               </button>
             )}

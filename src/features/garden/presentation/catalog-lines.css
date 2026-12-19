@@ -1,14 +1,17 @@
 /* The "Roads, paths and fences" fold of the Furniture catalog: pictures that open the Garden lines tool. Compact rules: compactCatalog.css. */
 .cat-lines {
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   background: var(--shade-25);
 }
 .cat-lines > summary {
   cursor: pointer;
   padding: 8px 10px;
-  font: 500 var(--fs-xs)/1.4 var(--mono);
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: calc(0.14em * var(--track-k));
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -17,7 +20,7 @@
   outline-offset: 2px;
 }
 .cat-lines[open] > summary {
-  border-bottom: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .cat-lines .field-note {
   margin: 8px 10px 0;
@@ -32,10 +35,13 @@
   padding-bottom: 10px;
 }
 .cl-name {
-  font: 500 var(--fs-xs)/1 var(--mono);
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: calc(0.12em * var(--track-k));
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .cl-grid {
   display: grid;
@@ -47,14 +53,14 @@
   flex-direction: column;
   gap: 3px;
   padding: 3px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   background: var(--shade-25);
-  color: var(--muted);
+  color: var(--text-dim);
   text-align: center;
   transition:
-    color 0.15s,
-    border-color 0.15s;
+    color var(--dur-2) var(--ease-soft),
+    border-color var(--dur-2) var(--ease-soft);
 }
 .cl-tile:hover {
   color: var(--text);
@@ -71,7 +77,10 @@
   display: grid;
   place-items: center;
   min-height: 20px;
-  font: 500 var(--fs-xs)/1.15 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.15;
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }

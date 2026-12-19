@@ -14,17 +14,20 @@
   align-items: baseline;
   gap: 8px;
   padding: 7px 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--glass);
-  backdrop-filter: blur(var(--blur));
-  font: 500 var(--fs-xs)/1 var(--mono);
+  backdrop-filter: var(--elev-blur);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
   transition:
-    color 0.15s,
-    border-color 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
   --l: 6px;
 }
 .level-chip small {
@@ -43,12 +46,15 @@
 }
 .levels.single {
   gap: 0;
-  font: 500 var(--fs-xs)/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--scene-text);
   background: var(--scene-text-bg);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   padding: 4px 8px;
 }
 @media (pointer: coarse) {

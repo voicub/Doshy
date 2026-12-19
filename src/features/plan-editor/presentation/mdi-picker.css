@@ -5,19 +5,19 @@
 .ip-mdi {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .ip-groups {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--sp-1);
 }
 .ip-groups .eb-chip {
   height: 28px;
-  padding: 0 10px;
+  padding: 0 var(--sp-3);
   text-transform: none;
   letter-spacing: 0.02em;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .ip-recent {
   max-height: none;
@@ -27,8 +27,8 @@
   cursor: default;
 }
 .ip-cell:disabled:hover {
-  color: var(--muted);
-  border-color: var(--accent-line);
+  color: var(--text-dim);
+  border-color: var(--border);
   background: transparent;
 }
 .ip-cell > span:last-child {

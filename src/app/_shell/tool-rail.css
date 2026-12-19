@@ -2,6 +2,7 @@
  * The editing tool rail (tool-rail.tsx) and the flyouts of its groups. Tokens only (docs/design-system.md): buttons are --hit tall (44px on touch), labels --fs-sm (12px), motion --dur-1.
  * Placement: a floating column at the left on the regular layout (below the brand, level with the left drawers, which step aside for it); a full-height column between the top
  * strip and the mode bar on compact landscape (a 7 inch panel keeps 392 of its 480 px for the scene: no strip under it); a strip above the mode bar on a portrait phone.
+ * The tool in force is told by its brass colour and a fine line at its edge, as in the mode bar.
  */
 :root {
   --rail-w: 72px;
@@ -14,7 +15,7 @@
   display: flex;
   gap: 2px;
   padding: var(--sp-1);
-  --l: 7px;
+  border-radius: var(--r-lg);
 }
 .app .tool-rail.column {
   flex-direction: column;
@@ -41,11 +42,11 @@
   padding: var(--sp-1);
   border-radius: var(--r-md);
   color: var(--text-2);
-  font: 500 var(--fs-sm) / 1 var(--sans);
+  font: 500 var(--fs-sm) / 1 var(--font-ui);
   white-space: nowrap;
   transition:
-    color var(--dur-1),
-    background var(--dur-1);
+    color var(--dur-1) var(--ease-soft),
+    background-color var(--dur-1) var(--ease-soft);
 }
 .tr-btn:hover:not(:disabled) {
   color: var(--text);
@@ -63,10 +64,16 @@
 .tr-btn[aria-pressed='true'],
 .tr-btn[aria-expanded='true'] {
   color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--accent-line),
-    inset 0 -2px 0 var(--accent);
+}
+.tr-btn:is(.on, [aria-pressed='true'], [aria-expanded='true'])::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: var(--icon);
+  margin-top: calc(var(--icon) / -2);
+  background: var(--accent);
 }
 .tr-btn:disabled {
   opacity: 0.35;
@@ -94,7 +101,7 @@
   width: 60%;
   height: 1px;
   margin: var(--sp-1) 0;
-  background: var(--accent-line);
+  background: var(--rule-soft);
 }
 
 /* ---------- the regular layout: a floating column, level with the left drawers ---------- */
@@ -121,7 +128,8 @@ html:not([data-vp='regular']) .app .tool-rail.column {
   padding-left: calc(var(--sp-1) + env(safe-area-inset-left, 0px));
   border-width: 0 1px 0 0;
   border-radius: 0;
-  background: var(--panel);
+  background-color: var(--panel-solid);
+  background-image: var(--paper);
 }
 html:not([data-vp='regular']) .tool-rail.column .tr-btn {
   min-height: var(--hit);
@@ -143,18 +151,26 @@ html:not([data-vp='regular']) .app .tool-rail.strip {
   padding: 0 var(--sp-1);
   border-width: 1px 0 0;
   border-radius: 0;
-  background: var(--panel);
+  background-color: var(--panel-solid);
+  background-image: var(--paper);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, black calc(100% - 20px), transparent);
+  mask-image: linear-gradient(90deg, black calc(100% - 20px), transparent);
 }
 .tool-rail.strip .tr-btn {
   min-width: 60px;
   min-height: 0;
   height: 100%;
+}
+.tool-rail.strip .tr-btn:is(.on, [aria-pressed='true'], [aria-expanded='true'])::after {
+  left: 50%;
+  top: 0;
+  width: var(--icon);
+  height: 2px;
+  margin: 0 0 0 calc(var(--icon) / -2);
 }
 .tool-rail.strip .tr-sep {
   width: 1px;
@@ -190,7 +206,7 @@ html:not([data-vp='regular'])
 }
 
 /* ---------- the flyout ---------- */
-.tr-flyout {
+.tr-flyout.hud {
   position: absolute;
   z-index: var(--z-card);
   display: flex;
@@ -199,15 +215,16 @@ html:not([data-vp='regular'])
   max-height: calc(100% - 2 * var(--sp-2));
   padding: var(--sp-1);
   overflow-y: auto;
-  background: var(--panel-solid);
+  border-radius: var(--r-lg);
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   box-shadow: var(--elev-2);
-  animation: rise var(--dur-2) var(--ease-out);
-  --l: 7px;
+  animation: soft-rise var(--dur-2) var(--ease-out);
 }
 .tr-section + .tr-section {
   margin-top: var(--sp-1);
   padding-top: var(--sp-1);
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--rule-soft);
 }
 .tr-row {
   display: flex;
@@ -218,7 +235,7 @@ html:not([data-vp='regular'])
   padding: 0 var(--sp-3);
   border-radius: var(--r-sm);
   color: var(--text);
-  font: 400 var(--fs-md) / var(--lh-tight) var(--sans);
+  font: 400 var(--fs-md) / var(--lh-tight) var(--font-ui);
   text-align: left;
 }
 .tr-row:hover:not(:disabled) {
@@ -238,8 +255,8 @@ html:not([data-vp='regular'])
 .tr-key {
   margin-left: auto;
   padding-left: var(--sp-3);
-  color: var(--muted);
-  font: 500 var(--fs-xs) / 1 var(--mono);
+  color: var(--text-dim);
+  font: 500 var(--fs-xs) / 1 var(--font-data);
 }
 @media (pointer: coarse) {
   .tr-key {

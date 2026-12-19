@@ -1,34 +1,46 @@
 /* The guest page (/view/<token>): PIN prompt, "link does not work" card and the HUD over the shared 3D home (GuestViewer, GuestScene, GuestPin), and the link manager
-   in the Share dialog (GuestLinks). Classes are `guest-*`: class names are global. */
+   in the Share dialog (GuestLinks). Classes are `guest-*`: class names are global. The cards are Atelier plates with registration ticks (the one plate that is the subject of the screen). */
 
 .guest-shell {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
-    calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--sp-3) + env(safe-area-inset-top, 0px)) var(--sp-3)
+    calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
   overflow-y: auto;
 }
 .guest-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: min(380px, 100%);
-  padding: 20px 18px;
-  background: rgb(var(--panel-rgb) / 0.97);
+  gap: var(--sp-3);
+  width: min(400px, 100%);
+  padding: var(--sp-5);
+}
+/* the eyebrow over the serif name, with the double rule under it */
+.guest-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.guest-head .rule {
+  margin: var(--sp-1) 0 0;
 }
 .guest-title {
   margin: 0;
-  font: 500 17px/1.25 var(--sans);
-  letter-spacing: -0.01em;
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-xl) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: var(--lh-display);
+  color: var(--hi);
 }
 .guest-note {
   margin: 0;
-  font: 400 12px/1.5 var(--mono);
-  letter-spacing: 0.03em;
-  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  color: var(--text-2);
 }
 .guest-msg {
   min-height: 1.4em;
@@ -37,14 +49,18 @@
 }
 .guest-wait {
   margin: 0;
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--muted);
 }
 .guest-card .field input {
-  min-height: 40px;
-  font-size: 16px;
+  min-height: max(var(--hit), calc(var(--sp-5) + var(--sp-4)));
+  font-family: var(--font-data);
+  font-size: var(--fs-lg);
   letter-spacing: 0.3em;
 }
 .guest-card .btn {
@@ -58,15 +74,18 @@
   left: calc(20px + env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-3);
   max-width: calc(100vw - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-  padding: 8px 12px;
+  padding: var(--sp-2) var(--sp-3);
   --l: 6px;
 }
 .guest-brand {
   flex: none;
-  font: 600 11px/1 var(--mono);
-  letter-spacing: 0.2em;
+  font-family: var(--font-brand);
+  font-size: var(--fs-brand);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tracking-brand);
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -76,20 +95,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 14px/1.2 var(--sans);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.2;
 }
 .guest-tag {
   flex: none;
-  padding: 3px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 9.5px/1 var(--mono);
-  letter-spacing: 0.14em;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--muted);
 }
 .guest-live {
-  color: var(--ok);
+  color: var(--ok-text);
   border-color: currentColor;
 }
 
@@ -99,9 +124,9 @@
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   display: flex;
-  gap: 4px;
+  gap: var(--sp-1);
   max-width: calc(100vw - 24px);
-  padding: 4px;
+  padding: var(--sp-1);
   overflow-x: auto;
   scrollbar-width: none;
   --l: 6px;
@@ -109,34 +134,37 @@
 .guest-rooms::-webkit-scrollbar {
   display: none;
 }
+/* the chosen room is told by a fine brass underline, not a filled block */
 .guest-room {
   flex: none;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: var(--r);
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.12em;
+  height: var(--hit);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--muted);
+  box-shadow: inset 0 -2px 0 transparent;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    box-shadow var(--dur-1) var(--ease-soft);
 }
 .guest-room:hover {
   color: var(--text);
-  border-color: var(--accent-line);
 }
 .guest-room[aria-pressed='true'] {
   color: var(--accent);
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  box-shadow: inset 0 -1px 0 var(--accent);
 }
 .guest-room:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 .guest-app .levelview {
   bottom: calc(70px + env(safe-area-inset-bottom, 0px));
@@ -145,42 +173,45 @@
 @media (max-width: 900px) {
   .guest-bar {
     left: calc(8px + env(safe-area-inset-left, 0px));
-    gap: 8px;
-    padding: 6px 10px;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
   }
   .guest-app .levels {
     top: calc(var(--top) + 44px);
     left: calc(8px + env(safe-area-inset-left, 0px));
   }
 }
-@media (pointer: coarse) {
-  .guest-room {
-    min-height: var(--touch);
+
+/* a phone: the plan's name keeps a line of its own beside the wordmark, and the tags and the Walk button go on the next one */
+@media (max-width: 640px) {
+  .guest-bar {
+    flex-wrap: wrap;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .guest-room {
-    transition: none;
+  .guest-name {
+    flex: 1 1 8em;
+  }
+  .guest-app .levels {
+    top: calc(var(--top) + 88px);
   }
 }
 
-/* the link manager (Share > Share a read-only link) */
+/* the link manager (Share > Share a read-only link): ruled rows, not cards */
 .guest-links {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .guest-link {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: rgb(var(--fg-rgb) / 0.015);
+  gap: var(--sp-1);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.guest-link:first-child {
+  border-top: 1px solid var(--rule-soft);
 }
 .guest-link[data-expired='true'] {
   opacity: 0.6;
@@ -188,7 +219,7 @@
 .guest-link-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .guest-link-head b {
   flex: 1;
@@ -196,51 +227,63 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 13px/1.2 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.2;
 }
 .guest-link small {
-  font: 400 11px/1.4 var(--mono);
-  letter-spacing: 0.03em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--muted);
 }
+/* a new link, shown once: a brass edge on the left, like a notice */
 .guest-fresh {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--accent);
-  border-radius: var(--r);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: var(--hairline);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm);
   background: var(--accent-soft);
 }
 .guest-fresh input {
   width: 100%;
   min-width: 0;
-  padding: 8px 9px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  padding: var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   background: var(--shade-35);
-  font: 400 11.5px/1.2 var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
   color: var(--text);
 }
 .guest-warn {
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
-  font: 400 11px/1.5 var(--mono);
-  letter-spacing: 0.02em;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--hairline);
+  border-left: 2px solid var(--err);
+  border-radius: var(--r-sm);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--err-text);
 }
 .guest-form {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .guest-check {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font: 400 12px/1.4 var(--sans);
+  gap: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 .guest-check input {
   margin-top: 2px;
@@ -250,10 +293,12 @@
 }
 .guest-form select {
   background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  padding: 8px 9px;
-  font: 400 12px/1.2 var(--mono);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.2;
   color: var(--text);
 }
 @media (pointer: coarse), (max-width: 900px) {

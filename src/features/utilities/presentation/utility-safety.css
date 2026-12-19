@@ -5,7 +5,10 @@
   align-items: center;
   gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-1) var(--sp-3);
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-body);
   color: var(--text);
 }
 .utility-alert-step > span {
@@ -18,18 +21,25 @@
   overflow: auto;
   margin: auto;
   padding: 20px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   color: var(--text);
   background: rgb(var(--panel-rgb));
-  font: 400 14px/1.5 var(--mono);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.5;
 }
 .utility-dialog::backdrop {
   background: rgb(var(--scrim-rgb) / 0.7);
 }
 .utility-dialog h2 {
   margin: 0 0 14px;
-  font-size: 18px;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-xl) * var(--title-k));
+  font-weight: var(--fw-state-title);
 }
 .utility-dialog p {
   margin: 12px 0;
@@ -43,8 +53,8 @@
   color: var(--text);
 }
 .utility-model-note {
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
 }
 .utility-valve-list {
   margin: 14px 0;
@@ -58,7 +68,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .utility-valve-list li > span {
   display: grid;
@@ -66,10 +76,11 @@
   overflow-wrap: anywhere;
 }
 .utility-valve-list small {
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .utility-valve-list li > b {
-  font-size: 12px;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
 }
 .utility-dialog-actions {
   display: flex;
@@ -81,11 +92,12 @@
 .utility-dialog-actions button {
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   color: var(--text);
   background: var(--accent-soft);
-  font: inherit;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 .utility-dialog-actions button:disabled {

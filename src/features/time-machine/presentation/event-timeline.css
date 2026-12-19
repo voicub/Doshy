@@ -14,11 +14,14 @@
   flex: 1 1 140px;
   min-height: var(--hit);
   padding: 0 var(--sp-2);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  background: transparent;
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--sunken);
   color: var(--text);
-  font: 500 var(--fs-sm) / var(--lh-tight) var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-tight);
 }
 .ev-chips {
   display: flex;
@@ -28,22 +31,14 @@
 .ev-chip {
   min-height: var(--hit);
   padding: 0 var(--sp-3);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--text-2);
-  font: 500 var(--fs-sm) / var(--lh-tight) var(--sans);
   cursor: pointer;
-}
-.ev-chip[aria-pressed='true'] {
-  color: var(--text);
-  border-color: var(--accent);
-  background: rgb(var(--accent-hi-rgb) / 0.12);
 }
 .ev-msg,
 .ev-foot {
   margin: 0;
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   color: var(--text-2);
 }
 
@@ -72,7 +67,10 @@
   background: none;
   border: 0;
   color: var(--text);
-  font: 500 var(--fs-xs) / 1.6 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.6;
   text-align: left;
   cursor: pointer;
 }
@@ -82,7 +80,7 @@
   cursor: pointer;
 }
 .ev-axis {
-  stroke: rgb(var(--dim-rgb) / 0.5);
+  stroke: var(--rule);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -90,7 +88,7 @@
   fill: var(--accent);
 }
 [data-g='doors'] {
-  --ev: var(--lg-ffb066);
+  --ev: var(--data);
 }
 [data-g='motion'] {
   --ev: var(--accent);
@@ -99,10 +97,10 @@
   --ev: var(--ok);
 }
 [data-g='heating'] {
-  --ev: var(--err-text);
+  --ev: var(--warn);
 }
 [data-g='alerts'] {
-  --ev: var(--err-text);
+  --ev: var(--bad);
 }
 .ev-lane-track rect[data-g] {
   fill: var(--ev);
@@ -121,7 +119,8 @@
   padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-2);
   background: none;
   border: 0;
-  border-left: 3px solid var(--ev, var(--dim));
+  border-bottom: 1px solid var(--rule-soft);
+  box-shadow: inset 2px 0 0 var(--ev, var(--dim));
   color: var(--text);
   text-align: left;
   cursor: pointer;
@@ -131,14 +130,19 @@
   background: rgb(var(--accent-hi-rgb) / 0.08);
 }
 .ev-when {
-  font: 500 var(--fs-xs) / var(--lh-body) var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-body);
   color: var(--text-2);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .ev-text {
   display: flex;
   flex-direction: column;
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 .ev-text small {
   color: var(--text-2);

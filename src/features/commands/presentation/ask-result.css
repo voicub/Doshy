@@ -11,29 +11,33 @@
 }
 .cbx-help {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .cbx-said {
   margin: 0;
-  font-size: 16px;
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
   line-height: 1.35;
   color: var(--text);
   user-select: text;
 }
 .cbx-list {
   margin: 0;
-  font: 400 11px/1.5 var(--mono);
-  letter-spacing: 0.03em;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: calc(0.03em * var(--track-k));
+  color: var(--text-dim);
   overflow-wrap: anywhere;
 }
 .cbx-no {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
-  color: var(--err-text);
+  color: var(--bad-text);
 }
 .cbx-actions {
   display: flex;
@@ -41,19 +45,22 @@
   gap: 12px;
 }
 .cbx-key {
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.14em;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: calc(0.14em * var(--track-k));
+  color: var(--text-dim);
 }
 .cbx-ex {
   height: 28px;
   padding: 0 10px;
   text-transform: none;
   letter-spacing: 0.02em;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .cbx-mic.on {
-  color: var(--err-text);
+  color: var(--bad-text);
   background: rgb(var(--bad-rgb) / 0.12);
 }
 html:not([data-vp='regular']) :is(.cbx button, .cbx-mic) {
@@ -73,7 +80,7 @@ html:not([data-vp='regular']) :is(.cbx button, .cbx-mic) {
 }
 .cbx[aria-label='Home Assistant Assist'] {
   min-height: 0;
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--rule-soft);
 }
 .cbx[aria-label='Home Assistant Assist'] select {
   max-width: 100%;

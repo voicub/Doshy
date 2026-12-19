@@ -7,8 +7,11 @@
   white-space: nowrap;
 }
 .cs-ha-home {
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: calc(0.12em * var(--track-k));
   text-transform: uppercase;
   color: var(--text-dim);
 }

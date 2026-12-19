@@ -1,5 +1,5 @@
 .adv {
-  z-index: 46;
+  z-index: var(--z-panel);
   width: 400px;
   gap: 12px;
 }
@@ -17,7 +17,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  font: 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
   color: var(--text-dim);
 }
 .adv-none {
@@ -26,7 +28,7 @@
 }
 .adv-notes ul {
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-dim);
 }
 .adv-set {
@@ -44,12 +46,12 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .adv-field :is(input, select) {
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   color: var(--text);
   background: var(--sunken);
   min-width: 0;
@@ -58,40 +60,44 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .adv-check-set {
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 8px 10px;
+  padding: 8px 0;
 }
 .adv-check-set legend {
-  font: 10px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   text-transform: uppercase;
-  padding: 0 4px;
+  letter-spacing: calc(0.1em * var(--track-k));
+  padding: 0 4px 0 0;
 }
 .advisor-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  background: var(--sunken);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.advisor-card:last-child {
+  border-bottom: 0;
 }
 .advisor-card h3 {
   margin: 0;
-  font-size: 14px;
+  font-family: var(--font-title);
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 .advisor-card p,
 .advisor-card details {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 .advisor-card summary {
@@ -108,11 +114,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-md);
   background: var(--sunken);
   color: var(--text);
-  font: 22px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xl);
+  line-height: 1.4;
   text-align: left;
 }
 .adv-today ul {
@@ -132,13 +140,16 @@
 }
 .adv-today h2 {
   margin: 0 0 12px;
-  font: 12px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 400;
   text-transform: uppercase;
+  letter-spacing: calc(0.12em * var(--track-k));
   color: var(--text-dim);
 }
 .adv-today small {
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 html:not([data-vp='regular']) .adv :is(button, select, summary, input),
 html:not([data-vp='regular']) .advisor-card :is(button, summary) {

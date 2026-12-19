@@ -10,7 +10,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--border);
 }
 .lb-pressure .lb-v {
   gap: 8px;
@@ -20,11 +20,11 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--border);
 }
 .pr-card p {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .pr-card .spark {
   max-width: 100%;
@@ -38,9 +38,13 @@
   padding: 0 8px;
   background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 12px/1 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   max-width: 100%;
 }
 @media (pointer: coarse) {

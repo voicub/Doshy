@@ -110,3 +110,9 @@ html[data-vp='regular'] .app .chrome .hud-bottom > .mini {
 html[data-vp='regular'] .app .chrome .hud-bottom > .tl-bar {
   width: min(clamp(460px, calc(100vw - 760px), 720px), 100%);
 }
+
+/* ---------- popovers full of small text are matte plates (Atelier: opaque), so they need no blur behind them ---------- */
+:is(.tools-pop, .scene-pop, .tr-flyout, .compass-pop, .t-menu).hud {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

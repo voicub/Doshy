@@ -3,7 +3,7 @@ import { FilmSlateIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
 import HudPanel from '@/core/components/ui/hud-panel';
-import MonoLabel from '@/core/components/ui/mono-label';
+import Eyebrow from '@/core/components/ui/eyebrow';
 import Segmented from '@/core/components/ui/segmented';
 import { useVp } from '@/core/hooks/use-vp';
 import useFocusTrap from '@/core/hooks/use-focus-trap';
@@ -130,13 +130,16 @@ function ScenePop({ close }: { close: () => void }) {
   return (
     <aside
       ref={root}
-      className="scene-pop scene-sheet hud brackets"
+      className="scene-pop scene-sheet hud"
       role="dialog"
       aria-label="Scene and sky"
       tabIndex={-1}
     >
       <header className="csheet-head">
-        <MonoLabel>Scene and sky</MonoLabel>
+        <div className="csheet-title">
+          <Eyebrow>View</Eyebrow>
+          <span className="csheet-name">Scene and sky</span>
+        </div>
         <button
           type="button"
           className="icon-btn csheet-close"

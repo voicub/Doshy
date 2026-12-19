@@ -44,11 +44,13 @@
   margin: 0;
   padding: 14px 10px;
   text-align: center;
-  font: 400 11px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
   letter-spacing: 0.04em;
-  color: var(--muted);
-  border: 1px dashed var(--accent-line);
-  border-radius: var(--r);
+  color: var(--text-dim);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-sm);
 }
 .mp-note {
   padding: 6px;
@@ -57,10 +59,12 @@
 .mp-err {
   margin: 0;
   padding: 8px 10px;
-  font: 400 11px/1.5 var(--mono);
-  color: var(--err-text);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--bad-text);
   border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
 }
 
 .mp-card {
@@ -68,13 +72,14 @@
   flex-direction: column;
   gap: 10px;
   padding: 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-25);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  box-shadow: var(--hl);
 }
 .mp-card[data-state='playing'],
 .mp-card[data-state='buffering'] {
-  border-color: rgb(var(--line-rgb) / 0.4);
+  border-color: var(--border-strong);
 }
 .mp-top {
   display: flex;
@@ -89,14 +94,19 @@
   gap: 3px;
 }
 .mp-title {
-  font: 500 15px/1.25 var(--sans);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: 500;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mp-by {
-  font: 400 12px/1.3 var(--sans);
-  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text-dim);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -106,10 +116,10 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   background: var(--bg);
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .mp-art img {
   width: 100%;
@@ -124,13 +134,13 @@
   flex: none;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
   color: var(--text);
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .mp-btn.small {
   width: 32px;
@@ -168,10 +178,13 @@
 .mp-time {
   flex: none;
   min-width: 34px;
-  font: 500 10.5px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.04em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .mp-time:last-child {
   text-align: right;
@@ -180,14 +193,14 @@
   position: relative;
   flex: 1;
   height: 4px;
-  border-radius: 2px;
-  background: rgb(var(--dim-rgb) / 0.3);
+  border-radius: var(--r-pill);
+  background: var(--rule);
   touch-action: pan-y;
 } /* scrubs sideways; a swipe up or down over its 32px strip scrolls the panel (the browser then cancels the scrub: MediaBits resets on pointercancel) */
 .mp-bar i {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--r-pill);
   background: var(--accent);
 }
 .mp-bar.seek {
@@ -211,9 +224,12 @@
   flex: none;
   min-width: 36px;
   text-align: right;
-  font: 500 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .mp-selects {
@@ -231,10 +247,12 @@
   width: 100%;
   min-width: 0;
   padding: 7px 8px;
-  background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 400 12px/1.2 var(--mono);
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.2;
   color: var(--text);
 }
 .mp-group {
@@ -250,11 +268,14 @@
 .mp-chip {
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 10.5px/1 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .mp-chip:hover {
   color: var(--text);
@@ -269,10 +290,13 @@
 .mp-others summary {
   cursor: pointer;
   padding: 8px 0;
-  font: 500 10.5px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .mp-others summary:hover {
   color: var(--text);
@@ -281,8 +305,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border-top: 1px solid var(--rule-soft);
 }
 .mp-row {
   display: flex;
@@ -290,7 +313,7 @@
   gap: 6px;
   min-height: 44px;
   padding-right: 6px;
-  border-bottom: 1px solid rgb(var(--line-rgb) / 0.07);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .mp-row:last-child {
   border-bottom: 0;
@@ -311,15 +334,17 @@
   background: var(--accent-soft);
 }
 .mp-rowname {
-  font-size: 13px;
+  font-size: var(--fs-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mp-rowsub {
-  font: 400 10.5px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
   letter-spacing: 0.04em;
-  color: var(--muted);
+  color: var(--text-dim);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -334,8 +359,8 @@
   gap: 6px;
   width: min(420px, calc(100vw - 16px));
   padding: 6px 8px;
-  background: var(--panel);
-  --l: 7px;
+  background: var(--elev-fill);
+  border-radius: var(--r-lg);
 }
 .mini-main {
   flex: 1;
@@ -355,14 +380,19 @@
   gap: 2px;
 }
 .mini-title {
-  font: 500 13px/1.2 var(--sans);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mini-by {
-  font: 400 11px/1.2 var(--sans);
-  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: var(--text-dim);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -373,7 +403,8 @@
   bottom: calc(100% + 6px);
   width: 240px;
   padding: 8px 10px;
-  background: rgb(var(--panel-rgb) / 0.96);
+  background: var(--sheet-fill);
+  border-radius: var(--r-md);
 }
 .mini-err {
   position: absolute;
@@ -381,11 +412,13 @@
   right: 0;
   bottom: calc(100% + 4px);
   padding: 4px 8px;
-  font: 400 11px/1.3 var(--mono);
-  color: var(--err-text);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--bad-text);
   background: var(--panel-solid);
   border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
 }
 .mini-prog {
   position: absolute;
@@ -393,6 +426,7 @@
   bottom: 0;
   height: 2px;
   background: var(--accent);
+  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -434,7 +468,7 @@
   }
   .mp-selects select {
     min-height: var(--touch);
-    font-size: 16px;
+    font-size: var(--fs-lg);
   }
   .mp-bar {
     height: 6px;

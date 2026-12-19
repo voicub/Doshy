@@ -1,8 +1,9 @@
 {
-  "fontSizePx": 330,
-  "fontShorthandPx": 607,
+  "fontSizePx": 51,
+  "fontShorthandPx": 177,
   "radiusValues": 22,
-  "radiusPx": 161,
-  "zIndexNumeric": 93,
-  "hexLiterals": 76
+  "radiusPx": 119,
+  "zIndexNumeric": 75,
+  "hexLiterals": 48,
+  "monoToken": 0
 }

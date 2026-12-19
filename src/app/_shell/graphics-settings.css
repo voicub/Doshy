@@ -1,4 +1,4 @@
-/* The Graphics section of Settings (graphics-settings.tsx). Colours and radii come from the HUD tokens in globals.css. */
+/* The Graphics section of Settings (graphics-settings.tsx): the quality tiers as ruled options, the chosen one marked by a brass edge. Tokens only. */
 .gp {
   display: flex;
   flex-direction: column;
@@ -10,7 +10,7 @@
 .gp-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
   margin: 0;
   padding: 0;
   border: 0;
@@ -32,17 +32,20 @@
   clip-path: none;
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 8px;
-  font: 600 var(--fs-xs)/1.3 var(--mono);
-  letter-spacing: 0.14em;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--text);
+  color: var(--text-dim);
 }
 .gp-legend-vis small {
-  font: 500 var(--fs-xs)/1.3 var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
   text-transform: none;
 }
 .gp-row {
@@ -86,14 +89,13 @@
 .gp-box {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-25);
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border: var(--hairline);
+  border-radius: var(--r-md);
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .gp-opt:hover .gp-box {
   border-color: var(--border-strong);
@@ -110,28 +112,37 @@
 .gp-name {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  font: 600 var(--fs-xs)/1.3 var(--mono);
-  letter-spacing: 0.14em;
+  gap: var(--sp-3);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--text);
 }
 .gp-name small {
-  font: 500 var(--fs-xs)/1.3 var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-dim);
 }
 .gp-opt input:checked + .gp-box .gp-name {
   color: var(--accent);
 }
 .gp-about {
-  font: 400 var(--fs-sm)/1.45 var(--sans);
-  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-2);
 }
 .gp-cost {
-  font: 500 var(--fs-xs)/1.4 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-dim);
 }
 @media (pointer: coarse) {
   .gp-box {
@@ -140,7 +151,7 @@
   }
 }
 .gp-device {
-  padding: 8px 10px;
+  padding: var(--sp-2) var(--sp-3);
   border-left: 2px solid var(--accent);
   background: var(--accent-soft);
 }
@@ -149,8 +160,8 @@
   font-weight: 600;
 }
 .gp-gpu {
-  padding: 6px 10px;
-  border-left: 2px solid var(--accent-line);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 2px solid var(--border);
 }
 .gp-gpu strong {
   font-weight: 600;

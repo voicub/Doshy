@@ -12,12 +12,12 @@ test('the performance tier: auto follows reduced motion and low power, eco and f
   expect(perfTier('full', { ...dark, reducedMotion: true })).toBe('high');
 });
 
-test('a card with no look is Aurora; the css carries the variables a card reads', () => {
+test('a card with no look is Atelier; the css carries the variables a card reads', () => {
   const l = cardLook({}, dark);
-  expect(l.look.preset).toBe('aurora');
+  expect(l.look.preset).toBe('atelier');
   for (const v of ['--ml-accent', '--ml-accent-rgb', '--ml-text', '--ml-bg1', '--ml-radius', '--ml-card-a', '--ml-glow', '--ml-font']) expect(l.css).toContain(v);
   expect(l.attrs['data-dc-anim']).toBe('1');
-  expect(l.attrs['data-ml-card']).toBe('glass');
+  expect(l.attrs['data-ml-card']).toBe('solid');
 });
 
 test('eco and reduced motion switch the animation flag off and blur off', () => {
@@ -34,9 +34,15 @@ test('a preset, sparse overrides and bad values', () => {
   expect(l.look.card.blur).toBeLessThanOrEqual(40);
 });
 
+test('Atelier is the default of a card that sets only a card style, and a global default without a preset', () => {
+  expect(cardLook({ look: { card: { style: 'outline' } } }, dark).look.preset).toBe('atelier');
+  expect(cardLook({}, dark, { card: { style: 'outline' } }).look.preset).toBe('atelier');
+  expect(cardLook({}, dark, { preset: 'aurora' }).look.preset).toBe('aurora');
+});
+
 test('light themes adapt the presets that can adapt; forced theme beats Home Assistant', () => {
-  const aurora = cardLook({}, { dark: false, reducedMotion: false });
-  expect(aurora.attrs['data-ml-scheme']).toBe('light');
+  const atelier = cardLook({}, { dark: false, reducedMotion: false });
+  expect(atelier.attrs['data-ml-scheme']).toBe('light');
   expect(cardLook({ theme: 'dark' }, { dark: false, reducedMotion: false }).attrs['data-ml-scheme']).toBe('dark');
   expect(cardLook({ theme: 'light' }, dark).attrs['data-ml-scheme']).toBe('light');
 });

@@ -20,12 +20,17 @@
   margin: 4px 0 0;
 }
 .tw-number {
-  font: 600 34px/1 var(--mono);
+  font-family: var(--font-numeral);
+  font-size: calc(var(--fs-2xl) * var(--numeral-k));
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   min-width: 78px;
   color: var(--text);
 }
 .tw-number small {
-  font-size: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   margin-left: 2px;
 }
@@ -56,26 +61,28 @@
 .tw-part-head {
   display: flex;
   justify-content: space-between;
-  font: 11px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text-2);
 }
 .tw-part small,
 .tw-room,
 .tw-dim {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .tw-bar {
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  border-radius: var(--r-sm);
   background: var(--sunken);
-  border: 1px solid var(--border);
+  border: 1px solid var(--rule-soft);
   overflow: hidden;
 }
 .tw-bar i {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--data);
   transform-origin: left;
 }
 .tw-bar-row,
@@ -91,43 +98,39 @@
   position: sticky;
   bottom: 0;
   padding: 8px 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule);
   background: var(--panel-solid);
 }
 .tw-apply p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   flex: 1 1 200px;
-}
-.tw-primary {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 .tw-clear,
 .tw-note {
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid var(--ok-text);
-  border-radius: var(--r);
+  padding: 6px 0 6px 10px;
+  border-left: 2px solid var(--ok-text);
   color: var(--ok-text);
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 .tw-note {
-  border-color: var(--border);
+  border-left-color: var(--border-strong);
   color: var(--text);
 }
 .tw-group {
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  padding: 8px 10px;
+  border-top: 1px solid var(--rule-soft);
+  padding: 6px 0;
 }
 .tw-group > summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--fs-md);
   min-height: 28px;
 }
 .tw-count {
-  font: 10px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text-dim);
   margin-left: 6px;
 }
@@ -138,11 +141,9 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-left-width: 3px;
-  border-radius: var(--r);
-  background: var(--sunken);
+  padding: 8px 0 8px 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--border-strong);
 }
 .tw-card[data-severity='problem'] {
   border-left-color: var(--bad-text);
@@ -159,17 +160,19 @@
   align-items: baseline;
 }
 .tw-card strong {
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 .tw-card p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--text-2);
 }
 .tw-sev {
-  font: 10px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-dim);
   flex: none;
@@ -184,35 +187,47 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   flex: 1 1 180px;
 }
 .tw-ignore input,
 .tw-rows select {
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   color: var(--text);
   background: var(--sunken);
 }
 .tw-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 4px 0 6px;
-  font: 11px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text-2);
+}
+.tw-h::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule-soft);
 }
 .tw-rows label:not(.tw-check) {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 .tw-check {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--fs-md);
   min-height: 28px;
 }
 html:not([data-vp='regular']) .tw :is(button, select, summary, input:not([type='checkbox'])) {

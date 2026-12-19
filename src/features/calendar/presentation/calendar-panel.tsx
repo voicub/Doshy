@@ -164,7 +164,7 @@ export default function CalendarPanel() {
           onDone={() => setAdding(false)}
         />
       ) : (
-        <button type="button" className="cal-add" onClick={() => setAdding(true)}>
+        <button type="button" className="btn cal-add" onClick={() => setAdding(true)}>
           <PlusIcon size={14} /> Add event
         </button>
       )}

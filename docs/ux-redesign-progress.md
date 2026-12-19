@@ -347,3 +347,25 @@ Rows 4, 6, 7 and 8 are one tap above the proposal. Pinning Graphics or Display i
 ### What was not verified
 
 Real touch hardware, a real Pi, a real GPU, real Home Assistant data, screen reader output, the half detent by a real drag, Amber, Graphite and Blueprint beyond Live and Tools, and `npm run check:bundle` on the final tree with phase 7 (the build of HEAD was measured). Mobile dashboards (phase 8) were skipped by the owner's choice.
+
+## Refinement (visual direction phase B: PolishVerify)
+
+Method: production builds of `4a86890` (before) and of the phase B working tree (after) in git worktrees under /tmp, a `VACUUM INTO` copy of the owner's database, a fake Home Assistant (`scripts/perf/fake-ha.mjs` plus the in-page state fixture, writes and `service`, `toggle`, `scene`, `automation`, `assist` blocked), headless Chrome 150 with software GL and a coarse pointer emulated for the touch sizes. Viewports 390x844, 800x480, 1024x600, 1366x768, 1920x1080, each capture checked against the viewport size. A scratch harness (not committed) drew the shots and ran an in-page probe (text under 11 px, touch targets under 44 px, text contrast over solid backgrounds, fonts in use).
+
+| Metric | Before (`4a86890`) | After | How measured |
+|---|---|---|---|
+| Static CSS raw / gzip | 589,583 / 158,736 | 640,456 / 166,001 (+8.6 % / +4.6 %) | `check-bundle` and gzip -9 of each file; budget raised to 656,500 ([performance-load.md](performance-load.md)) |
+| CSS on the wire, cold, 800x480 | 88,180 | 92,567 | `load-bench`, 2 runs |
+| Font bytes, cold | 192,818 | 192,818 | no new file |
+| First load JS raw / gzip | 2,221,879 / 711,721 | 2,229,872 / 715,172 | `check-bundle` |
+| First contentful paint (cold) / layout shift | 84 ms / 0.024 | 116 ms / 0.0235 | `load-bench`, 2 runs; times are noise on this loaded machine (the builds weigh the same), the layout shift is stable |
+| Idle commits per second, Eco | 2.0, 2.0 | 2.0, 2.0 | `runtime-bench` idle, alternating |
+| Draw calls per frame, Eco | 1440, 1448 | 1438, 1392 | same |
+| CSS ratchet (font-size px / font shorthand px / radius px / z-index / hex / `--mono`) | 330 / 607 / 161 / 93 / 76 / about 460 | 51 / 177 / 119 / 75 / 48 / 0 | `check-css.mjs` |
+| Text under 11 px, Live and Tools, 8 themes x 5 sizes (80 captures) | `.sfx-val` 10.5 px at 800 and up | 0 | in-page probe |
+| Contrast failures over solid backgrounds, same 80 captures | `.ppl-tag` 2.0 on the light themes | 0 after the fix | in-page probe |
+| `npm run check` | green | green (typecheck, lint, 9 suites, 123.9 s unit tests) | run once on the tree before the last verification fixes |
+
+Contrast: the token colours are unchanged by phase B; `test/app/theme-tokens.test.ts` (all eight themes, three status palettes) passes, and the phase A table in [visual-direction.md](visual-direction.md) stands (Atelier text 13.6:1, accent 8.7:1, status text 7.2 to 8.5:1; Atelier Light text 13.0:1, accent 5.9:1, status text 4.9 to 6.0:1).
+
+Defects found and fixed here: Eco did not remove the palette scrim blur (compiled prefix, high); the palette lost a command's name on a phone when the hint was long (high); the phone compact strip squeezed the outside and inside readings to 18 px (medium); "Furniture" was cut in the phone bar (medium); the people tag was 2.0:1 on the light themes (medium); theme picker labels at 10.5 px (low). Found and left: the notices chip over the walk minimap on a phone, a cut "Humidity" column label in Statistics at 390 px, the in-scene device rings (32 px, padded hit area) and the plan's device pins (28 px) under 44 px on touch, disabled buttons below 4.5:1 (exempt). Not captured: Statistics charts with data, the Lovelace cards in a browser, real hardware.

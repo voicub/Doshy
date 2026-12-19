@@ -61,6 +61,17 @@ describe('Notice', () => {
     for (const s of ['info', 'success', 'warning', 'critical'] as const)
       expect(html(createElement(Notice, { severity: s, title: 't' }))).toContain('<svg');
   });
+
+  it('names the severity in words on a row, and not on a banner', () => {
+    const words = { info: 'Notice', success: 'Done', warning: 'Warning', critical: 'Critical' };
+    for (const [s, w] of Object.entries(words))
+      expect(
+        html(createElement(Notice, { severity: s as keyof typeof words, title: 't' })),
+      ).toContain(`<span class="notice-kind">${w}</span>`);
+    expect(html(createElement(Notice, { title: 't', layout: 'banner' }))).not.toContain(
+      'notice-kind',
+    );
+  });
 });
 
 describe('Banner', () => {

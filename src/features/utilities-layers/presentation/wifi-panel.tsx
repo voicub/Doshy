@@ -33,7 +33,7 @@ export default function WifiPanel() {
           <button
             key={b}
             type="button"
-            className="ul-btn"
+            className="btn"
             aria-pressed={band === b}
             onClick={() => useInfraUi.getState().set({ band: b })}
           >
@@ -90,7 +90,7 @@ export default function WifiPanel() {
             ? `${fit.count} reading${fit.count === 1 ? '' : 's'} on ${BAND_LABEL[band]}; add ${MIN_SAMPLES - fit.count > 0 ? MIN_SAMPLES - fit.count : 0} more to calibrate.`
             : `Walk around with your phone and record its signal (at least ${MIN_SAMPLES} readings) to calibrate the estimate.`}
       </p>
-      <button type="button" className="ul-btn" onClick={open}>
+      <button type="button" className="btn" onClick={open}>
         Record signal readings...
       </button>
     </div>

@@ -17,7 +17,7 @@
   align-items: center;
   gap: 10px;
   min-height: 32px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--text);
   cursor: pointer;
 }
@@ -33,8 +33,11 @@
 }
 .wall-more > summary {
   cursor: pointer;
-  font: 500 12px / 1 var(--mono);
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--accent);
 }

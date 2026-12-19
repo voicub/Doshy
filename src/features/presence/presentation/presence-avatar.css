@@ -7,10 +7,17 @@
   margin-bottom: 4px;
   padding: 0 4px;
   border: 1px solid var(--pc);
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   background: rgb(var(--panel-rgb) / calc(0.82 * var(--panel-k)));
-  color: var(--pc);
-  font: 600 11px/1 var(--mono, 'Geist Mono', monospace);
+  color: color-mix(
+    in srgb,
+    var(--pc) 55%,
+    var(--text)
+  ); /* the person's colour can be a pale grey: the text leans to the theme ink so it reads on any panel */
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;

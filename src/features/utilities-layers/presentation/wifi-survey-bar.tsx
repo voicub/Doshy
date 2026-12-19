@@ -38,7 +38,7 @@ export default function WifiSurveyBar() {
           {BANDS.map((b) => (
             <button
               key={b}
-              className="ul-btn"
+              className="btn"
               aria-pressed={band === b}
               onClick={() => set({ band: b, sample: null })}
             >
@@ -50,7 +50,7 @@ export default function WifiSurveyBar() {
           <span>Signal now: {dbm} dBm (type it without the minus)</span>
           <span className="ul-seg">
             <button
-              className="ul-btn"
+              className="btn"
               aria-label="Weaker by 1"
               onClick={() => set({ dbm: clampDbm(dbm - 1) })}
             >
@@ -66,7 +66,7 @@ export default function WifiSurveyBar() {
               onChange={(e) => set({ dbm: clampDbm(-Math.abs(Number(e.target.value) || 0)) })}
             />
             <button
-              className="ul-btn"
+              className="btn"
               aria-label="Stronger by 1"
               onClick={() => set({ dbm: clampDbm(dbm + 1) })}
             >

@@ -1,5 +1,5 @@
 'use client';
-import { StarIcon } from '@phosphor-icons/react';
+import { DiamondIcon } from '@phosphor-icons/react';
 import { runTool } from '@/features/tools/application/run-tool.utils';
 import type { ToolDef } from '@/features/tools/application/tool.model';
 import { useToolHost } from './tool-shell.context';
@@ -55,7 +55,7 @@ export function ToolTile({
       <span className="ts-label">{tool.label}</span>
       {badge > 0 && <span className="ts-badge">{badge}</span>}
       {tool.hotkey && <kbd className="ts-key">{tool.hotkey}</kbd>}
-      {pinned && <StarIcon className="ts-star" size={14} weight="fill" aria-hidden />}
+      {pinned && <DiamondIcon className="ts-star" size={10} weight="fill" aria-hidden />}
     </button>
   );
 }

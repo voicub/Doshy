@@ -7,18 +7,18 @@
   align-items: center;
   gap: 7px;
   padding: 3px 9px 3px 4px;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   border: 1px solid color-mix(in srgb, var(--sc) 60%, transparent);
   background: rgb(var(--panel-rgb) / calc(0.72 * var(--panel-k)));
   color: var(--lg-dfe9ef);
   text-align: left;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(4px);
+  backdrop-filter: var(--elev-blur);
   transition:
-    border-color 0.35s,
-    box-shadow 0.35s,
-    color 0.35s;
+    border-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    color var(--dur-1) var(--ease-soft);
 }
 .wfx::after {
   content: '';
@@ -66,7 +66,7 @@
   stroke: var(--sc);
   stroke-width: 2.4;
   stroke-linecap: butt;
-  transition: stroke-dasharray 0.6s;
+  transition: stroke-dasharray var(--dur-1) var(--ease-soft);
 }
 .wfx-text {
   display: flex;
@@ -74,13 +74,21 @@
   gap: 3px;
 }
 .wfx-text b {
-  font: 600 10.5px/1 var(--mono, 'Geist Mono', monospace);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--hi);
 }
 .wfx-text small {
-  font: 500 9.5px/1 var(--mono, 'Geist Mono', monospace);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   color: color-mix(in srgb, var(--sc) 75%, var(--lg-dfe9ef));
 }
@@ -92,7 +100,7 @@
 }
 .wfx.attention {
   border-color: var(--sc);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--sc) 45%, transparent);
+  box-shadow: 0 0 0 1px var(--sc);
 }
 .wfx-wrench {
   position: absolute;
@@ -115,10 +123,10 @@
 @keyframes wfx-pulse {
   0%,
   100% {
-    box-shadow: 0 0 4px color-mix(in srgb, var(--sc) 30%, transparent);
+    box-shadow: 0 0 0 1px transparent;
   }
   50% {
-    box-shadow: 0 0 16px 2px color-mix(in srgb, var(--sc) 65%, transparent);
+    box-shadow: 0 0 0 1px var(--sc);
   }
 }
 @media (pointer: coarse) {

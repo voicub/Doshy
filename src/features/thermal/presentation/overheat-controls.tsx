@@ -64,7 +64,7 @@ export default function OverheatControls() {
         </p>
       </PanelState>
       <div className="cl-actions">
-        <button type="button" className="cl-btn" onClick={() => ui.open('overheat')}>
+        <button type="button" className="btn" onClick={() => ui.open('overheat')}>
           All rooms and assumptions
         </button>
       </div>

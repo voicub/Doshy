@@ -16,13 +16,20 @@
   min-width: 0;
 }
 .wc-words b {
-  font: 600 22px/1.1 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -0.01em;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 .wc-words small {
-  font: 500 11px/1.3 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.05em;
   color: var(--muted);
 }
@@ -34,8 +41,8 @@
 .wc-bar {
   position: relative;
   height: 16px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--shade-40);
   overflow: hidden;
 }
@@ -44,13 +51,17 @@
   inset: 0 auto 0 0;
   background: color-mix(in srgb, var(--sc) 55%, transparent);
   border-right: 1px solid var(--sc);
-  transition: width 0.6s var(--ease);
+  transition: width var(--dur-2) var(--ease-out);
 }
 .wc-bar span {
   position: relative;
   display: block;
   padding: 0 6px;
-  font: 600 10px/14px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   text-align: right;
   color: var(--on-solid);
@@ -61,11 +72,15 @@
   grid-template-columns: auto 1fr;
   gap: 6px 12px;
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 .wc-facts dt {
-  font: 500 10px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -82,10 +97,11 @@
   gap: 8px;
   margin: 0;
   padding: 7px 9px;
-  border: 1px solid rgb(var(--warn-rgb) / 0.5);
-  border-radius: var(--r);
+  border: 0;
+  border-left: 2px solid var(--warn);
+  border-radius: 0;
   background: rgb(var(--warn-rgb) / 0.08);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.35;
   color: var(--lg-ffcf6e);
 }
@@ -107,13 +123,14 @@
   flex-direction: column;
   gap: 8px;
   padding: 9px;
-  border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
+  border: 0;
+  border-left: 2px solid var(--bad);
+  border-radius: 0;
   background: rgb(var(--bad-rgb) / 0.07);
 }
 .wc-confirm p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
   color: var(--text);
 }
@@ -126,11 +143,14 @@
   width: 100%;
   height: 34px;
   padding: 0 8px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--shade-40);
   color: var(--text);
-  font: 500 13px/1 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1;
 }
 .wc :is(button, select):focus-visible {
   outline: 2px solid var(--accent);
@@ -146,10 +166,10 @@ html:not([data-vp='regular']) .wc :is(.btn, select) {
   min-height: 44px;
 }
 html:not([data-vp='regular']) .wc-facts {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .wc-words small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* inspector + picker: the WashData link */
@@ -170,14 +190,14 @@ html:not([data-vp='regular']) .wc-words small {
   width: 100%;
   min-height: 40px;
   padding: 4px 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--shade-25);
   color: var(--text);
   text-align: left;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .wd-pick:hover {
   border-color: var(--accent);
@@ -199,19 +219,30 @@ html:not([data-vp='regular']) .wc-words small {
   gap: 3px;
 }
 .wd-pick b {
-  font: 500 13px/1.2 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .wd-pick small {
-  font: 500 10.5px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.04em;
   color: var(--muted);
 }
 .wd-pick em {
   flex: none;
-  font: 500 10.5px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   font-style: normal;
   color: var(--accent);
@@ -221,15 +252,22 @@ html:not([data-vp='regular']) .wc-words small {
   flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: rgb(var(--accent-rgb) / 0.05);
 }
 .wd-line b {
-  font: 600 13px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.3;
 }
 .wd-line small {
-  font: 500 11px/1.3 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.04em;
   color: var(--muted);
 }
@@ -243,9 +281,13 @@ html:not([data-vp='regular']) .wc-words small {
 }
 .wd-chips li {
   padding: 3px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 10px/1 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -261,7 +303,10 @@ html:not([data-vp='regular']) .wc-words small {
   min-height: 28px;
   padding: 0;
   color: var(--text);
-  font: 500 12px/1.2 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
   text-align: left;
 }
 .wd-switch i {
@@ -269,12 +314,12 @@ html:not([data-vp='regular']) .wc-words small {
   flex: none;
   width: 34px;
   height: 18px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--shade-40);
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .wd-switch i::after {
   content: '';
@@ -283,11 +328,11 @@ html:not([data-vp='regular']) .wc-words small {
   left: 2px;
   width: 12px;
   height: 12px;
-  border-radius: 1px;
+  border-radius: var(--r-sm);
   background: var(--muted);
   transition:
-    transform 0.15s var(--ease),
-    background 0.15s;
+    transform var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .wd-switch[aria-checked='true'] i {
   border-color: var(--accent);
@@ -329,9 +374,13 @@ html:not([data-vp='regular']) :is(.wd-pick, .wd-switch) {
   min-height: 28px;
   padding: 0 9px;
   border: 1px solid color-mix(in srgb, var(--sc) 55%, transparent);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   color: var(--text);
-  font: 600 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -356,7 +405,7 @@ html:not([data-vp='regular']) :is(.wd-pick, .wd-switch) {
   inset: -1px;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 10px 0 color-mix(in srgb, var(--sc) 55%, transparent);
+  box-shadow: 0 0 0 1px var(--sc);
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -373,7 +422,7 @@ html:not([data-vp='regular']) :is(.wd-pick, .wd-switch) {
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 @container cs (max-width: 440px) {
   .cstrip .lc span {
@@ -400,5 +449,5 @@ html:not([data-vp='regular']) :is(.wd-pick, .wd-switch) {
 }
 html:not([data-vp='regular']) .lc-row .lc {
   min-height: 44px;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }

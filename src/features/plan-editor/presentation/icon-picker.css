@@ -1,22 +1,24 @@
 .ip-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .ip-now {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   color: var(--accent);
   flex: none;
 }
 .ip-name {
   flex: 1;
   min-width: 0;
-  font: 500 12px/1.3 var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -25,18 +27,20 @@
 .ip-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
 }
 .ip-search {
   width: 100%;
   min-height: 36px;
-  padding: 6px 9px;
-  background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  padding: var(--sp-2) var(--sp-3);
+  background: transparent;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   color: var(--text);
-  font: 400 12px/1.3 var(--mono);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
 }
 .ip-search:focus-visible {
   outline: 2px solid var(--accent);
@@ -45,7 +49,7 @@
 .ip-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
-  gap: 4px;
+  gap: var(--sp-1);
   max-height: 240px;
   overflow-y: auto;
   padding-right: 2px;
@@ -54,23 +58,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--sp-1);
   min-height: 64px;
-  padding: 8px 4px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  color: var(--muted);
-  font: 500 9.5px/1.2 var(--mono);
-  letter-spacing: 0.04em;
+  padding: var(--sp-2) var(--sp-1) var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
   text-align: center;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .ip-cell:hover {
   color: var(--text);
-  border-color: var(--accent);
   background: var(--accent-soft);
 }
 .ip-cell[aria-selected='true'] {

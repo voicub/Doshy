@@ -1,11 +1,13 @@
 /* Camera view and vacuum position options (SecurityOptions) */
 .sec-adv > summary {
   cursor: pointer;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.16em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--muted);
-  padding: 4px 0;
+  color: var(--text-dim);
+  padding: var(--sp-1) 0;
 }
 .sec-adv > summary:hover {
   color: var(--text);
@@ -15,11 +17,11 @@
   outline-offset: 2px;
 }
 .sec-adv[open] > summary {
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-2);
 }
 @media (pointer: coarse) {
   .sec-adv > summary {
-    min-height: 44px;
+    min-height: var(--touch);
     display: flex;
     align-items: center;
   }

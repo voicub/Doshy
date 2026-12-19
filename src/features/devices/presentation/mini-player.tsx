@@ -38,7 +38,7 @@ export default function MiniPlayer() {
   };
   const frac = p.duration > 0 ? Math.min(1, positionAt(p, now) / p.duration) : 0;
   return (
-    <div className="mini hud brackets" role="region" aria-label="Now playing">
+    <div className="mini hud" role="region" aria-label="Now playing">
       <button
         className="mini-main"
         onClick={() => useMediaUi.getState().show(p.id)}

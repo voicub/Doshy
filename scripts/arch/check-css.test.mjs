@@ -14,7 +14,7 @@ test('numeric font sizes count, tokens and keywords do not', () => {
 
 test('the font shorthand counts when it carries a numeric size', () => {
   const t = count(
-    '.a{font:500 10.5px/1 var(--mono)}.b{font:inherit}.c{font:400 var(--fs-sm)/1.4 var(--sans)}',
+    '.a{font:500 10.5px/1 var(--font-data)}.b{font:inherit}.c{font:400 var(--fs-sm)/1.4 var(--sans)}',
   );
   assert.equal(t.fontShorthandPx, 1);
   assert.equal(t.fontSizePx, 0);
@@ -38,6 +38,13 @@ test('hex literals count in values only, never in selectors, url fragments or th
   assert.equal(count(css).hexLiterals, 3);
   assert.equal(count(css, 'src/app/theme-tokens.css').hexLiterals, 0);
   assert.equal(count(css, 'src/app/design-tokens.css').hexLiterals, 0);
+});
+
+test('the retired --mono token counts whether it is used or defined', () => {
+  const t = count(
+    '.a{font-family:var(--mono)}.b{--mono:var(--font-ui)}.c{font-family:var(--font-data)}.d{font:500 11px/1 var(--mono, monospace)}',
+  );
+  assert.equal(t.monoToken, 3);
 });
 
 test('comments and nested at-rules are handled', () => {

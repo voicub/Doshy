@@ -81,11 +81,11 @@ html:not([data-vp='regular']) .cat-lines > summary {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cat-lines .field-note,
 html:not([data-vp='regular']) .cl-name {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cl-tile {
   min-height: 64px;
@@ -95,7 +95,7 @@ html:not([data-vp='regular']) .cl-tile .line-pic {
   height: 44px;
 }
 html:not([data-vp='regular']) .cl-tile > span {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.15;
   letter-spacing: 0;
 }
@@ -112,10 +112,10 @@ html:not([data-vp='regular']) .cat-thumb img {
   height: 76px;
 }
 html:not([data-vp='regular']) .cat-card .card-label {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .cmf-real {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   padding: 3px 6px;
   letter-spacing: 0.06em;
 }
@@ -148,9 +148,13 @@ html:not([data-vp='regular']) .cmf-real {
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 12px/1 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -171,7 +175,7 @@ html:not([data-vp='regular']) .cmf-real {
   align-self: stretch;
   width: 1px;
   margin: 6px 2px;
-  background: var(--accent-line);
+  background: var(--border);
 }
 .cc-dot {
   position: absolute;
@@ -187,8 +191,8 @@ html:not([data-vp='regular']) .cmf-real {
   flex-direction: column;
   gap: 6px;
   padding: 8px 0 10px;
-  border-block: 1px solid var(--accent-line);
-  background: rgb(var(--fg-rgb) / 0.015);
+  border-block: 1px solid var(--border);
+  background: transparent;
 }
 .cc-panel > .label {
   padding: 0 12px;
@@ -215,17 +219,17 @@ html:not([data-vp='regular']) .cat-own-btn {
   min-height: 84px;
 }
 html:not([data-vp='regular']) .cat-own-btn strong {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .cat-own-btn span {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.02em;
 }
 html:not([data-vp='regular']) .cat-link {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cat-own .label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cmr-check {
   min-height: 44px;

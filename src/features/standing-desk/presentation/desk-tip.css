@@ -4,12 +4,15 @@
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 10px;
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: rgb(var(--panel-rgb) / calc(0.78 * var(--panel-k)));
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--border);
   color: var(--text);
-  font: 500 11px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   pointer-events: auto;
 }
 .desk-chip-note {
@@ -23,11 +26,12 @@
   min-height: 28px;
   min-width: 44px;
   padding: 0 10px;
-  border-radius: var(--r);
-  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
   background: transparent;
   color: var(--text);
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
   cursor: pointer;
 }
 .desk-chip-btn[aria-pressed='true'] {

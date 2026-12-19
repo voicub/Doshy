@@ -337,6 +337,31 @@ export const LOOK_PRESETS: readonly LookPreset[] = [
       hero: { style: 'big', greeting: true },
     },
   },
+  {
+    id: 'atelier',
+    label: 'Atelier',
+    hint: 'Warm ink, parchment and one brass accent: matte plates with a hairline, quiet and precise. The default of the Lovelace cards.',
+    adapt: true,
+    spec: {
+      palette: {
+        bg1: '#15130f',
+        bg2: '#1a1713',
+        bg3: '#221e19',
+        accent: '#d6b87c',
+        accent2: '#84b1cb',
+        text: '#efe8da',
+        ink: '#1c1409',
+      },
+      background: bg('solid', { speed: 0, intensity: 0 }),
+      card: { style: 'solid', blur: 0, border: 1, shadow: 25, tint: 0 },
+      shape: { radius: 8, corners: 'round' },
+      type: { family: 'geist', scale: 1, weight: 500, numerals: 'tabular' },
+      fx: FX_NONE,
+      icons: { style: 'light', size: 1 },
+      nav: { kind: 'bar', labels: true, position: 'bottom' },
+      hero: { style: 'compact', greeting: true },
+    },
+  },
 ];
 
 /** The preset of an id (the default one for anything unknown). */

@@ -224,7 +224,10 @@
   color: var(--mv-a);
 }
 .mv-card-h h2 {
-  font: 600 12px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.08em;
 }
 .mv-tile {

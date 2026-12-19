@@ -2,14 +2,14 @@
 .opening-gallery-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
   min-width: 0;
 }
 .opening-gallery {
   display: flex;
-  gap: 6px;
+  gap: var(--sp-2);
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding-bottom: var(--sp-1);
   scrollbar-width: thin;
 }
 .opening-style {
@@ -18,21 +18,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 6px 3px 5px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  color: var(--muted);
+  gap: var(--sp-1);
+  padding: var(--sp-2) 3px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  color: var(--text-dim);
   background: transparent;
-  font: 500 9px/1.15 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
   text-transform: uppercase;
   text-align: center;
   cursor: pointer;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .inspector .opening-gallery {
   flex-wrap: wrap;
@@ -53,12 +56,11 @@
 }
 .opening-style:hover {
   color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--accent-soft);
 }
 .opening-style[aria-pressed='true'] {
   color: var(--accent);
   border-color: var(--accent);
-  background: var(--accent-soft);
 }
 .opening-style svg {
   fill: none;
@@ -70,7 +72,7 @@
 .opening-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
 }
 .opening-row > .label {
@@ -79,21 +81,22 @@
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .swatch {
   width: 24px;
   height: 24px;
-  border: 1px solid rgb(var(--fg-rgb) / 0.28);
-  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
   cursor: pointer;
   padding: 0;
 }
 .swatch:hover {
-  border-color: rgb(var(--fg-rgb) / 0.7);
+  border-color: var(--text-dim);
 }
 .swatch[aria-pressed='true'] {
-  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
 .swatch-none {
@@ -102,22 +105,25 @@
     var(--lg-2a2f36);
 }
 .opening-adv {
-  border-top: 1px solid var(--accent-line);
-  padding-top: 6px;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: var(--sp-2);
 }
 .opening-adv > summary {
   cursor: pointer;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.1em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--muted);
-  padding: 4px 0;
+  color: var(--text-dim);
+  padding: var(--sp-1) 0;
 }
 .opening-adv[open] > summary {
   color: var(--accent);
 }
 .opening-adv .opening-fields {
-  margin-top: 8px;
+  margin-top: var(--sp-2);
 }
 
 /* The placement toolbar becomes one column: header, gallery, options. */
@@ -125,7 +131,7 @@
   flex-direction: column;
   align-items: stretch;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--sp-2);
   width: min(800px, calc(100vw - 24px));
   max-height: min(60vh, 460px);
   overflow-y: auto;
@@ -134,12 +140,15 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   flex-wrap: wrap;
 }
 .opening-picker > .opening-head > small {
-  color: var(--muted);
-  font: 400 11px/1.3 var(--mono);
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  letter-spacing: 0.01em;
 }
 .opening-row .swatch-custom {
   width: 24px;
@@ -147,7 +156,7 @@
 } /* the free colour picker, same size as a swatch */
 .opening-row .swatch-custom.is-set {
   border-style: solid;
-  outline: 2px solid var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
 

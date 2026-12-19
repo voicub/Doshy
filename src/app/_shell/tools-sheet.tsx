@@ -2,7 +2,7 @@
 import { XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
-import MonoLabel from '@/core/components/ui/mono-label';
+import Eyebrow from '@/core/components/ui/eyebrow';
 import { useVp } from '@/core/hooks/use-vp';
 import useReportInset from '@/core/hooks/use-report-inset';
 import useFocusTrap from '@/core/hooks/use-focus-trap';
@@ -36,13 +36,16 @@ export default function ToolsSheet() {
   return (
     <aside
       ref={root}
-      className={`${compact ? 'csheet' : 'tools-pop'} tools-sheet hud brackets`}
+      className={`${compact ? 'csheet' : 'tools-pop'} tools-sheet hud`}
       role="dialog"
       aria-label="Tools"
       tabIndex={-1}
     >
       <header className="csheet-head" {...swipe}>
-        <MonoLabel>Tools</MonoLabel>
+        <div className="csheet-title">
+          <Eyebrow>Library</Eyebrow>
+          <span className="csheet-name">Tools</span>
+        </div>
         <button
           type="button"
           className="icon-btn csheet-close"

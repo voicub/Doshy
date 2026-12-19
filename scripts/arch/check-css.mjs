@@ -7,6 +7,7 @@
 //   radiusPx        border-radius declarations with a number
 //   zIndexNumeric   `z-index` with a number; use the ladder in src/app/layers.css
 //   hexLiterals     hex colours outside the theme files; use the colour tokens in src/app/theme-tokens.css
+//   monoToken       any use or definition of the retired `--mono` custom property; use var(--font-label) for labels, var(--font-data) for identifiers, var(--font-ui) for text. The baseline is 0 for good.
 // The counts may only go down. When they do the check passes and says so; `--update` writes the lower numbers (it never raises one: raising a baseline is a decision, edit the JSON and say why in the commit).
 // New CSS uses the variables of src/app/design-tokens.css; old CSS migrates feature by feature. docs/design-system.md (Governance).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -22,6 +23,7 @@ const METRICS = [
   'radiusPx',
   'zIndexNumeric',
   'hexLiterals',
+  'monoToken',
 ];
 /** Files whose job is to hold literal colours (the themes) or the tokens themselves. */
 const COLOUR_FILE = /(^|\/)(theme-[\w-]+|design-tokens)\.css$/;
@@ -65,6 +67,7 @@ export function measureCss(files) {
           for (const s of sizes) radii.add(s);
         }
       } else if (prop === 'z-index' && /^\d/.test(value)) add('zIndexNumeric', path);
+      if (prop === '--mono' || value.includes('var(--mono')) add('monoToken', path);
       if (!colourFile) {
         const hex = value.match(HEX);
         if (hex) add('hexLiterals', path, hex.length);

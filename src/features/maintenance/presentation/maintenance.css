@@ -1,5 +1,5 @@
 .mt {
-  z-index: 46;
+  z-index: var(--z-panel);
   width: 390px;
 }
 .mt-body {
@@ -16,29 +16,32 @@
   gap: 6px;
 }
 .mt h2 {
-  font-size: 13px;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
   margin: 0 0 10px;
-  font-weight: 600;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: calc(0.12em * var(--track-k));
 }
 .mt h2 span {
   color: var(--text-dim);
-  font-family: var(--mono);
+  font-family: var(--font-label);
 }
 .mt-list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 10px;
 }
 .mt-card {
-  border: 1px solid var(--border);
-  background: var(--sunken);
-  border-radius: var(--r);
-  padding: 12px;
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 12px 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.mt-card:last-child {
+  border-bottom: 0;
 }
 .mt-card.mt-selected,
 .mt-card:focus {
@@ -59,12 +62,14 @@
 }
 .mt-head strong {
   display: block;
-  font-size: 13px;
+  font-family: var(--font-title);
+  font-size: var(--fs-md);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .mt small {
   color: var(--text-dim);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .mt-head small,
 .mt-templates small {
@@ -73,7 +78,7 @@
 }
 .mt-card p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 .mt-due {
   color: var(--accent);
@@ -85,14 +90,14 @@
 }
 .mt summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   padding: 8px 0;
 }
 .mt label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .mt :is(input, select, textarea) {
   width: 100%;
@@ -100,7 +105,7 @@
   color: var(--text);
   background: var(--sunken);
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   padding: 8px;
 }
 .mt :is(button, input, select, textarea, summary):focus-visible {
@@ -128,20 +133,20 @@
 .mt-templates button {
   padding: 10px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: var(--sunken);
   text-align: left;
   display: flex;
   gap: 8px;
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .mt-templates svg {
   color: var(--accent);
   flex: none;
 }
 .mt-settings {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--rule-soft);
   padding-bottom: 8px;
 }
 .mt-marker {
@@ -149,13 +154,16 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--hit);
+  min-height: var(--hit);
   color: var(--accent);
   background: var(--sunken);
   border: 1px solid var(--accent);
-  border-radius: 50%;
-  font: 600 10px/1 var(--mono);
+  border-radius: var(--r-pill);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
 }
 html:not([data-vp='regular']) .mt :is(button, input, select, summary) {
   min-height: 44px;

@@ -2,17 +2,17 @@
 .mat-groups {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .mat-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .mat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .mat {
   display: flex;
@@ -20,23 +20,22 @@
   align-items: stretch;
   gap: 3px;
   padding: 3px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-25);
-  color: var(--muted);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-dim);
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .mat:hover {
   color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--accent-soft);
 }
 .mat[aria-pressed='true'] {
   color: var(--accent);
   border-color: var(--accent);
-  background: var(--accent-soft);
 }
 .mat-pic {
   display: block;
@@ -56,9 +55,12 @@
   display: grid;
   place-items: center;
   min-height: 20px;
-  font: 500 8px/1.15 var(--mono);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
+  text-align: center;
   overflow-wrap: normal;
   word-break: normal;
 }
@@ -66,15 +68,18 @@
 .col-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .col-more > summary {
   cursor: pointer;
-  margin-bottom: 6px;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.16em;
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .col-more > summary:hover {
   color: var(--text);
@@ -86,12 +91,12 @@
 .col-recent {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .col-custom {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .col-custom .swatch-custom {
   width: 34px;
@@ -99,15 +104,18 @@
   flex: none;
 }
 .paint .btn + .btn {
-  margin-top: 6px;
+  margin-top: var(--sp-2);
 }
 .look-fold > summary {
   cursor: pointer;
-  font: 500 10px/1 var(--mono);
-  letter-spacing: 0.16em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--muted);
-  padding: 4px 0;
+  color: var(--text-dim);
+  padding: var(--sp-1) 0;
 }
 .look-fold > summary:hover {
   color: var(--text);
@@ -117,24 +125,24 @@
   outline-offset: 2px;
 }
 .look-fold[open] > summary {
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-2);
 }
 .look-fold > .field,
 .look-fold > .mat-groups {
-  margin-top: 8px;
+  margin-top: var(--sp-2);
 }
 
 @media (pointer: coarse) {
   .mat {
-    min-height: 44px;
+    min-height: var(--touch);
   }
   .col-field .swatch {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: var(--touch);
+    height: var(--touch);
+    min-height: var(--touch);
   }
   .col-custom .swatch-custom {
-    width: 44px;
-    height: 44px;
+    width: var(--touch);
+    height: var(--touch);
   }
 }

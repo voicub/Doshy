@@ -1,8 +1,9 @@
 /*
  * The mode bar: the four labelled modes, undo and redo (edit modes, regular layout), the pinned tools, Tools and the palette hint. One component for every layout.
- * Regular layout: a capsule floating above the scene, centred (--dock-bottom and --dock-box in src/app/layers.css reserve its place for the HUD slots).
+ * Regular layout: a plate floating above the scene, centred (--dock-bottom and --dock-box in src/app/layers.css reserve its place for the HUD slots).
  * Compact layouts (html[data-vp] tiny and small): the full-width bottom bar of --dock-h (src/core/components/ui/compact-chrome.css sets it), icon over label on a phone and 7 inch panel, side by side at 1024x600.
- * Tokens only (docs/design-system.md): the buttons are --hit tall (44px on touch), the labels --fs-sm, motion --dur-1 (zero on Eco and with reduced motion).
+ * The mode in force is told by a fine brass line and the brass of its name, not by a filled block (docs/visual-direction.md). Tokens only (docs/design-system.md): the buttons are --hit tall
+ * (44px on touch), the labels --fs-sm in small capitals, motion --dur-1 (zero on Eco and with reduced motion).
  */
 .mode-bar {
   position: absolute;
@@ -11,6 +12,7 @@
   align-items: stretch;
   gap: var(--sp-1);
   padding: var(--sp-1);
+  border-radius: var(--r-lg);
 }
 .mb-group {
   display: flex;
@@ -23,8 +25,8 @@
   align-self: center;
   width: 1px;
   height: var(--icon-lg);
-  margin: 0 var(--sp-1);
-  background: var(--accent-line);
+  margin: 0 var(--sp-2);
+  background: var(--rule-soft);
 }
 .mb-btn {
   position: relative;
@@ -36,29 +38,40 @@
   min-height: var(--hit);
   padding: 0 var(--sp-3);
   border-radius: var(--r-md);
-  color: var(--muted);
-  font: 500 var(--fs-sm) / 1 var(--mono);
+  color: var(--text-dim);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    color var(--dur-1),
-    background var(--dur-1);
+    color var(--dur-1) var(--ease-soft),
+    background-color var(--dur-1) var(--ease-soft);
 }
 .mb-btn svg {
   flex: none;
 }
 .mb-btn:hover {
   color: var(--text);
-  background: var(--accent-soft);
+}
+.mb-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .mb-btn[aria-pressed='true'],
 .mb-btn[aria-expanded='true'] {
   color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow:
-    inset 0 0 0 1px var(--accent-line),
-    inset 0 -2px 0 var(--accent);
+}
+/* the brass line under the mode in force */
+.mb-btn[aria-pressed='true']::after,
+.mb-btn[aria-expanded='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: var(--sp-1);
+  width: var(--icon);
+  height: 2px;
+  margin-left: calc(var(--icon) / -2);
+  background: var(--accent);
 }
 .mb-btn:disabled {
   opacity: 0.35;
@@ -76,25 +89,24 @@
   padding: 0 var(--sp-1);
   border-radius: var(--r-pill);
   background: var(--accent);
-  color: var(--bg); /* the accent on the page colour: readable on every theme */
-  font: 600 var(--fs-xs) / var(--sp-4) var(--mono);
+  color: var(--accent-ink);
+  font: 600 var(--fs-xs) / var(--sp-4) var(--font-data);
   text-align: center;
 }
 .mb-kbd {
   align-self: center;
   margin: 0 var(--sp-1) 0 var(--sp-2);
   transition:
-    color var(--dur-1),
-    border-color var(--dur-1);
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .mb-kbd:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-/* ---------- regular layout: the floating capsule ---------- */
+/* ---------- regular layout: the floating plate ---------- */
 html[data-vp='regular'] .mode-bar {
-  --l: 7px; /* corner bracket size */
   left: 50%;
   bottom: calc(var(--dock-bottom) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
@@ -118,7 +130,8 @@ html:not([data-vp='regular']) .chrome .mode-bar {
     env(safe-area-inset-left, 0px);
   border-width: 1px 0 0;
   border-radius: 0;
-  background: var(--panel);
+  background-color: var(--panel-solid);
+  background-image: var(--paper);
 }
 html:not([data-vp='regular']) .mode-bar .mb-group {
   display: contents; /* every button is a column of its own: the five of a phone are equal */
@@ -129,7 +142,9 @@ html:not([data-vp='regular']) .mode-bar .mb-btn {
   gap: var(--sp-1);
   min-width: var(--hit);
   padding: 0;
-  letter-spacing: 0.04em;
+  letter-spacing: calc(
+    var(--tracking-caps) * 0.4
+  ); /* "Furniture" has to fit a 78px column of the phone bar */
   border-radius: 0;
 }
 html:not([data-vp='regular']) .mode-bar .mb-btn svg {
@@ -141,9 +156,13 @@ html:not([data-vp='regular']) .mode-bar .mb-btn > span:not(.mb-badge) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-html:not([data-vp='regular']) .mode-bar .mb-btn[aria-pressed='true'],
-html:not([data-vp='regular']) .mode-bar .mb-btn[aria-expanded='true'] {
-  box-shadow: inset 0 2px 0 var(--accent);
+/* the line moves to the top edge of the bar, where a tab marks its page */
+html:not([data-vp='regular']) .mode-bar .mb-btn[aria-pressed='true']::after,
+html:not([data-vp='regular']) .mode-bar .mb-btn[aria-expanded='true']::after {
+  top: 0;
+  bottom: auto;
+  width: var(--sp-6);
+  margin-left: calc(var(--sp-6) / -2);
 }
 html:not([data-vp='regular']) .mode-bar .mb-sep {
   height: 60%;
@@ -164,9 +183,9 @@ html[data-kbd-open='1'] :is(.mode-bar, .rail) {
   bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   max-width: min(640px, calc(100vw - 2 * var(--sp-4)));
-  padding: 7px var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-sm);
-  color: var(--muted);
+  color: var(--text-dim);
   text-align: center;
   line-height: var(--lh-body);
 }

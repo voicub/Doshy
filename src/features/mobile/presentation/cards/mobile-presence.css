@@ -111,7 +111,10 @@
   gap: 8px;
   margin: 4px 2px 0;
   color: var(--muted);
-  font: 600 11px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -242,7 +245,10 @@
   bottom: 0;
   height: 14px;
   color: var(--muted);
-  font: 500 11px/14px var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 14px;
 }
 .mvp-tl-ticks span {
   position: absolute;

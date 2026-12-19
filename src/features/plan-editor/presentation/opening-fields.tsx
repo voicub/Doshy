@@ -245,7 +245,13 @@ function OpeningFields({ o, wall }: { o: Opening; wall: Wall }) {
       {facing && (
         <div className="field">
           <MonoLabel>Faces</MonoLabel>
-          <span style={{ font: '500 12px/1.2 var(--mono)', letterSpacing: '0.06em' }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-label)',
+              fontSize: 'var(--fs-sm)',
+              fontVariantNumeric: 'tabular-nums lining-nums',
+            }}
+          >
             {facing.label} deg
           </span>
         </div>

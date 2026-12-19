@@ -2,7 +2,10 @@
 .fi-formats {
   margin: 0;
   padding-left: 18px;
-  font: 400 12px/1.5 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--muted);
 }
 .fi-formats b {
@@ -15,8 +18,8 @@
   gap: 4px;
   margin: 0;
   padding: 8px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   max-height: 160px;
   overflow: auto;
 }
@@ -25,13 +28,16 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font: 400 12px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.3;
   color: var(--text);
 }
 .fi-check small {
   margin-left: auto;
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--font-label);
 }
 .fi-modes {
   display: flex;
@@ -44,8 +50,8 @@
   align-items: flex-start;
   padding: 8px 10px;
   min-height: 44px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   cursor: pointer;
 }
 .fi-mode.on {
@@ -58,11 +64,17 @@
   gap: 2px;
 }
 .fi-mode b {
-  font: 600 12.5px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--text);
 }
 .fi-mode small {
-  font: 400 11.5px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--muted);
 }
 .fi-moves {
@@ -82,11 +94,14 @@
   min-height: 36px;
   padding: 0 8px;
   align-items: center;
-  font: 400 12px/1.2 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.2;
   color: var(--text);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   cursor: pointer;
 }
 .fi-moves button.on,
@@ -95,7 +110,7 @@
   background: rgb(var(--warn-rgb) / 0.12);
 }
 .fi-moves b {
-  font-family: var(--mono);
+  font-family: var(--font-label);
   color: var(--warn-text);
 }
 .fi-dial {

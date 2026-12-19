@@ -150,16 +150,16 @@ function page(body) {
   header { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-5); }
   h1 { margin: 0 var(--sp-4) 0 0; font-size: var(--fs-xl); }
   h2 { margin: var(--sp-6) 0 var(--sp-1); font-size: var(--fs-lg); }
-  h3 { margin: var(--sp-4) 0 var(--sp-2); font: 500 var(--fs-xs) var(--mono); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-dim); }
+  h3 { margin: var(--sp-4) 0 var(--sp-2); font: 500 var(--fs-xs) var(--font-label); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-dim); }
   .note { margin: 0 0 var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); }
   .grp { display: flex; gap: var(--sp-1); align-items: center; }
-  .grp > span { font: 500 var(--fs-xs) var(--mono); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-dim); margin-right: var(--sp-1); }
+  .grp > span { font: 500 var(--fs-xs) var(--font-label); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-dim); margin-right: var(--sp-1); }
   .stack { display: grid; gap: var(--sp-3); max-width: 560px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); max-width: 900px; }
   .cell { background: var(--panel-solid); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); }
   .tokrow { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-end; }
   .tok { display: grid; gap: var(--sp-1); }
-  .tok code { font: 400 var(--fs-xs) var(--mono); color: var(--text-dim); }
+  .tok code { font: 400 var(--fs-xs) var(--font-data); color: var(--text-dim); }
   .bar { display: block; height: var(--sp-2); background: var(--accent); }
   .box { display: block; width: 56px; height: 40px; border: 1px solid var(--border); }
   .scene { display: grid; grid-template-columns: 1fr 1fr; max-width: 560px; }

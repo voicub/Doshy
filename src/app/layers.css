@@ -32,6 +32,7 @@
   --dock-box: 46px; /* the dock's height */
   --hud-col-l: 196px; /* left column: room rail, compass */
   --hud-col-r: 304px; /* right column: calendar card, live bar */
+  --strip-row: 46px; /* the glance strip of the regular layout: a label over a reading */
 }
 @media (pointer: coarse) {
   :root {
@@ -44,9 +45,13 @@
   --hud-bottom: calc(
     var(--dock-bottom) + var(--dock-box) + var(--hud-gap) + env(safe-area-inset-bottom, 0px)
   ); /* lowest y a floating piece may reach: just above the mode bar */
-  --topbar-h: calc(var(--top) + 32px); /* bottom edge of the top row (brand and telemetry) */
+  --topbar-h: calc(
+    var(--top) + var(--strip-row)
+  ); /* bottom edge of the top row (brand and telemetry) */
   --hud-top: calc(var(--top) + 52px); /* first y under the top row for side columns */
-  --hud-top-stack: calc(var(--top) + 46px); /* first y for the centred messages under the top row */
+  --hud-top-stack: calc(
+    var(--top) + var(--strip-row) + 6px
+  ); /* first y for the centred messages under the top row */
   --hud-side-l: calc(
     var(--hud-edge) + max(var(--hud-col-l), var(--hud-col-r)) + var(--hud-gap)
   ); /* what the centred stacks keep clear of at the left ... */

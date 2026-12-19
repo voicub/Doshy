@@ -1,15 +1,15 @@
 /* Compass: rose, sun marker, bearing readout and its popover. `.is-mini`: the ring alone at the right edge of the regular layout (placed by the .hud-right slot, hud-slots.css).
-   `.is-inline`: ring and readouts in flow inside the Scene popover. */
+   `.is-inline`: ring and readouts in flow inside the Scene popover. A dial, not a gadget: hairline rings, brass north, no glow. */
 .compass {
   position: relative;
   z-index: var(--z-hud-host);
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  --l: 7px;
 }
 .compass.is-mini {
   padding: var(--sp-1);
+  border-radius: var(--r-lg);
 }
 .compass.is-mini svg {
   width: 80px;
@@ -35,7 +35,7 @@
 }
 .compass .cr {
   fill: rgb(var(--panel-rgb) / calc(0.35 * var(--panel-k)));
-  stroke: var(--accent-line);
+  stroke: var(--rule);
   stroke-width: 0.6;
 }
 .compass .cr.inner {
@@ -50,11 +50,10 @@
   stroke-width: 0.8;
 }
 .compass .cl {
-  font-family: var(--mono);
+  font-family: var(--font-display);
   font-size: var(--fs-xs);
   font-weight: 500;
-  fill: var(--muted);
-  letter-spacing: 0.04em;
+  fill: var(--text-dim);
 }
 .compass .cl.n {
   fill: var(--accent);
@@ -62,16 +61,14 @@
 }
 .compass .cn {
   fill: var(--accent);
-  filter: drop-shadow(0 0 2px var(--accent));
 }
 .compass .cs {
   fill: none;
-  stroke: var(--lg-ffc680);
+  stroke: var(--accent-hi);
   stroke-width: 1.2;
 }
 .compass .cs.up {
-  fill: var(--lg-ffc680);
-  filter: drop-shadow(0 0 3px var(--lg-ffc680));
+  fill: var(--accent-hi);
 }
 .compass .cfwd {
   fill: var(--accent-line);
@@ -92,7 +89,7 @@
   flex-direction: column;
   gap: var(--sp-1);
 }
-.compass-pop {
+.compass-pop.hud {
   position: absolute;
   bottom: calc(100% + var(--sp-2));
   width: 220px;
@@ -100,9 +97,10 @@
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-3);
-  background: var(--panel);
-  --l: 7px;
-  animation: rise var(--dur-2) var(--ease-out);
+  border-radius: var(--r-lg);
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
+  animation: soft-rise var(--dur-2) var(--ease-out);
 }
 .compass.is-mini .compass-pop {
   right: 0;

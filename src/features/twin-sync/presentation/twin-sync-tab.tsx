@@ -218,7 +218,7 @@ function Preview({ registry, onDone }: { registry: HaRegistry; onDone: (r: SyncR
               }. One undo step.`}
         </p>
         <button
-          className="btn tw-primary"
+          className="btn primary"
           disabled={nothing}
           onClick={() => {
             const r = run(sync, choice);

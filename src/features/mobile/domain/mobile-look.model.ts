@@ -20,6 +20,7 @@ export const LOOK_PRESET_IDS = [
   'mono-minimal',
   'candy-pop',
   'classic',
+  'atelier',
 ] as const;
 export type LookPresetId = (typeof LOOK_PRESET_IDS)[number];
 export const DEFAULT_LOOK_ID: LookPresetId = 'aurora';

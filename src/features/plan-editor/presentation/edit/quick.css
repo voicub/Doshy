@@ -15,7 +15,7 @@
 }
 .quick-grp {
   display: flex;
-  border-left: 1px solid var(--accent-line);
+  border-left: var(--hairline);
 }
 .quick-grp:first-child {
   border-left: 0;
@@ -26,11 +26,14 @@
   justify-content: center;
   min-width: 32px;
   height: 32px;
-  padding: 0 8px;
-  border-left: 1px solid var(--accent-line);
+  padding: 0 var(--sp-2);
+  border-left: var(--hairline);
   color: var(--text);
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.08em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
 }
 .quick-btn:first-child {
   border-left: 0;
@@ -46,7 +49,7 @@
 }
 .quick-btn.danger:hover:not(:disabled),
 .quick-btn.danger:focus-visible {
-  color: var(--lg-ff9a70);
+  color: var(--warn-text);
 }
 .quick-btn:disabled {
   opacity: 0.4;

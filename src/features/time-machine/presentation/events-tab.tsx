@@ -103,7 +103,7 @@ export default function EventsTab({ onJumped }: { onJumped?: () => void }) {
           <button
             key={f.id}
             type="button"
-            className="ev-chip"
+            className="eb-chip ev-chip"
             data-g={f.id}
             aria-pressed={filters.includes(f.id)}
             onClick={() => toggleFilter(f.id)}

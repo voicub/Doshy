@@ -100,7 +100,7 @@ export function EventRow({
             </p>
           )}
           {canDelete && !ask && (
-            <button type="button" className="cal-del" onClick={() => setAsk(true)}>
+            <button type="button" className="btn danger cal-del" onClick={() => setAsk(true)}>
               <TrashIcon size={13} /> Remove
             </button>
           )}
@@ -115,7 +115,7 @@ export function EventRow({
                 <>
                   <button
                     type="button"
-                    className="cal-del"
+                    className="btn danger cal-del"
                     disabled={busy}
                     onClick={() => void remove('this')}
                   >
@@ -123,7 +123,7 @@ export function EventRow({
                   </button>
                   <button
                     type="button"
-                    className="cal-del"
+                    className="btn danger cal-del"
                     disabled={busy}
                     onClick={() => void remove('future')}
                   >
@@ -131,7 +131,7 @@ export function EventRow({
                   </button>
                   <button
                     type="button"
-                    className="cal-del"
+                    className="btn danger cal-del"
                     disabled={busy}
                     onClick={() => void remove('all')}
                   >
@@ -141,7 +141,7 @@ export function EventRow({
               ) : (
                 <button
                   type="button"
-                  className="cal-del"
+                  className="btn danger cal-del"
                   disabled={busy}
                   onClick={() => void remove('all')}
                 >
@@ -150,7 +150,7 @@ export function EventRow({
               )}
               <button
                 type="button"
-                className="cal-keep"
+                className="btn cal-keep"
                 disabled={busy}
                 onClick={() => setAsk(false)}
               >
@@ -292,10 +292,10 @@ export function AddForm({
         </p>
       )}
       <div className="cal-actions">
-        <button type="button" className="cal-keep" onClick={onDone} disabled={busy}>
+        <button type="button" className="btn cal-keep" onClick={onDone} disabled={busy}>
           Cancel
         </button>
-        <button type="submit" className="cal-save" disabled={busy}>
+        <button type="submit" className="btn primary cal-save" disabled={busy}>
           {busy ? 'Adding...' : 'Add event'}
         </button>
       </div>

@@ -23,15 +23,14 @@
   background: var(--panel-solid);
   backdrop-filter: none;
 }
-.map-title {
-  color: var(--accent);
+.map-bar .map-title {
   margin-right: auto;
-}
-.map-bar .seg {
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  padding: 2px;
-  gap: 2px;
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: var(--fw-title);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
 }
 .map-close {
   width: 36px;
@@ -110,13 +109,17 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--panel-solid);
+  box-shadow: var(--hl);
   color: var(--text);
+  transition:
+    border-color var(--dur-1) var(--ease-soft),
+    color var(--dur-1) var(--ease-soft);
 }
 .map-btn:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
   color: var(--accent);
 }
 .map-btn:disabled {
@@ -131,9 +134,12 @@
   flex-direction: column;
   gap: 3px;
   padding: 3px 6px;
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   background: rgb(var(--panel-rgb) / 0.82);
-  font: 500 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   pointer-events: none;
 }
 .map-scale i {
@@ -149,10 +155,12 @@
   margin: 0;
   max-width: 100%;
   padding: 3px 8px;
-  border-radius: var(--r) 0 0 0;
+  border-radius: var(--r-sm) 0 0 0;
   background: rgb(var(--panel-rgb) / 0.88);
   color: var(--text);
-  font: 400 11px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
 }
 .map-credit a {
   color: inherit;
@@ -170,8 +178,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   background: var(--panel-solid);
   backdrop-filter: none;
 }
@@ -238,7 +246,9 @@
 }
 .map-zone-name {
   fill: var(--text);
-  font: 600 12px var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 600;
   paint-order: stroke;
   stroke: var(--bg);
   stroke-width: 3.5px;
@@ -299,13 +309,16 @@
   border: 3px solid var(--person, var(--accent));
   background: var(--panel-solid);
   color: var(--text);
-  font: 600 12px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: 1;
 }
 .map-person-dot.sm {
   width: 28px;
   height: 28px;
   border-width: 2.5px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   flex: none;
 }
 .map-person.sel .map-person-dot {
@@ -323,9 +336,12 @@
   margin-top: 2px;
   white-space: nowrap;
   padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: var(--r-sm);
   background: rgb(var(--panel-rgb) / 0.88);
-  font: 500 12px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 /* Eco and reduced motion: tiles appear without a fade */
@@ -370,10 +386,10 @@ html:not([data-vp='regular']) .map-bar {
 html:not([data-vp='regular']) .map-bar .seg button,
 html[data-coarse='1'] .map-bar .seg button {
   min-height: 44px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .map-banner {
-  font-size: 14px;
+  font-size: var(--fs-md);
   max-width: calc(100% - 80px);
 }
 html:not([data-vp='regular']) .map-banner .btn {
@@ -381,5 +397,5 @@ html:not([data-vp='regular']) .map-banner .btn {
 }
 html:not([data-vp='regular']) .map-credit,
 html:not([data-vp='regular']) .map-scale {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }

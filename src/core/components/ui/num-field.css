@@ -21,15 +21,15 @@ html:is(:not([data-vp='regular']), [data-coarse='1']) .has-steps .num > .num-ste
   min-height: 44px;
   padding: 0;
   color: var(--accent);
-  background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  background: var(--sunken);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
   transition:
-    background 0.12s,
-    border-color 0.12s;
+    background-color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 html:is(:not([data-vp='regular']), [data-coarse='1']) .has-steps .num > .num-step:active {
   background: var(--accent-soft);
@@ -51,7 +51,7 @@ html:is(:not([data-vp='regular']), [data-coarse='1']) .has-steps .num > input {
 /* the unit sits inside the right end of the input, left of the + button */
 html:is(:not([data-vp='regular']), [data-coarse='1']) .has-steps .num > i {
   right: 56px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* three fields in a row cannot hold two buttons each: one column of full-width fields */
@@ -68,7 +68,7 @@ html:not([data-vp='regular']) .numf.has-steps {
   align-items: center;
 }
 html:not([data-vp='regular']) .numf.has-steps > label .label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.25;
   letter-spacing: 0.04em;
 }

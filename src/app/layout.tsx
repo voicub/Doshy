@@ -5,6 +5,7 @@ import localFont from 'next/font/local';
 import './theme-tokens.css';
 import './design-tokens.css';
 import './theme-legacy.css';
+import './theme-wall.css';
 import './layers.css';
 import './globals.css';
 import './refined.css';

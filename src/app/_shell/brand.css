@@ -1,34 +1,52 @@
-/* Brand mark (reactor + wordmark) and the Home Assistant connection status */
+/* Brand mark (ring + wordmark) and the Home Assistant connection status */
 .brand {
   position: absolute;
   z-index: var(--z-menu);
   top: var(--top);
-  left: calc(20px + env(safe-area-inset-left, 0px));
+  left: calc(var(--hud-edge) + env(safe-area-inset-left, 0px));
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--sp-2);
 } /* its plan list rises above the cards under the top row */
+/* the corner is one plate, the height of the glance strip: the mark, the name, the plan, the link */
 .brand-row {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: var(--sp-3);
+  height: var(--strip-row);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  border: var(--hairline);
+  border-radius: var(--r-lg);
+  background-color: var(--elev-fill);
+  background-image: var(--paper);
+  box-shadow: var(--hl), var(--lift-1);
+  -webkit-backdrop-filter: var(--elev-blur);
+  backdrop-filter: var(--elev-blur);
+}
+.brand-row .ps-chip {
+  border-color: transparent;
+  background: none;
+}
+.brand-row .ps-chip:hover,
+.brand-row .ps-chip[aria-expanded='true'] {
+  border-color: var(--border);
 }
 .wordmark {
   margin: 0;
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--r-sm);
-  background: var(--scene-text-bg);
   font-family: var(--font-brand);
   font-size: var(--fs-brand);
-  font-weight: 600;
+  font-weight: var(--fw-title);
   line-height: 1;
   letter-spacing: var(--tracking-brand);
-  color: var(--text);
+  margin-right: calc(var(--tracking-brand) * -1);
+  color: var(--hi);
 }
+/* the mark: a ring with a dot, drawn once; the older themes keep the slow turning reactor */
 .reactor {
   position: relative;
-  width: 18px;
-  height: 18px;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
   border-radius: 50%;
   border: 1px solid var(--accent);
   animation: breathe 4.5s ease-in-out infinite;
@@ -44,10 +62,21 @@
 .reactor::after {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 7px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
+}
+html[data-theme^='atelier'] .reactor,
+html[data-theme^='atelier'] .reactor::before {
+  animation: none;
+}
+html[data-theme^='atelier'] .reactor::before {
+  border-style: solid;
+  border-color: var(--rule);
+}
+html[data-theme^='atelier'] .reactor::after {
+  box-shadow: none;
 }
 @keyframes breathe {
   0%,
@@ -71,14 +100,14 @@
   align-self: flex-start;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-sm);
   background: var(
     --scene-text-bg
   ); /* text on the 3D picture sits on a backing (L2 of docs/ux-audit.md) */
-  font: 500 var(--fs-xs) / 1 var(--mono);
-  letter-spacing: 0.16em;
+  font: 500 var(--fs-xs) / 1 var(--font-label);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--scene-text);
 }
@@ -91,7 +120,6 @@
 }
 .ha-dot.ok {
   background: var(--ok);
-  box-shadow: 0 0 6px var(--ok);
 }
 .ha-dot.wait {
   animation: blink 1s steps(2) infinite;
@@ -104,7 +132,6 @@
 }
 .ha.ok .dot {
   background: var(--ok);
-  box-shadow: 0 0 6px var(--ok);
 }
 .ha.err {
   color: var(--err-text);
@@ -114,7 +141,6 @@
 }
 .ha.err .dot {
   background: var(--err);
-  box-shadow: 0 0 6px var(--err);
 }
 .ha.wait .dot {
   animation: blink 1s steps(2) infinite;

@@ -17,9 +17,13 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--sunken);
-  font: 400 13px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .phb-search input:focus-visible {
@@ -35,15 +39,19 @@
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
-  font: 500 10px/1 var(--mono);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-dim);
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .phb-chip:hover {
   color: var(--text);
@@ -76,13 +84,13 @@
   gap: 5px;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--panel-2);
   text-align: left;
   color: var(--text);
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .phb-card:hover {
   border-color: var(--border-strong);
@@ -97,11 +105,14 @@
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--sunken);
 } /* height: auto, or the height attribute (256) wins over the ratio */
 .phb-card span {
-  font: 500 11px/1.25 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.25;
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -128,7 +139,7 @@
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-left: 2px solid var(--accent);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--accent-soft);
 }
 .phb-pick-main {
@@ -139,11 +150,18 @@
   gap: 2px;
 }
 .phb-pick-main b {
-  font: 500 13px/1.25 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .phb-pick-main span {
-  font: 400 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }
@@ -152,7 +170,11 @@
 }
 .phb-credit {
   flex: 1;
-  font: 400 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.04em;
   color: var(--text-dim);
 }

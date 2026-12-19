@@ -124,3 +124,27 @@ The font is the whole cost: it is preloaded (the wordmark and the strip numerals
 Budgets: first load JS of `/` 2,221,879 bytes (was 2,221,428; +451, the theme constants), gzip 711,721, all static JS 9,302,699: all under the existing budgets, unchanged. **Static CSS rose from 580,030 to 589,010 bytes** (+8,980, +1.5 %): two more themes and the `--data` and `--hl-rgb` tokens, the font, type, line, elevation and ornament tokens, and `refined.css`; the other stylesheets did not grow. `cssBytes` was over its budget (583,270), so it was raised on purpose to **606,680** (measured plus 3 %, the rule of the script); everything else stays.
 
 Runtime, idle scenario of `scripts/perf/runtime-bench.mjs` (10 s, software GL, fixture Home Assistant), no regression: style recalculations and layouts per frame are the same (Eco 334 and 339 over 116 and 127 frames, medium 537 and 537 over 537 frames), the frame callback time per frame moved 5.70 to 5.94 ms (Eco) and 15.39 to 15.69 ms (medium) and main thread busy 8.5 to 9.6 % and 87.8 to 89.5 %, all inside the run to run spread of this shared machine; draw calls 1397 to 1444 and 3090 to 3098 per frame are live data. The scene is untouched. The paper grain is a static `background-image` of a panel (rasterised once with it) and is off on Eco; the soft shadows are static box shadows (Eco keeps only the ring, the lit edge and a small contact shadow); the font adds no per frame work.
+
+## After the visual refinement (visual direction, phase B)
+
+Production builds of `4a86890` (before) and the phase B tree (after), `next build` in git worktrees, headless Chrome 150, software GL, 800x480 Eco, `scripts/perf/load-bench.mjs --runs 2`, medians of the cold visit; the machine was heavily loaded, so only counts are trusted.
+
+| | before | after |
+|---|---|---|
+| first load JS of `/` (raw / gzip) | 2,221,879 / 711,721 | 2,229,872 / 715,172 (+0.4 %) |
+| all static JS (raw / gzip) | 9,302,699 / 3,082,462 | 9,320,462 / 3,088,627 |
+| largest chunk, chunk count | 946,598, 193 | 946,598, 194 |
+| static CSS, raw | 589,583 | **640,456 (+50,873, +8.6 %)** |
+| static CSS, gzip (per file) | 158,736 | 166,001 (+7,265, +4.6 %) |
+| CSS on the wire, cold | 88,180 | 92,567 (+4,387) |
+| JS on the wire, cold | 1,516,170 | 1,519,530 |
+| everything on the wire, cold | 3,908,374 | 3,915,858 (+0.2 %) |
+| requests, scripts | 115, 42 | 117, 43 |
+| layout shift, cold | 0.024 | 0.0235 |
+| font bytes | 192,818 | 192,818 (no new file) |
+
+**The CSS budget was raised on purpose, from 606,680 to 656,500 bytes** (measured 640,456 plus 2.5 %). Reason: the refinement writes `font:` shorthands as longhands (`font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, `text-transform` per label rule, about 200 rules), adds hairline, ruled-row and lit-edge declarations on every surface, one new colour file for the wall display and the sheets for the new 404 and guest plates. It is repetitive text: gzip grows 4.6 %, the cold transfer 4.4 KB, and no JS moved to the first load. The ratchet went the other way: numeric `font-size` 330 to 51, `font:` shorthands with a size 607 to 177, radius declarations 161 to 119, numeric z-index 93 to 75, hex literals 76 to 48, `--mono` uses 460 to 0. The next saving, if one is wanted, is a shared small-caps label class in place of the repeated longhands.
+
+Eco: the reset `html[data-lite] * { backdrop-filter: none !important }` compiled to the `-webkit-` declaration only when both were written (the build kept the prefixed twin), and Chrome kept a plain `backdrop-filter` such as the palette scrim's `blur(5px)` on Eco. `lite.css` now writes the plain declaration and the compiler adds the prefix; the compiled rule has both, and the Eco palette scrim is not blurred. No new `backdrop-filter` was added outside floating overlays.
+
+Runtime, idle scenario of `scripts/perf/runtime-bench.mjs` (10 s, 800x500, Eco, software GL, fixture Home Assistant), two alternating runs each: React commits per second 2.0 and 2.0 against 2.0 and 2.0, drawn frames 12.6 and 12.3 per second against 12.4 and 11.8, draw calls per frame 1440 and 1448 against 1438 and 1392, frame callback ms 5.98 and 6.70 against 6.56 and 6.94, main thread busy 9.5 and 10.2 % against 10.1 and 10.1 %, layouts and style recalculations 344 and 328 against 343 and 336 (one per drawn frame in both), DOM nodes 836 and event listeners 6,254 at rest. No regression; nothing adds per frame cost (no animation loops, no new blur, the grain is static and off on Eco). Medium idle, one run: 2.3 commits per second, 13.9 ms frame callback, 3,087 draw calls (the scene is untouched).

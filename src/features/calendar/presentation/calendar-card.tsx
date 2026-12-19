@@ -49,7 +49,7 @@ export default function CalendarCard() {
         </button>
         <button
           type="button"
-          className="cal-icon"
+          className="icon-btn cal-icon"
           aria-label="Hide the calendar card"
           title="Hide (switch back on in the calendar)"
           onClick={() => useCalendar.getState().setCard(false)}

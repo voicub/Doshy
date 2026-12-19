@@ -3,7 +3,7 @@
   background: var(--panel);
 }
 .scn {
-  z-index: 46;
+  z-index: var(--z-panel);
   width: 380px;
   gap: 12px;
 }
@@ -30,10 +30,13 @@
 }
 .scn-field input {
   padding: 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-35);
-  font: 500 14px/1.2 var(--sans);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--text);
 }
 .scn-field input:focus {
@@ -46,19 +49,22 @@
   gap: 6px;
 }
 
-/* the list of scenes: one big run button each */
+/* the list of scenes: ruled rows, one big run button each */
 .scn-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .scn-row {
   display: flex;
   align-items: stretch;
   gap: 6px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.scn-row:last-child {
+  border-bottom: 0;
 }
 .scn-run {
   flex: 1;
@@ -66,18 +72,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 10px 4px;
   text-align: left;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-25);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
   color: var(--text);
-  transition:
-    border-color 0.15s,
-    background 0.15s;
+  transition: background var(--dur-1) var(--ease-soft);
 }
 .scn-run:hover {
-  border-color: var(--accent);
   background: var(--accent-soft);
 }
 .scn-run:active {
@@ -93,10 +96,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-md);
   color: var(--accent);
-  background: var(--accent-soft);
 }
 .scn-text {
   flex: 1;
@@ -106,22 +108,25 @@
   gap: 3px;
 }
 .scn-text b {
-  font-weight: 500;
-  font-size: 13.5px;
+  font-family: var(--font-title);
+  font-weight: var(--fw-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .scn-text small,
 .scn-tile small {
-  font: 400 10.5px/1.3 var(--mono);
-  letter-spacing: 0.03em;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 .scn-edit {
   width: 40px;
   height: auto;
-  border: 1px solid var(--accent-line);
 }
 .scn-tiles {
   display: grid;
@@ -135,10 +140,14 @@
   gap: 6px;
   padding: 10px;
   text-align: left;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-20);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  box-shadow: var(--hl);
   color: var(--text);
+  transition:
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .scn-tile:hover {
   border-color: var(--accent);
@@ -146,7 +155,7 @@
 }
 .scn-tile b {
   font-weight: 500;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 .scn-actions {
   display: flex;
@@ -158,7 +167,7 @@
 .scn-room {
   margin: 0 0 6px;
   padding-bottom: 5px;
-  border-bottom: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--rule-soft);
 }
 .scn-room .label {
   color: var(--accent);
@@ -169,20 +178,20 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .scn-dev {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 9px 10px;
-  border: 1px solid rgb(var(--line-rgb) / 0.1);
-  border-radius: var(--r);
-  background: var(--shade-20);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.scn-dev:last-child {
+  border-bottom: 0;
 }
 .scn-dev[data-active] {
-  border-color: var(--accent-line);
   background: rgb(var(--accent-rgb) / 0.05);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .scn-dev-head {
   display: flex;
@@ -198,15 +207,17 @@
 .scn-name {
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .scn-now {
-  font: 400 10px/1 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
+  color: var(--text-dim);
   white-space: nowrap;
 }
 .scn-choices {
@@ -217,16 +228,19 @@
 }
 .scn-choice {
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.12em;
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-dim);
   transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .scn-choice:hover {
   color: var(--text);
@@ -236,7 +250,7 @@
   color: var(--accent);
   background: var(--accent-soft);
   border-color: var(--accent);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow: var(--hl);
 }
 .scn-slider {
   display: grid;
@@ -254,7 +268,11 @@
 }
 .scn-val {
   text-align: right;
-  font: 500 12px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .scn-swatches {
@@ -265,7 +283,7 @@
 .scn-swatches .swatch {
   width: 28px;
   height: 28px;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   border: 1px solid rgb(var(--fg-rgb) / 0.2);
 }
 .scn-swatches .swatch[aria-pressed='true'] {
@@ -283,8 +301,8 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-md);
   color: var(--text);
 }
 .scn-step:hover:not(:disabled) {
@@ -298,7 +316,11 @@
 .scn-temp {
   min-width: 84px;
   text-align: center;
-  font: 500 26px/1 var(--mono);
+  font-family: var(--font-numeral);
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .scn-small {
@@ -306,8 +328,8 @@
   align-self: flex-start;
 }
 .scn-adv {
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-md);
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
@@ -323,9 +345,9 @@
   gap: 10px;
   padding: 10px;
   border: 1px solid rgb(var(--bad-rgb) / 0.35);
-  border-radius: var(--r);
-  background: var(--shade-35);
-  font-size: 12px;
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  font-size: var(--fs-sm);
 }
 
 /* the buttons that finish the edit stay in reach while the device list scrolls */
@@ -336,7 +358,7 @@
   margin-bottom: -12px;
   padding: 8px 0 12px;
   background: rgb(var(--panel-rgb) / 0.98);
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--rule-soft);
 }
 /* a short screen: the sheet itself scrolls (the list would be squeezed to nothing by the name field and the buttons), so the body keeps its natural height */
 html:not([data-vp='regular']) .scn-editor,

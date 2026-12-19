@@ -43,7 +43,10 @@
   padding: 2px 4px;
   border-radius: 999px;
   background: rgb(var(--line-rgb) / 0.12);
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
   color: var(--muted);
   text-align: center;
 }
@@ -154,11 +157,17 @@
   border-radius: 9px;
   background: var(--shade-35);
   color: var(--text);
-  font: 500 13px/1 var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1;
   text-align: right;
 }
 .mc-slider-num small {
-  font: 400 11px/1 var(--mono);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1;
   color: var(--muted);
 }
 

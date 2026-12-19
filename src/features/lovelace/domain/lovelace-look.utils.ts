@@ -4,12 +4,14 @@ import {
   lookCssVars,
   resolveLook,
   type LookTier,
+  type LookPresetId,
   type MobileLook,
   type ResolvedLook,
 } from '@/features/lovelace/domain/look.adapter';
+import { isRecord } from '@/core/utils/guards.utils';
 import type { PerformanceMode, ThemeMode } from '@/features/lovelace/domain/lovelace-config.model';
 
-// The Look of a card: the card's `look:` (or the integration's global default, or Aurora) resolved for the Home Assistant theme and the performance tier, as the CSS custom
+// The Look of a card: the card's `look:` (or the integration's global default, or Atelier) resolved for the Home Assistant theme and the performance tier, as the CSS custom
 // properties and attributes the card stylesheet reads. The Look engine itself (presets, palette, contrast repair) is the one the mobile dashboards use, reached through look.adapter.ts.
 
 export type LookEnv = {
@@ -27,6 +29,9 @@ export function perfTier(mode: PerformanceMode | undefined, env: LookEnv): LookT
 }
 /** Animations run only at full tier: Eco and reduced motion draw everything still. */
 export const animated = (tier: LookTier): boolean => tier === 'high' || tier === 'ultra';
+
+/** The look a card has when neither the card nor the integration chose one: Atelier (warm ink, parchment, brass). Mobile dashboards keep Aurora as their default. */
+export const CARD_DEFAULT_PRESET: LookPresetId = 'atelier';
 
 const SECTIONS = ['palette', 'background', 'card', 'shape', 'type', 'fx', 'icons'] as const;
 
@@ -77,7 +82,12 @@ export function cardLook(
 ): CardLook {
   const dark = config.theme === 'dark' ? true : config.theme === 'light' ? false : env.dark;
   const tier = perfTier(config.performance, env);
-  const look = resolveLook(mergeLooks(globalLook, config.look), !dark, tier);
+  // the global default sits under the card's own look; without one (or without a preset in it) the base is Atelier, so a card that sets only `card.style` stays Atelier
+  const base = cleanLook({
+    preset: CARD_DEFAULT_PRESET,
+    ...(isRecord(globalLook) ? globalLook : {}),
+  });
+  const look = resolveLook(mergeLooks(base, config.look), !dark, tier);
   const vars = { ...lookCssVars(look), ...(look.inheritTheme ? HA_THEME : {}) };
   const css = Object.entries(vars)
     .map(([k, v]) => `${k}:${v}`)

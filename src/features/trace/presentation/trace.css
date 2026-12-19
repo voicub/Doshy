@@ -10,22 +10,29 @@
   padding: 14px;
   text-align: center;
   color: var(--text);
-  background: var(--shade-25);
-  border: 1px dashed var(--accent-line);
-  border-radius: var(--r);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .tr-drop svg {
   color: var(--accent);
 }
 .tr-drop span {
-  font: 500 13px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.3;
 }
 .tr-drop small {
-  font: 400 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
@@ -56,9 +63,9 @@
   width: 96px;
   height: 72px;
   object-fit: contain;
-  background: #fff;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  background: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
 }
 
 /* Few lines / Normal / Many lines */
@@ -68,24 +75,28 @@
   gap: 2px;
   width: 100%;
   padding: 2px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
 }
 .tr-seg button {
   min-height: 36px;
   padding: 0 4px;
-  font: 500 10.5px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   cursor: pointer;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .tr-seg button:hover:not(:disabled) {
   color: var(--text);
@@ -120,8 +131,9 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px;
-  border: 1px solid rgb(var(--bad-rgb) / 0.45);
-  border-radius: var(--r);
+  border: 0;
+  border-left: 2px solid var(--bad);
+  border-radius: 0;
   background: rgb(var(--bad-rgb) / 0.08);
 }
 .tr-confirm .hint {
@@ -154,12 +166,12 @@ html:not([data-vp='regular']) .tr .sp-wide {
   min-height: 48px;
 }
 html:not([data-vp='regular']) .tr-drop span {
-  font-size: 15px;
+  font-size: var(--fs-lg);
 }
 html:not([data-vp='regular']) .tr .hint,
 html:not([data-vp='regular']) .tr .sp-status,
 html:not([data-vp='regular']) .tr .field-note {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 
 /* "Set the scale": things whose length people know, one tap each */
@@ -170,7 +182,7 @@ html:not([data-vp='regular']) .tr .field-note {
 }
 .tr-chips .btn {
   min-height: 36px;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }
 @media (pointer: coarse) {
   .tr-chips .btn {

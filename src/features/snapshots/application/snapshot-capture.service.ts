@@ -72,7 +72,7 @@ function hideGround(scene: Object3D): () => void {
 /** The font the HUD's labels use, resolved (a canvas cannot read the CSS variable). */
 function monoFamily(): string {
   const probe = Object.assign(document.createElement('span'), {
-    style: 'font-family: var(--mono); position: absolute; visibility: hidden',
+    style: 'font-family: var(--font-label); position: absolute; visibility: hidden',
   });
   document.body.appendChild(probe);
   const family = getComputedStyle(probe).fontFamily;

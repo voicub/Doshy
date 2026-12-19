@@ -97,12 +97,7 @@ export default function ModeBar({ onPalette }: { onPalette: () => void }) {
   const history = !env.compact && (view === 'plan' || view === 'furniture');
 
   return (
-    <nav
-      id="doshy-modes"
-      tabIndex={-1}
-      className={`mode-bar hud${env.compact ? '' : ' brackets'}`}
-      aria-label="Modes and tools"
-    >
+    <nav id="doshy-modes" tabIndex={-1} className="mode-bar hud" aria-label="Modes and tools">
       <div className="mb-group" role="group" aria-label="Mode">
         {VIEWS.map((v, i) => {
           const Icon = MODES[v].icon;

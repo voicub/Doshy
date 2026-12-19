@@ -28,7 +28,7 @@ export function CalendarBar({ view, anchorDate }: { view: CalView; anchorDate: D
   const unit = view === 'month' ? 'month' : view === 'week' ? 'week' : 'page';
   return (
     <div className="cal-bar">
-      <div className="cal-views" role="group" aria-label="View">
+      <div className="seg cal-views" role="group" aria-label="View">
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -43,7 +43,7 @@ export function CalendarBar({ view, anchorDate }: { view: CalView; anchorDate: D
       <div className="cal-nav">
         <button
           type="button"
-          className="cal-icon"
+          className="icon-btn cal-icon"
           aria-label={`Previous ${unit}`}
           onClick={() => st().setAnchor(stepAnchor(view, anchorDate, -1))}
         >
@@ -51,7 +51,7 @@ export function CalendarBar({ view, anchorDate }: { view: CalView; anchorDate: D
         </button>
         <button
           type="button"
-          className="cal-today"
+          className="btn cal-today"
           onClick={() => {
             st().setAnchor(startOfDay(new Date()));
             st().setDay(startOfDay(new Date()));
@@ -61,7 +61,7 @@ export function CalendarBar({ view, anchorDate }: { view: CalView; anchorDate: D
         </button>
         <button
           type="button"
-          className="cal-icon"
+          className="icon-btn cal-icon"
           aria-label={`Next ${unit}`}
           onClick={() => st().setAnchor(stepAnchor(view, anchorDate, 1))}
         >

@@ -114,7 +114,7 @@ export function RailFlyout({
   return (
     <div
       ref={ref}
-      className="tr-flyout hud brackets"
+      className="tr-flyout hud"
       role="menu"
       aria-label={label}
       style={{ left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? 'visible' : 'hidden' }}

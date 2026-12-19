@@ -39,13 +39,11 @@ export default function GlanceStrip({
 
   return (
     <section className="glance" aria-label="House at a glance">
-      <div
-        className="glance-row hud brackets"
-        role="toolbar"
-        aria-label="Status and scene"
-        ref={row}
-      >
-        <time className="gl-cell gl-clock">{clock}</time>
+      <div className="glance-row hud" role="toolbar" aria-label="Status and scene" ref={row}>
+        <div className="gl-cell gl-clock">
+          <MonoLabel>Time</MonoLabel>
+          <time className="t-val">{clock}</time>
+        </div>
         {total > 0 && (
           <div className="gl-cell" role="group" aria-label={`${lit} of ${total} lights on`}>
             <MonoLabel>Lights</MonoLabel>
@@ -69,9 +67,15 @@ export default function GlanceStrip({
               onClick={() => useChromeUi.getState().setHouse(!houseOpen)}
             >
               <MonoLabel>Outside</MonoLabel>
-              <span className="t-val">{out === '--' ? '--' : `${out}C`}</span>
+              <span className="t-val">
+                {out === '--' ? '--' : out.replace('°', '')}
+                <small className="t-unit">{out === '--' ? '' : '°C'}</small>
+              </span>
               <MonoLabel className="gl-power">Power</MonoLabel>
-              <span className="t-val gl-power">{power === undefined ? '-- W' : `${power} W`}</span>
+              <span className="t-val gl-power">
+                {power === undefined ? '--' : power}
+                <small className="t-unit">W</small>
+              </span>
             </button>
           </>
         )}

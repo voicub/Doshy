@@ -24,7 +24,7 @@
   gap: 3px;
 }
 .ep-main b {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.2;
   overflow: hidden;
@@ -32,7 +32,7 @@
   white-space: nowrap;
 }
 .ep-main small {
-  font: 400 12px/1.2 var(--mono);
+  font: 400 var(--fs-sm) / 1.2 var(--font-data);
   letter-spacing: 0.02em;
   color: var(--muted);
   overflow: hidden;
@@ -45,7 +45,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 13px/1 var(--mono);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: 0.04em;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -76,7 +76,7 @@
   box-sizing: border-box;
   background: var(--sunken);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--fs-md);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
@@ -98,7 +98,7 @@
   padding: 0 12px;
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
-  font: 500 12px/1 var(--mono);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -131,7 +131,7 @@
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 .ep-chips {
   flex: none;
@@ -151,7 +151,7 @@
   padding: 0 14px;
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
-  font: 500 12px/1 var(--mono);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -181,7 +181,7 @@
   padding: 10px 12px 8px;
   background: var(--panel-2);
   border-bottom: 1px solid var(--accent-line);
-  font: 500 12px/1 var(--mono);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
@@ -211,7 +211,7 @@
   margin: 0;
   padding: 16px 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.4;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -227,28 +227,28 @@ html:not([data-vp='regular']) .link-sheet .entity-current {
   padding: 8px 10px;
 }
 html:not([data-vp='regular']) .link-sheet .entity-current b {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 html:not([data-vp='regular']) .link-sheet .entity-current small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .link-sheet .hud-name {
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 html:not([data-vp='regular']) .link-sheet .brought li,
 html:not([data-vp='regular']) .link-sheet .brought small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .link-sheet .room-items .ri-row {
-  font-size: 14px;
+  font-size: var(--fs-md);
   min-height: 52px;
 }
 html:not([data-vp='regular']) .link-sheet .room-items .ri-row small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .link-sheet .room-items .ri-count {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .link-sheet .room-items .ri-list {
   max-height: none;
@@ -265,7 +265,7 @@ html:not([data-vp='regular']) .link-sheet .room-items .ri-list {
   padding: 0 10px;
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
-  font: 500 12px/1 var(--mono);
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -278,7 +278,7 @@ html:not([data-vp='regular']) .link-sheet .room-items .ri-list {
 .link-more > summary::after {
   content: '+';
   margin-left: auto;
-  font-size: 16px;
+  font-size: var(--fs-lg);
   color: var(--accent);
 }
 .link-more[open] > summary::after {
@@ -318,7 +318,7 @@ html:not([data-vp='regular']) .eb .eb-chip {
   height: 44px;
   min-height: 44px;
   padding: 0 14px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 html:not([data-vp='regular']) .eb .eb-chip.diag {
@@ -330,7 +330,7 @@ html:not([data-vp='regular']) .eb .eb-act {
   height: 44px;
   min-height: 44px;
   padding: 0 12px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 html:not([data-vp='regular']) .eb .eb-act::after {
@@ -345,13 +345,13 @@ html:not([data-vp='regular']) .eb .eb-head {
   gap: 6px;
 }
 html:not([data-vp='regular']) .eb .eb-twist {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   min-height: 44px;
 }
 html:not([data-vp='regular']) .eb .eb-on,
 html:not([data-vp='regular']) .eb .eb-tag,
 html:not([data-vp='regular']) .eb .eb-count {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .eb .eb-ent-tiny {
   justify-content: flex-start;
@@ -376,14 +376,14 @@ html:not([data-vp='regular']) .eb .eb-tap .eb-l {
   height: auto;
 }
 html:not([data-vp='regular']) .eb .eb-name {
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 600;
 }
 html:not([data-vp='regular']) .eb .eb-state {
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .eb .eb-id {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .eb .eb-acts {
   display: flex;
@@ -403,11 +403,11 @@ html:not([data-vp='regular']) .eb .eb-map-head {
 }
 html:not([data-vp='regular']) .eb .eb-area {
   min-height: 56px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   padding: 10px 12px;
 }
 html:not([data-vp='regular']) .eb .eb-area small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .eb .eb-area i {
   width: 18px;

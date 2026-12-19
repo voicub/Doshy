@@ -31,7 +31,7 @@ html:not([data-vp='regular']) .hud {
   background: rgb(var(--panel-rgb) / 0.9);
 }
 html:not([data-vp='regular']) .label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- top strip ---------- */
@@ -50,7 +50,8 @@ html:not([data-vp='regular']) .label {
     calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px));
   border-width: 0 0 1px;
   border-radius: 0;
-  background: var(--panel);
+  background-color: var(--panel-solid);
+  background-image: var(--paper);
 }
 .cs-ha {
   display: inline-flex;
@@ -60,35 +61,33 @@ html:not([data-vp='regular']) .label {
   padding: 0 6px;
 }
 .cs-ha .dot {
-  width: 10px;
-  height: 10px;
+  width: var(--sp-2);
+  height: var(--sp-2);
   border-radius: 50%;
   background: var(--muted);
 }
 .cs-ha.online .dot {
   background: var(--ok);
-  box-shadow: 0 0 6px var(--ok);
 }
 .cs-ha.offline .dot {
   background: var(--err);
-  box-shadow: 0 0 6px var(--err);
 }
 .cs-ha.loading .dot {
   animation: blink 1s steps(2) infinite;
 }
 .cs-ha-text {
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.12em;
+  font: 500 var(--fs-sm) / 1 var(--font-label);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--err-text);
 }
 .cs-clock {
   flex: none;
   padding: 0 8px;
-  font: 600 22px/1 var(--mono);
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
+  font: 500 calc(var(--fs-xl) * var(--numeral-k)) / 1 var(--font-numeral);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hi);
 }
 .cs-house,
 .cs-lights {
@@ -98,7 +97,7 @@ html:not([data-vp='regular']) .label {
   flex: none;
   min-height: 44px;
   padding: 0 10px;
-  border-left: 1px solid var(--accent-line);
+  border-left: 1px solid var(--rule-soft);
   text-align: left;
 }
 .cs-house:active {
@@ -119,35 +118,36 @@ html:not([data-vp='regular']) .label {
   color: var(--accent);
 }
 .cs-item b {
-  font: 600 18px/1 var(--mono);
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
+  font: 500 calc(var(--fs-lg) * var(--numeral-k)) / 1 var(--font-numeral);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .cs-item b i {
   font-style: normal;
-  color: var(--muted);
+  font-family: var(--font-ui);
+  color: var(--text-dim);
   margin: 0 1px;
 }
 .cs-item small {
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  font: 400 var(--fs-sm) / 1 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
 }
 .cs-gap {
   flex: 1;
   min-width: 0;
 }
-.cs-house,
-.cs-lights {
-  display: inline-flex;
+.cs-item.cs-lights,
+.cs-house {
   align-items: center;
-  gap: 14px;
+}
+.cs-house {
   flex: none;
-  min-height: 44px;
-  padding: 0 10px;
-  border-left: 1px solid var(--accent-line);
-  text-align: left;
+  min-width: var(
+    --hit
+  ); /* the weather and house button: 18px wide when the open-windows chip took the row */
+  justify-content: center;
 }
 .cs-lights b {
   display: inline-flex;
@@ -164,7 +164,11 @@ html:not([data-vp='regular']) .label {
   flex: none;
 }
 .cstrip .t-val {
-  font: 600 16px/1 var(--mono);
+  font: 500 calc(var(--fs-lg) * var(--numeral-k)) / 1 var(--font-numeral);
+}
+.cstrip .t-open .t-val {
+  font: var(--fw-label) var(--fs-sm) / 1 var(--font-label); /* an alert, not a reading: a label's width, so the outside and inside temperatures keep their room on a phone */
+  letter-spacing: var(--tracking-caps);
 }
 .cstrip .t-inbox-up {
   margin-left: 4px;
@@ -186,7 +190,7 @@ html:not([data-vp='regular']) .label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 500 14px/1 var(--mono);
+  font: 400 var(--fs-md) / 1 var(--font-ui);
   color: var(--muted);
 }
 .cstrip .cs-media {
@@ -225,7 +229,7 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
   }
   .cs-clock {
     padding: 0 4px;
-    font-size: 20px;
+    font-size: calc(var(--fs-lg) * var(--numeral-k));
   }
 }
 @container cs (max-width: 440px) {
@@ -238,13 +242,24 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
   .cs-house {
     gap: 8px;
     padding: 0 4px;
-    flex: 0 1 auto; /* the numbers give way, so the bell is never pushed off a 390 px phone */
-    min-width: 0;
-    overflow: hidden;
+    flex: none; /* the numerals stay whole: the plan name gives way instead (below) */
     white-space: nowrap;
   }
+  /* a phone: the plan chip is its glyph and caret (its name is in the label and in the sheet it opens), so the readings keep their room */
+  .cstrip .ps-chip.compact {
+    min-width: var(--hit);
+    max-width: none;
+    padding: 0 6px;
+    gap: 2px;
+  }
+  .cstrip .ps-chip.compact .ps-name {
+    display: none;
+  }
+  .cs-item small {
+    display: none;
+  }
   .cs-clock {
-    font-size: 19px;
+    font-size: calc(var(--fs-lg) * var(--numeral-k));
   }
   .cstrip .t-btn {
     padding: 0 6px;
@@ -256,7 +271,7 @@ html[data-vp='tiny'] .cstrip .t-cal-text {
 /* ---------- sheets: a side sheet in landscape, a bottom sheet in portrait ---------- */
 .csheet-scrim {
   position: absolute;
-  z-index: 51;
+  z-index: calc(var(--z-bar) - 1);
   left: 0;
   right: 0;
   top: var(--strip-h);
@@ -278,7 +293,8 @@ html:not([data-vp='regular']) .chrome .csheet {
   padding: 0;
   border-width: 0 0 0 1px;
   border-radius: 0;
-  background: rgb(var(--panel-rgb) / 0.97);
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   overflow: hidden;
   animation: slide-in-r var(--dur-2) var(--ease);
 }
@@ -308,14 +324,37 @@ html[data-orient='portrait']:not([data-vp='regular']) .chrome .csheet {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 52px;
+  min-height: 56px;
   padding: 0 6px 0 16px;
-  border-bottom: 1px solid var(--accent-line);
   touch-action: pan-y;
+}
+/* a title cut into the plate: the small-capitals line over a serif name, an engraved double rule under it */
+.csheet-head::after {
+  content: '';
+  position: absolute;
+  left: var(--sp-4);
+  right: var(--sp-4);
+  bottom: 0;
+  height: 3px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.csheet-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.csheet-name {
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: var(--lh-tight);
+  color: var(--hi);
 }
 .csheet-head .label {
   color: var(--accent);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 html[data-orient='portrait'] .csheet-head::before {
   content: '';
@@ -325,7 +364,7 @@ html[data-orient='portrait'] .csheet-head::before {
   width: 36px;
   height: 4px;
   margin-left: -18px;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   background: rgb(var(--dim-rgb) / 0.4);
 }
 /* The header is the swipe-to-close handle (useSwipeClose). The browser cancels a pointer the moment it starts panning in a direction `touch-action` allows, so the swipe must be a direction the header does not pan in: sideways in landscape (pan-y), either way in portrait where the swipe is DOWN. The header scrolls nothing, so nothing is lost. */
@@ -364,15 +403,15 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   min-height: 52px;
   padding: 6px 12px;
   text-align: left;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: rgb(var(--fg-rgb) / 0.02);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: none;
   color: var(--text);
-  font: 500 14px/1.25 var(--sans);
+  font: 400 var(--fs-md) / 1.25 var(--font-ui);
   transition:
-    color var(--dur-1),
-    background var(--dur-1),
-    border-color var(--dur-1);
+    color var(--dur-1) var(--ease-soft),
+    background-color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .more-row > svg {
   flex: none;
@@ -403,7 +442,7 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
 .more-text small {
   display: block;
   margin-top: 3px;
-  font: 400 12px/1.3 var(--mono);
+  font: 400 var(--fs-sm) / 1.3 var(--font-ui);
   letter-spacing: 0.02em;
   color: var(--muted);
   overflow: hidden;
@@ -427,7 +466,7 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   height: 44px;
   padding: 0 12px;
   border: 1px solid var(--accent-line);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .cm-embed .hud {
   position: static;
@@ -453,7 +492,7 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   flex: 1 1 auto;
   height: 44px;
   border: 1px solid var(--accent-line);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .cm-embed .kbd {
   display: none;
@@ -466,8 +505,8 @@ html[data-orient='portrait'] :is(.csheet-head, .livebar.csheet .lb-head) {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.14em;
+  font: 500 var(--fs-sm) / 1 var(--font-label);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--accent);
   cursor: pointer;
@@ -489,24 +528,24 @@ html:not([data-vp='regular']) .chrome .livebar.csheet {
   border-bottom: 1px solid var(--accent-line);
 }
 .livebar.csheet .lb-big b {
-  font-size: 30px;
+  font-size: var(--fs-2xl);
 }
 .livebar.csheet .lb-sub {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .livebar.csheet .lb-v {
-  font-size: 18px;
+  font-size: var(--fs-lg);
 }
 .livebar.csheet .lb-tile > span {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .livebar.csheet .lb-tile > div {
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 .livebar.csheet .lb-person {
   min-width: 32px;
   height: 30px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- room strip ---------- */
@@ -549,7 +588,7 @@ html:not([data-vp='regular']) .rail-item {
 }
 html:not([data-vp='regular']) .rail-item.active {
   border-color: var(--accent);
-  background: rgb(var(--lg-10-22-30) / 0.95);
+  background: var(--panel-solid);
 }
 html:not([data-vp='regular']) .rail-top {
   flex: 1;
@@ -646,11 +685,11 @@ html:not([data-vp='regular']) .level-chip {
   min-height: 44px;
   align-items: center;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   background: rgb(var(--panel-rgb) / calc(0.88 * var(--panel-k)));
 }
 html:not([data-vp='regular']) .level-chip small {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- compass: a small dial, no read-out ---------- */
@@ -690,7 +729,7 @@ html:not([data-vp='regular']) .sync {
 html:not([data-vp='regular']) .chrome .mode-hint {
   bottom: calc(var(--dock-h) + var(--tools-h, 0px) + 8px);
   max-width: calc(100% - 16px);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .chrome .room-bar {
   top: calc(var(--strip-h) + 6px);
@@ -699,13 +738,13 @@ html:not([data-vp='regular']) .chrome .room-bar {
   max-width: calc(100% - 16px);
 }
 html:not([data-vp='regular']) .room-bar-name {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) :is(.room-bar-btn, .room-bar-chip, .room-bar-exit) {
   min-height: 44px;
   min-width: 44px;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- cards that open where you tapped become centred cards ---------- */
@@ -730,7 +769,7 @@ html:not([data-vp='regular']) .camcard.big {
 }
 html:not([data-vp='regular'])
   :is(.dc-state small, .dc-title small, .cc-size, .cc small, .cc-meta small) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- command palette and shortcut list ---------- */
@@ -755,14 +794,14 @@ html:not([data-vp='regular']) .palette .dp-hint {
   margin: 0;
   padding: 10px 14px;
   border-top: 1px solid var(--accent-line);
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cmd {
   min-height: 48px;
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .palette-input input {
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 html[data-coarse='1'] .palette-foot {
   display: none;
@@ -832,7 +871,7 @@ html:not([data-vp='regular'])
     .gp-cost,
     .gp-box small
   ) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* ---------- cinema mode on a touch screen: no Esc key, so an Exit button appears with any touch and fades with the idle timer ---------- */
@@ -843,7 +882,7 @@ html:not([data-vp='regular']) .cinema-exit,
 html[data-coarse='1'] .cinema-exit {
   display: inline-flex;
   position: fixed;
-  z-index: 77;
+  z-index: calc(var(--z-modal) - 3);
   top: calc(8px + env(safe-area-inset-top, 0px));
   right: calc(8px + env(safe-area-inset-right, 0px));
   align-items: center;
@@ -854,8 +893,8 @@ html[data-coarse='1'] .cinema-exit {
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
   background: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.12em;
+  font: 500 var(--fs-sm) / 1 var(--font-label);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text);
   transition: opacity var(--dur-3);
@@ -893,7 +932,7 @@ html:not([data-vp='regular'])
     .st-log em,
     .st-log b
   ) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 
 /* Furniture mode on a compact screen: the live device labels (rings, clusters, chips) are noise over the pieces being edited and a tap on one would open a live sheet */

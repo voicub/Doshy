@@ -41,7 +41,7 @@ class CardLook(unittest.TestCase):
     def test_nothing_saved_is_the_default_preset(self):
         for saved in (None, {}, "x", [], {"preset": "nope"}):
             with self.subTest(saved=saved):
-                self.assertEqual(cards.card_look(saved), {"preset": "aurora"})
+                self.assertEqual(cards.card_look(saved), {"preset": "atelier"})
 
     def test_only_valid_values_survive(self):
         look = cards.card_look({"preset": "cyber-neon", "card_style": "neon", "accent": "#F80", "glow": 150, "radius": 12.4})

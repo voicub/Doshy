@@ -53,7 +53,7 @@ function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }:
   return (
     <button
       type="button"
-      className={`rail-item ${pressed ? 'active brackets' : ''}`}
+      className={`rail-item ${pressed ? 'active' : ''}`}
       aria-pressed={pressed}
       aria-label={`${r.name}, ${r.lights.on} of ${r.lights.total} lights on${liveLabel ? `, ${liveLabel}` : ''}${isOpen ? ', window open' : ''}`}
       title={liveLabel ? `${r.name}: ${liveLabel}` : undefined}

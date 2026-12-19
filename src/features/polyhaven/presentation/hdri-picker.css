@@ -13,7 +13,7 @@
   padding: 10px;
   border: 1px solid var(--border);
   border-left: 2px solid var(--accent);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--panel-2);
 }
 .hp-head {
@@ -27,7 +27,7 @@
   width: 96px;
   height: 48px;
   object-fit: cover;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--sunken);
 }
 .hp-name {
@@ -37,11 +37,18 @@
   gap: 2px;
 }
 .hp-name b {
-  font: 500 13px/1.25 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .hp-name span {
-  font: 400 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text-dim);
   overflow-wrap: anywhere;
 }
@@ -58,7 +65,10 @@
   align-items: flex-start;
   gap: 8px;
   cursor: pointer;
-  font: 400 12px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--text);
 }
 .hp-tick input {
@@ -72,12 +82,19 @@
 }
 .hp-tick small {
   display: block;
-  font: 400 11px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--text-dim);
 }
 .hp-more summary {
   cursor: pointer;
-  font: 500 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -97,7 +114,10 @@
   flex-direction: column;
   gap: 4px;
   margin-top: 8px;
-  font: 400 12px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.4;
 }
 .hp-slider span {
   display: flex;
@@ -105,12 +125,20 @@
   gap: 8px;
 }
 .hp-slider b {
-  font: 500 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text-dim);
 }
 .hp-credit {
   margin: 0;
-  font: 400 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.04em;
   color: var(--text-dim);
 }

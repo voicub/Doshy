@@ -80,7 +80,7 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
             <button
               key={m}
               type="button"
-              className="cl-chip"
+              className="eb-chip cl-chip"
               aria-pressed={m === metric}
               onClick={() => setMetric(m)}
             >
@@ -189,7 +189,7 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
                   {metric === 'temperature' && (
                     <button
                       type="button"
-                      className="cl-btn"
+                      className="btn"
                       onClick={() => open('why', room?.id, cellTime(sel.d, sel.h))}
                     >
                       Why was it like this?
@@ -197,7 +197,7 @@ export default function HoursPanel({ onClose }: { onClose: () => void }) {
                   )}
                   <button
                     type="button"
-                    className="cl-btn"
+                    className="btn"
                     onClick={() => void useReplay.getState().jumpTo(cellTime(sel.d, sel.h))}
                   >
                     Show the house then

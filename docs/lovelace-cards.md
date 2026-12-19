@@ -1,6 +1,6 @@
 # Doshy cards for Home Assistant dashboards (native)
 
-Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant. They are still Doshy in the way they look: the same [Look](mobile.md) system (12 presets such as Aurora and Cyber Neon, palette, card styles glass, neon, solid, outline, neumorph, brutal, paper and holo) so a dashboard of cards can be as calm or as wild as you like.
+Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant. They are still Doshy in the way they look: the same [Look](mobile.md) system (13 presets such as Atelier, Aurora and Cyber Neon, palette, card styles glass, neon, solid, outline, neumorph, brutal, paper and holo) so a dashboard of cards can be as calm or as wild as you like.
 
 The older [iframe card](lovelace-card.md) (`doshy-card`) shows Doshy's 3D home or a mobile dashboard and needs Doshy reachable from the browser. The native cards need nothing but the integration.
 
@@ -28,7 +28,7 @@ entity: light.living_room
 
 A new card from the picker is filled with real entities of your Home Assistant (a light, a temperature sensor, ...), so it shows something at once.
 
-**One look for all cards.** Settings > Devices & services > Doshy > **Configure > Look of the native Lovelace cards** sets a default preset and a few overrides (card style, accent, glow, corner radius) that every card starts from; a card's own `look:` is laid over it. Without it every card is Aurora, which adapts to your light or dark theme.
+**One look for all cards.** Settings > Devices & services > Doshy > **Configure > Look of the native Lovelace cards** sets a default preset and a few overrides (card style, accent, glow, corner radius) that every card starts from; a card's own `look:` is laid over it. Without it every card is Atelier (warm ink, parchment and one brass accent, matte plates with a hairline; it adapts to your light or dark theme).
 
 ## The config model
 
@@ -40,7 +40,7 @@ Every Doshy card shares these keys (each card adds its own, see its section):
 | `entity` | | The card's main entity, for cards that have one |
 | `name` | the entity's name | A title that replaces the entity name. Templates work |
 | `icon` | the entity's icon | An `mdi:` icon for the card's own entity |
-| `look` | the global default, else Aurora | A [Look](#look-theme-performance): a preset id and sparse overrides |
+| `look` | the global default, else Atelier | A [Look](#look-theme-performance): a preset id and sparse overrides |
 | `theme` | `auto` | `auto` follows Home Assistant's dark or light theme; `dark` or `light` forces one |
 | `performance` | `auto` | `auto`, `eco` or `full`, see [Look, theme, performance](#look-theme-performance) |
 | `templating` | `simple` | `simple`: `{{ ... }}` templates evaluated in the card. `jinja`: Home Assistant renders text templates (any Jinja) |
@@ -165,7 +165,7 @@ Wherever the editor says "templates work", a small, safe subset of Jinja is eval
 
 ```yaml
 look:
-  preset: cyber-neon          # aurora, cyber-neon, synthwave, holo-glass, midnight-ink, paper-light, brutalist, terminal-green, sunset-mesh, mono-minimal, candy-pop, classic
+  preset: cyber-neon          # atelier (the default), aurora, cyber-neon, synthwave, holo-glass, midnight-ink, paper-light, brutalist, terminal-green, sunset-mesh, mono-minimal, candy-pop, classic
   palette: { accent: "#ff7ad9", accent2: "#ffd166" }   # also bg1, bg2, bg3, text, ink (#rrggbb)
   card: { style: neon, blur: 18, border: 2, shadow: 50, tint: 40 }   # style: glass solid outline neon neumorph brutal paper holo
   shape: { radius: 22, corners: squircle }              # round squircle cut pill
@@ -176,7 +176,7 @@ look:
 ```
 
 - **Classic** takes its colours from your Home Assistant theme instead of its own, so the card looks native.
-- The presets that can (Aurora, Holo Glass, Sunset Mesh, Mono Minimal, Candy Pop) re-derive their colours for a light theme; the others (Paper, Brutalist, Cyber Neon...) keep their own. Every preset is held to WCAG AA contrast on its own surface by the Look engine; colours you override are your choice.
+- The presets that can (Atelier, Aurora, Holo Glass, Sunset Mesh, Mono Minimal, Candy Pop) re-derive their colours for a light theme; the others (Paper, Brutalist, Cyber Neon...) keep their own. Every preset is held to WCAG AA contrast on its own surface by the Look engine; colours you override are your choice.
 - `theme: light` or `dark` forces a scheme for one card.
 - **`performance`**: `eco` draws everything still (no animation, no backdrop blur, no grain), `full` runs the effects, `auto` (default) is `eco` when the device asks for reduced motion (and a lighter tier on weak devices). Chart draw-in, flowing particles, glows that pulse, count-up numbers and animated waves all follow it.
 

@@ -6,14 +6,17 @@
   gap: 6px;
   margin-bottom: 14px;
   padding: 4px 8px;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   border: 1px solid color-mix(in srgb, var(--sc) 55%, transparent);
   background: rgb(var(--panel-rgb) / calc(0.7 * var(--panel-k)));
   color: var(--lg-dfe9ef);
-  font: 500 10.5px/1 var(--mono, 'Geist Mono', monospace);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.06em;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   backdrop-filter: blur(4px);
   transition:
     border-color 0.35s,
@@ -67,7 +70,10 @@
   border-color: color-mix(in srgb, var(--sc) 55%, transparent);
 }
 .sfx-badge.run small {
-  font: 500 9.5px/1 var(--mono, 'Geist Mono', monospace);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.08em;
   color: color-mix(in srgb, var(--sc) 75%, var(--lg-dfe9ef));
   text-transform: uppercase;

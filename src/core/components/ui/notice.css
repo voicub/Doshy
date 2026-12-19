@@ -1,30 +1,56 @@
-/* Notice and Banner (notice.tsx, banner.tsx). Tokens only: design-tokens.css and theme-tokens.css. Docs: docs/design-system.md. */
+/* Notice and Banner (notice.tsx, banner.tsx). Tokens only: design-tokens.css and theme-tokens.css. Docs: docs/design-system.md.
+   A row is a hairline plate with a short coloured edge on its left (the severity), a small-capitals kind label and the title in the display face; a critical one has the full-height edge and a faint tint. */
 .notice {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--hit);
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
-  background: var(--panel-solid);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--notice-c, var(--info));
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);
+  background: var(--panel-2);
+  border: var(--hairline);
   border-radius: var(--r-md);
-  box-shadow: var(--elev-1);
+  box-shadow: var(--hl), var(--lift-1);
   color: var(--text);
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   animation: notice-in var(--dur-2) var(--ease-out);
+}
+.notice::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--sp-2);
+  bottom: var(--sp-2);
+  width: 2px;
+  background: var(--notice-c, var(--info));
 }
 .notice-info {
   --notice-c: var(--info);
+  --notice-t: var(--info-text);
 }
 .notice-success {
   --notice-c: var(--ok);
+  --notice-t: var(--ok-text);
 }
 .notice-warning {
   --notice-c: var(--warn);
+  --notice-t: var(--warn-text);
 }
 .notice-critical {
   --notice-c: var(--bad);
+  --notice-t: var(--bad-text);
+}
+.notice-row.notice-critical {
+  border-color: rgb(var(--bad-rgb) / 0.5);
+  background-image: linear-gradient(rgb(var(--bad-rgb) / 0.1), rgb(var(--bad-rgb) / 0.04));
+}
+.notice-row.notice-critical::before {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: var(--r-md) 0 0 var(--r-md);
 }
 .notice-icon {
   flex: none;
@@ -35,23 +61,41 @@
   min-width: 0;
   padding: var(--sp-1) 0;
 }
+.notice-kind {
+  display: block;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--notice-t, var(--info-text));
+}
 .notice-title,
 .notice-text {
   margin: 0;
   overflow-wrap: anywhere;
 }
 .notice-title {
-  font-weight: 600;
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.25;
+  color: var(--hi);
 }
 .notice-text {
+  margin-top: var(--sp-1);
   color: var(--text-2);
 }
 .notice-more {
   margin-left: var(--sp-2);
   padding: 0 var(--sp-2);
-  border: 1px solid var(--border);
+  border: var(--hairline);
   border-radius: var(--r-pill);
-  font: 500 var(--fs-xs) / var(--lh-body) var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-body);
   letter-spacing: var(--tracking-caps);
   white-space: nowrap;
 }
@@ -60,16 +104,19 @@
   flex: none;
   min-width: var(--hit);
   min-height: var(--hit);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   transition:
     color var(--dur-1),
-    background var(--dur-1),
+    background-color var(--dur-1),
     border-color var(--dur-1);
 }
 .notice-btn {
   padding: 0 var(--sp-3);
   border: 1px solid var(--border-strong);
-  font: 500 var(--fs-xs) / 1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text);
@@ -129,6 +176,9 @@
   border-radius: var(--r-0);
   box-shadow: none;
 }
+.notice-banner::before {
+  display: none;
+}
 .notice-banner.notice-warning {
   background:
     linear-gradient(rgb(var(--warn-rgb) / 0.14), rgb(var(--warn-rgb) / 0.14)), var(--panel-solid);
@@ -141,6 +191,6 @@
 @keyframes notice-in {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--sp-1) * -1));
+    transform: translateY(var(--rise));
   }
 }

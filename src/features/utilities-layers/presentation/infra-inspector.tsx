@@ -100,7 +100,7 @@ function NetworkField({ item }: { item: Item }) {
         return (
           <button
             key={other}
-            className="ul-btn"
+            className="btn"
             onClick={() => useStore.getState().editPlan((p) => removeLink(p, item.id, other))}
           >
             Remove cable to {name(other)}

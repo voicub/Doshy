@@ -1,5 +1,5 @@
 .hh {
-  z-index: 46;
+  z-index: var(--z-panel);
   width: 390px;
   gap: 12px;
 }
@@ -20,19 +20,21 @@
 }
 .hh-bar {
   justify-content: space-between;
-  font: 11px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
   color: var(--text-dim);
 }
 .hh-setting {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 .hh-setting select {
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   color: var(--text);
   background: var(--sunken);
 }
@@ -42,19 +44,20 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 .hh-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
-  background: var(--sunken);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.hh-card:last-child {
+  border-bottom: 0;
 }
 .hh-card[data-severity='warning'] {
-  border-color: var(--warn-text);
+  box-shadow: inset 2px 0 0 var(--warn-text);
+  padding-left: 10px;
 }
 .hh-card header {
   display: flex;
@@ -62,18 +65,21 @@
   gap: 4px;
 }
 .hh-card strong {
-  font-size: 14px;
+  font-family: var(--font-title);
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 .hh-card small {
-  font: 10px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
   color: var(--text-dim);
   text-transform: uppercase;
+  letter-spacing: calc(0.08em * var(--track-k));
 }
 .hh-card p,
 .hh-card details {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 .hh-card summary {
@@ -91,17 +97,18 @@
   height: 78px;
 }
 .hh-band {
-  fill: var(--accent);
+  fill: var(--data);
   opacity: 0.16;
 }
 .hh-line {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--data);
   stroke-width: 1.5;
 }
 .hh-chart figcaption {
   color: var(--text-dim);
-  font: 10px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
 }
 .hh-normal {
   color: var(--ok-text);

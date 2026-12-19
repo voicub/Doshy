@@ -15,11 +15,10 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--text-dim);
 }
 .pc-dot.on {
   background: var(--ok);
-  box-shadow: 0 0 8px var(--ok);
 }
 .pc-pbtn.primary {
   height: 34px;
@@ -29,11 +28,13 @@
   margin: 0;
   padding: 18px 12px;
   text-align: center;
-  font: 400 11px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
   letter-spacing: 0.04em;
-  color: var(--muted);
-  border: 1px dashed var(--accent-line);
-  border-radius: var(--r);
+  color: var(--text-dim);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-sm);
 }
 .pc-now {
   display: flex;
@@ -47,16 +48,19 @@
   flex: none;
   width: 96px;
   height: 144px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   background: var(--bg);
   display: grid;
   place-items: center;
   overflow: hidden;
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .pc-art img {
   width: 100%;
@@ -72,18 +76,26 @@
 }
 .pc-title {
   margin: 0;
-  font: 500 16px/1.25 var(--sans);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: 500;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .pc-sub {
   margin: 0;
-  font: 400 11px/1.3 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .pc-state {
   margin: auto 0 0;
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -94,8 +106,10 @@
   gap: 10px;
 }
 .pc-seek .t-val {
-  font-size: 10.5px;
-  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-dim);
 }
 .pc-bar {
   position: relative;
@@ -111,8 +125,8 @@
   right: 0;
   top: 6px;
   height: 3px;
-  background: rgb(var(--dim-rgb) / 0.3);
-  border-radius: 2px;
+  background: var(--rule);
+  border-radius: var(--r-pill);
 }
 .pc-bar i {
   position: absolute;
@@ -120,8 +134,7 @@
   top: 6px;
   height: 3px;
   background: var(--accent);
-  border-radius: 2px;
-  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.5);
+  border-radius: var(--r-pill);
 }
 .pc-bar i::after {
   content: '';
@@ -131,7 +144,7 @@
   width: 8px;
   height: 9px;
   background: var(--text);
-  border-radius: 1px;
+  border-radius: var(--r-sm);
 }
 .pc-row {
   display: flex;
@@ -144,15 +157,18 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
   color: var(--text);
-  font: 500 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.1em;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .pc-btn:hover:not(:disabled) {
   border-color: var(--accent);
@@ -173,6 +189,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.pc-vol .dc-row {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .pc-dpad {
   display: grid;

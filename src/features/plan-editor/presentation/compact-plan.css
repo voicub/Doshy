@@ -8,7 +8,7 @@
   left: calc(var(--hud-edge) + var(--rail-w) + var(--hud-gap)); /* right of the tool rail */
   top: 88px;
   display: flex;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 
 html:not([data-vp='regular']) .app .plan-corner {
@@ -19,10 +19,10 @@ html:not([data-vp='regular']) .app .plan-corner {
 html:not([data-vp='regular']) .plan-corner .kbd {
   height: 44px !important;
   min-width: 44px;
-  padding: 0 12px;
+  padding: 0 var(--sp-3);
   justify-content: center;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-caps);
 }
 html:not([data-vp='regular']) .plan-key {
   display: none;
@@ -43,7 +43,7 @@ html:not([data-vp='regular']) :is(.bp-frame, .bp-title) {
 /* ---------- option bars: one scrolling row above the hint line ---------- */
 html:not([data-vp='regular']) .app :is(.wall-toolbar, .pillar-toolbar, .opening-toolbar) {
   position: absolute;
-  z-index: 42;
+  z-index: var(--z-hud);
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -64,7 +64,7 @@ html:not([data-vp='regular']) .app :is(.wall-toolbar, .pillar-toolbar, .opening-
   overflow: visible;
   transform: none;
   animation: none;
-  background: rgb(var(--panel-rgb) / 0.9);
+  background: var(--elev-fill);
 }
 html:not([data-vp='regular']) .app :is(.wt-gallery, .pillar-gallery, .plan-bar-row) {
   position: relative;
@@ -74,8 +74,8 @@ html:not([data-vp='regular']) .app :is(.wt-gallery, .pillar-gallery, .plan-bar-r
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
-  gap: 6px;
-  padding: 0 14px;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-4);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x proximity;
@@ -84,15 +84,15 @@ html:not([data-vp='regular']) .app :is(.wt-gallery, .pillar-gallery, .plan-bar-r
   -webkit-mask-image: linear-gradient(
     90deg,
     transparent 0,
-    #000 12px,
-    #000 calc(100% - 16px),
+    black 12px,
+    black calc(100% - 16px),
     transparent 100%
   );
   mask-image: linear-gradient(
     90deg,
     transparent 0,
-    #000 12px,
-    #000 calc(100% - 16px),
+    black 12px,
+    black calc(100% - 16px),
     transparent 100%
   );
 }
@@ -115,11 +115,14 @@ html:not([data-vp='regular'])
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
-  padding: 0 12px 0 5px;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) 0 5px;
   scroll-snap-align: start;
-  font: 500 12px/1.1 var(--mono);
-  letter-spacing: 0.04em;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-caps);
   white-space: nowrap;
 }
 html:not([data-vp='regular'])
@@ -152,7 +155,7 @@ html:not([data-vp='regular']) .plan-bar-row .opening-style svg {
   flex: none;
 }
 html:not([data-vp='regular']) .opening-style {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 } /* also inside the inspector sheet */
 html:not([data-vp='regular']) .plan-bar-row .opening-gallery {
   display: contents;
@@ -160,34 +163,34 @@ html:not([data-vp='regular']) .plan-bar-row .opening-gallery {
 html:not([data-vp='regular']) .plan-bar-pop .preset {
   flex: none;
   min-height: 44px;
-  padding: 0 14px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-caps);
 }
 html:not([data-vp='regular']) .plan-more {
   flex: none;
   min-height: 44px;
-  margin: 0 10px 0 2px;
-  padding: 0 14px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  margin: 0 var(--sp-3) 0 2px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-caps);
   color: var(--accent);
-  border-color: var(--accent-line);
+  border-color: var(--border);
 }
 
 /* the "Size and colour" popover: over the hint and the bar, scrolls inside when the screen is short */
 html:not([data-vp='regular']) .app .plan-bar-pop {
   position: absolute;
-  z-index: 44;
+  z-index: var(--z-hud-host);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 8px 12px 12px;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: rgb(var(--panel-rgb) / 0.96);
+  background: var(--elev-fill);
   left: calc(8px + env(safe-area-inset-left, 0px));
   right: calc(8px + env(safe-area-inset-right, 0px));
   bottom: calc(var(--dock-h, 56px) + var(--tools-h, 56px) + 8px);
@@ -199,11 +202,11 @@ html:not([data-vp='regular']) .app .plan-bar-pop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--sp-3);
   position: sticky;
   top: -8px;
   z-index: 2;
-  background: rgb(var(--panel-rgb) / 0.96);
+  background: var(--elev-fill);
 }
 .plan-pop-head .btn {
   min-width: 88px;
@@ -211,11 +214,11 @@ html:not([data-vp='regular']) .app .plan-bar-pop {
   color: var(--accent);
 }
 html:not([data-vp='regular']) .plan-bar-pop .opening-row {
-  gap: 8px 10px;
+  gap: var(--sp-2) var(--sp-3);
 }
 html:not([data-vp='regular']) .plan-bar-pop .opening-row > .label {
   min-width: 52px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .plan-bar-pop .swatch {
   width: 44px;
@@ -223,14 +226,14 @@ html:not([data-vp='regular']) .plan-bar-pop .swatch {
 }
 html:not([data-vp='regular']) .plan-bar-pop .opening-fields {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--sp-2);
 }
 html:not([data-vp='regular']) .plan-bar-pop .numf.has-steps {
   display: block;
 }
 html:not([data-vp='regular']) .plan-bar-pop .numf .label {
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tracking-caps);
 }
 html:not([data-vp='regular'])[data-orient='portrait'] .plan-bar-pop .opening-fields {
   grid-template-columns: minmax(0, 1fr);

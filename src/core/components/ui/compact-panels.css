@@ -31,7 +31,10 @@ html:not([data-vp='regular']) .sp-credits {
 html:not([data-vp='regular']) .app .hud.sp .sp-switch {
   min-height: 56px;
   padding: 8px 12px;
-  font: 500 14px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.3;
 }
 html:not([data-vp='regular']) .app .hud.sp .sp-wide {
   min-height: 48px;
@@ -40,13 +43,13 @@ html:not([data-vp='regular'])
   .app
   .hud.sp
   :is(.hint, .sp-place, .sp-status, .sp-status small, .sp-credits, .sp-what .hint) {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular'])
   .app
   .hud.sp
   :is(.sp-status small, .sp-credits, .sp-seg small, .sp-adv summary, .sp-what summary) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .app .hud.sp :is(.sp-adv summary, .sp-what summary) {
   display: flex;
@@ -64,7 +67,7 @@ html:not([data-vp='regular']) .app .hud.sp .sp-seg button {
 html:not([data-vp='regular']) .sp-chip {
   min-height: 48px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.2;
   letter-spacing: 0.04em;
 }
@@ -89,7 +92,7 @@ html:not([data-vp='regular']) .sp-nudge-row {
   gap: 16px;
 }
 html:not([data-vp='regular']) .sp-nudge-row .field-note {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 
 /* turning the plan: N E S W across the full width, the two 5 degree buttons under them */
@@ -107,8 +110,8 @@ html:not([data-vp='regular']) .app .hud.sp .sp-faces button {
   width: auto;
   min-width: 0;
   height: 52px;
-  font-size: 14px;
-  border: 1px solid var(--accent-line);
+  font-size: var(--fs-md);
+  border: 1px solid var(--border);
 }
 html:not([data-vp='regular']) .app .hud.sp .sp-turn-btns > .btn.sp-arrow {
   width: 100%;
@@ -119,7 +122,7 @@ html:not([data-vp='regular']) .app .hud.sp .sp-turn-btns > .btn.sp-arrow {
 }
 html:not([data-vp='regular']) .sp-turn-t {
   display: inline;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 html:not([data-vp='regular']) .sp-body .field input[type='range'] {
@@ -129,7 +132,7 @@ html:not([data-vp='regular']) .sp-body .field input[type='range'] {
 /* ---------- the on-canvas bar of "Line it up on the plan": one row above the edit strip, the map stays visible ---------- */
 html:not([data-vp='regular']) .app .sp-touchbar {
   position: absolute;
-  z-index: 46;
+  z-index: var(--z-panel);
   box-sizing: border-box;
   transform: none;
   top: auto;
@@ -146,7 +149,10 @@ html:not([data-vp='regular']) .app .sp-touchbar {
 }
 html:not([data-vp='regular']) .sp-ab-hint {
   margin: 0;
-  font: 500 12px/1.3 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: 1.3;
   letter-spacing: 0.02em;
   color: var(--text);
   overflow: hidden;
@@ -174,7 +180,7 @@ html:not([data-vp='regular']) .app .sp-touchbar .sp-ab-btn {
 }
 html:not([data-vp='regular']) .app .sp-touchbar .sp-ab-text {
   min-width: 88px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 html:not([data-vp='regular']) .sp-ab-sep {
@@ -182,7 +188,7 @@ html:not([data-vp='regular']) .sp-ab-sep {
   width: 1px;
   height: 28px;
   margin: 0 4px;
-  background: var(--accent-line);
+  background: var(--border);
 }
 html:not([data-vp='regular']) .sp-ab-row .btn:active {
   background: var(--accent-soft);
@@ -251,20 +257,20 @@ html:not([data-vp='regular']) .np-card[aria-pressed='true'] {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 html:not([data-vp='regular']) .np-name {
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .np-sum {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .np-meta {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 html:not([data-vp='regular']) .np-confirm {
   flex: 1 0 auto;
 }
 html:not([data-vp='regular']) .np-confirm .hint {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .app .hud.new-plan .np-actions .btn {
   min-height: 48px;
@@ -278,14 +284,14 @@ html:not([data-vp='regular']) .np-foot {
   gap: 8px;
   margin: auto -12px -12px;
   padding: 10px 12px 12px;
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--border);
   background: var(--glass, rgb(var(--panel-rgb) / 0.92));
   backdrop-filter: blur(var(--blur, 12px));
 }
 html:not([data-vp='regular']) .np-foot .btn {
   flex: 1;
   min-height: 52px;
-  font-size: 13px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular']) .np-foot .btn.primary {
   flex: 2;
@@ -298,10 +304,6 @@ html:not([data-vp='regular']) .np-foot .btn:disabled {
 html:not([data-vp='regular']) .app .hud.building-panel .seg {
   display: flex;
   width: 100%;
-  padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
 }
 html:not([data-vp='regular']) .app .hud.building-panel .seg button {
   flex: 1;
@@ -328,12 +330,12 @@ html:not([data-vp='regular']) .app .hud.building-panel .level-head .preset {
 }
 html:not([data-vp='regular']) .app .hud.building-panel .level-head input {
   min-height: 48px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 html:not([data-vp='regular']) .app .hud.building-panel .level-head .icon-btn {
   width: 48px;
   height: 48px;
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--border);
 }
 html:not([data-vp='regular']) .app .hud.building-panel .level-head .icon-btn svg {
   width: 20px;
@@ -350,7 +352,7 @@ html:not([data-vp='regular']) .app .hud.building-panel .level-confirm {
 }
 html:not([data-vp='regular']) .level-confirm .hint {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--text);
 }
 html:not([data-vp='regular']) .level-confirm .presets > .btn {
@@ -374,10 +376,13 @@ html:not([data-vp='regular']) .bp-more > summary {
   padding: 0 12px;
   cursor: pointer;
   list-style: none;
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--border);
   border-radius: var(--r);
-  font: 500 12px/1.4 var(--mono);
-  letter-spacing: 0.08em;
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-label);
+  line-height: 1.4;
+  letter-spacing: calc(0.08em * var(--track-k));
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -404,5 +409,5 @@ html:not([data-vp='regular']) .bp-more[open] {
   gap: 12px;
 }
 html:not([data-vp='regular']) .app .hud.building-panel .hint {
-  font-size: 13px;
+  font-size: var(--fs-md);
 }

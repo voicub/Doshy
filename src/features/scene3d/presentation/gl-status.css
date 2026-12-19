@@ -13,22 +13,27 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--sp-3);
   width: min(380px, 100%);
-  padding: 16px 18px;
-  background: var(--panel);
+  padding: var(--sp-5);
 }
 .gl-title {
+  width: 100%;
   margin: 0;
-  font: 600 12px/1.3 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
+  padding-bottom: var(--sp-3);
+  border-bottom: 3px double var(--rule);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.2;
+  color: var(--text);
 }
 .gl-text {
   margin: 0;
-  font: 400 13px/1.5 var(--sans);
-  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-2);
 }
 .gl-btn {
   min-height: 44px;

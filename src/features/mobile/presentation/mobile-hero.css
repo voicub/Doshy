@@ -8,7 +8,10 @@
   display: block;
   margin: 0 0 4px;
   color: var(--muted);
-  font: 600 12px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }

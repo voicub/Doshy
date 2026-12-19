@@ -69,7 +69,13 @@ export default function BuildingPanel({ onClose }: { onClose?: () => void }) {
       )}
       <div className="field">
         <MonoLabel>Total building height</MonoLabel>
-        <span style={{ font: '500 12px/1.2 var(--mono)', letterSpacing: '0.06em' }}>
+        <span
+          style={{
+            fontFamily: 'var(--font-label)',
+            fontSize: 'var(--fs-sm)',
+            fontVariantNumeric: 'tabular-nums lining-nums',
+          }}
+        >
           {fmt(extent.height)} m
           {extent.bottom < 0 ? ` (${fmt(-extent.bottom)} m below ground)` : ''}
         </span>

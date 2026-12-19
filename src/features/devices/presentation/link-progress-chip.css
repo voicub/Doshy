@@ -4,11 +4,15 @@
   gap: var(--sp-2);
   min-height: var(--hit);
   padding: 0 var(--sp-3);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
   background: var(--accent-soft);
   color: var(--text);
-  font: 500 var(--fs-sm) / 1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1;
   white-space: nowrap;
   max-width: 100%;
 }
@@ -27,15 +31,15 @@ button.lp-chip:hover {
 .lp-chip.done {
   border-color: transparent;
   background: transparent;
-  color: var(--ok);
+  color: var(--ok-text);
 }
 .lp-bar {
   width: 4em;
   height: 0.5em;
   flex: none;
   overflow: hidden;
-  border-radius: var(--r);
-  background: var(--accent-line);
+  border-radius: var(--r-pill);
+  background: var(--border);
 }
 .lp-fill {
   display: block;

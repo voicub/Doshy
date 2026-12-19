@@ -17,11 +17,9 @@
   max-height: calc(100vh - 160px);
   overflow-y: auto;
 }
-.dc .hud-name {
-  font-size: 15px;
-}
 .dc .hud-meta {
   max-width: 180px;
+  font-family: var(--font-data);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -32,18 +30,28 @@
   gap: 10px;
 }
 .dc-state .t-val {
-  font-size: 15px;
-  text-transform: uppercase;
+  font-family: var(--font-numeral);
+  font-size: calc(var(--fs-lg) * var(--numeral-k));
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.1;
+  text-transform: capitalize;
 }
 .dc-state small {
-  font: 400 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .dc-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.dc-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .dc-row .label {
   width: 46px;
@@ -56,7 +64,7 @@
 .dc-val {
   width: 52px;
   text-align: right;
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .dc-btn {
   height: 28px;
@@ -67,27 +75,35 @@
   color: var(--accent);
   background: var(--accent-soft);
 }
+@media (pointer: coarse) {
+  .dc-btn {
+    min-height: var(--hit);
+  }
+}
 .dc-transport {
   justify-content: center;
 }
 .dc-swatch {
   width: 22px;
   height: 22px;
-  border-radius: var(--r);
-  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
   margin-left: auto;
 }
 .dc-title {
   margin: 0;
-  font-size: 13px;
+  font-family: var(--font-title);
+  font-size: var(--fs-md);
   line-height: 1.3;
 }
 .dc-title small {
   display: block;
   margin-top: 3px;
-  font: 400 10.5px/1 var(--mono);
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
 }
 .dc-trend {
   display: flex;

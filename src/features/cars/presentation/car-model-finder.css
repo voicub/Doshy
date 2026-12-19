@@ -19,7 +19,11 @@
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font: 400 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.03em;
   color: var(--muted);
 }
@@ -34,10 +38,16 @@
 }
 .cmf-err {
   padding: 10px 12px;
-  border: 1px solid rgb(var(--bad-rgb) / 0.4);
-  border-radius: var(--r);
-  font: 400 11.5px/1.6 var(--mono);
+  border: 0;
+  border-left: 2px solid var(--bad);
+  border-radius: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--err-text);
+  background: rgb(var(--bad-rgb) / 0.08);
 }
 .cmf-err p {
   margin: 0;
@@ -62,8 +72,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: rgb(var(--fg-rgb) / 0.015);
 }
 .cmf-card img {
@@ -72,12 +82,15 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--bg);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   display: block;
 }
 .cmf-card h3 {
   margin: 0;
-  font: 500 12px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -85,7 +98,11 @@
 }
 .cmf-by {
   margin: 0;
-  font: 400 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 .cmf-by a,
@@ -100,15 +117,19 @@
   flex-wrap: wrap;
   gap: 6px;
   margin: 0;
-  font: 500 9.5px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .cmf-badges span {
   padding: 4px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
 }
 .cmf-badges .cmf-lic {
   color: var(--accent);
@@ -137,7 +158,11 @@
   align-items: flex-start;
   gap: 12px;
   padding: 24px 4px;
-  font: 400 12px/1.5 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .cmf-work p {
@@ -146,8 +171,8 @@
 .cmf-bar {
   width: 100%;
   height: 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--bg);
 }
@@ -155,7 +180,7 @@
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: width 0.25s;
+  transition: width var(--dur-1) var(--ease-soft);
 }
 
 .cmf-fit {
@@ -168,8 +193,8 @@
 }
 .cmf-preview {
   min-height: 340px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--bg);
   touch-action: none;
@@ -184,7 +209,11 @@
 }
 .cmf-help {
   margin: 0;
-  font: 400 11.5px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .cmf-btns {
@@ -201,10 +230,16 @@
   align-items: flex-start;
   margin: 0;
   padding: 10px;
-  border: 1px solid rgb(var(--bad-rgb) / 0.4);
-  border-radius: var(--r);
-  font: 400 11px/1.5 var(--mono);
+  border: 0;
+  border-left: 2px solid var(--bad);
+  border-radius: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--err-text);
+  background: rgb(var(--bad-rgb) / 0.08);
 }
 .cmf-warn svg {
   flex: none;
@@ -212,7 +247,11 @@
 }
 .cmf-credit {
   margin: 0;
-  font: 400 10px/1.5 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 .cmf-search .btn:disabled {
@@ -236,13 +275,20 @@
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 400 11px/1.5 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 .cmc-list strong {
-  font: 500 12px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--text);
 }
 .cmc-list a,
@@ -253,7 +299,11 @@
 }
 .cmc-note {
   margin: 0;
-  font: 400 11px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 
@@ -265,9 +315,13 @@
   z-index: 1;
   padding: 3px 5px;
   border: 1px solid var(--accent);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: rgb(var(--lg-5-7-10) / calc(0.85 * var(--panel-k)));
-  font: 500 8.5px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
@@ -309,7 +363,10 @@
   align-self: flex-start;
   min-height: 24px;
   padding: 0 2px;
-  font: 500 var(--fs-xs)/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -329,14 +386,21 @@
 .cmf-token-card {
   padding: 12px 14px;
   border: 1px solid var(--accent);
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(--accent-soft);
-  font: 400 11.5px/1.6 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .cmf-token-card h3 {
   margin: 0 0 8px;
-  font: 500 12px/1.3 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--accent);
 }
 .cmf-token-card ol {
@@ -353,8 +417,8 @@
 }
 .cmf-token-card code {
   padding: 1px 4px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--shade-35);
   word-break: break-all;
 }
@@ -380,9 +444,13 @@
   gap: 8px;
   align-items: flex-start;
   padding: 10px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  font: 400 11px/1.5 var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .cmf-auto p {
@@ -402,7 +470,7 @@
   align-items: stretch;
   margin-top: 4px;
   padding-top: 8px;
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--border);
 }
 .cmf-tools .btn:disabled,
 .cmr .btn:disabled {
@@ -416,7 +484,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font: 400 10.5px/1.4 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--muted);
 }
 .cmf-joblist li {
@@ -425,8 +497,8 @@
   justify-content: space-between;
   gap: 2px 8px;
   padding: 4px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
 }
 .cmf-joblist li.done {
   color: var(--ok);
@@ -466,7 +538,7 @@ html:not([data-vp='regular']) .cmf-card-act .btn {
   min-height: 44px;
 }
 html:not([data-vp='regular']) .cmf-card h3 {
-  font-size: 14px;
+  font-size: var(--fs-md);
 }
 html:not([data-vp='regular'])
   :is(
@@ -483,10 +555,10 @@ html:not([data-vp='regular'])
     .cmc-note,
     .cmf-work
   ) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cmf-badges {
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cmf-big {
   height: 44px;
@@ -522,7 +594,7 @@ html:not([data-vp='regular']) .cmc-list {
 }
 html:not([data-vp='regular']) .cmf-credits-link {
   min-height: 44px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .cmf-tools .btn,
 html:not([data-vp='regular']) .cmr-check {

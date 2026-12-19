@@ -1,7 +1,9 @@
 'use client';
 import type { ReactNode } from 'react';
 import Skeleton from '@/core/components/ui/skeleton';
+import GuestHead from './guest-head';
 import GuestPin from './guest-pin';
+import Plate from '@/core/components/ui/plate';
 import { useGuestView } from '@/features/guests/application/use-guest-view';
 import './guest.css';
 
@@ -27,25 +29,25 @@ export default function GuestViewer({ token, scene }: { token: string; scene: Gu
     case 'gone':
       return (
         <Card>
-          <section className="hud guest-card">
-            <h1 className="guest-title">This link does not work</h1>
+          <Plate as="section" ticks className="guest-card">
+            <GuestHead title="This link does not work" />
             <p className="guest-note">
               It may have expired, or the person who shared it has turned it off. Ask them for a new
               one.
             </p>
-          </section>
+          </Plate>
         </Card>
       );
     case 'problem':
       return (
         <Card>
-          <section className="hud guest-card" role="alert">
-            <h1 className="guest-title">Could not open this view</h1>
+          <Plate as="section" ticks className="guest-card" role="alert">
+            <GuestHead title="Could not open this view" />
             <p className="guest-note">{screen.message}</p>
             <button type="button" className="btn primary" onClick={retry}>
               Try again
             </button>
-          </section>
+          </Plate>
         </Card>
       );
     default:

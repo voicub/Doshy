@@ -2,12 +2,14 @@
 .ann-tip {
   transform: translateY(-22px);
   max-width: 240px;
-  padding: 5px 9px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: rgb(var(--panel-rgb) / 0.9);
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--elev-fill);
   color: var(--text);
-  font: 500 12px/1.3 var(--mono);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
   letter-spacing: 0.03em;
   white-space: normal;
   overflow-wrap: anywhere;

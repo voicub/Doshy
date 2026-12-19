@@ -61,12 +61,7 @@ function BearingForm({ bearing, onClose }: { bearing: number; onClose: () => voi
     }
   };
   return (
-    <div
-      className="compass-pop hud brackets"
-      role="dialog"
-      aria-label="Plan north"
-      onKeyDown={onKey}
-    >
+    <div className="compass-pop hud" role="dialog" aria-label="Plan north" onKeyDown={onKey}>
       <MonoLabel>Plan up points to</MonoLabel>
       <label className="field num">
         <input
@@ -211,7 +206,7 @@ export default function CompassHud({ variant = 'mini' }: { variant?: 'mini' | 'i
   const windFrom = sky.weather.windFrom;
 
   return (
-    <div className={`compass is-${variant}${variant === 'mini' ? ' hud brackets' : ''}`} ref={root}>
+    <div className={`compass is-${variant}${variant === 'mini' ? ' hud' : ''}`} ref={root}>
       <button
         ref={btn}
         className="compass-btn"

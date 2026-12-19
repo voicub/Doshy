@@ -139,7 +139,7 @@ export default function CircuitPanel() {
               .join(', ')}
             {suggestions.length > 4 ? '...' : ''}.
           </p>
-          <button type="button" className="ul-btn" disabled={replaying} onClick={importAll}>
+          <button type="button" className="btn" disabled={replaying} onClick={importAll}>
             Add {suggestions.length} circuit{suggestions.length === 1 ? '' : 's'} from these sensors
           </button>
         </>

@@ -31,9 +31,6 @@
   --font-title: var(--font-ui); /* panel and sheet titles */
   --font-numeral: var(--font-data); /* the big number a card is about */
   --font-brand: var(--font-data); /* the wordmark */
-  --mono: var(
-    --font-data
-  ); /* the name every older rule uses for "the label and readout face": Atelier points it at the UI sans (below) */
   --sans: var(--font-ui);
 
   /* ---------- type (CSS pixels before the --ui-scale zoom) ---------- */
@@ -46,6 +43,9 @@
   --fs-brand: var(--fs-sm); /* the wordmark: a serif needs a size more than a monospace */
   --numeral-k: 1; /* scales the figures that move to the display face: a serif needs a little more size than a monospace to read the same */
   --fs-3xl: 40px; /* a hero reading: the clock, the temperature of the room in view (display numerals) */
+  --fs-field: var(
+    --fs-sm
+  ); /* the text typed into a field and a search box: 12 in the older themes, 14 in Atelier (a sans reads small at 12 on a 7 inch panel) */
   --lh-tight: 1.15;
   --lh-body: 1.4;
   --lh-display: 1.1;
@@ -155,9 +155,6 @@
   --font-title: var(--font-display);
   --font-numeral: var(--font-display);
   --font-brand: var(--font-display);
-  --mono: var(
-    --font-ui
-  ); /* labels and readouts everywhere take the UI sans; --font-data stays the monospace for identifiers */
   --sheet-fill: var(--panel-solid);
   --hud-fill: var(--elev-fill);
   --bracket: var(--tick);
@@ -170,6 +167,7 @@
   --fw-state-title: 500;
   --title-k: 1.2;
   --numeral-k: 1.25;
+  --fs-field: var(--fs-md);
   --r: 3px;
   --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 .16 0 0 0 -.045'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }

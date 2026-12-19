@@ -8,18 +8,21 @@
   border-radius: var(--r);
   background: rgb(var(--panel-rgb) / calc(0.78 * var(--panel-k)));
   color: var(--fc, var(--accent));
-  font: 500 var(--fs-xs)/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
   pointer-events: none;
   transition:
-    opacity 0.3s,
-    border-color 0.2s;
+    opacity var(--dur-2) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .flow-label.idle {
   opacity: 0.8;
-  color: var(--muted);
+  color: var(--text-dim);
   border-color: var(--accent-line);
 }
 button.flow-label {
@@ -32,7 +35,7 @@ button.flow-label:focus-visible {
   opacity: 1;
 }
 button.flow-label.sel {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fc, var(--accent)) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--fc, var(--accent)) 80%, transparent);
   opacity: 1;
 }
 button.flow-label:focus-visible {
@@ -65,9 +68,12 @@ button.flow-label:focus-visible {
 }
 .soc b {
   margin-left: 5px;
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 
@@ -78,10 +84,13 @@ button.flow-label:focus-visible {
   border-radius: var(--r);
   background: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
   color: var(--accent);
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  box-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.35);
+  box-shadow: var(--hl);
   pointer-events: none;
 }
 

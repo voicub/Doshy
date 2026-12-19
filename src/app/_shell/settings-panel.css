@@ -1,7 +1,21 @@
 /* Settings (settings-panel.tsx): the section list, the section pane, and the controls inside them. Tokens only (docs/design-system.md). The `disp-*` classes are shared with the
    rows other features draw inside Settings (alerts, device icons, wall display, units, offline copy). */
+/* the head: a small-caps eyebrow over the serif name, an engraved double rule under it */
 .set-head {
   flex: none;
+  align-items: flex-end;
+  margin: 0;
+  padding-bottom: var(--sp-3);
+  border-bottom: 3px double var(--rule);
+}
+.set-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.set-name {
+  display: block;
 }
 .set-main {
   flex: 1;
@@ -9,6 +23,10 @@
   display: grid;
   grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   gap: var(--sp-4);
+}
+.set-nav {
+  padding-right: var(--sp-3);
+  border-right: 1px solid var(--rule-soft);
 }
 .set-nav,
 .set-body {
@@ -32,18 +50,20 @@
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
+  border: 0;
+  border-radius: var(--r-sm);
   background: none;
   color: var(--text-2);
   text-align: left;
   cursor: pointer;
+  transition:
+    background var(--dur-1) var(--ease-soft),
+    color var(--dur-1) var(--ease-soft);
 }
 .set-row:hover {
   background: var(--accent-soft);
 }
 .set-row[aria-current='page'] {
-  border-color: var(--accent-line);
   background: var(--accent-soft);
   color: var(--text);
   box-shadow: inset 2px 0 0 var(--accent);
@@ -59,11 +79,16 @@
   min-width: 0;
 }
 .set-row-name {
-  font: 500 var(--fs-md) / var(--lh-tight) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-tight);
   color: var(--text);
 }
 .set-row-hint {
-  font: 400 var(--fs-sm) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   color: var(--text-dim);
 }
 .set-row-go {
@@ -84,6 +109,7 @@
 }
 .set-title:focus {
   outline: none;
+  box-shadow: none; /* the heading takes focus when a section opens; it is not a control, so no halo */
 }
 .set-back {
   margin-right: var(--sp-2);
@@ -94,7 +120,7 @@
   align-items: center;
   gap: var(--sp-3);
   padding-top: var(--sp-3);
-  border-top: 1px solid var(--accent-line);
+  border-top: 1px solid var(--rule-soft);
 }
 .set-foot .hint {
   flex: 1;
@@ -111,12 +137,15 @@
   min-width: 0;
 }
 .disp-h {
+  align-self: stretch;
   margin: 0;
-  font-weight: 500;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--rule-soft);
+  font-weight: var(--fw-label);
 }
 .disp-sec .seg {
   flex-wrap: wrap;
-  border: 1px solid var(--accent-line);
+  border: var(--hairline);
   border-radius: var(--r-md);
 }
 .disp-sec .seg button {
@@ -131,17 +160,26 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: 0;
   margin: 0;
 }
 .set-sum-row {
   display: grid;
   grid-template-columns: minmax(96px, 128px) minmax(0, 1fr);
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-md);
-  background: var(--shade-25);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.set-sum-row:first-child {
+  border-top: 1px solid var(--rule-soft);
+}
+.set-sum-row dt {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 .set-sum-row dt,
 .set-sum-row dd {
@@ -163,7 +201,10 @@
   align-items: center;
   gap: var(--sp-2);
   margin: 0;
-  font: 500 var(--fs-md) / var(--lh-body) var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-body);
   color: var(--text);
 }
 .set-dot {
@@ -184,6 +225,10 @@
 @media (max-width: 639px) {
   .set-main {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .set-nav {
+    padding-right: 0;
+    border-right: 0;
   }
   .hud.set[data-view='list'] .set-body,
   .hud.set[data-view='section'] .set-nav,

@@ -1,7 +1,7 @@
 /* Lock glyph of a locked piece: item lists (RoomItems.tsx) and the furniture inspector. */
 .lock-glyph {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: var(--sp-2);
   vertical-align: -1px;
   color: var(--accent);
 }
@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--sp-3);
 }
 .lock-row .hint {
   margin: 0;

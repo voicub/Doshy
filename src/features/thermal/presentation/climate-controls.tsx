@@ -36,7 +36,7 @@ export default function ClimateControls() {
           <button
             key={m}
             type="button"
-            className="cl-chip"
+            className="eb-chip cl-chip"
             aria-pressed={m === ui.metric}
             disabled={counts[m] === 0}
             title={
@@ -97,11 +97,11 @@ export default function ClimateControls() {
         </p>
       </PanelState>
       <div className="cl-actions">
-        <button type="button" className="cl-btn" onClick={() => ui.open('hours')}>
+        <button type="button" className="btn" onClick={() => ui.open('hours')}>
           Hours by day
         </button>
         {ui.metric === 'temperature' && (
-          <button type="button" className="cl-btn" onClick={() => ui.open('why')}>
+          <button type="button" className="btn" onClick={() => ui.open('why')}>
             Why was it cold?
           </button>
         )}

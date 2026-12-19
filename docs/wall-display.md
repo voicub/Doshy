@@ -26,6 +26,10 @@ While the wall display is on it replaces the dark screensaver.
 
 Slides change with a short fade through black. With **reduced motion** (system setting) they switch at once and the home does not turn.
 
+## How it looks
+
+The slides are always dark, in every theme, in the warm ink, parchment and brass of the Atelier look (`src/app/theme-wall.css`): a big serif clock, the date between two fine brass lines, the weather in one quiet line, and a matte strip under a room with its name in the serif. The screensaver clock looks the same and, like the slideshow, moves a few pixels every minute. The colours are fixed on purpose: a screen on a wall must not turn white with a light theme, and the contrast of every pair is written in the colour file.
+
 ## Alerts and touch
 
 - An active alert (see [alerts.md](alerts.md)) takes the screen at once, whatever slide is up, and stays until it is answered. With several alerts they take turns. When they are gone the slideshow carries on from where it was.

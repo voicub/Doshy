@@ -3,18 +3,22 @@
   position: absolute;
   z-index: var(--z-card);
   left: 50%;
-  top: calc(var(--top) + 46px);
+  top: var(--hud-top-stack);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
   gap: 6px;
   max-width: calc(100vw - 24px);
   padding: 4px 6px;
+  border-radius: var(--r-lg);
   animation: slide-in 0.3s var(--ease);
 }
 .room-bar-tag {
   padding: 0 6px 0 4px;
-  font: 500 var(--fs-xs)/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -25,9 +29,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   padding: 0 4px;
-  font: 500 13px/1 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--text);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
 }
 .room-bar-btn,
 .room-bar-chip,
@@ -37,17 +44,20 @@
   justify-content: center;
   gap: 6px;
   height: 30px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   color: var(--muted);
-  font: 500 var(--fs-xs)/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .room-bar-btn {
   width: 30px;

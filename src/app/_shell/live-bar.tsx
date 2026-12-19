@@ -107,7 +107,7 @@ export default function LiveBar({
   return (
     <aside
       ref={root}
-      className={`hud livebar brackets${sheet ? ' csheet' : ''}`}
+      className={`hud livebar${sheet ? ' csheet' : ''}`}
       data-open={open}
       aria-label={sheet || onClose ? 'House now' : 'Live statistics'}
     >

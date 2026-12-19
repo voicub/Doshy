@@ -24,6 +24,9 @@ const ICON = {
   critical: WarningOctagonIcon,
 } as const;
 
+/** The small-capitals word above a row's title: the severity in words, so the colour and the icon are not the only signal. */
+const KIND = { info: 'Notice', success: 'Done', warning: 'Warning', critical: 'Critical' } as const;
+
 /** Critical notices interrupt a screen reader (`alert`); everything else waits its turn (`status`). Never both for one event. */
 export const noticeRole = (severity: NoticeSeverity) =>
   severity === 'critical' ? 'alert' : 'status';
@@ -69,6 +72,7 @@ export default function Notice({
     >
       <Icon className="notice-icon" size={20} aria-hidden />
       <div className="notice-body">
+        {layout === 'row' ? <span className="notice-kind">{KIND[severity]}</span> : null}
         <p className="notice-title">{title}</p>
         {children ? <p className="notice-text">{children}</p> : null}
       </div>

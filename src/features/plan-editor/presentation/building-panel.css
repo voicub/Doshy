@@ -3,8 +3,8 @@
   display: flex;
   flex-wrap: wrap;
   width: 100%;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   padding: 2px;
   gap: 2px;
 }
@@ -12,9 +12,9 @@
   flex: 1 1 auto;
   justify-content: center;
   height: 28px;
-  padding: 0 8px;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-caps);
 }
 @media (pointer: coarse) {
   .entry-seg button {
@@ -33,34 +33,36 @@
 .level-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--rule-soft);
 }
 .level-row.active {
-  border-color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
   background: var(--accent-soft);
 }
 .level-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .level-head input {
   flex: 1;
   min-width: 0;
-  background: var(--shade-35);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  padding: 6px 8px;
-  font: 500 12px/1.2 var(--sans);
+  background: transparent;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-tight);
   color: var(--text);
 }
 .level-head input:focus-visible {
   border-color: var(--accent);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.15);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 .level-head .icon-btn:disabled {
   opacity: 0.35;

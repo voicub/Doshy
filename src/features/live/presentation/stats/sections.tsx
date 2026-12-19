@@ -16,14 +16,16 @@ import {
   type Interval,
   type Series,
 } from '@/features/live/domain/stats.utils';
+import Numeral from '@/core/components/ui/numeral';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { Gantt, Legend, TimeChart, holdTo, type GanttRow, type Line, type Pt } from './charts';
 import type { Ent, StatsSpec } from '@/features/live/domain/stats-spec.utils';
 import type { StatsData } from '@/features/live/application/use-stats-data';
 
 const ACCENT = 'var(--accent)';
-const INDOOR = [ACCENT, 'var(--lg-b8c7d1)', 'var(--lg-2f9fc0)', 'var(--lg-6f8794)'];
-const OUTDOOR = 'var(--lg-6f8794)';
+const DATA = 'var(--data)';
+const INDOOR = [DATA, ACCENT, 'var(--text-2)', 'var(--text-dim)'];
+const OUTDOOR = 'var(--text-dim)';
 
 const numPts = (s: Series | undefined, to: number): Pt[] | null =>
   s?.kind === 'num' && s.t.length
@@ -98,13 +100,13 @@ export function TemperatureSection({ spec, data }: { spec: StatsSpec; data: Stat
     lines.push({
       id: 'setpoint',
       label: 'Setpoint',
-      color: 'var(--hi)',
+      color: 'var(--text-2)',
       dash: '2 3',
       step: true,
       width: 1,
       pts: steps.map((p) => ({ t: p.t, v: p.v })),
     });
-    legend.push({ label: 'Setpoint', color: 'var(--hi)', dash: '2 3' });
+    legend.push({ label: 'Setpoint', color: 'var(--text-2)', dash: '2 3' });
   }
   if (!lines.length)
     return (
@@ -221,14 +223,14 @@ export function PowerSection({ spec, data }: { spec: StatsSpec; data: StatsData 
       <TimeChart
         from={data.from}
         to={data.to}
-        lines={[{ id: 'p', label: 'House', color: ACCENT, pts, area: true }]}
+        lines={[{ id: 'p', label: 'House', color: DATA, pts, area: true }]}
         unit="W"
         digits={0}
         zero
         height={120}
         summary={`Power chart, average ${fmtNum(r.avg, 0)} watts, peak ${fmtNum(r.max, 0)} watts`}
       />
-      <p className="st-stats mono">
+      <p className="st-stats">
         AVG {fmtNum(r.avg, 0)} W<i /> PEAK {fmtNum(r.max, 0)} W<i /> MIN {fmtNum(r.min, 0)} W
       </p>
       {consumers.length > 0 && (
@@ -243,7 +245,7 @@ export function PowerSection({ spec, data }: { spec: StatsSpec; data: StatsData 
               >
                 <i style={{ width: `${Math.max(2, (100 * c.kwh) / max)}%` }} />
               </span>
-              <em className="mono">
+              <em>
                 {fmtNum(c.kwh, 2)} kWh{c.avg !== undefined ? ` / ${fmtNum(c.avg, 0)} W` : ''}
               </em>
             </li>
@@ -328,11 +330,11 @@ export function OpeningsSection({ spec, data }: { spec: StatsSpec; data: StatsDa
           {log.map(({ e, iv, now }) => (
             <li key={`${e.id}${iv.start}`} className={now ? 'now' : ''}>
               <span>{e.label}</span>
-              <em className="mono">
+              <em>
                 {fmtStamp(iv.start)}
                 {now ? ' - now' : ` - ${fmtStamp(iv.end)}`}
               </em>
-              <b className="mono">{fmtDuration(iv.end - iv.start)}</b>
+              <b>{fmtDuration(iv.end - iv.start)}</b>
             </li>
           ))}
         </ol>
@@ -362,11 +364,8 @@ function Kpi({
   return (
     <div className="kpi">
       <MonoLabel>{label}</MonoLabel>
-      <b className="mono">
-        {value}
-        <small>{unit}</small>
-      </b>
-      <span className="mono">{sub ?? '\u00a0'}</span>
+      <Numeral value={value} unit={unit} size="sm" />
+      <span>{sub ?? '\u00a0'}</span>
     </div>
   );
 }

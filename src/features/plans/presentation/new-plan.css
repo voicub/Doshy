@@ -20,13 +20,13 @@
   padding: 8px;
   text-align: left;
   color: var(--text);
-  background: var(--shade-30);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .np-card:hover {
   border-color: var(--accent);
@@ -37,8 +37,8 @@
   width: 112px;
   height: 84px;
   background: var(--bg-2);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
 }
 .np-prev svg {
   display: block;
@@ -66,7 +66,7 @@
 }
 .np-empty {
   fill: none;
-  stroke: var(--accent-line);
+  stroke: var(--border);
   stroke-width: 0.04;
   stroke-dasharray: 0.16 0.12;
 }
@@ -82,11 +82,17 @@
   min-width: 0;
 }
 .np-name {
-  font: 500 14px/1.2 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 .np-sum {
-  font: 400 11.5px/1.4 var(--sans);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--muted);
 }
 .np-meta {
@@ -94,15 +100,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font: 500 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .np-tag {
   padding: 2px 6px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   color: var(--accent);
 }
 .np-confirm {

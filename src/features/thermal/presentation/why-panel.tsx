@@ -81,14 +81,14 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
             <div className="cl-actions">
               <button
                 type="button"
-                className="cl-btn"
+                className="btn"
                 onClick={() => setPicked(lastThreeAm(Date.now()))}
               >
                 Last night at 3 am
               </button>
               <button
                 type="button"
-                className="cl-btn"
+                className="btn"
                 disabled={probe.coldest === null}
                 onClick={() => setPicked(probe.coldest)}
               >
@@ -143,15 +143,9 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
                               x2={WHY_WIDTH}
                               y1={t.y}
                               y2={t.y}
-                              stroke="rgb(var(--line-rgb) / 0.15)"
+                              stroke="var(--rule-soft)"
                             />
-                            <text
-                              x={-4}
-                              y={t.y + 3}
-                              textAnchor="end"
-                              fontSize={9}
-                              fill="var(--text-dim)"
-                            >
+                            <text x={-4} y={t.y + 3} textAnchor="end" fill="var(--text-dim)">
                               {t.label}
                             </text>
                           </g>
@@ -162,7 +156,6 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
                             x={t.x}
                             y={WHY_HEIGHT + 12}
                             textAnchor={i === 0 ? 'start' : i === all.length - 1 ? 'end' : 'middle'}
-                            fontSize={9}
                             fill="var(--text-dim)"
                           >
                             {t.label}
@@ -173,11 +166,11 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
                             key={l.id}
                             d={l.d}
                             fill="none"
-                            strokeWidth={l.id === 'temp' ? 2 : 1.2}
+                            strokeWidth={l.id === 'temp' ? 1.75 : 1.25}
                             strokeDasharray={l.id === 'setpoint' ? '4 3' : undefined}
                             stroke={
                               l.id === 'temp'
-                                ? 'var(--accent)'
+                                ? 'var(--data)'
                                 : l.id === 'outdoor'
                                   ? 'var(--info)'
                                   : 'var(--text-dim)'
@@ -195,7 +188,7 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
                       </svg>
                       <div className="cl-chart-key">
                         <span>
-                          <i style={{ background: 'var(--accent)' }} />
+                          <i style={{ background: 'var(--data)' }} />
                           Room
                         </span>
                         <span>
@@ -237,7 +230,7 @@ export default function WhyPanel({ onClose }: { onClose: () => void }) {
                   <div className="cl-actions">
                     <button
                       type="button"
-                      className="cl-btn"
+                      className="btn"
                       onClick={() => void useReplay.getState().jumpTo(report.at)}
                     >
                       Show the house then

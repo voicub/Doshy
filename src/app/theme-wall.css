@@ -1,0 +1,24 @@
+/*
+ * The colours of the wall display and the screensaver (src/app/_shell/wall-display.css, src/features/wall-display/presentation/screensaver.css).
+ * A screen on a wall is dark in every theme (a hall at night, a panel that must not glow, burn-in safe), so these surfaces do not follow the theme: they are the Atelier dark palette
+ * of theme-tokens.css (warm ink, parchment, brass) frozen here, and a light theme can not turn the wall into a white slab or put dark ink on black. Contrast, on --wall-ink:
+ * text 16.2, text-2 9.3, dim 7.4, brass 10.4; on --wall-alert-ink: alert text 10.8, name 13.4, hint 8.9; text-2 over a white scene under the caption plate 7.5. The night dim (an opacity layer) is halved on a text card.
+ * Kept in a `theme-*.css` file with the other literal colours (scripts/arch/check-css.mjs counts hex colours elsewhere).
+ */
+.wall,
+.saver {
+  --wall-ink: #0b0a08; /* the screen */
+  --wall-plate: rgb(11 10 8 / 0.9); /* the caption strip over a room */
+  --wall-text: #efe8da; /* the clock, names, sentences */
+  --wall-text-2: #bbb19e; /* the weather line, bits */
+  --wall-dim: #a89d89; /* small-capital labels */
+  --wall-brass: #d6b87c; /* the one metal: icons, title, rules */
+  --wall-line: rgb(214 184 124 / 0.42); /* an engraved rule, the edge of a fact */
+  --wall-line-soft: rgb(214 184 124 / 0.18); /* the fainter line under it */
+  --wall-alert-ink: #2a0a08;
+  --wall-alert-plate: rgb(42 10 8 / 0.94);
+  --wall-alert-text: #ffb4a8;
+  --wall-alert-name: #ffd2ca;
+  --wall-alert-hint: #ff9a8a;
+  --wall-alert-line: rgb(255 138 106 / 0.6);
+}

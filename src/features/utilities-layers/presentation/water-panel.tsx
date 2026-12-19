@@ -100,8 +100,7 @@ export default function WaterPanel() {
               )}
               <button
                 type="button"
-                className="ul-btn"
-                data-primary="true"
+                className="btn primary"
                 disabled={replaying}
                 onClick={() => openShutoff(leakTarget(picked))}
               >

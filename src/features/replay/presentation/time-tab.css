@@ -6,7 +6,11 @@
 }
 .tt-now {
   margin: 0;
-  font: 600 var(--fs-md) / var(--lh-tight) var(--mono);
+  font-family: var(--font-numeral);
+  font-size: calc(var(--fs-md) * var(--numeral-k));
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .tt-seg {

@@ -2,7 +2,7 @@
  * The Scene popover. On the compact layouts it is the `.csheet` of src/core/components/ui/compact-chrome.css; on the regular layout it drops from the glance strip,
  * right aligned under the Scene button. Tokens only (docs/design-system.md); the rows and groups reuse the `.more-row` and `.cm-*` styles of compact-chrome.css.
  */
-.scene-pop {
+.scene-pop.hud {
   position: absolute;
   z-index: var(--z-sheet);
   top: calc(
@@ -14,14 +14,11 @@
   width: min(400px, calc(100vw - 2 * var(--hud-edge)));
   max-height: calc(100% - var(--hud-top) - var(--alert-h, 0px) - var(--hud-bottom));
   padding: 0;
-  background: var(--elev-fill);
-  backdrop-filter: var(--elev-blur);
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   box-shadow: var(--elev-2);
   border-radius: var(--r-lg);
-  animation: rise var(--dur-2) var(--ease-out);
-}
-.scene-pop.brackets::after {
-  display: none;
+  animation: soft-rise var(--dur-2) var(--ease-out);
 }
 .scene-pop:focus-visible {
   outline: 0;

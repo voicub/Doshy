@@ -220,7 +220,7 @@ export function TimeChart({
                       cx={hoverX}
                       cy={y(p.v)}
                       r={3}
-                      fill="var(--bg)"
+                      fill="var(--panel-solid)"
                       stroke={l.color}
                       strokeWidth={1.5}
                     />
@@ -408,9 +408,7 @@ export function Gantt({
               </svg>
             )}
           </div>
-          <span className="g-total mono">
-            {r.ivs === null ? '--' : fmtDuration(totalMs(r.ivs))}
-          </span>
+          <span className="g-total">{r.ivs === null ? '--' : fmtDuration(totalMs(r.ivs))}</span>
         </div>
       ))}
       <div className="g-row g-axis">

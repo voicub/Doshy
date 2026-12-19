@@ -12,7 +12,7 @@ html[data-vp='regular'] .app .lay-panel {
   padding: var(--sp-3) var(--sp-4);
   overflow: hidden;
   --bi: 0px; /* the bracket pseudo element sits inside: at -1px it added a scrollbar */
-  animation: slide-in-r var(--dur-3) var(--ease-out);
+  animation: soft-rise var(--dur-3) var(--ease-out);
 }
 .app.cinema .lay-panel {
   display: none;

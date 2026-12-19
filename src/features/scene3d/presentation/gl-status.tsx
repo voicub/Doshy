@@ -16,7 +16,7 @@ export function GlNotice({
 }) {
   return (
     <div className="gl-status" role="alert">
-      <div className="gl-card hud">
+      <div className="gl-card plate has-ticks">
         <h2 className="gl-title">{title}</h2>
         <p className="gl-text">{text}</p>
         <button type="button" className="btn primary gl-btn" onClick={onAction}>

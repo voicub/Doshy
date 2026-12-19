@@ -63,7 +63,10 @@
   background: var(--panel-solid);
   border: 1px solid var(--accent);
   color: var(--text);
-  font: 600 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 html:not([data-vp='regular']) .mc .mc-pv-opts .mc-seg button {

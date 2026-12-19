@@ -44,26 +44,32 @@ html[data-walk] .stage canvas {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp-2);
   height: 36px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  border: var(--hairline);
+  border-radius: var(--r-md);
   color: var(--text-2);
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
+  transition:
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .walk-exit {
-  padding: 0 12px;
+  padding: 0 var(--sp-3);
   border-color: var(--border-strong);
-  background: var(--accent-soft);
   color: var(--accent);
 }
 .walk-btn {
   width: 36px;
 }
 .walk-chip {
-  padding: 0 10px;
+  padding: 0 var(--sp-3);
 }
 .walk-btn:hover,
 .walk-chip:hover,
@@ -84,9 +90,11 @@ html[data-walk] .stage canvas {
   outline-offset: 2px;
 }
 .walk-room {
-  padding: 0 8px;
-  font: 500 12px/1.2 var(--mono);
-  letter-spacing: 0.06em;
+  padding: 0 var(--sp-2);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-md) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.2;
   color: var(--text);
   max-width: 26ch;
   overflow-wrap: anywhere;
@@ -104,8 +112,10 @@ html[data-walk] .stage canvas {
   gap: 10px;
   padding: 12px 14px;
   width: min(300px, calc(100% - 20px));
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--text-2);
 }
 .walk-set label {
@@ -114,6 +124,9 @@ html[data-walk] .stage canvas {
 }
 .walk-set input[type='range'] {
   width: 100%;
+}
+.walk-set input[type='range'],
+.walk-set input[type='checkbox'] {
   accent-color: var(--accent);
 }
 .walk-check {
@@ -180,8 +193,10 @@ html[data-walk] .stage canvas {
   padding: 8px 12px;
   max-width: min(360px, calc(100% - 24px));
   text-align: center;
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--text-2);
   pointer-events: none;
 }
@@ -200,8 +215,10 @@ html[data-walk] .stage canvas {
   width: max-content;
   max-width: calc(100% - 24px);
   padding: 8px 14px;
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
   color: var(--text-2);
   text-align: center;
   pointer-events: none;
@@ -215,7 +232,7 @@ html[data-walk] .stage canvas {
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   width: 132px;
   height: 132px;
-  border: 2px solid rgb(var(--line-rgb) / 0.5);
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: rgb(var(--panel-rgb) / calc(0.4 * var(--panel-k)));
   touch-action: none;
@@ -243,12 +260,15 @@ html[data-coarse='1'] .walk-stick {
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   width: 72px;
   height: 72px;
-  border: 2px solid rgb(var(--line-rgb) / 0.5);
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: rgb(var(--panel-rgb) / calc(0.4 * var(--panel-k)));
   color: var(--text-2);
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.1em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   touch-action: none;
   user-select: none;
@@ -289,27 +309,33 @@ html[data-coarse='1'] .walk-aim-tap {
   background: var(--panel-solid);
 }
 .walk-help-title {
-  margin: 0 0 10px;
-  font: 600 12px/1 var(--mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
+  margin: 0 0 var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 3px double var(--rule);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-lg) * var(--title-k));
+  font-weight: var(--fw-title);
+  line-height: 1.2;
+  color: var(--text);
 }
 .walk-help table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 .walk-help th {
   width: 28%;
-  padding: 6px 10px 6px 0;
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
   text-align: left;
   vertical-align: top;
-  font: 600 10.5px/1.5 var(--mono);
-  letter-spacing: 0.1em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--text);
+  color: var(--text-dim);
   white-space: nowrap;
 }
 .walk-help td {
@@ -317,7 +343,7 @@ html[data-coarse='1'] .walk-aim-tap {
   color: var(--text-2);
 }
 .walk-help tr + tr {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--rule-soft);
 }
 .walk-help-ok {
   margin-top: 12px;
@@ -333,7 +359,9 @@ html[data-coarse='1'] .walk-aim-tap {
   transform: translateX(-50%);
   padding: 10px 16px;
   max-width: calc(100% - 24px);
-  font: 500 12px/1.4 var(--mono);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
   color: var(--text);
 }
 
@@ -352,7 +380,8 @@ html[data-vp='tiny'] .walk-hud > .walk-bar {
   left: calc(6px + env(safe-area-inset-left, 0px));
 }
 html[data-vp='tiny'] .walk-room {
-  font-size: 11px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
   max-width: 16ch;
 }
 html[data-vp='tiny'] .walk-hud > .walk-map {
@@ -379,7 +408,7 @@ html[data-vp='tiny'] .walk-jump {
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 }
 html[data-vp='tiny'] .walk-help table {
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }
 html[data-vp='tiny'] .walk-help th {
   width: 24%;
@@ -392,12 +421,12 @@ html[data-vp='tiny'] .walk-help th {
   place-items: center;
   width: 28px;
   border: 1px solid transparent;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   color: var(--text-dim);
   transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .rail-walk:hover {
   color: var(--accent);
@@ -427,8 +456,11 @@ html:not([data-vp='regular']) .rail-item.active ~ .rail-walk {
   border: 1px solid var(--border);
   background: rgb(var(--panel-rgb) / 0.9);
   color: var(--text);
-  font: 500 12px/1 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
 html:not([data-vp='regular']) .rail-walk::after {

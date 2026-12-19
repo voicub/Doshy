@@ -1,14 +1,14 @@
 /* "Material from Poly Haven..." in the inspectors (src/features/plan-editor/presentation/material-look.tsx): the button, then for a surface wearing a texture its name, size and actions.
-   Classes are `mtl-*`. Colours come from the HUD tokens (app/theme-tokens.css); radii from --r. */
+   Classes are `mtl-*`. Colours come from the HUD tokens (app/theme-tokens.css). */
 .mtl-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .mtl-name {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -17,22 +17,25 @@
   display: inline-block;
   width: 22px;
   height: 22px;
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
   border: 1px solid var(--border-strong);
 }
 .mtl-scale {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-2);
 }
 .mtl-scale input {
   width: 80px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
   background: var(--sunken);
-  font: 400 13px/1.2 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .mtl-scale input:focus-visible {
@@ -42,7 +45,7 @@
 .mtl-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .mtl-row a {
   color: var(--accent);
@@ -53,6 +56,6 @@ html:not([data-vp='regular']) .mtl-row :is(button, input) {
 }
 @media (pointer: coarse) {
   .mtl-row :is(button, input) {
-    min-height: 44px;
+    min-height: var(--touch);
   }
 }

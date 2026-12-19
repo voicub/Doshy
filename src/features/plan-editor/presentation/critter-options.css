@@ -2,18 +2,18 @@
 .critter-opts {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--sp-3);
 }
 .critter-opts .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
   align-items: flex-start;
 }
 .critter-slider {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--sp-2);
   width: 100%;
 }
 .critter-slider .rng {
@@ -28,19 +28,19 @@
 }
 @media (pointer: coarse) {
   .critter-opts .swatches {
-    gap: 10px;
+    gap: var(--sp-3);
   }
   .critter-opts .swatch,
   .critter-opts .swatch-custom {
-    width: 44px;
-    height: 44px;
+    width: var(--hit);
+    height: var(--hit);
   }
   .critter-opts .preset {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0 12px;
+    min-height: var(--hit);
+    min-width: var(--hit);
+    padding: 0 var(--sp-3);
   }
   .critter-slider .rng {
-    height: 44px;
+    height: var(--hit);
   }
 }

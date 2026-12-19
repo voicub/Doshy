@@ -9,7 +9,7 @@
 
 html:not([data-vp='regular']) .app .hud:is(.drawer, .inspector, .flow-panel, .sheet) {
   position: absolute;
-  z-index: 45;
+  z-index: var(--z-panel);
   box-sizing: border-box;
   left: auto;
   right: env(safe-area-inset-right, 0px);
@@ -28,18 +28,18 @@ html:not([data-vp='regular']) .app .hud:is(.drawer, .inspector, .flow-panel, .sh
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: sheet-in-r var(--dur-2) var(--ease);
+  animation: sheet-in-r var(--dur-2) var(--ease-out);
 }
 @keyframes sheet-in-r {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(var(--rise));
   }
 }
 @keyframes sheet-in-b {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--rise));
   }
 }
 
@@ -64,7 +64,7 @@ html:not([data-vp='regular'])[data-orient='portrait']
     calc(46 * var(--vh, 1dvh)),
     calc(100 * var(--vh, 1dvh) - var(--strip-h, 44px) - var(--dock-h, 56px) - var(--tools-h, 0px))
   );
-  transition: height var(--dur-2) var(--ease);
+  transition: height var(--dur-2) var(--ease-out);
   animation-name: sheet-in-b;
 }
 /* half: 60 percent of the free height (what the strip and the bars leave), never lower than peek */
@@ -122,7 +122,7 @@ html:not([data-vp='regular'])[data-orient='portrait']
   width: 44px;
   height: 4px;
   margin-left: -22px;
-  border-radius: 2px;
+  border-radius: var(--r-sm);
   background: var(--accent-line);
 }
 .sheet-grab:focus-visible i {
@@ -138,8 +138,7 @@ html:not([data-vp='regular']) .app .hud:is(.drawer, .inspector, .flow-panel, .sh
   min-height: 44px;
   margin: 0 -12px;
   padding: 0 4px 0 12px;
-  background: var(--glass, rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k))));
-  backdrop-filter: blur(var(--blur, 12px));
+  background: var(--panel-solid);
 }
 html:not([data-vp='regular'])[data-orient='portrait']
   .app
@@ -162,7 +161,7 @@ html:not([data-vp='regular'])
   .hud:is(.drawer, .inspector, .flow-panel, .sheet)
   > .hud-head
   .hud-meta {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.06em;
 }
 
@@ -171,7 +170,7 @@ html:not([data-vp='regular'])
   .app
   .hud:is(.drawer, .inspector, .flow-panel, .sheet)
   :is(
-    .label,
+    .label:not(.hud-head > :first-child),
     .field-note,
     .tab,
     .card-meta,
@@ -183,7 +182,7 @@ html:not([data-vp='regular'])
     .seg button,
     .btn
   ) {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   letter-spacing: 0.04em;
 }
 html:not([data-vp='regular'])
@@ -197,5 +196,5 @@ html:not([data-vp='regular'])
   .hud:is(.drawer, .inspector, .flow-panel, .sheet)
   :is(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), select) {
   min-height: 44px;
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }

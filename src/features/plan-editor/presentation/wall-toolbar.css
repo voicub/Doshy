@@ -4,16 +4,16 @@
   left: 50%;
   bottom: 132px;
   transform: translateX(-50%);
-  padding: 8px 10px;
+  padding: var(--sp-2) var(--sp-3);
   width: min(640px, calc(100vw - 24px));
-  background: rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k)));
+  background: var(--elev-fill);
   --l: 7px;
-  animation: rise 0.2s var(--ease);
+  animation: rise var(--dur-2) var(--ease-out);
 }
 .wt-gallery {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--sp-2);
   justify-content: center;
 }
 .wt-choice {
@@ -24,24 +24,23 @@
   align-items: stretch;
   gap: 3px;
   padding: 3px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
-  background: var(--shade-25);
-  color: var(--muted);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-dim);
   cursor: pointer;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .wt-choice:hover {
   color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--accent-soft);
 }
 .wt-choice[aria-pressed='true'] {
   color: var(--accent);
   border-color: var(--accent);
-  background: var(--accent-soft);
 }
 .wt-choice:focus-visible {
   outline: 1px solid var(--accent);
@@ -60,8 +59,11 @@
   display: grid;
   place-items: center;
   min-height: 20px;
-  font: 500 8px/1.15 var(--mono);
-  letter-spacing: 0.01em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
   text-transform: uppercase;
   text-align: center;
 }

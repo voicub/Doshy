@@ -61,7 +61,10 @@
   background: var(--panel-solid);
   border: 1px solid var(--accent-line);
   color: var(--text);
-  font: 600 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
   pointer-events: none;
 }
 
@@ -210,7 +213,10 @@ html[data-lite] .me-bar,
 .me-save {
   padding: 0 8px;
   color: var(--text-dim);
-  font: 500 11px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;

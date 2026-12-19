@@ -25,11 +25,9 @@
   max-height: calc(100vh - 120px);
   overflow-y: auto;
 }
-.cc .hud-name {
-  font-size: 15px;
-}
 .cc .hud-meta {
   max-width: 180px;
+  font-family: var(--font-data);
   text-transform: none;
   letter-spacing: 0.02em;
 }
@@ -43,8 +41,8 @@
   display: grid;
   place-items: center;
   background: var(--void);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 .cc-frame.nopic {
@@ -66,27 +64,34 @@
   margin: 0;
   padding: 3px 6px;
   background: rgb(var(--lg-3-5-7) / calc(0.8 * var(--panel-k)));
-  border-radius: var(--r);
+  border-radius: var(--r-sm);
 }
 .cc-meta {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .cc-row {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.cc-row:last-child {
+  border-bottom: 0;
 }
 .cc-row .t-val {
-  text-transform: uppercase;
-  font-size: 12px;
+  font-family: var(--font-numeral);
+  font-size: calc(var(--fs-md) * var(--numeral-k));
+  font-variant-numeric: tabular-nums lining-nums;
+  text-transform: capitalize;
 }
 .cc-row small {
   margin-left: auto;
-  font: 400 10px/1 var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 .cc-foot {
   display: flex;

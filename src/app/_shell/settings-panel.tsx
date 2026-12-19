@@ -22,7 +22,7 @@ import {
 } from '@/core/lib/settings-ui.utils';
 import useFocusTrap from '@/core/hooks/use-focus-trap';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
-import MonoLabel from '@/core/components/ui/mono-label';
+import Eyebrow from '@/core/components/ui/eyebrow';
 import DataSettings from './data-settings';
 import GraphicsSettings from './graphics-settings';
 import {
@@ -114,7 +114,12 @@ export default function SettingsPanel({
               <CaretLeftIcon size={16} />
             </button>
           )}
-          <MonoLabel id={titleId}>Settings</MonoLabel>
+          <div className="set-heading">
+            <Eyebrow>Preferences</Eyebrow>
+            <span id={titleId} className="hud-name set-name">
+              Settings
+            </span>
+          </div>
           <button type="button" className="icon-btn" aria-label="Close settings" onClick={onClose}>
             <XIcon size={14} />
           </button>

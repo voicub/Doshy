@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useGuestPin } from '@/features/guests/application/use-guest-pin';
+import GuestHead from './guest-head';
 
 /** The PIN prompt of a guest link. Wrong PINs are counted by the server (5 tries, then a 15 minute wait): the form says how many are left and holds still during the wait. */
 export default function GuestPin({ token, onUnlocked }: { token: string; onUnlocked: () => void }) {
@@ -19,8 +20,8 @@ export default function GuestPin({ token, onUnlocked }: { token: string; onUnloc
   };
 
   return (
-    <form className="hud guest-card" onSubmit={send} autoComplete="off">
-      <h1 className="guest-title">This view needs a PIN</h1>
+    <form className="plate has-ticks guest-card" onSubmit={send} autoComplete="off">
+      <GuestHead title="This view needs a PIN" />
       <p className="guest-note">Enter the PIN you were given with the link.</p>
       <label className="field">
         <span className="label">PIN</span>

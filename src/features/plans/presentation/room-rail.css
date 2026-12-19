@@ -13,42 +13,45 @@
 }
 .rail-title {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   padding: 6px 10px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
   background: var(--scene-text-bg);
   color: var(--scene-text);
   margin-bottom: 4px;
 }
 .rail-title b {
-  font-weight: 500;
-  color: var(--text);
+  font-family: var(--font-numeral);
+  font-size: calc(var(--fs-md) * var(--numeral-k));
+  font-weight: var(--fw-title);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-2);
 }
 .rail-item {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   width: 100%;
   min-height: 40px;
   padding: 4px 10px;
   text-align: left;
   border: 1px solid transparent;
-  border-radius: var(--r);
+  border-radius: var(--r-md);
   background: var(
     --scene-text-bg
   ); /* text on the 3D picture always sits on a backing (contrast-tested pair) */
   color: var(--scene-text);
   transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
-  --l: 6px;
+    color var(--dur-1) var(--ease-soft),
+    background-color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .rail-item:hover {
   color: var(--text);
-  border-color: var(--accent-line);
+  border-color: var(--border);
 }
 .rail-item:focus-visible {
   outline: 2px solid var(--accent);
@@ -56,18 +59,69 @@
 }
 .rail-item.active {
   color: var(--text);
-  background: var(--glass);
-  border-color: var(--accent-line);
-  backdrop-filter: blur(var(--blur));
+  background: var(--elev-fill);
+  border-color: var(--accent);
 }
+/* the regular layout: the rooms are one plate of ruled rows, the room in view marked by a brass line at its edge */
+html[data-vp='regular'] .rail {
+  gap: 0;
+  padding: 0;
+  background-color: var(--elev-fill);
+  background-image: var(--paper);
+  border: var(--hairline);
+  border-radius: var(--r-lg);
+  box-shadow: var(--hl), var(--lift-1);
+  -webkit-backdrop-filter: var(--elev-blur);
+  backdrop-filter: var(--elev-blur);
+}
+html[data-vp='regular'] .rail-title {
+  padding: var(--sp-2) var(--sp-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-dim);
+  margin: 0;
+}
+html[data-vp='regular'] .rail-item {
+  position: relative;
+  min-height: calc(var(--hit) + var(--sp-3));
+  padding: var(--sp-2) var(--sp-4);
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  border-radius: 0;
+  background: none;
+  color: var(--text-2);
+}
+html[data-vp='regular'] .rail-item:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+html[data-vp='regular'] .rail-item:focus-visible {
+  outline-offset: -2px;
+}
+html[data-vp='regular'] .rail-item.active {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+html[data-vp='regular'] .rail-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--sp-2);
+  bottom: var(--sp-2);
+  width: 2px;
+  background: var(--accent);
+}
+/* the room's name as it is written, a plain name in the UI face; its readings in the figures */
 .rail-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  font: 500 var(--fs-xs) / 1 var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: var(--sp-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.2;
 }
 .rail-top > span:first-child {
   flex: 1;
@@ -80,7 +134,7 @@
   font-size: var(--fs-xs);
   color: var(--text-3);
   letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .bars {
   display: flex;
@@ -88,20 +142,22 @@
   height: 2px;
 }
 .bars i {
-  width: 12px;
+  width: 10px;
   height: 2px;
-  background: rgb(var(--dim-rgb) / 0.25);
+  background: var(--rule);
   transition:
-    background 0.3s,
-    box-shadow 0.3s;
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-soft);
 }
 .bars i.on {
-  background: var(--c, var(--text));
-  box-shadow: 0 0 6px var(--c, transparent);
+  background: var(--c, var(--accent));
 }
 .bars.none {
   opacity: 0.5;
-  font: 400 var(--fs-xs) / 2px var(--mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 2px;
   letter-spacing: 0.1em;
   height: auto;
 }
@@ -109,13 +165,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 .rail-bottom small {
-  font: 500 var(--fs-xs) / 1 var(--mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-numeral);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--text-3);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .rail-bottom small.lit {
   color: var(--text);
@@ -125,8 +184,11 @@
   align-items: center;
   gap: 4px;
   color: var(--err-text);
-  font: 500 var(--fs-xs) / 1 var(--mono);
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
 }
 .rail-open svg {
   animation: open-pulse-c 2s ease-in-out infinite;
