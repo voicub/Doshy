@@ -60,6 +60,7 @@ const REQUIRED = [
   '--shade-rgb',
   '--shade-k',
   '--fg-rgb',
+  '--hl-rgb',
   '--accent',
   '--accent-rgb',
   '--accent-hi',
@@ -90,6 +91,8 @@ const REQUIRED = [
   '--info',
   '--info-rgb',
   '--info-text',
+  '--data',
+  '--data-rgb',
   '--on-solid',
   '--hi',
   '--focus',
@@ -145,7 +148,7 @@ test('every theme defines every token itself', () => {
     assert.deepEqual(missing, [], `${id} is missing tokens`);
   }
   const htmlThemes = [...blocks.keys()].flatMap(
-    (k) => /^\[data-theme="(\w+)"\]$/.exec(k)?.[1] ?? [],
+    (k) => /^\[data-theme="([\w-]+)"\]$/.exec(k)?.[1] ?? [],
   );
   assert.deepEqual(
     htmlThemes.sort(),
@@ -164,6 +167,7 @@ test('hex and channel tokens of the same colour agree', () => {
     ['--warn', '--warn-rgb'],
     ['--bad', '--bad-rgb'],
     ['--info', '--info-rgb'],
+    ['--data', '--data-rgb'],
   ];
   for (const id of THEME_IDS)
     for (const status of ['standard', ...STATUS_PALETTES.slice(1)]) {
@@ -198,6 +202,7 @@ for (const id of THEME_IDS)
         '--warn-text',
         '--bad-text',
         '--info-text',
+        '--data',
         '--hi',
       ])
         for (const bg of Object.keys(surf)) need(fg, bg, 4.5);
@@ -473,8 +478,11 @@ test('Eco, the screensaver and reduced motion zero every duration; Eco and reduc
     DESIGN_CSS,
     /prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{\s*--dur-1:\s*0ms;\s*--dur-2:\s*0ms;\s*--dur-3:\s*0ms/,
   );
-  assert.equal(design('html[data-lite]').get('--elev-blur'), 'none');
-  assert.equal(design('html[data-lite]').get('--elev-fill'), 'var(--panel-solid)');
+  assert.equal(design('html[data-lite], html[data-lite] [data-theme]').get('--elev-blur'), 'none');
+  assert.equal(
+    design('html[data-lite], html[data-lite] [data-theme]').get('--elev-fill'),
+    'var(--panel-solid)',
+  );
   assert.match(DESIGN_CSS, /--elev-fill:\s*var\(--panel\);/); // never the see-through glass again: text on it is not readable over a white wall
   assert.match(
     DESIGN_CSS,

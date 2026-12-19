@@ -125,8 +125,8 @@ html[data-embed] .boot {
   box-shadow: 0 0 12px var(--accent);
 }
 .boot-word {
-  font: 600 var(--fs-sm) / 1 var(--mono);
-  letter-spacing: 0.44em;
+  font: 600 var(--fs-brand) / 1 var(--font-brand);
+  letter-spacing: var(--tracking-brand);
   color: var(--text-dim);
 }
 @media (prefers-reduced-motion: no-preference) {

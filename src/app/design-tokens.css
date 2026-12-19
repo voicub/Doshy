@@ -1,31 +1,62 @@
 /*
- * Design tokens: the non-colour half of the system (type, space, size, radius, elevation, motion) plus the backing for text on the 3D picture.
- * Colours stay in theme-tokens.css; this file adds names only and changes no existing value. Docs: docs/design-system.md.
+ * Design tokens: the non-colour half of the system (type, space, size, radius, elevation, motion, line and ornament) plus the backing for text on the 3D picture.
+ * Colours stay in theme-tokens.css. Docs: docs/design-system.md (as built) and docs/visual-direction.md (the idea behind the refined look).
  *
- * Loaded by src/app/layout.tsx right after theme-tokens.css. Tokens that are built from theme colours (--scene-text-bg, the elevations) sit in the same
+ * Loaded by src/app/layout.tsx right after theme-tokens.css. Tokens that are built from theme colours (--scene-text-bg, the elevations, the hairline) sit in the same
  * `:root, [data-theme]` selector as the derived tokens there, so a swatch with its own data-theme shows its own theme.
  *
  * HOW TO USE THEM IN NEW CSS (never write a pixel font-size, a radius, a z-index number or a colour literal; scripts/arch/check-css.mjs counts them):
- *   type      font-size: var(--fs-xs|sm|md|lg|xl|2xl) · line-height: var(--lh-tight|body) · letter-spacing: var(--tracking-caps) on mono capitals. Nothing below --fs-xs (11px).
+ *   fonts     font-family: var(--font-display) titles and big numerals · var(--font-ui) text · var(--font-data) identifiers and code · var(--font-label) small capitals
+ *             (--font-title / --font-numeral / --font-brand say "the face of a title / a big reading / the wordmark" in the theme in force)
+ *   type      font-size: var(--fs-xs|sm|md|lg|xl|2xl|3xl) · line-height: var(--lh-tight|body|display) · letter-spacing: var(--tracking-caps) on capitals. Nothing below --fs-xs (11px).
  *   space     padding / gap / margin from var(--sp-1 ... --sp-7)
  *   size      min-height: var(--hit) on anything tappable · icons var(--icon-sm|icon|icon-lg)
- *   radius    var(--r-sm|md|lg|pill|0); the old --r (2px) stays for the bracketed HUD frame
- *   elevation box-shadow: var(--elev-1|2|3) · backdrop-filter: var(--elev-blur) · background: var(--elev-fill)
- *   motion    transition: ... var(--dur-1|2|3) var(--ease-out|in)
+ *   radius    var(--r-sm|md|lg|pill|0); the old --r stays for the bracketed HUD frame
+ *   line      border: var(--hairline) · box-shadow: var(--hl) the lit top edge of a plate · var(--rule) and var(--rule-soft) for engraved rules · var(--tick) corner marks
+ *   elevation box-shadow: var(--elev-1|2|3) (with a ring) or var(--hl), var(--lift-1|2|3) (no ring: for a surface that has its own border) · backdrop-filter: var(--elev-blur) · background: var(--elev-fill) · background-image: var(--paper) (a fine grain, Atelier only, off on Eco)
+ *   motion    transition: ... var(--dur-1|2|3) var(--ease-out|soft|in) · entering things rise var(--rise)
  *   scene     text over the 3D picture: background var(--scene-text-bg), colour var(--scene-text)
+ * The primitives that use them: src/core/components/ui (Plate, Rule, Eyebrow, Numeral) and the utility classes in src/app/refined.css.
  */
 
 :root {
+  /* ---------- fonts: one display serif, one UI sans, one data mono (public/fonts/LICENSES.md) ---------- */
+  --font-display:
+    var(--font-newsreader), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; /* titles, big numerals, the wordmark */
+  --font-ui: var(--font-geist-sans), system-ui, sans-serif; /* text and controls */
+  --font-data:
+    var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace; /* identifiers, code, key hints */
+  /* What the HUD means by each role. The older themes keep the monospace capitals they always had; Atelier (below) sets the refined ones. */
+  --font-label: var(--font-data); /* small capitals: labels, buttons, tabs */
+  --font-title: var(--font-ui); /* panel and sheet titles */
+  --font-numeral: var(--font-data); /* the big number a card is about */
+  --font-brand: var(--font-data); /* the wordmark */
+  --mono: var(
+    --font-data
+  ); /* the name every older rule uses for "the label and readout face": Atelier points it at the UI sans (below) */
+  --sans: var(--font-ui);
+
   /* ---------- type (CSS pixels before the --ui-scale zoom) ---------- */
-  --fs-xs: 11px; /* mono captions, units, badges: the smallest text allowed */
+  --fs-xs: 11px; /* captions, units, badges: the smallest text allowed */
   --fs-sm: 12px; /* secondary text, table cells, chips */
   --fs-md: 14px; /* body and list rows in panels and sheets */
   --fs-lg: 16px; /* panel titles, room names in cards, buttons on touch */
   --fs-xl: 20px; /* sheet titles, big readings */
   --fs-2xl: 28px; /* the one number a card is about */
+  --fs-brand: var(--fs-sm); /* the wordmark: a serif needs a size more than a monospace */
+  --numeral-k: 1; /* scales the figures that move to the display face: a serif needs a little more size than a monospace to read the same */
+  --fs-3xl: 40px; /* a hero reading: the clock, the temperature of the room in view (display numerals) */
   --lh-tight: 1.15;
   --lh-body: 1.4;
-  --tracking-caps: 0.08em; /* mono uppercase labels */
+  --lh-display: 1.1;
+  --tracking-caps: 0.08em; /* uppercase labels */
+  --tracking-eyebrow: 0.16em; /* the small-caps label above a title or a group */
+  --tracking-brand: 0.44em; /* the wordmark */
+  --track-k: 1; /* multiplies the letter-spacing the older rules write for capitals (calc(0.14em * var(--track-k))); a proportional face wants less than a monospace one */
+  --fw-title: 500;
+  --fw-state-title: 600; /* the titles of a panel state and of the Settings dialog: bold in the sans, regular weight in the serif (below) */
+  --title-k: 1; /* scales a title that moves to the display face, as --numeral-k does for figures */
+  --fw-label: 500;
 
   /* ---------- space (base 4) ---------- */
   --sp-1: 4px;
@@ -42,21 +73,30 @@
   --icon: 20px;
   --icon-lg: 24px;
 
-  /* ---------- radius ---------- */
+  /* ---------- radius: small and even; a pill only where the shape means something (a switch, a count) ---------- */
+  --r: 2px; /* the bracketed HUD frame and everything written before the scale */
   --r-0: 0; /* the bracketed HUD frame */
-  --r-sm: 4px; /* chips, inputs, small buttons */
-  --r-md: 8px; /* buttons, cards, rows */
-  --r-lg: 14px; /* sheets, popovers, the mode bar */
+  --r-sm: 2px; /* chips, inputs, small buttons */
+  --r-md: 4px; /* buttons, cards, rows */
+  --r-lg: 8px; /* sheets, popovers, the mode bar */
   --r-pill: 999px; /* toggles, pills */
 
-  /* ---------- motion ---------- */
-  --dur-1: 120ms; /* press and hover */
-  --dur-2: 200ms; /* panel and chip enter */
-  --dur-3: 320ms; /* sheet and mode change */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1); /* everything that enters */
+  /* ---------- motion: slow ease-out, small distances, nothing bounces ---------- */
+  --dur-1: 140ms; /* press and hover */
+  --dur-2: 240ms; /* panel and chip enter */
+  --dur-3: 380ms; /* sheet and mode change */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* everything that enters: a long, soft settle */
+  --ease-soft: cubic-bezier(0.33, 0, 0.2, 1); /* colour, opacity and size changes in place */
   --ease-in: cubic-bezier(0.4, 0, 1, 1); /* everything that leaves (use --dur-1) */
+  --rise: 6px; /* how far a thing travels when it enters: a soft rise, never a slide across the screen */
+
+  /* ---------- line and ornament ---------- */
+  --orn-size: 7px; /* the diamond in the middle of an ornamental rule */
+  --tick-len: 8px; /* the corner marks of a plate */
+  --paper: none; /* a fine paper grain behind a panel: Atelier sets it, Eco never shows it, it costs no repaint (a static background of the panel itself) */
 
   /* ---------- the surface blur and fill of a panel (Eco, reduced transparency: solid, below) ---------- */
+  --blur: 14px; /* the backdrop blur radius of a floating panel */
   --elev-blur: blur(var(--blur)) saturate(120%);
 }
 
@@ -70,18 +110,71 @@
 /* ---------- derived from theme colours: the same selector as the derived block of theme-tokens.css ---------- */
 :root,
 [data-theme] {
+  /* A hairline and the lit edge of a plate: the top inside edge catches the light, the way a machined or engraved plate does. */
+  --hairline: 1px solid var(--border);
+  --hl: inset 0 1px 0 rgb(var(--hl-rgb) / 0.07);
+  --hl-strong: inset 0 1px 0 rgb(var(--hl-rgb) / 0.14);
+  /* Engraved rules: a line and the faint line under it. Corner marks and ornaments are the accent, quiet. */
+  --rule: rgb(var(--line-rgb) / 0.32);
+  --rule-soft: rgb(var(--line-rgb) / 0.14);
+  --tick: rgb(var(--accent-rgb) / 0.6);
+  --orn: rgb(var(--accent-rgb) / 0.85);
+  --sheet-fill: rgb(
+    var(--panel-rgb) / 0.97
+  ); /* a popover or dialog full of small text over the scene: nearly opaque (Atelier: fully, a matte plate) */
+  --bracket: var(
+    --accent
+  ); /* the corner brackets of the HUD frame (.brackets): the full accent; Atelier softens it to the tick colour */
+  --hud-fill: var(
+    --glass
+  ); /* the fill of a .hud panel over the scene: the 55 % glass of the older themes; Atelier uses the 94 % the contrast test proves (4.5:1 over a white wall) */
+  --focus-halo: 0 0 0 5px rgb(var(--accent-rgb) / 0.16);
+
   /* 94 %: text on a floating widget stays readable over a white wall (the 55 % --glass was 3.9:1 on Neon; test/app/theme-tokens.test.ts) */
   --elev-fill: var(--panel);
-  --elev-1: 0 0 0 1px var(--border), 0 2px 8px var(--shade-35); /* resting widgets */
-  --elev-2: 0 0 0 1px var(--border), 0 8px 24px var(--shade-50); /* panels, sheets */
+  /* Layered, soft: a close contact shadow, then a wide ambient one, over the hairline and the lit edge. */
+  --lift-1:
+    0 1px 2px var(--shade-30), 0 4px 12px var(--shade-20); /* the shadow layers alone, for a surface that draws its own edge */
+  --lift-2: 0 2px 4px var(--shade-25), 0 12px 28px var(--shade-40);
+  --lift-3: 0 4px 10px var(--shade-30), 0 24px 56px var(--shade-60);
+  --elev-1: 0 0 0 1px var(--border), var(--hl), var(--lift-1); /* resting widgets */
+  --elev-2: 0 0 0 1px var(--border), var(--hl), var(--lift-2); /* panels, sheets */
   --elev-3:
-    0 0 0 1px var(--border-strong), 0 16px 48px var(--shade-60); /* modals, the palette (with --scrim behind) */
+    0 0 0 1px var(--border-strong), var(--hl-strong), var(--lift-3); /* modals, the palette (with --scrim behind) */
 
   /* Text on the 3D picture (room rail, brand line, labels): always on this backing. --panel-k makes it more opaque on light themes, as it does for panels.
      test/app/theme-tokens.test.ts proves --text, --text-2 and --text-3 reach 4.5:1 on it (7:1 on High contrast) over a pure white and a pure black scene on every theme and status palette.
      Status-coloured text (--ok-text ...) is not covered: put it on --panel-solid. */
   --scene-text-bg: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
   --scene-text: var(--text-2);
+}
+
+/* ---------- Atelier: the refined look (docs/visual-direction.md). Only what the older themes do not share; colours are in theme-tokens.css. ---------- */
+[data-theme^='atelier'] {
+  --font-label: var(--font-ui); /* small capitals in the UI sans: engraved, not typed */
+  --font-title: var(--font-display);
+  --font-numeral: var(--font-display);
+  --font-brand: var(--font-display);
+  --mono: var(
+    --font-ui
+  ); /* labels and readouts everywhere take the UI sans; --font-data stays the monospace for identifiers */
+  --sheet-fill: var(--panel-solid);
+  --hud-fill: var(--elev-fill);
+  --bracket: var(--tick);
+  --tracking-caps: 0.12em;
+  --tracking-eyebrow: 0.14em;
+  --tracking-brand: 0.34em;
+  --fs-brand: var(--fs-lg);
+  --track-k: 0.8;
+  --fw-title: 450;
+  --fw-state-title: 500;
+  --title-k: 1.2;
+  --numeral-k: 1.25;
+  --r: 3px;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .88 .16 0 0 0 -.045'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+[data-theme='atelier-light'] {
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .1 .16 0 0 0 -.045'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* Motion off: Eco and the screensaver draw no animation, and the OS setting is honoured. One rule here, so a component never needs its own. */
@@ -99,10 +192,19 @@ html[data-saver] {
   }
 }
 
-/* No blur behind a panel on Eco (the costliest paint on a Pi) or when the OS asks for less transparency: a solid fill keeps the text readable. */
-html[data-lite] {
+/* No blur behind a panel on Eco (the costliest paint on a Pi), no grain and only the hairline shadows (large soft shadows are the next costliest raster), or when the OS asks for less transparency: a solid fill keeps the text readable.
+   `[data-theme]` descendants too: a themed swatch or preview frame inside the page carries its own derived tokens, which would otherwise win over the ones on <html>. */
+html[data-lite],
+html[data-lite] [data-theme] {
   --elev-blur: none;
   --elev-fill: var(--panel-solid);
+  --paper: none;
+  --lift-1: 0 0 0 0 transparent;
+  --lift-2: 0 4px 12px var(--shade-30);
+  --lift-3: 0 8px 24px var(--shade-50);
+  --elev-1: 0 0 0 1px var(--border), var(--hl);
+  --elev-2: 0 0 0 1px var(--border), var(--hl), var(--lift-2);
+  --elev-3: 0 0 0 1px var(--border-strong), var(--hl-strong), var(--lift-3);
 }
 @media (prefers-reduced-transparency: reduce) {
   :root {

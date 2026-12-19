@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import localFont from 'next/font/local';
 import './theme-tokens.css';
 import './design-tokens.css';
 import './theme-legacy.css';
 import './layers.css';
 import './globals.css';
+import './refined.css';
 import './theme-light.css';
 // The glance strip chips (.t-*) and device-card (.dc*) rules sit at the same specificity as rules in the inbox, laundry, curtain and compact-chrome sheets that restyle them, so these two must load before every component sheet (the .t-btn / .t-inbox gap, .lc, .dc / .wc gap, ...). Importing them from their components would put them after those sheets.
 import './_shell/glance-strip.css';
@@ -20,6 +22,17 @@ import Screensaver from '@/features/wall-display/presentation/screensaver';
 import ViewportClass from './_shell/viewport-class';
 import WallDisplay from './_shell/wall-display';
 import ThemeClass from './_shell/theme-class';
+
+// The display serif (titles, big numerals, the wordmark): one subset variable file, 400 to 600 (public/fonts/LICENSES.md). Geist stays the UI and data face.
+// `swap` with a size-matched serif fallback, so the first paint is never blocked and nothing jumps when it arrives; next/font preloads it and the offline worker caches it with the other /_next/static files.
+const display = localFont({
+  src: '../../public/fonts/newsreader-subset.woff2',
+  weight: '400 600',
+  variable: '--font-newsreader',
+  display: 'swap',
+  fallback: ['Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+  adjustFontFallback: 'Times New Roman',
+});
 
 export const metadata: Metadata = {
   title: 'Doshy',
@@ -42,7 +55,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#05070a',
+  themeColor: '#15130f',
   interactiveWidget: 'resizes-content',
 };
 
@@ -51,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable}`}
       suppressHydrationWarning
     >
       <head>

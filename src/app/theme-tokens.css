@@ -3,7 +3,7 @@
  * Docs: docs/themes.md. The contrast of every pair listed there is checked per theme by test/app/theme-tokens.test.ts (it reads this file).
  *
  * Which theme is active is the `data-theme` attribute on <html> (written before first paint by the inline script in src/app/layout.tsx, see src/core/lib/theme.utils.ts):
- * "neon" (also what you get with no attribute), "blueprint", "daylight", "amber", "graphite", "contrast".
+ * "neon" (also what you get with no attribute), "blueprint", "daylight", "amber", "graphite", "contrast", and the default "atelier" with its light twin "atelier-light".
  * `data-scheme="dark|light"` says whether the theme is a light one; `data-status="redgreen|blueyellow"` swaps the status colours for colour-blind-safe ones.
  * The blocks match any element, not only <html>: a swatch or preview tile with its own data-theme shows that theme whatever the page is using (src/core/components/ui/theme-picker).
  *
@@ -13,6 +13,7 @@
  *   lines      var(--border) hairline · var(--border-strong) hover/active edge · rgb(var(--line-rgb) / .3) any other alpha
  *   text       var(--text) · var(--text-2) · var(--text-3) · var(--text-dim) (= --muted) · var(--text-faint) (placeholders, disabled: 3:1 only)
  *   accent     var(--accent) · rgb(var(--accent-rgb) / .2) tints and glows · var(--accent-soft) selected fill · var(--accent-ink) text ON an accent fill
+ *   data       var(--data) · rgb(var(--data-rgb) / .2): the cool counter-accent for charts, sparklines and readings (in the older themes it equals the accent)
  *   status     var(--ok|warn|bad|info) fills, icons, strokes · var(--ok-text|warn-text|bad-text|info-text) text · var(--on-warn|on-bad) text ON a warn/bad fill
  *              rgb(var(--ok-rgb|warn-rgb|bad-rgb|info-rgb) / .2) tints
  *   overlays   var(--scrim) page dimmer behind modals · var(--shade-35) (20,25,30,35,40,45,50,55,60,80,90) recess and shadow shades that stay subtle on light themes
@@ -29,6 +30,7 @@
   color-scheme: dark;
   --bg: #05070a; --bg-elev: #0b0f14; --panel-2: #0a1218; --sunken: #070b0f; --panel-solid: #080c10; --void: #020406;
   --panel-rgb: 6 9 12; --panel-k: 1; --scrim-rgb: 2 4 6; --shade-rgb: 0 0 0; --shade-k: 1; --fg-rgb: 255 255 255;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
   --accent: #5ad7ff; --accent-rgb: 90 215 255; --accent-hi: #27e0ff; --accent-hi-rgb: 39 224 255; --accent-ink: #031017;
   --line-rgb: var(--accent-rgb); --line-a: 0.18; --line-strong-a: 0.45;
   --text: #e8f1f7; --text-rgb: 232 241 247; --text-2: #c4d3dc; --text-3: #9fb4c0; --text-dim: #8aa0ad; --dim-rgb: 138 160 173; --text-faint: #5f7480;
@@ -36,10 +38,52 @@
   --warn: #ffb020; --warn-rgb: 255 176 32; --warn-text: #ffb066; --on-warn: #1a1200;
   --bad: #ff6a3d; --bad-rgb: 255 106 61; --bad-text: #ff9a78; --on-bad: #1a0903; --bad-solid: #b3261e;
   --info: #9fd4ff; --info-rgb: 159 212 255; --info-text: #9fd4ff;
+  --data: #5ad7ff; --data-rgb: 90 215 255;
   --on-solid: #fff; --hi: #fff; --focus: #5ad7ff; --focus-w: 1px;
   --scene-backdrop: #030406; --studio-centre: #46515f; --studio-mid: #1f2630; --studio-line: #a9cde0;
   --plan-paper: #0a2647; --plan-line: #cfeaf5; --plan-rule: #9fd4ff;
   --halo-a: 0.6; /* how dark the soft shadow around the building is on the Studio floor (a light floor needs far less) */
+}
+
+/* ---------- Atelier (default): warm ink, parchment text, one brass accent, one cool data colour. A fine hotel, an old observatory, a watchmaker's bench seen through a modern instrument. ---------- */
+/* Contrast (WCAG 2.x, on the five surfaces, the 94 % panel and the 55 % glass): text 13.6, text-2 10.6, text-3 7.8, text-dim 6.2, brass accent 8.7, status text 6.2 to 8.5 (all three palettes). Details in docs/visual-direction.md. */
+[data-theme="atelier"] {
+  color-scheme: dark;
+  --bg: #15130f; --bg-elev: #1c1915; --panel-2: #221e19; --sunken: #100e0b; --panel-solid: #1a1713; --void: #0b0a08;
+  --panel-rgb: 26 23 19; --panel-k: 1; --scrim-rgb: 10 8 5; --shade-rgb: 6 4 2; --shade-k: 1; --fg-rgb: 255 246 228;
+  --hl-rgb: 255 246 228; /* the lit top edge of a plate (--hl) */
+  --accent: #d6b87c; --accent-rgb: 214 184 124; --accent-hi: #e8cd98; --accent-hi-rgb: 232 205 152; --accent-ink: #1c1409;
+  --line-rgb: 236 222 196; --line-a: 0.16; --line-strong-a: 0.5;
+  --text: #efe8da; --text-rgb: 239 232 218; --text-2: #d7cebd; --text-3: #bbb19e; --text-dim: #a89d89; --dim-rgb: 168 157 137; --text-faint: #6f6657;
+  --ok: #7fbf99; --ok-rgb: 127 191 153; --ok-text: #7fbf99;
+  --warn: #e3a14a; --warn-rgb: 227 161 74; --warn-text: #e8b061; --on-warn: #1c1305;
+  --bad: #e1735f; --bad-rgb: 225 115 95; --bad-text: #ec9482; --on-bad: #1d0b07; --bad-solid: #b3261e;
+  --info: #9bb9d1; --info-rgb: 155 185 209; --info-text: #9bb9d1;
+  --data: #84b1cb; --data-rgb: 132 177 203;
+  --on-solid: #fff; --hi: #fffaf0; --focus: #e8cd98; --focus-w: 2px;
+  --scene-backdrop: #0f0d0a; --studio-centre: #4d453a; --studio-mid: #24201a; --studio-line: #d9c9a6;
+  --plan-paper: #16130f; --plan-line: #eadfc8; --plan-rule: #b8a584;
+  --halo-a: 0.6;
+}
+
+/* ---------- Atelier Light: vellum and ink, deep bronze accent, slate-blue data ---------- */
+[data-theme="atelier-light"] {
+  color-scheme: light;
+  --bg: #f0eadd; --bg-elev: #eae3d4; --panel-2: #f5f0e5; --sunken: #e9e2d2; --panel-solid: #faf6ee; --void: #ddd5c1;
+  --panel-rgb: 252 249 242; --panel-k: 1.7; --scrim-rgb: 40 30 16; --shade-rgb: 58 42 20; --shade-k: 0.2; --fg-rgb: 40 30 16;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
+  --accent: #6f4c12; --accent-rgb: 111 76 18; --accent-hi: #63430e; --accent-hi-rgb: 99 67 14; --accent-ink: #ffffff;
+  --line-rgb: 70 52 28; --line-a: 0.16; --line-strong-a: 0.6;
+  --text: #211b13; --text-rgb: 33 27 19; --text-2: #392f23; --text-3: #4f4435; --text-dim: #5a4e3d; --dim-rgb: 90 78 61; --text-faint: #7e725f;
+  --ok: #1f6b45; --ok-rgb: 31 107 69; --ok-text: #1f6b45;
+  --warn: #8a5a00; --warn-rgb: 138 90 0; --warn-text: #7a4f00; --on-warn: #ffffff;
+  --bad: #a82f1f; --bad-rgb: 168 47 31; --bad-text: #a82f1f; --on-bad: #ffffff; --bad-solid: #a82f1f;
+  --info: #2f5a76; --info-rgb: 47 90 118; --info-text: #2f5a76;
+  --data: #2a5f80; --data-rgb: 42 95 128;
+  --on-solid: #fff; --hi: #120d07; --focus: #63430e; --focus-w: 2px;
+  --scene-backdrop: #e4dccb; --studio-centre: #faf6ee; --studio-mid: #d9d0bc; --studio-line: #86775c;
+  --plan-paper: #f6f1e6; --plan-line: #2b2217; --plan-rule: #8a7650;
+  --halo-a: 0.2;
 }
 
 /* ---------- Blueprint: deep blue paper, white lines ---------- */
@@ -47,6 +91,7 @@
   color-scheme: dark;
   --bg: #0a2748; --bg-elev: #0d3157; --panel-2: #0e3560; --sunken: #08203b; --panel-solid: #0c2f55; --void: #061a31;
   --panel-rgb: 10 40 74; --panel-k: 1; --scrim-rgb: 4 16 32; --shade-rgb: 2 12 26; --shade-k: 1; --fg-rgb: 255 255 255;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
   --accent: #8fd0ff; --accent-rgb: 143 208 255; --accent-hi: #b9e2ff; --accent-hi-rgb: 185 226 255; --accent-ink: #06223f;
   --line-rgb: 255 255 255; --line-a: 0.2; --line-strong-a: 0.55;
   --text: #eef5ff; --text-rgb: 238 245 255; --text-2: #d3e3f7; --text-3: #b3cbe8; --text-dim: #a2bddd; --dim-rgb: 162 189 221; --text-faint: #7f9fc6;
@@ -54,6 +99,7 @@
   --warn: #ffcf66; --warn-rgb: 255 207 102; --warn-text: #ffd98a; --on-warn: #1d1500;
   --bad: #ff8f73; --bad-rgb: 255 143 115; --bad-text: #ffa58c; --on-bad: #2a0c04; --bad-solid: #b3261e;
   --info: #b9dcff; --info-rgb: 185 220 255; --info-text: #b9dcff;
+  --data: #8fd0ff; --data-rgb: 143 208 255;
   --on-solid: #fff; --hi: #fff; --focus: #ffffff; --focus-w: 1px;
   --scene-backdrop: #08213c; --studio-centre: #3a6a9c; --studio-mid: #14406c; --studio-line: #dcebff;
   --plan-paper: #0a2647; --plan-line: #cfeaf5; --plan-rule: #9fd4ff;
@@ -65,6 +111,7 @@
   color-scheme: light;
   --bg: #f1ede6; --bg-elev: #e9e4db; --panel-2: #f5f1ea; --sunken: #e6e1d7; --panel-solid: #fbf9f5; --void: #dcd6ca;
   --panel-rgb: 255 253 249; --panel-k: 1.7; --scrim-rgb: 24 33 43; --shade-rgb: 24 33 43; --shade-k: 0.18; --fg-rgb: 24 33 43;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
   --accent: #0a58b8; --accent-rgb: 10 88 184; --accent-hi: #0a50a8; --accent-hi-rgb: 10 80 168; --accent-ink: #ffffff;
   --line-rgb: 24 33 43; --line-a: 0.2; --line-strong-a: 0.62;
   --text: #18212b; --text-rgb: 24 33 43; --text-2: #2f3b48; --text-3: #46525f; --text-dim: #4f5b69; --dim-rgb: 79 91 105; --text-faint: #6b7683;
@@ -72,6 +119,7 @@
   --warn: #8a5a00; --warn-rgb: 138 90 0; --warn-text: #7a4f00; --on-warn: #ffffff;
   --bad: #b42318; --bad-rgb: 180 35 24; --bad-text: #b42318; --on-bad: #ffffff; --bad-solid: #b42318;
   --info: #0a58b8; --info-rgb: 10 88 184; --info-text: #0a58b8;
+  --data: #0a58b8; --data-rgb: 10 88 184;
   --on-solid: #fff; --hi: #0b1420; --focus: #0a58b8; --focus-w: 2px;
   --scene-backdrop: #e6e2da; --studio-centre: #fbf8f2; --studio-mid: #d8d3c8; --studio-line: #7b8490;
   --plan-paper: #f8f5ee; --plan-line: #1d3a5c; --plan-rule: #5f82ad;
@@ -83,6 +131,7 @@
   color-scheme: dark;
   --bg: #0b0803; --bg-elev: #130d05; --panel-2: #181006; --sunken: #0f0a03; --panel-solid: #110c04; --void: #060401;
   --panel-rgb: 18 12 4; --panel-k: 1; --scrim-rgb: 6 4 1; --shade-rgb: 0 0 0; --shade-k: 1; --fg-rgb: 255 226 160;
+  --hl-rgb: 255 226 160; /* the lit top edge of a plate (--hl) */
   --accent: #ffb000; --accent-rgb: 255 176 0; --accent-hi: #ffc933; --accent-hi-rgb: 255 201 51; --accent-ink: #1a1000;
   --line-rgb: var(--accent-rgb); --line-a: 0.2; --line-strong-a: 0.52;
   --text: #ffe3ae; --text-rgb: 255 227 174; --text-2: #f0cd8a; --text-3: #d9b36c; --text-dim: #c9a060; --dim-rgb: 201 160 96; --text-faint: #8c6c38;
@@ -90,6 +139,7 @@
   --warn: #ffd24a; --warn-rgb: 255 210 74; --warn-text: #ffd24a; --on-warn: #1a1200;
   --bad: #ff7a4d; --bad-rgb: 255 122 77; --bad-text: #ff9a78; --on-bad: #1a0903; --bad-solid: #b3261e;
   --info: #ffd98a; --info-rgb: 255 217 138; --info-text: #ffd98a;
+  --data: #ffb000; --data-rgb: 255 176 0;
   --on-solid: #fff; --hi: #fff3d6; --focus: #ffb000; --focus-w: 1px;
   --scene-backdrop: #080602; --studio-centre: #5a4220; --studio-mid: #2a1d0c; --studio-line: #ffc766;
   --plan-paper: #140d04; --plan-line: #ffd98a; --plan-rule: #c9a060;
@@ -101,6 +151,7 @@
   color-scheme: dark;
   --bg: #0e0f11; --bg-elev: #141619; --panel-2: #1a1c20; --sunken: #111215; --panel-solid: #16181b; --void: #08090a;
   --panel-rgb: 20 21 24; --panel-k: 1; --scrim-rgb: 6 7 8; --shade-rgb: 0 0 0; --shade-k: 1; --fg-rgb: 255 255 255;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
   --accent: #a9b9d0; --accent-rgb: 169 185 208; --accent-hi: #c3d0e2; --accent-hi-rgb: 195 208 226; --accent-ink: #0e1116;
   --line-rgb: 200 206 216; --line-a: 0.16; --line-strong-a: 0.42;
   --text: #eceef1; --text-rgb: 236 238 241; --text-2: #cfd3d9; --text-3: #b0b5be; --text-dim: #9aa0aa; --dim-rgb: 154 160 170; --text-faint: #6f7580;
@@ -108,6 +159,7 @@
   --warn: #e8b653; --warn-rgb: 232 182 83; --warn-text: #e8b653; --on-warn: #1a1200;
   --bad: #ee7d68; --bad-rgb: 238 125 104; --bad-text: #f09a88; --on-bad: #1a0903; --bad-solid: #b3261e;
   --info: #9ec0e8; --info-rgb: 158 192 232; --info-text: #9ec0e8;
+  --data: #a9b9d0; --data-rgb: 169 185 208;
   --on-solid: #fff; --hi: #fff; --focus: #c3d0e2; --focus-w: 1px;
   --scene-backdrop: #08090a; --studio-centre: #4a4d54; --studio-mid: #24262a; --studio-line: #c8ccd4;
   --plan-paper: #17191c; --plan-line: #dfe3ea; --plan-rule: #9aa0aa;
@@ -119,6 +171,7 @@
   color-scheme: dark;
   --bg: #000000; --bg-elev: #0a0a0a; --panel-2: #0f0f0f; --sunken: #050505; --panel-solid: #000000; --void: #000000;
   --panel-rgb: 0 0 0; --panel-k: 1.8; --scrim-rgb: 0 0 0; --shade-rgb: 0 0 0; --shade-k: 1; --fg-rgb: 255 255 255;
+  --hl-rgb: 255 255 255; /* the lit top edge of a plate (--hl) */
   --accent: #ffe600; --accent-rgb: 255 230 0; --accent-hi: #fff04d; --accent-hi-rgb: 255 240 77; --accent-ink: #000000;
   --line-rgb: 255 255 255; --line-a: 0.7; --line-strong-a: 1;
   --text: #ffffff; --text-rgb: 255 255 255; --text-2: #f2f2f2; --text-3: #e0e0e0; --text-dim: #d4d4d4; --dim-rgb: 212 212 212; --text-faint: #a8a8a8;
@@ -126,6 +179,7 @@
   --warn: #ffd400; --warn-rgb: 255 212 0; --warn-text: #ffd400; --on-warn: #000000;
   --bad: #ff6b5e; --bad-rgb: 255 107 94; --bad-text: #ff8a80; --on-bad: #000000; --bad-solid: #d62d20;
   --info: #7fd0ff; --info-rgb: 127 208 255; --info-text: #7fd0ff;
+  --data: #ffe600; --data-rgb: 255 230 0;
   --on-solid: #fff; --hi: #fff; --focus: #ffe600; --focus-w: 3px;
   --scene-backdrop: #000000; --studio-centre: #3a3a3a; --studio-mid: #141414; --studio-line: #ffffff;
   --plan-paper: #000000; --plan-line: #ffffff; --plan-rule: #ffe600;

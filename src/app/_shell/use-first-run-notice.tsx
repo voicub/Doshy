@@ -35,6 +35,7 @@ export function useFirstRunNotice(
   const themeSeen = useFirstRun((s) => s.themeSeen);
   const themeChosen =
     themeSeen ||
+    settings.chosen ||
     settings.theme !== THEME_DEFAULTS.theme ||
     settings.status !== THEME_DEFAULTS.status ||
     settings.accent !== null;

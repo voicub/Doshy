@@ -1,10 +1,6 @@
 /* Colour tokens live in theme-tokens.css (+ theme-legacy.css); this root holds the non-colour ones. */
 :root {
-  --blur: 14px;
-  --r: 2px;
-  --mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
-  --sans: var(--font-geist-sans), system-ui, sans-serif;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: var(--ease-out); /* the older name of the motion token (src/app/design-tokens.css) */
   --top: calc(20px + env(safe-area-inset-top, 0px));
 }
 * {
@@ -37,7 +33,7 @@ input {
 :focus-visible {
   outline: max(var(--focus-w), 2px) solid var(--focus); /* the plan asks for 2 px on every theme: Neon and Blueprint keep a 1 px token for old surfaces */
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
+  box-shadow: var(--focus-halo);
 }
 ::selection {
   background: rgb(var(--accent-rgb) / 0.3);
@@ -99,9 +95,11 @@ html.idle * {
 
 .hud {
   position: relative;
-  background: var(--glass);
+  background: var(--hud-fill);
   border: 1px solid var(--accent-line);
   border-radius: var(--r);
+  background-image: var(--paper);
+  box-shadow: var(--hl), var(--lift-1);
   backdrop-filter: blur(var(--blur)) saturate(120%);
   -webkit-backdrop-filter: blur(var(--blur)) saturate(120%);
 }
@@ -130,7 +128,7 @@ html.idle * {
   position: absolute;
   inset: var(--bi, -1px);
   pointer-events: none;
-  --b: var(--accent);
+  --b: var(--bracket);
   background:
     linear-gradient(var(--b), var(--b)) top left / var(--l) 1px no-repeat,
     linear-gradient(var(--b), var(--b)) top left / 1px var(--l) no-repeat,
@@ -187,8 +185,8 @@ html[data-saver] .tip-pop {
   color: var(--muted);
   border-radius: var(--r);
   transition:
-    color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
   white-space: nowrap;
 }
 .seg button:hover {
@@ -222,8 +220,8 @@ html[data-saver] .tip-pop {
   border-radius: var(--r);
   color: var(--muted);
   transition:
-    color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .icon-btn:hover {
   color: var(--accent);
@@ -244,9 +242,12 @@ html[data-saver] .tip-pop {
   text-transform: uppercase;
   color: var(--text);
   transition:
-    border-color 0.15s,
-    color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
+}
+.btn:not(:focus-visible) {
+  box-shadow: var(--hl); /* the lit top edge; the focus ring keeps its halo */
 }
 .btn:hover {
   border-color: var(--accent);
@@ -379,7 +380,7 @@ html[data-saver] .tip-pop {
 }
 .hud-name {
   margin: 0;
-  font: 500 17px/1.2 var(--sans);
+  font: var(--fw-title) calc(17px * var(--title-k)) / 1.2 var(--font-title);
   letter-spacing: -0.01em;
 }
 
@@ -392,7 +393,7 @@ html[data-saver] .tip-pop {
   border-radius: var(--r);
   background: var(--shade-35);
   color: var(--muted);
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-1) var(--ease-soft);
 }
 .search:focus-within {
   border-color: var(--accent);
@@ -426,8 +427,8 @@ html[data-saver] .tip-pop {
   text-transform: uppercase;
   color: var(--muted);
   transition:
-    color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .tab:hover {
   color: var(--text);
@@ -457,8 +458,8 @@ html[data-saver] .tip-pop {
   border-radius: var(--r);
   background: rgb(var(--fg-rgb) / 0.015);
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
   --l: 6px;
 }
 .card:hover {
@@ -518,7 +519,7 @@ html[data-saver] .tip-pop {
   font: 400 12px/1.2 var(--mono);
   letter-spacing: 0.02em;
   color: var(--text);
-  transition: border-color 0.15s;
+  transition: border-color var(--dur-1) var(--ease-soft);
 }
 .field input:hover {
   border-color: rgb(var(--line-rgb) / 0.35);
@@ -606,7 +607,7 @@ html[data-saver] .tip-pop {
   border-radius: var(--r);
   border: 0;
   box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.22);
-  transition: transform 0.15s;
+  transition: transform var(--dur-1) var(--ease-soft);
 }
 .swatch:hover {
   transform: scale(1.1);
@@ -831,9 +832,9 @@ html[data-saver] .tip-pop {
   text-transform: uppercase;
   color: var(--muted);
   transition:
-    color 0.15s,
-    background 0.15s,
-    border-color 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft);
 }
 .eb-chip:hover {
   color: var(--text);
@@ -874,9 +875,9 @@ html[data-saver] .tip-pop {
   color: var(--muted);
   white-space: nowrap;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background 0.15s;
+    color var(--dur-1) var(--ease-soft),
+    border-color var(--dur-1) var(--ease-soft),
+    background var(--dur-1) var(--ease-soft);
 }
 .preset:hover {
   color: var(--text);

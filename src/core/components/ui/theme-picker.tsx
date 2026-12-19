@@ -51,8 +51,8 @@ function Tile({
     <button type="button" className="tp-tile" aria-pressed={active} onClick={onPick}>
       {choice === 'auto' ? (
         <span className="tp-pair" aria-hidden="true">
-          <Mock theme="daylight" />
-          <Mock theme="neon" />
+          <Mock theme="atelier-light" />
+          <Mock theme="atelier" />
         </span>
       ) : (
         <Mock theme={choice} />

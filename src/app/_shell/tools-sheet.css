@@ -18,9 +18,9 @@
     100% - var(--hud-top-stack) - var(--alert-h, 0px) - var(--dock-box) - var(--dock-bottom) - 2 *
       var(--hud-gap)
   ); /* --alert-h: the notice row of the tray, written while it shows one */
-  background: rgb(
-    var(--panel-rgb) / 0.97
-  ); /* the fill of the compact sheets: a popover full of small text over the scene needs it nearly opaque */
+  /* a popover full of small text over the scene needs a nearly opaque fill (Atelier: a matte plate) */
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   box-shadow: var(--elev-2);
   border-radius: var(--r-lg);
   overflow: hidden;

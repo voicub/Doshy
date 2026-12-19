@@ -7,7 +7,9 @@
 
 /* Blur behind a panel makes the browser re-read and re-blur the 3D canvas under it every frame the canvas changes: the single costliest paint. A more opaque fill keeps the text readable (AA). */
 html[data-lite] {
-  --glass: rgb(var(--panel-rgb) / 0.92);
+  --glass: rgb(
+    var(--panel-rgb) / calc(0.92 * var(--panel-k))
+  ); /* --panel-k: opaque on the light themes, where a see-through panel leaks the dark scene behind its text */
 }
 html[data-lite] *,
 html[data-lite] *::before,
@@ -16,7 +18,7 @@ html[data-lite] *::after {
   -webkit-backdrop-filter: none !important;
 }
 html[data-lite] :is(.hud, .palette) {
-  background: rgb(var(--panel-rgb) / 0.92) !important;
+  background: rgb(var(--panel-rgb) / calc(0.92 * var(--panel-k))) !important;
 }
 html[data-lite] :is(.chip, .badge, .chip-dev, .sfx-badge, .wfx) {
   background: rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k))) !important;

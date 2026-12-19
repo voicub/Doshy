@@ -18,11 +18,11 @@
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--r-sm);
   background: var(--scene-text-bg);
-  font-family: var(--mono);
-  font-size: var(--fs-sm);
+  font-family: var(--font-brand);
+  font-size: var(--fs-brand);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.44em;
+  letter-spacing: var(--tracking-brand);
   color: var(--text);
 }
 .reactor {

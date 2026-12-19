@@ -31,9 +31,9 @@
   border-left: 0;
 }
 .gl-clock {
-  font: 600 var(--fs-md) / 1 var(--mono);
+  font: 600 calc(var(--fs-md) * var(--numeral-k)) / 1 var(--font-numeral);
   letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
   color: var(--text);
 }
 .gl-house {
@@ -68,10 +68,11 @@
   gap: var(--sp-2);
 }
 .t-val {
-  font: 500 var(--fs-sm) / 1 var(--mono);
+  font: 500 calc(var(--fs-sm) * var(--numeral-k)) / 1 var(--font-numeral);
   letter-spacing: 0.06em;
   color: var(--text);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
 }
 .t-val i {
   font-style: normal;

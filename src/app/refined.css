@@ -1,0 +1,158 @@
+/*
+ * The refined layer: the four small primitives of the Atelier direction (Plate, Rule, Eyebrow, Numeral, docs/visual-direction.md) as plain classes, so a stylesheet or a bit of
+ * markup can use them without a component, plus the few rules that only the Atelier themes need. Tokens only (src/app/design-tokens.css, theme-tokens.css): in the older themes
+ * the same classes work and take their look (monospace capitals, hairline panels) from the same tokens.
+ * The React components in src/core/components/ui (Plate, Rule, Eyebrow, Numeral) only write these class names. Loaded by src/app/layout.tsx after globals.css.
+ */
+
+/* ---------- Eyebrow: the small-capitals label above a title or a group ---------- */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.eyebrow.is-accent {
+  color: var(--accent);
+}
+
+/* ---------- Numeral: a reading in the display numerals (tabular and lining, so a clock or a temperature never jitters or sinks) ---------- */
+.numeral {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18em;
+  font-family: var(--font-numeral);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-display);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hi);
+  white-space: nowrap;
+}
+.numeral.is-lg {
+  font-size: var(--fs-3xl);
+}
+.numeral.is-sm {
+  font-size: var(--fs-xl);
+}
+.numeral-unit {
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+
+/* ---------- Rule: a hairline with an ornament (diamond, dot) or an engraved double line ---------- */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--orn-size);
+  margin: var(--sp-4) 0;
+  color: var(--rule);
+}
+.rule::before,
+.rule::after {
+  content: '';
+  flex: 1;
+  height: 0;
+  border-top: 1px solid currentColor;
+}
+.rule.is-left::before {
+  flex: 0 0 var(--sp-5);
+}
+.rule-orn {
+  flex: none;
+  width: var(--orn-size);
+  height: var(--orn-size);
+  transform: rotate(45deg);
+  border: 1px solid var(--orn);
+}
+.rule.is-dot .rule-orn {
+  width: 5px;
+  height: 5px;
+  transform: none;
+  border-radius: var(--r-pill);
+  background: var(--orn);
+}
+/* engraved: a line and the fainter one under it, the way a ruled border is cut into a plate */
+.rule.is-double {
+  gap: 0;
+}
+.rule.is-double::before {
+  height: 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.rule.is-double::after {
+  display: none;
+}
+.rule.is-plain {
+  height: 0;
+  color: var(--rule-soft);
+}
+.rule.is-plain::after {
+  display: none;
+}
+.rule.is-plain::before {
+  flex: 1;
+}
+
+/* ---------- Plate: a panel surface: matte, a hairline, the lit top edge, optional corner ticks (registration marks) ---------- */
+.plate {
+  position: relative;
+  background-color: var(--panel-solid);
+  background-image: var(--paper);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  box-shadow: var(--hl), var(--lift-1);
+}
+.plate.is-raised {
+  background-color: var(--bg-elev);
+  box-shadow: var(--hl), var(--lift-2);
+}
+/* glass only floats: a plate that sits over the 3D picture. Eco and reduced transparency make it the solid fill (design-tokens.css). */
+.plate.is-float {
+  background-color: var(--elev-fill);
+  -webkit-backdrop-filter: var(--elev-blur);
+  backdrop-filter: var(--elev-blur);
+}
+.plate.has-ticks::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  --t: var(--tick);
+  --n: var(--tick-len);
+  background:
+    linear-gradient(var(--t), var(--t)) top left / var(--n) 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) top left / 1px var(--n) no-repeat,
+    linear-gradient(var(--t), var(--t)) top right / var(--n) 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) top right / 1px var(--n) no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom left / var(--n) 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom left / 1px var(--n) no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom right / var(--n) 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) bottom right / 1px var(--n) no-repeat;
+}
+
+/* ---------- calm entrance: a soft rise and a fade, never a slide or a bounce; the durations are zero on Eco and under reduced motion ---------- */
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+.rise-in {
+  animation: soft-rise var(--dur-2) var(--ease-out) both;
+}
+
+/* ---------- Atelier only ---------- */
+/* Figures line up in columns everywhere (clocks, temperatures, counts) without a monospace. */
+html[data-theme^='atelier'] body {
+  font-variant-numeric: tabular-nums lining-nums;
+}

@@ -21,7 +21,8 @@
   margin: 0;
 }
 .state-title {
-  font: 600 var(--fs-md) / var(--lh-tight) var(--sans);
+  font: var(--fw-state-title) calc(var(--fs-md) * var(--title-k)) / var(--lh-tight)
+    var(--font-title);
   color: var(--text);
 }
 .state-text {

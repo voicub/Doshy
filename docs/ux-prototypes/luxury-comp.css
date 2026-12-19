@@ -1,0 +1,229 @@
+/* The components page: a scrolling board of every control and its states. */
+.device .cmp-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--sp-5);
+  background-image: var(--paper);
+}
+.device .cmp-h .title {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-2xl);
+}
+.device .cmp-h .rule {
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+.device .cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+.device .cbox {
+  padding: var(--sp-4);
+  min-width: 0;
+}
+.device .cbox.span-all {
+  grid-column: 1 / -1;
+}
+.device .cbox.span-2 {
+  grid-column: span 2;
+}
+.device .cbox.row-2 {
+  grid-row: span 2;
+}
+.device[data-device='phone'] .cbox.span-2 {
+  grid-column: 1 / -1;
+}
+.device[data-device='phone'] .cbox.row-2 {
+  grid-row: auto;
+}
+.device .cmp-grid {
+  grid-auto-flow: dense;
+}
+.device .cbox-h {
+  margin-bottom: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.device .cap {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.device .c-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.device .c-line > .cap {
+  min-width: 56px;
+}
+.device .c-note {
+  margin-bottom: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* buttons board */
+.device .bt-row {
+  display: grid;
+  grid-template-columns: 88px repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.device .bt-row:last-child {
+  border-bottom: 0;
+}
+.device .bt-c {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+.device[data-device='phone'] .bt-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: var(--sp-2);
+}
+.device[data-device='phone'] .bt-l {
+  grid-column: 1 / -1;
+}
+.device[data-device='phone'] .btn {
+  padding: 0 var(--sp-3);
+}
+
+/* fields, switches, sliders */
+.device .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-4);
+}
+.device .c-line .field {
+  width: 168px;
+}
+.device .sw-line {
+  gap: var(--sp-4);
+}
+.device .sw-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.device .cbox .rng-row {
+  grid-template-columns: 80px 1fr auto;
+}
+
+/* rules, plates, type */
+.device .c-rule {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.device .c-rule .rule {
+  margin: 0;
+}
+.device .plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-3);
+}
+.device .p-s {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-height: 88px;
+  padding: var(--sp-4);
+}
+.device .p-t {
+  font-family: var(--font-title);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-title);
+  color: var(--hi);
+}
+.device .p-pic {
+  display: flex;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background-size: cover;
+  background-position: center;
+}
+.device .p-pic .p-s {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+}
+.device .c-num {
+  align-items: baseline;
+  gap: var(--sp-5);
+}
+.device .t-xl {
+  margin-top: var(--sp-2);
+}
+.device .t-body {
+  margin-top: var(--sp-2);
+  color: var(--text-2);
+}
+.device .t-data {
+  margin-top: var(--sp-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+
+/* status colours on both themes */
+.device .boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+.device .board {
+  padding: var(--sp-4);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+}
+.device .b-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 36px;
+}
+.device .b-t {
+  flex: 1;
+  font-size: var(--fs-md);
+}
+.device .b-t.ok {
+  color: var(--ok-text);
+}
+.device .b-t.warn {
+  color: var(--warn-text);
+}
+.device .b-t.bad {
+  color: var(--bad-text);
+}
+.device .b-t.info {
+  color: var(--info-text);
+}
+.device .b-t.data {
+  color: var(--data);
+}
+.device[data-device='phone'] .boards,
+.device[data-device='phone'] .fields,
+.device[data-device='phone'] .plates {
+  grid-template-columns: 1fr;
+}
+.device[data-device='phone'] .cmp-scroll {
+  padding: var(--sp-4);
+}

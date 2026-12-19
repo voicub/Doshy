@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import {
   cleanTheme,
+  DEFAULT_THEME,
   THEME_DEFAULTS,
   THEME_STORAGE_KEY,
   type ThemeId,
@@ -30,9 +31,17 @@ type ThemeState = {
 
 export const useTheme = create<ThemeState>((set) => ({
   settings: typeof localStorage === 'undefined' ? THEME_DEFAULTS : loadTheme(),
-  theme: 'neon',
+  theme: DEFAULT_THEME,
   accentError: null,
-  set: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
+  // choosing a theme is what makes the settings a person's own (a patch that carries `chosen`, as a sync from another tab does, keeps it as it is)
+  set: (patch) =>
+    set((s) => ({
+      settings: {
+        ...s.settings,
+        ...patch,
+        chosen: patch.chosen ?? (patch.theme !== undefined ? true : s.settings.chosen),
+      },
+    })),
   reset: () => set({ settings: THEME_DEFAULTS }),
   applied: (theme, accentError) => set({ theme, accentError }),
 }));

@@ -1,0 +1,187 @@
+/* Viewer chrome and the device frame. The viewer is the page's own tool chrome (plain colours); everything inside .device uses the real tokens only. */
+@font-face {
+  font-family: Newsreader;
+  src: url('../../public/fonts/newsreader-subset.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: Geist;
+  src: url('../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: GeistMono;
+  src: url('../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+/* What next/font sets in the app, so the design tokens resolve here. */
+:root {
+  --font-newsreader: Newsreader;
+  --font-geist-sans: Geist;
+  --font-geist-mono: GeistMono;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body.viewer {
+  display: flex;
+  flex-direction: column;
+  background: #0f0d0a;
+  color: #cfc7b6;
+  font: 13px/1.3 Geist, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.vbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px 8px;
+  background: #15120e;
+}
+.vtitle {
+  margin: 0 8px 0 0;
+  font: 500 18px/1 Newsreader, Georgia, serif;
+  letter-spacing: 0.02em;
+  color: #efe8da;
+}
+.vtitle span {
+  color: #d6b87c;
+}
+.vgrp {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.vlbl {
+  margin-right: 6px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8d8472;
+}
+.vbar button,
+.vtabs button {
+  padding: 6px 11px;
+  border: 1px solid #332e25;
+  border-radius: 3px;
+  background: transparent;
+  color: #a99f8c;
+  font: inherit;
+  cursor: pointer;
+}
+.vbar button:hover,
+.vtabs button:hover {
+  color: #efe8da;
+  border-color: #4a4336;
+}
+.vbar button[aria-pressed='true'],
+.vtabs button[aria-current='page'] {
+  background: #2a2318;
+  border-color: #6b5a38;
+  color: #ecd9ae;
+}
+.vtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 16px 10px;
+  background: #15120e;
+  border-bottom: 1px solid #2a251d;
+}
+
+.vstage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: hidden;
+}
+.scaler {
+  position: relative;
+  flex: none;
+  box-shadow:
+    0 0 0 1px #2e2a23,
+    0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- the device frame: exactly the CSS pixel size of the screen, scaled by transform on the wrapper only ---------- */
+.device {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.device.is-touch {
+  --hit: 44px;
+}
+.device *,
+.device *::before,
+.device *::after {
+  box-sizing: border-box;
+}
+/* Eco on the frame: the frame has its own data-theme, whose derived block would put the full shadows and the grain back. Take html's Eco values (design-tokens.css). */
+html[data-lite] .device[data-theme] {
+  --paper: inherit;
+  --elev-fill: inherit;
+  --lift-1: inherit;
+  --lift-2: inherit;
+  --lift-3: inherit;
+  --elev-1: inherit;
+  --elev-2: inherit;
+  --elev-3: inherit;
+}
+
+.device .app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.device .bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.device .app.plain {
+  background-color: var(--bg);
+}
+.device .scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+.device .modal-scrim {
+  z-index: 40;
+  background: var(--scrim);
+  -webkit-backdrop-filter: var(--elev-blur);
+  backdrop-filter: var(--elev-blur);
+}

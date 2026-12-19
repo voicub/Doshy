@@ -26,6 +26,7 @@ test('stored settings are cleaned, whatever was stored', () => {
     theme: 'daylight',
     status: 'redgreen',
     accent: 35,
+    chosen: false,
   });
   assert.equal(cleanTheme({ accent: -30 }).accent, 330);
   assert.equal(cleanTheme({ accent: Number.NaN }).accent, null);
@@ -36,8 +37,8 @@ test('Auto follows the system: more contrast beats light, light beats dark; a ch
     prefersLight,
     prefersMoreContrast,
   });
-  assert.equal(resolveTheme('auto', sys(false, false)), 'neon');
-  assert.equal(resolveTheme('auto', sys(true, false)), 'daylight');
+  assert.equal(resolveTheme('auto', sys(false, false)), 'atelier');
+  assert.equal(resolveTheme('auto', sys(true, false)), 'atelier-light');
   assert.equal(resolveTheme('auto', sys(true, true)), 'contrast');
   assert.equal(resolveTheme('auto', sys(false, true)), 'contrast');
   assert.equal(resolveTheme('amber', sys(true, true)), 'amber');
@@ -125,18 +126,21 @@ test('the boot script agrees with resolveTheme for every choice and system setti
     for (const prefersLight of [false, true])
       for (const prefersMoreContrast of [false, true]) {
         const sys = { prefersLight, prefersMoreContrast };
-        const { attrs } = boot({ theme }, sys);
+        const { attrs } = boot({ theme, chosen: true }, sys);
         const want = resolveTheme(theme, sys);
         assert.equal(attrs['data-theme'], want, `${theme} ${JSON.stringify(sys)}`);
         assert.equal(attrs['data-scheme'], schemeOf(want));
       }
 });
 
-test('the boot script falls back to Neon on nothing, garbage or blocked storage, and applies status and a matching cached accent only', () => {
+test('the boot script falls back to Atelier on nothing, garbage or blocked storage, keeps a saved choice, and applies status and a matching cached accent only', () => {
   const sys = { prefersLight: true, prefersMoreContrast: false };
   for (const stored of [undefined, 'not json', { theme: 'pink' }])
-    assert.equal(boot(stored, sys).attrs['data-theme'], 'neon');
-  assert.equal(boot(undefined, sys, true).attrs['data-theme'], 'neon'); // blocked storage
+    assert.equal(boot(stored, sys).attrs['data-theme'], 'atelier');
+  assert.equal(boot(undefined, sys, true).attrs['data-theme'], 'atelier'); // blocked storage
+  assert.equal(boot({ theme: 'neon' }, sys).attrs['data-theme'], 'atelier'); // Neon stored by the old default (no pick)
+  assert.equal(boot({ theme: 'neon', chosen: true }, sys).attrs['data-theme'], 'neon'); // a picked Neon stays
+  assert.equal(boot({ theme: 'amber' }, sys).attrs['data-theme'], 'amber'); // any other saved theme stays
   assert.equal(boot({ theme: 'neon', status: 'redgreen' }, sys).attrs['data-status'], 'redgreen');
   assert.equal(boot({ theme: 'neon', status: 'other' }, sys).attrs['data-status'], undefined);
   const vars = { '--accent': '#112233', evil: 'x' };
@@ -153,4 +157,18 @@ test('the boot script falls back to Neon on nothing, garbage or blocked storage,
 test('every theme id is a choice and has a scheme', () => {
   for (const id of THEME_IDS)
     assert.ok(THEME_CHOICES.includes(id) && ['light', 'dark'].includes(schemeOf(id)));
+});
+
+test('every theme id that was ever saved on a device is still a valid choice (ids are never renamed or removed)', () => {
+  for (const id of ['neon', 'blueprint', 'daylight', 'amber', 'graphite', 'contrast'])
+    assert.equal(cleanTheme({ theme: id, chosen: true }).theme, id);
+  assert.equal(THEME_DEFAULTS.theme, 'atelier');
+});
+
+test('Neon stored without the chosen flag is the old default and gives way to Atelier; every other saved theme, and a Neon that was picked, is kept', () => {
+  assert.equal(cleanTheme({ theme: 'neon', status: 'standard', accent: null }).theme, 'atelier');
+  assert.equal(cleanTheme({ theme: 'neon', chosen: true }).theme, 'neon');
+  assert.equal(cleanTheme({ theme: 'neon', chosen: true }).chosen, true);
+  for (const id of ['blueprint', 'daylight', 'amber', 'graphite', 'contrast', 'auto'])
+    assert.equal(cleanTheme({ theme: id }).theme, id);
 });

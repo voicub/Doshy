@@ -1,6 +1,6 @@
 # Design system
 
-Status: **phases 0, 2, 4 and 7 are built** (phase 7: Settings and the panel states, [settings.md](settings.md); phase 4: the Notices tray, [notices.md](notices.md)) (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
+Status: **phases 0, 2, 4 and 7 are built, and the Atelier foundation (visual-direction.md) on top of them** (phase 7: Settings and the panel states, [settings.md](settings.md); phase 4: the Notices tray, [notices.md](notices.md)) (phase 0: tokens, five primitives, the contrast pair, the CSS ratchet, the icon audit; phase 2: the mode bar and the Tools sheet, see [tools.md](tools.md)); sections marked *plan* are not built yet. It is the design-system part of [ux-redesign-plan.md](ux-redesign-plan.md) and the answer to finding D1 of [ux-audit.md](ux-audit.md). Everything is **additive**: no existing token changed value, Neon is pixel for pixel what it was, the six themes and the contrast test keep working ([themes.md](themes.md)). Little of the app uses the new tokens yet; the later phases do, and the ratchet below makes sure the old literals only go down.
 
 ## What exists and stays
 
@@ -8,7 +8,7 @@ Status: **phases 0, 2, 4 and 7 are built** (phase 7: Settings and the panel stat
 |---|---|---|
 | Colour tokens, six themes, status palettes, accent picker, contrast test | `src/app/theme-tokens.css`, `src/core/lib/theme.utils.ts`, `test/app/theme-tokens.test.ts` | Keep as is. Colour is the solved part. |
 | Z-index ladder and HUD slots | `src/app/layers.css`, `src/core/components/ui/hud-slots.css` | Keep. The fix is to use it: 96 numeric `z-index` literals remain beside 41 variables. |
-| Fonts | Geist Sans (body) and Geist Mono (labels, numbers) via `geist/font` in `src/app/layout.tsx` | Keep. Mono capitals are the HUD signature. |
+| Fonts | Geist Sans (UI) and Geist Mono (data) via `geist/font`, plus **Newsreader** (display serif, `public/fonts/`, `next/font/local`) in `src/app/layout.tsx` | Keep Geist. The serif is for titles, big numerals and the wordmark; see [visual-direction.md](visual-direction.md). The older themes keep mono capitals as labels. |
 | Icons | one library, Phosphor (`@phosphor-icons/react`, 225 imports) | Keep; add rules below. |
 | Corner brackets and hairline panels (`hud brackets`) | `src/app/globals.css` | Keep as the Doshy signature. |
 | Quality tiers, Eco rules (no blur, no endless pulses) | `knobs()` in `src/core/lib/quality.store.ts` | Keep; elevation and motion tokens below honour them. |
@@ -22,6 +22,17 @@ Status: **phases 0, 2, 4 and 7 are built** (phase 7: Settings and the panel stat
 
 One file, `src/app/design-tokens.css`, imported by `src/app/layout.tsx` right after `src/app/theme-tokens.css`, so every theme gets it. It only adds names. Tokens built from theme colours (`--scene-text-bg`, `--elev-*`) sit in the same `:root, [data-theme]` selector as the derived block of the theme file, so a swatch or preview tile with its own `data-theme` shows its own theme. The header of the file is the cheat sheet; `docs/ux-prototypes/primitives.html` draws every token (below).
 
+### Fonts
+
+| Token | Value | Use |
+|---|---|---|
+| `--font-display` | Newsreader, then Iowan Old Style, Palatino, Georgia | titles, big numerals, the wordmark (17 px and up) |
+| `--font-ui` | Geist Sans | text and controls |
+| `--font-data` | Geist Mono | identifiers, code, key hints |
+| `--font-label`, `--font-title`, `--font-numeral`, `--font-brand` | role tokens: in the older themes mono, sans, mono, mono; in Atelier the UI sans, the display serif, the display serif, the display serif | what a rule means by "a label", "a title", "a big reading", "the wordmark": write these in new CSS, not the face |
+| `--mono`, `--sans` | the older names: `--sans` is `--font-ui`; `--mono` is `--font-data` and **in Atelier `--font-ui`** | about 460 older rules say `--mono` for "labels and readouts"; phase B migrates them to the role tokens, then `--mono` goes |
+| `--title-k`, `--numeral-k` | 1 (Atelier 1.2 and 1.25) | scale a title or a figure that moved to the serif, which reads smaller than Geist at the same size: `calc(var(--fs-lg) * var(--title-k))` |
+
 ### Type
 
 | Token | Value | Use |
@@ -32,10 +43,14 @@ One file, `src/app/design-tokens.css`, imported by `src/app/layout.tsx` right af
 | `--fs-lg` | 16px | panel titles, room names in cards, buttons on touch |
 | `--fs-xl` | 20px | sheet titles, big readings |
 | `--fs-2xl` | 28px | the one number a card is about (temperature, power) |
-| `--lh-tight` / `--lh-body` | 1.15 / 1.4 | |
-| `--tracking-caps` | .08em | mono uppercase labels |
+| `--fs-3xl` | 40px | a hero reading: the clock, the temperature of the room in view (display numerals) |
+| `--fs-brand` | 12px (Atelier 16px) | the wordmark |
+| `--lh-tight` / `--lh-body` / `--lh-display` | 1.15 / 1.4 / 1.1 | |
+| `--tracking-caps` | .08em (Atelier .12em) | uppercase labels |
+| `--tracking-eyebrow`, `--tracking-brand` | .16em, .44em (Atelier .14em, .34em) | the small-caps label, the wordmark |
+| `--fw-title`, `--fw-label`, `--fw-state-title` | 500, 500, 600 (Atelier 450, 500, 500) | weights; the serif is lighter |
 
-Two text styles carry the identity: **Label** (Geist Mono, `--fs-xs`, uppercase, `--tracking-caps`, `--text-dim`) and **Body** (Geist Sans, `--fs-md`, `--text`). Wall text (the room rail and values read from two metres) is `--fs-md` or larger. The scale is in CSS pixels before the `--ui-scale` zoom of `src/app/kiosk.css`.
+Three text styles carry the identity: **Label** (`.eyebrow`: `--font-label`, `--fs-xs`, uppercase, `--tracking-eyebrow`, `--text-dim`), **Body** (Geist Sans, `--fs-md`, `--text`) and **Numeral** (`.numeral`: `--font-numeral`, tabular lining figures, `--text` or `--hi`). Wall text (the room rail and values read from two metres) is `--fs-md` or larger. The scale is in CSS pixels before the `--ui-scale` zoom of `src/app/kiosk.css`.
 
 Old to new: 3.5, 4, 5, 9, 9.5, 10, 10.5, 11, 11.5 -> `--fs-xs` (the 3.5 to 5 px ones are probably glyph tricks and need a look each); 12, 12.5 -> `--fs-sm`; 13, 13.5, 14, 15 -> `--fs-md`; 16, 17, 18, 19 -> `--fs-lg`; 20, 22 -> `--fs-xl`; 30, 34 -> `--fs-2xl`.
 
@@ -53,20 +68,30 @@ Density follows the pointer, not the screen size: a 1280x800 touch panel gets 44
 
 | Token | Value | Use |
 |---|---|---|
-| `--r-sm` | 4px | chips, inputs, small buttons |
-| `--r-md` | 8px | buttons, cards, rows |
-| `--r-lg` | 14px | sheets, popovers, the mode bar |
-| `--r-pill` | 999px | toggles, pills |
-| `--r-0` | 0 | the bracketed HUD frame (signature); the old `--r` (2px) stays for existing rules |
-| `--elev-1` | hairline `--border` plus `--shade-35` | resting widgets |
-| `--elev-2` | hairline plus `--shade-50`, 24px blur | panels, sheets |
-| `--elev-3` | `--border-strong` plus `--shade-60`, 48px blur | modals, the palette (with `--scrim` behind) |
+| `--r-sm` | 2px (was 4) | chips, inputs, small buttons |
+| `--r-md` | 4px (was 8) | buttons, cards, rows |
+| `--r-lg` | 8px (was 14) | sheets, popovers, the mode bar |
+| `--r-pill` | 999px | toggles, pills, counts: only where the shape means something |
+| `--r-0` | 0 | the bracketed HUD frame (signature); the old `--r` (2px, 3px in Atelier) stays for existing rules |
+| `--hairline` | `1px solid var(--border)` | the line of a plate |
+| `--hl`, `--hl-strong` | inset 1px top highlight of `--hl-rgb` at 7 % and 14 % | the lit edge of a plate |
+| `--lift-1/2/3` | two soft layers each: a close contact shadow and a wide ambient one (`--shade-*`) | the shadow of a surface that draws its own edge |
+| `--elev-1` | ring `--border`, `--hl`, `--lift-1` | resting widgets |
+| `--elev-2` | ring, `--hl`, `--lift-2` | panels, sheets |
+| `--elev-3` | ring `--border-strong`, `--hl-strong`, `--lift-3` | modals, the palette (with `--scrim` behind) |
+| `--rule`, `--rule-soft`, `--tick`, `--orn`, `--bracket` | the line, the fainter line under it, corner marks, the ornament, the HUD brackets (`--accent` in the older themes, `--tick` in Atelier) | engraved rules, registration ticks, the diamond of `.rule` |
+| `--orn-size`, `--tick-len` | 7px, 8px | the diamond, the corner marks |
+| `--paper` | `none`; in Atelier a 160px SVG grain tile (`none` again on Eco) | `background-image` of a plate, sheet or `.hud` panel: a static background of the surface, no repaint of its own |
+| `--sheet-fill`, `--hud-fill` | 97 % panel and the 55 % glass (Atelier: `--panel-solid` and `--elev-fill`) | the fill of a popover or dialog full of small text, and of a `.hud` panel over the scene |
+| `--focus-halo` | 5px ring of the accent at 16 % | the soft halo round the 2px focus outline |
 | `--elev-fill` / `--elev-blur` | `--panel` (94 %; the 55 % `--glass` failed 4.5:1 for text over a white wall on the dark themes) / `blur(var(--blur)) saturate(120%)` | the fill and backdrop filter of a floating panel; **Eco and `prefers-reduced-transparency` swap them for `--panel-solid` and `none`** (the rule of small-screens.md, made structural) |
-| `--dur-1` / `--dur-2` / `--dur-3` | 120 / 200 / 320 ms | press and hover / panel and chip / sheet and mode change |
-| `--ease-out` | `cubic-bezier(.2, .8, .2, 1)` | everything that enters |
+| `--dur-1` / `--dur-2` / `--dur-3` | 140 / 240 / 380 ms (was 120 / 200 / 320) | press and hover / panel and chip / sheet and mode change |
+| `--ease-out` | `cubic-bezier(.16, 1, .3, 1)` (was `.2, .8, .2, 1`) | everything that enters: a long soft settle |
+| `--ease-soft` | `cubic-bezier(.33, 0, .2, 1)` | changes in place (colour, opacity, size) |
 | `--ease-in` | `cubic-bezier(.4, 0, 1, 1)` | everything that leaves (shorter: `--dur-1`) |
+| `--rise` | 6px | the travel of an entering thing: `@keyframes soft-rise` and `.rise-in` in `src/app/refined.css` |
 
-Old to new radius: 1 to 4 -> `--r-sm`; 5 to 10 -> `--r-md`; 11 to 18 -> `--r-lg`; 20 and above except pills -> `--r-lg`; 999 -> `--r-pill`. Motion: Eco (`html[data-lite]`), the screensaver (`html[data-saver]`) and `prefers-reduced-motion` set all three durations to 0ms, one rule in the token file, so a component that writes `transition: ... var(--dur-1)` needs no rule of its own. `test/app/theme-tokens.test.ts` checks the zeroing, the 11px floor and the 32/44 hit size.
+Old to new radius: 1 to 4 -> `--r-sm`; 5 to 10 -> `--r-md`; 11 to 18 -> `--r-lg`; 20 and above except pills -> `--r-lg`; 999 -> `--r-pill` (the mapping is by role; the scale itself is smaller since the Atelier foundation, and it applies to every theme). Motion: Eco (`html[data-lite]`), the screensaver (`html[data-saver]`) and `prefers-reduced-motion` set all three durations to 0ms, one rule in the token file, so a component that writes `transition: ... var(--dur-1)` needs no rule of its own. `test/app/theme-tokens.test.ts` checks the zeroing, the 11px floor and the 32/44 hit size.
 
 ### Text on the picture
 
@@ -91,6 +116,10 @@ Each is a presentation component in `src/core/components/ui` (shared) or its fea
 | **PanelState** | loading, error, empty, body | Built (phase 7): `panel-state.tsx` | the body of every panel in one of four states, in this order: `loading` (a named Skeleton), `error` (ErrorState with Retry; the sentence is `errorText` or `plainError(error)`, the raw message only under Details), `empty` (EmptyState), else the children. Every panel that fetches or lists wraps its body in it: [ux-states-audit.md](ux-states-audit.md) |
 | **PanelLoading** | left, right | Built (phase 7): `panel-loading.tsx` | the frame and a Skeleton a lazily loaded panel shows in its place while its code downloads (`lazyPanel` in `src/app/_shell/lazy-panels.tsx`); same place as the real panel, so nothing jumps |
 | **Settings** | two panes, one pane | Built (phase 7): `src/app/_shell/settings-panel.tsx` | the one list of every setting, a modal dialog: [settings.md](settings.md) |
+| **Plate** | matte, raised, float, ticks | Built (Atelier): `src/core/components/ui/plate.tsx`, `.plate` in `src/app/refined.css` | a panel surface: `--panel-solid`, hairline, lit edge, a soft contact shadow, the grain; `raised` lifts it one step, `ticks` adds the eight registration marks, `float` is glass (blur and translucency, solid on Eco): only for a plate over the 3D picture. No padding or layout of its own |
+| **Rule** | diamond, dot, double, plain; centre or left | Built (Atelier): `rule.tsx`, `.rule` | a divider with character; decorative (`aria-hidden`); a heading says that a section starts |
+| **Eyebrow** | plain, accent | Built (Atelier): `eyebrow.tsx`, `.eyebrow` | the small-capitals label above a title or a group: `--font-label`, `--fs-xs`, `--tracking-eyebrow`; the sibling of `MonoLabel` for new code |
+| **Numeral** | sm 20, md 28, lg 40 | Built (Atelier): `numeral.tsx`, `.numeral` | a reading in `--font-numeral`, tabular and lining, with a small unit; text, so a screen reader reads it as written |
 | **Button** | primary (accent fill), secondary (border), ghost, danger, icon, icon with label | Exists: `.btn`, `.icon-btn` in `src/app/globals.css` | min height `--hit` (the old `.btn` is 32px fixed and 10.5px type: migrate it with the type tokens); label always visible in nav surfaces; loading shows a spinner and keeps width |
 | **Chip** | status (dot plus text), filter (toggle), count | Exists, several copies | never the only carrier of a state: colour plus shape or text |
 | **Segmented** | 2 to 5 options | Exists: `segmented.tsx` | one control for "choose one": replaces the Layer and Show rows and the Eco to Ultra choice |
@@ -112,7 +141,7 @@ Also existing and to be extended, not replaced: the command palette (`src/featur
 
 ### Gallery
 
-`docs/ux-prototypes/primitives.html` shows the tokens and every primitive in every state with a theme switch (six themes), Eco and a 44px touch switch. It is generated from the real components (a server render, so it cannot drift from the code) and links the app's own stylesheets; open it from disk. Rebuild it after changing a primitive with `node scripts/build-ui-gallery.mjs`. `test/core/components/ui/notice.test.ts` checks the roles, names and states of the five primitives.
+`docs/ux-prototypes/primitives.html` shows the tokens (fonts, type, space, radius, elevation, line and ornament, motion) and every primitive in every state with a theme switch (the eight themes, Atelier first), Eco and a 44px touch switch. The reference for whole screens is [ux-prototypes/luxury.html](ux-prototypes/luxury.html) ([visual-direction.md](visual-direction.md)). It is generated from the real components (a server render, so it cannot drift from the code) and links the app's own stylesheets; open it from disk. Rebuild it after changing a primitive with `node scripts/build-ui-gallery.mjs`. `test/core/components/ui/notice.test.ts` checks the roles, names and states of the five primitives.
 
 ## Icon rules
 

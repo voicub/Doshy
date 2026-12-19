@@ -78,7 +78,8 @@
 }
 .set-title {
   margin: 0;
-  font: 600 var(--fs-lg) / var(--lh-tight) var(--sans);
+  font: var(--fw-state-title) calc(var(--fs-lg) * var(--title-k)) / var(--lh-tight)
+    var(--font-title);
   color: var(--text);
 }
 .set-title:focus {

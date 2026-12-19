@@ -13,6 +13,8 @@ import {
 } from './theme-color.utils';
 
 export const THEME_IDS = [
+  'atelier',
+  'atelier-light',
   'neon',
   'blueprint',
   'daylight',
@@ -20,12 +22,16 @@ export const THEME_IDS = [
   'graphite',
   'contrast',
 ] as const;
+/** What a device with nothing stored (or garbage) gets. A saved choice always wins: ids are never renamed or removed. */
+export const DEFAULT_THEME: ThemeId = 'atelier';
 export type ThemeId = (typeof THEME_IDS)[number];
 export type ThemeChoice = 'auto' | ThemeId;
 export const THEME_CHOICES: readonly ThemeChoice[] = ['auto', ...THEME_IDS];
 
 export const THEME_LABEL: Record<ThemeChoice, string> = {
   auto: 'Auto (follow the system)',
+  atelier: 'Atelier',
+  'atelier-light': 'Atelier Light',
   neon: 'Neon',
   blueprint: 'Blueprint',
   daylight: 'Daylight',
@@ -35,6 +41,8 @@ export const THEME_LABEL: Record<ThemeChoice, string> = {
 };
 export const THEME_NOTE: Record<ThemeChoice, string> = {
   auto: 'Light in the day, dark at night, and high contrast if your device asks for it.',
+  atelier: 'Warm ink, parchment and brass. Quiet and refined. The default.',
+  'atelier-light': 'Vellum and ink with deep bronze, for bright rooms.',
   neon: 'Dark with a cyan glow. The original look.',
   blueprint: 'Deep blue paper with white lines.',
   daylight: 'Light and warm, for bright rooms and phones outdoors.',
@@ -44,7 +52,7 @@ export const THEME_NOTE: Record<ThemeChoice, string> = {
 };
 
 /** The themes with a light background (`data-scheme="light"`): light status colours, native controls and scrollbars follow. */
-export const LIGHT_THEMES: readonly ThemeId[] = ['daylight'];
+export const LIGHT_THEMES: readonly ThemeId[] = ['daylight', 'atelier-light'];
 export const schemeOf = (t: ThemeId): 'light' | 'dark' =>
   LIGHT_THEMES.includes(t) ? 'light' : 'dark';
 
@@ -76,8 +84,18 @@ export type ThemeSettings = {
   status: StatusPalette;
   /** Accent hue 0..359, or null for the theme's own accent. */
   accent: number | null;
+  /**
+   * True once a person picked a theme on this screen. The app always wrote the settings it applied, so a screen that never picked anything still holds `neon`, the old default:
+   * stored without this flag, `neon` is not a pick and gives way to the new default. Every other saved theme is a pick and is kept.
+   */
+  chosen: boolean;
 };
-export const THEME_DEFAULTS: ThemeSettings = { theme: 'neon', status: 'standard', accent: null };
+export const THEME_DEFAULTS: ThemeSettings = {
+  theme: DEFAULT_THEME,
+  status: 'standard',
+  accent: null,
+  chosen: false,
+};
 export const THEME_STORAGE_KEY = 'doshy-theme';
 
 const isChoice = (v: unknown): v is ThemeChoice =>
@@ -92,19 +110,32 @@ export function cleanTheme(raw: unknown): ThemeSettings {
     typeof o.accent === 'number' && Number.isFinite(o.accent)
       ? ((Math.round(o.accent) % 360) + 360) % 360
       : null;
+  const chosen = o.chosen === true;
+  const theme =
+    isChoice(o.theme) && (o.theme !== 'neon' || chosen) ? o.theme : THEME_DEFAULTS.theme;
   return {
-    theme: isChoice(o.theme) ? o.theme : THEME_DEFAULTS.theme,
+    theme,
     status: isStatus(o.status) ? o.status : THEME_DEFAULTS.status,
     accent: hue,
+    chosen,
   };
 }
 
 export type SystemPrefs = { prefersLight: boolean; prefersMoreContrast: boolean };
 
-/** "Auto" asks the system: more contrast wins, then light, else dark (Neon). An explicit choice ignores the system. */
+/** "Auto" asks the system: more contrast wins, then light, else dark (Atelier). An explicit choice ignores the system. */
+export const AUTO_THEMES = {
+  contrast: 'contrast',
+  light: 'atelier-light',
+  dark: 'atelier',
+} as const;
 export function resolveTheme(choice: ThemeChoice, sys: SystemPrefs): ThemeId {
   if (choice !== 'auto') return choice;
-  return sys.prefersMoreContrast ? 'contrast' : sys.prefersLight ? 'daylight' : 'neon';
+  return sys.prefersMoreContrast
+    ? AUTO_THEMES.contrast
+    : sys.prefersLight
+      ? AUTO_THEMES.light
+      : AUTO_THEMES.dark;
 }
 
 // ---- accent derivation ----
@@ -246,4 +277,4 @@ export const NEON_COLORS: ThemeColors = {
  * Runs inline in <head>, before first paint: reads this device's choice, resolves Auto, and writes data-theme / data-scheme / data-status (and the cached accent) on <html>.
  * Written as a string because it must not wait for any bundle. Built from the constants above so the lists cannot drift; test/core/lib/theme.utils.test.ts runs it against fake browsers.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,m=window.matchMedia,s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"null")||{}}catch(x){}var t=s.theme,ids=${JSON.stringify(THEME_IDS)},light=${JSON.stringify(LIGHT_THEMES)},e="neon";if(ids.indexOf(t)>=0)e=t;else if(t==="auto")e=m("(prefers-contrast: more)").matches?"contrast":m("(prefers-color-scheme: light)").matches?"daylight":"neon";d.setAttribute("data-theme",e);d.setAttribute("data-scheme",light.indexOf(e)>=0?"light":"dark");if(s.status==="redgreen"||s.status==="blueyellow")d.setAttribute("data-status",s.status);var r=s.resolved;if(r&&r.theme===e&&r.vars)for(var k in r.vars)if(k.indexOf("--")===0)d.style.setProperty(k,String(r.vars[k]))}catch(x){}})()`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,m=window.matchMedia,s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"null")||{}}catch(x){}var t=s.theme,ids=${JSON.stringify(THEME_IDS)},light=${JSON.stringify(LIGHT_THEMES)},e=${JSON.stringify(DEFAULT_THEME)};if(ids.indexOf(t)>=0)e=t==="neon"&&s.chosen!==true?e:t;else if(t==="auto")e=m("(prefers-contrast: more)").matches?${JSON.stringify(AUTO_THEMES.contrast)}:m("(prefers-color-scheme: light)").matches?${JSON.stringify(AUTO_THEMES.light)}:${JSON.stringify(AUTO_THEMES.dark)};d.setAttribute("data-theme",e);d.setAttribute("data-scheme",light.indexOf(e)>=0?"light":"dark");if(s.status==="redgreen"||s.status==="blueyellow")d.setAttribute("data-status",s.status);var r=s.resolved;if(r&&r.theme===e&&r.vars)for(var k in r.vars)if(k.indexOf("--")===0)d.style.setProperty(k,String(r.vars[k]))}catch(x){}})()`;

@@ -18,7 +18,8 @@
 }
 .palette {
   width: min(580px, calc(100vw - 32px));
-  background: rgb(var(--panel-rgb) / calc(0.88 * var(--panel-k)));
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   display: flex;
   flex-direction: column;
   --l: 10px;
@@ -123,7 +124,8 @@
 .shortcuts {
   width: min(640px, calc(100vw - 32px));
   padding: 16px 20px 20px;
-  background: rgb(var(--panel-rgb) / calc(0.88 * var(--panel-k)));
+  background-color: var(--sheet-fill);
+  background-image: var(--paper);
   display: flex;
   flex-direction: column;
   gap: 14px;

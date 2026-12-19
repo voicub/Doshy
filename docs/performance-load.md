@@ -102,3 +102,25 @@ Measured on a production build of HEAD `7adedd6` against the end of the performa
 ## After the UX redesign (phase 7, the whole tree)
 
 Measured on a production build of the final tree (commit `0e816cf`): first load JS 2,221,428 bytes (gzip 711,543), down from 2,330,467 (741,655) at the end of the performance work, because the Display, Graphics and Data code left the root layout and now load with the lazy Settings dialog. All static JS is 9,302,230 bytes (gzip 3,082,278) in 193 chunks: the Settings dialog, the state components and the per-panel skeleton chunks are lazy and add about 1.5 percent to the total, none to the first load. The budgets were regenerated with `--update` (measured plus 3 percent): the first-load budgets were tightened (2,400,249 to 2,288,071 bytes, gzip 764,514 to 732,890), the static totals raised (9,199,038 to 9,581,297; gzip 3,038,688 to 3,174,747) and the chunk count raised from 184 to 199. Largest chunk and CSS budgets are unchanged (946,598 and 580,030 measured).
+
+## After the Atelier foundation (visual direction, phase A)
+
+Measured with the same method on a production build of the working tree against a production build of the same commit without it (`561ed2e`), Eco, 800x480, medians of 3, fake Home Assistant, a copy of the owner's database, 'Cold' means an empty profile:
+
+| Measure | BEFORE | AFTER | Change |
+|---|---|---|---|
+| requests, cold | 114 | 115 | +1 (the font) |
+| font bytes on the wire, cold | 141,302 | 192,818 | +51,516: `newsreader-subset.woff2`, 51,216 bytes, the only new file |
+| CSS on the wire (gzip), cold | 85,930 | 88,130 | +2,200 |
+| JS on the wire, cold | 1,515,986 | 1,516,170 | +184 |
+| everything on the wire, cold | 3,895,312 | 3,949,317 | +54,005 (+1.4 %) |
+| first contentful paint (cold) | 108 ms | 96 ms | within noise |
+| largest contentful paint (cold) | 720 ms | 708 ms | within noise |
+| layout shift (cold) | 0.024 | 0.026 | within noise (the display font swaps in over a size-matched fallback) |
+| warm reload, font bytes | 0 | 0 | the worker and the HTTP cache answer |
+
+The font is the whole cost: it is preloaded (the wordmark and the strip numerals are on the first screen), so it adds 51 KB to a cold first visit and nothing to a warm one. The offline worker caches it with the other `/_next/static` files; checked for real: a cold visit, a reload so the worker controls the page, then the network switched off and a reload: the page boots from the worker with `Newsreader` loaded (`document.fonts` status `loaded`, the serif numerals visible), and the `load-bench --offline` run boots in 316 ms. The weights of Geist Sans (69 KB) and Geist Mono (71 KB) did not change. Fonts are not part of the budget script; the added 51 KB is within the 120 KB allowance of the visual direction.
+
+Budgets: first load JS of `/` 2,221,879 bytes (was 2,221,428; +451, the theme constants), gzip 711,721, all static JS 9,302,699: all under the existing budgets, unchanged. **Static CSS rose from 580,030 to 589,010 bytes** (+8,980, +1.5 %): two more themes and the `--data` and `--hl-rgb` tokens, the font, type, line, elevation and ornament tokens, and `refined.css`; the other stylesheets did not grow. `cssBytes` was over its budget (583,270), so it was raised on purpose to **606,680** (measured plus 3 %, the rule of the script); everything else stays.
+
+Runtime, idle scenario of `scripts/perf/runtime-bench.mjs` (10 s, software GL, fixture Home Assistant), no regression: style recalculations and layouts per frame are the same (Eco 334 and 339 over 116 and 127 frames, medium 537 and 537 over 537 frames), the frame callback time per frame moved 5.70 to 5.94 ms (Eco) and 15.39 to 15.69 ms (medium) and main thread busy 8.5 to 9.6 % and 87.8 to 89.5 %, all inside the run to run spread of this shared machine; draw calls 1397 to 1444 and 3090 to 3098 per frame are live data. The scene is untouched. The paper grain is a static `background-image` of a panel (rasterised once with it) and is off on Eco; the soft shadows are static box shadows (Eco keeps only the ring, the lit edge and a small contact shadow); the font adds no per frame work.
