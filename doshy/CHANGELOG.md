@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- **A refined look: Atelier.** The new default theme (with a light twin) uses warm ink and parchment, one brass accent and a cool data colour. Titles and key readings are set in a serif, the interface keeps Geist, and figures are tabular. Panels are matte with hairlines, a lit top edge and engraved rules; motion is calm and short. The wall display shows one large serif clock, and the app, the HA add-on and the HACS integration have new brass house icons. The native Lovelace cards default to an `atelier` look. Your saved theme choice is kept; pick Atelier under Settings, Appearance. The other six themes are still there.
+- **Fans are not lights.** A switch named Fan, Extractor, Ventilation and the like (also in Romanian, German, French, Spanish and Italian) is now a fan: it is not counted as a light, does not glow, and is left out of "all lights" scenes and commands. Twin health shows "'Fan' is drawn as a ceiling light" with **Draw it as a fan**, **Place the light** and **Fix both**. New piece: a bathroom extractor fan with a spinning impeller.
+- **Small fixes.** The phone strip fits from 360 to 430 px wide, and the notices tray no longer blocks taps on the first room or tool at 800x480.
+- **Update the add-on** once the image has built. The HACS integration changed (new default card look and icon): update it in HACS and restart Home Assistant.
+
 ## 0.5.0
 
 - **A new interface.** One labelled mode bar (Live, Plan, Furniture, Link) with pinnable tools and a searchable Tools sheet replaces the icon wall. One Layers pill and sheet (Overlay, Time, Events), one Notices tray, one Settings dialog, a tool rail for editing, a glance strip, a Scene popover, one-tap rooms, and skeleton, empty and error states on every panel. The HA mode is now called Link. Esc closes the topmost panel everywhere.
