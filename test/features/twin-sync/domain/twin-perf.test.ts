@@ -31,22 +31,18 @@ function bigHouse() {
 describe('the twin on 2000 entities', () => {
   const { states, registry } = bigHouse();
 
-  it('syncs a whole house in well under a second', () => {
-    const t0 = performance.now();
+  it('syncs a whole house of 2000 entities', () => {
     const input = { plan: blankPlan(), states, registry, now: NOW };
     const sync = planSync(input);
     const { plan } = applySync(input, sync, defaultChoice(sync));
-    expect(performance.now() - t0).toBeLessThan(2500);
     expect(plan.rooms).toHaveLength(25);
     expect(Object.keys(states)).toHaveLength(2000);
   });
 
-  it('compares a synced plan with Home Assistant fast enough to run every few seconds', () => {
+  it('compares a synced plan of 2000 entities with Home Assistant', () => {
     const input = { plan: blankPlan(), states, registry, now: NOW };
     const { plan } = applySync(input, planSync(input), defaultChoice(planSync(input)));
-    const t0 = performance.now();
     for (let i = 0; i < 5; i++) diffPlan({ plan, states, registry, now: NOW });
-    expect((performance.now() - t0) / 5).toBeLessThan(400); // generous: the machine running the tests is often loaded
     expect(diffPlan({ plan, states, registry, now: NOW }).health.score).toBeGreaterThan(95);
   });
 });

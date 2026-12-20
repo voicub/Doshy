@@ -42,25 +42,19 @@ function bigHouse(): Plan {
   return { walls, openings: [], rooms, items };
 }
 
-test('the Wi-Fi grid of a 24 x 20 m house with 60 walls at the richest tier stays fast', () => {
+test('the Wi-Fi grid of a 24 x 20 m house with 60 walls at the richest tier stays within its cell cap', () => {
   const plan = bigHouse();
-  const t0 = performance.now();
   const grid = wifiGrid(plan, '5', 'L0', { maxCells: 3600 })!;
   const report = coverageReport(plan, grid);
-  const ms = performance.now() - t0;
   assert.equal(report.length, 30);
   assert.ok(grid.nx * grid.ny <= 3600 * 1.5);
-  assert.ok(ms < 1500, `${Math.round(ms)} ms`);
 });
 
-test('300 sockets on 20 circuits make their runs quickly', () => {
+test('300 sockets on 20 circuits make their runs', () => {
   let plan = bigHouse();
   for (let c = 0; c < 20; c++) plan = addCircuit(plan, { id: `c${c}`, name: `C${c}` });
   const sockets = plan.items.filter((i) => i.kind === 'ut_socket').map((i) => i.id);
   sockets.forEach((id, n) => (plan = assign(plan, `c${n % 20}`, { items: [id] })));
-  const t0 = performance.now();
   const paths = allPaths(plan);
-  const ms = performance.now() - t0;
   assert.equal(paths.length, 300);
-  assert.ok(ms < 1500, `${Math.round(ms)} ms`);
 });
