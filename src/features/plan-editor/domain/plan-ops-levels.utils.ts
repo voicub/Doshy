@@ -55,6 +55,7 @@ const HA_ROOM_LINKS = {
   humidityEntity: undefined,
   presenceEntities: undefined,
   powerEntities: undefined,
+  fans: undefined,
 } as const;
 
 /**

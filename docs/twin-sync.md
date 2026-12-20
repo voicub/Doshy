@@ -13,7 +13,7 @@ The plan is a digital twin of the house only while it matches the house. This fe
 
 | finding | when | one tap fixes |
 |---|---|---|
-| `missing-entity` | a piece, door or window, room sensor, power line or item parameter (`plugEntity`, `powerEntity`, ...) is linked to an entity that no longer exists in Home Assistant | use a renamed entity (best name match in the same domain, same area first), remove the link |
+| `missing-entity` | a piece, door or window, room sensor, power line or item parameter (`plugEntity`, `powerEntity`, ...) is linked to an entity that no longer exists in Home Assistant (a fan set on a room counts, and a fan set on a room is bound, so it is not unplaced) | use a renamed entity (best name match in the same domain, same area first), remove the link |
 | `disabled-entity` | the entity is disabled in the registry | same |
 | `unavailable` | the state is `unavailable` for 15 minutes to a day (also: the registry knows it but Home Assistant reports no state) | |
 | `wrong-domain` | a lamp linked to a sensor, a sensor to a lamp, a piece linked to the weather, ... (a short table, not a guess) | use another entity, remove the link |
@@ -25,6 +25,7 @@ The plan is a digital twin of the house only while it matches the house. This fe
 | `stale-sensor` | a temperature, humidity, illuminance, pressure, CO2, air or noise sensor silent for 12 hours (power: 3 hours), but less than a day | |
 | `fan-on-light` | an entity that is a fan (a `fan.*`, or a switch named Fan, Extractor, Ventilation and the like: `docs/devices.md`) is drawn as a light fixture, so it counts, glows and is called a light ("'Fan' is drawn as a ceiling light") | **Draw it as a fan** (the piece becomes the extractor fan, or a ceiling fan when the name says ceiling; the entity, spot, turn and level stay, the size is the new kind's, a bulb icon is dropped), **Place Light as a light** (when a light of the same device, else the only light of the same area, is not on the plan: a ceiling light in the same room, linked), **Fix both**: all one undo step |
 | `light-on-fan` | a light is drawn as an extractor, pedestal or tower fan (a ceiling fan with a light kit is right and never flagged) | **Draw it as a light** |
+| `room-fan-unset` | a room (not an alcove) linked to an area whose Home Assistant entities include a fan (a `fan.*`, or a switch named Fan or Extractor) while the room has no fan set and no fan piece (a note, never scored; one finding per room) | **Set as the room fan** (the entities are added to the room's `fans`, nothing else changes; one undo step) |
 | `low-battery`, `offline` | read from the maintenance board (`src/features/maintenance/domain/maintenance-auto.utils.ts`), not repeated: batteries at or below the board's threshold and devices silent for a day. The board's snooze and "this is normal" choices apply here too | open the maintenance board |
 
 Behaviour over time (an unusual freezer, a sensor that drifts) stays in Home health (`docs/home-health.md`); the panel has a button to it.
@@ -36,6 +37,8 @@ Every finding has a stable id (`kind:subject`). **Snooze 7 days** and **Ignore**
 `domain/twin-kinds.utils.ts` is the table from a Home Assistant entity to a catalog kind (lights by name to ceiling, floor, table, strip, sconce, pendant or track lights; climate to a thermostat; media players to a TV, soundbar or speaker; plugs, cameras, locks, alarm panels, sirens, vacuums, fans, humidifiers, water heaters, valves; motion and presence, smoke, CO, gas and leak sensors; temperature, humidity, light level, air quality, noise and pressure sensors). A test checks that every kind it names exists. Special cases that avoid clutter: a temperature or humidity sensor goes to the room chip when the room has none; a door or window contact sensor and a blind or cover bind to a free door or window of the room before a piece is added. Helpers, people, the weather, update, button, number and select entities, battery and diagnostic readings and entities Home Assistant hides or disables are never placed.
 
 A switch is placed by what it says it is (`domain/twin-kinds.utils.ts` and `docs/devices.md`): a switch named Fan or Extractor becomes the extractor fan (`ap_extractor_fan`, at the ceiling), one named Light or Lamp a light by the words of its name, a plug a plug, any other switch a marker. A fan switch is a device of its own: the two gangs of one wall switch (a "Fan" and a "Light" of one Home Assistant device) are two markers, each found and placed separately (`markerKey` in `domain/twin-diff-coverage.utils.ts`).
+
+Rooms the sync creates also get the fans of their area set on the room (`room.fans`), without a piece added for it; rooms that already exist are never changed, `room-fan-unset` covers them.
 
 Where in the room: hanging pieces fan out from the middle, wall pieces go along the walls with their back to them (north wall first), floor pieces stand a little off the walls; each avoids the pieces already standing there (`domain/twin-layout.utils.ts`).
 

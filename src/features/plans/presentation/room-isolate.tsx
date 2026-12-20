@@ -3,6 +3,7 @@ import { CaretLeftIcon, CaretRightIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { hasOpenPlan, isolationOf, stepRoom } from '@/features/plans/domain/room-isolate.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import RoomFanButton from '@/features/plans/presentation/room-fan-button';
 import './room-isolate.css';
 
 const typing = (t: EventTarget | null) =>
@@ -43,6 +44,7 @@ export default function RoomIsolate() {
   if (!zone || !roomId) return null;
   const names = zone.hosts.map((id) => plan.rooms.find((r) => r.id === id)?.name ?? id).join(' + ');
   const several = !!stepRoom(plan, roomId, 1, open) && stepRoom(plan, roomId, 1, open) !== roomId;
+  const fanRoom = plan.rooms.find((r) => r.id === roomId);
   return (
     <div className="hud room-bar" role="toolbar" aria-label="Room view">
       <span className="room-bar-tag">Room</span>
@@ -82,6 +84,7 @@ export default function RoomIsolate() {
           Whole open space
         </button>
       )}
+      {fanRoom && <RoomFanButton room={fanRoom} variant="bar" />}
       <button
         type="button"
         className="room-bar-exit"

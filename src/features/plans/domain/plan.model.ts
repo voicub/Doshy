@@ -166,6 +166,7 @@ export type Room = {
   humidityEntity?: string; // relative humidity sensor
   presenceEntities?: string[]; // occupancy / presence binary sensors: the room is occupied when any is "on"
   powerEntities?: string[]; // power sensors (W) that belong to the room, summed for the room's live consumption
+  fans?: string[]; // the room's fans: `fan.*` entities, or the switches that drive an extractor (up to 6); one tap on the room switches them (src/features/plans/domain/room-fans.utils.ts); never in a guest link
   sensors?: RoomSensors; // the room's own CO2, light and noise sensors when the automatic pick by device class is wrong (src/features/thermal/domain/thermal.model.ts); never in a guest link
   areas?: string[]; // Home Assistant area ids whose entities belong to this room
   parent?: string; // id of the room this one is a part of (e.g. an alcove): shares its chip, entities and lights

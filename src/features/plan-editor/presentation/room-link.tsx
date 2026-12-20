@@ -13,6 +13,7 @@ import PanelState from '@/core/components/ui/panel-state';
 import { Group } from './inspector-shared';
 import { closeInspector } from '@/features/plan-editor/application/close-inspector.utils';
 import RoomItems from './room-items';
+import { RoomFanField } from './room-fan-field';
 import { More, EntityList } from './link-parts';
 
 const TEMP_DOMAINS = ['sensor', 'climate'];
@@ -48,6 +49,7 @@ export function RoomLink({ id }: { id: string }) {
     r.tempEntity ||
     r.humidityEntity ||
     r.presenceEntities?.length ||
+    r.fans?.length ||
     r.powerEntities?.length ||
     r.sensors
   );
@@ -118,6 +120,7 @@ export function RoomLink({ id }: { id: string }) {
         domains={HUMIDITY_DOMAINS}
         preferAreas={chosen}
       />
+      <RoomFanField room={r} areaIds={chosen} />
       <More tiny={tiny}>
         <EntityList
           label="Presence sensors"
@@ -153,6 +156,7 @@ export function RoomLink({ id }: { id: string }) {
               tempEntity: undefined,
               humidityEntity: undefined,
               presenceEntities: undefined,
+              fans: undefined,
               powerEntities: undefined,
               sensors: undefined,
             })

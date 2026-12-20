@@ -5,6 +5,7 @@ import { LIGHT_ICON_IDS } from '@/features/devices/domain/device-icons.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { openingRooms } from '@/features/plans/domain/openings.utils';
 import type { Item, Opening, Plan, Room } from '@/features/plans/domain/plan.model';
+import { sanitizeRoomFans } from '@/features/plans/domain/room-fans.utils';
 import { placedHeight } from '@/features/plans/domain/voids.utils';
 import { uid } from '@/core/utils/uid.utils';
 import type { BindingRef, FixAction, Placement } from './twin-finding.model';
@@ -83,6 +84,14 @@ const patchRoom = (plan: Plan, id: string, patch: Partial<Room>): Plan => ({
   ...plan,
   rooms: plan.rooms.map((r) => (r.id === id ? { ...r, ...patch } : r)),
 });
+
+function setRoomFans(plan: Plan, roomId: string, entities: string[]): Plan {
+  const room = plan.rooms.find((r) => r.id === roomId);
+  if (!room) return plan;
+  const fans = sanitizeRoomFans([...(room.fans ?? []), ...entities]);
+  const same = fans?.length === room.fans?.length;
+  return !fans || same ? plan : patchRoom(plan, roomId, { fans });
+}
 
 function linkArea(plan: Plan, roomId: string, areaId: string): Plan {
   const room = plan.rooms.find((r) => r.id === roomId);
@@ -180,6 +189,7 @@ export function applyActions(plan: Plan, actions: readonly FixAction[], ctx: Fix
     if (a.type === 'relink') next = rebind(next, a.ref, a.entity);
     else if (a.type === 'unbind') next = rebind(next, a.ref, undefined);
     else if (a.type === 'link-area') next = linkArea(next, a.roomId, a.areaId);
+    else if (a.type === 'set-room-fans') next = setRoomFans(next, a.roomId, a.entities);
   }
   const areas = actions.flatMap((a) => (a.type === 'add-room' ? [a.areaId] : []));
   if (areas.length && ctx.registry)

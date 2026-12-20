@@ -9,6 +9,8 @@ import type { MeshStandardMaterial } from 'three';
 import { isOn } from '@/features/devices/domain/light.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useRoomFanIds } from '@/features/plans/application/use-room-fan';
+import RoomFanButton from '@/features/plans/presentation/room-fan-button';
 import { useLiveRoom } from '@/features/live/application/live.store';
 import { useShallow } from 'zustand/react/shallow';
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
@@ -94,7 +96,11 @@ export default function RoomFloor({ room }: { room: Room }) {
   const isLive = useStore((s) => s.view === 'live'); // the room chip toggles lights: editing views must never do that
 
   const lights = useStore(useShallow((s) => roomLightEntities(plan, room, s.states))); // names tell a fan switch from a light, so the states are read; the list only changes when the lights do
-  const linked = useMemo(() => roomItems(plan, room).some((i) => i.entity), [plan, room]); // the devices button only where something is linked
+  const fanCount = useRoomFanIds(room).length; // a room with a fan has a device list even when no piece is linked
+  const linked = useMemo(
+    () => fanCount > 0 || roomItems(plan, room).some((i) => i.entity),
+    [plan, room, fanCount],
+  ); // the devices button only where something is linked
   // This room's own entities, not the whole map: a poll that changes other rooms' lights or any other reading does not render this room (and its label) again
   const lit = useStore(useShallow((s) => lights.filter((id) => isOn(s.states[id]))));
   const tempState = useStore((s) => (room.tempEntity ? s.states[room.tempEntity] : undefined));
@@ -201,6 +207,7 @@ export default function RoomFloor({ room }: { room: Room }) {
                 <span className="chip-val">{`${Math.round(live.humidity.value)}%`}</span>
               )}
             </button>
+            <RoomFanButton room={room} variant="chip" />
             {linked && (
               <button
                 type="button"

@@ -116,6 +116,7 @@ function guestRoom(r: Room, alias: Alias): Room {
     powerEntities,
     areas: _areas,
     sensors: _sensors, // real entity ids: a guest never gets them
+    fans: _fans, // nor the room's fans: a guest cannot switch anything
     ...rest
   } = r;
   const temp = alias(tempEntity);

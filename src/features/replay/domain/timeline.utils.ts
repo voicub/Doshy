@@ -275,6 +275,7 @@ export function replayEntities(
     add(r.humidityEntity);
     for (const v of r.presenceEntities ?? []) add(v);
     for (const v of r.powerEntities ?? []) add(v);
+    for (const v of r.fans ?? []) add(v); // the room chip's fan button shows the fan of the moment
   }
   for (const f of plan.flows ?? []) add(f.entity);
   for (const id of Object.keys(states)

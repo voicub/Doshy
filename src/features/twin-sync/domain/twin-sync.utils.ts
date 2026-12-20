@@ -3,6 +3,7 @@
 // room of its area. What the owner drew or edited is never overwritten, matched by entity and by area; what Home Assistant no longer has, or moved, is listed for a decision
 // and never deleted. Run it again later and it only finds what is new. Pure.
 import type { HAState } from '@/features/devices/domain/ha-state.model';
+import { areaFanSuggestions } from '@/features/plans/domain/room-fans.utils';
 import { addLevelTo } from '@/features/plan-editor/domain/plan-ops-levels.utils';
 import { DEFAULT_LEVEL_HEIGHT, levelsOf, sortedLevels } from '@/features/plans/domain/levels.utils';
 import type { Level, Plan } from '@/features/plans/domain/plan.model';
@@ -15,7 +16,7 @@ import type { Finding, FixAction } from './twin-finding.model';
 import { buildContext } from './twin-index.utils';
 import type { KindPick } from './twin-kinds.utils';
 import { markSynced } from './twin-prefs.utils';
-import type { HaFloor, HaRegistry } from './twin-registry.model';
+import { entityAreas, type HaFloor, type HaRegistry } from './twin-registry.model';
 import { addAreaRooms } from './twin-sync-rooms.utils';
 import { dayOf } from '@/features/maintenance/domain/maintenance-dates.utils';
 
@@ -306,6 +307,14 @@ export function applySync(
   if (skippedIds.length)
     actions.push({ type: 'ignore', ids: skippedIds, reason: 'Skipped when syncing' });
   next = applyActions(next, actions, { today: dayOf(input.now), newId });
+  // The rooms this sync made get the fans of their area set (no piece is added); rooms that already existed are never touched.
+  const areaOf = entityAreas(registry);
+  const fanActions = Object.entries(made.roomOfArea).map(([area, roomId]): FixAction => ({
+    type: 'set-room-fans',
+    roomId,
+    entities: areaFanSuggestions(input.states, (e) => areaOf.get(e), [area], []),
+  }));
+  next = applyActions(next, fanActions, { today: dayOf(input.now), newId });
   next = markSynced(next, new Date(input.now).toISOString());
   return {
     plan: next,

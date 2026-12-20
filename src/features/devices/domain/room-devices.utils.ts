@@ -16,6 +16,7 @@ import { rowWords } from '@/features/appliances/domain/wash-words.utils';
 import { washdataOf, type WashKind } from '@/features/appliances/domain/washdata.utils';
 import { washView } from '@/features/appliances/domain/wash-view.utils';
 import type { Item, Plan, Room } from '@/features/plans/domain/plan.model';
+import { explicitRoomFans, hostRoom } from '@/features/plans/domain/room-fans.utils';
 
 export const DEVICE_TYPES = [
   'lights',
@@ -49,6 +50,8 @@ export type DeviceRow = {
   alert?: boolean;
   layer?: CurtainLayer;
   /** A WashData appliance: its kind, for the icon. */ wash?: WashKind;
+  /** One of the room's fans (set on the room): a fan whatever its name says. Its `itemId` is `fan:<entity>` when no piece lists it. */
+  roomFan?: true;
 };
 type DeviceGroup = { type: DeviceType; title: string; rows: DeviceRow[] };
 
@@ -171,15 +174,62 @@ export function groupRows(rows: DeviceRow[]): DeviceGroup[] {
   })).filter((g) => g.rows.length);
 }
 
+/** The rows of the placed pieces, plus one row per fan set on the room(s) that no piece already lists; a piece on a room fan entity is marked too. */
+function withRoomFans(
+  rows: DeviceRow[],
+  plan: Plan,
+  states: Record<string, HAState>,
+  hosts: Room[],
+) {
+  const fans = new Set(hosts.flatMap((h) => explicitRoomFans(plan, h)));
+  const listed = new Set(rows.map((r) => r.entity));
+  const extra = [...fans]
+    .filter((entity) => !listed.has(entity))
+    .map((entity): DeviceRow => {
+      const st = states[entity];
+      const pct = st?.attributes.percentage;
+      const base = valueOf(st, 'switches');
+      return {
+        itemId: `fan:${entity}`,
+        entity,
+        name: st?.attributes.friendly_name || entity,
+        type: 'switches',
+        state: st?.state ?? 'unavailable',
+        value:
+          st?.state === 'on' && typeof pct === 'number' && pct > 0
+            ? `${base}, ${Math.round(pct)}%`
+            : base,
+        on: isOn(st) || isActive(st),
+        toggleable: true,
+        roomFan: true,
+      };
+    });
+  return [
+    ...rows.map((r) => (fans.has(r.entity) ? { ...r, roomFan: true as const } : r)),
+    ...extra,
+  ];
+}
+
 export const deviceRows = (plan: Plan, states: Record<string, HAState>, room: Room): DeviceRow[] =>
-  roomItems(plan, room).flatMap((i) => rowsOf(i, states));
+  withRoomFans(
+    roomItems(plan, room).flatMap((i) => rowsOf(i, states)),
+    plan,
+    states,
+    [hostRoom(plan, room)],
+  );
 
 /** The linked devices standing in a Room mode footprint (open-plan neighbours included when the zone has them). */
 export const zoneDeviceRows = (
   plan: Plan,
   states: Record<string, HAState>,
   zone: Zone,
-): DeviceRow[] => itemsIn(plan, zone).flatMap((i) => rowsOf(i, states));
+): DeviceRow[] =>
+  withRoomFans(
+    itemsIn(plan, zone).flatMap((i) => rowsOf(i, states)),
+    plan,
+    states,
+    plan.rooms.filter((r) => zone.hosts.includes(r.id)),
+  );
 
 /** The linked devices of a room (alcoves included), grouped by type. */
 export const roomDevices = (

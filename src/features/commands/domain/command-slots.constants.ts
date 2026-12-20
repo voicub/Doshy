@@ -6,6 +6,7 @@ export const COMMAND_SLOT = {
   rooms: 1,
   walk: 2,
   devices: 3,
+  roomFans: 3.5,
   plans: 4,
   ask: 5,
   scenes: 6,

@@ -9,7 +9,13 @@ import { contacts, sceneDevices } from '@/features/scenes/domain/scene-devices.u
 import { PLAN, STATES } from '@test/features/scenes/domain/scene.fixture';
 import { checkBatch } from '@/features/scenes/domain/scene-run.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
-import { FAN, LIGHT, bathStates } from '@test/features/devices/domain/bathroom-switches.fixture';
+import {
+  FAN,
+  LIGHT,
+  bathStates,
+  st,
+} from '@test/features/devices/domain/bathroom-switches.fixture';
+import { makePlan, makeRoom } from '@test/features/plans/domain/plan.fixture';
 
 const ctx = (
   over: Partial<CommandContext> = {},
@@ -393,4 +399,34 @@ test('"turn off the lights" leaves the fan switch of the bathroom alone, and "th
   const fan = parseCommand('turn off the fan in the bathroom', c());
   assert.equal(fan.kind, 'run');
   if (fan.kind === 'run') assert.deepEqual(services(fan), [`switch.turn_off ${FAN}`]);
+});
+
+test('a fan set on the room is its fan with no piece placed, whatever the switch is called', () => {
+  for (const name of ['Fan', 'Left gang']) {
+    const plan = makePlan({
+      rooms: [makeRoom({ id: 'bath', name: 'Bathroom', x: 0, y: 0, w: 4, h: 3, fans: [FAN] })],
+      items: [],
+    });
+    const states = { ...bathStates('off', 'on'), [FAN]: st(FAN, 'off', name) };
+    const c = (): CommandContext => ({
+      rooms: plan.rooms.map((r) => ({ id: r.id, name: r.name })),
+      devices: sceneDevices(plan, states),
+      contacts: [],
+      scenes: [],
+      states,
+    });
+    const go = (text: string) => {
+      const r = parseCommand(text, c());
+      assert.equal(r.kind, 'run', `${name}: ${text} -> ${JSON.stringify(r)}`);
+      return r.kind === 'run' ? services(r) : [];
+    };
+    assert.deepEqual(go('turn on the bathroom fan'), [`switch.turn_on ${FAN}`], name);
+    assert.deepEqual(go('turn off all fans'), [`switch.turn_off ${FAN}`], name);
+    const lights = parseCommand('turn off the bathroom lights', c());
+    assert.equal(
+      lights.kind === 'run' && services(lights).some((s) => s.includes(FAN)),
+      false,
+      name,
+    );
+  }
 });

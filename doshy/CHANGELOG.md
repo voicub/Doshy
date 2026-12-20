@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- **A fan for each room.** In Link mode a room has a **Fan** field (under Humidity sensor): pick one or several fan entities, a `fan.*` or a switch named Fan, or tap "Use Fan in this area". The room then shows a small fan button on its label in the 3D view, on its row in the rooms rail, in the Room bar and in the room's device sheet. One tap switches the fan; with several fans a long press lists them. The palette has "Switch the <room> fan on/off" rows, and "turn on the bathroom fan" or "turn off all fans" work with no fan piece placed. Controls are disabled while replaying history, and a failed call rolls back with a message. A fan piece placed in the room counts as its fan too. Twin health suggests "Set as the room fan" when a room's Home Assistant area has a fan that is not set, and the sync wizard sets it for the rooms it creates. Guest links do not carry room fans.
+
 ## 0.6.1
 
 - No change to the app. The 0.6.0 validation run failed on one test that measured CPU time on a slow CI runner (`series-shape.perf.test.ts`). The four scale tests no longer assert on elapsed time; they still run the 40-entity, 2000-entity and 300-socket cases and check their results. The speed is measured by the benchmarks in `scripts/perf`.

@@ -1,6 +1,6 @@
 'use client';
 import { BrowserIcon } from '@phosphor-icons/react';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { fmtRh, fmtTemp, sinceLabel, type RoomLive } from '@/features/live/domain/live.utils';
 import { levelIdOf, sortedLevels } from '@/features/plans/domain/levels.utils';
@@ -8,6 +8,9 @@ import { openOpenings } from '@/features/plans/domain/openings.utils';
 import { lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
 import { roomSummary, type RoomSummary } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useRoomFanIds } from '@/features/plans/application/use-room-fan';
+import type { Room } from '@/features/plans/domain/plan.model';
+import RoomFanButton from '@/features/plans/presentation/room-fan-button';
 import { useLiveRooms } from '@/features/live/application/live.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { useVp } from '@/core/hooks/use-vp';
@@ -30,6 +33,7 @@ type RailRowProps = {
 
 /** One room, one button. Live: tap enters the room (tap again leaves). Plan, Furniture, Link: tap focuses the room. */
 function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }: RailRowProps) {
+  const room = useStore((s) => s.plan.rooms.find((x) => x.id === r.id));
   const setFocusRoom = useStore((s) => s.setFocusRoom);
   const setIsolatedRoom = useStore((s) => s.setIsolatedRoom);
   const pressed = compact ? isFocused : isIsolated;
@@ -50,7 +54,7 @@ function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }:
     .join(', ');
   const onClick = () =>
     compact ? setFocusRoom(isFocused ? null : r.id) : setIsolatedRoom(isIsolated ? null : r.id);
-  return (
+  const row = (
     <button
       type="button"
       className={`rail-item ${pressed ? 'active' : ''}`}
@@ -91,6 +95,21 @@ function RailRow({ r, compact, live: l, states, isOpen, isFocused, isIsolated }:
         </span>
       )}
     </button>
+  );
+  // the fan sits beside the row, never inside its button; editing views leave switching to Live
+  if (compact || !room) return row;
+  return <FannedRow room={room}>{row}</FannedRow>;
+}
+
+/** A row, with the room's fan button beside it when the room has a fan. */
+function FannedRow({ room, children }: { room: Room; children: ReactNode }) {
+  const fans = useRoomFanIds(room).length;
+  if (!fans) return <>{children}</>;
+  return (
+    <div className="rail-row">
+      {children}
+      <RoomFanButton room={room} variant="rail" />
+    </div>
   );
 }
 

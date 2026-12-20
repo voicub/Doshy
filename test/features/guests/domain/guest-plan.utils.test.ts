@@ -34,6 +34,7 @@ const home = () => ({
       humidityEntity: 'sensor.kitchen_rh',
       presenceEntities: ['binary_sensor.kitchen_motion'],
       powerEntities: ['sensor.oven_w'],
+      fans: ['switch.kitchen_extractor'],
       areas: ['kitchen_area_id'],
     },
   ],

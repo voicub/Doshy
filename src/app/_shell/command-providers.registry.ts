@@ -12,6 +12,7 @@ import { measureCommandProvider } from '@/features/measure/application/measure-c
 import { mobileCommandProvider } from '@/features/mobile/application/mobile-commands.utils';
 import { notesCommandProvider } from '@/features/plan-editor/application/notes-commands.utils';
 import { plansCommandProvider } from '@/features/plans/application/plan-commands.utils';
+import { roomFanCommandProvider } from '@/features/plans/application/room-fan-commands.utils';
 import { occupancyCommandProvider } from '@/features/occupancy/application/occupancy-commands.utils';
 import { presenceCommandProvider } from '@/features/presence/application/presence-commands.utils';
 import { scenesCommandProvider } from '@/features/scenes/application/scene-commands.utils';
@@ -34,6 +35,7 @@ export const COMMAND_PROVIDERS: readonly ICommandProvider[] = [
   appCommandProvider,
   plansCommandProvider,
   devicesCommandProvider,
+  roomFanCommandProvider,
   skyCommandProvider,
   liveCommandProvider,
   thermalCommandProvider,

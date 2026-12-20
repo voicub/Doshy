@@ -6,6 +6,7 @@ import type { Plan } from '@/features/plans/domain/plan.model';
 import { bindingFindings, duplicateFindings, movedFindings } from './twin-diff-bindings.utils';
 import { classFindings } from './twin-diff-class.utils';
 import { coverageFindings } from './twin-diff-coverage.utils';
+import { fanFindings } from './twin-diff-fans.utils';
 import { roomFindings } from './twin-diff-rooms.utils';
 import { sensorFindings } from './twin-diff-sensors.utils';
 import type {
@@ -108,10 +109,12 @@ export function diffPlan(input: DiffInput): TwinReport {
   const rooms = roomFindings(ctx);
   const sensors = sensorFindings(ctx);
   const classes = classFindings(ctx);
+  const fans = fanFindings(ctx);
 
   const all = [
     ...bindings,
     ...classes,
+    ...fans,
     ...dup,
     ...rooms.findings,
     ...moved,

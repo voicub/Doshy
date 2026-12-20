@@ -1,0 +1,201 @@
+/* The room's fan: a glyph button that is brass while a fan is on. Three places: the room chip in the scene, a row of the rooms rail, the Room bar. */
+.fan-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  pointer-events: auto;
+}
+.fan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0 var(--sp-2);
+  border: var(--hairline);
+  color: var(--text-dim);
+  background: rgb(var(--panel-rgb) / calc(0.62 * var(--panel-k)));
+  transition:
+    color var(--dur-2) var(--ease-soft),
+    background-color var(--dur-2) var(--ease-soft),
+    border-color var(--dur-2) var(--ease-soft);
+}
+.fan-btn:not(:disabled, [data-state='on']):hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.fan-btn:focus-visible,
+.fan-pop-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.fan-btn[data-state='on'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.fan-btn[data-state='on']:not(:disabled):hover {
+  background: var(--accent-hi);
+}
+.fan-btn:disabled {
+  cursor: default;
+}
+.fan-btn[data-state='unavailable'] {
+  opacity: 0.55;
+}
+.fan-glyph {
+  flex: none;
+}
+/* Balanced and above, and only for a person who has not asked for less motion (the component sets data-spin) */
+.fan-btn[data-spin] .fan-glyph {
+  animation: fan-turn 2.4s linear infinite;
+}
+@keyframes fan-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.fan-word {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* on the room chip: the middle piece of name, fan, devices */
+.fan-chip {
+  margin-left: -1px;
+}
+.fan-chip .fan-btn {
+  min-width: 0;
+  width: var(--hit);
+  height: 100%;
+  border-radius: 0;
+}
+.chip-row > .fan-chip:last-child .fan-btn {
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.chip-row:has(.fan-chip) .chip:not(:last-child) {
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+@media (pointer: fine) {
+  .fan-chip .fan-btn {
+    width: 28px;
+  }
+}
+
+/* in a row of the rooms rail: a column at the row's right edge */
+.rail-row {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+}
+.rail-row > .rail-item {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.fan-rail .fan-btn {
+  min-width: var(--hit);
+  height: 100%;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  border-left: 0;
+  background: transparent;
+}
+.fan-rail .fan-btn[data-state='on'] {
+  background: var(--accent);
+}
+html[data-vp='regular'] .fan-rail .fan-btn {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--rule-soft);
+  background: transparent;
+}
+html[data-vp='regular'] .fan-rail .fan-btn[data-state='on'] {
+  background: var(--accent);
+}
+html:not([data-vp='regular']) .rail-row > .rail-item {
+  border-radius: var(--r-md) 0 0 var(--r-md);
+}
+html:not([data-vp='regular']) .rail-row > .fan-rail .fan-btn {
+  background: rgb(var(--panel-rgb) / calc(0.85 * var(--panel-k)));
+  border: 1px solid var(--accent-line);
+  border-left: 0;
+}
+html:not([data-vp='regular']) .rail-row > .fan-rail .fan-btn[data-state='on'] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* in the Room bar: the same height as its other buttons, with the state in words */
+.fan-bar .fan-btn {
+  height: 30px;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+@media (pointer: coarse) {
+  .fan-bar .fan-btn {
+    min-height: var(--touch, var(--hit));
+  }
+}
+
+/* the list of a room's several fans */
+.fan-pop {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  z-index: var(--z-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--sp-1);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--panel-solid);
+  box-shadow: var(--hl), var(--lift-1);
+}
+.fan-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: var(--hit);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.fan-pop-row:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+.fan-pop-row:disabled {
+  color: var(--text-3);
+}
+.fan-pop-state {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.fan-pop-state[data-on] {
+  color: var(--accent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .fan-btn {
+    background: var(--panel-solid);
+  }
+}
+html[data-lite] .fan-btn {
+  background: rgb(var(--panel-rgb) / calc(0.86 * var(--panel-k)));
+}
+html[data-lite] .fan-btn[data-state='on'] {
+  background: var(--accent);
+}

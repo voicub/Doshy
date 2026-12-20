@@ -51,11 +51,19 @@ function describe(
   roomId: string | null,
   st: HAState | undefined,
   asLight: boolean,
+  roomFan = false,
 ): SceneDevice | null {
   const domain = domainOf(entity);
   const fanSwitch =
     !asLight && (domain === 'switch' || domain === 'input_boolean') && isFanEntity(entity, st);
-  const kind = asLight && domain === 'switch' ? 'light' : fanSwitch ? 'fan' : KIND[domain];
+  const kind =
+    roomFan && ['fan', 'switch', 'input_boolean'].includes(domain)
+      ? 'fan'
+      : asLight && domain === 'switch'
+        ? 'light'
+        : fanSwitch
+          ? 'fan'
+          : KIND[domain];
   if (!kind || (kind === 'cover' && !movableCover(st))) return null;
   const a = st?.attributes;
   const modes = a?.supported_color_modes ?? [];
@@ -84,7 +92,13 @@ function describe(
 export function sceneDevices(plan: Plan, states: Record<string, HAState>): SceneDevice[] {
   const seen = new Set<string>();
   const out: SceneDevice[] = [];
-  const add = (entity: string, name: string, room: Room | null, asLight: boolean) => {
+  const add = (
+    entity: string,
+    name: string,
+    room: Room | null,
+    asLight: boolean,
+    roomFan = false,
+  ) => {
     if (seen.has(entity)) return;
     const d = describe(
       entity,
@@ -93,6 +107,7 @@ export function sceneDevices(plan: Plan, states: Record<string, HAState>): Scene
       room?.id ?? null,
       states[entity],
       asLight,
+      roomFan,
     );
     if (!d) return;
     seen.add(entity);
@@ -100,7 +115,7 @@ export function sceneDevices(plan: Plan, states: Record<string, HAState>): Scene
   };
   for (const room of plan.rooms.filter((r) => !r.parent)) {
     for (const row of deviceRows(plan, states, room).sort((a, b) => a.name.localeCompare(b.name)))
-      add(row.entity, row.name, room, row.type === 'lights');
+      add(row.entity, row.name, room, row.type === 'lights', !!row.roomFan);
   }
   for (const it of plan.items) {
     if (it.entity)

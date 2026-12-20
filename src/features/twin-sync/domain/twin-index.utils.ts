@@ -87,6 +87,8 @@ export function bindingsOf(
         ref: { site: 'room', id: r.id, field: 'powerEntities', entity: e },
         roomId,
       });
+    for (const e of r.fans ?? [])
+      out.push({ entity: e, ref: { site: 'room', id: r.id, field: 'fans', entity: e }, roomId });
   }
   for (const f of plan.flows ?? [])
     if (f.entity) out.push({ entity: f.entity, ref: { site: 'flow', id: f.id, field: 'entity' } });

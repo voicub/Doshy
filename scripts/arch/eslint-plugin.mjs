@@ -25,6 +25,9 @@ const SHARED_KERNEL = new Set([
   'src/features/plans/presentation/level-view-toggle',
   'src/features/plans/presentation/plan-switcher',
   'src/features/plans/presentation/room-isolate',
+  // plans: the room's fan (what its tap switches, and the button the room chip in the scene embeds)
+  'src/features/plans/application/use-room-fan',
+  'src/features/plans/presentation/room-fan-button',
   // plans: the one line message the plan UI says (homes, mobile) and the plan icon in its colour
   'src/features/plans/application/plan-ui.store',
   // plans: export and import of a plan file (the dock, the plan manager, the catalog drawer, the command box and the edit strip call it)

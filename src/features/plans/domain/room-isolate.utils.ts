@@ -99,6 +99,7 @@ function roomFieldEntities(plan: Plan, z: Zone): string[] {
     r.humidityEntity,
     ...(r.presenceEntities ?? []),
     ...(r.powerEntities ?? []),
+    ...(r.fans ?? []),
   ]);
   return [...new Set(ids.filter((e): e is string => !!e))];
 }

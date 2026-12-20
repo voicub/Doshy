@@ -49,6 +49,7 @@ function roomOf(r: unknown): Room | null {
     areas: strings(r.areas),
     presenceEntities: strings(r.presenceEntities),
     powerEntities: strings(r.powerEntities),
+    fans: strings(r.fans),
   };
 }
 const itemOf = (i: unknown): Item | null =>

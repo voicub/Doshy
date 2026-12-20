@@ -276,3 +276,25 @@ test('the Fan gang of a two gang switch drawn as a ceiling light is listed under
   assert.equal(by[FAN].name, 'Fan');
   assert.equal(by[LIGHT].type, 'lights');
 });
+
+test('a fan set on the room is a row of the room with no piece placed', () => {
+  const plan: Plan = { ...bathPlan(), items: [] };
+  const withFan: Plan = { ...plan, rooms: [{ ...plan.rooms[0], fans: [FAN] }] };
+  const states = bathStates('on', 'off');
+  states[FAN] = { ...states[FAN], attributes: { friendly_name: 'Left gang', percentage: 60 } };
+  const rows = deviceRows(withFan, states, withFan.rooms[0]);
+  assert.deepEqual(
+    rows.map((r) => [r.itemId, r.name, r.type, r.value, r.on, r.toggleable, r.roomFan]),
+    [[`fan:${FAN}`, 'Left gang', 'switches', 'On, 60%', true, true, true]],
+  );
+  assert.deepEqual(deviceRows(plan, states, plan.rooms[0]), []);
+});
+
+test('a piece on a room fan is marked and not listed twice', () => {
+  const plan = bathPlan();
+  const withFan: Plan = { ...plan, rooms: [{ ...plan.rooms[0], fans: [FAN] }] };
+  const rows = deviceRows(withFan, bathStates(), withFan.rooms[0]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].itemId, 'fan');
+  assert.equal(rows[0].roomFan, true);
+});

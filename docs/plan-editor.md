@@ -46,6 +46,15 @@ One rail for Plan, Furniture and Link mode on every layout (`src/app/_shell/tool
 - **Where panels open.** Regular layout: the catalog, entities and building panels open at the left beside the rail, the inspector at the right. Compact landscape: every panel is a side sheet at the right. Portrait phone: a bottom sheet (the catalog rests at 38 percent of the height so the scene keeps at least 45 percent; one tap on the handle opens it to half and full). The camera never hides the thing being edited: the rail, the sheets and the panels report what they cover (`use-editor-insets.ts`, `src/core/lib/view-inset.store.ts`), and `ViewInset` (`presentation/edit/view-inset.tsx`) shifts the picture to the middle of what stays visible and pans the selected piece out from behind a panel. This now applies on the regular layout too (Furniture and Link views); with nothing covering the canvas the picture is untouched.
 - **Esc.** One Esc closes the topmost thing. `src/core/utils/escape-claim.utils.ts`: the panel stack registers whether an open panel, menu or dialog takes the key; the editors' own Esc handlers (`use-plan-keys.ts`, `use-furniture-keys.ts`, `use-layer-pointer.ts`, the paint picker and the energy flow panel) ask `escapeTaken(e)` first, so Esc with a panel open closes the panel and the tool or selection stays; the next Esc is the editor's.
 
+### Link mode room fields
+
+Selecting a room in Link mode opens the Link inspector (`presentation/room-link.tsx`): Home Assistant areas, the temperature and humidity sensors, the **Fan** field, then presence, power and the other sensors.
+
+- **Fan** (`presentation/room-fan-field.tsx`, stored as `Room.fans`, edits in `domain/room-fan-edit.utils.ts`) names the entities that are the room's fan. The room shows them and one tap switches them ([architecture](architecture.md) and `plans/domain/room-fans.utils.ts` for what a tap toggles).
+- A two gang wall switch has no `fan.*`: pick its Fan gang, for example `switch.bathroom_switch_left`, not the Light gang. The picker lists fans first (a `fan.*`, or a switch or helper named Fan, Extractor, Ventilation and the like); **Show all switches** drops that filter.
+- When Home Assistant puts a fan in the room's areas that the room does not have yet, a chip offers it ("Use Fan in this area"): one tap adds it, nothing is added silently.
+- A room takes up to 6 fans; at 6 the picker is hidden and a note says so. Removing the last one removes the key. Each change is one undo step, and Clear link also clears the fans.
+
 ## Rules of this feature
 
 - Per frame and per pointer move code stays plain: no container lookups in handlers that run on every move.

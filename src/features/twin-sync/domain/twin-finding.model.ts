@@ -16,7 +16,8 @@ export type FindingKind =
   | 'low-battery'
   | 'offline'
   | 'fan-on-light'
-  | 'light-on-fan';
+  | 'light-on-fan'
+  | 'room-fan-unset';
 
 /** problem: the twin is wrong now. warning: it will be soon or may be. note: worth a look, nothing is broken. */
 export type Severity = 'problem' | 'warning' | 'note';
@@ -28,7 +29,12 @@ export type BindingRef =
   | { site: 'item'; id: string; field: 'param'; key: string }
   | { site: 'opening'; id: string; field: 'entity' }
   | { site: 'room'; id: string; field: 'tempEntity' | 'humidityEntity' }
-  | { site: 'room'; id: string; field: 'presenceEntities' | 'powerEntities'; entity: string }
+  | {
+      site: 'room';
+      id: string;
+      field: 'presenceEntities' | 'powerEntities' | 'fans';
+      entity: string;
+    }
   | { site: 'flow'; id: string; field: 'entity' };
 
 /** A thing to add to the plan for an entity. Where exactly it goes is decided when it is applied (so several placements in one go never overlap). */
@@ -46,6 +52,7 @@ export type FixAction =
   | { type: 'link-area'; roomId: string; areaId: string }
   | { type: 'place'; placement: Placement }
   | { type: 'add-room'; areaId: string }
+  | { type: 'set-room-fans'; roomId: string; entities: string[] }
   | { type: 'move-item'; itemId: string; roomId: string }
   /** Draw the piece as another catalog kind: the entity, spot, turn and level stay, the size is the new kind's. */
   | { type: 'set-kind'; itemId: string; kind: string }
