@@ -14,7 +14,9 @@ export type FindingKind =
   | 'item-moved-area'
   | 'stale-sensor'
   | 'low-battery'
-  | 'offline';
+  | 'offline'
+  | 'fan-on-light'
+  | 'light-on-fan';
 
 /** problem: the twin is wrong now. warning: it will be soon or may be. note: worth a look, nothing is broken. */
 export type Severity = 'problem' | 'warning' | 'note';
@@ -45,6 +47,8 @@ export type FixAction =
   | { type: 'place'; placement: Placement }
   | { type: 'add-room'; areaId: string }
   | { type: 'move-item'; itemId: string; roomId: string }
+  /** Draw the piece as another catalog kind: the entity, spot, turn and level stay, the size is the new kind's. */
+  | { type: 'set-kind'; itemId: string; kind: string }
   | { type: 'ignore'; ids: string[]; reason?: string }
   | { type: 'snooze'; ids: string[]; days: number };
 
@@ -54,6 +58,8 @@ export type Fix = {
   /** What the button says, in plain words. */
   label: string;
   action: FixAction;
+  /** Further actions applied in the same pass (one undo step) when this fix is chosen: "Fix both". */
+  with?: FixAction[];
   /** Only the one-tap, always-safe fixes join a bulk run ("Fix all"). */
   bulk?: boolean;
 };

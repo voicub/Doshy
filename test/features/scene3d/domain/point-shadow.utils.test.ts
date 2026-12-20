@@ -88,3 +88,34 @@ describe('the shadow knobs', () => {
     expect(NO_SHADOW.fragmentShader).toContain('discard');
   });
 });
+
+describe('a fan switch drawn as a ceiling light is no lamp', () => {
+  const def = CATALOG.ceiling_light;
+  const fan = {
+    entity_id: 'switch.bathroom_switch_left',
+    state: 'on',
+    attributes: { friendly_name: 'Fan' },
+  };
+  const light = {
+    entity_id: 'switch.bathroom_switch_right',
+    state: 'on',
+    attributes: { friendly_name: 'Light' },
+  };
+
+  it('casts no pool and no point light, while the Light gang next to it still does', () => {
+    expect(emitsLight(fan.entity_id, def, 'ceiling_light', fan)).toBe(false);
+    expect(emitsLight(light.entity_id, def, 'ceiling_light', light)).toBe(true);
+    expect(emitsLight(fan.entity_id, def, 'ceiling_light')).toBe(true); // no name known: the old rule
+  });
+
+  it('does not take a place in line for a point light', () => {
+    const items = [
+      lamp('fan', 'ceiling_light', fan.entity_id),
+      lamp('light', 'ceiling_light', light.entity_id),
+    ];
+    const states = { [fan.entity_id]: fan, [light.entity_id]: light };
+    expect(lampRank(items, 'fan', states)).toBe(Infinity);
+    expect(lampRank(items, 'light', states)).toBe(0);
+    expect(pointShadowIds(items, states).has('fan')).toBe(false);
+  });
+});

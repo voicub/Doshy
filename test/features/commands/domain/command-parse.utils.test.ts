@@ -9,6 +9,7 @@ import { contacts, sceneDevices } from '@/features/scenes/domain/scene-devices.u
 import { PLAN, STATES } from '@test/features/scenes/domain/scene.fixture';
 import { checkBatch } from '@/features/scenes/domain/scene-run.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
+import { FAN, LIGHT, bathStates } from '@test/features/devices/domain/bathroom-switches.fixture';
 
 const ctx = (
   over: Partial<CommandContext> = {},
@@ -369,4 +370,27 @@ test('empty, unclear and curtain-on commands get a hint', () => {
   const r = parseCommand('turn on the curtains', ctx());
   assert.equal(r.kind, 'no');
   assert.match(r.kind === 'no' ? r.message : '', /open the curtains/);
+});
+
+test('"turn off the lights" leaves the fan switch of the bathroom alone, and "the fan" is found', () => {
+  const plan = {
+    ...PLAN,
+    items: [
+      ...PLAN.items.filter((i) => i.entity !== 'light.bath_mirror'),
+      { ...PLAN.items[0], id: 'fan', kind: 'ceiling_light', x: 1, y: 6, entity: FAN },
+      { ...PLAN.items[0], id: 'lt', kind: 'ceiling_light', x: 2, y: 7, entity: LIGHT },
+    ],
+  };
+  const states = { ...STATES, ...bathStates('on', 'on') };
+  const c = (): CommandContext => ({
+    ...ctx({}, states),
+    devices: sceneDevices(plan, states),
+    contacts: contacts(plan, states),
+  });
+  const off = parseCommand('turn off the lights in the bathroom', c());
+  assert.equal(off.kind, 'run');
+  if (off.kind === 'run') assert.deepEqual(services(off), [`switch.turn_off ${LIGHT}`]);
+  const fan = parseCommand('turn off the fan in the bathroom', c());
+  assert.equal(fan.kind, 'run');
+  if (fan.kind === 'run') assert.deepEqual(services(fan), [`switch.turn_off ${FAN}`]);
 });

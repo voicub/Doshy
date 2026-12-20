@@ -114,7 +114,9 @@ function RoomDust({ room, lit }: { room: Room; lit: boolean }) {
 }
 
 function Lit({ room }: { room: Room }) {
-  const lit = useStore((s) => roomLightEntities(s.plan, room).some((id) => isOn(s.states[id])));
+  const lit = useStore((s) =>
+    roomLightEntities(s.plan, room, s.states).some((id) => isOn(s.states[id])),
+  );
   return <RoomDust room={room} lit={lit} />;
 }
 

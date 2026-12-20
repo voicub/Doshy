@@ -2,9 +2,10 @@
 // `icon` attribute when there is one and otherwise a default by domain and device class (some change with the state: a door open or closed); this is the same idea as a plain table.
 // Pure. Names are Material Design Icons names without the `mdi:` prefix.
 import { iconOf, mdiOf } from '@/features/devices/domain/device-icons.utils';
+import { classifyEntity } from '@/features/devices/domain/entity-class.utils';
 import { mdiName } from './mdi.utils';
 
-type Attrs = { icon?: unknown; device_class?: unknown };
+type Attrs = { icon?: unknown; device_class?: unknown; friendly_name?: unknown };
 type Pair = readonly [on: string, off: string];
 
 /** Binary sensors by device class: [state on, state off]. Open/closed pairs follow what the sensor reports, like Home Assistant's own icons. */
@@ -148,6 +149,16 @@ export function autoIconName(
   if (given || attributeOnly) return given ?? undefined;
   const domain = entityId.slice(0, entityId.indexOf('.'));
   const cls = text(attrs.device_class);
+  // a switch is drawn by what it says it is, not as the generic toggle: a "Fan" gang is a fan, a "Light" gang a bulb (src/features/devices/domain/entity-class.utils.ts)
+  if (domain === 'switch' || domain === 'input_boolean') {
+    const named = classifyEntity({
+      entity: entityId,
+      name: text(attrs.friendly_name),
+      deviceClass: cls,
+    }).cls;
+    if (named === 'fan') return 'fan';
+    if (named === 'light') return 'lightbulb';
+  }
   if (domain === 'binary_sensor') {
     const pair = Object.hasOwn(BINARY, cls) ? BINARY[cls] : undefined;
     return pair

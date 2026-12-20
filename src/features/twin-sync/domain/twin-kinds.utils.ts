@@ -2,6 +2,7 @@
 // catalog (test/features/twin-sync/domain/twin-kinds.utils.test.ts checks it). No kind is invented. Pure.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
+import { classifyEntity } from '@/features/devices/domain/entity-class.utils';
 import type { HaRegEntity } from './twin-registry.model';
 
 /** `item`: a catalog piece with the entity linked. `contact`: a door or window opening takes the entity (an open/closed sensor or a cover). `temp`, `humidity`: the room's chip. */
@@ -32,6 +33,10 @@ const NAME_LIGHTS: readonly (readonly [RegExp, string])[] = [
 
 const lightKind = (name: string): string =>
   NAME_LIGHTS.find(([re]) => re.test(name))?.[1] ?? 'ceiling_light';
+
+/** The kind a fan that is only a switch is drawn as: a ceiling fan when its name says so, else the small round extractor (the usual "Fan" gang of a bathroom wall switch). */
+export const fanKindOf = (name: string): string =>
+  /ceiling|decke/i.test(name) ? 'ap_ceiling_fan' : 'ap_extractor_fan';
 
 const BINARY: Record<
   string,
@@ -183,10 +188,19 @@ export function pickFor(state: HAState, reg?: HaRegEntity): KindPick | null {
       return item('ut_water_valve', 76, 'valve');
     case 'remote':
       return item('marker', 78, 'remote');
-    case 'switch':
-      if (cls === 'outlet' || /plug|socket|outlet|steckdose|zwischenstecker/.test(name))
-        return item('sn_power_plug', 80, 'smart plug');
+    case 'switch': {
+      const c = classifyEntity({
+        entity,
+        name: state.attributes.friendly_name,
+        deviceClass: cls,
+        icon: state.attributes.icon,
+      }).cls;
+      // a switch that says fan is a fan (the "Fan" gang of a two gang wall switch), and one that says light is a light: not a plain marker
+      if (c === 'fan') return item(fanKindOf(name), 70, 'fan');
+      if (c === 'light') return item(lightKind(name), 11, 'light');
+      if (c === 'outlet') return item('sn_power_plug', 80, 'smart plug');
       return item('marker', 81, 'switch');
+    }
     case 'binary_sensor': {
       const b = BINARY[cls];
       if (!b) return null; // battery, connectivity, problem, update and the rest are health readings, not devices
@@ -239,6 +253,7 @@ export const MAPPED_KINDS: readonly string[] = [
     'sn_siren',
     'ap_robot_vacuum',
     'ap_ceiling_fan',
+    'ap_extractor_fan',
     'ap_fan_floor',
     'ap_dehumidifier',
     'ap_humidifier',

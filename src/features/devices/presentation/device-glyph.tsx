@@ -1,6 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
-import { iconOf } from '@/features/devices/domain/device-icons.utils';
+import { markerIconId } from '@/features/devices/domain/device-icons.utils';
+import { useItemClass } from '@/features/devices/application/use-item-class';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { iconComponent } from './device-icon-components.utils';
@@ -17,7 +18,7 @@ export default function DeviceGlyph({
   size = 16,
   className,
 }: {
-  item?: Pick<Item, 'entity' | 'params'>;
+  item?: Pick<Item, 'entity' | 'params'> & { kind?: string };
   itemId?: string;
   entity?: string;
   fallback?: ReactNode;
@@ -33,7 +34,11 @@ export default function DeviceGlyph({
   );
   const device = item ?? (linked ? { ...linked, entity: entity ?? linked.entity } : { entity });
   const mdi = useItemIcon(device);
-  const Own = iconComponent(iconOf(device.params));
+  const cls = useItemClass({
+    entity: device.entity,
+    kind: 'kind' in device ? device.kind : undefined,
+  });
+  const Own = iconComponent(markerIconId(device.params, cls));
   const Default = domainIcon(device.entity?.split('.')[0]);
   return (
     <span

@@ -175,6 +175,26 @@ export const APPLIANCES_CLIMATE: Record<string, Def> = {
     ],
   },
 
+  // Round bathroom extractor flush in the ceiling; the impeller turns while the linked entity is on
+  ap_extractor_fan: {
+    label: 'Extractor fan',
+    brand: 'Generic',
+    cat: 'Climate',
+    tags: 'bathroom fan extractor exhaust ventilation vent hood aerator toilet wc ceiling',
+    w: 0.25,
+    d: 0.25,
+    h: 2.6,
+    parts: [
+      cy(0, 2.595, 0, 0.25, 0.01, WHITE, { m: true }), // bezel flush on the ceiling
+      cy(0, 2.58, 0, 0.22, 0.02, '#d9dbdc', { m: true }), // housing
+      cy(0, 2.572, 0, 0.19, 0.004, DSTEEL), // dark intake recess
+      ...rotor(0, 2.568, 0, 0.17, 0.035, 4, 240, 'y', GRAPHITE, 0.003), // impeller
+      b(0, 2.561, 0, 0.2, 0.004, 0.01, WHITE, { m: true }), // grille bars
+      b(0, 2.561, 0, 0.01, 0.004, 0.2, WHITE, { m: true }),
+      cy(0, 2.561, 0, 0.04, 0.004, WHITE, { m: true }), // grille hub
+    ],
+  },
+
   ap_fan_floor: {
     label: 'Pedestal fan',
     brand: 'Generic',

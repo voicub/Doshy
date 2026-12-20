@@ -72,7 +72,9 @@ export function buildSpec(plan: Plan, states: Record<string, HAState>): StatsSpe
     energy: has(`${c.base}_energy`) ? `${c.base}_energy` : undefined,
   })).filter((c) => c.power || c.energy);
 
-  const lightIds = [...new Set(plan.rooms.flatMap((r) => roomLightEntities(plan, r)))].filter(has);
+  const lightIds = [
+    ...new Set(plan.rooms.flatMap((r) => roomLightEntities(plan, r, states))),
+  ].filter(has);
   const lights = lightIds.map((id) => ({ id, label: nameOf(id, states) }));
 
   const seen: Record<string, true> = {};

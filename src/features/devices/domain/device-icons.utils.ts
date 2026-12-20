@@ -1,6 +1,7 @@
 // Custom icon of a linked device (`item.params.icon`): the small round marker drawn over it in the Live view. The list is curated (plain names, search words);
 // src/features/devices/presentation/device-icon-components.utils.ts maps each id to its drawing. Pure.
 import { mdiName } from '@/features/mdi-icons/domain/mdi.utils';
+import type { EntityClass } from './entity-class.utils';
 
 type DeviceIcon = { id: string; label: string; words: string };
 
@@ -109,6 +110,16 @@ export const iconOf = (
 export const mdiOf = (
   params: Record<string, number | string | boolean> | undefined,
 ): string | undefined => mdiName(params?.icon) ?? undefined;
+
+export const LIGHT_ICON_IDS: readonly string[] = ['lightbulb', 'filament', 'lamp', 'pendant'];
+/** The icon id a marker draws: the picked one, except that an entity that is a fan (src/features/devices/domain/entity-class.utils.ts) never wears a bulb: a fan switch drawn as a light gets the fan icon. */
+export const markerIconId = (
+  params: Record<string, number | string | boolean> | undefined,
+  cls: EntityClass | undefined,
+): string | undefined => {
+  const own = iconOf(params);
+  return cls === 'fan' && (!own || LIGHT_ICON_IDS.includes(own)) ? 'fan' : own;
+};
 
 /** Icons matching what was typed: every word must appear in the name or the search words (case-insensitive); name matches first. */
 export function searchIcons(query: string): readonly DeviceIcon[] {

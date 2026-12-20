@@ -45,7 +45,7 @@ export default function TwinFindingCard({
               <button
                 key={fx.id}
                 className="btn tw-fix"
-                onClick={() => onFix([fx.action], 'Fixed')}
+                onClick={() => onFix([fx.action, ...(fx.with ?? [])], 'Fixed')}
               >
                 {fx.label}
               </button>

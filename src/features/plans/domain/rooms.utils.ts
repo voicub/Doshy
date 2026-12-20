@@ -1,5 +1,5 @@
-import { CATALOG } from '@/features/catalog/domain/catalog.utils';
-import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
+import { isLightEntity } from '@/features/devices/domain/entity-class.utils';
+import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { isOn } from '@/features/devices/domain/light.utils';
 import { elevationOf, levelIdOf } from './levels.utils';
 import { roomGroup } from '@/features/plan-editor/domain/plan-ops-scope.utils';
@@ -27,21 +27,22 @@ export const roomItems = (plan: Plan, room: Room): Item[] => {
 
 const itemsIn = roomItems;
 
-/** A light entity: a `light.*`, or a smart `switch.*` driving a fixture that has a catalog light. */
-export const lightOf = (i: Item): string | undefined => {
-  if (!i.entity) return undefined;
-  const d = domainOf(i.entity);
-  return d === 'light' || (d === 'switch' && CATALOG[i.kind]?.light) ? i.entity : undefined;
-};
+/** A light entity: a `light.*`, a smart `switch.*` driving a fixture that has a catalog light, or a switch whose name says light. A switch that says fan stays a fan even on a light fixture (src/features/devices/domain/entity-class.utils.ts). */
+export const lightOf = (i: Item, states?: Record<string, HAState>): string | undefined =>
+  i.entity && isLightEntity(i.entity, states?.[i.entity], i.kind) ? i.entity : undefined;
 
-/** Light entities linked to furniture in the room (alcoves included). */
-export function roomLightEntities(plan: Plan, room: Room): string[] {
-  return [...new Set(itemsIn(plan, room).flatMap((i) => lightOf(i) ?? []))];
+/** Light entities linked to furniture in the room (alcoves included). `states` gives the friendly names that tell a fan from a light. */
+export function roomLightEntities(
+  plan: Plan,
+  room: Room,
+  states?: Record<string, HAState>,
+): string[] {
+  return [...new Set(itemsIn(plan, room).flatMap((i) => lightOf(i, states) ?? []))];
 }
 
 /** What a room contains, for HUD lists and chips. Furniture counts by its centre point. */
 export function roomSummary(plan: Plan, states: Record<string, HAState>, room: Room): RoomSummary {
-  const entities = roomLightEntities(plan, room);
+  const entities = roomLightEntities(plan, room, states);
   const t = room.tempEntity ? states[room.tempEntity] : undefined;
   return {
     id: room.id,

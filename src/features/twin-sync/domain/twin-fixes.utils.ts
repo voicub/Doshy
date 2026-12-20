@@ -1,6 +1,7 @@
 // Applies the fixes of the twin health panel to a plan. A fix is data (src/features/twin-sync/domain/twin-finding.model.ts `FixAction`); a list of them is applied in one
 // pass and returned as one plan, so a bulk fix is ONE undo step. Nothing here touches Home Assistant: every fix is an edit of the plan. Pure.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { LIGHT_ICON_IDS } from '@/features/devices/domain/device-icons.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { openingRooms } from '@/features/plans/domain/openings.utils';
 import type { Item, Opening, Plan, Room } from '@/features/plans/domain/plan.model';
@@ -144,6 +145,28 @@ function moveItem(plan: Plan, itemId: string, roomId: string): Plan {
   return { ...plan, items: plan.items.map((i) => (i.id === itemId ? moved : i)) };
 }
 
+/** The piece drawn as another kind: same entity, spot, turn and level; the size and height are the new kind's, the old finish and a bulb icon are dropped. */
+function setKind(plan: Plan, itemId: string, kind: string): Plan {
+  const item = plan.items.find((i) => i.id === itemId);
+  const def = CATALOG[kind];
+  if (!item || !def || item.kind === kind) return plan;
+  const { color: _finish, params, ...rest } = item;
+  const kept = Object.fromEntries(
+    Object.entries(params ?? {}).filter(
+      ([k, v]) => !(k === 'icon' && LIGHT_ICON_IDS.includes(`${v}`)),
+    ),
+  );
+  const next: Item = {
+    ...rest,
+    kind,
+    w: def.w,
+    d: def.d,
+    h: placedHeight(plan, levelIdOf(plan, item), kind),
+    ...(Object.keys(kept).length ? { params: kept } : {}),
+  };
+  return { ...plan, items: plan.items.map((i) => (i.id === itemId ? next : i)) };
+}
+
 // ---- one pass -----------------------------------------------------------------------------------------------------------------------------------------
 
 /**
@@ -167,6 +190,7 @@ export function applyActions(plan: Plan, actions: readonly FixAction[], ctx: Fix
       next = placeOne(next, a.placement, newId);
       bound.add(a.placement.entity);
     } else if (a.type === 'move-item') next = moveItem(next, a.itemId, a.roomId);
+    else if (a.type === 'set-kind') next = setKind(next, a.itemId, a.kind);
   }
   for (const a of actions) {
     if (a.type === 'ignore') next = ignoreIn(next, a.ids, ctx.today, a.reason);

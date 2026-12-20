@@ -1,5 +1,6 @@
 // The plan's linked devices a scene (or a typed command) may drive, grouped by room, with what each one can do. Pure.
 import { deviceRows } from '@/features/devices/domain/room-devices.utils';
+import { isFanEntity } from '@/features/devices/domain/entity-class.utils';
 import { lightOf } from '@/features/plans/domain/rooms.utils';
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
@@ -42,7 +43,7 @@ export const GUARDED_COVERS = ['garage', 'gate', 'door'];
 export const movableCover = (st?: { attributes: { device_class?: string } }) =>
   !GUARDED_COVERS.includes(st?.attributes.device_class ?? '');
 
-/** `asLight`: a smart switch that drives a ceiling light fixture counts as a light (it only switches on and off). */
+/** `asLight`: a smart switch that drives a ceiling light fixture (or says light) counts as a light; a switch that says fan is a fan, never a light (src/features/devices/domain/entity-class.utils.ts). */
 function describe(
   entity: string,
   name: string,
@@ -51,7 +52,10 @@ function describe(
   st: HAState | undefined,
   asLight: boolean,
 ): SceneDevice | null {
-  const kind = asLight && domainOf(entity) === 'switch' ? 'light' : KIND[domainOf(entity)];
+  const domain = domainOf(entity);
+  const fanSwitch =
+    !asLight && (domain === 'switch' || domain === 'input_boolean') && isFanEntity(entity, st);
+  const kind = asLight && domain === 'switch' ? 'light' : fanSwitch ? 'fan' : KIND[domain];
   if (!kind || (kind === 'cover' && !movableCover(st))) return null;
   const a = st?.attributes;
   const modes = a?.supported_color_modes ?? [];
@@ -100,7 +104,12 @@ export function sceneDevices(plan: Plan, states: Record<string, HAState>): Scene
   }
   for (const it of plan.items) {
     if (it.entity)
-      add(it.entity, states[it.entity]?.attributes.friendly_name ?? it.entity, null, !!lightOf(it));
+      add(
+        it.entity,
+        states[it.entity]?.attributes.friendly_name ?? it.entity,
+        null,
+        !!lightOf(it, states),
+      );
   }
   return out;
 }

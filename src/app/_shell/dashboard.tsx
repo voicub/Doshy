@@ -242,7 +242,9 @@ export default function Dashboard() {
   );
   // the lights linked to furniture: a new array only when the list itself changes, so dragging a sofa does not re-render the dashboard
   const linked = useStore(
-    useShallow((s) => [...new Set(s.plan.rooms.flatMap((r) => roomLightEntities(s.plan, r)))]),
+    useShallow((s) => [
+      ...new Set(s.plan.rooms.flatMap((r) => roomLightEntities(s.plan, r, s.states))),
+    ]),
   );
   const litCount = useStore((s) => linked.filter((id) => isOn(s.states[id])).length);
   const entities = useStore(entityCount);

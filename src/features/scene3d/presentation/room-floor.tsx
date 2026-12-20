@@ -93,7 +93,7 @@ export default function RoomFloor({ room }: { room: Room }) {
   const setFocusRoom = useStore((s) => s.setFocusRoom);
   const isLive = useStore((s) => s.view === 'live'); // the room chip toggles lights: editing views must never do that
 
-  const lights = useMemo(() => roomLightEntities(plan, room), [plan, room]);
+  const lights = useStore(useShallow((s) => roomLightEntities(plan, room, s.states))); // names tell a fan switch from a light, so the states are read; the list only changes when the lights do
   const linked = useMemo(() => roomItems(plan, room).some((i) => i.entity), [plan, room]); // the devices button only where something is linked
   // This room's own entities, not the whole map: a poll that changes other rooms' lights or any other reading does not render this room (and its label) again
   const lit = useStore(useShallow((s) => lights.filter((id) => isOn(s.states[id]))));

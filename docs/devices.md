@@ -52,6 +52,26 @@ URLs and replies did not change. Each route resolves a use case from the server 
 - Shared kernel for presentation: `presentation/device-glyph.tsx` (allowlisted in `scripts/arch/eslint-plugin.mjs`); the same icon choice on cards, markers, room rows and the mobile cards.
 - Composed in the shell: the media panel is laid over the mobile viewer by `src/app/_shell/mobile-viewer.tsx` (`presentation/media-host.tsx`).
 
+## What an entity is: a light, a fan, a heater, a plug or a switch
+
+Home Assistant lists a two gang wall switch as two `switch.*` entities (a bathroom's "Fan" and "Light"), and fans are often plain switches named Fan, Extractor or Ventilation (there may be no `fan.*` at all). So "is this a light?" is answered in ONE place, `classifyEntity` (`domain/entity-class.utils.ts`, words in `domain/entity-class-words.constants.ts`), and everything that counts, draws or switches "the lights" asks it: the room chips and the glance strip count (`lightOf`, `roomLightEntities`, `roomSummary` in `src/features/plans/domain/rooms.utils.ts`), the room device list, the 3D marker icon and glow (`emitsLight`, `src/features/scene3d/domain/point-shadow.utils.ts`, `item-mesh.tsx`), scenes and typed commands (`sceneDevices`: a light is `light`, a fan is `fan`), the palette groups and Twin health.
+
+| Entity | Is | By |
+|---|---|---|
+| `light.*` | light | domain |
+| `fan.*` | fan | domain |
+| `switch.*`, `input_boolean.*` whose friendly name (else id, else icon) says fan: fan, extractor, exhaust, ventilation or ventilator, vent, hood, aerator, and in other languages ventilatie, Lüfter, Abluft, ventilateur, extracteur, ventilador, extractor, ventola, estrattore | fan, even when its plan piece is a light fixture | name, id or icon |
+| same, saying heater, radiator, boiler, heizung, chauffage and the like | heater | name, id or icon |
+| same, saying plug, socket, outlet, steckdose, priza and the like (or device class `outlet`) | smart plug: a light only when its plan piece is a light fixture | name, device class |
+| same, saying light, lamp, bulb, licht, lumina and the like, or driving a plan piece that has a light of its own (`Def.light`) | light | name, id, icon or fixture |
+| any other switch | plain switch | none |
+
+Rules, in order. The first text that names a family decides: the friendly name, then the id, then the icon. A text that names a fan and a light ("Fan light") is a light. A smart plug is a light only on a light fixture. Then a plug device class, then a light fixture as the piece. Else a plain switch. The name always wins over the piece: that is the point, a switch named Fan drawn as a ceiling light is a fan. `why` is the sentence for the UI ("Named Fan, so it counts as a fan, not a light.").
+
+Limits. Words are matched in English, Romanian, German, French, Spanish and Italian; another language falls back to the piece. A name that only mentions a word ("Fan coil unit", "Fan speed") may be taken for what it names. A switch with no name, id or icon words on a plain marker is still counted as a light (the sensor marker has a light of its own: unchanged from before). Add a language by adding rows to the table; `test/features/devices/domain/entity-class.utils.test.ts` checks every row.
+
+A fan that the plan draws as a light fixture is a Twin health finding with one tap fixes (`docs/twin-sync.md`), and the piece for a fan switch is `ap_extractor_fan` (`docs/catalog.md`).
+
 ## Link progress
 
 `linkProgress` (`domain/link-progress.utils.ts`) counts the controllable devices (the `PLACEABLE_DOMAINS` of `ha-areas.utils.ts`) present in the live states and how many some plan item links through `item.entity`. The unlinked ones are ordered by room (plan order), then entity id, so "next" is stable. `LinkProgressChip` shows "N of M devices linked" with a progress bar (a button that calls `onJump(next)`), "All M devices linked" when done, and nothing when there are no devices. It reads the stores itself, so it works outside the entity browser. In the browser, a jump clears the search and filters, opens the group, scrolls to the row and highlights it until the search changes (the row is not armed: arming hides Place and Link). The browser also does this when it opens with a query that is exactly one entity id. The "Map N devices to rooms" button hides when nothing is left to map.

@@ -77,3 +77,41 @@ describe('the entity to kind table', () => {
     expect(spotOf('unknown_kind')).toBe('floor');
   });
 });
+
+describe('a switch that says what it is', () => {
+  it('maps a switch named Fan, Extractor or Ventilation to the extractor fan, not a ceiling light', () => {
+    for (const name of ['Fan', 'Bathroom extractor', 'Ventilation', 'Lüfter'])
+      expect(
+        pickFor(state('switch.bathroom_switch_left', 'on', { friendly_name: name })),
+        name,
+      ).toMatchObject({ kind: 'ap_extractor_fan', label: 'fan', role: 'item' });
+    expect(pickFor(state('switch.x', 'on', { friendly_name: 'Ceiling fan' }))?.kind).toBe(
+      'ap_ceiling_fan',
+    );
+    expect(spotOf('ap_extractor_fan')).toBe('ceiling');
+  });
+
+  it('keeps a switch named Light or Lamp a light, a plug a plug and anything else a marker', () => {
+    expect(
+      pickFor(state('switch.bathroom_switch_right', 'on', { friendly_name: 'Light' })),
+    ).toMatchObject({
+      kind: 'ceiling_light',
+      label: 'light',
+    });
+    expect(pickFor(state('switch.s', 'on', { friendly_name: 'Floor lamp' }))?.kind).toBe(
+      'floor_lamp',
+    );
+    expect(pickFor(state('switch.p', 'on', { friendly_name: 'Lamp plug' }))?.kind).toBe(
+      'sn_power_plug',
+    );
+    expect(pickFor(state('switch.coffee', 'on', { friendly_name: 'Coffee machine' }))?.kind).toBe(
+      'marker',
+    );
+  });
+
+  it('a real light entity wins the device over its Light switch', () => {
+    const light = pickFor(state('light.x', 'on'));
+    const sw = pickFor(state('switch.y', 'on', { friendly_name: 'Light' }));
+    expect(light!.priority).toBeLessThan(sw!.priority);
+  });
+});

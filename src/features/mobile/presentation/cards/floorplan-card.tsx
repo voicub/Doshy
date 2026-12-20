@@ -57,8 +57,8 @@ function Floor({ card, plan }: CardProps & { plan: Plan }) {
     };
   }, [floor]);
   const lights = useMemo(
-    () => new Map(floor.rooms.map((r) => [r.id, roomLightEntities(plan, r)])),
-    [plan, floor],
+    () => new Map(floor.rooms.map((r) => [r.id, roomLightEntities(plan, r, home.states)])),
+    [plan, floor, home.states],
   );
   if (!box)
     return (

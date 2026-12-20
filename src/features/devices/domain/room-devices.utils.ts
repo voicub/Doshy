@@ -56,9 +56,9 @@ const SECURITY_DOMAINS = ['camera', 'alarm_control_panel', 'lock', 'siren'];
 const SENSOR_DOMAINS = ['sensor', 'binary_sensor'];
 const CLIMATE_DOMAINS = ['climate', 'water_heater', 'humidifier'];
 
-function typeOf(item: Item, entity: string): DeviceType {
+function typeOf(item: Item, entity: string, states: Record<string, HAState>): DeviceType {
   const d = domainOf(entity);
-  if (lightOf(item)) return 'lights';
+  if (lightOf(item, states)) return 'lights';
   if (SECURITY_DOMAINS.includes(d) || CATALOG[item.kind]?.cat === 'Security') return 'security';
   if (SENSOR_DOMAINS.includes(d)) return 'sensors';
   if (CLIMATE_DOMAINS.includes(d)) return 'climate';
@@ -119,7 +119,7 @@ const rowOf = (
   const wash = washRow(item, states, entity);
   if (wash) return wash;
   const st = states[entity];
-  const type = typeOf(item, entity);
+  const type = typeOf(item, entity, states);
   const sensor =
     type === 'sensors' || type === 'security'
       ? classifySensor(st ? { ...st, entity_id: entity } : undefined)

@@ -58,3 +58,18 @@ describe('iconChoice', () => {
     expect(iconChoice(undefined, undefined, undefined, 'ha')).toEqual({});
   });
 });
+
+describe('a switch that says what it is', () => {
+  it('gets the fan icon or the bulb, a plain switch the toggle, and an own icon from Home Assistant wins', () => {
+    expect(autoIconName('switch.bathroom_switch_left', 'on', { friendly_name: 'Fan' })).toBe('fan');
+    expect(autoIconName('switch.bathroom_switch_right', 'on', { friendly_name: 'Light' })).toBe(
+      'lightbulb',
+    );
+    expect(autoIconName('switch.coffee', 'on', { friendly_name: 'Coffee machine' })).toBe(
+      'toggle-switch',
+    );
+    expect(autoIconName('switch.x', 'on', { friendly_name: 'Fan', icon: 'mdi:fan-speed-3' })).toBe(
+      'fan-speed-3',
+    );
+  });
+});

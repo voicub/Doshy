@@ -1,5 +1,6 @@
 'use client';
-import { iconOf } from '@/features/devices/domain/device-icons.utils';
+import { markerIconId } from '@/features/devices/domain/device-icons.utils';
+import { classifyState } from '@/features/devices/domain/entity-class.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { iconComponent } from '@/features/devices/presentation/device-icon-components.utils';
@@ -10,7 +11,11 @@ import { useItemIcon } from '@/features/mdi-icons/application/use-item-icon';
 /** Device pins use nested SVG, not HTML, so plan exports and zooming preserve the drawing. */
 function Pin({ item, px }: { item: Item; px: number }) {
   const mdi = useItemIcon(item);
-  const Icon = iconComponent(iconOf(item.params)) ?? domainIcon(item.entity?.split('.')[0]);
+  const cls = useStore((s) =>
+    item.entity ? classifyState(item.entity, s.states[item.entity], item.kind).cls : undefined,
+  );
+  const Icon =
+    iconComponent(markerIconId(item.params, cls)) ?? domainIcon(item.entity?.split('.')[0]);
   const select = () => useStore.getState().select({ type: 'item', id: item.id });
   const s = 18 * px;
   return (

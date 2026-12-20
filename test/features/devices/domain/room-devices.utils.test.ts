@@ -10,6 +10,12 @@ import {
 import { zoneOf } from '@/features/plans/domain/room-isolate.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Item, Plan, Room } from '@/features/plans/domain/plan.model';
+import {
+  FAN,
+  LIGHT,
+  bathPlan,
+  bathStates,
+} from '@test/features/devices/domain/bathroom-switches.fixture';
 
 const room = (id: string, x: number): Room => ({
   id,
@@ -261,4 +267,12 @@ test('a washer on a plain smart plug, and a sensor that only looks like a WashDa
     living,
   );
   assert.deepEqual([rows[0].type, rows[0].wash], ['sensors', undefined]);
+});
+
+test('the Fan gang of a two gang switch drawn as a ceiling light is listed under Switches, the Light gang under Lights', () => {
+  const p = bathPlan(true);
+  const by = Object.fromEntries(deviceRows(p, bathStates(), p.rooms[0]).map((r) => [r.entity, r]));
+  assert.equal(by[FAN].type, 'switches');
+  assert.equal(by[FAN].name, 'Fan');
+  assert.equal(by[LIGHT].type, 'lights');
 });

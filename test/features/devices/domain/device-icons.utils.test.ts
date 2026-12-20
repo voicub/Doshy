@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import {
   DEVICE_ICONS,
   iconOf,
+  markerIconId,
   searchIcons,
   withIcon,
 } from '@/features/devices/domain/device-icons.utils';
@@ -39,4 +40,12 @@ test('setting and clearing the icon keeps every other param', () => {
   assert.deepEqual(withIcon({ fov: 90, icon: 'camera' }, undefined), { fov: 90 });
   assert.equal(withIcon({ icon: 'camera' }, undefined), undefined, 'no params left: none at all');
   assert.deepEqual(withIcon({ fov: 90 }, 'bogus'), { fov: 90 }, 'an unknown id is never stored');
+});
+
+test('an entity that is a fan never wears a bulb on its marker', () => {
+  assert.equal(markerIconId({ icon: 'pendant' }, 'fan'), 'fan');
+  assert.equal(markerIconId(undefined, 'fan'), 'fan');
+  assert.equal(markerIconId({ icon: 'tv' }, 'fan'), 'tv', 'a pick that is no bulb stays');
+  assert.equal(markerIconId({ icon: 'pendant' }, 'light'), 'pendant');
+  assert.equal(markerIconId(undefined, 'light'), undefined);
 });

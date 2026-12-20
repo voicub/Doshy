@@ -9,6 +9,7 @@ import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IEverythingRepository } from '@/features/devices/domain/everything.repository.interface';
 import { lightInfo, rgbCss } from '@/features/devices/domain/light.utils';
+import { classifyState } from '@/features/devices/domain/entity-class.utils';
 import {
   domainOf,
   isActive,
@@ -61,7 +62,7 @@ export function deviceCommands(
       });
       continue;
     }
-    const isLight = domain === 'light' || (domain === 'switch' && !!def?.light);
+    const isLight = classifyState(id, st, it.kind).cls === 'light';
     const info = lightInfo(st, def?.light?.color ?? '#ffc680');
     const on = isLight ? info.on : isActive(st);
     out.push({
@@ -72,7 +73,8 @@ export function deviceCommands(
       meta: on ? 'On' : 'Off',
       on,
       color: isLight ? rgbCss(info.rgb) : '#5ad7ff',
-      run: domain === 'climate' ? () => onTool('climate') : () => void useStore.getState().toggle(id),
+      run:
+        domain === 'climate' ? () => onTool('climate') : () => void useStore.getState().toggle(id),
       card,
     });
   }

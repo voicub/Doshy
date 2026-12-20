@@ -5,7 +5,8 @@ import { Color, type Group } from 'three';
 import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import { finishOf, carPresence } from '@/features/cars/domain/cars.utils';
 import { critterPresence } from '@/features/ambient/domain/critters.utils';
-import { iconOf, mdiOf } from '@/features/devices/domain/device-icons.utils';
+import { iconOf, markerIconId, mdiOf } from '@/features/devices/domain/device-icons.utils';
+import { useItemClass } from '@/features/devices/application/use-item-class';
 import { WALL_CUT_H } from '@/features/plans/domain/geometry.utils';
 import { TOGGLEABLE, domainOf } from '@/features/devices/domain/ha-state.model';
 import { lightInfo } from '@/features/devices/domain/light.utils';
@@ -72,9 +73,9 @@ const NO_LIVE: ItemLive = {}; // a height adjustable desk is no sensor: a number
 
 /** Whether this lamp gets a real point light (only the first few lamps do: every light costs every lit pixel) and whether that light casts a shadow. */
 function useLampLight(item: Item, emits: boolean, pointLights: number, pointShadows: boolean) {
-  const rank = useStore((s) => lampRank(s.plan.items, item.id));
+  const rank = useStore((s) => lampRank(s.plan.items, item.id, s.states));
   const litPoint = emits && rank < pointLights; // a real light only for the first few lamps (the rest still glow and paint a pool on the floor)
-  const shadowed = useStore((s) => pointShadowIds(s.plan.items).has(item.id));
+  const shadowed = useStore((s) => pointShadowIds(s.plan.items, s.states).has(item.id));
   return { litPoint, castsPoint: litPoint && pointShadows && shadowed };
 }
 
@@ -117,7 +118,9 @@ function ItemInner({
   const domain = item.entity ? domainOf(item.entity) : undefined;
   const canToggle = !!domain && TOGGLEABLE.includes(domain) && !desk; // a click never toggles a desk linked to a cover: the cover would drive it all the way
   const echo = item.kind === 'echo_dot';
-  const emits = emitsLight(item.entity, def, item.kind); // only real light fixtures cast a pool and a point light; other appliances just light their glow parts
+  const cls = useItemClass(item);
+  const notLamp = !!def.light && (cls === 'fan' || cls === 'heater'); // a fan switch drawn as a ceiling light is no lamp: no pool, no point light, no glow
+  const emits = !notLamp && emitsLight(item.entity, def, item.kind, st); // only real light fixtures cast a pool and a point light; other appliances just light their glow parts
   const { litPoint, castsPoint } = useLampLight(item, emits, knobs.pointLights, knobs.pointShadows);
   const elev = item.elev ?? 0;
   const isCamera = domain === 'camera' || /^sec_(cam|doorbell)/.test(item.kind);
@@ -147,7 +150,7 @@ function ItemInner({
     lv,
     tint,
     motion,
-    targetLevel: emits ? info.level : drive.sec ? drive.sec.level : drive.level0,
+    targetLevel: notLamp ? 0 : emits ? info.level : drive.sec ? drive.sec.level : drive.level0,
     rgb: info.rgb,
   });
   const { drop, clips } = useFloorPool(item);
@@ -269,7 +272,10 @@ function ItemInner({
           isCamera={isCamera}
           lit={lit}
           rgb={info.rgb}
-          Icon={iconComponent(iconOf(item.params)) ?? (echo ? SpeakerHighIcon : domainIcon(domain))}
+          Icon={
+            iconComponent(markerIconId(item.params, cls)) ??
+            (echo ? SpeakerHighIcon : domainIcon(domain))
+          }
           mdi={mdi}
           gesture={gesture}
           openCurtain={motion.curtainCard ? motion.openCurtain : null}
@@ -333,7 +339,12 @@ export default memo(function ItemMesh({ item }: { item: Item }) {
   const root = useRef<Group>(null); // the item's root group: Vacuum moves a robot vacuum along its route through it
   const iso = useIsoZone(); // Room mode: other rooms' furniture sinks away; the isolated room's wall pieces all show, so every device in it can be seen and touched
   const rooms = useRef<Group>(null);
-  useIsoSink(rooms, useIsoItemGone(item.id), !!def && emitsLight(item.entity, def, item.kind)); // a lamp's group stays in the scene (flat): a hidden light would recompile every material
+  const lamp = useStore(
+    (s) =>
+      !!def &&
+      emitsLight(item.entity, def, item.kind, item.entity ? s.states[item.entity] : undefined),
+  );
+  useIsoSink(rooms, useIsoItemGone(item.id), lamp); // a lamp's group stays in the scene (flat): a hidden light would recompile every material
   const wallGone = useWallPieceGone(item, !!def?.wall, cutaway); // a piece hangs on its wall, so it goes while that wall is cut (Cut-away All, or the automatic cut), unless a device on the wall holds it up (the wall never lowers)
   const pillarCut = useAutoCut(def?.pillar ? item.id : undefined) === 'cut'; // Cut-away off: a pillar on the camera's side of the building is lowered
   if (!def || outOfSeason) return null;
