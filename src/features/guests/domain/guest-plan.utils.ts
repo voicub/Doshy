@@ -1,6 +1,7 @@
 // What a guest link may show of a plan, and of the home's live states. Pure: the server passes in the stored plan text's parsed value and gets back a copy with
 // everything private taken out. An ALLOW-list of plan parts (a field added to the plan later stays private until it is listed here); per part, the fields that
 // name a Home Assistant device are removed or, when the owner switched on "live states", replaced by made-up ids so the guest never learns the real ones.
+import { isHealthEntity } from '@/features/health/domain/health-privacy.utils';
 import { isRecord } from '@/core/utils/guards.utils';
 import { withMaterials } from '@/features/plans/domain/plan-materials.utils';
 import { mdiName } from '@/features/mdi-icons/domain/mdi.utils';
@@ -51,7 +52,8 @@ function makeAliaser(live: boolean) {
   const byReal = new Map<string, string>();
   /** The made-up id for a real entity id (same one every time), or undefined when links are off or `real` is not an entity id. */
   const alias = (real: unknown): string | undefined => {
-    if (!live || typeof real !== 'string' || !ENTITY_LIKE.test(real)) return undefined;
+    if (!live || typeof real !== 'string' || !ENTITY_LIKE.test(real) || isHealthEntity(real))
+      return undefined; // health never goes on a guest link
     const known = byReal.get(real);
     if (known) return known;
     if (byReal.size >= MAX_ENTITIES) return undefined;

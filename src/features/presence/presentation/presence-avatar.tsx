@@ -9,6 +9,8 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Pt } from '@/features/plans/domain/plan.model';
 import type { Grid } from '@/features/ambient/domain/vacuum-grid.utils';
 import { pointAt } from '@/features/ambient/domain/vacuum-search.utils';
+import ActivityGlyph from '@/features/health/presentation/activity-glyph';
+import type { ActivityWord } from '@/features/health/domain/health-metrics.constants';
 import { Marker } from '@/features/scene3d/presentation/declutter-marker';
 import { FIG_H, discGeometry, figureGeometry, spotMaterial } from './presence-figure.utils';
 import './presence-avatar.css';
@@ -41,6 +43,8 @@ export type Placed = {
   alpha?: number;
   /** The position comes from a radar and moves in small steps: glide to it instead of walking the floor grid. */
   glide?: boolean;
+  /** What the person's phone says they are doing, when Health is on (src/features/health): a small glyph in the tag. */
+  activity?: ActivityWord;
 };
 
 type Props = {
@@ -185,8 +189,10 @@ function PresenceAvatar({ p, figure, animate, shown, gridFor }: Props) {
           title={`${p.name}: ${p.roomName}`}
           aria-label={`${p.name}, in ${p.roomName}`}
           data-anon={p.anonymous ? '' : undefined}
+          data-act={p.activity}
         >
           {p.letter}
+          {p.activity && p.activity !== 'unknown' && <ActivityGlyph word={p.activity} size={11} />}
         </div>
       </Marker>
     </group>

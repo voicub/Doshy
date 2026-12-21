@@ -92,7 +92,7 @@ const WITH_MEDIA = [...KEEP, ...MEDIA_KEEP];
 const WITH_VACUUM = [...KEEP, ...VACUUM_KEEP];
 const WITH_UPDATE = [...KEEP, ...UPDATE_KEEP];
 const WITH_SELECT = [...KEEP, ...SELECT_KEEP];
-const WITH_PERSON = [...KEEP, 'gps_accuracy']; // the Map draws the circle a position may be off by
+const WITH_PERSON = [...KEEP, 'gps_accuracy', 'device_trackers']; // the Map draws the circle a position may be off by; health follows the person's phone
 
 /** The attributes worth forwarding for this entity. */
 export function keepFor(entityId: string): readonly string[] {

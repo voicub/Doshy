@@ -1,3 +1,4 @@
+import { HIDDEN_VALUE, isHealthEntity } from '@/features/health/domain/health-privacy.utils';
 import type { HAState } from './ha-state.model';
 import { isPressureEntity } from '@/features/appliances/domain/pressure.utils';
 import { familyOf, type Family } from './running.utils';
@@ -110,8 +111,9 @@ export function domainChips(cands: readonly Candidate[], fit: readonly string[])
 export const pushRecent = (list: readonly string[], id: string): string[] =>
   [id, ...list.filter((x) => x !== id)].slice(0, MAX_RECENT);
 
-/** "on", "21.5 °C": the state with its unit when it has one. */
+/** "on", "21.5 °C": the state with its unit when it has one. A health reading (steps, heart rate, sleep ...) never shows its value here: the Health panel is where it is read. */
 export function stateText(st: HAState): string {
+  if (isHealthEntity(st.entity_id)) return HIDDEN_VALUE;
   const unit = st.attributes.unit_of_measurement;
   return unit && st.state !== 'unavailable' && st.state !== 'unknown'
     ? `${st.state} ${unit}`

@@ -22,6 +22,11 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+.ppl-tag[data-act] {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
 .app.cinema .ppl-tag {
   opacity: 0;
 }

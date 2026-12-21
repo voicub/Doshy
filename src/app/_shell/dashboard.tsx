@@ -62,6 +62,7 @@ import CalendarCard from '@/features/calendar/presentation/calendar-card';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
 import { usePeopleUi } from '@/features/presence/application/people-ui.store';
 import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
+import { useHealthUi } from '@/features/health/application/health-ui.store';
 import MediaPanel from '@/features/devices/presentation/media-panel';
 import MiniPlayer from '@/features/devices/presentation/mini-player';
 import { useMediaUi } from '@/features/devices/application/media-ui.store';
@@ -78,6 +79,7 @@ import {
   Inspector,
   PeopleSheet,
   OccupancySheet,
+  HealthPanel,
   StatsPanel,
   ScenePopover,
   ToolsSheet,
@@ -149,6 +151,7 @@ export default function Dashboard() {
   const layersOpen = useLayersUi((s) => s.open); // the Layers sheet: overlay, time, events (lazy: only mounted while open)
   const people = usePeopleUi((s) => s.open); // the People sheet is a modal: it does not take a panel slot
   const whoIsWhere = useOccupancyUi((s) => s.open); // so is the Who is where sheet
+  const healthOpen = useHealthUi((s) => s.open); // and the Health sheet (lazy: nothing runs while it is closed)
   const isolated = useStore((s) => s.isolatedRoom !== null); // the room view docks its device list at the right
   const skyChart = useSkyChartUi((s) => s.open); // the full-screen layers (night sky, map, mobile dashboards) join the Esc stack
   const mapOpen = useMapUi((s) => s.open);
@@ -327,6 +330,7 @@ export default function Dashboard() {
           </div>
           {people && <PeopleSheet />}
           {whoIsWhere && <OccupancySheet />}
+          {healthOpen && <HealthPanel />}
           {compact && plansSheet && (
             <PlanSheet onNew={() => lp.openPlans({ do: 'new' })} onManage={() => lp.openPlans()} />
           )}

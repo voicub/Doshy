@@ -85,6 +85,7 @@ export const PeopleSheet = lazyOverlay(
 export const OccupancySheet = lazyOverlay(
   () => import('@/features/occupancy/presentation/occupancy.sheet'),
 );
+export const HealthPanel = lazyOverlay(() => import('@/features/health/presentation/health.sheet'));
 export const ScenesPanel = lazyPanel(
   () => import('@/features/scenes/presentation/scenes-panel'),
   'Scenes',

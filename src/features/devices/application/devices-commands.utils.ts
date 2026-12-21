@@ -1,4 +1,5 @@
 'use client';
+import { HIDDEN_VALUE, isHealthEntity } from '@/features/health/domain/health-privacy.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/devices/domain/devices.module';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
@@ -43,7 +44,7 @@ export function deviceCommands(
         group: 'Device cards',
         label: name,
         hay,
-        meta: st.state,
+        meta: isHealthEntity(id) ? HIDDEN_VALUE : st.state,
         run: () => onDevice(id),
       });
       continue;
@@ -56,7 +57,7 @@ export function deviceCommands(
         group: 'Sensors',
         label: name,
         hay,
-        meta: unit ? `${st.state} ${unit}` : st.state,
+        meta: isHealthEntity(id) ? HIDDEN_VALUE : unit ? `${st.state} ${unit}` : st.state,
         run: card,
         card,
       });

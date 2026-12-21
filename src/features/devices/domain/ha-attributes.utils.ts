@@ -78,6 +78,7 @@ const KIND_OF = {
   targets: 'points',
   update_percentage: 'number',
   gps_accuracy: 'number',
+  device_trackers: 'texts',
   is_volume_muted: 'flag',
   shuffle: 'flag',
   media_season: 'textOrNumber',

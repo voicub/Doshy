@@ -17,6 +17,7 @@ import '@/features/anomaly/application/health-tool.registry';
 import '@/features/twin-sync/application/twin-tool.registry';
 import '@/features/maintenance/application/maintenance-tool.registry';
 import '@/features/occupancy/application/occupancy-tool.registry';
+import '@/features/health/application/health-tool.registry';
 import '@/features/replay/application/replay-tool.registry';
 import '@/features/time-machine/application/events-tool.registry';
 import '@/features/time-machine/application/layers-tool.registry';

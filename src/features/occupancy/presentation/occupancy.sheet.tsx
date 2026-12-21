@@ -6,6 +6,10 @@ import PanelState from '@/core/components/ui/panel-state';
 import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import Segmented from '@/core/components/ui/segmented';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
+import { useActivityGlyphs } from '@/features/health/application/use-activity-glyphs';
+import { useHealthUi } from '@/features/health/application/health-ui.store';
+import ActivityGlyph, { ACTIVITY_LABEL } from '@/features/health/presentation/activity-glyph';
+import type { ActivityWord } from '@/features/health/domain/health-metrics.constants';
 import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
 import { useOccupancySettings } from '@/features/occupancy/application/occupancy.store';
 import { useOccupancy } from '@/features/occupancy/application/use-occupancy';
@@ -27,10 +31,29 @@ const HOLD_LABEL: Record<Hold, string> = { short: 'Short', normal: 'Normal', lon
 
 const sure = (c: number): string => (c >= 0.7 ? 'sure' : c >= 0.4 ? 'probably' : 'a guess');
 
-function Row({ o, now }: { o: Occupant; now: number }) {
+function Row({ o, now, activity }: { o: Occupant; now: number; activity?: ActivityWord }) {
   return (
     <li className="occ-row">
       <span className="occ-line">{lineOf(o, now)}</span>
+      {activity && activity !== 'unknown' && (
+        <span className="occ-sure">
+          <ActivityGlyph word={activity} size={13} /> {ACTIVITY_LABEL[activity]}
+        </span>
+      )}
+      {o.kind === 'person' && o.entity && (
+        <button
+          type="button"
+          className="lb-edit"
+          aria-label={`Health of ${o.name ?? 'this person'}`}
+          title="Health"
+          onClick={() => {
+            useOccupancyUi.getState().setOpen(false);
+            useHealthUi.getState().show(o.entity);
+          }}
+        >
+          Health
+        </button>
+      )}
       <span className="occ-sure" data-level={sure(o.confidence)}>
         {sure(o.confidence)}
       </span>
@@ -58,6 +81,7 @@ export default function OccupancySheet() {
   const house = useOccupancy();
   const ha = useHaStatus();
   const people = usePresenceView();
+  const activity = useActivityGlyphs();
   const privacy = useOccupancySettings((s) => s.privacy);
   const hold = useOccupancySettings((s) => s.hold);
   const anonymous = useOccupancySettings((s) => s.anonymous);
@@ -98,7 +122,12 @@ export default function OccupancySheet() {
           ) : (
             <ul className="occ-list" aria-label="People">
               {house.occupants.map((o) => (
-                <Row key={o.id} o={o} now={house.now} />
+                <Row
+                  key={o.id}
+                  o={o}
+                  now={house.now}
+                  activity={o.entity ? activity[o.entity] : undefined}
+                />
               ))}
             </ul>
           )}

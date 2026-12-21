@@ -1,0 +1,418 @@
+/* Health panel (health.sheet.tsx and its parts). It borrows the People sheet frame (.ppl-scrim, .hud.ppl, .ppl-body, .ppl-card, .ppl-badge, .ppl-select). Tokens only; class names are hlt-*.
+   --pc = the person's colour. Rings fill once on the duration tokens (zero on Eco and with reduced motion). */
+.hud.ppl.hlt {
+  width: min(680px, 100%);
+}
+.hlt-controls {
+  gap: 8px;
+}
+.hlt-person {
+  gap: 14px;
+}
+.hlt-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+}
+.hlt-opt input {
+  width: 20px;
+  height: 20px;
+}
+.hlt-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.hlt-glyph {
+  flex: none;
+  color: var(--pc, var(--accent));
+}
+.hlt-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-dim);
+}
+.hlt-empty p {
+  margin: 0 0 6px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.hlt-foot {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.hlt-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- rings ---------- */
+.hlt-rings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 12px 8px;
+}
+.hlt-ring {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.hlt-ring-dial {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+.hlt-ring-dial svg {
+  width: 100%;
+  height: 100%;
+}
+.hlt-ring-track {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 4;
+}
+.hlt-ring-arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-3) var(--ease-out);
+}
+.hlt-ring[data-reached='true'] .hlt-ring-arc {
+  stroke: var(--ok);
+}
+.hlt-ring[data-carried='true'] .hlt-ring-arc {
+  opacity: 0.5;
+}
+.hlt-ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-numeral);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hi);
+}
+.hlt-ring figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hlt-ring-sub {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+
+/* ---------- tiles ---------- */
+.hlt-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 16px;
+}
+.hlt-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  min-width: 0;
+}
+.hlt-spark {
+  stroke: var(--data);
+  fill: none;
+  stroke-width: 1;
+  max-width: 100%;
+}
+.hlt-spark polyline {
+  stroke: var(--data);
+  fill: none;
+  stroke-width: 1.25;
+}
+
+/* ---------- blocks ---------- */
+.hlt-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hlt-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hlt-sleep-top {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.hlt-stagebar {
+  display: flex;
+  gap: 1px;
+  height: 8px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--rule-soft);
+}
+.hlt-stagebar > i {
+  display: block;
+  min-width: 2px;
+  background: var(--data);
+}
+.hlt-stagebar > i[data-stage='core'] {
+  background: var(--info);
+}
+.hlt-stagebar > i[data-stage='rem'] {
+  background: var(--accent);
+}
+.hlt-stagebar > i[data-stage='awake'] {
+  background: var(--text-faint);
+}
+.hlt-stagebar > i[data-band='0'] {
+  background: var(--text-faint);
+}
+.hlt-stagebar > i[data-band='1'] {
+  background: var(--info);
+}
+.hlt-stagebar > i[data-band='2'] {
+  background: var(--data);
+}
+.hlt-stagebar > i[data-band='3'] {
+  background: var(--accent);
+}
+.hlt-stagebar > i[data-band='4'] {
+  background: var(--warn);
+}
+.hlt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.hlt-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hlt-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-sm);
+  background: var(--data);
+}
+.hlt-legend [data-stage='core'] i,
+.hlt-legend [data-band='1'] i {
+  background: var(--info);
+}
+.hlt-legend [data-stage='rem'] i,
+.hlt-legend [data-band='3'] i {
+  background: var(--accent);
+}
+.hlt-legend [data-stage='awake'] i,
+.hlt-legend [data-band='0'] i {
+  background: var(--text-faint);
+}
+.hlt-legend [data-band='4'] i {
+  background: var(--warn);
+}
+.hlt-legend [data-band='2'] i {
+  background: var(--data);
+}
+
+/* ---------- bars and trends ---------- */
+.hlt-bars {
+  margin: 0;
+}
+.hlt-bars svg {
+  display: block;
+  width: 100%;
+  height: 48px;
+}
+.hlt-bar {
+  fill: var(--data);
+  opacity: 0.75;
+}
+.hlt-bar[data-met='true'] {
+  fill: var(--ok);
+}
+.hlt-bar[data-empty='true'] {
+  fill: var(--rule);
+  opacity: 1;
+}
+.hlt-bar[data-today='true'] {
+  opacity: 1;
+}
+.hlt-bars-goal {
+  stroke: var(--accent);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+}
+.hlt-bars-days {
+  display: flex;
+  justify-content: space-around;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.hlt-trends {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hlt-trend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.hlt-trend-head {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+
+/* ---------- details, found list, editors ---------- */
+.hlt-details > summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.hlt-details > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hlt-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+.hlt-found,
+.hlt-how {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.hlt-found li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.hlt-found-name {
+  color: var(--text);
+}
+.hlt-id {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.hlt-found .hlt-note {
+  flex-basis: 100%;
+}
+.hlt-map-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-height: 36px;
+}
+.hlt-map-label {
+  flex: 0 0 140px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.hlt-map-row .ppl-select {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.hlt-map-input {
+  width: min(220px, 100%);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.hlt-goal-input {
+  width: 88px;
+  text-align: right;
+}
+.hlt-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (pointer: coarse) {
+  .hlt-details > summary,
+  .hlt-map-row {
+    min-height: 44px;
+  }
+  .hlt-map-row .ppl-select,
+  .hlt-map-input,
+  .hlt-goal-input {
+    min-height: 44px;
+  }
+  .hlt-actions .btn,
+  .hlt-link {
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .hlt-map-label {
+    flex-basis: 100%;
+  }
+}
+.hlt-sure {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.hlt-sure[data-level='sure'] {
+  color: var(--accent);
+}

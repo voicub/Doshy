@@ -5,6 +5,7 @@ import { mediaFamilyStates } from './media-family.js';
 import { shapeFamilyStates } from './shape-states.js';
 import { estatsPrefs, estatsRows, estatsStates, isEstats } from './energy-stats-fake.js';
 import { eflowPrefs, eflowStates } from './energy-flow-fake.js';
+import { healthFamilyStates, healthRegistry, healthValue, isHealthId } from './health-family.js';
 
 const now = () => Date.now();
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state: String(state), attributes, last_changed: new Date(now() - 3600e3).toISOString(), last_updated: new Date(now() - 60e3).toISOString() });
@@ -82,6 +83,7 @@ export function householdStates() {
     ...shapeFamilyStates(st),
     ...estatsStates(st),
     ...eflowStates(st),
+    ...healthFamilyStates(st),
   ];
   return Object.fromEntries(s.map((x) => [x.entity_id, x]));
 }
@@ -115,6 +117,7 @@ const SHAPES = {
   energy: (t) => 18000 + (t - (Date.now() - 365 * 86400e3)) / 3600e3 * 0.9,
 };
 function value(id, t, r) {
+  if (isHealthId(id)) return healthValue(id, t);
   if (id.includes('drifting')) {
     const day = t / 86400e3;
     return 17 + 3.5 * Math.sin(day * 1.7) + (3.2 + 1.4 * Math.cos(day * 2.3)) * Math.sin(day * 2 * Math.PI - 1.8) + r() * 0.5;
@@ -216,6 +219,9 @@ export function fakeStatistics(ids, from, to, period) {
   return out;
 }
 
+// the health family brings its own phones and entities: merged into the household registry
+const mergeRegistry = (a, b) => ({ ...a, devices: { ...a.devices, ...b.devices }, entities: { ...a.entities, ...b.entities } });
+
 export function makeHass({ dark = true, states = householdStates(), language = 'en' } = {}) {
   const calls = [];
   const subs = new Map();
@@ -226,7 +232,7 @@ export function makeHass({ dark = true, states = householdStates(), language = '
     language,
     locale: { language, number_format: 'language', time_format: '24' },
     config: { unit_system: { temperature: '°C', length: 'km' }, time_zone: 'Europe/Bucharest', currency: 'EUR' },
-    ...householdAreas(),
+    ...mergeRegistry(householdAreas(), healthRegistry()),
     calls,
     async callService(domain, service, data = {}, target = {}) {
       calls.push({ domain, service, data, target });

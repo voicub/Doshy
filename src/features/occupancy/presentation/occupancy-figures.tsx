@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { TIER_ORDER, useQuality } from '@/core/lib/quality.store';
 import { buildGrid, type Grid } from '@/features/ambient/domain/vacuum-grid.utils';
+import { useActivityGlyphs } from '@/features/health/application/use-activity-glyphs';
 import { useOccupancyFigures } from '@/features/occupancy/application/use-occupancy';
 import { placeOccupants } from '@/features/occupancy/domain/occupancy-place.utils';
 import { elevationOf, levelIdOf } from '@/features/plans/domain/levels.utils';
@@ -21,6 +22,7 @@ const band = (c: number): number => (c >= 0.7 ? 2 : c >= 0.4 ? 1 : 0);
 
 function Figures() {
   const house = useOccupancyFigures();
+  const activity = useActivityGlyphs();
   const prefs = usePresence((s) => s.people);
   const walls = useStore((s) => s.plan.walls);
   const openings = useStore((s) => s.plan.openings);
@@ -78,10 +80,11 @@ function Figures() {
           anonymous: !named,
           alpha: ALPHA[band(o.confidence)],
           glide: tracked.has(o.id),
+          activity: named && o.entity ? activity[o.entity] : undefined,
         },
       ];
     });
-  }, [house, plan, gridFor, prefs]);
+  }, [house, plan, gridFor, prefs, activity]);
 
   return (
     <>

@@ -14,7 +14,8 @@ export const FEATURES = {
   site: 'The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data.',
   sky: 'Real sky: sun, moon, stars, planets, ISS, sky gradient and chart.',
   weather: 'Forecast, wind, rain and the weather presentation.',
-  tools: 'The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools.',
+  tools:
+    'The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools.',
   live: 'The Live view: layers, live bar, live data, heat map, statistics.',
   devices:
     'Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel.',
@@ -25,9 +26,13 @@ export const FEATURES = {
   commands: 'The command box and the command palette.',
   energy: 'Energy flow, energy insights and sources.',
   replay: 'History replay and the timeline.',
-  'time-machine': 'The overlay layer registry, the history series and event feed, the layers panel.',
-  occupancy: 'Who is where: fused presence, radar and phone signals, figures, privacy and radar calibration.',
+  'time-machine':
+    'The overlay layer registry, the history series and event feed, the layers panel.',
+  occupancy:
+    'Who is where: fused presence, radar and phone signals, figures, privacy and radar calibration.',
   presence: 'People as avatars on the plan.',
+  health:
+    'Health of the people in the home: Apple Health and other health sensors found by name, rings, trends, sleep, privacy.',
   alerts: 'Alarm focus, banners and beeps.',
   ambient: 'Ambient life: vacuum map and drive, pets, critters, smoke.',
   guests: 'Guest links, guest view and the guest API.',
@@ -36,7 +41,8 @@ export const FEATURES = {
   walkthrough: 'Walking through the home in first person.',
   measure: 'Measuring on the plan.',
   trace: 'Tracing a floor plan from an image.',
-  'floor-import': 'Floor plan import: DXF, SVG, GeoJSON and RoomPlan drawings, preview, snapping and north.',
+  'floor-import':
+    'Floor plan import: DXF, SVG, GeoJSON and RoomPlan drawings, preview, snapping and north.',
   daylight: 'Daylight study: sun path, rays, preview.',
   'floor-photo': 'Making a floor from a photo.',
   calendar: 'The calendar panel and its events.',
@@ -45,7 +51,8 @@ export const FEATURES = {
   maintenance: 'Maintenance board and reminders.',
   arrival: 'The arrival scene: lights and sounds when you come home.',
   utilities: 'Utility lines (water, power, gas) and shut-off safety.',
-  'utilities-layers': 'The Electrical, Water, Network and Wi-Fi overlay layers: circuits, leak drill-down, cables and signal survey.',
+  'utilities-layers':
+    'The Electrical, Water, Network and Wi-Fi overlay layers: circuits, leak drill-down, cables and signal survey.',
   appliances: 'Appliance cards: curtains, laundry (washdata), pressure.',
   'mdi-icons': 'The Material Design icon library.',
   polyhaven: 'Poly Haven: HDRI, materials and models.',

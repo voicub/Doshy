@@ -225,64 +225,65 @@ Tooling notes: `typescript` in `package.json` is the JavaScript API build (`@typ
 <!-- STATUS:BEGIN -->
 | feature | files | lines | what |
 |---|---|---|---|
-| advisor | 44 | 3847 | The energy advisor: prices, forecast, reminders. |
-| alerts | 32 | 2646 | Alarm focus, banners and beeps. |
-| ambient | 21 | 3541 | Ambient life: vacuum map and drive, pets, critters, smoke. |
-| anomaly | 28 | 2545 | Home health: unusual behaviour found in history. |
-| appliances | 54 | 5379 | Appliance cards: curtains, laundry (washdata), pressure. |
-| arrival | 11 | 2400 | The arrival scene: lights and sounds when you come home. |
-| assist | 18 | 1134 | Assist voice and text conversation. |
-| automations | 23 | 2199 | Creating Home Assistant automations from the plan. |
-| calendar | 26 | 2922 | The calendar panel and its events. |
-| cars | 66 | 16346 | Procedural cars: designs, builder, models, paint, energy ring. |
-| catalog | 173 | 41617 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
-| commands | 20 | 1954 | The command box and the command palette. |
-| core | 165 | 12245 | Cross-cutting services, libs and UI primitives (src/core). |
-| daylight | 19 | 2899 | Daylight study: sun path, rays, preview. |
-| devices | 98 | 11280 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
-| energy | 30 | 3290 | Energy flow, energy insights and sources. |
-| floor-import | 38 | 4174 | Floor plan import: DXF, SVG, GeoJSON and RoomPlan drawings, preview, snapping and north. |
-| floor-photo | 23 | 1942 | Making a floor from a photo. |
-| garden | 45 | 9829 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
-| guests | 44 | 2724 | Guest links, guest view and the guest API. |
-| homes | 21 | 1340 | Several Home Assistant homes: connections, home switcher, home names. |
-| live | 38 | 5257 | The Live view: layers, live bar, live data, heat map, statistics. |
-| lovelace | 265 | 38249 |  |
-| maintenance | 22 | 2275 | Maintenance board and reminders. |
-| map | 35 | 3999 | Zones and persons map. |
-| mdi-icons | 22 | 1518 | The Material Design icon library. |
-| measure | 26 | 2136 | Measuring on the plan. |
-| mobile | 227 | 33880 | Mobile dashboards: model, cards, templates, viewer and configurator. |
+| advisor | 45 | 3895 | The energy advisor: prices, forecast, reminders. |
+| alerts | 34 | 2407 | Alarm focus, banners and beeps. |
+| ambient | 21 | 3543 | Ambient life: vacuum map and drive, pets, critters, smoke. |
+| anomaly | 29 | 2545 | Home health: unusual behaviour found in history. |
+| appliances | 54 | 5496 | Appliance cards: curtains, laundry (washdata), pressure. |
+| arrival | 11 | 2435 | The arrival scene: lights and sounds when you come home. |
+| assist | 18 | 1135 | Assist voice and text conversation. |
+| automations | 23 | 2221 | Creating Home Assistant automations from the plan. |
+| calendar | 27 | 2931 | The calendar panel and its events. |
+| cars | 66 | 16474 | Procedural cars: designs, builder, models, paint, energy ring. |
+| catalog | 174 | 41691 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |
+| commands | 20 | 1962 | The command box and the command palette. |
+| core | 182 | 13215 | Cross-cutting services, libs and UI primitives (src/core). |
+| daylight | 19 | 2934 | Daylight study: sun path, rays, preview. |
+| devices | 108 | 12227 | Home Assistant devices as plan items: device cards, entity browser and pickers, the everything panel. |
+| energy | 30 | 3372 | Energy flow, energy insights and sources. |
+| floor-import | 38 | 4189 | Floor plan import: DXF, SVG, GeoJSON and RoomPlan drawings, preview, snapping and north. |
+| floor-photo | 24 | 1983 | Making a floor from a photo. |
+| garden | 45 | 9838 | Garden elements: fences, gates, lights, play kits, studio garden, railings, lines. |
+| guests | 45 | 2812 | Guest links, guest view and the guest API. |
+| health | 34 | 4618 | Health of the people in the home: Apple Health and other health sensors found by name, rings, trends, sleep, privacy. |
+| homes | 21 | 1356 | Several Home Assistant homes: connections, home switcher, home names. |
+| live | 38 | 5224 | The Live view: layers, live bar, live data, heat map, statistics. |
+| lovelace | 274 | 40011 |  |
+| maintenance | 22 | 2295 | Maintenance board and reminders. |
+| map | 35 | 4069 | Zones and persons map. |
+| mdi-icons | 22 | 1529 | The Material Design icon library. |
+| measure | 26 | 2160 | Measuring on the plan. |
+| mobile | 227 | 33958 | Mobile dashboards: model, cards, templates, viewer and configurator. |
 | models | 40 | 2453 | Imported 3D models: search, import, library, rank. |
-| occupancy | 19 | 1784 | Who is where: fused presence, radar and phone signals, figures, privacy and radar calibration. |
-| offline | 12 | 528 | Offline worker, offline chip and cache. |
-| plan-editor | 187 | 20970 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
-| plans | 102 | 14127 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
-| polyhaven | 38 | 4905 | Poly Haven: HDRI, materials and models. |
-| presence | 13 | 1476 | People as avatars on the plan. |
-| replay | 22 | 1989 | History replay and the timeline. |
-| routines | 32 | 2739 | The routine finder: habits found in history and their recipes. |
-| scene3d | 89 | 9855 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
-| scenes | 26 | 2497 | Scenes and the scene editor. |
-| sharing | 13 | 1366 | Sharing plans and packs: export, import, preview. |
-| shell | 68 | 8663 | Composition components where features meet (src/app/_shell). |
-| site | 124 | 12043 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
-| sky | 50 | 5854 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
-| snapshots | 12 | 1354 | Snapshots, images and turntable video. |
-| standing-desk | 15 | 1031 |  |
-| thermal | 38 | 4614 |  |
-| time-machine | 43 | 2929 | The overlay layer registry, the history series and event feed, the layers panel. |
-| tools | 8 | 340 | The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools. |
-| trace | 43 | 3268 | Tracing a floor plan from an image. |
-| twin-sync | 34 | 3832 |  |
-| utilities | 17 | 2519 | Utility lines (water, power, gas) and shut-off safety. |
-| utilities-layers | 30 | 3212 | The Electrical, Water, Network and Wi-Fi overlay layers: circuits, leak drill-down, cables and signal survey. |
-| vegetation | 46 | 11271 | Plants, trees, lawns, foliage atlases and the seasons. |
-| walkthrough | 29 | 3377 | Walking through the home in first person. |
-| wall-display | 11 | 875 | Wall display, kiosk and embed shells. |
+| occupancy | 19 | 1829 | Who is where: fused presence, radar and phone signals, figures, privacy and radar calibration. |
+| offline | 11 | 476 | Offline worker, offline chip and cache. |
+| plan-editor | 197 | 21725 | The 2D editor and the 3D edit overlay: tools, gestures, selection, inspector panels, annotations. |
+| plans | 111 | 14762 | Plan document model, geometry, levels, rooms, walls, openings, starter plan, saved plans and their versions. |
+| polyhaven | 38 | 4980 | Poly Haven: HDRI, materials and models. |
+| presence | 13 | 1520 | People as avatars on the plan. |
+| replay | 24 | 2175 | History replay and the timeline. |
+| routines | 32 | 2770 | The routine finder: habits found in history and their recipes. |
+| scene3d | 90 | 9935 | The react-three-fiber scene: meshes, camera, lighting, post effects, roofs, walls, shells. |
+| scenes | 28 | 2632 | Scenes and the scene editor. |
+| sharing | 13 | 1412 | Sharing plans and packs: export, import, preview. |
+| shell | 95 | 11193 | Composition components where features meet (src/app/_shell). |
+| site | 124 | 12052 | The surroundings: buildings, terrain, tiles, city, photo, OSM and Overture data. |
+| sky | 50 | 5783 | Real sky: sun, moon, stars, planets, ISS, sky gradient and chart. |
+| snapshots | 13 | 1422 | Snapshots, images and turntable video. |
+| standing-desk | 15 | 1044 |  |
+| thermal | 38 | 4695 |  |
+| time-machine | 46 | 2750 | The overlay layer registry, the history series and event feed, the layers panel. |
+| tools | 8 | 341 | The tool registry: the Tools sheet, mode bar pins and the command palette share one list of tools. |
+| trace | 43 | 3315 | Tracing a floor plan from an image. |
+| twin-sync | 37 | 4102 |  |
+| utilities | 17 | 2538 | Utility lines (water, power, gas) and shut-off safety. |
+| utilities-layers | 30 | 3208 | The Electrical, Water, Network and Wi-Fi overlay layers: circuits, leak drill-down, cables and signal survey. |
+| vegetation | 45 | 11101 | Plants, trees, lawns, foliage atlases and the seasons. |
+| walkthrough | 29 | 3405 | Walking through the home in first person. |
+| wall-display | 11 | 913 | Wall display, kiosk and embed shells. |
 | weather | 19 | 1685 | Forecast, wind, rain and the weather presentation. |
 
-Total: 2814 files in 56 areas.
+Total: 2948 files in 57 areas.
 <!-- STATUS:END -->
 
 ## Coverage

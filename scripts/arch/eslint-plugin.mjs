@@ -163,6 +163,8 @@ const SHARED_KERNEL = new Set([
   // presence: the answer for everybody (usePresenceView) and the one figure the occupancy layer draws (with the glide and silhouette options it adds)
   'src/features/presence/application/use-presence-view',
   'src/features/presence/presentation/presence-avatar',
+  // occupancy: the privacy mode (Counts only hides identities, so health too) read by the Health panel
+  'src/features/occupancy/application/occupancy.store',
   // occupancy: the sensor options of a presence sensor, embedded by the furniture inspector
   'src/features/occupancy/presentation/sensor-options',
   // ambient: the particle stream (draughts, rain in, radiator heat), the dust motes of a lit room and the vacuum note of a device card
@@ -239,6 +241,10 @@ const SHARED_KERNEL = new Set([
   'src/features/sharing/application/share-commands.utils',
   // calendar: the events the dashboard calendar and the HUD chip read (the wall slides, the screensaver and the mobile clock card show what is next)
   'src/features/calendar/application/calendar.store',
+  // health: whether the Health panel is open and for whom (Who is where and the live bar open it), and the person's motion activity for the marker glyph
+  'src/features/health/application/health-ui.store',
+  'src/features/health/application/use-activity-glyphs',
+  'src/features/health/presentation/activity-glyph',
   // tools: the registry every feature registers its tools in (Tools sheet, mode bar pins, command palette), and the one line a tool says after it ran
   'src/features/tools/application/tool-registry.store',
   'src/features/tools/application/tool-message.store',

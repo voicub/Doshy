@@ -16,6 +16,7 @@ export type HAState = {
     latitude?: number;
     longitude?: number;
     gps_accuracy?: number; // person.*: how far off the position may be, in metres (Map)
+    device_trackers?: string[]; // person.*: the trackers that locate the person (health sensors follow the phone: src/features/health/domain/health-discovery.utils.ts)
     temperature?: number;
     humidity?: number;
     wind_speed?: number; // km/h

@@ -50,6 +50,7 @@ URLs and replies did not change. Each route resolves a use case from the server 
 - Pure and typed, import freely: `ha-state.model` (`HAState`, `ServiceCall`, `isActive`, `isOpenState`, `domainOf`), `media-image-url.utils` (`mediaImageUrl`), `service-actions.utils` (`DEVICE_EVENT`, `CURTAIN_EVENT`, `deviceTarget`, `ServiceData`), `device-action.utils`, `entity-suggest.utils`, `media.utils`, `plex.utils`, `running.utils`, `sensors.utils`, `security-look.utils`, `room-devices.utils`, `item-frame.model` (`Fx`, `ItemFrame`, `ItemMotion`), `item-live.model` (`ItemLive`).
 - Through DI (`getInjection` from `@/core/di/container`): `IHaStatesRepository`, `IDeviceActionsService`, `ICameraSnapshotsService`, `IMediaUiService`, `IEverythingRepository`; on the server `IHaStatesGateway`.
 - Shared kernel for presentation: `presentation/device-glyph.tsx` (allowlisted in `scripts/arch/eslint-plugin.mjs`); the same icon choice on cards, markers, room rows and the mobile cards.
+- Health readings (steps, heart rate, sleep ... found by name, see [health.md](health.md)): `stateText` in `domain/entity-suggest.utils.ts` and the palette rows of `application/devices-commands.utils.ts` print "health data" instead of their value (`isHealthEntity`), and `person.*` states carry `device_trackers` so the Health panel can follow a person's phone.
 - Composed in the shell: the media panel is laid over the mobile viewer by `src/app/_shell/mobile-viewer.tsx` (`presentation/media-host.tsx`).
 
 ## What an entity is: a light, a fan, a heater, a plug or a switch

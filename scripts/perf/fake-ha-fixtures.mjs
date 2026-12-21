@@ -101,6 +101,7 @@ const title = (s) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase(
 
 /** The value of a numeric sensor at a moment: a daily curve plus bucketed noise; energy counters only grow. */
 export function valueAt(spec, t) {
+  if (spec.fn) return spec.fn(t); // a fixture that brings its own curve (fake-ha-health.mjs)
   const k = SENSOR_KINDS[spec.kind];
   const h = u01(spec.id);
   if (k.total)

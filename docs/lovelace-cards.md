@@ -208,7 +208,7 @@ Home Assistant's card dialog shows a live preview next to it. The code editor (Y
 
 ## The catalogue
 
-Thirty cards in nine families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
+Thirty-one cards in ten families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
 
 **Charts and statistics** ([charts](lovelace-cards-charts.md), [shapes](lovelace-cards-shapes.md), [gauges](lovelace-cards-gauges.md), [grids](lovelace-cards-grids.md))
 
@@ -254,6 +254,12 @@ Thirty cards in nine families. Every card has the shared model above (elements, 
 | `doshy-hero` | Greeting header with status chips |
 | `doshy-sensors` | Stat wall of sensor tiles with sparklines |
 | `doshy-floorplan` | A floor plan from a plan you paste into the config, with live devices (needs no Doshy server) |
+
+**Health** ([health](lovelace-cards-health.md))
+
+| Card | What it is |
+|---|---|
+| `doshy-health` | Activity rings, steps, heart rate, sleep and 7 or 30 day trends of the people in your home, found by itself from the health sensors of the Companion app, Health Auto Export or any integration; values can be hidden until tapped. For information only |
 
 ### doshy-button
 
