@@ -71,7 +71,7 @@ test('every stub config validates against its own spec and an empty config does 
   // one live entity of every domain a card may pick for its stub
   const hass = {
     states: Object.fromEntries([
-      e('light.a'), e('switch.a'), e('fan.a'), e('input_boolean.a'), e('climate.a', 'heat'), e('media_player.a', 'playing'), e('weather.a', 'sunny'), e('cover.a', 'open'), e('person.a', 'home'),
+      e('light.a'), e('switch.a'), e('fan.a'), e('input_boolean.a'), e('climate.a', 'heat'), e('humidifier.a'), e('media_player.a', 'playing'), e('weather.a', 'sunny'), e('cover.a', 'open'), e('person.a', 'home'),
       e('scene.a', 'scening'), e('script.a', 'off'), e('binary_sensor.a'), e('lock.a', 'locked'), e('sensor.a', '1', { unit_of_measurement: 'W', device_class: 'power' }),
       e('sensor.b', '2', { unit_of_measurement: 'kWh', device_class: 'energy' }), e('sensor.t', '20', { unit_of_measurement: '°C', device_class: 'temperature' }),
     ]),

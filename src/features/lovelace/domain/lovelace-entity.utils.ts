@@ -151,12 +151,14 @@ const HVAC_COLOR: Record<string, string> = {
   fan: '#9bb0c8',
 };
 
-/** The colour an entity shines in: a light its real colour, a climate its heating or cooling hue, the rest null (the card's accent). */
+/** The colour an entity shines in: a light its real colour, a climate its heating or cooling hue, a drying dehumidifier teal, the rest null (the card's accent). */
 export function stateColor(st?: HassEntity): string | null {
   if (!st) return null;
   const domain = domainOf(st.entity_id);
   if (domain === 'light') return st.state === 'on' ? rgbCss(lightColor(st)) : null;
   if (domain === 'climate') return HVAC_COLOR[attrText(st, 'hvac_action') ?? ''] ?? null;
+  if (domain === 'humidifier')
+    return attrText(st, 'action') === 'drying' ? HVAC_COLOR.drying : null;
   return null;
 }
 

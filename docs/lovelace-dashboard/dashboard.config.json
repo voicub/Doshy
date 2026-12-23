@@ -1,8 +1,21 @@
 {
   "title": "Home",
+  "dashboardPath": "doshy-home",
+  "cards3d": true,
+  "planRooms": {
+    "living_room": "Living & kitchen",
+    "kitchen": "Living & kitchen",
+    "hall": "Hall",
+    "office": "Office",
+    "bedroom": "Bedroom",
+    "bathroom": "Bathroom",
+    "patio": "Patio",
+    "balcony": "Patio"
+  },
   "roles": {
     "switch.bathroom_switch_left": "fan",
     "switch.bathroom_switch_right": "light",
+    "switch.bathroom_washing_machine_switch": "protected",
     "switch.house_power": "protected",
     "switch.house_thermostat": "protected"
   },
@@ -13,7 +26,6 @@
   "hide": [
     "light.touchkio_dashboard_display",
     "switch.touchkio_dashboard_keyboard",
-    "switch.office_dehumidifier",
     "sensor.bathroom_washing_machine_switch_power",
     "sensor.bathroom_washing_machine_switch_energy",
     "alarm_control_panel.dream_machine_professional_alarm_manager",
@@ -22,7 +34,9 @@
     "script.start_follow_up_listening",
     "script.read_calendar_event"
   ],
-  "assign": {},
+  "assign": {
+    "light.rack_light": "homelab"
+  },
   "areas": {
     "order": [
       "living_room",
@@ -32,10 +46,11 @@
       "bedroom",
       "bathroom",
       "patio",
-      "balcony"
-    ],
-    "skip": [
+      "balcony",
       "homelab"
-    ]
+    ],
+    "skip": [],
+    "merge": {},
+    "names": {}
   }
 }

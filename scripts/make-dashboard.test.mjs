@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildDashboard } from './dashboard/build.mjs';
 import { inferEntity } from './dashboard/infer.mjs';
+import { byRoom, deviceName, labelled } from './dashboard/names.mjs';
 import { buildHome, entriesFromIds, entriesFromStates } from './dashboard/model.mjs';
 import { emit } from './dashboard/yaml-emit.mjs';
 import { parse } from './dashboard/yaml-parse.mjs';
@@ -213,9 +214,9 @@ test('render writes the header and the same dashboard the builder made', () => {
 });
 
 test('the command line takes flags and values and refuses the rest', () => {
-  assert.deepEqual(parseArgs(['--url', 'http://localhost:3001', '--with-3d', '--out', 'x.yaml']), {
+  assert.deepEqual(parseArgs(['--url', 'http://localhost:3001', '--no-3d', '--out', 'x.yaml']), {
     url: 'http://localhost:3001',
-    'with-3d': true,
+    'no-3d': true,
     out: 'x.yaml',
   });
   assert.throws(() => parseArgs(['--url']), /needs a value/);
@@ -228,4 +229,108 @@ test('the committed home.json is the dashboard config of home.yaml, exactly what
   assert.deepEqual(fromJson, fromYaml);
   assert.ok(Array.isArray(fromJson.views) && fromJson.views.length >= 6);
   assert.deepEqual(Object.keys(fromJson).sort(), ['title', 'views']);
+});
+
+const PLAN = { living_room: 'Living & kitchen', kitchen: 'Living & kitchen', bedroom: 'Bedroom' };
+const roomHome = (extra = {}) => buildHome(entries, { ...OPTS, planRooms: PLAN, ...extra });
+const cardsIn = (view) => view.sections.flatMap((s) => s.cards);
+const framesIn = (view) => cardsIn(view).filter((c) => c.type === 'custom:doshy-card');
+
+test('the views are Home, one per room by the slug of its area, then Energy, People, Maintenance and the Kiosk', () => {
+  const h = roomHome();
+  const paths = buildDashboard(h, {}).views.map((v) => v.path);
+  assert.equal(paths[0], 'home');
+  assert.deepEqual(paths.slice(1, 1 + h.areas.length), [
+    'bathroom',
+    'bedroom',
+    'garden',
+    'kitchen',
+    'living-room',
+  ]);
+  assert.equal(paths.at(-1), 'kiosk');
+  assert.ok(['energy', 'maintenance'].every((p) => paths.includes(p)));
+});
+
+test('a room never takes the path of a house view, and an area can be merged into another and renamed', () => {
+  const areas = [...fixture.areas, { id: 'energy', name: 'Energy room' }];
+  const withEnergy = buildHome([...entries, ...entriesFromIds(['light.energy_lamp'])], { areas });
+  assert.equal(withEnergy.areas.find((a) => a.id === 'energy').path, 'energy-room');
+  const merged = roomHome({
+    mergeAreas: { kitchen: 'living_room' },
+    areaNames: { living_room: 'Living & kitchen' },
+  });
+  assert.ok(!merged.areas.some((a) => a.id === 'kitchen'));
+  const living = merged.areas.find((a) => a.id === 'living_room');
+  assert.equal(living.name, 'Living & kitchen');
+  assert.ok(merged.room(living).lights.includes('light.kitchen_counter'));
+});
+
+test('3D cards: one for the house, one per room that has a room in the plan, none when switched off', () => {
+  const on = buildDashboard(roomHome(), { cards3d: true });
+  const byPath = Object.fromEntries(on.views.map((v) => [v.path, framesIn(v).map((f) => f.view)]));
+  assert.deepEqual(byPath.home, ['3d']);
+  assert.deepEqual(byPath['living-room'], ['room:Living & kitchen']);
+  assert.deepEqual(byPath.kitchen, ['room:Living & kitchen']);
+  assert.deepEqual(byPath.bedroom, ['room:Bedroom']);
+  assert.deepEqual(
+    byPath.garden,
+    [],
+    'no room of the plan, no 3D card (the card would show the whole house)',
+  );
+  assert.deepEqual(byPath.kiosk, ['3d']);
+  assert.ok(
+    on.views.every((v) => framesIn(v).length <= 1),
+    'never more than one iframe in a view',
+  );
+  const frame = framesIn(on.views[0])[0];
+  assert.deepEqual([frame.interactive, frame.lazy, frame.height], [true, 'phone', '4/3']);
+  assert.equal(framesIn(on.views.at(-1))[0].lazy, false, 'the wall screen shows the house at once');
+  assert.ok(buildDashboard(roomHome(), {}).views.every((v) => framesIn(v).length === 0));
+});
+
+test('every room button and every way home opens a view of the dashboard', () => {
+  const dashboard = buildDashboard(roomHome(), { dashboardPath: 'my-home' });
+  const paths = new Set(dashboard.views.map((v) => v.path));
+  const nav = [];
+  JSON.stringify(dashboard, (k, v) => (k === 'navigation_path' ? (nav.push(v), v) : v));
+  assert.ok(nav.length > 10);
+  assert.ok(nav.every((p) => /^\/my-home\//.test(p) && paths.has(p.split('/')[2])));
+  const room = dashboard.views.find((v) => v.path === 'bedroom');
+  assert.ok(JSON.stringify(room).includes('/my-home/home'), 'a room has its way home');
+});
+
+test('a room holds what its area holds: the dehumidifier ring with its sensors, the fan, the leak, the readings', () => {
+  const h = roomHome();
+  const bedroom = buildDashboard(h, {}).views.find((v) => v.path === 'bedroom');
+  const ring = cardsIn(bedroom).find((c) => c.type === 'custom:doshy-humidifier');
+  assert.equal(ring.entity, 'humidifier.bedroom');
+  assert.equal(ring.humidity_sensor, 'sensor.bedroom_humidity');
+  const bath = buildDashboard(h, {}).views.find((v) => v.path === 'bathroom');
+  const text = JSON.stringify(bath);
+  for (const id of ['switch.bathroom_fan', 'switch.bathroom_light', 'binary_sensor.bathroom_leak'])
+    assert.ok(text.includes(id), id);
+  assert.ok(!JSON.stringify(bedroom).includes('switch.bathroom'), 'nothing of another room');
+});
+
+test('Maintenance names the room of every item and groups by room; the Home buttons read the live states', () => {
+  const h = roomHome();
+  assert.equal(labelled(h, 'binary_sensor.bathroom_leak'), 'Bathroom: Leak');
+  assert.equal(labelled(h, 'sensor.house_power'), 'House power');
+  assert.equal(deviceName('Washer Current Power'), 'Washer');
+  const groups = byRoom(h, [
+    'sensor.house_power',
+    'light.bedroom_bed',
+    'binary_sensor.bathroom_leak',
+  ]);
+  assert.deepEqual(
+    groups.map((g) => g.room),
+    ['Bathroom', 'Bedroom', null],
+  );
+  const home = buildDashboard(h, {}).views[0];
+  const tiles = cardsIn(home).find(
+    (c) => c.type === 'custom:doshy-quick' && c.items?.[0]?.tap_action,
+  );
+  const bedroomTile = tiles.items.find((i) => i.name === 'Bedroom');
+  assert.match(bedroomTile.state, /states\('sensor\.bedroom_temperature'\)/);
+  assert.match(bedroomTile.state, /is_state\('light\.bedroom_bed', 'on'\) \+ 0/);
 });

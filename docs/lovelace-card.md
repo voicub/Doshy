@@ -50,6 +50,7 @@ If the card does not appear in the picker, the integration is not loaded (Settin
 | `interactive` | `false` | `false`: view-only. Taps do nothing and touching the card scrolls the dashboard as usual. `true`: taps switch devices as in Doshy, and you can turn and zoom the house; on a touch screen the page no longer scrolls while your finger is on the card. |
 | `theme` | `auto` | `auto` follows Home Assistant's dark or light theme and is checked again whenever it changes (the frame reloads then); `dark` or `light` forces one. Doshy's 3D scene is dark either way, so this changes nothing visible yet. |
 | `title` | none | A heading above the scene. |
+| `lazy` | `false` | `false`: the frame loads at once. `true`: the card first shows its name and a **Show 3D** button, and asks for nothing and loads nothing until it is tapped. `phone`: that button only on a narrow screen (under 600 pixels wide), the frame at once on a tablet or a desktop. A 3D scene is heavy, and an interactive one keeps the page from scrolling under your finger, so a phone should not load one that nobody asked for. Written in YAML (the visual editor keeps it but does not show it). The [room dashboard](lovelace-dashboard.md) sets `phone` on every 3D card. |
 
 A wrong value (a plan with spaces, a view that is not `3d`, `overview` or `room:...`) shows a message in the card that says which setting to fix.
 

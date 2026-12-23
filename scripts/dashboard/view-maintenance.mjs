@@ -1,12 +1,29 @@
-// The maintenance view: updates, low batteries, leaks and the washing machine, automations, to-do lists and a short list of notices.
+// The Maintenance view: what needs care in the whole house. Every item says which room it is in ("Bathroom: Flood battery") and a list is grouped by room: rooms in the order of the
+// tab bar, then what has no room. Updates, low batteries, leaks and appliances, automations, to-do lists and a short list of notices.
 import { SCREEN, rows, top } from './cards.mjs';
+import { byRoom, deviceName, labelled } from './names.mjs';
 import { viewOf } from './view-shell.mjs';
 
 const WASHER = /washing_machine/;
 const MAX_UPDATES = 100;
-const MAX_AUTOMATIONS = 20;
+const MAX_AUTOMATIONS = 30;
 const MAX_TODOS = 2;
 const LOW_BATTERY = 30;
+const NO_ROOM = 'No room';
+const HOUSE = 'House';
+
+/** Rows of ids grouped by room, each named with its room in front: what an `entity-filter` takes (it cannot show group headings). */
+const labelledRows = (home, ids) =>
+  byRoom(home, ids).flatMap((g) =>
+    g.ids.map((entity) => ({ entity, name: labelled(home, entity, HOUSE) })),
+  );
+
+/** Rows of an `entities` card: a heading per room, then its entities. */
+const groupedRows = (home, ids) =>
+  byRoom(home, ids).flatMap((g) => [
+    { type: 'section', label: g.room ?? NO_ROOM },
+    ...rows(g.ids, home.names),
+  ]);
 
 function updates(home, { ha, section }) {
   if (!home.updates.length) return null;
@@ -14,7 +31,7 @@ function updates(home, { ha, section }) {
     ha(
       'entity-filter',
       {
-        entities: top(home.updates, MAX_UPDATES),
+        entities: labelledRows(home, top(home.updates, MAX_UPDATES)),
         state_filter: ['on'],
         card: { type: 'entities', title: 'Updates available' },
         show_empty: true,
@@ -30,7 +47,7 @@ function batteries(home, { doshy, ha, section }) {
     ha(
       'entity-filter',
       {
-        entities: home.batteries,
+        entities: labelledRows(home, home.batteries),
         state_filter: [{ operator: '<', value: LOW_BATTERY }],
         card: { type: 'entities', title: 'Low batteries' },
         show_empty: true,
@@ -40,7 +57,10 @@ function batteries(home, { doshy, ha, section }) {
     doshy(
       'bar',
       {
-        entities: rows(home.batteries),
+        entities: home.batteries.map((entity) => ({
+          entity,
+          name: deviceName(labelled(home, entity, HOUSE)),
+        })),
         mode: 'ranking',
         sort: 'asc',
         top: 10,
@@ -60,8 +80,10 @@ function appliances(home, { ha, section }) {
   ].filter((id) => WASHER.test(id));
   if (!home.leaks.length && !washer.length) return null;
   return section('Leaks and appliances', 'mdi:washing-machine', [
-    ...home.leaks.map((entity) => ha('tile', { entity }, { cols: 6 })),
-    washer.length ? ha('entities', { entities: washer }, { cols: 12 }) : null,
+    ...home.leaks.map((entity) =>
+      ha('tile', { entity, name: labelled(home, entity, HOUSE) }, { cols: 6 }),
+    ),
+    washer.length ? ha('entities', { entities: groupedRows(home, washer) }, { cols: 12 }) : null,
   ]);
 }
 
@@ -80,7 +102,10 @@ export function maintenanceView(home, c) {
       ? section('Automations', 'mdi:robot-outline', [
           ha(
             'entities',
-            { title: 'Automations', entities: top(home.automations, MAX_AUTOMATIONS) },
+            {
+              title: 'Automations',
+              entities: groupedRows(home, top(home.automations, MAX_AUTOMATIONS)),
+            },
             { cols: 12 },
           ),
         ])

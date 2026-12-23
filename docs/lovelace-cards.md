@@ -212,7 +212,7 @@ Home Assistant's card dialog shows a live preview next to it. The code editor (Y
 
 ## The catalogue
 
-Thirty-one cards in ten families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
+Thirty-two cards in ten families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
 
 **Charts and statistics** ([charts](lovelace-cards-charts.md), [shapes](lovelace-cards-shapes.md), [gauges](lovelace-cards-gauges.md), [grids](lovelace-cards-grids.md))
 
@@ -239,13 +239,14 @@ Thirty-one cards in ten families. Every card has the shared model above (element
 | `doshy-energy-bars` | Day, week, month and year consumption and production bars, self-sufficiency rings, cost and CO2 |
 | `doshy-energy-sankey` | Sankey of grid, solar, battery, home and devices over a period or live |
 
-**Home** ([lights, climate, room, scenes](lovelace-cards-home.md), [media, weather, people, covers](lovelace-cards-media.md), [quick, ticker, clock, hero, sensors, floorplan](lovelace-cards-misc.md))
+**Home** ([lights, climate, room, scenes](lovelace-cards-home.md), [humidifier](lovelace-cards-humidifier.md), [media, weather, people, covers](lovelace-cards-media.md), [quick, ticker, clock, hero, sensors, floorplan](lovelace-cards-misc.md))
 
 | Card | What it is |
 |---|---|
 | `doshy-button` | The generic button for any entity (documented below) |
 | `doshy-lights` | Glowing orbs in the lights' real colour: tap, drag to dim, hold, colour picker |
 | `doshy-climate` | Thermostat ring with drag, steps, modes, presets, humidity and a heat and cool range |
+| `doshy-humidifier` | Dehumidifier or humidifier like a thermostat: ring you drag to the target humidity, reading needle, comfort band, power, modes, plug chips; compact, stat and tiles layouts |
 | `doshy-room` | One room from a Home Assistant area: chips, light orbs, scenes, tiles |
 | `doshy-scenes` | Scene and script posters: carousel, grid, list, chips |
 | `doshy-media` | Now playing with blurred art, live progress, seek, volume, sources |
@@ -312,7 +313,7 @@ The cards are used on iPhones (the Home Assistant app is a WKWebView: the Safari
 
 **Touch behaviour.** What every card does, and what to keep when you change one:
 
-- A page swipe that starts on a card scrolls the page. Cards, tiles and buttons use `touch-action: manipulation` (no 300 ms wait, no double tap zoom) or `pan-y`; `none` is only on the part a finger really drags: a drag handle (`data-drag`), the thermostat ring, the colour wheel, a zoomed floor plan. Drag handles that move one axis say so (`pan-x` for a vertical drag, `pan-y` for a horizontal one) and the page scrolls on the other axis. The thermostat's middle (the numbers) scrolls the page; only its ring, a donut shaped overlay, drags.
+- A page swipe that starts on a card scrolls the page. Cards, tiles and buttons use `touch-action: manipulation` (no 300 ms wait, no double tap zoom) or `pan-y`; `none` is only on the part a finger really drags: a drag handle (`data-drag`), the thermostat and humidity rings, the colour wheel, a zoomed floor plan. Drag handles that move one axis say so (`pan-x` for a vertical drag, `pan-y` for a horizontal one) and the page scrolls on the other axis. The thermostat's middle (the numbers) scrolls the page; only its ring, a donut shaped overlay, drags.
 - A drag ends cleanly on `pointercancel` (the browser took the touch to scroll): no half set value, no stuck "dragging" look. A swipe across a slider's axis never changes it.
 - A long press (a hold action) shows no iOS callout, selects no text and opens no context menu (`-webkit-touch-callout: none`, `user-select: none` on every tile and button), and the grey tap flash is off.
 - `:hover` rules apply only where the device really hovers: the kit wraps every `:hover` selector of a card's stylesheet in `@media (hover: hover)` (`css-hover.utils.ts`), so a hover colour does not stay painted after a tap. Write plain `:hover` in card CSS. Focus rings are `:focus-visible` only.

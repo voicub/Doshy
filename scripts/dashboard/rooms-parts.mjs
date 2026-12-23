@@ -79,3 +79,69 @@ export function washerCards({ doshy }, home, ids) {
       ),
   ];
 }
+
+/** `{{ a + b }}` counting how many of these entities are in this state (`+ 0` makes a lone boolean a number). */
+const countIn = (ids, state) =>
+  `{{ ${ids.map((id) => `is_state('${id}', '${state}')`).join(' + ')} + 0 }}`;
+
+/** The line under a room's name on a tile: temperature, humidity, lights on, contacts open: a template read from the live states, each part only when the room has it. `sep` joins the parts. */
+export function roomSummary(home, area, sep = ' · ') {
+  const r = home.room(area);
+  return [
+    r.temperature && `{{ states('${r.temperature}') | round(1) }}°`,
+    r.humidity && `{{ states('${r.humidity}') | round(0) }}%`,
+    r.lights.length && `${countIn(r.lights, 'on')} on`,
+    r.doors.length && `${countIn(r.doors, 'on')} open`,
+  ]
+    .filter(Boolean)
+    .join(sep);
+}
+
+/** One button per room that opens the room's view: the room buttons of the Home and Kiosk views. `show`: a screen query the card is shown under; `compact` joins the readings with a space (a phone's half width tile). */
+export const roomButtons = ({ doshy, go }, home, { columns = 2, show, compact = false }) =>
+  doshy(
+    'quick',
+    {
+      items: home.areas.map((area) => {
+        const state = roomSummary(home, area, compact ? ' ' : ' · ');
+        return {
+          name: area.name,
+          icon: roomIcon(area),
+          ...(state ? { state } : {}),
+          tap_action: go(area.path),
+        };
+      }),
+      layout: 'grid',
+      columns,
+    },
+    { cols: 12, ...(show ? { show } : {}) },
+  );
+
+/**
+ * The dehumidifier or humidifier of a room as the thermostat-like ring, with the sensors of the same device (power, energy, temperature, connected) and the room's own humidity
+ * sensor as companions; each only when it exists.
+ */
+export function humidifierCard({ doshy }, home, id, room) {
+  const rel = home.related(id);
+  const pick = (test) => rel.find(test)?.id;
+  const sensor = (cls) => pick((e) => e.domain === 'sensor' && e.device_class === cls);
+  const companions = {
+    power: sensor('power'),
+    energy: sensor('energy'),
+    temperature: sensor('temperature'),
+    connected: pick((e) => e.domain === 'binary_sensor' && /connected/.test(e.object)),
+    plug: pick((e) => e.id === `switch.${id.split('.')[1]}`),
+    humidity_sensor: room.humidity,
+  };
+  const dry = home.entry(id)?.device_class === 'dehumidifier';
+  return doshy(
+    'humidifier',
+    {
+      entity: id,
+      variant: 'ring',
+      name: dry ? 'Dehumidifier' : 'Humidifier',
+      ...Object.fromEntries(Object.entries(companions).filter(([, v]) => v)),
+    },
+    { cols: 12 },
+  );
+}

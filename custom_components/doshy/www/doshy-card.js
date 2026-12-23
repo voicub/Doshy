@@ -1,7 +1,7 @@
 // doshy-card: the Doshy 3D home, or one of its mobile dashboards, as a Lovelace card. Plain JavaScript, no build step. The Doshy integration serves this file and
 // adds it to every dashboard, so a card only needs `type: custom:doshy-card` (docs/lovelace-card.md).
 import { detailLine, findAddress, PAUSES_MS, sessionProblem, staleHint } from "./doshy-address.js";
-import { buildEmbedUrl, ingressProblem, mixedContent, normalizeHeight } from "./doshy-card-url.js";
+import { buildEmbedUrl, ingressProblem, mixedContent, normalizeHeight, waitsForTap } from "./doshy-card-url.js";
 import { doshyIngress } from "./doshy-ingress.js"; // also what makes Home Assistant load the ingress session keeper on every page (this file is added to every page)
 
 const CARD_VERSION = new URL(import.meta.url).searchParams.get("v") ?? ""; // the integration adds this file as `doshy-card.js?v=<version>`
@@ -28,7 +28,9 @@ const STYLE = `
   .note code { word-break: break-all; }
   .note.status { color: var(--secondary-text-color); }
   .note .detail { display: block; font-size: 12px; opacity: .8; user-select: all; }
-  .note button { align-self: flex-start; font: inherit; cursor: pointer; color: var(--primary-color); background: none; border: 1px solid var(--primary-color); border-radius: 6px; padding: 4px 12px; }
+  .note button, .poster button { align-self: flex-start; font: inherit; cursor: pointer; color: var(--primary-color); background: none; border: 1px solid var(--primary-color); border-radius: 6px; padding: 4px 12px; }
+  .poster { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; color: var(--primary-text-color); font-size: 14px; }
+  .poster button { align-self: center; min-height: 44px; min-width: 44px; }
 `;
 
 /** The text of a frame's page when it can be read (the same origin), else "". */
@@ -57,6 +59,7 @@ class DoshyCard extends HTMLElement {
     if (!config || typeof config !== "object") throw new Error("The card needs settings (or just type: custom:doshy-card).");
     this._config = config;
     this._key = undefined;
+    this._opened = false;
     this._ingressFailed = false;
     this._sessionNote = undefined;
     this._update();
@@ -94,6 +97,9 @@ class DoshyCard extends HTMLElement {
   /** Work out what to show from the settings, the integration's answer and the theme; touch the page only when that changed. */
   _update() {
     if (!this._config || !this._hass || !this.isConnected) return;
+    // `lazy`: a "Show 3D" button first, the frame only after a tap (nothing is asked or loaded before it)
+    if (!this._opened && waitsForTap(this._config, window.matchMedia("(max-width: 599px)").matches)) return this._present("lazy", () => this._renderLazy());
+    this._opened = true;
     const own = Boolean(this._config.url);
     if (!own && this._answer === undefined) {
       this._findAddress();
@@ -193,6 +199,31 @@ class DoshyCard extends HTMLElement {
     root.replaceChildren(style, card);
     fill?.(frame);
     return frame;
+  }
+
+  /** The card of a `lazy` card that has not been opened: its name and a button, no frame (a 3D scene is heavy, and an interactive one takes the touch away from the page's scrolling). */
+  _renderLazy() {
+    const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
+    const card = document.createElement("ha-card");
+    if (this._config.title) card.setAttribute("header", String(this._config.title));
+    const poster = document.createElement("div");
+    poster.className = "poster";
+    const room = /^room:\s*(.+)$/i.exec(String(this._config.view ?? ""))?.[1];
+    const label = document.createElement("span");
+    label.textContent = room ? `3D view of ${room}` : "Your home in 3D";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Show 3D";
+    button.addEventListener("click", () => {
+      this._opened = true;
+      this._key = undefined;
+      this._update();
+    });
+    poster.append(label, button);
+    card.append(poster);
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    root.replaceChildren(style, card);
   }
 
   /** Before the integration has answered: an empty box with the loading sweep. */

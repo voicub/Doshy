@@ -43,7 +43,7 @@ const ICON_PLUS =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
 /** class and style of an SVG shape: the element's line style, its animation. */
-function svgAt(
+export function svgAt(
   ctx: CardContext,
   element: string,
   classes: string,

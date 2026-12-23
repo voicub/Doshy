@@ -72,6 +72,41 @@ const BUILT_IN = new Set([
   'conditional',
 ]);
 const IFRAME_CARD = 'custom:doshy-card'; // the 3D home card: plain JavaScript, no spec
+const IFRAME_KEYS: Record<string, true> = {
+  view: true,
+  height: true,
+  interactive: true,
+  lazy: true,
+  plan: true,
+  theme: true,
+  title: true,
+  kiosk: true,
+  url: true,
+  dashboard: true,
+};
+
+/** The iframe card must ask for the 3D house or one room, in a shape that follows its width, that takes taps and waits for a tap on a phone. */
+function iframeProblems(card: Rec): string[] {
+  const out: string[] = [];
+  if (!/^(?:3d|room:\S.*)$/.test(String(card.view))) out.push('view must be 3d or room:<name>');
+  if (!/^\d+\/\d+$/.test(String(card.height))) out.push('height must be a ratio such as 4/3');
+  if (card.interactive !== true) out.push('the 3D card is interactive');
+  if (card.lazy !== 'phone' && card.lazy !== false)
+    out.push('the 3D card waits for a tap on a phone (lazy: phone), or is a wall screen (false)');
+  for (const k of Object.keys(card))
+    if (k !== 'type' && !COMMON_KEYS.has(k) && !IFRAME_KEYS[k])
+      out.push(`"${k}" is not an option of the 3D card`);
+  return out;
+}
+
+function navigationPaths(node: unknown, out: string[] = []): string[] {
+  if (Array.isArray(node)) node.forEach((n) => navigationPaths(n, out));
+  else if (isRec(node)) {
+    if (typeof node.navigation_path === 'string') out.push(node.navigation_path);
+    Object.values(node).forEach((v) => navigationPaths(v, out));
+  }
+  return out;
+}
 const COMMON_KEYS = new Set(['type', 'grid_options', 'layout_options', 'visibility', 'card_mod']);
 const CONDITIONS = new Set(['screen', 'state', 'numeric_state', 'user', 'and', 'or', 'not']);
 const GRID_KEYS = new Set([
@@ -153,6 +188,16 @@ function problemsOf(dashboard: Rec, known: ReadonlySet<string>): string[] {
       if (!Array.isArray(s.cards) || !s.cards.length) out.push(`${w}: an empty section`);
     }
   });
+  // one iframe per view, never more: the 3D scene is the heaviest thing a dashboard can hold
+  for (const v of views as Rec[]) {
+    const frames = ((v.sections as Rec[]) ?? []).flatMap((s) =>
+      ((s.cards as Rec[]) ?? []).filter((c) => c.type === IFRAME_CARD),
+    );
+    if (frames.length > 1) out.push(`view ${String(v.title)} has ${frames.length} 3D cards`);
+  }
+  for (const p of navigationPaths(dashboard))
+    if (!/^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(p) || !paths.has(p.split('/')[2]))
+      out.push(`navigation_path ${p} is not a view of this dashboard`);
   for (const card of cardsOf(dashboard)) {
     const type = String(card.type);
     const w = `${type}${typeof card.heading === 'string' ? ` "${card.heading}"` : ''}`;
@@ -182,6 +227,7 @@ function problemsOf(dashboard: Rec, known: ReadonlySet<string>): string[] {
             out.push(`${w}: "${k}" is not an option of ${type}`);
       }
     } else if (type !== IFRAME_CARD && !BUILT_IN.has(type)) out.push(`${w}: unknown card type`);
+    if (type === IFRAME_CARD) out.push(...iframeProblems(card).map((m) => `${w}: ${m}`));
     if (card.grid_options !== undefined) {
       const g = card.grid_options;
       if (
@@ -219,15 +265,70 @@ describe('the committed dashboard', () => {
     expect((dashboard.views as Rec[])[0]?.type).toBe('sections');
   });
 
-  test('every view is there and the first is Home', async () => {
+  const committed = async (): Promise<Rec> => {
     const { parse } = await load<{ parse: (s: string) => Rec }>('scripts/dashboard/yaml-parse.mjs');
-    const views = (
-      parse(readFileSync(join(root, 'docs/lovelace-dashboard/home.yaml'), 'utf8')).views as Rec[]
-    ).map((v) => v.path);
-    expect(views[0]).toBe('home');
-    expect(views).toEqual(
-      expect.arrayContaining(['rooms', 'climate', 'security', 'maintenance', 'kiosk']),
+    return parse(readFileSync(join(root, 'docs/lovelace-dashboard/home.yaml'), 'utf8'));
+  };
+  const config = readJson('docs/lovelace-dashboard/dashboard.config.json') as {
+    planRooms: Record<string, string>;
+    areas: { order: string[] };
+  };
+  const framesOf = (view: Rec): Rec[] =>
+    ((view.sections as Rec[]) ?? []).flatMap((s) =>
+      ((s.cards as Rec[]) ?? []).filter((c) => c.type === IFRAME_CARD),
     );
+
+  test('the tab bar is Home, the rooms in the order of the config, then Energy, People, Maintenance, Kiosk', async () => {
+    const paths = ((await committed()).views as Rec[]).map((v) => String(v.path));
+    expect(paths[0]).toBe('home');
+    expect(paths.slice(-4)).toEqual(['energy', 'people', 'maintenance', 'kiosk']);
+    const rooms = paths.slice(1, -4);
+    const order = config.areas.order.map((id) => id.replaceAll('_', '-'));
+    expect(rooms.length).toBeGreaterThanOrEqual(6);
+    expect(rooms).toEqual(order.filter((p) => rooms.includes(p)));
+  });
+
+  test('every room view has one 3D card of its plan room, and Home and the Kiosk one 3D card of the house', async () => {
+    const views = (await committed()).views as Rec[];
+    for (const v of views.slice(1, -4)) {
+      const frames = framesOf(v);
+      const area = String(v.path).replaceAll('-', '_');
+      const plan = config.planRooms[area];
+      expect(
+        frames.map((f) => f.view),
+        `${String(v.path)}`,
+      ).toEqual(plan ? [`room:${plan}`] : []);
+    }
+    expect(framesOf(views[0] as Rec).map((f) => f.view)).toEqual(['3d']);
+    expect(framesOf(views.at(-1) as Rec).map((f) => f.view)).toEqual(['3d']);
+    expect(framesOf(views.at(-1) as Rec)[0]?.lazy).toBe(false);
+  });
+
+  test('every room has its way home and every room button of Home and the Kiosk opens a view', async () => {
+    const dashboard = await committed();
+    const views = dashboard.views as Rec[];
+    const paths = new Set(views.map((v) => String(v.path)));
+    for (const v of views.slice(1, -4)) expect(navigationPaths(v)).toContain('/doshy-home/home');
+    for (const v of [views[0], views.at(-1)] as Rec[]) {
+      const rooms = navigationPaths(v).map((p) => p.split('/')[2] ?? '');
+      expect(rooms.length).toBeGreaterThanOrEqual(6);
+      expect(rooms.every((p) => paths.has(p))).toBe(true);
+    }
+  });
+
+  test('the Office view holds the dehumidifier ring with its sensors; Maintenance names the room of every item', async () => {
+    const views = (await committed()).views as Rec[];
+    const office = views.find((v) => v.path === 'office') as Rec;
+    const ring = cardsOf({ views: [office] }).find((c) => c.type === 'custom:doshy-humidifier');
+    expect(ring?.entity).toBe('humidifier.office_dehumidifier');
+    expect(ring?.variant).toBe('ring');
+    expect(ring?.power).toBe('sensor.office_dehumidifier_power');
+    const maintenance = views.find((v) => v.path === 'maintenance') as Rec;
+    const named = cardsOf({ views: [maintenance] }).flatMap((c) =>
+      Array.isArray(c.entities) ? (c.entities as Rec[]) : [],
+    );
+    const rowNames = named.flatMap((e) => (typeof e.name === 'string' ? [e.name] : []));
+    expect(rowNames.some((n) => n.startsWith('Bathroom: '))).toBe(true);
   });
 
   test('the list of known ids holds ids only (no values, no tokens, no addresses)', () => {
@@ -247,7 +348,12 @@ describe('the generator for any home', () => {
   const known = new Set(fixture.entries.map((e) => e.id));
 
   const make = async (
-    options: { energyDashboard?: boolean; look?: string | null; entries?: Fixture['entries'] } = {},
+    options: {
+      energyDashboard?: boolean;
+      look?: string | null;
+      entries?: Fixture['entries'];
+      cards3d?: boolean;
+    } = {},
   ) => {
     const model = await load<{
       buildHome: (e: unknown[], o: Rec) => unknown;
@@ -264,12 +370,19 @@ describe('the generator for any home', () => {
       areas: fixture.areas,
       entityArea: fixture.entityArea,
       energyDashboard: options.energyDashboard,
+      planRooms: {
+        living_room: 'Living & kitchen',
+        kitchen: 'Living & kitchen',
+        bedroom: 'Bedroom',
+      },
+    });
+    const dashboard = build.buildDashboard(home, {
+      look: options.look ?? null,
+      cards3d: options.cards3d,
     });
     // comment keys ("# ...") are text for the YAML file, not settings
     return JSON.parse(
-      JSON.stringify(build.buildDashboard(home, { look: options.look ?? null }), (k, v) =>
-        k.startsWith('# ') ? undefined : v,
-      ),
+      JSON.stringify(dashboard, (k, v) => (k.startsWith('# ') ? undefined : v)),
     ) as Rec;
   };
 
@@ -277,6 +390,7 @@ describe('the generator for any home', () => {
     ['without the Energy dashboard', {}],
     ['with the Energy dashboard', { energyDashboard: true }],
     ['with a Look on every card', { look: 'aurora' }],
+    ['with the 3D cards', { cards3d: true }],
   ])('a made up home %s makes a dashboard every card validator accepts', async (_name, options) => {
     expect(problemsOf(await make(options), known)).toEqual([]);
   });

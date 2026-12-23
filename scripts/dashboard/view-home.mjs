@@ -1,16 +1,8 @@
-// The Home view: greeting, weather, scenes and six quick actions, the thermostat, power now, the lights, alerts. One idea per section; a phone gets the compact version
-// of what a desktop gets in full (the flow diagram and the full weather swap for a stat and a compact weather under 600 px).
-import { SCREEN, rows, switchIcon, top } from './cards.mjs';
-
-const BADGE = { type: 'entity', show_name: false, show_state: true, show_icon: true };
-
-/** "Washing Machine Current Power" becomes "Washing Machine": a node label has room for about 16 characters, so whole words are kept while they fit. */
-export function shortName(name) {
-  const words = name.replace(/\s+(current\s+)?(power|energy)$/i, '').split(/\s+/);
-  let out = words[0];
-  for (const w of words.slice(1)) if (`${out} ${w}`.length <= 16) out += ` ${w}`;
-  return out;
-}
+// The Home view: the whole house. A greeting, the weather, the house in 3D, one button per room (each opens that room's view), the alarm, scenes and quick actions, the power of the
+// house, what needs attention, the people. One idea per section; a phone gets the compact version of what a desktop gets in full.
+import { SCREEN, badge, rows, switchIcon, top } from './cards.mjs';
+import { shortName } from './names.mjs';
+import { roomButtons } from './rooms-parts.mjs';
 
 /** A row with the display name from the config when it has one. */
 const named = (home, row) =>
@@ -45,21 +37,14 @@ export function quickItems(home) {
 
 function badges(home) {
   return [
-    ...home.persons.map((entity) => ({
-      ...BADGE,
-      entity,
-      show_icon: false,
-      show_entity_picture: true,
-    })),
-    ...(home.weather ? [{ ...BADGE, entity: home.weather }] : []),
-    ...(home.alarm ? [{ ...BADGE, entity: home.alarm }] : []),
-    ...top(home.leaks, 2).map((entity) => ({ ...BADGE, entity })),
+    ...home.persons.map((entity) => badge(entity, { show_icon: false, show_entity_picture: true })),
+    ...(home.weather ? [badge(home.weather)] : []),
+    ...(home.alarm ? [badge(home.alarm)] : []),
+    ...top(home.leaks, 2).map((entity) => badge(entity)),
   ];
 }
 
-export function homeView(home, c) {
-  const { doshy, ha, section } = c;
-  const power = home.energy.housePower;
+function today(home, { doshy, ha, section }) {
   const hero = doshy(
     'hero',
     {
@@ -72,161 +57,163 @@ export function homeView(home, c) {
       ...(home.meanTemp ? { temperature_entity: home.meanTemp } : {}),
       chips: ['people', 'lights', 'doors', ...(home.alarm ? ['alarm'] : []), 'temperature'],
     },
-    { cols: 12, rows: 3 },
+    { cols: 12 },
   );
-  const sections = [
-    section(
-      'Today',
-      'mdi:weather-partly-cloudy',
-      [
-        hero,
-        home.weather &&
-          ha(
-            'weather-forecast',
-            {
-              entity: home.weather,
-              show_current: true,
-              show_forecast: true,
-              forecast_type: 'daily',
-            },
-            { cols: 12, rows: 5, show: SCREEN.notPhone },
-          ),
-        home.weather &&
-          ha(
-            'weather-forecast',
-            { entity: home.weather, show_current: true, show_forecast: false },
-            { cols: 12, show: SCREEN.phone },
-          ),
-      ],
-      { span: 2 },
-    ),
-    c.opts.with3d
-      ? section(
-          'Your home in 3D',
-          'mdi:cube-outline',
-          [
-            // the iframe card: shows Doshy itself, so it needs the Doshy add-on (reached through Home Assistant, https works) or a Doshy address the browser can open (docs/lovelace-card.md)
-            c.ha(
-              'custom:doshy-card',
-              { view: '3d', height: 360, interactive: false },
-              { cols: 12, show: SCREEN.notPhone },
-            ),
-          ],
-          { span: 2, where: { show: SCREEN.notPhone } },
+  return section(
+    'Today',
+    'mdi:weather-partly-cloudy',
+    [
+      hero,
+      home.weather &&
+        ha(
+          'weather-forecast',
+          { entity: home.weather, show_current: true, show_forecast: true, forecast_type: 'daily' },
+          { cols: 12, rows: 5, show: SCREEN.notPhone },
+        ),
+      home.weather &&
+        ha(
+          'weather-forecast',
+          { entity: home.weather, show_current: true, show_forecast: false },
+          { cols: 12, show: SCREEN.phone },
+        ),
+    ],
+    { span: 2 },
+  );
+}
+
+function rooms(home, c) {
+  if (!home.areas.length) return null;
+  // two columns of buttons everywhere; on a phone the half width tile joins the readings with a space (a button holds the name, temperature, humidity, lights on and doors open)
+  return c.section(
+    'Rooms',
+    'mdi:floor-plan',
+    [
+      roomButtons(c, home, { columns: 2, show: SCREEN.notPhone }),
+      roomButtons(c, home, { columns: 2, compact: true, show: SCREEN.phone }),
+    ],
+    { span: 2 },
+  );
+}
+
+function scenes(home, { doshy, ha, section }) {
+  const cards = [
+    home.alarm &&
+      ha(
+        'alarm-panel',
+        { entity: home.alarm, states: ['arm_home', 'arm_away', 'arm_night'] },
+        { cols: 12 },
+      ),
+    home.scenes.length
+      ? doshy(
+          'scenes',
+          { entities: rows(top(home.scenes, 8)), layout: 'carousel', sort: 'recent' },
+          { cols: 12 },
         )
       : null,
-    section('Scenes and quick actions', 'mdi:palette-swatch-outline', [
-      home.scenes.length
-        ? doshy(
-            'scenes',
-            { entities: rows(top(home.scenes, 8)), layout: 'carousel', sort: 'recent' },
-            { cols: 12 },
-          )
-        : null,
-      doshy('quick', { items: quickItems(home), layout: 'grid', columns: 2 }, { cols: 12 }),
-    ]),
-    home.climates.length
-      ? section('Climate', 'mdi:thermostat', [
-          doshy(
-            'climate',
-            {
-              entity: home.climates[0],
-              ...(home.humidifiers[0] ? { humidifier: home.humidifiers[0] } : {}),
-              dial_size: 240,
-            },
-            { cols: 12, rows: 7 },
-          ),
-          home.meanTemp &&
-            doshy(
-              'stat',
-              {
-                entity: home.meanTemp,
-                name: 'Indoors',
-                layout: 'horizontal',
-                graph: 'area',
-                period: 'day',
-              },
-              { cols: 12 },
-            ),
-        ])
-      : null,
-    power
-      ? section('Energy now', 'mdi:lightning-bolt-outline', [
-          doshy(
-            'power-now',
-            { entity: power, name: 'House', sparkline: 'area', minutes: 60 },
-            { cols: 12, show: SCREEN.notPhone },
-          ),
-          doshy(
-            'stat',
-            {
-              entity: power,
-              name: 'House power',
-              layout: 'horizontal',
-              graph: 'area',
-              period: 'hour',
-            },
-            { cols: 12, show: SCREEN.phone },
-          ),
-          doshy(
-            'energy-flow',
-            {
-              layout: 'diagram',
-              home: { entity: power },
-              devices: top(home.energy.devicePowers, 3).map((entity) => ({
-                entity,
-                name: shortName(home.name(entity)),
-              })),
-              consumers_in_home: false,
-              show_stats: false,
-            },
-            { cols: 12, rows: 6, show: SCREEN.desktop },
-          ),
-        ])
-      : null,
-    home.lights.length
-      ? section('Lights', 'mdi:lightbulb-group-outline', [
-          doshy(
-            'lights',
-            {
-              entities: rows(home.lights, home.names),
-              layout: 'orbs',
-              sort: 'on_first',
-              orb_size: 56,
-            },
-            { cols: 12 },
-          ),
-        ])
-      : null,
-    section('Needs attention', 'mdi:bell-outline', [
-      doshy(
-        'ticker',
+    doshy('quick', { items: quickItems(home), layout: 'grid', columns: 2 }, { cols: 12 }),
+  ];
+  return section('Alarm, scenes and quick actions', 'mdi:palette-swatch-outline', cards);
+}
+
+/** Cameras that no room holds (the street, the garden): a still picture each, live view only on a tap. Cameras of a room are on that room's view. */
+function cameras(home, { ha, section }) {
+  const loose = home.cameras.filter((id) => !home.roomOf(id));
+  if (!loose.length) return null;
+  return section(
+    'Cameras',
+    'mdi:cctv',
+    loose.map((entity) =>
+      ha(
+        'picture-entity',
         {
-          entities: [...home.doors, ...home.leaks, ...home.batteries, ...home.persons],
-          alerts: [
-            ...home.leaks.map((entity) => ({
-              entity,
-              value: 'on',
-              message: 'Water detected: {{ name }}',
-              severity: 'critical',
-            })),
-            ...(home.alarm
-              ? [
-                  {
-                    entity: home.alarm,
-                    value: 'triggered',
-                    message: 'The alarm was triggered',
-                    severity: 'critical',
-                  },
-                ]
-              : []),
-          ],
-          mode: 'list',
-          sort: 'severity',
+          entity,
+          camera_view: 'auto',
+          show_state: false,
+          show_name: true,
+          tap_action: { action: 'more-info' },
         },
         { cols: 12 },
       ),
-    ]),
+    ),
+    { span: loose.length > 1 ? 2 : 1 },
+  );
+}
+
+function energy(home, { doshy, section }) {
+  const power = home.energy.housePower;
+  if (!power) return null;
+  return section('Energy now', 'mdi:lightning-bolt-outline', [
+    doshy(
+      'power-now',
+      { entity: power, name: 'House', sparkline: 'area', minutes: 60 },
+      { cols: 12, show: SCREEN.notPhone },
+    ),
+    doshy(
+      'stat',
+      { entity: power, name: 'House power', layout: 'horizontal', graph: 'area', period: 'hour' },
+      { cols: 12, show: SCREEN.phone },
+    ),
+    doshy(
+      'energy-flow',
+      {
+        layout: 'diagram',
+        home: { entity: power },
+        devices: top(home.energy.devicePowers, 3).map((entity) => ({
+          entity,
+          name: shortName(home.name(entity)),
+        })),
+        consumers_in_home: false,
+        show_stats: false,
+      },
+      { cols: 12, rows: 6, show: SCREEN.desktop },
+    ),
+  ]);
+}
+
+function attention(home, { doshy, section }) {
+  return section('Needs attention', 'mdi:bell-outline', [
+    doshy(
+      'ticker',
+      {
+        entities: [...home.doors, ...home.leaks, ...home.batteries, ...home.persons],
+        alerts: [
+          ...home.leaks.map((entity) => ({
+            entity,
+            value: 'on',
+            message: 'Water detected: {{ name }}',
+            severity: 'critical',
+          })),
+          ...(home.alarm
+            ? [
+                {
+                  entity: home.alarm,
+                  value: 'triggered',
+                  message: 'The alarm was triggered',
+                  severity: 'critical',
+                },
+              ]
+            : []),
+        ],
+        mode: 'list',
+        sort: 'severity',
+      },
+      { cols: 12 },
+    ),
+  ]);
+}
+
+export function homeView(home, c) {
+  const { doshy, section, view3d } = c;
+  const sections = [
+    today(home, c),
+    c.opts.cards3d
+      ? section('Your home in 3D', 'mdi:cube-outline', [view3d('3d')], { span: 2 })
+      : null,
+    rooms(home, c),
+    scenes(home, c),
+    energy(home, c),
+    attention(home, c),
+    cameras(home, c),
     home.persons.length
       ? section(
           'People',
@@ -238,9 +225,7 @@ export function homeView(home, c) {
               { cols: 12, show: SCREEN.notPhone },
             ),
           ],
-          {
-            where: { show: SCREEN.notPhone },
-          },
+          { where: { show: SCREEN.notPhone } },
         )
       : null,
   ].filter(Boolean);

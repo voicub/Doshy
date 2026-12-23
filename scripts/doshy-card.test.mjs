@@ -5,6 +5,7 @@ import {
   ingressProblem,
   mixedContent,
   normalizeHeight,
+  waitsForTap,
 } from '../custom_components/doshy/www/doshy-card-url.js';
 
 const base = { defaultUrl: 'http://doshy.local:3000', pageProtocol: 'http:' };
@@ -93,6 +94,17 @@ test('the theme follows Home Assistant unless the card says dark or light', () =
   );
   assert.equal(params(buildEmbedUrl({ theme: 'auto' }, { ...base, dark: true }).url).theme, 'dark');
   assert.equal(buildEmbedUrl({ theme: 'pink' }, base).ok, false);
+});
+
+test('lazy: true always waits for a tap, "phone" only on a narrow screen, nothing never; other values are refused', () => {
+  assert.equal(waitsForTap({ lazy: true }, false), true);
+  assert.equal(waitsForTap({ lazy: 'phone' }, true), true);
+  assert.equal(waitsForTap({ lazy: 'phone' }, false), false);
+  for (const config of [{}, { lazy: false }, undefined])
+    assert.equal(waitsForTap(config, true), false);
+  for (const lazy of [true, false, 'phone']) assert.equal(buildEmbedUrl({ lazy }, base).ok, true);
+  for (const lazy of ['yes', 1, 'always', null])
+    assert.equal(buildEmbedUrl({ lazy }, base).field, 'lazy');
 });
 
 test("a url that already has a query keeps it, and the card's parameters win", () => {

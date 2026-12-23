@@ -1,6 +1,6 @@
 // Lays a `type: sections` view out like Home Assistant: a grid of section columns (as many as fit, at most `max_columns`), each section a 12 column grid whose rows are 56 px with
 // an 8 px gap. Doshy cards are the real elements; built-in cards come from dashboard-placeholders.js. Hidden cards (`visibility`) are never created, as in Home Assistant.
-import { builtIn, chip } from './dashboard-placeholders.js';
+import { builtIn, chip, iframeBox } from './dashboard-placeholders.js';
 import { visible } from './dashboard-visibility.js';
 
 // Tuned so a 390 px phone gets 1 column, 800 px 2, 1024 px 3 and 1366 px 4. Home Assistant's real gaps are a little wider and its sidebar takes 256 px on a desktop, so the real
@@ -42,6 +42,7 @@ function doshyElement(card, ctx) {
 /** One card (any level) as an element, or null when its `visibility` hides it. */
 export function renderCard(card, ctx) {
   if (!visible(card, ctx.hass.states)) return null;
+  if (card.type === 'custom:doshy-card') return iframeBox(card, ctx); // Doshy's own page in a frame: no Doshy on this page
   return String(card.type).startsWith('custom:doshy-')
     ? doshyElement(card, ctx)
     : builtIn(card, { ...ctx, render: (c) => renderCard(c, ctx) });

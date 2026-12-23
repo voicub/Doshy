@@ -102,6 +102,57 @@ function heading(card, hass) {
   return row;
 }
 
+/**
+ * The iframe card `custom:doshy-card`: a labelled dashed box of the card's own shape (its `height` is a ratio or pixels). It cannot show Doshy here (no Doshy, no ingress); the real card
+ * does. A `lazy` card that would wait for a tap on this screen is drawn as the card draws it: its name and a "Show 3D" button.
+ */
+export function iframeBox(card, ctx) {
+  const room = /^room:\s*(.+)$/i.exec(String(card.view ?? ''))?.[1];
+  const phone = window.matchMedia('(max-width: 599px)').matches;
+  const waits = card.lazy === true || (card.lazy === 'phone' && phone);
+  const label = room ? `3D view of ${room}` : 'Your home in 3D';
+  const css =
+    'box-sizing:border-box;border:1.5px dashed var(--divider-color,#888);border-radius:12px;color:var(--secondary-text-color);font:11px/1.4 monospace;overflow:hidden';
+  let node;
+  if (waits) {
+    node = el(
+      'div',
+      `${css};display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px`,
+    );
+    node.append(
+      el('span', 'color:var(--primary-text-color);font:14px Roboto,system-ui,sans-serif', label),
+      el(
+        'button',
+        'min-height:44px;min-width:44px;font:14px Roboto,system-ui,sans-serif;color:var(--primary-color);background:none;border:1px solid var(--primary-color);border-radius:6px;padding:4px 12px',
+        'Show 3D',
+      ),
+    );
+  } else {
+    const height = String(card.height ?? '16/9');
+    const shape = /^\d+$/.test(height)
+      ? `height:${height}px`
+      : `aspect-ratio:${height.replace('/', ' / ')}`;
+    node = el('div', `${css};padding:10px 12px;${shape}`);
+    node.append(
+      el('div', 'color:var(--primary-text-color);font-size:12px', `iframe card: ${label}`),
+      el(
+        'div',
+        '',
+        `view ${card.view ?? '3d'}, ${card.interactive ? 'taps switch devices' : 'view only'}, height ${height}, lazy ${card.lazy ?? false}`,
+      ),
+      el(
+        'div',
+        '',
+        'the real card shows Doshy here (it needs the add-on or an https Doshy address)',
+      ),
+    );
+  }
+  node.className = 'placeholder iframe3d';
+  node.dataset.type = card.type;
+  ctx.placeholders.push({ type: card.type, node });
+  return node;
+}
+
 function box(card, ctx) {
   const stub = el(
     'div',

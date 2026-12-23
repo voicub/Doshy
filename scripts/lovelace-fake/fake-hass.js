@@ -6,6 +6,7 @@ import { shapeFamilyStates } from './shape-states.js';
 import { estatsPrefs, estatsRows, estatsStates, isEstats } from './energy-stats-fake.js';
 import { eflowPrefs, eflowStates } from './energy-flow-fake.js';
 import { healthFamilyStates, healthRegistry, healthValue, isHealthId } from './health-family.js';
+import { humidifierFamilyStates } from './humidifier-family.js';
 
 const now = () => Date.now();
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state: String(state), attributes, last_changed: new Date(now() - 3600e3).toISOString(), last_updated: new Date(now() - 60e3).toISOString() });
@@ -84,6 +85,7 @@ export function householdStates() {
     ...estatsStates(st),
     ...eflowStates(st),
     ...healthFamilyStates(st),
+    ...humidifierFamilyStates(st),
   ];
   return Object.fromEntries(s.map((x) => [x.entity_id, x]));
 }
@@ -247,6 +249,8 @@ export function makeHass({ dark = true, states = householdStates(), language = '
         else if (service === 'turn_on') next = { ...cur, state: 'on', attributes: { ...cur.attributes, ...(data.brightness_pct !== undefined ? { brightness: Math.round(data.brightness_pct * 2.55) } : {}) } };
         else if (service === 'toggle') next = { ...cur, state: cur.state === 'on' ? 'off' : 'on' };
         else if (service === 'set_temperature' && data.temperature !== undefined) next = { ...cur, attributes: { ...cur.attributes, temperature: data.temperature } };
+        else if (service === 'set_humidity' && data.humidity !== undefined) next = { ...cur, attributes: { ...cur.attributes, humidity: data.humidity } };
+        else if (service === 'set_mode' && data.mode !== undefined) next = { ...cur, attributes: { ...cur.attributes, mode: data.mode } };
         if (next !== cur) window.__fake?.apply(id, { ...next, last_changed: new Date().toISOString() });
       }
     },

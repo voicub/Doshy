@@ -31,11 +31,9 @@ import {
   type CardConfig,
   type DragHandler,
 } from '@/features/lovelace/presentation/doshy-base.element';
-import {
-  CLIMATE_CSS,
-  DIAL_RING_INNER,
-} from '@/features/lovelace/presentation/lovelace-home-climate.constants';
+import { CLIMATE_CSS } from '@/features/lovelace/presentation/lovelace-home-climate.constants';
 import { extrasMarkup } from '@/features/lovelace/presentation/lovelace-home-climate.runtime';
+import { DIAL_RING_INNER } from '@/features/lovelace/presentation/lovelace-home-dial.constants';
 import { dialMarkup, paintDial } from '@/features/lovelace/presentation/lovelace-home-dial.runtime';
 
 type ClimateConfig = CardConfig & {

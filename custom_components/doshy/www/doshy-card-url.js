@@ -58,6 +58,12 @@ function parseDashboard(value) {
   return m ? { mobile: m[1] } : undefined;
 }
 
+/** `lazy`: true waits for a tap on "Show 3D" everywhere, "phone" only on a narrow screen (`narrow`), false or nothing never. */
+export function waitsForTap(config, narrow) {
+  const lazy = config?.lazy;
+  return lazy === true || (lazy === "phone" && narrow === true);
+}
+
 /** Loopback addresses count as safe for a page over https: browsers do not block them as mixed content. */
 function isLoopback(hostname) {
   return hostname === "localhost" || hostname === "[::1]" || /^127(?:\.\d{1,3}){3}$/.test(hostname);
@@ -119,6 +125,7 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
   if (normalizeHeight(c.height, mobile) === null) return fail("height", `The height must be ${MIN_PX} to ${MAX_PX} pixels (400) or a ratio (16/9).`);
   const theme = c.theme === undefined || c.theme === "auto" ? null : c.theme;
   if (theme !== null && theme !== "dark" && theme !== "light") return fail("theme", "The theme must be auto, dark or light.");
+  if (c.lazy !== undefined && c.lazy !== true && c.lazy !== false && c.lazy !== "phone") return fail("lazy", "The lazy setting must be true, false or phone.");
   const wanted = theme ?? (dark === undefined ? null : dark ? "dark" : "light");
   address.hash = "";
 

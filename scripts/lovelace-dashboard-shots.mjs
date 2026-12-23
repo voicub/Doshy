@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screenshots of the generated dashboard on the preview page (scripts/lovelace-fake/dashboard.html: the real Doshy bundle, synthetic values, built-in cards as placeholders), as WebP.
-//   node scripts/lovelace-dashboard-shots.mjs --out docs/lovelace-dashboard/shots [--views home,rooms] [--sizes 390x844,800x480,1366x768] [--dark both|dark|light] [--quality 70]
+//   node scripts/lovelace-dashboard-shots.mjs --out docs/lovelace-dashboard/shots [--views home,office] [--sizes 390x844,800x480,1366x768] [--dark both|dark|light] [--quality 70]
 // The dashboard is DOSHY_DASHBOARD or docs/lovelace-dashboard/home.yaml. One file per view, size and theme: <view>-<w>x<h>-<dark|light>.webp, the page's full height capped at 2400 px.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

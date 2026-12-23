@@ -1,10 +1,11 @@
-// The Kiosk view: a wall tablet or a Raspberry Pi screen (800x480, 1024x600). Big touch targets, few cards, nothing that needs a mouse (no charts to drag, no dense lists).
-// It has no screen conditions: you pick this view on the device (bookmark /<dashboard>/kiosk) and it shows the same on every screen.
+// The Kiosk view: a wall tablet or a Raspberry Pi screen (800x480, 1024x600). Big touch targets, few cards, nothing that needs a mouse (no charts to drag, no dense lists): one button per
+// room that opens the room's view, the house in 3D, the thermostat and the power. It has no screen conditions: you pick this view on the device (bookmark /<dashboard>/kiosk).
 import { top } from './cards.mjs';
+import { roomButtons } from './rooms-parts.mjs';
 import { quickItems } from './view-home.mjs';
 
 export function kioskView(home, c) {
-  const { doshy, ha, section } = c;
+  const { doshy, ha, section, view3d } = c;
   const power = home.energy.housePower;
   const alerts = [...home.doors, ...home.leaks];
   const sections = [
@@ -30,6 +31,13 @@ export function kioskView(home, c) {
         ? doshy('people', { entities: home.persons, layout: 'row', avatar_size: 56 }, { cols: 12 })
         : null,
     ]),
+    home.areas.length
+      ? section('Rooms', 'mdi:floor-plan', [roomButtons(c, home, { columns: 2 })])
+      : null,
+    // the wall screen is for looking at: no "Show 3D" button first, the house is there
+    c.opts.cards3d
+      ? section('Your home in 3D', 'mdi:cube-outline', [view3d('3d', { lazy: false })])
+      : null,
     home.climates.length || power
       ? section('Heating and power', 'mdi:thermostat', [
           home.climates.length &&
@@ -40,7 +48,6 @@ export function kioskView(home, c) {
                 dial_size: 220,
                 show_presets: false,
                 show_fan: false,
-                ...(home.humidifiers[0] ? { humidifier: home.humidifiers[0] } : {}),
               },
               { cols: 12, rows: 7 },
             ),

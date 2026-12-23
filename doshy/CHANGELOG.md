@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- **A room-first Home Assistant dashboard.** The generator (`scripts/make-dashboard.mjs`) now builds the dashboard by room: a Home page with the whole house in 3D and a button per room (temperature, humidity, lights on, doors open), one page per room (a 3D room card, then that room's lights, climate, devices, sensors, power and batteries), and house-wide pages only for Energy, People, Maintenance and the Kiosk. On phones the 3D cards show a "Show 3D" button and load only when tapped (new `lazy` option of `doshy-card`).
+- **A card for dehumidifiers and humidifiers, `doshy-humidifier`.** Control one like a thermostat: drag the ring to the target humidity, see the room reading on a needle and in the centre, switch it on and off, pick its mode, and read its power, energy, temperature and water tank in chips. A comfort band (default 40 to 60 %) says Too dry, Comfortable or Too humid in words. Ring, compact, stat and tiles layouts; a plain smart plug works too. **Update the HACS integration and restart Home Assistant** for the card.
+- **Update the HACS integration and restart Home Assistant** for the new card and the lazy 3D option.
+
 ## 0.8.0
 
 - **Rack Manager.** Place real 19 inch racks (42U, 27U, 24U, 12U cabinets, open frames, wall swing-out enclosures, 10 inch mini racks) and 46 kinds of equipment (servers, switches, routers, patch panels, UPS, PDUs, NAS, Pi trays and more) in the plan. Tap a rack, or use the palette ("Open rack ...") or Tools > Racks: the door swings open, the camera moves to the front and a Rack panel shows a front elevation by U with live status LEDs and readouts. Drag or use the keyboard to move equipment, add into free U slots with "+", see the rear, search, and see capacity (used U, watts, temperature). Link each device to Home Assistant entities (state, power, temperature, usage, UPS battery); LEDs, fans and UPS bars follow them. **Import from Home Assistant** finds your homelab devices and places them. A rack **door contact** drives the real 3D door state, and an **LED strip** around the rack interior follows a light entity. Twin health notes unracked Homelab devices, doors left open and missing entities.

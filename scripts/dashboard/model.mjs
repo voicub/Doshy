@@ -56,6 +56,17 @@ export function entriesFromIds(list) {
   }));
 }
 
+/** The paths of the house views: a room never takes one. */
+export const RESERVED_PATHS = ['home', 'energy', 'people', 'maintenance', 'kiosk'];
+
+/** The stable path of a room view: its area id with hyphens (`living_room` is `living-room`); `-room` is added to a path a house view has. */
+export function viewPath(areaId, reserved) {
+  const slug = areaId.replaceAll('_', '-');
+  const path = reserved.has(slug) ? `${slug}-room` : slug;
+  reserved.add(path);
+  return path;
+}
+
 const squash = (s) => s.replaceAll('_', '');
 
 /** The area an entity without one probably belongs to: an area whose id starts the object id or is one of its words (`ripple_livingroom_motion` is in `living_room`). */
@@ -71,11 +82,14 @@ function areaByName(entry, areas) {
 }
 
 /**
- * opts: `areas` `[{ id, name }]` and `entityArea` `{ id: areaId }` (Home Assistant's); `assign` `{ id: areaId }` to place an entity by hand; `roles` `{ id: 'fan' | 'light' | 'plug' | 'protected' }`
- * for switches; `names` `{ id: name }`; `hide` ids to leave out; `energyDashboard` true when Home Assistant's Energy dashboard is set up.
+ * opts: `areas` `[{ id, name }]` and `entityArea` `{ id: areaId }` (Home Assistant's: an entity's own area, else its device's); `assign` `{ id: areaId }` to place an entity by hand (it wins over
+ * everything); `roles` `{ id: 'fan' | 'light' | 'plug' | 'protected' }` for switches; `names` `{ id: name }`; `hide` ids to leave out; `energyDashboard` true when Home Assistant's Energy
+ * dashboard is set up; `mergeAreas` `{ area: intoArea }`; `areaNames` `{ area: name }`; `planRooms` `{ area: name of the room in the Doshy plan }`.
+ * Order: `assign` (the owner's word), the area Home Assistant gives the entity (its own, else its device's), then its name (`areaByName`).
  */
 export function buildHome(entries, opts = {}) {
   const hidden = new Set(opts.hide ?? []);
+  const everything = entries.filter((e) => !hidden.has(e.id) && !e.hidden);
   const usable = (e) =>
     !hidden.has(e.id) &&
     !e.hidden &&
@@ -86,12 +100,14 @@ export function buildHome(entries, opts = {}) {
   const all = entries.filter(usable);
   const byId = new Map(all.map((e) => [e.id, e]));
   const areas = opts.areas ?? [];
+  const merged = (areaId) => (areaId ? (opts.mergeAreas?.[areaId] ?? areaId) : areaId);
   const entityArea = {};
   for (const e of all)
-    entityArea[e.id] =
+    entityArea[e.id] = merged(
       opts.assign?.[e.id] ??
-      opts.entityArea?.[e.id] ??
-      (areas.length ? areaByName(e, areas) : null);
+        opts.entityArea?.[e.id] ??
+        (areas.length ? areaByName(e, areas) : null),
+    );
   const roles = opts.roles ?? {};
   const list = (domain, test = () => true) =>
     all
@@ -151,6 +167,7 @@ export function buildHome(entries, opts = {}) {
 
   const home = {
     has: (id) => byId.has(id),
+    entry: (id) => byId.get(id) ?? null,
     name: (id) => opts.names?.[id] ?? byId.get(id)?.name ?? id,
     names: opts.names ?? {},
     list,
@@ -207,10 +224,15 @@ export function buildHome(entries, opts = {}) {
   const inArea = (areaId, ids) => ids.filter((id) => entityArea[id] === areaId);
   const skip = new Set(opts.skipAreas ?? []);
   const order = opts.areaOrder ?? [];
+  const taken = new Set(Object.keys(opts.mergeAreas ?? {}));
+  const reserved = new Set(RESERVED_PATHS);
   home.areas = areas
-    .filter((a) => !skip.has(a.id))
+    .filter((a) => !skip.has(a.id) && !taken.has(a.id))
     .map((a) => ({
       ...a,
+      name: opts.areaNames?.[a.id] ?? a.name,
+      path: viewPath(a.id, reserved),
+      planRoom: opts.planRooms?.[a.id] ?? null,
       ids: all
         .filter((e) => entityArea[e.id] === a.id)
         .map((e) => e.id)
@@ -222,22 +244,50 @@ export function buildHome(entries, opts = {}) {
         (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99) ||
         a.name.localeCompare(b.name),
     );
+  const areaName = new Map(home.areas.map((a) => [a.id, a.name]));
+  /** The room an entity is in, as `{ id, name }`, or null when it has none (or its room has no view). */
+  home.roomOf = (id) =>
+    areaName.has(entityArea[id])
+      ? { id: entityArea[id], name: areaName.get(entityArea[id]) }
+      : null;
+  /** The entities of the same device as `id` that Home Assistant names after it (`sensor.office_dehumidifier_power` for `humidifier.office_dehumidifier`), diagnostics included. */
+  home.related = (id) => {
+    const prefix = `${id.split('.')[1]}_`;
+    return everything.filter(
+      (e) => e.object.startsWith(prefix) || e.id === `switch.${prefix.slice(0, -1)}`,
+    );
+  };
   /** What one area holds, by kind (every list may be empty). */
-  home.room = (area) => ({
-    lights: inArea(area.id, lights),
-    fans: inArea(area.id, fans),
-    plugs: inArea(area.id, home.plugs),
-    climates: inArea(area.id, home.climates),
-    covers: inArea(area.id, home.covers),
-    scenes: inArea(area.id, home.scenes),
-    players: inArea(area.id, players),
-    cameras: inArea(area.id, home.cameras),
-    doors: inArea(area.id, doors),
-    leaks: inArea(area.id, home.leaks),
-    presence: first(inArea(area.id, [...occupancy, ...motion]), /occupancy|presence/),
-    power: inArea(area.id, powers),
-    temperature: first(inArea(area.id, temps), /_climate_temperature$/),
-    humidity: first(inArea(area.id, sensors('humidity')), /_climate_humidity$/),
-  });
+  home.room = (area) => {
+    const here = (ids) => inArea(area.id, ids);
+    return {
+      lights: here(lights),
+      fans: here(fans),
+      plugs: here(home.plugs),
+      climates: here(home.climates),
+      humidifiers: here(home.humidifiers),
+      covers: here(home.covers),
+      scenes: here(home.scenes),
+      scripts: here(home.scripts),
+      automations: here(home.automations),
+      updates: here(home.updates),
+      batteries: here(home.batteries),
+      players: here(players),
+      cameras: here(home.cameras),
+      doors: here(doors),
+      leaks: here(home.leaks),
+      vibration: here(binary('vibration')),
+      motion: here([...occupancy, ...motion]),
+      alarm: here(home.alarm ? [home.alarm] : [])[0] ?? null,
+      presence: first(here([...occupancy, ...motion]), /occupancy|presence/),
+      power: here(powers),
+      energy: here(sensors('energy')),
+      temperature: first(here(temps), /_climate_temperature$/),
+      humidity: first(here(sensors('humidity')), /_climate_humidity$/),
+      pressure: first(here(home.pressures), /_climate_pressure$/),
+      co2: first(here(sensors('carbon_dioxide'))),
+      illuminance: first(here(sensors('illuminance'))),
+    };
+  };
   return home;
 }

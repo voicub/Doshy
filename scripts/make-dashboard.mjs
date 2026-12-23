@@ -1,19 +1,21 @@
 #!/usr/bin/env node
-// Writes a native Home Assistant dashboard (sections views, Doshy cards plus built-in cards) for the home it reads, as YAML to paste into the raw configuration editor and/or as JSON
-// for the Doshy integration's service doshy.install_dashboard. The home is read from a Doshy server (read-only GETs of /api/ha/*, only a source of entity ids: the dashboard itself
-// never depends on the Doshy app), a states file you export from Home Assistant (`hass-cli --output json state list`, or GET /api/states), or a list of ids. Nothing is invented.
+// Writes a native Home Assistant dashboard (sections views, Doshy cards plus built-in cards) for the home it reads, organised by room: Home (the whole house), one view per room, then
+// Energy, People, Maintenance and Kiosk. As YAML to paste into the raw configuration editor and/or as JSON for `lovelace/config/save`. The home is read from a Doshy server (read-only
+// GETs of /api/ha/*, only a source of entity ids: the dashboard itself never depends on the Doshy app), a states file you export from Home Assistant (`hass-cli --output json state list`,
+// or GET /api/states), or a list of ids. Nothing is invented.
 //   node scripts/make-dashboard.mjs --url http://localhost:3001 --out docs/lovelace-dashboard/home.yaml
 //   node scripts/make-dashboard.mjs --file states.json [--areas-file areas.json] [--registry-file registry.json]
 //   node scripts/make-dashboard.mjs --ids docs/lovelace-dashboard/entities.json         (ids only: the rest is guessed from the names)
-// Options: --home <id> (a Doshy home, header X-Doshy-Home), --config <file> (roles, names, hidden ids, room order: docs/lovelace-dashboard/dashboard.config.json),
-//          --look <preset> (write this Look on every Doshy card; unset: the integration's default look applies), --with-3d (add the 3D home card), --title <text>, --out <file> (YAML), --json <file> (the same dashboard as JSON, for doshy.install_dashboard).
+// Options: --home <id> (a Doshy home, header X-Doshy-Home), --config <file> (roles, names, hidden ids, rooms, plan rooms: docs/lovelace-dashboard/dashboard.config.json),
+//          --look <preset> (write this Look on every Doshy card; unset: the integration's default look applies), --no-3d (leave out the 3D cards), --title <text>, --out <file> (YAML),
+//          --json <file> (the same dashboard as JSON, for lovelace/config/save).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { buildDashboard } from './dashboard/build.mjs';
 import { buildHome, entriesFromIds, entriesFromStates } from './dashboard/model.mjs';
 import { emit } from './dashboard/yaml-emit.mjs';
 
 const DEFAULT_CONFIG = 'docs/lovelace-dashboard/dashboard.config.json';
-const FLAGS = new Set(['--with-3d']);
+const FLAGS = new Set(['--no-3d']);
 
 export function parseArgs(argv) {
   const out = {};
@@ -90,11 +92,15 @@ export function compose(input, config, args) {
     assign: config.assign,
     skipAreas: config.areas?.skip,
     areaOrder: config.areas?.order,
+    mergeAreas: config.areas?.merge,
+    areaNames: config.areas?.names,
+    planRooms: config.planRooms,
   });
   return buildDashboard(home, {
     title: args.title ?? config.title,
     look: args.look ?? config.look ?? null,
-    with3d: Boolean(args['with-3d'] ?? config.with3d),
+    cards3d: !args['no-3d'] && Boolean(config.cards3d),
+    dashboardPath: config.dashboardPath,
   });
 }
 
