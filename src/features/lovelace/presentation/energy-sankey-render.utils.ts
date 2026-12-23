@@ -55,7 +55,7 @@ export const DEVICE_COLORS = [
   '#f28482',
 ] as const;
 const NAME_PX = 11;
-const VALUE_PX = 10.5;
+const VALUE_PX = 11;
 const CHAR_EM = 0.56;
 const MIN_TWO_LINES = 26;
 const MIN_ONE_LINE = 13;

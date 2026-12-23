@@ -471,3 +471,21 @@ test('a scene of 5000 raw points draws about one point per two pixels', () => {
   expect(sc.series[0].pieces.flat().length).toBeLessThanOrEqual(195);
   expect(sc.series[0].pieces.flat().length).toBeGreaterThan(50);
 });
+
+test('x tick labels never touch: a year in a narrow plot keeps only the labels that fit', () => {
+  const YEAR = 365 * 24 * HOUR;
+  const sc = buildScene(
+    input(series([{ entity: 'sensor.a', type: 'line' }]), {
+      size: { w: 170, h: 200 },
+      window: { from: T0, to: T0 + YEAR },
+    }),
+  );
+  expect(sc.xTicks.length).toBeGreaterThanOrEqual(1);
+  const font = OPTS.font;
+  const edges = sc.xTicks.map((t) => {
+    const w = t.label.length * font * 0.6;
+    const left = t.anchor === 'start' ? t.x : t.anchor === 'end' ? t.x - w : t.x - w / 2;
+    return { left, right: left + w };
+  });
+  for (let i = 1; i < edges.length; i++) expect(edges[i].left).toBeGreaterThan(edges[i - 1].right);
+});

@@ -3,7 +3,7 @@
 
 export const SLIDER_CSS = `
 .sl { --hs: 14px; position: relative; display: flex; align-items: center; height: 28px; margin-inline: calc(var(--hs) / 2); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
-.sl[data-vertical='1'] { flex-direction: column; justify-content: flex-end; height: 100%; width: 28px; margin: calc(var(--hs) / 2) 0; touch-action: none; }
+.sl[data-vertical='1'] { flex-direction: column; justify-content: flex-end; height: 100%; width: 28px; margin: calc(var(--hs) / 2) 0; touch-action: pan-x; }
 .sl[data-disabled='1'] { cursor: default; opacity: .6; }
 .sl-track { position: absolute; left: 0; right: 0; height: var(--th, 5px); border-radius: 99px; background: var(--tc, rgb(var(--ml-text-rgb) / .2)); overflow: hidden; }
 .sl[data-vertical='1'] .sl-track { top: 0; bottom: 0; left: auto; right: auto; width: var(--th, 5px); height: auto; align-self: center; }
@@ -28,4 +28,11 @@ ha-icon.mi { --mdc-icon-size: var(--dc-size, 22px); }
 .rb:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
 .rb[disabled] { opacity: .35; cursor: default; pointer-events: none; }
 .rb.on { color: var(--dc-accent); }
+/* touch: a round button or a slider under 44 px gets an invisible hit area that size (the base sheet skips .rb) */
+@media (pointer: coarse) {
+  .rb { position: relative; }
+  .rb::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  .sl::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+  .sl[data-vertical='1']::before { inset: 0 min(0px, calc((100% - 44px) / 2)); }
+}
 `;

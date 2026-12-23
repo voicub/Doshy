@@ -61,6 +61,19 @@ const stackInputs = (members: readonly SceneSeries[], d0: number, d1: number) =>
     pts: sliceWindow(s.data.points, d0, d1) as readonly SeriesPoint[],
   }));
 
+const TICK_GAP = 8;
+const TICK_LINE = 1.4;
+
+/** A filter keeping a value tick only while it is at least `gap` px from the last one kept: a short plot gets every second or third tick, not labels on top of each other. */
+function spacedBy(gap: number): (t: { pos: number }) => boolean {
+  let last = Infinity;
+  return (t) => {
+    if (Math.abs(last - t.pos) < gap) return false;
+    last = t.pos;
+    return true;
+  };
+}
+
 function xTicksOf(
   x: Scale,
   plot: Box,
@@ -70,17 +83,24 @@ function xTicksOf(
   locale?: string,
 ): XTick[] {
   const span = d1 - d0;
-  return timeTicks(d0, d1, Math.max(2, Math.min(10, Math.round(plot.w / 64)))).map((t) => {
+  const out: XTick[] = [];
+  let free = -Infinity; // the right edge of the last label kept: a label that would touch it is dropped
+  for (const t of timeTicks(d0, d1, Math.max(2, Math.min(10, Math.round(plot.w / 64))))) {
     const label = xTickLabel(t, span, locale);
     const px = x(t);
-    const half = (label.length * font * 0.6) / 2;
-    return {
-      t,
-      x: px,
-      label,
-      anchor: px - half < plot.x - 4 ? 'start' : px + half > plot.x + plot.w + 4 ? 'end' : 'middle',
-    };
-  });
+    const width = label.length * font * 0.6;
+    const anchor =
+      px - width / 2 < plot.x - 4
+        ? 'start'
+        : px + width / 2 > plot.x + plot.w + 4
+          ? 'end'
+          : 'middle';
+    const left = anchor === 'start' ? px : anchor === 'end' ? px - width : px - width / 2;
+    if (left < free + TICK_GAP) continue;
+    free = left + width;
+    out.push({ t, x: px, label, anchor });
+  }
+  return out;
 }
 
 export function buildScene(i: SceneInput): ChartScene {
@@ -216,7 +236,9 @@ export function buildScene(i: SceneInput): ChartScene {
       scale,
       unit: units[a] ?? '',
       mixed: i.axes.mixed.includes(a),
-      ticks: d.ticks.map((v, k) => ({ v, pos: scale(v), label: d.labels[k] })),
+      ticks: d.ticks
+        .map((v, k) => ({ v, pos: scale(v), label: d.labels[k] }))
+        .filter(spacedBy(font * TICK_LINE)),
     };
   }
 

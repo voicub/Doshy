@@ -71,7 +71,7 @@ export function axisLabelsSvg(ctx: CardContext, sc: ChartScene, o: GuideOptions)
       );
     if (axis.unit)
       parts.push(
-        `<text class="ch-t ch-unit" x="${r(axis.id === 'left' ? x : x + w)}" y="${r(y - 7)}" text-anchor="${axis.id === 'left' ? 'start' : 'end'}" style="${st}">${esc(axis.unit)}</text>`,
+        `<text class="ch-t ch-unit" x="${r(axis.id === 'left' ? x : x + w)}" y="${r(y - 9)}" text-anchor="${axis.id === 'left' ? 'start' : 'end'}" style="${st}">${esc(axis.unit)}</text>`,
       );
   }
   return parts.join('');
@@ -131,6 +131,24 @@ export function thresholdsSvg(
     .join('');
 }
 
+/** Where the text of a marker at `at` goes: to its right, or to its left when that is where more of it fits, then kept inside the plot. */
+function beside(
+  at: number,
+  gap: number,
+  text: string | undefined,
+  plot: { x: number; w: number },
+  font: number,
+): { x: number; anchor: 'start' | 'end' } {
+  const width = (text?.length ?? 0) * font * 0.6;
+  const left = at - gap - plot.x;
+  const right = plot.x + plot.w - (at + gap);
+  const flip = right < width && left > right;
+  const edge = flip ? at - gap : at + gap;
+  const from = flip ? edge - width : edge;
+  const shift = Math.min(0, plot.x + plot.w - (from + width)) || Math.max(0, plot.x - from);
+  return { x: edge + shift, anchor: flip ? 'end' : 'start' };
+}
+
 /** Annotations: a vertical marker with its text at the top, a dot with a callout, or a label at a value. */
 export function annotationsSvg(
   ctx: CardContext,
@@ -139,7 +157,7 @@ export function annotationsSvg(
   o: GuideOptions,
 ): string {
   if (!ctx.visible('annotation')) return '';
-  const { x, y, w, h } = sc.plot;
+  const { x, y, h } = sc.plot;
   const text = textStyle(ctx, 'annotation');
   return items
     .map((a) => {
@@ -152,12 +170,12 @@ export function annotationsSvg(
           ? `<text class="ch-t ch-an-label" x="${r(lx)}" y="${r(ly)}" text-anchor="${anchor}" style="${tstyle}">${esc(p.text)}</text>`
           : '';
       if (a.x !== null && a.y === null) {
-        const flip = a.x > x + w - 70;
-        return `<path class="ch-an" d="M${r(a.x)} ${r(y)}V${r(y + h)}" style="${esc(line)}"/>${label(a.x + (flip ? -5 : 5), y + o.font + 2, flip ? 'end' : 'start')}`;
+        const at = beside(a.x, 5, p.text, sc.plot, o.font);
+        return `<path class="ch-an" d="M${r(a.x)} ${r(y)}V${r(y + h)}" style="${esc(line)}"/>${label(at.x, y + o.font + 2, at.anchor)}`;
       }
       if (a.x !== null && a.y !== null) {
-        const flip = a.x > x + w - 70;
-        return `<circle class="ch-an-dot" cx="${r(a.x)}" cy="${r(a.y)}" r="4.5" style="${esc(`fill:${color};stroke:var(--ml-bg1);stroke-width:1.5`)}"/>${label(a.x + (flip ? -9 : 9), a.y - 8, flip ? 'end' : 'start')}`;
+        const at = beside(a.x, 9, p.text, sc.plot, o.font);
+        return `<circle class="ch-an-dot" cx="${r(a.x)}" cy="${r(a.y)}" r="4.5" style="${esc(`fill:${color};stroke:var(--ml-bg1);stroke-width:1.5`)}"/>${label(at.x, a.y - 8, at.anchor)}`;
       }
       if (a.y !== null)
         return `<path class="ch-an" d="M${r(x)} ${r(a.y)}h6" style="${esc(line)}"/>${label(x + 10, a.y + o.font * 0.34, 'start')}`;

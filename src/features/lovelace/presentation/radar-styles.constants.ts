@@ -11,9 +11,13 @@ export const RADAR_CSS = `
 .rd-marker { fill: var(--dc-c); stroke: rgb(var(--ml-bg1-rgb) / .9); stroke-width: 1.5; }
 .rd-hit { stroke: transparent; stroke-width: 28; stroke-linecap: round; fill: none; pointer-events: stroke; }
 .rd-hit:hover + .rd-hit-mark, .rd-hit:hover { stroke: rgb(var(--ml-text-rgb) / .06); }
-.rd-label { font-size: 12px; font-weight: 600; fill: var(--dc-c, currentColor); }
+/* --rd-k: user units per screen px, so a label is never drawn smaller than 11 px on a narrow card */
+.rd-label { font-size: max(12px, calc(11px * var(--rd-k, 1))); font-weight: 600; fill: var(--dc-c, currentColor); }
 .rd-label tspan.v { font-weight: 750; opacity: .75; }
-.rd-ringlabel { font-size: 9px; opacity: .55; fill: var(--dc-c, currentColor); font-variant-numeric: tabular-nums; }
+.rd-ringlabel { font-size: max(9px, calc(11px * var(--rd-k, 1))); opacity: .55; fill: var(--dc-c, currentColor); font-variant-numeric: tabular-nums; }
+.rd-axes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font-size: max(11px, .82em); }
+.rd-axes b { font-weight: 750; opacity: .75; margin-right: 2px; }
+.rd-axes .v { font-weight: 700; opacity: .75; }
 .rd-body { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .rd-body.side { flex-direction: row; gap: 24px; }
 [data-dc-anim='1'] .rd-series { transform-origin: 200px 180px; animation: rd-pop .85s cubic-bezier(.2,.9,.3,1) backwards; }

@@ -7,6 +7,7 @@ const dark = q.get('dark') !== '0';
 document.body.classList.toggle('light', !dark);
 const width = Number(q.get('w') || 390);
 document.getElementById('grid').style.width = `${width}px`;
+const forcedCols = Number(q.get('cols') || 0);
 
 const errors = [];
 window.addEventListener('error', (e) => errors.push(String(e.message)));
@@ -27,7 +28,10 @@ await import('/bundle.js');
 let hass = makeHass({ dark });
 const cards = [];
 const frames = { count: 0 };
-(function loop() { frames.count++; requestAnimationFrame(loop); })();
+(function loop() {
+  frames.count++;
+  requestAnimationFrame(loop);
+})();
 
 function push() {
   hass = { ...hass, states: { ...hass.states } };
@@ -45,17 +49,27 @@ function build(name) {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
   cards.length = 0;
-  document.getElementById('title').textContent = `scenario ${name} at ${width}px, ${dark ? 'dark' : 'light'}`;
-  if (!sc) { grid.textContent = `unknown scenario ${name}; known: ${Object.keys(scenarios).join(', ')}`; return; }
+  document.getElementById('title').textContent =
+    `scenario ${name} at ${width}px, ${dark ? 'dark' : 'light'}`;
+  if (!sc) {
+    grid.textContent = `unknown scenario ${name}; known: ${Object.keys(scenarios).join(', ')}`;
+    return;
+  }
   for (const item of sc.cards) {
     const cell = document.createElement('div');
     cell.className = 'cell';
-    const cols = item.cols ?? 12;
-    cell.style.gridColumn = `span ${cols}`;
-    if (item.rows) cell.style.height = `${item.rows * 58}px`;
+    let cols = item.cols ?? 12;
     const config = item.config ?? item;
     const tag = String(config.type).replace(/^custom:/, '');
     const el = document.createElement(tag);
+    // ?cols=6: every card as a half width section card (a 6 of 12 column card on a phone), but never narrower than the card's own minimum
+    if (forcedCols) cols = Math.max(forcedCols, el.getGridOptions?.().min_columns ?? 1);
+    cell.style.gridColumn = `span ${cols}`;
+    if (item.rows) cell.style.height = `${item.rows * 58}px`;
+    // Home Assistant assigns these properties on every card element it creates (a card with a member of the same name breaks: doshy-weather once had a layout() method).
+    el.layout = 'grid';
+    el.isPanel = false;
+    el.preview = false;
     try {
       el.setConfig(config);
     } catch (e) {
@@ -71,8 +85,12 @@ function build(name) {
 }
 
 window.__fake = {
-  get hass() { return hass; },
-  set hass(v) { hass = v; },
+  get hass() {
+    return hass;
+  },
+  set hass(v) {
+    hass = v;
+  },
   cards,
   errors,
   frames,
@@ -81,10 +99,17 @@ window.__fake = {
   scenarios,
   setState(id, state, attrs = {}) {
     const cur = hass.states[id] ?? { entity_id: id, state: '', attributes: {} };
-    apply(id, { ...cur, state: String(state), attributes: { ...cur.attributes, ...attrs }, last_changed: new Date().toISOString() });
+    apply(id, {
+      ...cur,
+      state: String(state),
+      attributes: { ...cur.attributes, ...attrs },
+      last_changed: new Date().toISOString(),
+    });
   },
   apply,
-  get calls() { return hass.calls; },
+  get calls() {
+    return hass.calls;
+  },
 };
 build(q.get('s') || Object.keys(scenarios)[0]);
 

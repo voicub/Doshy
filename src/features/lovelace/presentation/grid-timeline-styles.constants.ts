@@ -1,8 +1,13 @@
 // The stylesheet of doshy-timeline (added to the base sheet of the card). Animation only at the full tier: `[data-dc-anim='1']`.
 
 export const TIMELINE_CSS = `
-.tl { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; justify-content: center; --ox: 0px; }
+.tl { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-x: contain; --ox: 0px; }
+.tl-rows { margin-top: auto; }
+.tl-lgw { margin-bottom: auto; }
 .tl.left { --ox: calc(var(--lw) + 10px); }
+.tl-head { flex-wrap: wrap; row-gap: 6px; }
+.tl-heading { flex: 1 1 4.5em; }
+.tl-head .dc-title { white-space: normal; overflow-wrap: anywhere; }
 .tl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .tl-rows { position: relative; display: flex; flex-direction: column; gap: var(--gap); }
 .tl-ov { position: absolute; top: 0; bottom: 0; left: var(--ox); width: calc(100% - var(--ox)); height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
@@ -28,12 +33,12 @@ export const TIMELINE_CSS = `
 .tl-now circle { stroke: none; }
 .tl-axisrow { margin-left: var(--ox); height: 16px; margin-top: -4px; }
 .tl-axis-svg { width: 100%; height: 16px; overflow: visible; }
-.tl-t { font-size: 10px; fill: var(--dc-c, rgb(var(--ml-text-rgb) / .62)); font-family: var(--ml-num-font, inherit); }
+.tl-t { font-size: 11px; fill: var(--dc-c, rgb(var(--ml-text-rgb) / .62)); font-family: var(--ml-num-font, inherit); }
 .tl-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; font-size: .8em; color: rgb(var(--ml-text-rgb) / .78); }
 .tl-lg { display: inline-flex; align-items: center; gap: 6px; }
 .tl-lg i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
 .tl-lg i.ha { background: repeating-linear-gradient(45deg, rgb(var(--ml-text-rgb) / .34) 0 2px, rgb(var(--ml-text-rgb) / .08) 2px 4px); }
-.tl-ctl { display: flex; gap: 6px; flex: none; }
+.tl-ctl { display: flex; gap: 6px; flex: none; margin-left: auto; }
 .tl-btn { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
 .tl-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tl-btn[hidden] { display: none; }

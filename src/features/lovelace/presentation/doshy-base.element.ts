@@ -24,6 +24,7 @@ import type { CardSpec } from '@/features/lovelace/domain/lovelace-spec.model';
 import { runAction, haptic } from '@/features/lovelace/presentation/actions.runtime';
 import { BASE_CSS } from '@/features/lovelace/presentation/base-styles.constants';
 import { patchHtml } from '@/features/lovelace/presentation/dom-patch.utils';
+import { gateHover } from '@/features/lovelace/presentation/css-hover.utils';
 import {
   defaultsLook,
   loadDefaults,
@@ -104,7 +105,7 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     super();
     const root = this.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = BASE_CSS + this.extraCss();
+    style.textContent = gateHover(BASE_CSS + this.extraCss());
     this.shell = document.createElement('ha-card');
     this.shell.className = 'dc';
     this.shell.setAttribute('part', 'card');
@@ -120,6 +121,7 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     this.shell.addEventListener('keydown', (e) => this.key(e as KeyboardEvent));
     this.shell.addEventListener('pointermove', (e) => this.hover(e as PointerEvent));
     this.shell.addEventListener('pointerleave', () => this.hideTip());
+    this.shell.addEventListener('contextmenu', (e) => this.menu(e));
   }
 
   // ---- what a card provides ------------------------------------------------------------------------------------------------------
@@ -194,11 +196,15 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     );
   }
 
-  getGridOptions(): Record<string, number> {
+  /**
+   * Sections view sizing. `rows` is `auto`: the card takes the height of its content. A fixed number of rows clips the card whenever its content is taller, and the content's
+   * height depends on the width the card gets (a phone shows a 12 column card about 360 px wide), so no number is right. A dashboard that sets `grid_options` keeps its own.
+   */
+  getGridOptions(): Record<string, number | 'auto'> {
     const g = (this.constructor as typeof DoshyBase).spec.grid;
     return {
       columns: g.columns,
-      rows: g.rows,
+      rows: 'auto',
       ...(g.minColumns ? { min_columns: g.minColumns } : {}),
       ...(g.minRows ? { min_rows: g.minRows } : {}),
     };
@@ -315,6 +321,11 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     this.shell.setAttribute('style', `${look.css};${minH}${ctx.css('card')}`);
     for (const [k, v] of Object.entries(look.attrs)) this.shell.setAttribute(k, v);
     this.shell.setAttribute('class', `dc ${ctx.anim('card')}`.trim());
+    // Home Assistant assigns `isPanel` onto the element (a panel view shows one card over the whole screen); read it, never declare a member of that name
+    this.shell.toggleAttribute(
+      'data-panel',
+      (this as unknown as { isPanel?: boolean }).isPanel === true,
+    );
     let html: string;
     try {
       html = this.content(ctx, view);
@@ -566,6 +577,14 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
       this.lastTap = null;
       this.fire(id, p.entity, 'tap_action');
     }, DOUBLE_TAP_MS);
+  }
+
+  /** A long press on a touch screen ends in a context menu on some browsers (Android's copy and image menus): a hold action owns the long press, so the menu stays away. */
+  private menu(e: MouseEvent): void {
+    if (!mq('(pointer: coarse)')) return;
+    const el = (e.target as Element | null)?.closest<HTMLElement>('[data-act]');
+    if (el && hasAction(this.actionFor(el.dataset.act ?? 'card', 'hold_action')))
+      e.preventDefault();
   }
 
   private key(e: KeyboardEvent): void {

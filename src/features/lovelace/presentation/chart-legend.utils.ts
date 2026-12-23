@@ -65,6 +65,10 @@ export const notesHtml = (notes: readonly string[]): string =>
     ? `<div class="ch-notes">${notes.map((n) => `<div>${esc(n)}</div>`).join('')}</div>`
     : '';
 
+/** The legend and the notes in one box: in a card of fixed height the box scrolls instead of clipping, while the plot keeps its minimum. */
+export const footHtml = (legend: string, notes: string): string =>
+  legend || notes ? `<div class="ch-foot">${legend}${notes}</div>` : '';
+
 export type NoteRow = { label: string; empty: boolean; statistics: boolean };
 
 /** What to tell about series without data: no statistics (the sensor needs a state_class) or no history. When every series is empty the plot says so itself. */

@@ -51,7 +51,7 @@ const BODY_PAD = 24; // the card body's padding on both sides
 const FALLBACK_WIDTH = 320;
 const WIDE = 700;
 const WIDE_LABEL_PX = 12;
-const NARROW_LABEL_PX = 10;
+const NARROW_LABEL_PX = 11;
 const OVERFLOW_PX = 2;
 const MIN_FIT_CELL = 6;
 /** The data is asked again this often (the history cache also keeps it a minute, statistics five). */
@@ -147,9 +147,10 @@ class DoshyHeatmap extends DoshyBase<Config> {
       });
   }
 
-  /** A card with a fixed height (a sections cell) clips what does not fit: make the cells smaller until it does. In a masonry column the card grows with its content and never overflows. */
+  /** A card with a fixed height (a sections cell) cannot show everything: make the cells smaller until the grid fits, and once they are at their smallest the grid area scrolls. In a masonry column the card grows with its content and never overflows. */
   private fitToHeight(rows: number, cellH: number): void {
-    const over = this.body.scrollHeight - this.body.clientHeight;
+    const wrap = this.body.querySelector<HTMLElement>('.hm-wrap');
+    const over = wrap ? wrap.scrollHeight - wrap.clientHeight : 0;
     if (over <= OVERFLOW_PX) return;
     const next = Math.max(MIN_FIT_CELL, Math.floor(cellH - over / Math.max(1, rows)));
     if (next >= cellH) return;
@@ -282,7 +283,7 @@ class DoshyHeatmap extends DoshyBase<Config> {
         ? `<div ${ctx.at('detail', 'hm-detail')} aria-live="polite">${detailHtml(frame, values, format, this.selected, sum.peak)}</div>`
         : '';
     const icon = ctx.visible('title') ? ctx.icon('title', undefined, HEATMAP_SPEC.icon) : '';
-    const head = `<div class="dc-head" ${ctx.act('title')}>${icon}<div class="dc-grow"><div ${ctx.at('title', 'dc-title')}>${name}</div><div class="dc-sub dc-ellipsis">${esc(rangeLabel(s))}</div></div></div>`;
+    const head = `<div class="dc-head" ${ctx.act('title')}>${icon}<div class="dc-grow"><div ${ctx.at('title', 'dc-title')}>${name}</div><div class="dc-sub">${esc(rangeLabel(s))}</div></div></div>`;
     return `${head}<div class="hm-wrap"><div class="hm-scroll${fit.overflow ? ' over' : ''}">${svg}</div>${note}${legend}${detail}</div>`;
   }
 }

@@ -158,6 +158,13 @@ test('timeAxis ticks stay inside the window with percents and labels', () => {
   expect(timeAxis({ from: NOW, to: NOW }, 360)).toEqual([]);
 });
 
+test('timeAxis drops labels that would touch in a narrow plot', () => {
+  const week = timeAxis({ from: NOW - 7 * 24 * HOUR, to: NOW }, 90, 'en-US');
+  const px = week.map((t) => ({ x: (t.pct / 100) * 90, w: t.label.length * 6.6 }));
+  expect(week.length).toBeGreaterThanOrEqual(1);
+  for (let i = 1; i < px.length; i++) expect(px[i].x - px[i].w / 2).toBeGreaterThan(px[i - 1].x);
+});
+
 const track = (over: Partial<TrackInput> = {}): TrackInput => ({
   rects: [
     { seg: { start: 0, end: 600_000, state: 'on' }, x: 0, w: 60 },

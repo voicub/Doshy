@@ -1,3 +1,4 @@
+import { parseDateText } from '@/features/lovelace/domain/lovelace-time.utils';
 import { isRecord } from '@/core/utils/guards.utils';
 import type { SeriesPoint } from '@/features/lovelace/domain/lovelace-hass.model';
 
@@ -16,7 +17,7 @@ const toMs = (v: unknown): number | null => {
   if (typeof v === 'number' && Number.isFinite(v))
     return v < 1e11 ? Math.round(v * 1000) : Math.round(v); // seconds or milliseconds
   if (typeof v === 'string') {
-    const t = Date.parse(v);
+    const t = parseDateText(v);
     if (Number.isFinite(t)) return t;
     const n = Number(v);
     return Number.isFinite(n) ? toMs(n) : null;

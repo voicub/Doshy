@@ -60,6 +60,9 @@ const MINUTE = 60_000;
 const SIDE_PAD = 24;
 const NO_LIMIT = 1000;
 const MIN_SHRINK = 0.4;
+const MIN_TITLE_PX = 18;
+const NARROW_AVATAR_PX = 44;
+const NARROW_PX = 300;
 const DEFAULT_SUBTITLE = '{{ date }}';
 
 class DoshyHero extends DoshyBase<HeroConfig> {
@@ -68,6 +71,7 @@ class DoshyHero extends DoshyBase<HeroConfig> {
   private signature = '';
   private shrink = 1;
   private sizedAt = 0;
+  private floor = MIN_SHRINK;
   private readonly tick = new AlignedTick();
 
   protected override extraCss(): string {
@@ -196,11 +200,14 @@ class DoshyHero extends DoshyBase<HeroConfig> {
     const pic =
       typeof person?.attributes.entity_picture === 'string' ? person.attributes.entity_picture : '';
     const hasAvatar = !!person && ctx.visible('avatar');
-    const textW = w - SIDE_PAD * 2 - (hasAvatar ? AVATAR_PX + 16 : 0);
+    const avatarPx = w < NARROW_PX ? NARROW_AVATAR_PX : AVATAR_PX;
+    const textW = w - SIDE_PAD * 2 - (hasAvatar ? avatarPx + 16 : 0);
     const longest = [greetText, name].reduce((a, b) => (b.length > a.length ? b : a), '');
-    const size =
-      (ctx.style('greeting').font_size ??
-        fitFontSize(longest, textW, NO_LIMIT, { min: 22, max: 46, ratio: 0.52 })) * this.shrink;
+    const fitted =
+      ctx.style('greeting').font_size ??
+      fitFontSize(longest, textW, NO_LIMIT, { min: 22, max: 46, ratio: 0.52 });
+    this.floor = Math.max(MIN_SHRINK, Math.min(1, MIN_TITLE_PX / fitted));
+    const size = fitted * Math.max(this.shrink, this.floor);
     const avatar = hasAvatar
       ? `<div ${ctx.at('avatar', 'h-avatar', c.person)}>${/^(https?:\/\/|\/)/.test(pic) ? `<img alt="" src="${esc(pic)}">` : esc((name || '?').charAt(0).toUpperCase())}</div>`
       : '';
@@ -216,12 +223,12 @@ class DoshyHero extends DoshyBase<HeroConfig> {
     const chips =
       statusChips(ctx, c.chips ?? [...HERO_CHIPS], { counts, extras, alarm, temperature: temp }) +
       toggleChips(ctx, c.toggles);
-    return `${this.background(ctx, part)}<div class="h-top">${avatar}<div data-fit class="h-title" style="font-size:${size}px">${greetEl}${nameEl}</div></div>${sub}${chips ? `<div class="h-chips">${chips}</div>` : ''}`;
+    return `${this.background(ctx, part)}<div class="h-top" style="--h-av:${avatarPx}px">${avatar}<div data-fit class="h-title" style="font-size:${size}px">${greetEl}${nameEl}</div></div>${sub}${chips ? `<div class="h-chips">${chips}</div>` : ''}`;
   }
 
   protected override afterPaint(): void {
     this.tick.arm(MINUTE, () => this.requestPaint());
-    const next = shrinkToFit(this.body, this.shrink, MIN_SHRINK);
+    const next = shrinkToFit(this.body, this.shrink, this.floor);
     if (next !== null) {
       this.shrink = next;
       this.requestPaint();

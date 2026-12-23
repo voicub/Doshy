@@ -166,7 +166,7 @@ class DoshyTreemap extends DoshyBase<TreemapConfig> {
     const style = `left:${px(rect.x)};top:${px(rect.y)};width:${px(rect.w)};height:${px(rect.h)};--c:${own};--i:${Math.min(index, 20)};${bg}font-size:${font.toFixed(1)}px;${styleToCss({ ...st, color: undefined, opacity: undefined, fill: undefined, visible: undefined })}`;
     const iconHtml = showIcon ? ctx.icon('icon', e, row.icon) : '';
     const nameHtml = showName
-      ? `<span ${ctx.at('name', 'tm-name dc-ellipsis', e)}>${ctx.text('name', row.name, e)}</span>`
+      ? `<span ${ctx.at('name', 'tm-name dc-ellipsis', e)}><span>${ctx.text('name', row.name, e)}</span></span>`
       : '';
     const line2 = [
       showValue

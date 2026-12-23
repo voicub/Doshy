@@ -10,3 +10,15 @@ export function shrinkToFit(body: HTMLElement, current: number, min: number): nu
   if (!(h > 0)) return null;
   return Math.max(min, current * Math.max(0.2, (h - over - 2) / h));
 }
+
+/** The factor (below `current`, not below `min`) that makes `part` as narrow as `room` px, or null when it already fits. The width of text and digit cards grows with the font size, so one step is enough. */
+export function shrinkToWidth(
+  part: Element,
+  room: number,
+  current: number,
+  min: number,
+): number | null {
+  const w = part.getBoundingClientRect().width;
+  if (!(room > 0) || !(w > room + 1) || current <= min) return null;
+  return Math.max(min, current * (room / w) * 0.98);
+}

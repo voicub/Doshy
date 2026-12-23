@@ -1,0 +1,2678 @@
+{
+  "title": "Home",
+  "views": [
+    {
+      "title": "Home",
+      "path": "home",
+      "icon": "mdi:home-variant-outline",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "badges": [
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": false,
+          "entity": "person.heimdall",
+          "show_entity_picture": true
+        },
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": false,
+          "entity": "person.szilvia_deak",
+          "show_entity_picture": true
+        },
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": false,
+          "entity": "person.voicu_babiciu",
+          "show_entity_picture": true
+        },
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "weather.forecast_home_2"
+        },
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "alarm_control_panel.alarmo"
+        },
+        {
+          "type": "entity",
+          "show_name": false,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "binary_sensor.bathroom_flood_water_leak"
+        }
+      ],
+      "sections": [
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Today",
+              "heading_style": "title",
+              "icon": "mdi:weather-partly-cloudy"
+            },
+            {
+              "type": "custom:doshy-hero",
+              "subtitle": "{{ people_home }} of {{ people_total }} at home, {{ lights_on }} lights on, {{ doors_open }} open",
+              "people_entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "light_entities": [
+                "light.office_desk_light",
+                "light.office_mini_desk",
+                "light.office_sofa_lamp_1",
+                "light.office_sofa_lamp_2",
+                "light.office_sofa_lamp_3",
+                "light.rack_light",
+                "switch.bathroom_switch_right",
+                "switch.bedroom_light",
+                "switch.hall_light",
+                "switch.kitchen_light",
+                "switch.livingroom_light",
+                "switch.office_light",
+                "switch.patio_light"
+              ],
+              "door_entities": [
+                "binary_sensor.bedroom_left_window_contact",
+                "binary_sensor.bedroom_right_window_contact",
+                "binary_sensor.entry_door_contact",
+                "binary_sensor.office_window_contact",
+                "binary_sensor.patio_door_contact"
+              ],
+              "alarm_entity": "alarm_control_panel.alarmo",
+              "temperature_entity": "sensor.mean_temperature",
+              "chips": [
+                "people",
+                "lights",
+                "doors",
+                "alarm",
+                "temperature"
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": 3
+              }
+            },
+            {
+              "type": "weather-forecast",
+              "entity": "weather.forecast_home_2",
+              "show_current": true,
+              "show_forecast": true,
+              "forecast_type": "daily",
+              "grid_options": {
+                "columns": 12,
+                "rows": 5
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "weather-forecast",
+              "entity": "weather.forecast_home_2",
+              "show_current": true,
+              "show_forecast": false,
+              "grid_options": {
+                "columns": 12
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Scenes and quick actions",
+              "heading_style": "title",
+              "icon": "mdi:palette-swatch-outline"
+            },
+            {
+              "type": "custom:doshy-scenes",
+              "entities": [
+                {
+                  "entity": "scene.office_ambient_light"
+                },
+                {
+                  "entity": "scene.office_romantic_ambient"
+                },
+                {
+                  "entity": "scene.turn_off_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_zeus"
+                }
+              ],
+              "layout": "carousel",
+              "sort": "recent",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-quick",
+              "items": [
+                {
+                  "entity": "switch.livingroom_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.kitchen_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.hall_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "light.office_desk_light"
+                },
+                {
+                  "entity": "switch.bathroom_switch_left",
+                  "icon": "mdi:fan",
+                  "name": "Bathroom fan"
+                },
+                {
+                  "name": "All lights off",
+                  "icon": "mdi:lightbulb-group-off-outline",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "homeassistant.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.office_desk_light",
+                        "light.office_mini_desk",
+                        "light.office_sofa_lamp_1",
+                        "light.office_sofa_lamp_2",
+                        "light.office_sofa_lamp_3",
+                        "light.rack_light",
+                        "switch.bathroom_switch_right",
+                        "switch.bedroom_light",
+                        "switch.hall_light",
+                        "switch.kitchen_light",
+                        "switch.livingroom_light",
+                        "switch.office_light",
+                        "switch.patio_light"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "layout": "grid",
+              "columns": 2,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Climate",
+              "heading_style": "title",
+              "icon": "mdi:thermostat"
+            },
+            {
+              "type": "custom:doshy-climate",
+              "entity": "climate.flat_thermostat",
+              "humidifier": "humidifier.office_dehumidifier",
+              "dial_size": 240,
+              "grid_options": {
+                "columns": 12,
+                "rows": 7
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.mean_temperature",
+              "name": "Indoors",
+              "layout": "horizontal",
+              "graph": "area",
+              "period": "day",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Energy now",
+              "heading_style": "title",
+              "icon": "mdi:lightning-bolt-outline"
+            },
+            {
+              "type": "custom:doshy-power-now",
+              "entity": "sensor.house_power_power",
+              "name": "House",
+              "sparkline": "area",
+              "minutes": 60,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.house_power_power",
+              "name": "House power",
+              "layout": "horizontal",
+              "graph": "area",
+              "period": "hour",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-energy-flow",
+              "layout": "diagram",
+              "home": {
+                "entity": "sensor.house_power_power"
+              },
+              "devices": [
+                {
+                  "entity": "sensor.bathroom_washing_machine_current_power",
+                  "name": "Washing Machine"
+                },
+                {
+                  "entity": "sensor.christmas_tree_plug_power",
+                  "name": "Christmas tree"
+                },
+                {
+                  "entity": "sensor.house_thermostat_power",
+                  "name": "House thermostat"
+                }
+              ],
+              "consumers_in_home": false,
+              "show_stats": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": 6
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 1024px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Lights",
+              "heading_style": "title",
+              "icon": "mdi:lightbulb-group-outline"
+            },
+            {
+              "type": "custom:doshy-lights",
+              "entities": [
+                {
+                  "entity": "light.office_desk_light"
+                },
+                {
+                  "entity": "light.office_mini_desk"
+                },
+                {
+                  "entity": "light.office_sofa_lamp_1"
+                },
+                {
+                  "entity": "light.office_sofa_lamp_2"
+                },
+                {
+                  "entity": "light.office_sofa_lamp_3"
+                },
+                {
+                  "entity": "light.rack_light"
+                },
+                {
+                  "entity": "switch.bathroom_switch_right",
+                  "name": "Bathroom light"
+                },
+                {
+                  "entity": "switch.bedroom_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.hall_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.kitchen_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.livingroom_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.office_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.patio_light",
+                  "icon": "mdi:ceiling-light"
+                }
+              ],
+              "layout": "orbs",
+              "sort": "on_first",
+              "orb_size": 56,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Needs attention",
+              "heading_style": "title",
+              "icon": "mdi:bell-outline"
+            },
+            {
+              "type": "custom:doshy-ticker",
+              "entities": [
+                "binary_sensor.bedroom_left_window_contact",
+                "binary_sensor.bedroom_right_window_contact",
+                "binary_sensor.entry_door_contact",
+                "binary_sensor.office_window_contact",
+                "binary_sensor.patio_door_contact",
+                "binary_sensor.bathroom_flood_water_leak",
+                "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
+                "sensor.bathroom_climate_battery",
+                "sensor.bathroom_flood_battery",
+                "sensor.bedroom_bed_switch_left_battery",
+                "sensor.bedroom_bed_switch_right_battery",
+                "sensor.bedroom_climate_battery",
+                "sensor.bedroom_left_window_battery",
+                "sensor.bedroom_right_window_battery",
+                "sensor.entry_door_battery",
+                "sensor.hall_occupancy_battery",
+                "sensor.kitchen_climate_battery",
+                "sensor.kitchen_occupancy_battery",
+                "sensor.livingroom_climate_battery",
+                "sensor.note9_battery_level",
+                "sensor.office_climate_battery",
+                "sensor.office_desk_vibration_battery",
+                "sensor.office_occupancy_battery",
+                "sensor.office_window_battery",
+                "sensor.patio_door_battery",
+                "sensor.patio_outside_switch_battery",
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "alerts": [
+                {
+                  "entity": "binary_sensor.bathroom_flood_water_leak",
+                  "value": "on",
+                  "message": "Water detected: {{ name }}",
+                  "severity": "critical"
+                },
+                {
+                  "entity": "alarm_control_panel.alarmo",
+                  "value": "triggered",
+                  "message": "The alarm was triggered",
+                  "severity": "critical"
+                }
+              ],
+              "mode": "list",
+              "sort": "severity",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "People",
+              "heading_style": "title",
+              "icon": "mdi:account-multiple-outline",
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-people",
+              "entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "layout": "row",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rooms",
+      "path": "rooms",
+      "icon": "mdi:floor-plan",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Living Room",
+              "heading_style": "title",
+              "icon": "mdi:sofa-outline"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Living Room",
+              "icon": "mdi:sofa-outline",
+              "temperature": "sensor.livingroom_climate_temperature",
+              "humidity": "sensor.livingroom_climate_humidity",
+              "presence": "binary_sensor.ripple_livingroom_motion",
+              "lights": [
+                "switch.livingroom_light"
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Kitchen",
+              "heading_style": "title",
+              "icon": "mdi:silverware-fork-knife"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Kitchen",
+              "icon": "mdi:silverware-fork-knife",
+              "temperature": "sensor.kitchen_climate_temperature",
+              "humidity": "sensor.kitchen_climate_humidity",
+              "presence": "binary_sensor.kitchen_occupancy_occupancy",
+              "lights": [
+                "switch.kitchen_light"
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Hall",
+              "heading_style": "title",
+              "icon": "mdi:door-open"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Hall",
+              "icon": "mdi:door-open",
+              "presence": "binary_sensor.hall_occupancy_occupancy",
+              "lights": [
+                "switch.hall_light"
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Office",
+              "heading_style": "title",
+              "icon": "mdi:desk"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Office",
+              "icon": "mdi:desk",
+              "temperature": "sensor.office_climate_temperature",
+              "humidity": "sensor.office_climate_humidity",
+              "presence": "binary_sensor.office_fp2_presence",
+              "lights": [
+                "light.office_desk_light",
+                "light.office_mini_desk",
+                "light.office_sofa_lamp_1",
+                "light.office_sofa_lamp_2",
+                "light.office_sofa_lamp_3",
+                "switch.office_light"
+              ],
+              "scenes": [
+                {
+                  "entity": "scene.office_ambient_light",
+                  "name": "Office ambient light"
+                },
+                {
+                  "entity": "scene.office_romantic_ambient",
+                  "name": "Office romantic ambient"
+                }
+              ],
+              "entities": [
+                {
+                  "entity": "switch.office_pc_display",
+                  "name": "Office PC display"
+                },
+                {
+                  "entity": "climate.flat_thermostat",
+                  "name": "House thermostat Flat thermostat"
+                }
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Bedroom",
+              "heading_style": "title",
+              "icon": "mdi:bed-outline"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Bedroom",
+              "icon": "mdi:bed-outline",
+              "temperature": "sensor.bedroom_climate_temperature",
+              "humidity": "sensor.bedroom_climate_humidity",
+              "presence": "binary_sensor.ripple_bedroom_motion_2",
+              "lights": [
+                "switch.bedroom_light"
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Bathroom",
+              "heading_style": "title",
+              "icon": "mdi:shower-head"
+            },
+            {
+              "type": "custom:doshy-button",
+              "entity": "switch.bathroom_switch_left",
+              "name": "Bathroom fan",
+              "icon": "mdi:fan",
+              "layout": "horizontal",
+              "rules": [
+                {
+                  "entity": "switch.bathroom_switch_left",
+                  "operator": "=",
+                  "value": "on",
+                  "element": "icon",
+                  "style": {
+                    "animation": "spin",
+                    "animation_speed": 0.5
+                  }
+                },
+                {
+                  "entity": "switch.bathroom_switch_left",
+                  "operator": "=",
+                  "value": "on",
+                  "element": "state",
+                  "style": {
+                    "text": "Running"
+                  }
+                },
+                {
+                  "entity": "switch.bathroom_switch_left",
+                  "operator": "=",
+                  "value": "off",
+                  "element": "state",
+                  "style": {
+                    "text": "Off"
+                  }
+                }
+              ],
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            },
+            {
+              "type": "custom:doshy-button",
+              "entity": "switch.bathroom_switch_right",
+              "name": "Bathroom light",
+              "icon": "mdi:lightbulb-outline",
+              "layout": "horizontal",
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Bathroom",
+              "icon": "mdi:shower-head",
+              "temperature": "sensor.bathroom_climate_temperature",
+              "humidity": "sensor.bathroom_climate_humidity",
+              "presence": "binary_sensor.ripple_bathroom_motion",
+              "entities": [
+                {
+                  "entity": "switch.bathroom_washing_machine_switch",
+                  "name": "Bathroom washing machine switch"
+                },
+                {
+                  "entity": "binary_sensor.bathroom_flood_water_leak",
+                  "name": "Bathroom flood Moisture"
+                }
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "entity": "sensor.bathroom_washing_machine_progress",
+              "name": "Washing machine",
+              "style": "radial",
+              "min": 0,
+              "max": 100,
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.bathroom_washing_machine_state",
+              "name": "Washing machine",
+              "layout": "vertical",
+              "graph": "none",
+              "secondary": "{{ states('sensor.bathroom_washing_machine_program') }}",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Patio",
+              "heading_style": "title",
+              "icon": "mdi:flower-outline"
+            },
+            {
+              "type": "custom:doshy-room",
+              "name": "Patio",
+              "icon": "mdi:flower-outline",
+              "lights": [
+                "switch.patio_light"
+              ],
+              "orb_size": 40,
+              "show_orb_names": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Climate and energy",
+      "path": "climate",
+      "icon": "mdi:thermometer-lines",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Heating",
+              "heading_style": "title",
+              "icon": "mdi:radiator"
+            },
+            {
+              "type": "custom:doshy-climate",
+              "entity": "climate.flat_thermostat",
+              "humidifier": "humidifier.office_dehumidifier",
+              "dial_size": 240,
+              "grid_options": {
+                "columns": 12,
+                "rows": 7
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.mean_temperature",
+              "name": "Indoors",
+              "icon": "mdi:home-thermometer-outline",
+              "graph": "area",
+              "period": "day",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.mean_humidity",
+              "name": "Indoor humidity",
+              "icon": "mdi:water-percent",
+              "graph": "area",
+              "period": "day",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.outside_temperature",
+              "name": "Outside",
+              "icon": "mdi:thermometer",
+              "graph": "area",
+              "period": "day",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.outside_humidity",
+              "name": "Outside humidity",
+              "icon": "mdi:water-outline",
+              "graph": "area",
+              "period": "day",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Rooms now",
+              "heading_style": "title",
+              "icon": "mdi:home-thermometer-outline"
+            },
+            {
+              "type": "custom:doshy-sensors",
+              "name": "Temperature",
+              "icon": "mdi:thermometer",
+              "entities": [
+                {
+                  "entity": "sensor.livingroom_climate_temperature",
+                  "name": "Living Room",
+                  "warn_above": 24,
+                  "alert_above": 28,
+                  "warn_below": 18,
+                  "alert_below": 16,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.kitchen_climate_temperature",
+                  "name": "Kitchen",
+                  "warn_above": 24,
+                  "alert_above": 28,
+                  "warn_below": 18,
+                  "alert_below": 16,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.office_climate_temperature",
+                  "name": "Office",
+                  "warn_above": 24,
+                  "alert_above": 28,
+                  "warn_below": 18,
+                  "alert_below": 16,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.bedroom_climate_temperature",
+                  "name": "Bedroom",
+                  "warn_above": 24,
+                  "alert_above": 28,
+                  "warn_below": 18,
+                  "alert_below": 16,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.bathroom_climate_temperature",
+                  "name": "Bathroom",
+                  "warn_above": 24,
+                  "alert_above": 28,
+                  "warn_below": 18,
+                  "alert_below": 16,
+                  "sparkline": true
+                }
+              ],
+              "layout": "tiles",
+              "columns": 0,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-sensors",
+              "name": "Humidity",
+              "icon": "mdi:water-percent",
+              "entities": [
+                {
+                  "entity": "sensor.livingroom_climate_humidity",
+                  "name": "Living Room",
+                  "warn_above": 60,
+                  "warn_below": 30,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.kitchen_climate_humidity",
+                  "name": "Kitchen",
+                  "warn_above": 60,
+                  "warn_below": 30,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.office_climate_humidity",
+                  "name": "Office",
+                  "warn_above": 60,
+                  "warn_below": 30,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.bedroom_climate_humidity",
+                  "name": "Bedroom",
+                  "warn_above": 60,
+                  "warn_below": 30,
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.bathroom_climate_humidity",
+                  "name": "Bathroom",
+                  "warn_above": 60,
+                  "warn_below": 30,
+                  "sparkline": true
+                }
+              ],
+              "layout": "tiles",
+              "columns": 0,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Temperature rhythm",
+              "heading_style": "title",
+              "icon": "mdi:chart-line"
+            },
+            {
+              "type": "custom:doshy-heatmap",
+              "entity": "sensor.mean_temperature",
+              "name": "Through the day",
+              "mode": "hours",
+              "statistic": "mean",
+              "grid_options": {
+                "columns": 12,
+                "rows": 5
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-chart",
+              "name": "Rooms today",
+              "series": [
+                {
+                  "entity": "sensor.livingroom_climate_temperature",
+                  "name": "Living Room"
+                },
+                {
+                  "entity": "sensor.kitchen_climate_temperature",
+                  "name": "Kitchen"
+                },
+                {
+                  "entity": "sensor.office_climate_temperature",
+                  "name": "Office"
+                },
+                {
+                  "entity": "sensor.bedroom_climate_temperature",
+                  "name": "Bedroom"
+                },
+                {
+                  "entity": "sensor.bathroom_climate_temperature",
+                  "name": "Bathroom"
+                }
+              ],
+              "chart_type": "spline",
+              "period": "day",
+              "show_legend": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": 6
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-sparkline",
+              "entities": [
+                {
+                  "entity": "sensor.livingroom_climate_temperature",
+                  "name": "Living Room"
+                },
+                {
+                  "entity": "sensor.kitchen_climate_temperature",
+                  "name": "Kitchen"
+                },
+                {
+                  "entity": "sensor.office_climate_temperature",
+                  "name": "Office"
+                },
+                {
+                  "entity": "sensor.bedroom_climate_temperature",
+                  "name": "Bedroom"
+                },
+                {
+                  "entity": "sensor.bathroom_climate_temperature",
+                  "name": "Bathroom"
+                }
+              ],
+              "variant": "wall",
+              "mode": "line",
+              "period": "day",
+              "columns": 2,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Energy",
+              "heading_style": "title",
+              "icon": "mdi:lightning-bolt-outline"
+            },
+            {
+              "type": "custom:doshy-power-now",
+              "entity": "sensor.house_power_power",
+              "name": "House",
+              "sparkline": "area",
+              "minutes": 60,
+              "price_entity": "input_number.electricity_price",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-stat",
+              "entity": "sensor.house_power_power",
+              "name": "House power",
+              "layout": "horizontal",
+              "graph": "area",
+              "period": "hour",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-energy-flow",
+              "layout": "diagram",
+              "source": "entities",
+              "home": {
+                "entity": "sensor.house_power_power"
+              },
+              "devices": [
+                {
+                  "entity": "sensor.bathroom_washing_machine_current_power",
+                  "name": "Washing Machine"
+                },
+                {
+                  "entity": "sensor.christmas_tree_plug_power",
+                  "name": "Christmas tree plug"
+                },
+                {
+                  "entity": "sensor.house_thermostat_power",
+                  "name": "House thermostat"
+                },
+                {
+                  "entity": "sensor.office_dehumidifier_power",
+                  "name": "Office dehumidifier"
+                }
+              ],
+              "consumers_in_home": false,
+              "show_stats": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": 6
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 1024px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-energy-bars",
+              "source": "manual",
+              "grid_import_entities": [
+                "sensor.house_power_energy"
+              ],
+              "period": "day",
+              "show_rings": false,
+              "show_co2": false,
+              "price_entity": "input_number.electricity_price",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-bar",
+              "name": "Who uses the power",
+              "icon": "mdi:flash-outline",
+              "mode": "ranking",
+              "sort": "desc",
+              "entities": [
+                {
+                  "entity": "sensor.bathroom_washing_machine_current_power",
+                  "name": "Washing Machine"
+                },
+                {
+                  "entity": "sensor.christmas_tree_plug_power",
+                  "name": "Christmas tree plug"
+                },
+                {
+                  "entity": "sensor.house_thermostat_power",
+                  "name": "House thermostat"
+                },
+                {
+                  "entity": "sensor.office_dehumidifier_power",
+                  "name": "Office dehumidifier"
+                },
+                {
+                  "entity": "sensor.office_pc_display_power",
+                  "name": "Office PC display"
+                }
+              ],
+              "show_rank": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Security",
+      "path": "security",
+      "icon": "mdi:shield-home-outline",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Alarm",
+              "heading_style": "title",
+              "icon": "mdi:shield-lock-outline"
+            },
+            {
+              "type": "alarm-panel",
+              "entity": "alarm_control_panel.alarmo",
+              "states": [
+                "arm_home",
+                "arm_away",
+                "arm_night"
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Doors and windows",
+              "heading_style": "title",
+              "icon": "mdi:door-open"
+            },
+            {
+              "type": "custom:doshy-ticker",
+              "entities": [
+                "binary_sensor.bedroom_left_window_contact",
+                "binary_sensor.bedroom_right_window_contact",
+                "binary_sensor.entry_door_contact",
+                "binary_sensor.office_window_contact",
+                "binary_sensor.patio_door_contact",
+                "binary_sensor.bathroom_flood_water_leak",
+                "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
+                "sensor.bathroom_climate_battery",
+                "sensor.bathroom_flood_battery",
+                "sensor.bedroom_bed_switch_left_battery",
+                "sensor.bedroom_bed_switch_right_battery",
+                "sensor.bedroom_climate_battery",
+                "sensor.bedroom_left_window_battery",
+                "sensor.bedroom_right_window_battery",
+                "sensor.entry_door_battery",
+                "sensor.hall_occupancy_battery",
+                "sensor.kitchen_climate_battery",
+                "sensor.kitchen_occupancy_battery",
+                "sensor.livingroom_climate_battery",
+                "sensor.note9_battery_level",
+                "sensor.office_climate_battery",
+                "sensor.office_desk_vibration_battery",
+                "sensor.office_occupancy_battery",
+                "sensor.office_window_battery",
+                "sensor.patio_door_battery",
+                "sensor.patio_outside_switch_battery"
+              ],
+              "check_open": true,
+              "open_minutes": 15,
+              "alerts": [
+                {
+                  "entity": "binary_sensor.bathroom_flood_water_leak",
+                  "value": "on",
+                  "message": "Water detected: {{ name }}",
+                  "severity": "critical"
+                }
+              ],
+              "sort": "severity",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-timeline",
+              "entities": [
+                {
+                  "entity": "binary_sensor.bedroom_left_window_contact"
+                },
+                {
+                  "entity": "binary_sensor.bedroom_right_window_contact"
+                },
+                {
+                  "entity": "binary_sensor.entry_door_contact"
+                },
+                {
+                  "entity": "binary_sensor.office_window_contact"
+                },
+                {
+                  "entity": "binary_sensor.patio_door_contact"
+                }
+              ],
+              "period": "day",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-timeline",
+              "entities": [
+                {
+                  "entity": "binary_sensor.hall_occupancy_occupancy"
+                },
+                {
+                  "entity": "binary_sensor.kitchen_occupancy_occupancy"
+                },
+                {
+                  "entity": "binary_sensor.office_fp2_presence"
+                },
+                {
+                  "entity": "binary_sensor.office_occupancy_occupancy"
+                }
+              ],
+              "period": "6h",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "glance",
+              "entities": [
+                "binary_sensor.bedroom_left_window_contact",
+                "binary_sensor.bedroom_right_window_contact",
+                "binary_sensor.entry_door_contact",
+                "binary_sensor.office_window_contact",
+                "binary_sensor.patio_door_contact",
+                "binary_sensor.hall_occupancy_occupancy",
+                "binary_sensor.kitchen_occupancy_occupancy",
+                "binary_sensor.office_fp2_presence",
+                "binary_sensor.office_occupancy_occupancy"
+              ],
+              "show_state": true,
+              "columns": 3,
+              "grid_options": {
+                "columns": 12
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.bathroom_flood_water_leak",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Cameras",
+              "heading_style": "title",
+              "icon": "mdi:cctv"
+            },
+            {
+              "type": "markdown",
+              "content": "A tap on a camera opens its live view. Cameras stay still until then.",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.front_medium_resolution_channel",
+              "camera_view": "auto",
+              "show_state": false,
+              "show_name": true,
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.side_medium_resolution_channel",
+              "camera_view": "auto",
+              "show_state": false,
+              "show_name": true,
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Log",
+              "heading_style": "title",
+              "icon": "mdi:history"
+            },
+            {
+              "type": "logbook",
+              "target": {
+                "entity_id": [
+                  "binary_sensor.bedroom_left_window_contact",
+                  "binary_sensor.bedroom_right_window_contact",
+                  "binary_sensor.entry_door_contact",
+                  "binary_sensor.office_window_contact",
+                  "binary_sensor.patio_door_contact",
+                  "binary_sensor.bathroom_flood_water_leak",
+                  "alarm_control_panel.alarmo",
+                  "person.heimdall",
+                  "person.szilvia_deak",
+                  "person.voicu_babiciu"
+                ]
+              },
+              "hours_to_show": 24,
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Media",
+      "path": "media",
+      "icon": "mdi:play-box-multiple-outline",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Players",
+              "heading_style": "title",
+              "icon": "mdi:speaker-multiple"
+            },
+            {
+              "type": "entities",
+              "entities": [
+                "media_player.bedroom_tv",
+                "media_player.bedroom_tv_2",
+                "media_player.kitchen_echo_dot",
+                "media_player.office_echo_dot",
+                "media_player.plex_plex_for_android_tv_smart_tv"
+              ],
+              "show_header_toggle": false,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.bedroom_tv",
+              "layout": "full",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.bedroom_tv",
+              "layout": "compact",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.bedroom_tv_2",
+              "layout": "full",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.bedroom_tv_2",
+              "layout": "compact",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.bedroom_tv_2",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.kitchen_echo_dot",
+              "layout": "full",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.kitchen_echo_dot",
+              "layout": "compact",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.kitchen_echo_dot",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.office_echo_dot",
+              "layout": "full",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.office_echo_dot",
+              "layout": "compact",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.office_echo_dot",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+              "layout": "full",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "standby"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-media",
+              "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+              "layout": "compact",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "off"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "idle"
+                },
+                {
+                  "condition": "state",
+                  "entity": "media_player.plex_plex_for_android_tv_smart_tv",
+                  "state_not": "standby"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Play and set",
+              "heading_style": "title",
+              "icon": "mdi:play-circle-outline"
+            },
+            {
+              "type": "custom:doshy-scenes",
+              "entities": [
+                {
+                  "entity": "scene.office_ambient_light"
+                },
+                {
+                  "entity": "scene.office_romantic_ambient"
+                },
+                {
+                  "entity": "scene.turn_off_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_zeus"
+                },
+                {
+                  "entity": "script.alarm_speaker_alert"
+                },
+                {
+                  "entity": "script.play_europa_fm"
+                }
+              ],
+              "layout": "chips",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "People",
+      "path": "people",
+      "icon": "mdi:account-group-outline",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "People",
+              "heading_style": "title",
+              "icon": "mdi:account-multiple-outline"
+            },
+            {
+              "type": "custom:doshy-people",
+              "entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "layout": "grid",
+              "avatar_size": 72,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Health",
+              "heading_style": "title",
+              "icon": "mdi:heart-pulse"
+            },
+            {
+              "type": "custom:doshy-health",
+              "entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "variant": "rings",
+              "hide_values": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Week at a glance",
+              "heading_style": "title",
+              "icon": "mdi:timeline-clock-outline",
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-timeline",
+              "entities": [
+                {
+                  "entity": "person.heimdall"
+                },
+                {
+                  "entity": "person.szilvia_deak"
+                },
+                {
+                  "entity": "person.voicu_babiciu"
+                }
+              ],
+              "period": "week",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Where everyone is",
+              "heading_style": "title",
+              "icon": "mdi:map-marker-outline",
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "map",
+              "entities": [
+                {
+                  "entity": "person.heimdall"
+                },
+                {
+                  "entity": "person.szilvia_deak"
+                },
+                {
+                  "entity": "person.voicu_babiciu"
+                }
+              ],
+              "hours_to_show": 24,
+              "default_zoom": 13,
+              "grid_options": {
+                "columns": 12
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Maintenance",
+      "path": "maintenance",
+      "icon": "mdi:wrench-outline",
+      "type": "sections",
+      "max_columns": 4,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Updates",
+              "heading_style": "title",
+              "icon": "mdi:update"
+            },
+            {
+              "type": "entity-filter",
+              "entities": [
+                "update.1st_floor_u6",
+                "update.alarmo",
+                "update.alexa_media_player_update",
+                "update.bathroom_climate",
+                "update.bathroom_flood",
+                "update.bathroom_washing_machine_switch",
+                "update.bermuda_ble_trilateration_update",
+                "update.bubble_card_update",
+                "update.button_card_update",
+                "update.christmas_tree_plug",
+                "update.clock_weather_card_update",
+                "update.cupertino_widgets_update",
+                "update.doshy",
+                "update.doshy_update",
+                "update.dream_machine_professional",
+                "update.energy_flow_card_plus_update",
+                "update.energy_sankey_card_update",
+                "update.esphome_device_builder_update",
+                "update.extended_openai_conversation_update",
+                "update.grafana_update",
+                "update.hall_occupancy",
+                "update.home_assistant_core_update",
+                "update.home_assistant_operating_system_update",
+                "update.home_assistant_supervisor_update",
+                "update.house_thermostat",
+                "update.housey_update",
+                "update.influxdb_update",
+                "update.kitchen_climate",
+                "update.kitchen_occupancy",
+                "update.light_entity_card_update",
+                "update.live_background_animations_update",
+                "update.livingroom_climate",
+                "update.local_tuya_update",
+                "update.material_you_utilities_material_design_3_color_theme_generation_and_component_modification_update",
+                "update.mini_graph_card_update",
+                "update.mini_media_player_update",
+                "update.moonraker_update",
+                "update.mosquitto_broker_update",
+                "update.mushroom_update",
+                "update.my_cards_bundle_update",
+                "update.office_dehumidifier",
+                "update.office_desk_light",
+                "update.office_fp2",
+                "update.office_mini_desk",
+                "update.office_occupancy",
+                "update.office_odin_software_update",
+                "update.office_odin_software_update_2",
+                "update.office_pc_display",
+                "update.office_sofa_lamp_1",
+                "update.office_sofa_lamp_2",
+                "update.office_sofa_lamp_3",
+                "update.office_thor_software_update",
+                "update.office_thor_software_update_2",
+                "update.openai_tts_speech_service_update",
+                "update.portainer_update",
+                "update.power_flow_card_update",
+                "update.rack_light",
+                "update.ripple",
+                "update.ripple_plug",
+                "update.simple_weather_card_update",
+                "update.slzb_06p10_core_firmware",
+                "update.slzb_06p10_zigbee_firmware",
+                "update.studio_code_server_update",
+                "update.surveillance_card_update",
+                "update.tabbed_card_update",
+                "update.touchkio_dashboard_app",
+                "update.usw_24_poe",
+                "update.washdata",
+                "update.zigbee2mqtt_update"
+              ],
+              "state_filter": [
+                "on"
+              ],
+              "card": {
+                "type": "entities",
+                "title": "Updates available"
+              },
+              "show_empty": true,
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Batteries",
+              "heading_style": "title",
+              "icon": "mdi:battery-heart-variant"
+            },
+            {
+              "type": "entity-filter",
+              "entities": [
+                "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
+                "sensor.bathroom_climate_battery",
+                "sensor.bathroom_flood_battery",
+                "sensor.bedroom_bed_switch_left_battery",
+                "sensor.bedroom_bed_switch_right_battery",
+                "sensor.bedroom_climate_battery",
+                "sensor.bedroom_left_window_battery",
+                "sensor.bedroom_right_window_battery",
+                "sensor.entry_door_battery",
+                "sensor.hall_occupancy_battery",
+                "sensor.kitchen_climate_battery",
+                "sensor.kitchen_occupancy_battery",
+                "sensor.livingroom_climate_battery",
+                "sensor.note9_battery_level",
+                "sensor.office_climate_battery",
+                "sensor.office_desk_vibration_battery",
+                "sensor.office_occupancy_battery",
+                "sensor.office_window_battery",
+                "sensor.patio_door_battery",
+                "sensor.patio_outside_switch_battery"
+              ],
+              "state_filter": [
+                {
+                  "operator": "<",
+                  "value": 30
+                }
+              ],
+              "card": {
+                "type": "entities",
+                "title": "Low batteries"
+              },
+              "show_empty": true,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:doshy-bar",
+              "entities": [
+                {
+                  "entity": "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level"
+                },
+                {
+                  "entity": "sensor.bathroom_climate_battery"
+                },
+                {
+                  "entity": "sensor.bathroom_flood_battery"
+                },
+                {
+                  "entity": "sensor.bedroom_bed_switch_left_battery"
+                },
+                {
+                  "entity": "sensor.bedroom_bed_switch_right_battery"
+                },
+                {
+                  "entity": "sensor.bedroom_climate_battery"
+                },
+                {
+                  "entity": "sensor.bedroom_left_window_battery"
+                },
+                {
+                  "entity": "sensor.bedroom_right_window_battery"
+                },
+                {
+                  "entity": "sensor.entry_door_battery"
+                },
+                {
+                  "entity": "sensor.hall_occupancy_battery"
+                },
+                {
+                  "entity": "sensor.kitchen_climate_battery"
+                },
+                {
+                  "entity": "sensor.kitchen_occupancy_battery"
+                },
+                {
+                  "entity": "sensor.livingroom_climate_battery"
+                },
+                {
+                  "entity": "sensor.note9_battery_level"
+                },
+                {
+                  "entity": "sensor.office_climate_battery"
+                },
+                {
+                  "entity": "sensor.office_desk_vibration_battery"
+                },
+                {
+                  "entity": "sensor.office_occupancy_battery"
+                },
+                {
+                  "entity": "sensor.office_window_battery"
+                },
+                {
+                  "entity": "sensor.patio_door_battery"
+                },
+                {
+                  "entity": "sensor.patio_outside_switch_battery"
+                }
+              ],
+              "mode": "ranking",
+              "sort": "asc",
+              "top": 10,
+              "max": 100,
+              "unit": "%",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Leaks and appliances",
+              "heading_style": "title",
+              "icon": "mdi:washing-machine"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.bathroom_flood_water_leak",
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "entities",
+              "entities": [
+                "sensor.bathroom_washing_machine_current_phase",
+                "sensor.bathroom_washing_machine_current_power",
+                "sensor.bathroom_washing_machine_cycle_count",
+                "sensor.bathroom_washing_machine_elapsed_time",
+                "sensor.bathroom_washing_machine_energy_total",
+                "sensor.bathroom_washing_machine_program",
+                "sensor.bathroom_washing_machine_progress",
+                "sensor.bathroom_washing_machine_state",
+                "sensor.bathroom_washing_machine_switch_current",
+                "sensor.bathroom_washing_machine_switch_voltage",
+                "sensor.bathroom_washing_machine_time_remaining",
+                "sensor.bathroom_washing_machine_total_cost",
+                "sensor.bathroom_washing_machine_total_duration",
+                "binary_sensor.bathroom_washing_machine_maintenance_due",
+                "binary_sensor.bathroom_washing_machine_running",
+                "switch.bathroom_washing_machine_switch"
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Automations",
+              "heading_style": "title",
+              "icon": "mdi:robot-outline"
+            },
+            {
+              "type": "entities",
+              "title": "Automations",
+              "entities": [
+                "automation.action_toggle_livingroom_light",
+                "automation.battery_notification",
+                "automation.flat_climate_control",
+                "automation.new_automation",
+                "automation.patio_light_outside_switch",
+                "automation.reset_daily_boolean_helpers",
+                "automation.turn_kitchen_ambient_when_motion",
+                "automation.turn_of_display",
+                "automation.turn_off_christmas_lights",
+                "automation.turn_on_bathroom_fan_if_humidity_above",
+                "automation.turn_on_bathroom_fan_if_humidity_bellow",
+                "automation.turn_on_zeus",
+                "automation.voicu_arrives_at_coffee",
+                "automation.webhook_test",
+                "automation.windows_open_for_too_long",
+                "automation.zone_based_climate_control"
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Todo",
+              "heading_style": "title",
+              "icon": "mdi:check-circle-outline"
+            },
+            {
+              "type": "todo-list",
+              "entity": "todo.alexa_account_b7bbc1f3_shopping_list",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "todo-list",
+              "entity": "todo.alexa_account_b7bbc1f3_to_do_list",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Notices",
+              "heading_style": "title",
+              "icon": "mdi:bell-outline"
+            },
+            {
+              "type": "custom:doshy-ticker",
+              "notifications": true,
+              "check_unavailable": true,
+              "entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu",
+                "camera.front_medium_resolution_channel",
+                "camera.side_medium_resolution_channel"
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Kiosk",
+      "path": "kiosk",
+      "icon": "mdi:tablet-dashboard",
+      "type": "sections",
+      "max_columns": 3,
+      "dense_section_placement": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Now",
+              "heading_style": "title",
+              "icon": "mdi:clock-outline"
+            },
+            {
+              "type": "custom:doshy-clock",
+              "variant": "digital",
+              "show_greeting": true,
+              "show_date": true,
+              "weather": "weather.forecast_home_2",
+              "show_sun": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": 3
+              }
+            },
+            {
+              "type": "weather-forecast",
+              "entity": "weather.forecast_home_2",
+              "show_current": true,
+              "show_forecast": false,
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "custom:doshy-people",
+              "entities": [
+                "person.heimdall",
+                "person.szilvia_deak",
+                "person.voicu_babiciu"
+              ],
+              "layout": "row",
+              "avatar_size": 56,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Heating and power",
+              "heading_style": "title",
+              "icon": "mdi:thermostat"
+            },
+            {
+              "type": "custom:doshy-climate",
+              "entity": "climate.flat_thermostat",
+              "dial_size": 220,
+              "show_presets": false,
+              "show_fan": false,
+              "humidifier": "humidifier.office_dehumidifier",
+              "grid_options": {
+                "columns": 12,
+                "rows": 7
+              }
+            },
+            {
+              "type": "custom:doshy-power-now",
+              "entity": "sensor.house_power_power",
+              "name": "House",
+              "layout": "ring",
+              "sparkline": "none",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Lights and scenes",
+              "heading_style": "title",
+              "icon": "mdi:lightbulb-group-outline"
+            },
+            {
+              "type": "custom:doshy-quick",
+              "items": [
+                {
+                  "entity": "switch.livingroom_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.kitchen_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "switch.hall_light",
+                  "icon": "mdi:ceiling-light"
+                },
+                {
+                  "entity": "light.office_desk_light"
+                },
+                {
+                  "entity": "switch.bathroom_switch_left",
+                  "icon": "mdi:fan",
+                  "name": "Bathroom fan"
+                },
+                {
+                  "name": "All lights off",
+                  "icon": "mdi:lightbulb-group-off-outline",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "homeassistant.turn_off",
+                    "target": {
+                      "entity_id": [
+                        "light.office_desk_light",
+                        "light.office_mini_desk",
+                        "light.office_sofa_lamp_1",
+                        "light.office_sofa_lamp_2",
+                        "light.office_sofa_lamp_3",
+                        "light.rack_light",
+                        "switch.bathroom_switch_right",
+                        "switch.bedroom_light",
+                        "switch.hall_light",
+                        "switch.kitchen_light",
+                        "switch.livingroom_light",
+                        "switch.office_light",
+                        "switch.patio_light"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "layout": "grid",
+              "columns": 2,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-scenes",
+              "entities": [
+                {
+                  "entity": "scene.office_ambient_light"
+                },
+                {
+                  "entity": "scene.office_romantic_ambient"
+                },
+                {
+                  "entity": "scene.turn_off_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_christmas_lights"
+                },
+                {
+                  "entity": "scene.turn_on_zeus"
+                }
+              ],
+              "layout": "chips",
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-ticker",
+              "entities": [
+                "binary_sensor.bedroom_left_window_contact",
+                "binary_sensor.bedroom_right_window_contact",
+                "binary_sensor.entry_door_contact",
+                "binary_sensor.office_window_contact",
+                "binary_sensor.patio_door_contact",
+                "binary_sensor.bathroom_flood_water_leak"
+              ],
+              "mode": "rotate",
+              "notifications": false,
+              "check_battery": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

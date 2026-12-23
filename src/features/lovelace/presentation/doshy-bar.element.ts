@@ -46,6 +46,11 @@ type BarConfig = CardConfig & {
 
 const WIDE = 520;
 const MAX_STACK_COLOURS = 8;
+const CARD_PAD = 32;
+const ROW_GAP = 10;
+const VALUE_COL = 76;
+const TIGHT_COLUMN = 58;
+const TIGHTER_COLUMN = 38;
 
 class DoshyBar extends DoshyBase<BarConfig> {
   static override spec = BAR_SPEC;
@@ -108,17 +113,35 @@ class DoshyBar extends DoshyBase<BarConfig> {
       ticks: model.ticks,
       decimals: c.decimals,
       locale,
+      trackPx: 0,
       palette: paletteOf(
         view,
         Math.min(MAX_STACK_COLOURS, Math.max(1, ...model.rows.map((r) => r.segments.length))),
       ),
     };
+    draw.trackPx = this.trackPx(view.width || 360, draw);
     const radius = c.rounded === false ? '3px' : `${Math.ceil(draw.thickness / 2)}px`;
     const vars = `--br-gap:${clamp(c.gap ?? 12, 0, 40)}px;--br-r:${radius};--br-h:${clamp(c.chart_height ?? 180, 80, 600)}px`;
     const items = model.rows.map((m) => barRowHtml(m, draw)).join('');
     const axis =
       draw.grid && !vertical && ctx.visible('axis') ? this.axis(ctx, model.ticks, draw) : '';
-    return `${head}<div class="${vertical ? 'br-cols' : 'br-rows'}" style="${vars}">${items}${axis}</div>`;
+    const colPx = vertical ? this.columnPx(view.width || 360, model.rows.length) : Infinity;
+    return `${head}<div class="${vertical ? cx('br-cols', colPx < TIGHT_COLUMN && 'tight', colPx < TIGHTER_COLUMN && 'tighter') : 'br-rows'}" style="${vars}">${items}${axis}</div>`;
+  }
+
+  /** About how wide a horizontal track is (card padding, rank, icon, name column and value column taken off). */
+  private trackPx(width: number, d: BarDraw): number {
+    const inner = width - CARD_PAD;
+    if (d.nameAbove) return inner;
+    const name = d.showName ? inner * 0.3 + ROW_GAP : 0;
+    const value = d.valuePosition === 'end' ? VALUE_COL + ROW_GAP : 0;
+    return inner - (d.showRank ? 22 + ROW_GAP : 0) - (d.showIcon ? 32 + ROW_GAP : 0) - name - value;
+  }
+
+  /** About how wide one column of a vertical bar chart is. */
+  private columnPx(width: number, count: number): number {
+    const gap = clamp(this.cfg.gap ?? 12, 0, 40);
+    return (width - CARD_PAD - gap * (count - 1)) / Math.max(1, count);
   }
 
   private axis(

@@ -1,3 +1,4 @@
+import { parseDateText } from '@/features/lovelace/domain/lovelace-time.utils';
 import { isRecord } from '@/core/utils/guards.utils';
 import { toWattHours } from '@/features/lovelace/domain/lovelace-format.utils';
 import type { StatsBucket } from '@/features/lovelace/domain/lovelace-energy-stats-period.utils';
@@ -16,7 +17,7 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 const toMs = (v: unknown): number | null => {
   if (finite(v)) return v < 1e11 ? v * 1000 : v;
   if (typeof v === 'string') {
-    const t = Date.parse(v);
+    const t = parseDateText(v);
     return Number.isFinite(t) ? t : null;
   }
   return null;

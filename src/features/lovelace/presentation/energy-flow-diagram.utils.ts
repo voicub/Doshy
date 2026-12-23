@@ -88,15 +88,19 @@ export function diagramHtml(
           : [start, { x: h.x, y: busY }, { x: c.x, y: busY }, { x: c.x, y: c.y - layout.cr - 3 }];
       return [{ flow, from, to, curve: elbowBetween(pts) }];
     }
+    const a = pos[flow.from];
+    const b = pos[flow.to];
+    // a line leaving a node straight down starts below the node's name, not through it
+    const down = b.y > a.y + layout.r && Math.abs(b.x - a.x) < layout.r;
     return [
       {
         flow,
         from,
         to,
         curve: curveBetween(
-          pos[flow.from],
-          pos[flow.to],
-          flow.from === 'home' ? layout.r : layout.r,
+          a,
+          b,
+          layout.r + (down ? NODE_LABEL_H : 0),
           flow.to === 'home' ? layout.r : isCons(flow.to) ? layout.cr : layout.r,
           bendOf(cfg, flow.from, flow.to),
         ),

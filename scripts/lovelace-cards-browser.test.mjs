@@ -1,11 +1,12 @@
 // The native cards in a real browser, on the fake Lovelace page (scripts/lovelace-fake, stand-ins for Home Assistant's own elements, no Home Assistant): every scenario of every
-// card loads at a phone width in dark and at a wide width in light, every card renders, nothing logs an error or throws. About two minutes, so it runs on request:
+// card loads at a phone width in dark and at a wide width in light, every card renders, nothing logs an error or throws, and the quick phone audit finds nothing high. About ten minutes, so it runs on request:
 //   DOSHY_BROWSER_TESTS=1 node --test scripts/lovelace-cards-browser.test.mjs      (npm run test:cards-browser)
 // It needs a Chrome (CHROME_BIN, or the Chrome for Testing the harness installs, or a usual install) and is skipped without one.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
 import { test } from 'node:test';
 import { findChrome, launchChrome, openPage } from './lovelace-fake/cdp.mjs';
+import { aggregate, auditRun, quickPlan, table } from './lovelace-fake/phone-audit.mjs';
 import { startServer } from './lovelace-fake/server.mjs';
 
 const chrome = findChrome();
@@ -69,6 +70,29 @@ test(
         }
       }
       assert.deepEqual(failures, []);
+    } finally {
+      await page.close();
+      browser.close();
+      server.close();
+    }
+  },
+);
+
+// The phone audit (scripts/lovelace-fake/phone-audit.mjs, docs/lovelace-cards.md "Phone audit"), its quick plan: every scenario at 360 and 320 px wide in dark Atelier with touch
+// emulation. No high finding may be left: content cut off or covered, a drag handle that scrolls, a class member Home Assistant overwrites, a card that draws nothing. The full plan
+// (five widths, light, Classic, half width, 2x) is run by hand.
+test(
+  'the phone audit finds nothing high at 360 and 320 px',
+  { skip, timeout: 900_000 },
+  async () => {
+    const { server, port } = await startServer(0);
+    const browser = await launchChrome(chrome, await freePort());
+    const page = await openPage(browser.port);
+    try {
+      const found = [];
+      for (const run of quickPlan()) found.push(...(await auditRun(page, port, run)));
+      const high = aggregate(found).filter((r) => r.sev === 'high');
+      assert.equal(high.length, 0, `\n${table(high, false)}`);
     } finally {
       await page.close();
       browser.close();

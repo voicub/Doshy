@@ -27,8 +27,8 @@ type QuickConfig = CardConfig & {
 };
 
 const CSS = `
-.q-wrap { display: grid; grid-template-columns: repeat(var(--q-cols, 3), minmax(0, 1fr)); gap: 10px; }
-.q-wrap.rail { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 8px; margin: -4px -2px -8px; scrollbar-width: none; }
+.q-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(84px, calc((100% - (var(--q-cols, 3) - 1) * 10px) / var(--q-cols, 3) - 1px)), 1fr)); gap: 10px; }
+.q-wrap.rail { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 4px 2px 8px; margin: -4px -2px -8px; scrollbar-width: none; }
 .q-wrap.rail::-webkit-scrollbar { display: none; }
 .q-wrap.pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .q-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 12px 8px; min-width: 0; text-align: center; border-radius: calc(var(--dc-radius) * .75); background: rgb(var(--ml-text-rgb) / .06); border: 1px solid rgb(var(--ml-text-rgb) / .12); overflow: hidden; }
@@ -51,7 +51,8 @@ const CSS = `
 .q-text { display: flex; flex-direction: column; min-width: 0; max-width: 100%; gap: 1px; }
 .pills .q-text { align-items: flex-start; text-align: left; }
 .q-name { font-weight: 650; font-size: .88em; max-width: 100%; }
-.q-state { font-size: .76em; opacity: .75; max-width: 100%; }
+.q-wrap:not(.rail) .q-name.dc-ellipsis, .q-wrap:not(.rail) .q-state.dc-ellipsis { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.q-state { font-size: .8em; opacity: .75; max-width: 100%; }
 .q-title { font-weight: 650; padding: 0 2px; }
 `;
 

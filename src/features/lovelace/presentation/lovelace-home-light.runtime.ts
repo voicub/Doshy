@@ -84,12 +84,18 @@ export class LightControls {
     const span = el.getBoundingClientRect().width;
     const li = el.closest<HTMLElement>('.li');
     let last = startPct;
+    // a swipe across the dim axis is the page scrolling (the orb is touch-action pan-x or pan-y): it never changes the brightness
+    let engaged = false;
     return {
       start: () => {
         el.classList.add('dragging');
         li?.classList.add('dragging');
       },
       move: (dx, dy) => {
+        const along = Math.abs(horizontal ? dx : dy);
+        const across = Math.abs(horizontal ? dy : dx);
+        if (!engaged && across > along) return;
+        engaged = true;
         last = horizontal ? dragPctX(startPct, dx, span) : dragPct(startPct, dy);
         liveBrightness(el, last);
         if (wasOn || last > 1) this.dim(entity, last);
@@ -98,7 +104,7 @@ export class LightControls {
         this.bank.flush(`${entity}|dim`);
         el.classList.remove('dragging');
         li?.classList.remove('dragging');
-        this.host.settled(entity, last);
+        if (engaged) this.host.settled(entity, last);
       },
     };
   }

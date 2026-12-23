@@ -31,7 +31,10 @@ import {
   type CardConfig,
   type DragHandler,
 } from '@/features/lovelace/presentation/doshy-base.element';
-import { CLIMATE_CSS } from '@/features/lovelace/presentation/lovelace-home-climate.constants';
+import {
+  CLIMATE_CSS,
+  DIAL_RING_INNER,
+} from '@/features/lovelace/presentation/lovelace-home-climate.constants';
 import { extrasMarkup } from '@/features/lovelace/presentation/lovelace-home-climate.runtime';
 import { dialMarkup, paintDial } from '@/features/lovelace/presentation/lovelace-home-dial.runtime';
 
@@ -191,8 +194,15 @@ class DoshyClimate extends DoshyBase<ClimateConfig> {
     const m = this.current();
     if (id !== 'dial' || !m?.adjustable) return null;
     const r = el.getBoundingClientRect();
-    const at = (ev: PointerEvent): number =>
-      dialFractionAt(r.left + r.width / 2, r.top + r.height / 2, ev.clientX, ev.clientY);
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    // a finger on the numbers is a page scroll (the face is touch-action pan-y), never a setpoint change
+    if (
+      e.pointerType === 'touch' &&
+      Math.hypot(e.clientX - cx, e.clientY - cy) < (r.width / 2) * DIAL_RING_INNER
+    )
+      return null;
+    const at = (ev: PointerEvent): number => dialFractionAt(cx, cy, ev.clientX, ev.clientY);
     const v = this.values(m);
     let which: DialHandle = 'target';
     if (m.dual && v.low !== null && v.high !== null) {

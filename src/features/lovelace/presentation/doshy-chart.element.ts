@@ -27,6 +27,7 @@ import {
 import { attachInteraction } from '@/features/lovelace/presentation/chart-interaction.runtime';
 import {
   dataNotes,
+  footHtml,
   headHtml,
   legendHtml,
   notesHtml,
@@ -245,7 +246,7 @@ class DoshyChart extends DoshyBase<CardConfig> {
     ];
     if (this.plan.dropped)
       notes.push(`Only the first 12 series are drawn (${this.plan.dropped} more in the config).`);
-    return `${head}<div class="ch-plot${stale ? ' stale' : ''}" aria-busy="${stale}" style="--ch-min:${minH}px" tabindex="0" role="group" aria-label="${esc(`${label}. Arrow keys move the cursor, plus and minus zoom, zero resets.`)}">${svg}<div class="ch-ovl" data-keep></div></div>${legendOn ? legendHtml(ctx, items) : ''}${notesHtml(notes)}`;
+    return `${head}<div class="ch-plot${stale ? ' stale' : ''}" aria-busy="${stale}" style="--ch-min:${minH}px" tabindex="0" role="group" aria-label="${esc(`${label}. Arrow keys move the cursor, plus and minus zoom, zero resets.`)}">${svg}<div class="ch-ovl" data-keep></div></div>${footHtml(legendOn ? legendHtml(ctx, items) : '', notesHtml(notes))}`;
   }
 
   protected override afterPaint(): void {

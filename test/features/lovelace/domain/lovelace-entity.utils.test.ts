@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { attrText, brightnessPct, domainOf, entitiesOf, entityRefs, iconOf, isGone, isOn, nameOf, numberOf, pickEntities, stateColor, stateLabel, supportsBrightness, unitOf } from '@/features/lovelace/domain/lovelace-entity.utils';
+import { attrText, brightnessPct, domainOf, entitiesOf, entityRefs, iconOf, lampIconOf, isGone, isOn, nameOf, numberOf, pickEntities, stateColor, stateLabel, supportsBrightness, unitOf } from '@/features/lovelace/domain/lovelace-entity.utils';
 import { ent, statesOf } from '@test/support/lovelace-fixtures';
 
 test('domain, gone, on', () => {
@@ -50,6 +50,17 @@ test('icons: own, device class, domain, fallback', () => {
   expect(iconOf(ent('sensor.a', '1', { device_class: 'temperature' }))).toBe('mdi:thermometer');
   expect(iconOf(ent('light.a', 'on'))).toBe('mdi:lightbulb');
   expect(iconOf(undefined, 'weird.x')).toBe('mdi:shape');
+});
+
+test('a switch that drives a light gets a lamp, anything with an icon or another class of its own does not', () => {
+  expect(iconOf(ent('switch.hall_light', 'on'))).toBe('mdi:ceiling-light');
+  expect(iconOf(ent('switch.x1', 'on', { friendly_name: 'Desk Lamp' }))).toBe('mdi:lamp');
+  expect(iconOf(ent('input_boolean.night_lights', 'on'))).toBe('mdi:ceiling-light');
+  expect(lampIconOf(ent('switch.hall_light', 'on', { device_class: 'outlet' }))).toBe('mdi:ceiling-light');
+  expect(lampIconOf(ent('switch.hall_light', 'on', { icon: 'mdi:star' }))).toBeUndefined();
+  expect(lampIconOf(ent('switch.flight_mode', 'on'))).toBeUndefined();
+  expect(lampIconOf(ent('light.hall_light', 'on'))).toBeUndefined();
+  expect(iconOf(ent('switch.kettle', 'on'))).toBe('mdi:toggle-switch');
 });
 
 test('entity colour: a light shines its colour, a climate its action', () => {

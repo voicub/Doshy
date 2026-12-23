@@ -67,7 +67,8 @@ type Config = CardConfig &
   };
 
 const REFRESH_MS = 5 * 60_000;
-const NARROW_PX = 280;
+const NARROW_PX = 340;
+const FLOW_GRAPH_PX = 56;
 const HERO_MAX_PX = 62;
 const HERO_DIVISOR = 5.6;
 const DEFAULT_TARGETS = ['value', 'icon', 'graph'];
@@ -203,19 +204,22 @@ class DoshyStat extends DoshyBase<Config> {
         : '';
 
     const showGraph = !!mode && ctx.visible('graph');
-    const bg = layout === 'vertical' || layout === 'hero';
+    const bg = layout === 'hero';
+    const flow = layout === 'vertical';
     const est: Size =
       layout === 'wide'
         ? { w: Math.round(view.width * 0.48), h: 72 }
         : layout === 'horizontal'
           ? { w: Math.round(view.width * 0.34), h: 52 }
-          : { w: Math.round(view.width), h: Math.round((view.height || 150) * 0.62) };
+          : flow
+            ? { w: Math.round(view.width), h: FLOW_GRAPH_PX }
+            : { w: Math.round(view.width), h: Math.round((view.height || 150) * 0.62) };
     const size = this.sizes.get('main') ?? est;
     const pts = downsample(live, size.w);
     const geo = sparkGeometry(pts, size.w, size.h, {
       mode: mode || 'line',
       smooth: c.smooth !== false,
-      pad: bg ? 4 : 3,
+      pad: bg || flow ? 4 : 3,
     });
     this.targets = new Map([
       [
@@ -243,7 +247,7 @@ class DoshyStat extends DoshyBase<Config> {
           })
         : '';
     const graphBox = graph
-      ? `<div ${ctx.at('graph', bg ? 'st-bg' : 'st-side')}>${graph}</div>`
+      ? `<div ${ctx.at('graph', bg ? 'st-bg' : flow ? 'st-flow' : 'st-side')}>${graph}</div>`
       : '';
 
     const iconTone = tone('icon');

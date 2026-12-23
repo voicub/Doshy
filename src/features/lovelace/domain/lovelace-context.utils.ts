@@ -6,6 +6,7 @@ import type {
 import type { DoshyBaseConfig } from '@/features/lovelace/domain/lovelace-config.model';
 import {
   iconOf,
+  lampIconOf,
   nameOf,
   stateColor,
   stateLabel,
@@ -144,7 +145,7 @@ export class CardContext {
     const own = s.icon || (id === this.cfg.entity ? this.cfg.icon : undefined);
     if (own)
       return `<span class="${classes}" part="icon" style="${esc(style)}"><ha-icon icon="${esc(own)}"></ha-icon></span>`;
-    if (id && this.env.stateIcon && this.st(id) && !fallback)
+    if (id && this.env.stateIcon && this.st(id) && !fallback && !lampIconOf(this.st(id), id))
       return `<span class="${classes}" part="icon" style="${esc(style)}"><ha-state-icon data-sti="${esc(id)}"></ha-state-icon></span>`;
     return `<span class="${classes}" part="icon" style="${esc(style)}"><ha-icon icon="${esc(fallback ?? iconOf(this.st(id), id))}"></ha-icon></span>`;
   }

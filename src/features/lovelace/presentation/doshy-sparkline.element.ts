@@ -69,6 +69,7 @@ const PALETTE = [
 const MODES = ['line', 'area', 'bars', 'dots'];
 const WIDE_PX = 640;
 const GAP = 10;
+const MIN_TILE_PX = 104;
 let counter = 0;
 
 class DoshySparkline extends DoshyBase<Config> {
@@ -117,9 +118,14 @@ class DoshySparkline extends DoshyBase<Config> {
     const period: Period = c.period ?? 'day';
     const mode = (MODES.includes(c.mode ?? 'area') ? (c.mode ?? 'area') : 'area') as SparkMode;
     const wall = c.variant === 'wall';
+    const fits = Math.floor(((view.width || 360) - 24 + GAP) / (MIN_TILE_PX + GAP));
     const cols = Math.max(
       1,
-      Math.min(6, Math.floor(c.columns ?? (rows.length === 1 ? 1 : view.width >= WIDE_PX ? 3 : 2))),
+      Math.min(
+        6,
+        fits,
+        Math.floor(c.columns ?? (rows.length === 1 ? 1 : view.width >= WIDE_PX ? 3 : 2)),
+      ),
     );
     this.loader.ensure(
       this.hassObj,

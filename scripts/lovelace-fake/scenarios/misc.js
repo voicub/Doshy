@@ -392,7 +392,7 @@ const hero = {
       },
       {
         cols: 12,
-        rows: 3,
+        rows: 4,
         config: {
           type: 'custom:doshy-hero',
           user_name: 'Mark',
@@ -403,7 +403,7 @@ const hero = {
       },
       {
         cols: 12,
-        rows: 3,
+        rows: 4,
         config: {
           type: 'custom:doshy-hero',
           greeting: 'Welcome home',

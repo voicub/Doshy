@@ -75,6 +75,7 @@ export function legendHtml(
 }
 
 export const SHAPE_CSS = `
+.dc-head .dc-title { white-space: normal; overflow-wrap: anywhere; }
 .sh-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; min-width: 0; }
 .sh-legend.side { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 8px; min-width: 130px; max-width: 240px; flex: 1; }
 .sh-leg-item { display: flex; align-items: center; gap: 7px; font-size: .85em; min-width: 0; padding: 3px 6px; border-radius: 8px; transition: opacity .25s, background .2s; }
@@ -82,10 +83,14 @@ export const SHAPE_CSS = `
 .sh-leg-item[data-leg]:hover { background: rgb(var(--ml-text-rgb) / .08); }
 .sh-leg-item[data-leg]:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 1px; }
 .sh-leg-item.off { opacity: .4; }
+@media (pointer: coarse) {
+  .sh-leg-item[data-leg] { position: relative; }
+  .sh-leg-item[data-leg]::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+}
 .sh-leg-item.off .sh-leg-name { text-decoration: line-through; }
 .sh-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .sh-leg-name { flex: 1; min-width: 0; }
-.sh-leg-val { opacity: .8; font-size: .95em; }
+.sh-leg-val { opacity: .8; font-size: max(11px, .95em); }
 .sh-svg text { fill: currentColor; }
 `;
 

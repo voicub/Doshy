@@ -43,6 +43,8 @@ Glowing orbs in the real colour of each light (`color` of the light: RGB, hue an
 
 Per row options: `name`, `icon`, `color` (glow colour instead of the real one, any CSS colour), `tap_action` (instead of toggling), `hold_action` (instead of more-info).
 
+A `switch` or `input_boolean` row that drives a light (a smart plug, a relay) is drawn with a lamp instead of Home Assistant's generic switch glyph when it has no icon of its own and its name or entity id says `light`, `lamp`, `lampe`, `bulb`, `spot`, `sconce` or `chandelier` as a whole word (`mdi:lamp` for lamp, `mdi:ceiling-light` for the rest). Give the row an `icon` (`- entity: switch.hall_relay` with `icon: mdi:ceiling-light`) to choose yourself; an icon, or a device class other than `outlet` and `switch`, set in Home Assistant is always kept. The same applies in `doshy-room` (rows `{ entity, name, icon, color, ... }` take an `icon` too) and the other cards that draw an entity's own icon.
+
 Elements (`elements.<id>`):
 
 | Element | Groups | What it is |

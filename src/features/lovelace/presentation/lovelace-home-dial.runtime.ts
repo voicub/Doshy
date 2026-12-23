@@ -127,7 +127,8 @@ export function dialMarkup(ctx: CardContext, v: DialView, aura: boolean): string
     aura && ctx.visible('aura')
       ? `<div ${ctx.at('aura', `aura${v.tone.active ? ' active' : ''}`)}></div>`
       : '';
-  return `<div class="dial${m.dual ? ' dual' : ''}${m.adjustable ? ' live' : ''}" style="--tone:${tone}"><div class="dial-face" data-act="dial" tabindex="0" ${slider}${m.adjustable ? ' data-drag' : ''}>${glow}${ringMarkup(ctx, v, shape)}${centerMarkup(ctx, v)}</div>${stepButtons(ctx, v)}</div>`;
+  const ring = m.adjustable ? '<div class="dial-ring"></div>' : '';
+  return `<div class="dial${m.dual ? ' dual' : ''}${m.adjustable ? ' live' : ''}" style="--tone:${tone}"><div class="dial-face" data-act="dial" tabindex="0" ${slider}${m.adjustable ? ' data-drag' : ''}>${glow}${ringMarkup(ctx, v, shape)}${ring}${centerMarkup(ctx, v)}</div>${stepButtons(ctx, v)}</div>`;
 }
 
 /** While dragging: set the handles, the filled arc and the numbers on the live nodes. */

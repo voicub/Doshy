@@ -17,6 +17,8 @@ const TICK_PX = 76;
 const MIN_TICKS = 2;
 const MAX_TICKS = 10;
 const EDGE_PCT = 4;
+const LABEL_CHAR_PX = 6.6;
+const LABEL_GAP_PX = 6;
 const TINY_PX = 2;
 export const MAX_LEGEND = 10;
 
@@ -42,11 +44,21 @@ function tickLabel(t: number, spanMs: number, locale?: string): string {
 export function timeAxis(win: Win, widthPx: number, locale?: string): Tick[] {
   const span = win.to - win.from;
   const count = Math.min(MAX_TICKS, Math.max(MIN_TICKS, Math.floor(widthPx / TICK_PX)));
-  return timeTicks(win.from, win.to, count).map((t) => ({
-    t,
-    pct: pct(((t - win.from) / span) * 100),
-    label: tickLabel(t, span, locale),
-  }));
+  let free = -Infinity; // the right edge of the last label kept: a label that would touch it is dropped
+  return timeTicks(win.from, win.to, count)
+    .map((t) => ({
+      t,
+      pct: pct(((t - win.from) / span) * 100),
+      label: tickLabel(t, span, locale),
+    }))
+    .filter((tick) => {
+      const x = (tick.pct / 100) * widthPx;
+      const w = tick.label.length * LABEL_CHAR_PX;
+      const left = tick.pct < EDGE_PCT ? x : tick.pct > 100 - EDGE_PCT ? x - w : x - w / 2;
+      if (left < free + LABEL_GAP_PX) return false;
+      free = left + w;
+      return true;
+    });
 }
 
 export type TrackInput = {

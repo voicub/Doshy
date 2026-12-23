@@ -53,6 +53,14 @@ test('icons: picture, own icon, card icon, state icon, fallback, hidden', () => 
   expect(make({ entity: 'light.a', elements: { icon: { visible: false } } }).icon('icon')).toBe('');
 });
 
+test('a light-like switch is drawn as a lamp even when Home Assistant can draw the state icon, a row icon still wins', () => {
+  const sw = statesOf(ent('switch.hall_light', 'on'), ent('switch.kettle', 'on'));
+  const ctx = new CardContext({ type: 'custom:doshy-lights' }, sw, BUTTON_SPEC, env({ stateIcon: true }));
+  expect(ctx.icon('icon', 'switch.hall_light')).toContain('icon="mdi:ceiling-light"');
+  expect(ctx.icon('icon', 'switch.hall_light', 'mdi:star')).toContain('icon="mdi:star"');
+  expect(ctx.icon('icon', 'switch.kettle')).toContain('ha-state-icon');
+});
+
 test('action attributes and the glow colour', () => {
   const ctx = make({ entity: 'light.a' });
   expect(ctx.act('icon')).toBe('data-act="icon" data-entity="light.a" tabindex="0" role="button"');

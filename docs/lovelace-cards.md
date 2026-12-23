@@ -2,6 +2,8 @@
 
 Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant. They are still Doshy in the way they look: the same [Look](mobile.md) system (13 presets such as Atelier, Aurora and Cyber Neon, palette, card styles glass, neon, solid, outline, neumorph, brutal, paper and holo) so a dashboard of cards can be as calm or as wild as you like.
 
+A ready made dashboard that puts them to work (every room, climate and energy, security, a wall tablet view) is in [lovelace-dashboard.md](lovelace-dashboard.md), with a generator that builds it for your home.
+
 The older [iframe card](lovelace-card.md) (`doshy-card`) shows Doshy's 3D home or a mobile dashboard and needs Doshy reachable from the browser. The native cards need nothing but the integration.
 
 - [Install and first card](#install-and-first-card)
@@ -11,7 +13,9 @@ The older [iframe card](lovelace-card.md) (`doshy-card`) shows Doshy's 3D home o
 - [The visual editor](#the-visual-editor)
 - [The catalogue](#the-catalogue)
 - [doshy-button](#doshy-button) (the generic button, documented here)
+- [Phone, touch and Safari](#phone-touch-and-safari): sizing, touch behaviour, the iOS baseline, rules for card authors
 - [Performance and limits](#performance-and-limits)
+- [Phone audit](#phone-audit)
 - [Verifying without Home Assistant](#verifying-without-home-assistant)
 - [Building the bundle and adding a card](#building-the-bundle-and-adding-a-card)
 
@@ -300,6 +304,29 @@ rules:
     style: { color: "#ff5555", animation: breathe }
 ```
 
+## Phone, touch and Safari
+
+The cards are used on iPhones (the Home Assistant app is a WKWebView: the Safari engine, not Chrome), in phone browsers and on wall tablets, so they are built and checked for a 320 to 430 px wide screen and a finger first.
+
+**Sizing in the sections view.** `getGridOptions()` returns `rows: auto`, so a card takes the height of its content. A fixed number of rows cuts the card off whenever its content is taller, and how tall the content is depends on the width the card gets (a phone shows a 12 column card about 360 px wide). A dashboard that sets `grid_options.rows` itself keeps its number, and a card in such a fixed cell scrolls its own body instead of clipping it where it has a long body (the climate, chart, heatmap, timeline and bar cards). `getCardSize()` (the masonry view) follows the measured height.
+
+**Touch behaviour.** What every card does, and what to keep when you change one:
+
+- A page swipe that starts on a card scrolls the page. Cards, tiles and buttons use `touch-action: manipulation` (no 300 ms wait, no double tap zoom) or `pan-y`; `none` is only on the part a finger really drags: a drag handle (`data-drag`), the thermostat ring, the colour wheel, a zoomed floor plan. Drag handles that move one axis say so (`pan-x` for a vertical drag, `pan-y` for a horizontal one) and the page scrolls on the other axis. The thermostat's middle (the numbers) scrolls the page; only its ring, a donut shaped overlay, drags.
+- A drag ends cleanly on `pointercancel` (the browser took the touch to scroll): no half set value, no stuck "dragging" look. A swipe across a slider's axis never changes it.
+- A long press (a hold action) shows no iOS callout, selects no text and opens no context menu (`-webkit-touch-callout: none`, `user-select: none` on every tile and button), and the grey tap flash is off.
+- `:hover` rules apply only where the device really hovers: the kit wraps every `:hover` selector of a card's stylesheet in `@media (hover: hover)` (`css-hover.utils.ts`), so a hover colour does not stay painted after a tap. Write plain `:hover` in card CSS. Focus rings are `:focus-visible` only.
+- A button smaller than 44 px gets an invisible 44 px hit area on touch screens (`@media (pointer: coarse)`); real controls are 44 px or have that hit area. Dense data marks (a bar, a heatmap cell, a legend swatch) stay small and show their tooltip on touch instead.
+- A horizontal scroller (the scene carousel, the room's scene row, the people row, the quick rail, the forecast) has `overscroll-behavior-x: contain` and scroll snap where it is a carousel, and a hidden scrollbar uses both `scrollbar-width: none` and `::-webkit-scrollbar` (Safari before 18.2 ignores the first).
+- A card shown in a panel view (Home Assistant sets `isPanel`) keeps its last line above the iPhone home bar (`env(safe-area-inset-bottom)`). The iOS text size adjustment is off (`-webkit-text-size-adjust: 100%`).
+- Text on a phone is at least 11 px (axis ticks 10 px at the least): an SVG chart is drawn at its real pixel width instead of being scaled down, or its text is scaled back up.
+
+**Light-like switches.** A plain `switch` (or `input_boolean`) that drives a light, a smart plug or a relay, is drawn by Home Assistant with the generic switch glyph. When it has no icon set in Home Assistant, no row `icon`, and its name (or entity id) says `light`, `lamp`, `lampe`, `bulb`, `spot`, `sconce` or `chandelier` as a whole word, the cards draw `mdi:lamp` (for "lamp") or `mdi:ceiling-light` instead. An `icon` on the row (`{ entity: switch.hall, icon: mdi:ceiling-light }`, in `doshy-lights`, `doshy-quick`, `doshy-room` and the other row cards), or an icon set on the entity in Home Assistant, always wins. A switch with a device class other than `outlet` and `switch` is left alone.
+
+**Safari and the iOS app.** The baseline is **iOS 16.4 and Safari 16.4**. The bundle is built for the `safari16` target (`scripts/build-cards.mjs`), so esbuild rewrites what Safari 16 lacks. What the cards use and where it needs care: `color-mix(in srgb, ...)` (16.2), `:has()` (15.4), container queries `container-type` and `@container` (16.0), `aspect-ratio`, `inset`, flex `gap`, `overscroll-behavior` (16.0), `Array.prototype.findLast` (15.4), `Intl.RelativeTimeFormat` and `DateTimeFormat.formatRange`, `ResizeObserver`, `IntersectionObserver`, pointer events. Prefixed twins are written where Safari needs them: `-webkit-backdrop-filter` (iOS before 18), `-webkit-user-select`, `-webkit-touch-callout`, `-webkit-text-size-adjust`, `-webkit-mask` and `::-webkit-scrollbar`; `corner-shape` (squircle corners) is ignored by Safari and falls back to round corners. Not used: `@property` (it does not work inside a shadow root, the declaration was dead and is gone), lookbehind regular expressions, class static blocks, top level `await`, `structuredClone`, `requestIdleCallback`, `Array.prototype.at`, `toSorted`, `Object.groupBy`, `Promise.withResolvers`, `dvh`, `oklch`. `Date.parse` does not accept `2026-05-01 08:00` in Safari: times a user types (annotations, series) or a sensor reports in that form go through `parseDateText` (`lovelace-time.utils.ts`), which turns the space into a `T`. `navigator.vibrate` does not exist on iOS: the haptic tick on a hold is skipped there.
+
+**For card authors: names Home Assistant owns.** Home Assistant assigns properties straight onto every card element it creates: `layout` (a string such as `grid`), `isPanel`, `preview`, and in some views `hass`, `lovelace`, `editMode`, `narrow`. A class member of the same name is silently replaced: `doshy-weather` once had a private method `layout()`, Home Assistant overwrote it with the string `grid` and the card drew "this.layout is not a function". So a card class never declares a member (method, getter or field) called `layout`, `isPanel`, `preview`, `lovelace`, `editMode`, `narrow`, or any `HTMLElement` member (`hidden`, `title`, `style`, `part`, `slot`, `dir`, `lang`, `id`, `inert`, `popover`, `translate`, `draggable`, `tabIndex`...). The only property the kit defines that Home Assistant also sets is `hass` (a setter, on purpose). `test/features/lovelace/presentation/card-members.test.ts` reads every card class and fails on such a name; the fake page assigns `layout`, `isPanel` and `preview` on every card like Home Assistant does, and the phone audit also checks the live classes. A config key may still be called `layout` (several cards have one): it lives in `this.cfg`, not on the element.
+
 ## Performance and limits
 
 - An idle card has no timers faster than a second and no JavaScript animation: motion is CSS, only at the full tier. A card off screen does not repaint (it paints once when it scrolls back).
@@ -307,6 +334,28 @@ rules:
 - Painting is diffed into the live DOM, so transitions run and a drag in progress is never interrupted.
 - The native cards need the recorder (history and statistics) for anything that plots time; without it those cards say so.
 - Limits: the cards read what `hass` gives them, so they show what the logged-in user may see. The editors are built on Home Assistant's own `ha-form` selectors, so they need a Home Assistant that has them (the version `hacs.json` asks for; older ones can still use the cards from YAML).
+
+## Phone audit
+
+`node scripts/lovelace-fake/phone-audit.mjs` renders every scenario of every card (about 195) on the fake Lovelace page in a private headless Chrome with touch emulation (`pointer: coarse`, `hover: none`), at 320, 360, 390, 430 and 768 px, dark and light, Atelier and Classic, with the cards also forced to half width (`--cols 6`) and at a device scale of 2, and a probe (`scripts/lovelace-fake/phone-probe.js`, its measuring helpers in `phone-probe-kit.js`) measures each card:
+
+| Defect | What it means | Severity |
+|---|---|---|
+| `page-overflow-x`, `card-outside-viewport` | the page or a card is wider than the screen | high |
+| `empty`, `draw-error`, `no-height` | a card drew nothing, drew an error, or is under 20 px tall | high |
+| `text-clipped`, `control-clipped`, `content-clipped` | text, a control or the content is cut off by the card or a box | high |
+| `text-overlap` | two texts cover each other | high |
+| `text-over-line` | a text sits on a drawn graph line | medium |
+| `small-text` | under 11 px effective (an SVG text is measured after its viewBox scaling); under 9 px is high | medium, high |
+| `tap-target` | a control under 44 px, counting the invisible hit area (under 24 px is high); a data surface under 24 px is medium | high, medium, low |
+| `scroll-trap`, `drag-scrolls`, `touch-action-auto` | a finger cannot scroll the page from a big part of the card; a drag handle lets the browser scroll; a tap target without `touch-action: manipulation` | medium, high, medium |
+| `hover-ungated`, `member-collision` | a `:hover` rule outside `@media (hover: hover)`; a class member Home Assistant or the platform overwrites | medium, high |
+| `rows-too-small`, `rows-too-large`, `grid-options`, `card-size` | the card does not fit the rows `getGridOptions()` claims; the options are malformed | high, low, medium, medium |
+| `pill-wrap`, `dead-space`, `ellipsis`, `scroller`, `scroller-chain`, `tip-target` | polish and facts: a pill that wraps to two lines, empty space, a truncated label, horizontal scrollers and their chaining | medium, low, info |
+
+It writes a JSON report (`--out`, default `/tmp/doshy-phone-audit.json`: every finding with the scenarios, widths and looks) and prints a table; it exits 1 while a high finding is left. `--quick` (360 and 320 px dark) takes about three minutes, the full plan about fifteen; `--widths`, `--themes`, `--looks`, `--cols`, `--scale` and `--only <scenario names>` pick a slice. `--dashboard` audits the generated dashboard instead ([lovelace-dashboard.md](lovelace-dashboard.md)) view by view on its preview page. The browser sweep (`npm run test:cards-browser`, not part of `npm test`) runs the probe on every scenario at a phone width and fails on a high finding.
+
+It measures geometry, which is the same in Chrome and in Safari; it cannot judge taste, so look at screenshots too, and it cannot see what only a real iPhone shows (the WKWebView's own scrolling and rubber banding, the notch, real fonts, the real `ha-icon` and `ha-card`).
 
 ## Verifying without Home Assistant
 

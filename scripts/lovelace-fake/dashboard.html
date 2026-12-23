@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Doshy dashboard preview (no Home Assistant)</title>
+<style>
+  :root { --primary-color:#03a9f4; --accent-color:#ff9800; --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --card-background-color:#1c1c1c; --secondary-background-color:#282828; --divider-color:#ffffff33; --rgb-primary-color:3 169 244; --rgb-accent-color:255 152 0; --rgb-primary-text-color:225 225 225; --rgb-card-background-color:28 28 28; --text-primary-color:#fff; --error-color:#db4437; --warning-color:#b45309; }
+  body.light { --primary-text-color:#212121; --secondary-text-color:#727272; --card-background-color:#fff; --secondary-background-color:#e5e5e5; --divider-color:#00000033; --rgb-primary-text-color:33 33 33; --rgb-card-background-color:255 255 255; }
+  html, body { margin:0; }
+  body { background:#111; color:var(--primary-text-color); font-family: Roboto, system-ui, sans-serif; }
+  body.light { background:#fafafa; }
+  #stand { font:11px/1.4 monospace; opacity:.6; padding:6px 12px; border-bottom:1px solid var(--divider-color); }
+  #tabs { display:flex; gap:4px; padding:0 12px; overflow-x:auto; border-bottom:1px solid var(--divider-color); }
+  #tabs a { display:flex; align-items:center; gap:6px; padding:12px 10px; color:var(--secondary-text-color); text-decoration:none; font:500 13px Roboto,system-ui,sans-serif; white-space:nowrap; border-bottom:2px solid transparent; --mdc-icon-size:18px; }
+  #tabs a.on { color:var(--primary-text-color); border-bottom-color:var(--primary-color); }
+  #view { padding:12px; box-sizing:border-box; }
+  #page { margin:0 auto; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; padding:4px 0 12px; }
+  .sections { display:grid; grid-auto-flow:dense; gap:16px; align-items:start; }
+  .section { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:8px; min-width:0; align-content:start; }
+  .cell { min-width:0; }
+  .cell > * { display:block; }
+  .cell .placeholder, .cell .heading, .cell .card-error { display:block; }
+  .cell .heading { display:flex; }
+  .cell > *:not(.placeholder):not(.heading) { max-width:100%; }
+</style>
+</head>
+<body>
+<div id="stand">STAND-IN PAGE (not Home Assistant): real Doshy cards on synthetic values; dashed boxes are placeholders for built-in cards. <span id="info"></span></div>
+<nav id="tabs"></nav>
+<div id="view"><div id="page"></div></div>
+<script type="module" src="./dashboard.js"></script>
+</body>
+</html>

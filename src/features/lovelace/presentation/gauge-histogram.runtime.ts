@@ -68,6 +68,8 @@ export type DrawContext = {
 const MEAN = 'var(--dc-accent2)';
 const MEDIAN = '#ffb020';
 const MIN_VALUE_BAR = 18;
+const AXIS_CHAR_PX = 6.6;
+const AXIS_GAP_PX = 6;
 
 const line = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${+x1.toFixed(1)} ${+y1.toFixed(1)}L${+x2.toFixed(1)} ${+y2.toFixed(1)}`;
@@ -91,8 +93,16 @@ function gridAndAxes(
         `<text class="hg-ay" x="${p.x0 - 6}" y="${t.p + 3.5}">${esc(displayNumber(t.v, undefined, k.locale))}</text>`,
     )
     .join('');
+  let free = -Infinity; // the right edge of the last label kept: a label that would touch it is dropped
   const xs = lay.xTicks
-    .map((t) => `<text class="hg-ax" x="${t.p}" y="${p.y1 + 15}">${esc(xLabel(t.v))}</text>`)
+    .map((t) => ({ t, text: xLabel(t.v) }))
+    .filter(({ t, text }) => {
+      const half = (text.length * AXIS_CHAR_PX) / 2;
+      if (t.p - half < free + AXIS_GAP_PX) return false;
+      free = t.p + half;
+      return true;
+    })
+    .map(({ t, text }) => `<text class="hg-ax" x="${t.p}" y="${p.y1 + 15}">${esc(text)}</text>`)
     .join('');
   const zs = cum
     .map((t) => `<text class="hg-az" x="${p.x1 + 6}" y="${t.p + 3.5}">${t.v}%</text>`)

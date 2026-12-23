@@ -27,6 +27,7 @@ const CSS = `
 .btn.on .dc-icon { color: var(--btn-c); }
 .btn.icon .btn-ic { width: calc(var(--dc-size, 24px) * 2.4); height: calc(var(--dc-size, 24px) * 2.4); }
 .btn-name { font-weight: 650; max-width: 100%; }
+.btn-name.dc-ellipsis { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .btn-state { opacity: .8; font-size: .9em; }
 .btn-secondary { opacity: .7; font-size: .8em; }
 .btn-badge { position: absolute; top: -4px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--dc-accent2); color: var(--ml-ink); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }

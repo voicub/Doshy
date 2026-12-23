@@ -67,6 +67,7 @@ type PieConfig = CardConfig & {
 const SIDE_LEGEND_MIN_WIDTH = 520;
 const FALLBACK_WIDTH = 300;
 const CARD_PAD = 24;
+const MIN_PIE_PX = 100;
 const OTHER_COLOR = 'color-mix(in srgb, var(--ml-text) 38%, var(--ml-bg2))';
 
 type PieColours = {
@@ -197,7 +198,7 @@ class DoshyPie extends DoshyBase<PieConfig> {
       c.legend === 'right' ||
       (c.legend !== 'bottom' && c.legend !== 'none' && view.width >= SIDE_LEGEND_MIN_WIDTH);
     const avail = (view.width || FALLBACK_WIDTH) - CARD_PAD;
-    const px = Math.round(clamp(side ? avail * 0.5 : avail, 120, c.max_size ?? 340));
+    const px = Math.round(clamp(side ? avail * 0.5 : avail, MIN_PIE_PX, c.max_size ?? 340));
     const top = scene.slices
       .filter((s) => s.ring === (variant === 'sunburst' ? 2 : 1))
       .slice(0, 6)
@@ -227,7 +228,7 @@ class DoshyPie extends DoshyBase<PieConfig> {
             toggle: c.legend_toggle !== false,
             side,
           });
-    const chart = `<div class="pie-wrap ${variant}" style="width:${px}px;aspect-ratio:${geom.w}/${geom.h}">${svg}${this.centre(ctx, scene, geom, px, variant, locale, rows)}</div>`;
+    const chart = `<div class="pie-wrap ${variant}" style="width:${px}px;aspect-ratio:${geom.w}/${geom.h};--pie-k:${(geom.w / px).toFixed(3)}">${svg}${this.centre(ctx, scene, geom, px, variant, locale, rows)}</div>`;
     return `${head}<div class="${cx('pie-body', side && 'side')}">${chart}${legend}</div>`;
   }
 

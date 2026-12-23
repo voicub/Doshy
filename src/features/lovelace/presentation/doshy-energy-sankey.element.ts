@@ -73,7 +73,8 @@ type SankeyConfig = CardConfig &
   };
 
 const REFRESH_MS = 5 * 60_000;
-const PAD_PX = 26;
+const PAD_PX = 34;
+const MIN_WIDTH = 100;
 const HEIGHT_NARROW = 330;
 const HEIGHT_WIDE = 360;
 const HOME_LABEL_ROOM = 34;
@@ -241,9 +242,9 @@ class DoshyEnergySankey extends DoshyBase<SankeyConfig> {
         `<div class="es-note">${live ? 'Nothing is flowing right now.' : 'No energy flowed in this period.'}</div>`,
       );
 
-    const width = Math.max(220, view.width - PAD_PX);
+    const width = Math.max(MIN_WIDTH, view.width - PAD_PX);
     const height = this.chartHeight(view);
-    const labelWidth = clamp(width * 0.22, 74, 150);
+    const labelWidth = clamp(width * 0.22, Math.min(74, width * 0.3), 150);
     const narrow = width < 520;
     const layout = layoutSankey(
       graph,

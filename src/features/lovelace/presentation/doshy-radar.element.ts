@@ -60,6 +60,12 @@ const CX = 200;
 const CY = 180;
 const RADIUS = 122;
 const SIDE_WIDTH = 640;
+const NUMBERED_PX = 240;
+const MIN_RADAR_PX = 100;
+const MIN_LABEL_PX = 11.6;
+const MAX_LABEL_CHARS = 9;
+const LABEL_GAP = 12;
+const MIN_RADIUS = 70;
 const FALLBACK_WIDTH = 330;
 
 class DoshyRadar extends DoshyBase<RadarConfig> {
@@ -114,6 +120,18 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
         )
       );
     const series = resolveSeries(axes, c.series, ctx.states);
+    const side = (view.width || FALLBACK_WIDTH) >= SIDE_WIDTH;
+    const px = Math.round(
+      clamp(
+        side ? (view.width || FALLBACK_WIDTH) * 0.6 : (view.width || FALLBACK_WIDTH) - 24,
+        MIN_RADAR_PX,
+        c.max_size ?? 380,
+      ),
+    );
+    const k = VB_W / px;
+    const fu = Math.max(ctx.style('axis_label').font_size ?? 12, MIN_LABEL_PX * k);
+    // the labels beside the chart need room for MAX_LABEL_CHARS characters: the plot shrinks to leave it
+    const radius = clamp(CX - LABEL_GAP - MAX_LABEL_CHARS * 0.6 * fu, MIN_RADIUS, RADIUS);
     const scene = buildRadar(axes, series, {
       min: c.min,
       max: c.max,
@@ -124,12 +142,11 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
       smooth: c.smooth === true,
       cx: CX,
       cy: CY,
-      radius: RADIUS,
-      labelGap: 12,
+      radius,
+      labelGap: LABEL_GAP,
       hidden: this.hiddenKeys,
     });
     const colors = this.colours(series, view);
-    const side = (view.width || FALLBACK_WIDTH) >= SIDE_WIDTH;
     const showLegend = c.legend === 'always' || (c.legend !== 'none' && series.length > 1);
     const legend = showLegend
       ? legendHtml(
@@ -143,15 +160,11 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
           { toggle: c.legend_toggle !== false, side },
         )
       : '';
-    const px = Math.round(
-      clamp(
-        side ? (view.width || FALLBACK_WIDTH) * 0.6 : (view.width || FALLBACK_WIDTH) - 24,
-        160,
-        c.max_size ?? 380,
-      ),
-    );
-    const svg = this.svg(ctx, scene, series, colors);
-    return `${head}<div class="${cx('rd-body', side && 'side')}"><div class="rd-wrap" style="max-width:${px}px;width:100%">${svg}</div>${legend}</div>`;
+    // a chart this narrow cannot carry its axis names at a readable size: the axes are numbered on the chart and named in a list under it
+    const numbered = px < NUMBERED_PX && c.labels !== 'none' && ctx.visible('axis_label');
+    const svg = this.svg(ctx, scene, series, colors, numbered, k, radius, fu);
+    const axisNames = numbered ? this.axisList(scene, series) : '';
+    return `${head}<div class="${cx('rd-body', side && 'side')}"><div class="rd-wrap" style="max-width:${px}px;width:100%;--rd-k:${(VB_W / px).toFixed(3)}">${svg}</div>${axisNames}${legend}</div>`;
   }
 
   private colours(series: readonly RadarSeries[], view: View): string[] {
@@ -159,11 +172,30 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
     return series.map((s, i) => (s.config.color ? colorValue(s.config.color) : palette[i]));
   }
 
+  /** The axes of a numbered radar: "1 Comfort 82" under the chart (the first series' value when the labels carry values). */
+  private axisList(scene: RadarScene, series: readonly RadarSeries[]): string {
+    const c = this.cfg;
+    const locale = this.hass?.locale?.language ?? this.hass?.language;
+    const items = scene.axes.map((a, k) => {
+      const first = scene.series[0]?.values[k] ?? null;
+      const v =
+        c.labels === 'name_value' && series.length
+          ? ` <span class="v">${esc(valueText(first, a.unit, c.decimals, locale))}</span>`
+          : '';
+      return `<li><b>${k + 1}</b> ${esc(a.name)}${v}</li>`;
+    });
+    return `<ol class="rd-axes">${items.join('')}</ol>`;
+  }
+
   private svg(
     ctx: CardContext,
     scene: RadarScene,
     series: readonly RadarSeries[],
     colors: readonly string[],
+    numbered: boolean,
+    k: number,
+    radius: number,
+    fu: number,
   ): string {
     const c = this.cfg;
     const locale = this.hass?.locale?.language ?? this.hass?.language;
@@ -187,11 +219,10 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
         : '';
     const ringLabels =
       c.ring_labels && ctx.visible('ring_label')
-        ? scene.rings
-            .filter((r) => Number.isFinite(r.value))
+        ? ringsToLabel(scene.rings, k, radius)
             .map(
               (r) =>
-                `<text class="rd-ringlabel" x="${CX + 4}" y="${(CY - RADIUS * r.level - 2).toFixed(1)}" style="${esc(svgStyle(ctx, 'ring_label', undefined, 'currentColor'))}">${esc(fmt(r.value, ''))}</text>`,
+                `<text class="rd-ringlabel" x="${CX + 4}" y="${(CY - radius * r.level + Math.max(9, MIN_LABEL_PX * k) + 1).toFixed(1)}" style="${esc(svgStyle(ctx, 'ring_label', undefined, 'currentColor'))};font-size:${Math.max(9, MIN_LABEL_PX * k).toFixed(1)}px">${esc(fmt(r.value, ''))}</text>`,
             )
             .join('')
         : '';
@@ -232,18 +263,43 @@ class DoshyRadar extends DoshyBase<RadarConfig> {
       c.labels === 'none' || !ctx.visible('axis_label')
         ? ''
         : scene.axes
-            .map((a, k) => {
-              const first = scene.series[0]?.values[k] ?? null;
-              const v =
-                c.labels === 'name_value'
-                  ? ` <tspan class="v">${esc(fmt(first, a.unit))}</tspan>`
-                  : '';
-              return `<text class="rd-label" data-key="t${a.key}" x="${a.label.x.toFixed(1)}" y="${(a.label.y + (a.label.anchor === 'middle' ? (Math.cos(a.angle) < 0 ? 10 : 0) : 4)).toFixed(1)}" text-anchor="${a.label.anchor}" style="${esc(svgStyle(ctx, 'axis_label', undefined, 'currentColor'))}">${esc(a.name.length > 16 ? `${a.name.slice(0, 15)}...` : a.name)}${v}</text>`;
+            .map((a, i) => {
+              const first = scene.series[0]?.values[i] ?? null;
+              const name = numbered
+                ? String(i + 1)
+                : a.name.length > MAX_LABEL_CHARS
+                  ? `${a.name.slice(0, MAX_LABEL_CHARS - 1)}...`
+                  : a.name;
+              const two = c.labels === 'name_value' && !numbered;
+              const line = fu * 1.15;
+              const top = a.label.anchor === 'middle' && Math.cos(a.angle) >= 0;
+              const base =
+                a.label.y + (a.label.anchor === 'middle' ? (Math.cos(a.angle) < 0 ? 10 : 0) : 4);
+              const y = base - (two && top ? line : 0);
+              const x = a.label.x.toFixed(1);
+              const value = two
+                ? `<tspan class="v" x="${x}" dy="${line.toFixed(1)}">${esc(fmt(first, a.unit))}</tspan>`
+                : '';
+              return `<text class="rd-label" data-key="t${a.key}" x="${x}" y="${y.toFixed(1)}" text-anchor="${a.label.anchor}" style="${esc(svgStyle(ctx, 'axis_label', undefined, 'currentColor'))};font-size:${fu.toFixed(1)}px">${esc(name)}${value}</text>`;
             })
             .join('');
     const aria = `Radar chart: ${scene.axes.map((a) => a.name).join(', ')}`;
     return `<svg class="sh-svg rd-svg" viewBox="0 0 ${VB_W} ${VB_H}" role="img" aria-label="${esc(aria)}">${rings}${spokes}${ringLabels}${drawn}${hits}${labels}</svg>`;
   }
+}
+
+/** The rings that get a value: every ring while their text fits between two rings, else every second, third... counted from the outer ring. */
+function ringsToLabel<T extends { value: number }>(
+  rings: readonly T[],
+  k: number,
+  radius: number,
+): T[] {
+  const finite = rings.filter((r) => Number.isFinite(r.value));
+  const step = Math.max(
+    1,
+    Math.ceil((1.25 * Math.max(9, 11 * k)) / (radius / Math.max(1, finite.length))),
+  );
+  return finite.filter((_, i) => (finite.length - 1 - i) % step === 0);
 }
 
 defineCard(DoshyRadar);

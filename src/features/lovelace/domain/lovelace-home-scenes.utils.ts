@@ -1,3 +1,4 @@
+import { parseDateText } from '@/features/lovelace/domain/lovelace-time.utils';
 import {
   attrText,
   domainOf,
@@ -46,7 +47,7 @@ export function lastActivated(st: HassEntity | undefined): number | null {
   if (stateIsTime && isGone(st)) return null;
   const raw = stateIsTime ? st.state : attrText(st, 'last_triggered');
   if (!raw) return null;
-  const t = Date.parse(raw);
+  const t = parseDateText(raw);
   return Number.isFinite(t) ? t : null;
 }
 

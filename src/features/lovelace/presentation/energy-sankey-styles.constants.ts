@@ -7,11 +7,11 @@ export const SANKEY_CSS = `
 .sk-link:hover { fill-opacity: .78; }
 .sk-link.dim, .sk-node.dim { opacity: .14; }
 .sk-name.dim, .sk-value.dim { opacity: .25; }
-.sk-node { fill: var(--dc-c); transition: opacity .25s; outline: none; }
+.sk-node { fill: var(--dc-c); transition: opacity .25s; outline: none; touch-action: manipulation; }
 .sk-node:focus-visible { stroke: var(--dc-text); stroke-width: 2; }
 .sk-name, .sk-value { paint-order: stroke fill; stroke: rgb(var(--ml-bg1-rgb) / .72); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; transition: opacity .25s; }
 .sk-name { font-size: 11px; font-weight: 650; fill: var(--dc-c, var(--dc-text)); }
-.sk-value { font-size: 10.5px; font-variant-numeric: tabular-nums; fill: var(--dc-c, rgb(var(--ml-text-rgb) / .7)); }
+.sk-value { font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--dc-c, rgb(var(--ml-text-rgb) / .7)); }
 [data-dc-anim='1'] .sk-reveal { animation: sk-reveal 1.1s cubic-bezier(.3,.7,.2,1); }
 @keyframes sk-reveal { from { width: 0; } }
 [data-dc-anim='1'] .sk-node { animation: sk-pop .6s cubic-bezier(.2,.8,.2,1) both; transform-box: fill-box; transform-origin: center; }

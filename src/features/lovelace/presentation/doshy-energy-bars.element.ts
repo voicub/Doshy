@@ -68,10 +68,11 @@ type BarsConfig = CardConfig &
 
 const WIDE_PX = 700;
 const SIDE_PX = 196 + 16;
-const PAD_PX = 26;
+const PAD_PX = 34;
 const CHART_NARROW = 180;
 const CHART_WIDE = 230;
 const MIN_CHART = 60;
+const MIN_CHART_W = 100;
 const REFRESH_MS = 5 * 60_000;
 const NARROW_RING = 78;
 const WIDE_RING = 88;
@@ -212,7 +213,7 @@ class DoshyEnergyBars extends DoshyBase<BarsConfig> {
         cur.loading,
       );
 
-    const chartW = Math.max(200, view.width - PAD_PX - (wide ? SIDE_PX : 0));
+    const chartW = Math.max(MIN_CHART_W, view.width - PAD_PX - (wide ? SIDE_PX : 0));
     const chart = chartHtml({
       ctx,
       width: chartW,

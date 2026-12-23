@@ -56,7 +56,17 @@ export function bindSliders(shell: HTMLElement, host: SliderHost): void {
       host.change(el, fractionAt(el, ev), 'start');
     };
     const move = (ev: PointerEvent) => {
-      if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) <= SLOP) return;
+      if (!dragging) {
+        const dx = ev.clientX - x0;
+        const dy = ev.clientY - y0;
+        if (Math.hypot(dx, dy) <= SLOP) return;
+        // a swipe across the slider's axis is the page scrolling (the slider is touch-action pan-y or pan-x), not a drag: let it go without touching the value
+        if (
+          ev.pointerType === 'touch' &&
+          (el.dataset.vertical === '1') !== Math.abs(dy) > Math.abs(dx)
+        )
+          return finish(ev, true);
+      }
       begin(ev);
       host.change(el, fractionAt(el, ev), 'move');
     };

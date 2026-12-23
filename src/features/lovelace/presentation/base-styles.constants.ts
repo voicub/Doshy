@@ -4,8 +4,7 @@
 // same maths as the contrast checks: surface = page colour under a white veil of `--ml-card-a`).
 
 export const BASE_CSS = `
-@property --dc-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-:host { display: block; position: relative; contain: layout style; height: 100%; }
+:host { display: block; position: relative; contain: layout style; height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
 ha-card.dc {
@@ -26,6 +25,8 @@ ha-card.dc {
   transition: box-shadow .3s, border-color .3s;
 }
 ha-card.dc > .dc-body { position: relative; z-index: 1; padding: var(--dc-gap); height: 100%; display: flex; flex-direction: column; gap: var(--dc-gap); min-height: inherit; }
+/* a panel view shows one card over the whole screen: keep its last line clear of the iPhone home bar */
+ha-card.dc[data-panel] > .dc-body { padding-bottom: max(var(--dc-gap), env(safe-area-inset-bottom, 0px)); }
 ha-card.dc::before, ha-card.dc::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
 /* background kinds: the preset's page background, simplified to what one card needs */
 ha-card.dc::before { opacity: var(--ml-bg-intensity, .6); }
@@ -80,8 +81,15 @@ ha-card.dc[data-ml-corners='squircle'] { corner-shape: squircle; }
 .dc-btn:active { transform: scale(.96); }
 .dc-btn[aria-pressed='true'], .dc-btn.on { background: var(--dc-accent); color: var(--ml-ink); border-color: transparent; }
 .dc-btn:focus-visible, [data-act]:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
-[data-act] { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+/* touch (WKWebView, the iOS app, included): a tap acts at once (no 300 ms wait, no double tap zoom), a long press on a tile or a button shows no callout and selects no text, and
+   the grey tap flash is off. A drag handle (data-drag) takes both axes; the cards' own handles that drag one axis say so (pan-x or pan-y) and the page scrolls on the other. */
+[data-act], button, [role='button'], label, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-drag] { touch-action: none; }
+/* a finger needs about 44 px: a button smaller than that gets an invisible hit area that size, on touch screens only (:where keeps this at zero specificity) */
+@media (pointer: coarse) {
+  :where(button:not(.rb)) { position: relative; }
+  :where(button:not(.rb))::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+}
 .dc-note { padding: 14px; border-radius: 12px; background: rgb(var(--ml-text-rgb) / .08); font-size: .9em; }
 .dc-empty { display: flex; align-items: center; justify-content: center; text-align: center; opacity: .7; padding: 18px; min-height: 80px; }
 .dc-row { display: flex; align-items: center; gap: 10px; min-width: 0; }

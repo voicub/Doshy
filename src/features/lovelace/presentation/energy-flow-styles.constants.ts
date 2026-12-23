@@ -3,13 +3,14 @@
 
 export const ENERGY_FLOW_CSS = `
 .ef-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ef-title .dc-title { white-space: normal; overflow-wrap: anywhere; }
 .ef-stage { position: relative; margin: 0 auto; max-width: 100%; }
 .ef-lines, .ef-sankey { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ef-track { fill: none; stroke: var(--dc-c, var(--c)); stroke-width: var(--w, 2); stroke-linecap: round; opacity: .16; transition: stroke-width .5s, opacity .5s; }
 .ef-track.idle { stroke-width: 1.5; stroke: rgb(var(--ml-text-rgb) / 1); opacity: .12; stroke-dasharray: 2 5; }
 .ef-core { fill: none; stroke: var(--dc-c, var(--c)); stroke-width: calc(var(--w, 2) * .42); stroke-linecap: round; opacity: .55; transition: stroke-width .5s; }
 .ef-arrow { fill: none; stroke: var(--dc-c, var(--c)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ef-elabel { font-size: 10.5px; font-weight: 700; font-family: var(--ml-num-font, inherit); fill: var(--dc-text); paint-order: stroke; stroke: rgb(var(--ml-bg1-rgb) / .85); stroke-width: 3.5px; text-anchor: middle; dominant-baseline: central; }
+.ef-elabel { font-size: 11px; font-weight: 700; font-family: var(--ml-num-font, inherit); fill: var(--dc-text); paint-order: stroke; stroke: rgb(var(--ml-bg1-rgb) / .85); stroke-width: 3.5px; text-anchor: middle; dominant-baseline: central; }
 .ef-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .ef-p { position: absolute; left: 0; top: 0; width: var(--sz, 5px); height: var(--sz, 5px); margin: calc(var(--sz, 5px) / -2) 0 0 calc(var(--sz, 5px) / -2); border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(var(--sz, 5px) * 1.8) var(--c); offset-rotate: 0deg; offset-distance: 0%; opacity: 0; will-change: offset-distance; }
 [data-dc-anim='1'] .ef-p { animation: ef-travel var(--dur, 4s) linear infinite; }
@@ -20,11 +21,11 @@ export const ENERGY_FLOW_CSS = `
 .ef-node.idle .ef-val { opacity: .6; }
 .ef-ic { display: flex; color: var(--c); }
 .ef-ic .dc-icon { --dc-size: calc(var(--r) * .62); color: var(--ic, var(--c)); }
-.ef-val { font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); font-weight: 750; font-size: calc(var(--r) * .36); line-height: 1.05; white-space: nowrap; letter-spacing: -.02em; }
-.ef-val small { font-size: .72em; font-weight: 600; opacity: .72; margin-left: 1px; letter-spacing: 0; }
+.ef-val { font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); font-weight: 750; font-size: max(11px, calc(var(--r) * .36)); line-height: 1.05; white-space: nowrap; letter-spacing: -.02em; }
+.ef-val small { font-size: max(11px, .72em); font-weight: 600; opacity: .72; margin-left: 1px; letter-spacing: 0; }
 .ef-node.tiny .ef-val, .ef-node.tiny .ef-name { display: none; }
 .ef-node.tiny .ef-ic .dc-icon { --dc-size: calc(var(--r) * 1.15); }
-.ef-name { font-size: .78em; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.ef-name { font-size: max(11px, .78em); opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
 .ef-ring { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
 .ef-ring circle { fill: none; stroke-linecap: round; }
 .ef-ring-bg { stroke: rgb(var(--ml-text-rgb) / .14); stroke-width: 4; }
@@ -51,7 +52,7 @@ export const ENERGY_FLOW_CSS = `
 [data-dc-anim='1'] .ef-tex { animation: ef-tex 1.3s linear infinite; }
 @keyframes ef-tex { to { stroke-dashoffset: -26; } }
 .ef-bar { fill: var(--c); }
-.ef-slabel { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 0; font-size: .78em; line-height: 1.2; min-width: 0; }
+.ef-slabel { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 0; font-size: max(11px, .78em); line-height: 1.2; min-width: 0; }
 .ef-slabel .ef-val { font-size: 1.15em; }
 .ef-slabel .ef-name { font-size: 1em; }
 .ef-slabel.mid { background: rgb(var(--ml-bg1-rgb) / .72); padding: 2px 7px; border-radius: 9px; border: 1px solid rgb(var(--ml-text-rgb) / .1); }
@@ -62,7 +63,8 @@ export const ENERGY_FLOW_CSS = `
 .ef-cchip .dc-icon { --dc-size: 20px; color: var(--ic, var(--c)); }
 .ef-cchip .ef-val { font-size: 1em; }
 .ef-cchip.idle { opacity: .72; }
-.ef-cname { font-size: .72em; opacity: .75; display: block; line-height: 1; }
+.ef-cname { font-size: max(11px, .72em); opacity: .75; display: block; line-height: 1; overflow: visible; text-overflow: clip; max-width: none; }
+.ef-cchip { flex: 0 0 auto; max-width: 100%; }
 .ef-carrow { position: relative; width: 38px; height: 12px; color: var(--c); flex: none; opacity: .9; }
 .ef-carrow::before { content: ''; position: absolute; left: 0; right: 7px; top: 5px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--c) 40%, transparent); }
 .ef-carrow.idle { opacity: .35; }

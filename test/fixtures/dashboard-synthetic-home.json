@@ -1,0 +1,237 @@
+{
+ "note": "A made up home (no relation to any real one) for the dashboard generator tests: ids, names, classes, units and areas only.",
+ "areas": [
+  {
+   "id": "living_room",
+   "name": "Living Room"
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchen"
+  },
+  {
+   "id": "bedroom",
+   "name": "Bedroom"
+  },
+  {
+   "id": "bathroom",
+   "name": "Bathroom"
+  },
+  {
+   "id": "garden",
+   "name": "Garden"
+  }
+ ],
+ "entityArea": {
+  "light.living_ceiling": "living_room",
+  "light.living_lamp": "living_room",
+  "light.kitchen_counter": "kitchen",
+  "light.bedroom_bed": "bedroom",
+  "switch.bathroom_light": "bathroom",
+  "switch.bathroom_fan": "bathroom",
+  "binary_sensor.bathroom_leak": "bathroom",
+  "sensor.living_temperature": "living_room",
+  "sensor.living_humidity": "living_room",
+  "climate.living_room": "living_room",
+  "sensor.bedroom_temperature": "bedroom",
+  "sensor.bedroom_humidity": "bedroom",
+  "fan.bedroom_fan": "bedroom",
+  "binary_sensor.living_motion": "living_room",
+  "media_player.living_speaker": "living_room",
+  "media_player.kitchen_speaker": "kitchen"
+ },
+ "entries": [
+  {
+   "id": "light.living_ceiling"
+  },
+  {
+   "id": "light.living_lamp"
+  },
+  {
+   "id": "light.kitchen_counter"
+  },
+  {
+   "id": "light.bedroom_bed"
+  },
+  {
+   "id": "switch.hall_light"
+  },
+  {
+   "id": "switch.bathroom_light"
+  },
+  {
+   "id": "switch.bathroom_fan",
+   "name": "Bathroom fan"
+  },
+  {
+   "id": "switch.coffee_plug"
+  },
+  {
+   "id": "switch.main_power"
+  },
+  {
+   "id": "fan.bedroom_fan"
+  },
+  {
+   "id": "climate.living_room"
+  },
+  {
+   "id": "humidifier.bedroom"
+  },
+  {
+   "id": "cover.living_blinds",
+   "device_class": "blind"
+  },
+  {
+   "id": "sensor.living_temperature",
+   "device_class": "temperature",
+   "unit": "°C"
+  },
+  {
+   "id": "sensor.living_humidity",
+   "device_class": "humidity",
+   "unit": "%"
+  },
+  {
+   "id": "sensor.bedroom_temperature",
+   "device_class": "temperature",
+   "unit": "°C"
+  },
+  {
+   "id": "sensor.bedroom_humidity",
+   "device_class": "humidity",
+   "unit": "%"
+  },
+  {
+   "id": "sensor.outside_temperature",
+   "device_class": "temperature",
+   "unit": "°C"
+  },
+  {
+   "id": "sensor.mean_temperature",
+   "device_class": "temperature",
+   "unit": "°C"
+  },
+  {
+   "id": "sensor.house_power",
+   "device_class": "power",
+   "unit": "W"
+  },
+  {
+   "id": "sensor.dryer_power",
+   "device_class": "power",
+   "unit": "W"
+  },
+  {
+   "id": "sensor.house_energy",
+   "device_class": "energy",
+   "unit": "kWh"
+  },
+  {
+   "id": "sensor.door_battery",
+   "device_class": "battery",
+   "unit": "%",
+   "category": "diagnostic"
+  },
+  {
+   "id": "sensor.garden_battery",
+   "device_class": "battery",
+   "unit": "%",
+   "category": "diagnostic"
+  },
+  {
+   "id": "binary_sensor.front_door",
+   "device_class": "door"
+  },
+  {
+   "id": "binary_sensor.kitchen_window",
+   "device_class": "window"
+  },
+  {
+   "id": "binary_sensor.bathroom_leak",
+   "device_class": "moisture"
+  },
+  {
+   "id": "binary_sensor.living_motion",
+   "device_class": "motion"
+  },
+  {
+   "id": "binary_sensor.front_door_tamper",
+   "device_class": "tamper",
+   "category": "diagnostic"
+  },
+  {
+   "id": "person.anna"
+  },
+  {
+   "id": "person.mark"
+  },
+  {
+   "id": "scene.movie"
+  },
+  {
+   "id": "scene.morning"
+  },
+  {
+   "id": "script.goodnight"
+  },
+  {
+   "id": "automation.lights_at_dusk"
+  },
+  {
+   "id": "update.core",
+   "category": "config"
+  },
+  {
+   "id": "update.speaker"
+  },
+  {
+   "id": "camera.front_high_resolution_channel"
+  },
+  {
+   "id": "camera.front_medium_resolution_channel"
+  },
+  {
+   "id": "camera.garden"
+  },
+  {
+   "id": "media_player.living_speaker"
+  },
+  {
+   "id": "media_player.kitchen_speaker"
+  },
+  {
+   "id": "media_player.voice_assistant_media_player"
+  },
+  {
+   "id": "alarm_control_panel.home"
+  },
+  {
+   "id": "weather.home"
+  },
+  {
+   "id": "sun.sun"
+  },
+  {
+   "id": "lock.front"
+  },
+  {
+   "id": "calendar.family"
+  },
+  {
+   "id": "todo.shopping"
+  },
+  {
+   "id": "input_number.electricity_price",
+   "unit": "EUR/kWh"
+  },
+  {
+   "id": "switch.speaker_do_not_disturb_switch",
+   "device_class": "switch"
+  },
+  {
+   "id": "switch.plug_child_lock",
+   "category": "config"
+  }
+ ]
+}

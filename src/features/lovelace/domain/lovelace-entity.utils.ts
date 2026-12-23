@@ -110,10 +110,34 @@ const CLASS_ICON: Record<string, string> = {
   curtain: 'mdi:curtains',
 };
 
-/** The `mdi:` icon of an entity: its own `icon` attribute, then its device class, then its domain. */
+const LAMP_WORD =
+  /(?:^|[\s_.-])(lights?|lamps?|lampe|bulbs?|spots?|sconces?|chandeliers?)(?=$|[\s_.-])/i;
+
+/**
+ * A plain switch (or input boolean) that drives a light is common (a smart plug, a relay) and Home Assistant draws it with the generic switch glyph. When it has no icon of its own
+ * and its name says light or lamp, it gets a lamp: `mdi:lamp` for "lamp", `mdi:ceiling-light` for the rest. A switch with an icon set in Home Assistant, or a real device class
+ * other than `outlet` and `switch`, is never touched. Undefined for everything else.
+ */
+export function lampIconOf(st: HassEntity | undefined, id = ''): string | undefined {
+  const eid = id || st?.entity_id || '';
+  const domain = domainOf(eid);
+  if (domain !== 'switch' && domain !== 'input_boolean') return undefined;
+  if (attrText(st, 'icon')) return undefined;
+  const cls = attrText(st, 'device_class');
+  if (cls && cls !== 'outlet' && cls !== 'switch') return undefined;
+  const word = LAMP_WORD.exec(
+    `${attrText(st, 'friendly_name') ?? ''} ${eid.slice(eid.indexOf('.') + 1)}`,
+  )?.[1];
+  if (!word) return undefined;
+  return /^lamp/i.test(word) ? 'mdi:lamp' : 'mdi:ceiling-light';
+}
+
+/** The `mdi:` icon of an entity: its own `icon` attribute, then a lamp for a light-like switch, then its device class, then its domain. */
 export function iconOf(st: HassEntity | undefined, id = ''): string {
   const own = attrText(st, 'icon');
   if (own) return own;
+  const lamp = lampIconOf(st, id);
+  if (lamp) return lamp;
   const cls = attrText(st, 'device_class');
   if (cls && CLASS_ICON[cls]) return CLASS_ICON[cls];
   return DOMAIN_ICON[domainOf(id || st?.entity_id || '')] ?? 'mdi:shape';

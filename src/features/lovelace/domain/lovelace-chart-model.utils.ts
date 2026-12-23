@@ -1,3 +1,4 @@
+import { parseDateText } from '@/features/lovelace/domain/lovelace-time.utils';
 import { isRecord } from '@/core/utils/guards.utils';
 import type { LineMode } from '@/features/lovelace/domain/lovelace-chart-math.utils';
 import {
@@ -207,7 +208,7 @@ export function parseTime(raw: unknown, now: number): number | null {
     ];
     return now + (rel[1] === '+' ? 1 : -1) * Number(rel[2]) * unit;
   }
-  const t = Date.parse(raw);
+  const t = parseDateText(raw);
   return Number.isFinite(t) ? t : null;
 }
 

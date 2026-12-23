@@ -44,6 +44,7 @@ type Config = CardConfig & TimelineConfig;
 const BODY_PAD = 24;
 const FALLBACK_WIDTH = 320;
 const LABEL_GAP = 10;
+const MIN_BESIDE_PLOT = 120;
 /** The history is read again this often while the window follows the clock. */
 const REFRESH_MS = 5 * 60_000;
 const TICK_MS = 60_000;
@@ -192,9 +193,10 @@ class DoshyTimeline extends DoshyBase<Config> {
     this.ensureData();
   }
 
-  /** A card with a fixed height (a sections cell) clips what does not fit: make the lanes lower until it does. In a masonry column the card grows with its content and never overflows. */
+  /** A card with a fixed height (a sections cell) cannot show everything: make the lanes lower until it does, and once they are at their lowest the lanes scroll. In a masonry column the card grows with its content and never overflows. */
   private fitToHeight(): void {
-    const over = this.body.scrollHeight - this.body.clientHeight;
+    const tl = this.body.querySelector<HTMLElement>('.tl');
+    const over = tl ? tl.scrollHeight - tl.clientHeight : 0;
     const lanes = parseLanes(this.cfg.entities).length;
     if (over <= OVERFLOW_PX || !lanes) return;
     const laneH = this.settings().laneH;
@@ -204,12 +206,21 @@ class DoshyTimeline extends DoshyBase<Config> {
     this.requestPaint();
   }
 
+  /** Labels above the lanes: as set (or by the card width), and always when a column of labels beside the lanes would leave them under MIN_BESIDE_PLOT px. */
+  private labelsAbove(width: number): boolean {
+    const s = this.settings();
+    return (
+      labelsOnTop(s.labelPosition, width) ||
+      width - BODY_PAD - s.labelW - LABEL_GAP < MIN_BESIDE_PLOT
+    );
+  }
+
   private plotWidth(width: number): number {
     const s = this.settings();
     const room = (width || FALLBACK_WIDTH) - BODY_PAD;
     return Math.max(
       80,
-      labelsOnTop(s.labelPosition, width || FALLBACK_WIDTH) ? room : room - s.labelW - LABEL_GAP,
+      this.labelsAbove(width || FALLBACK_WIDTH) ? room : room - s.labelW - LABEL_GAP,
     );
   }
 
@@ -223,13 +234,13 @@ class DoshyTimeline extends DoshyBase<Config> {
     }
     const s = this.settings();
     const width = view.width || FALLBACK_WIDTH;
-    const top = labelsOnTop(s.labelPosition, width);
+    const top = this.labelsAbove(width);
     const plotW = this.plotWidth(view.width);
     const plot = this.plotOf(ctx, plotW);
     this.tipCss = ctx.css('tooltip');
     const icon = ctx.visible('title') ? ctx.icon('title', undefined, TIMELINE_SPEC.icon) : '';
     const controls = s.zoom && ctx.visible('controls') ? controlsHtml(ctx, plot.zoomed) : '';
-    const head = `<div class="dc-head" ${ctx.act('title')}>${icon}<div class="dc-grow"><div ${ctx.at('title', 'dc-title')}>${ctx.text('title', ctx.name())}</div><div class="dc-sub dc-ellipsis tl-sub">${plot.sub}</div></div>${controls}</div>`;
+    const head = `<div class="dc-head tl-head" ${ctx.act('title')}>${icon}<div class="dc-grow tl-heading"><div ${ctx.at('title', 'dc-title')}>${ctx.text('title', ctx.name())}</div><div class="dc-sub tl-sub">${plot.sub}</div></div>${controls}</div>`;
     if (!plot.lanes.length)
       return `${head}<div class="dc-empty">Add entities to see their history.</div>`;
     const fresh = this.intro && !!this.loaded && this.loaded.at > 0;

@@ -62,12 +62,12 @@ export async function launchChrome(bin, port) {
     port,
     close() {
       proc.kill('SIGKILL');
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };
 }
 
-/** One page: `eval(expression)` (awaits promises, returns the value), `goto(url)`, `emulate({width, height, reducedMotion})`, and the console errors seen so far in `problems`. */
+/** One page: `eval(expression)` (awaits promises, returns the value), `goto(url)`, `emulate({width, height, reducedMotion, scale, touch})`, and the console errors seen so far in `problems`. */
 export async function openPage(port) {
   const target = await (
     await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })
@@ -125,12 +125,17 @@ export async function openPage(port) {
       await send('Emulation.setFocusEmulationEnabled', { enabled: true });
       await send('Page.navigate', { url });
     },
-    async emulate({ width, height = 900, reducedMotion = false }) {
+    async emulate({ width, height = 900, reducedMotion = false, scale = 1, touch }) {
+      const mobile = touch ?? width < 600;
       await send('Emulation.setDeviceMetricsOverride', {
         width,
         height,
-        deviceScaleFactor: 1,
-        mobile: width < 600,
+        deviceScaleFactor: scale,
+        mobile,
+      });
+      await send('Emulation.setTouchEmulationEnabled', {
+        enabled: mobile,
+        maxTouchPoints: mobile ? 5 : 1,
       });
       await send('Emulation.setEmulatedMedia', {
         features: [

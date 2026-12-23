@@ -14,18 +14,19 @@ export const ENERGY_COLORS = {
 export const STATS_CSS = `
 .es { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .es-head { gap: 10px; flex-wrap: wrap; }
-.es-head .dc-title { min-width: 40%; }
-.es-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: rgb(var(--ml-text-rgb) / .07); border: 1px solid rgb(var(--ml-text-rgb) / .1); flex: none; }
-.es-seg-b { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: .84em; font-weight: 600; opacity: .72; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s, opacity .2s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
+.es-head .dc-title { min-width: 40%; white-space: normal; overflow-wrap: anywhere; }
+.es-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; gap: 2px; border-radius: 18px; background: rgb(var(--ml-text-rgb) / .07); border: 1px solid rgb(var(--ml-text-rgb) / .1); flex: none; }
+.es-seg-b { flex: 1 1 auto; min-width: 0; text-align: center; appearance: none; border: 0; background: transparent; color: inherit; font: inherit; font-size: .84em; font-weight: 600; opacity: .72; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: background .25s, color .25s, opacity .2s, box-shadow .25s; -webkit-tap-highlight-color: transparent; }
 .es-seg-b:hover { opacity: 1; }
 .es-seg-b.on { opacity: 1; background: var(--dc-accent); color: var(--ml-ink); box-shadow: 0 2px 10px -2px rgb(var(--ml-accent-rgb) / .55); }
 .es-seg-b:focus-visible, .es-arrow:focus-visible, .es-bar-hit:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
+.es-nav > .es-chip { flex: 0 1 auto; min-width: 0; margin-left: auto; }
 .es-nav { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
 .es-arrow { width: 32px; height: 32px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .es-arrow[disabled] { opacity: .3; pointer-events: none; }
 .es-plabel { font-weight: 650; min-width: 4.5em; text-align: center; padding: 0 4px; }
 .es-today, .es-back { padding: 4px 11px; font-size: .82em; border-radius: 999px; }
-.es-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .82em; font-weight: 650; background: rgb(var(--ml-text-rgb) / .08); border: 1px solid rgb(var(--ml-text-rgb) / .12); white-space: nowrap; }
+.es-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 14px; font-size: .82em; font-weight: 650; background: rgb(var(--ml-text-rgb) / .08); border: 1px solid rgb(var(--ml-text-rgb) / .12); max-width: 100%; }
 .es-chip.good { color: #2fbf84; background: rgb(47 191 132 / .14); border-color: rgb(47 191 132 / .3); }
 .es-chip.bad { color: #f0617a; background: rgb(240 97 122 / .13); border-color: rgb(240 97 122 / .3); }
 .es-chip svg { width: 12px; height: 12px; }
@@ -43,8 +44,8 @@ export const STATS_CSS = `
 @keyframes es-ring-in { from { stroke-dashoffset: var(--es-circ); } }
 .es-ring-num { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; font-weight: 750; font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); }
 .es-ring-num small { font-size: .62em; font-weight: 600; opacity: .7; margin-left: 1px; }
-.es-ring-label { font-size: .76em; opacity: .78; text-align: center; line-height: 1.2; max-width: 9em; }
-.es-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8em; }
+.es-ring-label { font-size: .82em; opacity: .78; text-align: center; line-height: 1.2; max-width: 9em; }
+.es-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84em; }
 .es-leg { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 8px; cursor: pointer; opacity: .85; }
 .es-leg:hover { opacity: 1; }
 .es-leg.off { opacity: .4; text-decoration: line-through; }

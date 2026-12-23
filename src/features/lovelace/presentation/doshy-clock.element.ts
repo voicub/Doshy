@@ -27,7 +27,10 @@ import {
   type CardConfig,
   type View,
 } from '@/features/lovelace/presentation/doshy-base.element';
-import { shrinkToFit } from '@/features/lovelace/presentation/lovelace-misc-fit.runtime';
+import {
+  shrinkToFit,
+  shrinkToWidth,
+} from '@/features/lovelace/presentation/lovelace-misc-fit.runtime';
 import { AlignedTick } from '@/features/lovelace/presentation/lovelace-misc-tick.runtime';
 import { CLOCK_CSS } from '@/features/lovelace/presentation/lovelace-misc-clock-styles.constants';
 
@@ -61,6 +64,8 @@ const WIDE_PX = 520;
 const NO_LIMIT = 1000;
 const MIN_SHRINK = 0.3;
 const NUMERAL_R = 74;
+const NUMERAL_PX = 15;
+const MIN_NUMERAL_PX = 11;
 const TICK_OUTER = 94;
 
 class DoshyClock extends DoshyBase<ClockConfig> {
@@ -173,12 +178,13 @@ class DoshyClock extends DoshyBase<ClockConfig> {
     const ticks = ctx.visible('ticks')
       ? `<path d="${minor.join('')}" stroke="var(--dc-c)" stroke-width="1" stroke-opacity=".35" fill="none" style="${sv('ticks', { stroke: 'var(--dc-text)' })}"/><path d="${major.join('')}" stroke="var(--dc-c)" stroke-width="2.4" stroke-linecap="round" fill="none" style="${sv('ticks', { stroke: 'var(--dc-text)' })}"/>`
       : '';
+    const numeralSize = Math.max(NUMERAL_PX, Math.round((FACE / side) * MIN_NUMERAL_PX * 10) / 10);
     const numerals =
       this.cfg.numerals !== false && ctx.visible('numerals')
         ? Array.from(
             { length: 12 },
             (_, i) =>
-              `<text x="${(C + Math.sin(((i + 1) * Math.PI) / 6) * NUMERAL_R).toFixed(1)}" y="${(C - Math.cos(((i + 1) * Math.PI) / 6) * NUMERAL_R).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600" fill="var(--dc-c)" style="${sv('numerals', { stroke: 'var(--dc-text)' })}">${i + 1}</text>`,
+              `<text x="${(C + Math.sin(((i + 1) * Math.PI) / 6) * NUMERAL_R).toFixed(1)}" y="${(C - Math.cos(((i + 1) * Math.PI) / 6) * NUMERAL_R).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${numeralSize}" font-weight="600" fill="var(--dc-c)" style="${sv('numerals', { stroke: 'var(--dc-text)' })}">${i + 1}</text>`,
           ).join('')
         : '';
     const hand = (id: string, cls: string, deg: number, len: number, width: number, tail = 0) =>
@@ -263,7 +269,11 @@ class DoshyClock extends DoshyBase<ClockConfig> {
 
   protected override afterPaint(_ctx: CardContext, _view: View): void {
     this.tick.arm(this.cfg.show_seconds ? SECOND : MINUTE, () => this.requestPaint());
-    const next = shrinkToFit(this.body, this.shrink, MIN_SHRINK);
+    const part = this.body.querySelector('[data-fit]');
+    const room = this.body.querySelector('.c-wrap')?.clientWidth ?? 0;
+    const next =
+      (part ? shrinkToWidth(part, room, this.shrink, MIN_SHRINK) : null) ??
+      shrinkToFit(this.body, this.shrink, MIN_SHRINK);
     if (next !== null) {
       this.shrink = next;
       this.requestPaint();

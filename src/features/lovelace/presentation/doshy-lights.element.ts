@@ -56,8 +56,13 @@ type Gesture = 'tap_action' | 'hold_action' | 'double_tap_action';
 
 const SETTLE_MS = 2500;
 const CSS = `${ORB_CSS}${PICKER_CSS}
-.lights { display: flex; flex-direction: column; gap: var(--dc-gap); }
-.master { cursor: pointer; transition: background .25s, border-color .25s; }
+.lights { display: flex; flex-direction: column; gap: var(--dc-gap); container-type: inline-size; }
+.lights .dc-head { flex-wrap: wrap; }
+.lights .dc-title { flex: 1 1 8em; white-space: normal; overflow-wrap: anywhere; }
+.rows .li-name, .tiles .li-name { white-space: normal; overflow-wrap: anywhere; }
+.rows .li-level, .tiles .li-level { overflow-wrap: anywhere; }
+@container (max-width: 200px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+.master { cursor: pointer; margin-left: auto; transition: background .25s, border-color .25s; }
 .master.on { background: rgb(var(--ml-accent-rgb) / .2); border-color: rgb(var(--ml-accent-rgb) / .5); }
 .master[data-act] { font-family: inherit; color: inherit; }
 .dc-head .dc-icon { --dc-size: 22px; }

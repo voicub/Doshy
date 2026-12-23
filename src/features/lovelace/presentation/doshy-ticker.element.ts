@@ -51,6 +51,9 @@ type TickerConfig = CardConfig & {
 
 const MAX_ROTATING = 20;
 const MARQUEE_PX_PER_S = 45;
+const MARQUEE_MIN_PX = 520;
+const META_MIN_PX = 260;
+const WRAP_ALL_PX = 420;
 const MARQUEE_PAUSE_MS = 1800;
 const MINUTE = 60_000;
 
@@ -218,7 +221,7 @@ class DoshyTicker extends DoshyBase<TickerConfig> {
     return `<div class="t-head">${icon}${title}${this.badge(ctx, items, false)}</div>`;
   }
 
-  private listMode(ctx: CardContext, items: TickerItem[]): string {
+  private listMode(ctx: CardContext, items: TickerItem[], width: number): string {
     const max = Math.max(1, Math.round(this.cfg.max_items ?? 6));
     const now = Date.now();
     const shown = items
@@ -226,17 +229,21 @@ class DoshyTicker extends DoshyBase<TickerConfig> {
       .map((i) => this.row(ctx, i, now))
       .join('');
     const more = items.length > max ? `<div class="t-more">+${items.length - max} more</div>` : '';
-    return `${this.header(ctx, items)}${items.length ? `<div class="t-list">${shown}${more}</div>` : this.clear(ctx)}`;
+    return `${this.header(ctx, items)}${items.length ? `<div class="t-list${width > 0 && width < META_MIN_PX ? ' compact' : ''}${width > 0 && width < WRAP_ALL_PX ? ' wrapall' : ''}">${shown}${more}</div>` : this.clear(ctx)}`;
   }
 
-  private rotateMode(ctx: CardContext, items: TickerItem[]): string {
+  private rotateMode(ctx: CardContext, items: TickerItem[], width: number): string {
+    const wraps = width > 0 && width < MARQUEE_MIN_PX;
     if (!items.length) return this.clear(ctx);
     const list = items.slice(0, MAX_ROTATING);
     const cur = ((this.index % list.length) + list.length) % list.length;
     const now = Date.now();
     const lines = list.map((item, i) => {
       const meta =
-        this.cfg.show_time !== false && item.since !== undefined && ctx.visible('meta')
+        this.cfg.show_time !== false &&
+        item.since !== undefined &&
+        ctx.visible('meta') &&
+        !(width > 0 && width < META_MIN_PX)
           ? `<span ${ctx.at('meta', 't-meta')}>${esc(agoText(item.since, now))}</span>`
           : '';
       const act = item.entity && i === cur ? ctx.act('item', item.entity) : '';
@@ -246,12 +253,14 @@ class DoshyTicker extends DoshyBase<TickerConfig> {
       this.cfg.name && ctx.visible('title')
         ? `<span ${ctx.at('title', 't-title dc-ellipsis')} style="flex:none;max-width:35%">${ctx.text('title', this.cfg.name)}</span>`
         : '';
-    return `<div class="t-rotbar">${title}<div class="t-rot" aria-live="polite">${lines.join('')}</div>${this.badge(ctx, list, true)}</div>`;
+    return `<div class="t-rotbar${wraps ? ' wraps' : ''}${width > 0 && width < META_MIN_PX ? ' narrow' : ''}">${title}<div class="t-rot" aria-live="polite">${lines.join('')}</div>${this.badge(ctx, list, true)}</div>`;
   }
 
-  protected override content(ctx: CardContext): string {
+  protected override content(ctx: CardContext, view: View): string {
     const items = this.items(ctx);
-    return this.cfg.mode === 'rotate' ? this.rotateMode(ctx, items) : this.listMode(ctx, items);
+    return this.cfg.mode === 'rotate'
+      ? this.rotateMode(ctx, items, view.width)
+      : this.listMode(ctx, items, view.width);
   }
 
   // ---- after drawing: marquee, rotation, the minute tick -------------------------------------------------------------------------------
@@ -265,7 +274,7 @@ class DoshyTicker extends DoshyBase<TickerConfig> {
     this.holdMs = 0;
     const clip = this.body.querySelector<HTMLElement>('.t-line.cur .t-clip');
     const text = clip?.querySelector<HTMLElement>('.t-text');
-    if (clip && text && view.animated) {
+    if (clip && text && view.animated && !this.body.querySelector('.t-rotbar.wraps')) {
       const overflow = text.scrollWidth - clip.clientWidth;
       if (overflow > 2) {
         clip.classList.add('marquee');

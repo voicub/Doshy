@@ -112,7 +112,7 @@ class DoshyHistogram extends DoshyBase<HistogramConfig> {
     const icon = c.show_icon !== false && ctx.visible('icon') ? ctx.icon('icon') : '';
     const title =
       c.show_label !== false && ctx.visible('label')
-        ? `<span ${ctx.at('label', 'hg-title dc-ellipsis')}>${ctx.text('label', ctx.name())}</span>`
+        ? `<span ${ctx.at('label', 'hg-title')}>${ctx.text('label', ctx.name())}</span>`
         : '';
     const head = icon || title ? `<div class="hg-head">${icon}${title}</div>` : '';
     return `<div class="hg" ${ctx.act('card')}>${head}<div class="hg-chart" style="--ch:${h}px">${out.svg}${note}</div>${out.legend}</div>`;

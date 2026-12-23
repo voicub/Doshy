@@ -120,6 +120,63 @@ export function healthFamilyStates(st) {
   return out;
 }
 
+const hashOf = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const titleOf = (slug) => slug.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+/**
+ * A synthetic iPhone with the FULL Apple Health sensor set for each person (object ids like `anna`): `{ states, registry }`, where `states` is a list of the tracker, the sensors
+ * and the battery (the caller points each person's `source` attribute at `device_tracker.<slug>_iphone`) and `registry` is `{ devices, entities }` linking them.
+ * Values are the ioana ones nudged by a hash of the slug, so two people do not look the same.
+ */
+export function healthPhonesFor(personObjectIds, st) {
+  const states = [];
+  const devices = {};
+  const entities = {};
+  for (const slug of personObjectIds) {
+    const phone = `${slug}_iphone`;
+    const nice = `${titleOf(slug)} iPhone`;
+    const dev = `dev_${phone}`;
+    const nudge = 0.85 + 0.3 * ((hashOf(slug) % 100) / 100);
+    devices[dev] = { id: dev, name: nice };
+    const add = (id) => (entities[id] = { entity_id: id, device_id: dev, platform: 'mobile_app' });
+    states.push(st(`device_tracker.${phone}`, 'home', { friendly_name: nice, source_type: 'gps' }));
+    add(`device_tracker.${phone}`);
+    for (const [suffix, state, unit, dc, name] of FULL) {
+      const base = Number(state);
+      const v = suffix === 'weight' ? base + (hashOf(slug) % 20) : base * nudge;
+      const shown = Number.isInteger(base)
+        ? String(Math.round(v))
+        : v.toFixed(state.split('.')[1].length);
+      states.push(
+        st(`sensor.${phone}_${suffix}`, shown, {
+          friendly_name: `${nice} ${name}`,
+          unit_of_measurement: unit,
+          ...(dc ? { device_class: dc } : {}),
+          state_class: 'measurement',
+        }),
+      );
+      add(`sensor.${phone}_${suffix}`);
+    }
+    states.push(
+      st(`sensor.${phone}_activity`, 'Walking', {
+        friendly_name: `${nice} Activity`,
+        confidence: 'High',
+        types: ['Walking'],
+      }),
+    );
+    states.push(
+      st(`sensor.${phone}_battery_level`, String(30 + (hashOf(slug) % 60)), {
+        friendly_name: `${nice} Battery level`,
+        unit_of_measurement: '%',
+        device_class: 'battery',
+      }),
+    );
+    add(`sensor.${phone}_activity`);
+    add(`sensor.${phone}_battery_level`);
+  }
+  return { states, registry: { devices, entities } };
+}
+
 /** registry pieces merged into the fake hass: the phones' devices and the entities that belong to them */
 export function healthRegistry() {
   const devices = {
@@ -161,7 +218,7 @@ const wobble = (n, k) => Math.sin(n * 12.9898 + k * 78.233);
 
 /** True for the ids whose history this file makes (`fakeHistory` asks first). */
 export const isHealthId = (id) =>
-  /^sensor\.(ioanas|radus)_iphone_/.test(id) && !id.endsWith('_2') && !/battery/.test(id);
+  /^sensor\.[a-z0-9_]+_iphone_/.test(id) && !id.endsWith('_2') && !/battery/.test(id);
 
 /** Daily rhythm values: counters rise through the day and reset at midnight, readings follow a daily curve, sleep and weight change once a day. */
 export function healthValue(id, t) {
@@ -169,7 +226,7 @@ export function healthValue(id, t) {
   const hours = (t - localMidnight(t)) / 3600e3;
   const rise = Math.min(1, Math.max(0, (hours - 6.5) / 14)) ** 0.9;
   const k = id.length;
-  const kind = id.replace(/^sensor\.[a-z]+_iphone_/, '');
+  const kind = id.replace(/^sensor\.[a-z0-9_]+?_iphone_/, '');
   const dayScale = 0.75 + 0.5 * ((wobble(day, k) + 1) / 2);
   switch (kind) {
     case 'health_steps':

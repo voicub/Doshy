@@ -25,7 +25,7 @@ export const ORB_CSS = `
   mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w) - 1px), #000 calc(100% - var(--ring-w))); transition: opacity .3s; }
 .li:not(.on) .orb-ring { opacity: .35; background: rgb(var(--ml-text-rgb) / .12); }
 .li-name { font-weight: 650; font-size: .88em; max-width: 100%; }
-.li-level { font-size: .78em; opacity: .72; font-variant-numeric: tabular-nums; }
+.li-level { font-size: .8em; opacity: .72; font-variant-numeric: tabular-nums; }
 .li.on .li-level { opacity: .9; }
 /* orbs layout */
 .orbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; padding: 10px 0 2px; }
@@ -60,6 +60,7 @@ export const ORB_CSS = `
 /* the dim gesture: vertical on orbs, horizontal on rows and tiles */
 .act[data-drag][data-axis='y'] { touch-action: pan-x; }
 .act[data-drag][data-axis='x'] { touch-action: pan-y; }
+@media (pointer: coarse) { .chips .act::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; } }
 /* glow pulse of lit lights, full tier only */
 [data-dc-anim='1'] .pulse .li.on .orb-halo { animation: li-glow calc(3.6s * var(--dc-speed, 1)) ease-in-out infinite; animation-delay: var(--d, 0s); }
 @keyframes li-glow { 50% { transform: scale(1.14); opacity: .62; } }

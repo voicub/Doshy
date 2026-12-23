@@ -59,5 +59,16 @@ export function secondaryText(
   size: number,
 ): string {
   if (!m.secondary || !ctx.visible('secondary')) return '';
-  return `<text x="${x}" y="${y}" ${svgAt(ctx, 'secondary', 'g-sec', 'currentColor', `font-size:${size}px`)}>${m.secondary}</text>`;
+  return `<text x="${x}" y="${y}" ${svgAt(ctx, 'secondary', 'g-sec', 'currentColor', `--fs:${size}px`)}>${m.secondary}</text>`;
+}
+
+/** Tell each gauge drawing how much it is shrunk: `--k` is viewBox units per screen px (1 or more when it is drawn small), so the CSS can keep its small text at a readable size on screen. */
+export function scaleGaugeText(root: ParentNode): void {
+  for (const svg of root.querySelectorAll<SVGSVGElement>('svg.g-svg')) {
+    const box = svg.viewBox.baseVal;
+    const r = svg.getBoundingClientRect();
+    if (!box.width || !r.width || !r.height) continue;
+    const scale = Math.min(r.width / box.width, r.height / box.height);
+    svg.style.setProperty('--k', String(Math.max(1, 1 / scale)));
+  }
 }

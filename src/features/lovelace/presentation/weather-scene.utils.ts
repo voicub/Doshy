@@ -127,5 +127,5 @@ export function compassHtml(bearing: number | null, speedText: string, cls = 'wx
     bearing === null
       ? ''
       : `<g class="wx-arrow" style="transform:rotate(${Math.round(bearing + 180)}deg);transform-origin:50px 50px"><path d="M50 20 59 58 50 51 41 58z" fill="var(--wx-arrow, var(--dc-accent))"/></g>`;
-  return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="Wind ${speedText}"><circle cx="50" cy="50" r="42" fill="rgb(var(--ml-text-rgb) / .06)" stroke="currentColor" stroke-opacity=".2" stroke-width="1.6"/>${minor}${ticks}<text x="50" y="30" text-anchor="middle" font-size="9" font-weight="700" style="opacity:.9">N</text>${arrow}<circle cx="50" cy="50" r="3" fill="currentColor" fill-opacity=".7"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="Wind ${speedText}"><circle cx="50" cy="50" r="42" fill="rgb(var(--ml-text-rgb) / .06)" stroke="currentColor" stroke-opacity=".2" stroke-width="1.6"/>${minor}${ticks}<text x="50" y="35" text-anchor="middle" font-size="14" font-weight="700" style="opacity:.9">N</text>${arrow}<circle cx="50" cy="50" r="3" fill="currentColor" fill-opacity=".7"/></svg>`;
 }

@@ -1,0 +1,295 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import type { CardSpec } from '@/features/lovelace/domain/lovelace-spec.model';
+import { validateConfig } from '@/features/lovelace/domain/lovelace-schema.utils';
+
+// The dashboard (docs/lovelace-dashboard/home.yaml, and what the generator makes for any home) held to the real card specs: every Doshy card config passes the same validator the
+// cards use, every entity id exists, every card type is known, grid options and visibility conditions are well formed, nothing needs a card that is not installed.
+
+type Json = unknown;
+type Rec = Record<string, unknown>;
+const root = process.cwd();
+// The generator and the YAML reader are plain `.mjs` scripts with no type declarations (allowJs is off), so a static import cannot be typed: they are loaded by file URL.
+const load = async <T>(file: string): Promise<T> =>
+  (await import(/* @vite-ignore */ pathToFileURL(join(root, file)).href)) as T;
+const readJson = (file: string): Json => JSON.parse(readFileSync(join(root, file), 'utf8'));
+const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
+
+const modules = import.meta.glob('../../../src/features/lovelace/domain/doshy-*.spec.ts', {
+  eager: true,
+}) as Record<string, Record<string, unknown>>;
+const isSpec = (v: unknown): v is CardSpec =>
+  isRec(v) && 'type' in v && 'fields' in v && 'elements' in v;
+const specs = new Map(
+  Object.values(modules)
+    .flatMap((m) => Object.values(m).filter(isSpec))
+    .map((s) => [s.type, s]),
+);
+
+const BUILT_IN = new Set([
+  'heading',
+  'tile',
+  'entities',
+  'entity-filter',
+  'thermostat',
+  'alarm-panel',
+  'map',
+  'calendar',
+  'todo-list',
+  'logbook',
+  'history-graph',
+  'statistics-graph',
+  'picture-entity',
+  'picture-elements',
+  'markdown',
+  'button',
+  'glance',
+  'gauge',
+  'sensor',
+  'grid',
+  'horizontal-stack',
+  'vertical-stack',
+  'weather-forecast',
+  'media-control',
+  'light',
+  'energy-distribution',
+  'energy-usage-graph',
+  'energy-sources-table',
+  'energy-date-selection',
+  'energy-solar-graph',
+  'energy-grid-neutrality-gauge',
+  'energy-carbon-consumed-gauge',
+  'energy-self-sufficiency-gauge',
+  'energy-solar-consumed-gauge',
+  'energy-devices-graph',
+  'energy-devices-detail-graph',
+  'area',
+  'clock',
+  'webpage',
+  'iframe',
+  'conditional',
+]);
+const IFRAME_CARD = 'custom:doshy-card'; // the 3D home card: plain JavaScript, no spec
+const COMMON_KEYS = new Set(['type', 'grid_options', 'layout_options', 'visibility', 'card_mod']);
+const CONDITIONS = new Set(['screen', 'state', 'numeric_state', 'user', 'and', 'or', 'not']);
+const GRID_KEYS = new Set([
+  'columns',
+  'rows',
+  'min_columns',
+  'max_columns',
+  'min_rows',
+  'max_rows',
+]);
+const DOMAINS =
+  'ai_task|alarm_control_panel|assist_satellite|automation|binary_sensor|button|calendar|camera|climate|conversation|cover|device_tracker|event|fan|humidifier|image|input_boolean|input_number|input_select|input_text|light|lock|media_player|notify|number|person|remote|scene|schedule|script|select|sensor|siren|sun|switch|text|timer|todo|tts|update|vacuum|water_heater|weather|zone';
+const ID = new RegExp(`^(?:${DOMAINS})\\.[a-z0-9_]+$`);
+const SKIP_KEYS = new Set(['perform_action', 'service']);
+// any custom card but Doshy's (mushroom, button-card, auto-entities...) and card_mod: none of them is required
+const FORBIDDEN = /card_mod|custom:(?!doshy-)/;
+
+function idsIn(node: unknown, key = '', out = new Set<string>()): Set<string> {
+  if (typeof node === 'string') {
+    if (!SKIP_KEYS.has(key) && ID.test(node)) out.add(node);
+  } else if (Array.isArray(node)) node.forEach((n) => idsIn(n, key, out));
+  else if (isRec(node)) for (const [k, v] of Object.entries(node)) idsIn(v, k, out);
+  return out;
+}
+
+function cardsOf(dashboard: Rec): Rec[] {
+  const out: Rec[] = [];
+  const walk = (cards: unknown) => {
+    if (!Array.isArray(cards)) return;
+    for (const c of cards) {
+      if (!isRec(c)) continue;
+      out.push(c);
+      walk(c.cards);
+      if (isRec(c.card)) walk([c.card]);
+    }
+  };
+  for (const v of (dashboard.views as Rec[]) ?? [])
+    for (const s of (v.sections as Rec[]) ?? []) walk(s.cards);
+  return out;
+}
+
+function conditionProblems(list: unknown, where: string, out: string[]): void {
+  if (!Array.isArray(list)) return void out.push(`${where}: visibility must be a list`);
+  for (const c of list) {
+    if (!isRec(c) || !CONDITIONS.has(String(c.condition)))
+      out.push(`${where}: unknown condition ${JSON.stringify(c)}`);
+    else if (c.condition === 'screen' && typeof c.media_query !== 'string')
+      out.push(`${where}: a screen condition needs media_query`);
+    else if (Array.isArray(c.conditions)) conditionProblems(c.conditions, where, out);
+  }
+}
+
+/** Every problem of a dashboard, as sentences (empty = fine). `known` is the set of entity ids the home has. */
+function problemsOf(dashboard: Rec, known: ReadonlySet<string>): string[] {
+  const out: string[] = [];
+  const views = dashboard.views;
+  if (!Array.isArray(views) || !views.length) return ['no views'];
+  const paths = new Set<string>();
+  views.forEach((v: Rec, i) => {
+    const w = `view ${i + 1} (${String(v.title)})`;
+    if (v.type !== 'sections') out.push(`${w}: not a sections view`);
+    if (!v.title || !v.path || !/^mdi:/.test(String(v.icon)))
+      out.push(`${w}: needs title, path and an mdi icon`);
+    if (paths.has(String(v.path))) out.push(`${w}: duplicate path`);
+    paths.add(String(v.path));
+    const max = Number(v.max_columns);
+    if (!Number.isInteger(max) || max < 1 || max > 4) out.push(`${w}: max_columns must be 1 to 4`);
+    for (const s of (v.sections as Rec[]) ?? []) {
+      if (s.type !== 'grid') out.push(`${w}: a section is not type grid`);
+      if (
+        s.column_span !== undefined &&
+        !(
+          Number.isInteger(s.column_span) &&
+          Number(s.column_span) >= 1 &&
+          Number(s.column_span) <= max
+        )
+      )
+        out.push(`${w}: column_span ${String(s.column_span)} is outside 1 to ${max}`);
+      if (!Array.isArray(s.cards) || !s.cards.length) out.push(`${w}: an empty section`);
+    }
+  });
+  for (const card of cardsOf(dashboard)) {
+    const type = String(card.type);
+    const w = `${type}${typeof card.heading === 'string' ? ` "${card.heading}"` : ''}`;
+    if (type.startsWith('custom:doshy-') && type !== IFRAME_CARD) {
+      const spec = specs.get(type.slice('custom:'.length));
+      if (!spec) out.push(`${w}: unknown Doshy card`);
+      else {
+        out.push(...validateConfig(spec, card).map((m) => `${w}: ${m}`));
+        const keys = new Set([
+          ...spec.fields.map((f) => f.key.split('.')[0]),
+          'look',
+          'theme',
+          'performance',
+          'templating',
+          'height',
+          'elements',
+          'rules',
+          'visibility',
+          'tap_action',
+          'hold_action',
+          'double_tap_action',
+          'name',
+          'icon',
+        ]);
+        for (const k of Object.keys(card))
+          if (!COMMON_KEYS.has(k) && !keys.has(k))
+            out.push(`${w}: "${k}" is not an option of ${type}`);
+      }
+    } else if (type !== IFRAME_CARD && !BUILT_IN.has(type)) out.push(`${w}: unknown card type`);
+    if (card.grid_options !== undefined) {
+      const g = card.grid_options;
+      if (
+        !isRec(g) ||
+        Object.entries(g).some(
+          ([k, n]) =>
+            !GRID_KEYS.has(k) ||
+            !(Number.isInteger(n)
+              ? (n as number) >= 1 && !(k.includes('columns') && (n as number) > 12)
+              : k === 'rows' && n === 'auto'),
+        )
+      )
+        out.push(`${w}: bad grid_options ${JSON.stringify(g)}`);
+    }
+    if (card.visibility !== undefined) conditionProblems(card.visibility, w, out);
+  }
+  for (const id of idsIn(dashboard))
+    if (!known.has(id)) out.push(`entity ${id} is not in the home`);
+  const text = JSON.stringify(dashboard);
+  if (FORBIDDEN.test(text))
+    out.push(`needs a card that is not installed: ${FORBIDDEN.exec(text)?.[0]}`);
+  if (/[\u2013\u2014]/.test(text)) out.push('em or en dash in the dashboard');
+  return out;
+}
+
+describe('the committed dashboard', () => {
+  test('home.yaml passes the real card validators, knows every entity and every card type', async () => {
+    const { parse } = await load<{ parse: (s: string) => Rec }>('scripts/dashboard/yaml-parse.mjs');
+    const dashboard = parse(readFileSync(join(root, 'docs/lovelace-dashboard/home.yaml'), 'utf8'));
+    const known = new Set(readJson('test/fixtures/dashboard-home-ids.json') as string[]);
+    expect(problemsOf(dashboard, known)).toEqual([]);
+    const types = cardsOf(dashboard).map((c) => String(c.type));
+    expect(types.filter((t) => t.startsWith('custom:doshy-')).length).toBeGreaterThan(30);
+    expect(new Set(types).size).toBeGreaterThan(15);
+    expect((dashboard.views as Rec[])[0]?.type).toBe('sections');
+  });
+
+  test('every view is there and the first is Home', async () => {
+    const { parse } = await load<{ parse: (s: string) => Rec }>('scripts/dashboard/yaml-parse.mjs');
+    const views = (
+      parse(readFileSync(join(root, 'docs/lovelace-dashboard/home.yaml'), 'utf8')).views as Rec[]
+    ).map((v) => v.path);
+    expect(views[0]).toBe('home');
+    expect(views).toEqual(
+      expect.arrayContaining(['rooms', 'climate', 'security', 'maintenance', 'kiosk']),
+    );
+  });
+
+  test('the list of known ids holds ids only (no values, no tokens, no addresses)', () => {
+    const ids = readJson('test/fixtures/dashboard-home-ids.json') as unknown[];
+    expect(ids.every((i) => typeof i === 'string' && ID.test(i))).toBe(true);
+    expect(JSON.stringify(ids)).not.toMatch(/\d+\.\d+\.\d+\.\d+|token|https?:/i);
+  });
+});
+
+describe('the generator for any home', () => {
+  type Fixture = {
+    areas: { id: string; name: string }[];
+    entityArea: Record<string, string>;
+    entries: { id: string; category?: string }[];
+  };
+  const fixture = readJson('test/fixtures/dashboard-synthetic-home.json') as Fixture;
+  const known = new Set(fixture.entries.map((e) => e.id));
+
+  const make = async (
+    options: { energyDashboard?: boolean; look?: string | null; entries?: Fixture['entries'] } = {},
+  ) => {
+    const model = await load<{
+      buildHome: (e: unknown[], o: Rec) => unknown;
+      entriesFromIds: (l: unknown[]) => Rec[];
+    }>('scripts/dashboard/model.mjs');
+    const build = await load<{ buildDashboard: (h: unknown, o: Rec) => Rec }>(
+      'scripts/dashboard/build.mjs',
+    );
+    const source = options.entries ?? fixture.entries;
+    const entries = model
+      .entriesFromIds(source)
+      .map((e, i) => ({ ...e, category: source[i]?.category ?? null }));
+    const home = model.buildHome(entries, {
+      areas: fixture.areas,
+      entityArea: fixture.entityArea,
+      energyDashboard: options.energyDashboard,
+    });
+    // comment keys ("# ...") are text for the YAML file, not settings
+    return JSON.parse(
+      JSON.stringify(build.buildDashboard(home, { look: options.look ?? null }), (k, v) =>
+        k.startsWith('# ') ? undefined : v,
+      ),
+    ) as Rec;
+  };
+
+  test.each([
+    ['without the Energy dashboard', {}],
+    ['with the Energy dashboard', { energyDashboard: true }],
+    ['with a Look on every card', { look: 'aurora' }],
+  ])('a made up home %s makes a dashboard every card validator accepts', async (_name, options) => {
+    expect(problemsOf(await make(options), known)).toEqual([]);
+  });
+
+  test('a home with a single light makes a valid, small dashboard', async () => {
+    const entries = [{ id: 'light.lamp' }];
+    const dashboard = await make({ entries });
+    expect(problemsOf(dashboard, new Set(['light.lamp']))).toEqual([]);
+  });
+
+  test('a home with nothing in it makes no dashboard views that fail the rules', async () => {
+    const dashboard = await make({ entries: [] });
+    const views = dashboard.views as Rec[];
+    expect(views.every((v) => (v.sections as unknown[]).length > 0)).toBe(true);
+  });
+});

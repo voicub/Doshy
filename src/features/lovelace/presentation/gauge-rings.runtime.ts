@@ -98,7 +98,7 @@ export function ringsGauge(
   const centre = views
     .map(
       (v) =>
-        `<div class="rg-row" style="--rc:${esc(v.color)};font-size:${size}px">${ctx.icon('icon', v.row.entity, v.row.icon)}<span ${ctx.at('value', 'rg-val dc-value', v.row.entity)}>${valueOf(m, v)}${m.showValue && v.unit && v.value !== null ? `<small>${esc(v.unit)}</small>` : ''}</span></div>`,
+        `<div class="rg-row" style="--rc:${esc(v.color)};font-size:max(${size}px,calc(var(--k,1)*12px))">${ctx.icon('icon', v.row.entity, v.row.icon)}<span ${ctx.at('value', 'rg-val dc-value', v.row.entity)}>${valueOf(m, v)}${m.showValue && v.unit && v.value !== null ? `<small>${esc(v.unit)}</small>` : ''}</span></div>`,
     )
     .join('');
   const legend = views

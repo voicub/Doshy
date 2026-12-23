@@ -26,9 +26,12 @@ export type BarDraw = {
   decimals?: number;
   locale?: string;
   /** colours of stacked segments that have none of their own */ palette: readonly string[];
+  /** px a horizontal track is about wide: a value that does not fit inside its bar moves to the bar's end */ trackPx: number;
 };
 
 const MIN_INSIDE = 18;
+const INSIDE_CHAR_PX = 7.2;
+const INSIDE_PAD_PX = 18;
 const BAND_TINT = ['.07', '.12', '.18'];
 
 /** Style of a part that fills with a colour (the bar): the element's CSS without a text colour, so a value inside the bar stays readable. */
@@ -51,16 +54,29 @@ function fillCss(
   return `${own ? `--c:${own};` : ''}background:${fill};${opacity}${styleToCss({ ...s, color: undefined, background: undefined, opacity: undefined, fill: undefined, visible: undefined })};${extra}`;
 }
 
-function valueSpan(ctx: CardContext, m: BarRow, d: BarDraw, inside: boolean): string {
+function valueRaw(m: BarRow, d: BarDraw): string {
+  if (m.row.value === null) return 'n/a';
+  return d.mode === 'progress' && m.row.unit === '%'
+    ? valueText(m.row.value, '%', d.decimals, d.locale)
+    : valueText(m.row.value, m.row.unit, d.decimals, d.locale);
+}
+
+/** Where a value placed inside its bar goes: inside when the bar is wide enough for the text, else after the bar's end (the longer side of the track). */
+function insidePlace(m: BarRow, d: BarDraw): 'inside' | 'after' {
+  if (d.vertical || m.segments.length > 1) return 'inside';
+  const need = valueRaw(m, d).length * INSIDE_CHAR_PX + INSIDE_PAD_PX;
+  return m.frac * d.trackPx >= need || m.frac >= 0.5 ? 'inside' : 'after';
+}
+
+function valueSpan(
+  ctx: CardContext,
+  m: BarRow,
+  d: BarDraw,
+  place: 'inside' | 'after' | 'end',
+): string {
   const e = m.row.entity;
   if (!ctx.visible('value', e)) return '';
-  const raw =
-    m.row.value === null
-      ? 'n/a'
-      : d.mode === 'progress' && m.row.unit === '%'
-        ? valueText(m.row.value, '%', d.decimals, d.locale)
-        : valueText(m.row.value, m.row.unit, d.decimals, d.locale);
-  return `<span ${ctx.at('value', cx('br-val dc-value', inside && 'inside'), e)}>${ctx.text('value', raw, e)}</span>`;
+  return `<span ${ctx.at('value', cx('br-val dc-value', place === 'inside' && 'inside', place === 'after' && 'after'), e)}>${ctx.text('value', valueRaw(m, d), e)}</span>`;
 }
 
 function barFill(ctx: CardContext, m: BarRow, d: BarDraw, valueInside: string): string {
@@ -144,10 +160,14 @@ export function barRowHtml(m: BarRow, d: BarDraw): string {
     d.showName && ctx.visible('name', e)
       ? `<span ${ctx.at('name', 'br-name dc-ellipsis', e)}>${ctx.text('name', m.row.name, e)}</span>`
       : '';
-  const inside = d.valuePosition === 'inside' ? valueSpan(ctx, m, d, true) : '';
-  const end = d.valuePosition === 'end' ? valueSpan(ctx, m, d, false) : '';
+  const place = d.valuePosition === 'inside' ? insidePlace(m, d) : 'end';
+  const inside =
+    d.valuePosition === 'inside' && place === 'inside' ? valueSpan(ctx, m, d, 'inside') : '';
+  const after =
+    d.valuePosition === 'inside' && place === 'after' ? valueSpan(ctx, m, d, 'after') : '';
+  const end = d.valuePosition === 'end' ? valueSpan(ctx, m, d, 'end') : '';
   const track = ctx.visible('track', e)
-    ? `<div ${ctx.at('track', 'br-track', e)}>${trackInner(ctx, m, d, inside)}</div>`
+    ? `<div ${ctx.at('track', 'br-track', e)}>${trackInner(ctx, m, d, inside)}${after}</div>`
     : '';
   const act = e ? ctx.act('row', e) : 'role="button" tabindex="0"';
   const common = `data-key="${esc(m.row.key)}" ${act} aria-label="${esc(`${m.row.name}: ${gone ? 'no value' : valueText(m.row.value, m.row.unit, d.decimals, d.locale)}`)}" data-tip="${tip}"`;

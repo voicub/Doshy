@@ -22,14 +22,15 @@ export const HERO_CSS = `
 .h-bg.stars::after { content: ''; position: absolute; inset: 0; background: radial-gradient(1.2px 1.2px at 12% 24%, #fff, transparent), radial-gradient(1px 1px at 38% 66%, #fff, transparent), radial-gradient(1.4px 1.4px at 62% 18%, #fff, transparent), radial-gradient(1px 1px at 80% 44%, #fff, transparent), radial-gradient(1px 1px at 92% 78%, #fff, transparent), radial-gradient(1.2px 1.2px at 24% 86%, #fff, transparent); opacity: .7; }
 [data-dc-anim='1'] .h-bg.stars::after { animation: h-twinkle 5s ease-in-out infinite alternate; }
 @keyframes h-twinkle { to { opacity: .3; } }
+.h-top, .h-sub { flex: none; }
 .h-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; min-width: 0; }
-.h-avatar { flex: none; width: ${AVATAR_PX}px; height: ${AVATAR_PX}px; border-radius: 50%; background: rgb(var(--ml-text-rgb) / .12); border: 2px solid rgb(var(--ml-accent-rgb) / .6); display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 750; font-size: 1.6em; color: var(--dc-accent); }
+.h-avatar { flex: none; width: var(--h-av, ${AVATAR_PX}px); height: var(--h-av, ${AVATAR_PX}px); border-radius: 50%; background: rgb(var(--ml-text-rgb) / .12); border: 2px solid rgb(var(--ml-accent-rgb) / .6); display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 750; font-size: 1.6em; color: var(--dc-accent); }
 .h-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .h-title { min-width: 0; flex: 1; line-height: 1.05; font-weight: 750; letter-spacing: -.02em; }
-.h-greet { opacity: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-name { color: var(--dc-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-greet { opacity: .92; overflow-wrap: anywhere; }
+.h-name { color: var(--dc-accent); overflow-wrap: anywhere; }
 .h-sub { position: relative; z-index: 1; opacity: .82; font-size: 1.02em; }
-.h-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.h-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .h-chip { --h-c: var(--dc-accent); gap: 7px; padding: 6px 12px 6px 8px; backdrop-filter: none; }
 .h-chip .dc-icon { --dc-size: 18px; color: color-mix(in srgb, var(--h-c) 70%, var(--ml-text)); }
 .h-chip.lit { border-color: color-mix(in srgb, var(--h-c) 55%, transparent); background: color-mix(in srgb, var(--h-c) 16%, rgb(var(--ml-text-rgb) / .05)); }

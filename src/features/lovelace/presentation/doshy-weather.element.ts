@@ -63,7 +63,8 @@ class DoshyWeather extends DoshyBase<WeatherConfig> {
     this.feed.stop();
   }
 
-  private layout(): WeatherModel['layout'] {
+  /** Not named layout: Home Assistant assigns a string to a card element's own `layout` property, which would replace a method of that name. */
+  private weatherLayout(): WeatherModel['layout'] {
     const l = this.cfg.layout;
     return l === 'orb' || l === 'compact' || l === 'forecast' ? l : 'full';
   }
@@ -73,7 +74,7 @@ class DoshyWeather extends DoshyBase<WeatherConfig> {
     day: ForecastType | null;
     hourly: boolean;
   } {
-    const layout = this.layout();
+    const layout = this.weatherLayout();
     const dayType: ForecastType =
       this.cfg.forecast_type === 'twice_daily' ? 'twice_daily' : 'daily';
     const wantDay =
@@ -127,7 +128,7 @@ class DoshyWeather extends DoshyBase<WeatherConfig> {
         : 'mm';
     return {
       id: this.cfg.entity ?? '',
-      layout: this.layout(),
+      layout: this.weatherLayout(),
       wide: (view.width || this.clientWidth) >= WIDE_FROM,
       width: view.width || this.clientWidth,
       scene: sceneOf(st.state, night),

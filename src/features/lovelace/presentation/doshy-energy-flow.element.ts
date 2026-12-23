@@ -46,6 +46,8 @@ import {
 const GAP_PX = 12;
 const DEFAULT_W = 360;
 const CHROME_PX = 72;
+const MIN_STAGE_W = 260;
+const MIN_ORBIT_W = 330;
 const RETRY_MS = 60_000;
 const REFRESH_MS = 60_000;
 
@@ -91,20 +93,21 @@ class DoshyEnergyFlow extends DoshyBase<CardConfig> {
       statWatts: (ids) => sumStatWatts(this.statW, ids),
       getNumber: (id) => numberOf(ctx.st(id)),
     });
-    const width = Math.max(220, (view.width || DEFAULT_W) - 2 * GAP_PX);
+    const width = (view.width || DEFAULT_W) - 2 * GAP_PX;
     const s: StageInput = {
       width,
       minHeight: Math.max(0, Number(this.cfg.height) || 0) - CHROME_PX,
       animated: view.animated,
       locale: ctx.env.locale,
     };
+    // a diagram needs about 260 px for its discs and labels (an orbit 330): a narrower card (a half width card on a phone) shows the chips of the compact layout instead
     const body =
-      c.layout === 'sankey_live'
-        ? sankeyHtml(ctx, c, scene, s, s.locale)
-        : c.layout === 'orbit'
-          ? orbitHtml(ctx, c, scene, s)
-          : c.layout === 'compact'
-            ? compactHtml(ctx, c, scene, view.animated, s.locale)
+      c.layout === 'compact' || width < (c.layout === 'orbit' ? MIN_ORBIT_W : MIN_STAGE_W)
+        ? compactHtml(ctx, c, scene, view.animated, s.locale)
+        : c.layout === 'sankey_live'
+          ? sankeyHtml(ctx, c, scene, s, s.locale)
+          : c.layout === 'orbit'
+            ? orbitHtml(ctx, c, scene, s)
             : diagramHtml(ctx, c, scene, s);
     return `${head}${body}${statsHtml(ctx, c, scene, s.locale)}${legendHtml(ctx, c, scene)}`;
   }

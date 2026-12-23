@@ -36,6 +36,8 @@ type SensorsConfig = CardConfig & {
 const GAP = 10;
 const TILE_PAD = 12;
 const SPARK_H = 30;
+const MIN_TILE_PX = 104;
+const STACK_PX = 280;
 const GONE_PX = 16;
 const LEVEL_COLOR: Record<Level, string> = { ok: '', warn: '#ffb020', alert: '#ff5a5f' };
 const TREND_ICON = {
@@ -51,10 +53,11 @@ const CSS = `
 .s-tile.lvl { border-color: color-mix(in srgb, var(--s-l) 55%, transparent); background: color-mix(in srgb, var(--s-l) 12%, rgb(var(--ml-text-rgb) / .04)); box-shadow: 0 8px calc(var(--ml-glow, .4) * 26px) -14px var(--s-l); }
 .s-tile[data-act] { cursor: pointer; }
 .s-tile.gone { opacity: .45; }
-.s-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.s-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .s-top .dc-icon { --dc-size: 18px; color: var(--s-c); }
 .s-tile.lvl .s-top .dc-icon, .s-tile.lvl .s-num, .s-chip.lvl .dc-icon { color: color-mix(in srgb, var(--s-l) 72%, var(--ml-text)); }
-.s-name { font-size: .82em; opacity: .78; min-width: 0; }
+.s-top .s-name { font-size: .82em; line-height: 1.25; opacity: .78; min-width: 0; white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.s-top .dc-icon { flex: none; }
 .s-val { display: flex; align-items: baseline; gap: 4px; min-width: 0; line-height: 1.05; }
 .s-num { font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); font-weight: 750; letter-spacing: -.02em; white-space: nowrap; }
 .s-unit { font-size: .85em; opacity: .65; white-space: nowrap; }
@@ -70,6 +73,12 @@ const CSS = `
 .s-list .s-spark { width: 90px; flex: none; height: 26px; margin: 0; }
 .s-list .s-val { flex: none; }
 .s-list .s-num { font-size: 1.25em; }
+.s-list .s-top { align-items: center; }
+.s-list .s-tile.stack { flex-wrap: wrap; row-gap: 4px; }
+.s-list .s-tile.stack .s-top { flex: 1 1 100%; }
+.s-list .s-tile.stack .s-val { order: 1; flex: 1; }
+.s-list .s-tile.stack .s-trend { order: 2; }
+.s-list .s-tile.stack .s-spark { order: 3; flex: 1 1 100%; width: 100%; }
 .s-chip { flex-direction: row; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border-radius: 999px; }
 .s-chip .s-num { font-size: 1.05em; }
 .s-title { font-weight: 650; }
@@ -171,7 +180,7 @@ class DoshySensors extends DoshyBase<SensorsConfig> {
         : layout === 'list'
           ? `${top}${spark}${val}${trend}`
           : `${top}${val}${spark}`;
-    const lvl = lvlColor ? ' lvl' : '';
+    const lvl = `${lvlColor ? ' lvl' : ''}${layout === 'list' && tileW < STACK_PX ? ' stack' : ''}`;
     return `<div data-key="s${i}" ${ctx.act('tile', id)} aria-label="${esc(row.name || ctx.name(id))}"${layout === 'chips' ? ` data-tip="${esc(row.name || ctx.name(id))}"` : ''} ${ctx.at('tile', `s-tile${layout === 'chips' ? ' s-chip' : ''}${gone ? ' gone' : ''}${lvl}`, id, `--s-c:${base};${lvlColor ? `--s-l:${lvlColor}` : ''}`)}>${body}</div>`;
   }
 
@@ -181,7 +190,11 @@ class DoshySensors extends DoshyBase<SensorsConfig> {
     if (!rows.length) return '<div class="dc-empty">Add sensors under "entities".</div>';
     const layout = c.layout ?? 'tiles';
     const width = Math.max(0, (view.width || 360) - 24);
-    const fixed = layout === 'list' ? Math.max(1, c.columns ?? 1) : c.columns;
+    const roomy = Math.max(1, Math.floor((width + GAP) / (MIN_TILE_PX + GAP)));
+    const fixed = Math.min(
+      roomy,
+      layout === 'list' ? Math.max(1, c.columns ?? 1) : (c.columns ?? 0),
+    );
     const { cols, tileW } =
       layout === 'list' && !c.columns
         ? { cols: 1, tileW: width }

@@ -18,6 +18,7 @@ import { SeriesLoader } from '@/features/lovelace/presentation/gauge-history.run
 import { linearGauge } from '@/features/lovelace/presentation/gauge-linear.runtime';
 import { radialGauge } from '@/features/lovelace/presentation/gauge-radial.runtime';
 import { ringsGauge } from '@/features/lovelace/presentation/gauge-rings.runtime';
+import { scaleGaugeText } from '@/features/lovelace/presentation/gauge-svg.runtime';
 import { tankGauge, thermometerGauge } from '@/features/lovelace/presentation/gauge-vessel.runtime';
 
 type Config = CardConfig & GaugeConfig;
@@ -45,6 +46,7 @@ class DoshyGauge extends DoshyBase<Config> {
   }
 
   protected override afterPaint(_ctx: CardContext, view: View): void {
+    scaleGaugeText(this.body);
     if (this.settled) return;
     this.settled = true;
     if (view.animated) window.setTimeout(() => this.requestPaint(), SETTLE_MS);

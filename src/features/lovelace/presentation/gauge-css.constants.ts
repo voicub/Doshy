@@ -4,14 +4,15 @@ export const GAUGE_CSS = `
 .g { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0; flex: 1; }
 .g-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .g-name { flex: 1; min-width: 0; font-weight: 650; font-size: 1.02em; }
+.g-head .g-name { white-space: normal; overflow-wrap: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .g-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .g-svg { width: 100%; height: 100%; max-width: 460px; max-height: 100%; margin: 0 auto; }
 .g-svg text { text-anchor: middle; }
 .g-val { fill: var(--dc-c, currentColor); font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); font-weight: 700; letter-spacing: -.01em; }
-.g-unit { fill: var(--dc-c, currentColor); font-size: .46em; font-weight: 600; opacity: .72; letter-spacing: 0; }
-.g-sec { fill: var(--dc-c, currentColor); opacity: .7; }
-.g-lim, .g-tl { fill: var(--dc-c, currentColor); font-size: 9px; opacity: .55; }
-.g-tl { font-size: 8.5px; }
+.g-unit { fill: var(--dc-c, currentColor); font-size: max(.46em, calc(var(--k, 1) * 11px)); font-weight: 600; opacity: .72; letter-spacing: 0; }
+.g-sec { fill: var(--dc-c, currentColor); opacity: .7; font-size: max(var(--fs, 9px), calc(var(--k, 1) * 11px)); }
+.g-lim, .g-tl { fill: var(--dc-c, currentColor); font-size: max(9px, calc(var(--k, 1) * 11px)); opacity: .6; }
+.g-tl { font-size: max(8.5px, calc(var(--k, 1) * 10px)); }
 .g-halo { paint-order: stroke; stroke: rgb(var(--ml-bg1-rgb) / .55); stroke-width: 3px; stroke-linejoin: round; }
 .g-track, .g-arc, .g-ticks path, .g-mark { stroke: var(--dc-c); fill: none; }
 .g-arc { filter: drop-shadow(0 0 calc(var(--ml-glow, .3) * 7px) color-mix(in srgb, var(--dc-c) 65%, transparent)); }
@@ -53,7 +54,7 @@ export const GAUGE_CSS = `
 .lin.v { flex-direction: row; align-items: stretch; justify-content: center; min-height: 170px; gap: 18px; }
 .lin-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lin.v .lin-side { justify-content: center; }
-.lin-val { font-size: 2.3em; line-height: 1.05; display: flex; align-items: baseline; gap: 4px; }
+.lin-val { font-size: 2.3em; line-height: 1.05; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
 .lin-unit { font-size: .42em; font-weight: 600; opacity: .72; }
 .lin-sec { font-size: .86em; opacity: .7; }
 .lin-barwrap { position: relative; }
@@ -85,11 +86,11 @@ export const GAUGE_CSS = `
 .tk, .lin-mark { font-style: normal; }
 .tk { position: absolute; left: calc(var(--f) * 100%); top: 0; width: 1px; height: 5px; background: rgb(var(--ml-text-rgb) / .4); }
 .tk.maj { height: 9px; width: 1.5px; }
-.tk b { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 500; opacity: .65; }
+.tk b { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 500; opacity: .65; }
 .lin.v .tk { left: 0; top: auto; bottom: calc(var(--f) * 100%); width: 5px; height: 1px; }
 .lin.v .tk.maj { width: 9px; height: 1.5px; }
 .lin.v .tk b { top: 50%; left: 13px; transform: translateY(-50%); }
-.lin-limits { display: flex; justify-content: space-between; font-size: .75em; opacity: .55; margin-top: 2px; }
+.lin-limits { display: flex; justify-content: space-between; font-size: max(.75em, 11px); opacity: .55; margin-top: 2px; }
 .lin.v .lin-limits { display: none; }
 /* rings */
 .rg { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 0; }
@@ -98,8 +99,8 @@ export const GAUGE_CSS = `
 .rg-row { display: flex; align-items: center; gap: .3em; line-height: 1.1; white-space: nowrap; }
 .rg-row .dc-icon { --dc-size: 1em; color: var(--rc); }
 .rg-val { font-weight: 700; }
-.rg-val small { font-size: .5em; font-weight: 600; opacity: .7; margin-left: 2px; }
+.rg-val small { font-size: max(.5em, calc(var(--k, 1) * 11px), 11px); font-weight: 600; opacity: .7; margin-left: 2px; }
 .rg-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: .85em; }
-.rg-key { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.rg-key { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 4px; max-width: 100%; min-width: 0; }
 .rg-key i { width: 9px; height: 9px; border-radius: 50%; background: var(--rc); flex: none; box-shadow: 0 0 6px var(--rc); }
 `;

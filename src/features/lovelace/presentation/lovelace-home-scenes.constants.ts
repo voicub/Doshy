@@ -12,8 +12,8 @@ export const SCENES_CSS = `
 .p-ic { width: 34px; height: 34px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: rgb(255 255 255 / .22); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
 .p-ic .dc-icon { --dc-size: 20px; color: #fff; }
 .p-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-top: auto; text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
-.p-name { font-weight: 700; font-size: .95em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.p-last { font-size: .74em; opacity: .85; }
+.p-name { font-weight: 700; font-size: .95em; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.p-last { font-size: .8em; opacity: .85; }
 .p-badge { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--pb); display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
 .p-badge .dc-icon { --dc-size: 14px; color: inherit; }
 .p.on { box-shadow: 0 0 0 2px #fff, 0 0 26px -2px var(--pg); }
@@ -24,7 +24,7 @@ export const SCENES_CSS = `
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%); }
 .carousel::-webkit-scrollbar { display: none; }
 .carousel .p { flex: 0 0 var(--pw, 140px); height: var(--ph, 104px); scroll-snap-align: start; }
-.pgrid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(84px, calc((100% - (var(--cols, 2) - 1) * 10px) / var(--cols, 2) - 1px)), 1fr)); gap: 10px; }
 .pgrid .p { min-height: var(--ph, 92px); }
 .plist { display: flex; flex-direction: column; gap: 8px; }
 .plist .p { flex-direction: row; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px 8px 8px; color: inherit; background: rgb(var(--ml-text-rgb) / .06); box-shadow: inset 0 0 0 1px rgb(var(--ml-text-rgb) / .1); }
@@ -43,4 +43,5 @@ export const SCENES_CSS = `
 .pchips .p-name { -webkit-line-clamp: 1; font-size: .85em; }
 .pchips .p.on { box-shadow: inset 0 0 0 1.5px var(--pg), 0 0 14px -6px var(--pg); }
 .pchips .p-badge { display: none !important; }
+@media (pointer: coarse) { .pchips .p { min-height: 44px; } }
 `;

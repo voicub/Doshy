@@ -17,6 +17,10 @@ import {
   type ViewTransform,
   type World,
 } from '@/features/lovelace/domain/lovelace-misc-floorplan.utils';
+import {
+  clearLabel,
+  type LabelObstacle,
+} from '@/features/lovelace/domain/lovelace-misc-floorplan-label.utils';
 import { valueParts } from '@/features/lovelace/domain/lovelace-misc-sensors.utils';
 import { isOpen } from '@/features/lovelace/domain/lovelace-misc-state.utils';
 import { isActive } from '@/features/lovelace/domain/lovelace-misc-quick.utils';
@@ -45,6 +49,15 @@ const SIDE_PAD = 24;
 const MAX_BOX_H = 720;
 const ZOOM_STEP = 1.5;
 const MIN_SHRINK = 0.4;
+const MARKER_MIN_PX = 24;
+const TINY_PX = 200;
+const SHORT_PX = 130;
+const MARKER_MAX_PX = 34;
+const VALUE_HALF_EXTRA_PX = 26;
+const LABEL_CHAR_PX = 6.6;
+const LABEL_PAD_PX = 16;
+const LABEL_ONE_LINE_PX = 18;
+const LABEL_TWO_LINES_PX = 32;
 const IDLE_TINT = 'rgb(var(--ml-text-rgb) / .5)';
 
 class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
@@ -91,6 +104,39 @@ class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
     if (!world) return;
     world.style.transform = `translate(${this.vt.x}px, ${this.vt.y}px) scale(${this.vt.k})`;
     world.style.setProperty('--k', String(this.vt.k));
+    world.parentElement?.classList.toggle('zoomed', this.vt.k > 1.001);
+  }
+
+  /** Where the markers stand, for the labels to keep clear of. */
+  private obstacles(): LabelObstacle[] {
+    const half = this.box.w ? this.markerSize(this.box.w) / 2 : 0;
+    return this.plan.devices.map((d) => ({
+      x: d.x,
+      y: d.y,
+      halfW:
+        half + (domainOf(d.entity) === 'sensor' && this.box.w >= TINY_PX ? VALUE_HALF_EXTRA_PX : 0),
+      halfH: half,
+    }));
+  }
+
+  /** The marker size in px for a plan box this wide. */
+  private markerSize(boxW: number): number {
+    return Math.round(Math.min(MARKER_MAX_PX, Math.max(MARKER_MIN_PX, boxW / 14)));
+  }
+
+  /** The room (px) to leave round the plan so a marker standing on the plan's edge is not cut by the box. */
+  private edgePad(boxW: number, boxH: number, marker: number): number {
+    const { plan } = this;
+    const scale = fitWorld(plan.width, plan.height, boxW, boxH).scale;
+    let pad = 0;
+    for (const d of plan.devices) {
+      const half =
+        marker / 2 + (domainOf(d.entity) === 'sensor' && boxW >= TINY_PX ? VALUE_HALF_EXTRA_PX : 0);
+      const x = Math.min(d.x, plan.width - d.x) * scale;
+      const y = Math.min(d.y, plan.height - d.y) * scale;
+      pad = Math.max(pad, marker / 2 - y, half - x);
+    }
+    return Math.ceil(Math.max(0, pad + 2));
   }
 
   private zoomBy(factor: number, px = this.box.w / 2, py = this.box.h / 2): void {
@@ -197,15 +243,25 @@ class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
     return `<path data-key="${esc(room.id)}" class="fp-room" d="${polygonPath(room.points)}" style="--fp-tint:${this.tint(ctx, room)};${lit ? 'fill-opacity:.4;' : ''}${esc(own)}"/>`;
   }
 
-  private roomLabel(ctx: CardContext, room: PlanRoom): string {
+  private roomLabel(ctx: CardContext, room: PlanRoom, taken: LabelObstacle[]): string {
     const c = this.cfg;
     if (c.show_labels === false || !ctx.visible('room_label', room.temperature)) return '';
-    const p = labelPoint(room.points);
     const t = room.temperature ? valueParts(ctx.st(room.temperature), {}) : null;
     const value =
-      c.show_values !== false && t?.numeric !== null && t
+      c.show_values !== false && this.box.w >= TINY_PX && t?.numeric !== null && t
         ? `<small>${esc(t.value)}${esc(t.unit)}</small>`
         : '';
+    const chars = Math.max(
+      room.name.length,
+      value ? (t?.value.length ?? 0) + (t?.unit.length ?? 0) : 0,
+    );
+    const size = {
+      w: chars * LABEL_CHAR_PX + LABEL_PAD_PX,
+      h: value ? LABEL_TWO_LINES_PX : LABEL_ONE_LINE_PX,
+    };
+    const p = clearLabel(labelPoint(room.points), size, taken, this.plan, this.world.scale);
+    if (!p) return '';
+    taken.push({ x: p.x, y: p.y, halfW: size.w / 2, halfH: size.h / 2 });
     return `<div data-key="l-${esc(room.id)}" ${ctx.at('room_label', 'fp-label', room.temperature, `left:${(p.x / this.plan.width) * 100}%;top:${(p.y / this.plan.height) * 100}%`)}>${esc(room.name)}${value}</div>`;
   }
 
@@ -219,7 +275,10 @@ class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
     const sensor = domain === 'sensor' && !gone && numberOf(st) !== null;
     const color = d.color ? colorValue(d.color) : ctx.glow(d.entity);
     const v =
-      sensor && this.cfg.show_values !== false && ctx.visible('device_value', d.entity)
+      sensor &&
+      this.cfg.show_values !== false &&
+      this.box.w >= TINY_PX &&
+      ctx.visible('device_value', d.entity)
         ? valueParts(st, {})
         : null;
     const val = v
@@ -245,7 +304,8 @@ class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
     const boxW = Math.max(120, (w - SIDE_PAD) * this.shrink);
     const boxH = Math.min(MAX_BOX_H, (boxW * plan.height) / plan.width);
     this.box = { w: boxW, h: boxH };
-    this.world = fitWorld(plan.width, plan.height, boxW, boxH);
+    const marker = this.markerSize(boxW);
+    this.world = fitWorld(plan.width, plan.height, boxW, boxH, this.edgePad(boxW, boxH, marker));
     this.vt = clampView(this.vt, this.world, boxW, boxH);
     const ox = (boxW - this.world.w) / 2;
     const oy = (boxH - this.world.h) / 2;
@@ -258,14 +318,15 @@ class DoshyFloorplan extends DoshyBase<FloorplanConfig> {
         ? `<img ${ctx.at('background', 'fp-bg')} alt="" src="${esc(plan.background)}">`
         : '';
     const rooms = plan.rooms.map((r) => this.roomPath(ctx, r)).join('');
-    const labels = plan.rooms.map((r) => this.roomLabel(ctx, r)).join('');
+    const taken = this.obstacles();
+    const labels = plan.rooms.map((r) => this.roomLabel(ctx, r, taken)).join('');
     const devices = plan.devices.map((d, i) => this.device(ctx, d, i)).join('');
     const controls =
       c.zoom !== false && ctx.visible('controls')
-        ? `<div ${ctx.at('controls', 'fp-ctl')}><button type="button" data-fp="in" aria-label="Zoom in">+</button><button type="button" data-fp="out" aria-label="Zoom out">&#8722;</button><button type="button" data-fp="reset" aria-label="Reset view">&#9678;</button></div>`
+        ? `<div ${ctx.at('controls', `fp-ctl${boxH < SHORT_PX ? ' row' : ''}`)}><button type="button" data-fp="in" aria-label="Zoom in">+</button><button type="button" data-fp="out" aria-label="Zoom out">&#8722;</button><button type="button" data-fp="reset" aria-label="Reset view">&#9678;</button></div>`
         : '';
     const world = `<div class="fp-world" style="left:${ox}px;top:${oy}px;width:${this.world.w}px;height:${this.world.h}px;transform:translate(${this.vt.x}px, ${this.vt.y}px) scale(${this.vt.k});--k:${this.vt.k}">${bg}<svg class="fp-svg" viewBox="0 0 ${plan.width} ${plan.height}" preserveAspectRatio="none" aria-hidden="true">${rooms}</svg>${labels}${devices}</div>`;
-    return `${title}<div data-fit class="fp-box" style="width:${boxW}px;height:${boxH}px;--fp-s:${Math.round(Math.min(34, Math.max(22, boxW / 14)))}px" ${ctx.act('plan')} role="group" aria-label="${esc(c.name || 'Floor plan')}">${world}${controls}</div>`;
+    return `${title}<div data-fit class="fp-box${this.vt.k > 1.001 ? ' zoomed' : ''}" style="width:${boxW}px;height:${boxH}px;--fp-s:${marker}px" ${ctx.act('plan')} role="group" aria-label="${esc(c.name || 'Floor plan')}">${world}${controls}</div>`;
   }
 
   protected override afterPaint(): void {
