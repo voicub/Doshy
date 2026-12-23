@@ -53,7 +53,7 @@ function cell(card, node) {
   const box = document.createElement('div');
   box.className = 'cell';
   const { columns = 12, rows } = card.grid_options ?? {};
-  box.style.gridColumn = `span ${Math.min(12, columns)}`;
+  box.style.gridColumn = `span ${columns === 'full' ? 12 : Math.min(12, columns)}`;
   if (typeof rows === 'number') {
     box.style.height = `${rowsHeight(rows)}px`;
     box.dataset.rows = String(rows);

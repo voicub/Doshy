@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- **Fix: the 3D cards of the Doshy add-on showed "404: Not Found".** `doshy-card` asked Home Assistant for `/api/hassio_ingress/<token>?embed=1`, which Home Assistant refuses without the closing slash. The card now asks for `/api/hassio_ingress/<token>/?embed=1`. **Update the HACS integration and restart Home Assistant.**
+
 ## 0.8.1
 
 - **A room-first Home Assistant dashboard.** The generator (`scripts/make-dashboard.mjs`) now builds the dashboard by room: a Home page with the whole house in 3D and a button per room (temperature, humidity, lights on, doors open), one page per room (a 3D room card, then that room's lights, climate, devices, sensors, power and batteries), and house-wide pages only for Energy, People, Maintenance and the Kiosk. On phones the 3D cards show a "Show 3D" button and load only when tapped (new `lazy` option of `doshy-card`).

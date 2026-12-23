@@ -249,7 +249,7 @@ test('an ingress path is resolved against the page origin and is never mixed con
   assert.equal(r.mixed, false);
   const u = new URL(r.url);
   assert.equal(u.origin, 'https://ha.example.com');
-  assert.equal(u.pathname, `/api/hassio_ingress/${TOKEN}`);
+  assert.equal(u.pathname, `/api/hassio_ingress/${TOKEN}/`); // HA answers 404 for the path without the slash
   assert.deepEqual(params(r.url), { embed: '1' });
   const plain = buildEmbedUrl(
     {},

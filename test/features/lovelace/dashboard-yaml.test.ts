@@ -188,6 +188,24 @@ function problemsOf(dashboard: Rec, known: ReadonlySet<string>): string[] {
       if (!Array.isArray(s.cards) || !s.cards.length) out.push(`${w}: an empty section`);
     }
   });
+  // a section two columns wide has a grid twice as wide: a card of 12 columns there is half a row and would sit beside the next one (a 3D card with an empty chip card)
+  for (const v of views as Rec[])
+    for (const s of (v.sections as Rec[]) ?? []) {
+      const cards = (s.cards as Rec[]) ?? [];
+      const wide = Number(s.column_span ?? 1) > 1 || cards.some((c) => c.type === IFRAME_CARD);
+      if (!wide) continue;
+      for (const c of cards) {
+        const columns = (c.grid_options as Rec | undefined)?.columns;
+        if (Number(s.column_span ?? 1) > 1 && columns === 12)
+          out.push(
+            `view ${String(v.title)}: ${String(c.type)} is 12 of 24 columns in a wide section`,
+          );
+        if (c.type === IFRAME_CARD || cards.some((k) => k.type === IFRAME_CARD)) {
+          if (columns !== 'full' && columns !== 12 && columns !== undefined)
+            out.push(`view ${String(v.title)}: ${String(c.type)} shares a row with a 3D card`);
+        }
+      }
+    }
   // one iframe per view, never more: the 3D scene is the heaviest thing a dashboard can hold
   for (const v of views as Rec[]) {
     const frames = ((v.sections as Rec[]) ?? []).flatMap((s) =>
@@ -237,7 +255,7 @@ function problemsOf(dashboard: Rec, known: ReadonlySet<string>): string[] {
             !GRID_KEYS.has(k) ||
             !(Number.isInteger(n)
               ? (n as number) >= 1 && !(k.includes('columns') && (n as number) > 12)
-              : k === 'rows' && n === 'auto'),
+              : (k === 'rows' && n === 'auto') || (k === 'columns' && n === 'full')),
         )
       )
         out.push(`${w}: bad grid_options ${JSON.stringify(g)}`);

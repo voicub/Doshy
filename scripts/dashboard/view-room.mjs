@@ -1,6 +1,6 @@
 // One room as one page: its name, state badges and 3D view, then what you can do in it (lights, scenes, climate, a dehumidifier, fans, covers, plugs, players), then what it measures
 // and reports (room-data.mjs). Everything is chosen by what the room holds (the area of the entities, model.mjs), never by a list written for one home.
-import { SCREEN, badge, rows, stateNot, top } from './cards.mjs';
+import { SCREEN, badge, rows, stateNot, top, widen } from './cards.mjs';
 import { roomDataSections } from './room-data.mjs';
 import { fanButton, humidifierCard, roomIcon, washerCards } from './rooms-parts.mjs';
 import { viewOf } from './view-shell.mjs';
@@ -33,12 +33,15 @@ function header(home, c, area, r) {
   return {
     type: 'grid',
     column_span: 2,
-    cards: [
-      heading(area.name, icon, { show: SCREEN.phone }, chips.slice(0, PHONE_BADGES)),
-      heading(area.name, icon, { show: SCREEN.notPhone }, chips),
-      back,
-      scene,
-    ].filter(Boolean),
+    cards: widen(
+      [
+        heading(area.name, icon, { show: SCREEN.phone }, chips.slice(0, PHONE_BADGES)),
+        heading(area.name, icon, { show: SCREEN.notPhone }, chips),
+        back,
+        scene,
+      ].filter(Boolean),
+      2,
+    ),
   };
 }
 

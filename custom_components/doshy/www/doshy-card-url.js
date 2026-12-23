@@ -144,6 +144,7 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
   const view = parseView(c.view);
   if (view === undefined) return fail("view", "The view must be 3d, overview or room:<room name>.");
 
+  if (ingress) address.pathname = `${address.pathname.replace(/\/+$/, "")}/`; // Home Assistant answers 404 for /api/hassio_ingress/<token>?embed=1 and 200 with the slash
   const embed = c.kiosk !== false; // no chrome is the point of the card
   if (embed) {
     address.searchParams.set("embed", "1");

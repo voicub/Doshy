@@ -64,7 +64,10 @@
               "type": "heading",
               "heading": "Today",
               "heading_style": "title",
-              "icon": "mdi:weather-partly-cloudy"
+              "icon": "mdi:weather-partly-cloudy",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-hero",
@@ -106,7 +109,7 @@
                 "temperature"
               ],
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -117,7 +120,7 @@
               "show_forecast": true,
               "forecast_type": "daily",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": 5
               },
               "visibility": [
@@ -133,7 +136,7 @@
               "show_current": true,
               "show_forecast": false,
               "grid_options": {
-                "columns": 12
+                "columns": "full"
               },
               "visibility": [
                 {
@@ -152,7 +155,10 @@
               "type": "heading",
               "heading": "Your home in 3D",
               "heading_style": "title",
-              "icon": "mdi:cube-outline"
+              "icon": "mdi:cube-outline",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-card",
@@ -161,7 +167,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -175,7 +181,10 @@
               "type": "heading",
               "heading": "Rooms",
               "heading_style": "title",
-              "icon": "mdi:floor-plan"
+              "icon": "mdi:floor-plan",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -256,7 +265,7 @@
               "layout": "grid",
               "columns": 2,
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               },
               "visibility": [
@@ -345,7 +354,7 @@
               "layout": "grid",
               "columns": 2,
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               },
               "visibility": [
@@ -614,7 +623,10 @@
               "type": "heading",
               "heading": "Cameras",
               "heading_style": "title",
-              "icon": "mdi:cctv"
+              "icon": "mdi:cctv",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "picture-entity",
@@ -626,7 +638,7 @@
                 "action": "more-info"
               },
               "grid_options": {
-                "columns": 12
+                "columns": "full"
               }
             },
             {
@@ -639,7 +651,7 @@
                 "action": "more-info"
               },
               "grid_options": {
-                "columns": 12
+                "columns": "full"
               }
             }
           ]
@@ -720,7 +732,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -755,7 +770,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -771,7 +789,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -782,7 +800,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -1035,7 +1053,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -1070,7 +1091,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -1086,7 +1110,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -1097,7 +1121,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -1450,7 +1474,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -1485,7 +1512,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -1501,7 +1531,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -1512,7 +1542,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -1702,7 +1732,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -1744,7 +1777,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -1760,7 +1796,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -1771,7 +1807,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -2318,7 +2354,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -2367,7 +2406,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -2383,7 +2425,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -2394,7 +2436,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -2803,7 +2845,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -2845,7 +2890,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -2861,7 +2909,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -2872,7 +2920,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -3262,7 +3310,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -3283,7 +3334,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -3299,7 +3353,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             },
@@ -3310,7 +3364,7 @@
               "interactive": true,
               "lazy": "phone",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -3459,7 +3513,10 @@
                   "condition": "screen",
                   "media_query": "(max-width: 599px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "heading",
@@ -3471,7 +3528,10 @@
                   "condition": "screen",
                   "media_query": "(min-width: 600px)"
                 }
-              ]
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-quick",
@@ -3487,7 +3547,7 @@
               ],
               "layout": "pills",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               }
             }
@@ -3565,7 +3625,10 @@
               "type": "heading",
               "heading": "Power now",
               "heading_style": "title",
-              "icon": "mdi:lightning-bolt-outline"
+              "icon": "mdi:lightning-bolt-outline",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-power-now",
@@ -3575,7 +3638,7 @@
               "minutes": 60,
               "price_entity": "input_number.electricity_price",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               },
               "visibility": [
@@ -3593,7 +3656,7 @@
               "graph": "area",
               "period": "hour",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               },
               "visibility": [
@@ -3631,7 +3694,7 @@
               "consumers_in_home": false,
               "show_stats": false,
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": 6
               },
               "visibility": [
@@ -3651,7 +3714,10 @@
               "type": "heading",
               "heading": "Energy and cost",
               "heading_style": "title",
-              "icon": "mdi:chart-bar"
+              "icon": "mdi:chart-bar",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "custom:doshy-energy-bars",
@@ -3664,7 +3730,7 @@
               "show_co2": false,
               "price_entity": "input_number.electricity_price",
               "grid_options": {
-                "columns": 12,
+                "columns": "full",
                 "rows": "auto"
               },
               "visibility": [
@@ -4599,20 +4665,23 @@
               "type": "heading",
               "heading": "Todo",
               "heading_style": "title",
-              "icon": "mdi:check-circle-outline"
+              "icon": "mdi:check-circle-outline",
+              "grid_options": {
+                "columns": "full"
+              }
             },
             {
               "type": "todo-list",
               "entity": "todo.alexa_account_b7bbc1f3_shopping_list",
               "grid_options": {
-                "columns": 12
+                "columns": "full"
               }
             },
             {
               "type": "todo-list",
               "entity": "todo.alexa_account_b7bbc1f3_to_do_list",
               "grid_options": {
-                "columns": 12
+                "columns": "full"
               }
             }
           ]

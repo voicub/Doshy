@@ -52,6 +52,7 @@ views:
       heading: Today
       heading_style: title
       icon: mdi:weather-partly-cloudy
+      grid_options: { columns: full }
     - type: custom:doshy-hero
       subtitle: '{{ people_home }} of {{ people_total }} at home, {{ lights_on }} lights on, {{ doors_open }} open'
       people_entities:
@@ -81,20 +82,20 @@ views:
       alarm_entity: alarm_control_panel.alarmo
       temperature_entity: sensor.mean_temperature
       chips: [people, lights, doors, alarm, temperature]
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: weather-forecast
       entity: weather.forecast_home_2
       show_current: true
       show_forecast: true
       forecast_type: daily
-      grid_options: { columns: 12, rows: 5 }
+      grid_options: { columns: full, rows: 5 }
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
     - type: weather-forecast
       entity: weather.forecast_home_2
       show_current: true
       show_forecast: false
-      grid_options: { columns: 12 }
+      grid_options: { columns: full }
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
   - type: grid
@@ -104,12 +105,13 @@ views:
       heading: Your home in 3D
       heading_style: title
       icon: mdi:cube-outline
+      grid_options: { columns: full }
     - type: custom:doshy-card
       view: '3d'
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     column_span: 2
     cards:
@@ -117,6 +119,7 @@ views:
       heading: Rooms
       heading_style: title
       icon: mdi:floor-plan
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Living Room
@@ -165,7 +168,7 @@ views:
           navigation_path: '/doshy-home/homelab'
       layout: grid
       columns: 2
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
     - type: custom:doshy-quick
@@ -216,7 +219,7 @@ views:
           navigation_path: '/doshy-home/homelab'
       layout: grid
       columns: 2
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
   - type: grid
@@ -363,20 +366,21 @@ views:
       heading: Cameras
       heading_style: title
       icon: mdi:cctv
+      grid_options: { columns: full }
     - type: picture-entity
       entity: camera.front_medium_resolution_channel
       camera_view: auto
       show_state: false
       show_name: true
       tap_action: { action: more-info }
-      grid_options: { columns: 12 }
+      grid_options: { columns: full }
     - type: picture-entity
       entity: camera.side_medium_resolution_channel
       camera_view: auto
       show_state: false
       show_name: true
       tap_action: { action: more-info }
-      grid_options: { columns: 12 }
+      grid_options: { columns: full }
   - type: grid
     cards:
     - type: heading
@@ -418,6 +422,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Living Room
       heading_style: title
@@ -440,19 +445,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: 'room:Living & kitchen'
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -580,6 +586,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Kitchen
       heading_style: title
@@ -602,19 +609,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: 'room:Living & kitchen'
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -793,6 +801,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Hall
       heading_style: title
@@ -815,19 +824,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: room:Hall
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -919,6 +929,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Office
       heading_style: title
@@ -946,19 +957,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: room:Office
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -1241,6 +1253,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Bedroom
       heading_style: title
@@ -1273,19 +1286,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: room:Bedroom
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -1491,6 +1505,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Bathroom
       heading_style: title
@@ -1518,19 +1533,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: room:Bathroom
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -1732,6 +1748,7 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Patio
       heading_style: title
@@ -1744,19 +1761,20 @@ views:
         show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
     - type: custom:doshy-card
       view: room:Patio
       height: '4/3'
       interactive: true
       lazy: phone
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -1828,19 +1846,21 @@ views:
       icon: mdi:server-outline
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
+      grid_options: { columns: full }
     - type: heading
       heading: Homelab
       heading_style: title
       icon: mdi:server-outline
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
+      grid_options: { columns: full }
     - type: custom:doshy-quick
       items:
       - name: Home
         icon: mdi:home-variant-outline
         tap_action: { action: navigate, navigation_path: '/doshy-home/home' }
       layout: pills
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
     - type: heading
@@ -1880,13 +1900,14 @@ views:
       heading: Power now
       heading_style: title
       icon: mdi:lightning-bolt-outline
+      grid_options: { columns: full }
     - type: custom:doshy-power-now
       entity: sensor.house_power_power
       name: House
       sparkline: area
       minutes: 60
       price_entity: input_number.electricity_price
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
     - type: custom:doshy-stat
@@ -1895,7 +1916,7 @@ views:
       layout: horizontal
       graph: area
       period: hour
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
       visibility:
       - { condition: screen, media_query: '(max-width: 599px)' }
     - type: custom:doshy-energy-flow
@@ -1913,7 +1934,7 @@ views:
         name: 'Office: Dehumidifier'
       consumers_in_home: false
       show_stats: false
-      grid_options: { columns: 12, rows: 6 }
+      grid_options: { columns: full, rows: 6 }
       visibility:
       - { condition: screen, media_query: '(min-width: 1024px)' }
   - type: grid
@@ -1923,6 +1944,7 @@ views:
       heading: Energy and cost
       heading_style: title
       icon: mdi:chart-bar
+      grid_options: { columns: full }
     - type: custom:doshy-energy-bars
       source: manual
       grid_import_entities: [sensor.house_power_energy]
@@ -1930,7 +1952,7 @@ views:
       show_rings: false
       show_co2: false
       price_entity: input_number.electricity_price
-      grid_options: { columns: 12, rows: auto }
+      grid_options: { columns: full, rows: auto }
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
   - type: grid
@@ -2334,12 +2356,13 @@ views:
       heading: Todo
       heading_style: title
       icon: mdi:check-circle-outline
+      grid_options: { columns: full }
     - type: todo-list
       entity: todo.alexa_account_b7bbc1f3_shopping_list
-      grid_options: { columns: 12 }
+      grid_options: { columns: full }
     - type: todo-list
       entity: todo.alexa_account_b7bbc1f3_to_do_list
-      grid_options: { columns: 12 }
+      grid_options: { columns: full }
   - type: grid
     cards:
     - type: heading

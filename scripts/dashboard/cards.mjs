@@ -24,6 +24,16 @@ function placement({ cols, rows, show, when = [] } = {}) {
   return out;
 }
 
+/** The cards of a section that spans more than one column: a card that is 12 columns wide (or has no width) takes the full width of the section (`columns: full`). */
+export function widen(cards, span) {
+  if (span <= 1) return cards;
+  return cards.map((card) =>
+    (card.grid_options?.columns ?? 12) === 12
+      ? { ...card, grid_options: { ...card.grid_options, columns: 'full' } }
+      : card,
+  );
+}
+
 /** The shape of every 3D card: a width to height ratio, so a phone gets a short card and a desktop a tall one. */
 export const HEIGHT_3D = '4/3';
 
@@ -62,11 +72,14 @@ export function makeCards({ look = null, dashboardPath = 'doshy-home' } = {}) {
       },
       where,
     );
-  /** One section: a heading (with optional state badges), then the cards; `span` is how many columns wide the section is on a big screen. */
+  /**
+   * One section: a heading (with optional state badges), then the cards; `span` is how many columns wide the section is on a big screen. In Home Assistant a section that spans two
+   * columns has a grid twice as wide, so a card of 12 columns is only half of it and would sit beside the next card: in a spanned section a card of 12 columns takes the full width.
+   */
   const section = (title, icon, cards, { span = 1, where = {}, badges = [] } = {}) => ({
     type: 'grid',
     ...(span > 1 ? { column_span: span } : {}),
-    cards: [heading(title, icon, where, badges), ...cards.filter(Boolean)],
+    cards: widen([heading(title, icon, where, badges), ...cards.filter(Boolean)], span),
   });
   return { doshy, ha, heading, section, go, view3d };
 }
