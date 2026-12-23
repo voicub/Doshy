@@ -24,6 +24,15 @@ The 2D editor (Plan mode), its inspector panels and the edit helpers they share 
 
 - `perchElev` counts a height adjustable desk at the height it is set to, and the pieces standing on it move with it when its height changes ([standing-desk.md](standing-desk.md)).
 
+## Racks in the 2D editor
+
+The Rack Manager ([rack-manager.md](rack-manager.md)) adds two kinds of item the editor treats specially, through `isMounted`, `isRackItem` and `unlinkedCopy` in `src/features/racks/domain/rack-consumers.utils.ts`:
+
+- **A rack is a footprint.** `presentation/rack-mark.tsx` draws it in `plan-bits.tsx` instead of the hatched pillar: a plain outline, a thick bar along the front edge (70 % of the width, 5 cm, the side the equipment faces) and `Name 12U` upright at the centre (the name is `Item.gear.label`, else the kind's label). The size fields of the inspector are hidden (`Size follows the rack kind.`): a rack is rigid.
+- **Mounted equipment is not drawn** and is not an editor object of its own: no device pin or marker (`device-pins.tsx`, `ha-markers.tsx`; the rack panel links it), not picked in plan mode (`pick-index.utils.ts`), no solid or collision (`placement.utils.ts`), nothing perches on it (`perch.utils.ts`), no vacuum grid or desk carry. Anything that lists floor pieces goes through `floorItems`.
+- **Duplicate** (`cloneItem` in `application/item-ops.service.ts`, one undo step): a rack is copied with its equipment (labels travel; entity links, extras, door contacts, serial and asset tags do not) and the copy is selected; a mounted piece goes to the first free place of its own rack and face with its label and colour, no links; when the rack has no room it becomes a plain floor copy (no mount, no elevation, no links).
+- **Delete**: a rack that holds equipment opens the delete dialog (`Unmount all` sets the equipment on the floor in front of the rack, `Delete all`, Cancel); an empty rack or a single piece is removed at once. Copying a level (`plan-ops-levels.utils.ts`) keeps a mounted piece in the copy of its rack through `unlinkedCopy` (no extra links, door contacts, notes, serial or asset); with no copied rack it becomes a plain item.
+
 ## Composition
 
 `src/app/_shell/editor-2d.tsx` composes the plan layers with the surroundings underlay and align bar (`site`) and the trace bar (`trace`); `src/app/_shell/tool-rail.tsx` is the editing tool rail (below). The dashboard loads the editor through `lazyPanels.ts`.

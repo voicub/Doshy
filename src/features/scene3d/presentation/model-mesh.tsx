@@ -9,6 +9,8 @@ import { instanceOf } from '@/features/models/domain/model-load.utils';
 import type { Template } from '@/features/models/domain/model-template.model';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
+import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
+import { useQuality } from '@/core/lib/quality.store';
 
 /**
  * What an item shows for a custom piece that is not plain shapes: the imported 3D model once it has loaded (every placed copy shares
@@ -31,7 +33,8 @@ export function useModelNode(def: Def, kind: string): { node: ReactNode; missing
   }, [id]);
 
   const tpl = loaded && loaded.id === id ? loaded.tpl : null;
-  const copy = useMemo(() => (tpl ? instanceOf(tpl) : null), [tpl]);
+  const far = useQuality((s) => TIER_MODEL_BUDGET[s.tier].far); // a boolean, so tiers that agree do not rebuild the copy
+  const copy = useMemo(() => (tpl ? instanceOf(tpl, far ? 'far' : 'near') : null), [tpl, far]); // a file with near and far groups keeps one level per copy
   const scale: [number, number, number] | null = tpl
     ? [
         def.w / Math.max(tpl.size.x, 1e-3),

@@ -1,3 +1,4 @@
+import type { LicenseChoice } from './model-finder.model';
 import type { LicenseSlug, SearchHit } from './model-library.model';
 import { LICENSE_LABELS, SLUGS, isUid, licenseSlug } from './model-license.utils';
 import { MAX_ARCHIVE } from './sketchfab.constants';
@@ -86,11 +87,24 @@ export function decodeCursor(c: string): Cursor | null {
   }
 }
 
+/** The finder's extra search settings (`scope=home`): the Sketchfab category (none = any), the triangle limit and whether only metalness PBR models count. */
+export type HomeSearch = { category?: string; maxTriangles: number; pbr: boolean };
+
+/** Models with fewer faces than this are junk (a plane, a placeholder) in the finder. */
+const HOME_MIN_FACES = 150;
+
+/** The licence slugs a choice allows, in `SLUGS` order (no choice means all). */
+export function allowedSlugs(choice: LicenseChoice = 'all'): LicenseSlug[] {
+  const ok: LicenseSlug[] =
+    choice === 'cc0' ? ['cc0'] : choice === 'cc0-by' ? ['cc0', 'by'] : SLUGS;
+  return SLUGS.filter((s) => ok.includes(s));
+}
+
 /** The query string of one licence's search upstream. */
 export function searchQuery(
   q: string,
   slug: LicenseSlug,
-  opts: { heavy?: boolean; anyCategory?: boolean; cursor?: string },
+  opts: { heavy?: boolean; anyCategory?: boolean; cursor?: string; home?: HomeSearch },
 ): URLSearchParams {
   const params: Record<string, string> = {
     type: 'models',
@@ -101,7 +115,13 @@ export function searchQuery(
     license: slug,
     sort_by: '-likeCount',
   };
-  if (!opts.anyCategory) params.categories = 'cars-vehicles';
+  const home = opts.home;
+  if (home) {
+    params.max_face_count = String(home.maxTriangles);
+    params.min_face_count = String(HOME_MIN_FACES);
+    if (home.category) params.categories = home.category;
+    if (home.pbr) params.pbr_type = 'metalness';
+  } else if (!opts.anyCategory) params.categories = 'cars-vehicles';
   if (opts.cursor) params.cursor = opts.cursor;
   return new URLSearchParams(params);
 }

@@ -10,6 +10,7 @@ import { useKnobs } from '@/core/lib/quality.store';
 import type { Surface } from '@/features/plans/domain/shell-look.utils';
 import type { Item, Level, Pt } from '@/features/plans/domain/plan.model';
 import { activeVoids, holesIn, levelBelow } from '@/features/plans/domain/voids.utils';
+import { floorItems } from '@/features/racks/domain/rack-consumers.utils';
 import { useHoledSlab } from './use-holed-slab';
 import { shellBox } from '@/features/scene3d/domain/shell-geometry.utils';
 import { useMetricUv } from './use-metric-uv';
@@ -139,6 +140,7 @@ function LevelContent({
 }) {
   const plan = useStore((s) => s.plan);
   const c = useMemo(() => onLevel(plan, level.id), [plan, level.id]);
+  const floor = useMemo(() => floorItems(c.items), [c.items]); // rack equipment is drawn by its rack's rig
   return (
     <>
       {(level.elevation > 0.01 || levelBelow(plan, level.id)) && <Slab level={level} />}
@@ -148,10 +150,10 @@ function LevelContent({
       {c.walls.map((w) => (
         <WallMesh key={w.id} wall={w} />
       ))}
-      {c.items.map((i) => (
+      {floor.map((i) => (
         <ItemMesh key={i.id} item={i} />
       ))}
-      <ContactShadows levelId={level.id} items={c.items} />
+      <ContactShadows levelId={level.id} items={floor} />
       {sortedLevels(plan)[0].id === level.id && <BuildingHallway />}
       <Dust rooms={c.rooms} />
       <LiveLayers levelId={level.id} gauge={gauge} />

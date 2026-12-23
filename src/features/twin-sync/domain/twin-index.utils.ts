@@ -16,6 +16,8 @@ export type Binding = {
   roomId?: string;
   /** The catalog kind of a bound item. */
   kind?: string;
+  /** The piece is rack equipment: its place is its rack's, so "move it to another room" is never offered. */
+  mounted?: true;
 };
 
 export type TwinContext = {
@@ -51,12 +53,33 @@ export function bindingsOf(
   const out: Binding[] = [];
   for (const i of plan.items) {
     const roomId = hostOf(i.x, i.y, levelIdOf(plan, i));
-    const base = { ...(roomId ? { roomId } : {}), kind: i.kind };
+    const base = {
+      ...(roomId ? { roomId } : {}),
+      kind: i.kind,
+      ...(i.mount ? { mounted: true as const } : {}),
+    };
     if (i.entity)
       out.push({ entity: i.entity, ref: { site: 'item', id: i.id, field: 'entity' }, ...base });
     for (const [key, v] of Object.entries(i.params ?? {}))
       if (ITEM_PARAM_ENTITIES.test(key) && typeof v === 'string' && v.includes('.'))
         out.push({ entity: v, ref: { site: 'item', id: i.id, field: 'param', key }, ...base });
+    for (const e of i.entities ?? [])
+      out.push({
+        entity: e,
+        ref: { site: 'item', id: i.id, field: 'entities', entity: e },
+        ...base,
+      });
+    for (const key of ['door', 'rearDoor'] as const) {
+      const door = i.rack?.[key];
+      if (door)
+        out.push({ entity: door, ref: { site: 'item', id: i.id, field: 'door', key }, ...base });
+    }
+    if (i.rack?.light?.entity)
+      out.push({
+        entity: i.rack.light.entity,
+        ref: { site: 'item', id: i.id, field: 'light' },
+        ...base,
+      });
   }
   for (const o of plan.openings)
     if (o.entity)
@@ -97,7 +120,7 @@ export function bindingsOf(
 
 /** A stable text for a binding, used inside finding ids. */
 export const refKey = (r: BindingRef): string =>
-  r.site === 'item' && r.field === 'param'
+  r.site === 'item' && (r.field === 'param' || r.field === 'door')
     ? `item.${r.id}.${r.key}`
     : 'entity' in r
       ? `${r.site}.${r.id}.${r.field}.${r.entity}`

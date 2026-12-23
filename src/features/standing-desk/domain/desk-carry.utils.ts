@@ -2,6 +2,7 @@
 // a piece rides a desk when its centre is over the desk's footprint and its elevation is the desk's top; what stands on a piece that rides rides too (a mug on a book on the desk).
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
 import { covers, supportTop } from '@/features/plan-editor/domain/perch.utils';
 import {
@@ -17,7 +18,9 @@ const RIDE_EPS = 0.004;
 
 const rideable = (o: Item) => {
   const def = CATALOG[o.kind];
-  return !!def && !def.wall && !def.stair && !def.pillar && !/ceiling/.test(o.kind);
+  return (
+    !!def && !isMounted(o) && !def.wall && !def.stair && !def.pillar && !/ceiling/.test(o.kind)
+  ); // rack equipment moves with its rack
 };
 
 /** Every piece that rides the desk `desk`, directly or through another piece, at the desk's stored height. */

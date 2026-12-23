@@ -192,6 +192,17 @@ const SHARED_KERNEL = new Set([
   'src/features/alerts/presentation/inbox-chip',
   // polyhaven: the lazily loaded Poly Haven panels (model pick, HDRI browser, material browse) the catalog drawer, the paint panel and the material look open
   'src/features/polyhaven/presentation/polyhaven-lazy',
+  // models: the lazily loaded Sketchfab model finder and plan budget meter the catalog drawer, the inspector and the plan settings open
+  'src/features/models/presentation/sketchfab-lazy',
+  // catalog: the "Use a real model for this piece" section the furniture inspector embeds
+  'src/features/catalog/presentation/swap-piece-model',
+  // racks: opening a rack eases the scene camera to its front (the rig calls it with its goal)
+  'src/features/racks/application/use-rack-camera',
+  // racks: a wall between the camera and an open rack is lowered (the wall mesh asks)
+  'src/features/racks/application/use-rack-open-walls',
+  // racks: the question asked before a rack that holds equipment is removed (the plan store asks it) and the rack and device section of the furniture inspector
+  'src/features/racks/application/rack-delete.store',
+  'src/features/racks/presentation/rack-inspector',
   // anomaly: the home health scan the alert queue reads and the panel's open switch (the command box and the device cards ask for it)
   'src/features/anomaly/application/anomaly.store',
   'src/features/anomaly/application/health-ui.store',

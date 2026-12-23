@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A fake Home Assistant for load tests: the REST and WebSocket surface the Doshy server uses, deterministic data, latency and fault injection, request statistics.
 //   node scripts/perf/fake-ha.mjs [--port 3290] [--entities 1200] [--latency-ms 0] [--jitter-ms 0] [--token fake-token] [--down] [--seed 1] [--health]
+// `--homelab` adds a SYNTHETIC homelab in an area Homelab (scripts/perf/fake-ha-homelab.mjs): gateway, PoE switch, NAS, servers, UPS, PDU, a rack door contact; for the Rack Manager.
 // `--health` adds SYNTHETIC health data (scripts/perf/fake-ha-health.mjs): people, phones, Apple Health sensors and their history, for the Health panel and card.
 // Then start Doshy with HA_URL=http://127.0.0.1:3290 HA_TOKEN=fake-token. Controls (not authenticated): GET /__stats, POST /__reset, GET/POST /__mode.
 import http from 'node:http';
@@ -797,9 +798,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       down: { type: 'boolean', default: false },
       seed: { type: 'string', default: '1' },
       health: { type: 'boolean', default: false },
+      homelab: { type: 'boolean', default: false },
     },
   });
-  const extend = v.health ? (await import('./fake-ha-health.mjs')).addHealth : undefined;
+  const adders = [
+    v.health && (await import('./fake-ha-health.mjs')).addHealth,
+    v.homelab && (await import('./fake-ha-homelab.mjs')).addHomelab,
+  ].filter(Boolean);
+  const extend = adders.length ? (home) => adders.forEach((add) => add(home)) : undefined;
   const fake = await startFakeHa({
     port: Number(v.port),
     entities: Number(v.entities),

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SKETCHFAB_CREDIT,
+  creditLine,
+  creditOf,
+  creditsText,
+  mergeCredits,
+} from '@/features/models/domain/model-credits.utils';
+import type { ModelAttribution } from '@/features/models/domain/model-library.model';
+import { attributionLine } from '@/features/models/domain/model-license.utils';
+
+const attribution = (
+  n: string,
+  name: string,
+  over: Partial<ModelAttribution> = {},
+): ModelAttribution => ({
+  source: 'sketchfab',
+  uid: n.repeat(32),
+  name,
+  author: 'Jane',
+  authorUrl: 'https://sketchfab.com/jane',
+  license: 'by',
+  licenseLabel: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  sourceUrl: `https://sketchfab.com/3d-models/${n}`,
+  line: '',
+  ...over,
+});
+
+describe('model credits', () => {
+  it('takes the credit fields of an attribution', () => {
+    const c = creditOf(attribution('a', 'Sofa'));
+    expect(c).not.toHaveProperty('line');
+    expect(c).not.toHaveProperty('source');
+    expect(c.uid).toBe('a'.repeat(32));
+  });
+
+  it('keeps one credit per uid, ordered by name', () => {
+    const list = ['b', 'a', 'b', 'c'].map((u) =>
+      creditOf(attribution(u, { a: 'Zed', b: 'Alpha', c: 'Mid' }[u]!)),
+    );
+    expect(mergeCredits(list).map((c) => c.name)).toEqual(['Alpha', 'Mid', 'Zed']);
+  });
+
+  it('writes the same sentence as the attribution line', () => {
+    const a = attribution('a', 'Sofa', { license: 'cc0' });
+    expect(creditLine(creditOf(a))).toBe(attributionLine(a));
+  });
+
+  it('exports nothing without credits, else the Sketchfab line first', () => {
+    expect(creditsText([])).toEqual([]);
+    const lines = creditsText([
+      creditOf(attribution('b', 'Bed')),
+      creditOf(attribution('a', 'Armchair')),
+      creditOf(attribution('a', 'Armchair')),
+    ]);
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe(SKETCHFAB_CREDIT);
+    expect(lines[1]).toContain('"Armchair"');
+    expect(lines.join('')).not.toMatch(/[\u2013\u2014]/);
+  });
+});

@@ -1,0 +1,195 @@
+/* The equipment picker, the search across racks and the actions of the selected device (rack-picker.tsx, rack-search.tsx, rack-device-row.tsx). Tokens only. */
+.rk-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.rk-search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-left: 10px;
+}
+.rk-search-box input {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.rk-search-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--panel-solid);
+  max-height: 240px;
+  overflow-y: auto;
+}
+.rk-search-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  padding: 0 var(--sp-2);
+  border-bottom: 1px solid var(--rule-soft);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+.rk-search-list li:last-child {
+  border-bottom: 0;
+}
+.rk-search-list li[aria-selected='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.rk-search-list small {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rk-search-list .rk-search-none {
+  display: block;
+  padding: var(--sp-2);
+  color: var(--text-dim);
+  cursor: default;
+}
+
+/* the picker */
+.rk-picker {
+  border-top: 0;
+  padding-top: 0;
+}
+.rk-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.rk-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rk-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.rk-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.rk-group h4 {
+  margin: 0;
+}
+.rk-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-pick {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--sp-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.rk-pick:hover:not([aria-disabled='true']) {
+  background: rgb(var(--fg-rgb) / 0.05);
+}
+.rk-pick[aria-disabled='true'] {
+  cursor: default;
+  color: var(--text-dim);
+}
+.rk-pick-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rk-pick-main b {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.rk-pick-main small {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rk-pick-main .rk-pick-why {
+  color: var(--warn-text);
+}
+.rk-pick-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.rk-pick-badges i {
+  padding: 0 6px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  color: var(--text-2);
+}
+.rk-thumb {
+  width: 76px;
+  height: auto;
+}
+.rk-thumb-body {
+  fill: var(--bg-elev);
+  stroke: var(--border-strong);
+}
+.rk-thumb-icon {
+  fill: var(--text-2);
+}
+
+/* the selected device's actions */
+.rk-actions-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.rk-actions-name span {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rk-moveto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-2);
+}
+.rk-moveto .field-note {
+  grid-column: 1 / -1;
+  min-height: 1.4em;
+}
+.rk-keys {
+  font-size: var(--fs-xs);
+}
+.rk-device > .rk-insp {
+  padding-top: var(--sp-1);
+}

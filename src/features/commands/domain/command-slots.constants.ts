@@ -18,6 +18,7 @@ export const COMMAND_SLOT = {
   sky: 13,
   scene: 14,
   tools: 15,
+  racks: 15.5,
   live: 17,
   levels: 18,
   gardenLines: 19,

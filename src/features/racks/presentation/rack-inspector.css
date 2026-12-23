@@ -1,0 +1,147 @@
+/* Device and rack inspector sections (rack-inspector*.tsx): in the Rack panel and in the furniture inspector. Tokens only. */
+.rk-insp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.rk-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rk-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-2);
+}
+.rk-field textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 7px 9px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-field);
+  line-height: 1.4;
+}
+.rk-field textarea:hover {
+  border-color: var(--border-strong);
+}
+.rk-field textarea:focus-visible {
+  border-color: var(--accent);
+}
+.rk-field :disabled {
+  opacity: 0.6;
+}
+
+/* the extra entities of a device */
+.rk-ent-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-ent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.rk-ent:last-child {
+  border-bottom: 0;
+}
+.rk-ent-role {
+  padding: 1px 6px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+.rk-ent-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rk-ent-main b,
+.rk-ent-main small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk-ent-main b {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.rk-ent-main small {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rk-ent-val {
+  font-family: var(--font-data);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text);
+}
+
+/* door contact link and the suggestion */
+.rk-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* rack lighting: the strip's light, style and colour */
+.rk-light {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rk-light legend {
+  padding: 0;
+  margin-bottom: var(--sp-1);
+}
+.rk-light select {
+  min-height: var(--hit);
+  padding: 2px 8px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--text);
+}
+.rk-light-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rk-light-color label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rk-light-color input[type='color'] {
+  width: var(--hit);
+  height: var(--hit);
+  padding: 2px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+}

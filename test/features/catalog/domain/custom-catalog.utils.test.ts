@@ -218,3 +218,106 @@ test('a stored custom state that is not an object loads as empty', () => {
   for (const junk of [null, undefined, 'x', 5, [], { pieces: 'no', favs: 7 }])
     assert.deepEqual(cleanCustomState(junk), { pieces: [], favs: [] });
 });
+
+const UID = '0123456789abcdef0123456789abcdef';
+const modelPiece = (source: unknown) =>
+  cleanPiece({
+    kind: 'my_sofa_aaaa',
+    name: 'Sofa',
+    w: 2,
+    d: 1,
+    h: 0.9,
+    model: { id: 'm_x', ext: 'glb', bytes: 5 },
+    source,
+    at: 1,
+  });
+
+test('a Sketchfab source is kept with its author, link and licence', () => {
+  const src = modelPiece({
+    type: 'sketchfab',
+    id: UID,
+    name: 'Cosy sofa',
+    authors: 'Jane',
+    authorUrl: 'https://sketchfab.com/jane',
+    license: 'by',
+  })?.source;
+  assert.deepEqual(src, {
+    type: 'sketchfab',
+    id: UID,
+    name: 'Cosy sofa',
+    authors: 'Jane',
+    authorUrl: 'https://sketchfab.com/jane',
+    license: 'by',
+  });
+});
+
+test('a Sketchfab source with a bad id or licence is dropped, the piece stays', () => {
+  const base = { type: 'sketchfab', name: 'x', license: 'by' };
+  for (const bad of [
+    { ...base, id: UID.toUpperCase() },
+    { ...base, id: `${UID}0` },
+    { ...base, id: '../../etc/passwd' },
+    { ...base, id: UID, license: 'by-nc' },
+    { ...base, id: UID, license: undefined },
+    { type: 'sketchfab', id: UID },
+    { type: 'other', id: UID, license: 'by' },
+  ]) {
+    const p = modelPiece(bad);
+    assert.ok(p);
+    assert.equal(p.source, undefined);
+  }
+});
+
+test('a Sketchfab author link must be a plain https link on sketchfab.com', () => {
+  const link = (authorUrl: unknown) =>
+    modelPiece({ type: 'sketchfab', id: UID, name: 'x', license: 'cc0', authorUrl })?.source;
+  for (const bad of [
+    'http://sketchfab.com/jane',
+    'https://sketchfab.com.evil.com/jane',
+    'https://evil.com/sketchfab.com',
+    'https://user:pw@sketchfab.com/jane',
+    'javascript:alert(1)',
+    'https://notsketchfab.com/jane',
+    `https://sketchfab.com/${'a'.repeat(250)}`,
+    42,
+  ])
+    assert.equal(link(bad) && 'authorUrl' in link(bad)!, false, String(bad));
+  assert.ok(
+    link('https://www.sketchfab.com/jane') &&
+      'authorUrl' in link('https://www.sketchfab.com/jane')!,
+  );
+});
+
+test('Sketchfab texts are plain text and bounded', () => {
+  const s = modelPiece({
+    type: 'sketchfab',
+    id: UID,
+    name: `<b>Sofa</b>\n${'x'.repeat(300)}`,
+    authors: '<script>x</script>',
+    license: 'by-sa',
+  })?.source;
+  assert.ok(s && s.type === 'sketchfab');
+  assert.ok(s.name.length <= 120);
+  assert.doesNotMatch(`${s.name} ${s.authors}`, /[<>\n]/);
+});
+
+test('Poly Haven sources still load as before', () => {
+  const ph = { type: 'polyhaven', id: 'ArmChair_01', name: 'Arm Chair', authors: 'Jane, Joe' };
+  assert.deepEqual(modelPiece(ph)?.source, ph);
+  assert.equal(modelPiece({ ...ph, id: '../x' })?.source, undefined);
+  assert.equal(
+    modelPiece({ type: 'polyhaven', id: UID, license: 'by' })?.source?.type,
+    'polyhaven',
+  );
+});
+
+test('a plan file with a credits note loads like one without', () => {
+  const p = modelPiece({ type: 'sketchfab', id: UID, name: 'x', license: 'cc0' })!;
+  const wire = {
+    pieces: [p],
+    models: [],
+    credits: ['Downloadable models are provided by Sketchfab'],
+  };
+  assert.deepEqual(parseBundle(JSON.parse(JSON.stringify(wire))), { pieces: [p], models: [] });
+  assert.deepEqual(parseBundle({ pieces: [p], models: [] }), { pieces: [p], models: [] });
+});

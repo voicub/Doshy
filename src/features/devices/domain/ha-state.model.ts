@@ -9,6 +9,8 @@ export type HAState = {
     rgb_color?: [number, number, number];
     brightness?: number; // 0-255
     color_temp_kelvin?: number;
+    color_temp?: number; // mireds (older integrations)
+    effect?: string; // light effect: WLED, ESPHome
     current_temperature?: number;
     // sun.sun, weather.*, zone.home
     elevation?: number;

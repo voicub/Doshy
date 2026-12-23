@@ -47,6 +47,8 @@ const KIND_OF = {
   skipped_version: 'text',
   brightness: 'number',
   color_temp_kelvin: 'number',
+  color_temp: 'number',
+  effect: 'text',
   min_color_temp_kelvin: 'number',
   max_color_temp_kelvin: 'number',
   current_temperature: 'number',

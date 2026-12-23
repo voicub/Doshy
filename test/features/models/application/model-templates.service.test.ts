@@ -1,14 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModelTemplatesService } from '@/features/models/application/model-templates.service';
-import { disposeTemplate, parseModel } from '@/features/models/domain/model-load.utils';
+import {
+  disposeTemplate,
+  parseModel,
+  shrinkTemplateTextures,
+} from '@/features/models/domain/model-load.utils';
+import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
 import { FakeModelStore } from '@test/features/models/domain/model-store.fake';
 import { makeStoredModel } from '@test/features/models/domain/stored-model.fixture';
 import { makeTemplate } from '@test/features/models/domain/template.fixture';
 
+const tier = vi.hoisted(() => ({ now: 'medium' }));
+// the quality store persists to localStorage, which a Node test does not have
+vi.mock('@/core/lib/quality.store', () => ({
+  useQuality: { getState: () => ({ tier: tier.now }) },
+}));
 // three.js parsing needs a browser; the cache around it is what is tested here
 vi.mock('@/features/models/domain/model-load.utils', () => ({
   parseModel: vi.fn(),
   disposeTemplate: vi.fn(),
+  shrinkTemplateTextures: vi.fn(async () => undefined),
 }));
 
 const FREE_AFTER_MS = 1500;
@@ -25,6 +36,7 @@ describe('ModelTemplatesService', () => {
       .mockReset()
       .mockImplementation(async () => makeTemplate());
     vi.mocked(disposeTemplate).mockReset();
+    vi.mocked(shrinkTemplateTextures).mockClear();
   });
   afterEach(() => vi.useRealTimers());
 
@@ -105,5 +117,27 @@ describe('ModelTemplatesService', () => {
     await vi.advanceTimersByTimeAsync(FREE_AFTER_MS);
 
     expect(disposeTemplate).toHaveBeenCalledWith(parsed);
+  });
+
+  it('caps the pictures of a loaded template to the quality tier, and never touches a primed one', async () => {
+    const { models, templates } = setup();
+    models.files.set('m_1', makeStoredModel());
+
+    tier.now = 'eco';
+    const eco = await templates.acquire('m_1');
+    tier.now = 'ultra';
+    await templates.acquire('m_2');
+    models.files.set('m_3', makeStoredModel());
+    await templates.acquire('m_3');
+    templates.prime('m_4', makeTemplate());
+    await templates.acquire('m_4');
+
+    expect(shrinkTemplateTextures).toHaveBeenNthCalledWith(1, eco, TIER_MODEL_BUDGET.eco.texturePx);
+    expect(shrinkTemplateTextures).toHaveBeenNthCalledWith(
+      2,
+      expect.anything(),
+      TIER_MODEL_BUDGET.ultra.texturePx,
+    );
+    expect(shrinkTemplateTextures).toHaveBeenCalledTimes(2); // m_2 is not on this device, m_4 was primed
   });
 });

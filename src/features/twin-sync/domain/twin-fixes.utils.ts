@@ -8,6 +8,7 @@ import type { Item, Opening, Plan, Room } from '@/features/plans/domain/plan.mod
 import { sanitizeRoomFans } from '@/features/plans/domain/room-fans.utils';
 import { placedHeight } from '@/features/plans/domain/voids.utils';
 import { uid } from '@/core/utils/uid.utils';
+import { addToBestRack } from '@/features/racks/domain/rack-twin-fix.utils';
 import type { BindingRef, FixAction, Placement } from './twin-finding.model';
 import { bindingsOf } from './twin-index.utils';
 import { spotOf } from './twin-kinds.utils';
@@ -42,6 +43,25 @@ export function rebind(plan: Plan, ref: BindingRef, entity: string | undefined):
         items: plan.items.map((i): Item => {
           if (i.id !== ref.id) return i;
           if (ref.field === 'entity') return entity ? { ...i, entity } : without(i, 'entity');
+          if (ref.field === 'entities') {
+            const list = (i.entities ?? []).flatMap((e) =>
+              e === ref.entity ? (entity ? [entity] : []) : [e],
+            );
+            return list.length ? { ...i, entities: list } : without(i, 'entities');
+          }
+          if (ref.field === 'door') {
+            const rack = { ...i.rack };
+            if (entity) rack[ref.key] = entity;
+            else delete rack[ref.key];
+            return Object.keys(rack).length ? { ...i, rack } : without(i, 'rack');
+          }
+          if (ref.field === 'light') {
+            const { entity: _gone, ...look } = i.rack?.light ?? {};
+            const light = entity ? { ...look, entity } : look;
+            const { light: _old, ...meta } = i.rack ?? {};
+            const rack = Object.keys(light).length ? { ...meta, light } : meta;
+            return Object.keys(rack).length ? { ...i, rack } : without(i, 'rack');
+          }
           const params = { ...i.params };
           if (entity) params[ref.key] = entity;
           else delete params[ref.key];
@@ -201,6 +221,7 @@ export function applyActions(plan: Plan, actions: readonly FixAction[], ctx: Fix
       bound.add(a.placement.entity);
     } else if (a.type === 'move-item') next = moveItem(next, a.itemId, a.roomId);
     else if (a.type === 'set-kind') next = setKind(next, a.itemId, a.kind);
+    else if (a.type === 'rack-add') next = addToBestRack(next, a.gear);
   }
   for (const a of actions) {
     if (a.type === 'ignore') next = ignoreIn(next, a.ids, ctx.today, a.reason);

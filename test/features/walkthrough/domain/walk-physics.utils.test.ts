@@ -4,6 +4,8 @@ import {
   AIR_CONTROL,
   BUFFER_S,
   COYOTE_S,
+  CROUCH_EYE,
+  CROUCH_S,
   GRAVITY,
   HEAD_CLEAR,
   FLOOR_T,
@@ -11,7 +13,12 @@ import {
   JUMP_SPEED,
   TICK,
   bodyAt,
+  canStand,
+  crouchEyeOf,
+  eyeAt,
+  eyeUnder,
   feetCeiling,
+  headTop,
   stepBody,
   stepFrame,
   type Body,
@@ -24,7 +31,11 @@ import {
   standAt,
   type WalkWorld,
 } from '@/features/walkthrough/domain/walk-collide.utils';
-import { EYE_DEFAULT } from '@/features/walkthrough/domain/walk-move.utils';
+import {
+  CROUCH_SPEED,
+  EYE_DEFAULT,
+  WALK_SPEED,
+} from '@/features/walkthrough/domain/walk-move.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { Item, Opening, Plan, Room, Wall } from '@/features/plans/domain/plan.model';
 
@@ -348,4 +359,148 @@ test('a storey ceiling is its wall height; stepWalker lets airborne feet over a 
   assert.ok(stepWalker(ledge, from, 2, 0).x < 0, 'on foot a 40 cm ledge is a wall');
   assert.equal(stepWalker(ledge, from, 2, 0, 0.1).x < 0, true, 'feet at 10 cm: still a wall');
   assert.equal(stepWalker(ledge, from, 2, 0, 0.4).h, 0.4, 'feet at 40 cm: over it');
+});
+
+// ---- crouching ----
+
+const DOWN: Drive = { ...IDLE, crouch: true };
+/** A storey whose ceiling is 1.7 m: a standing head (1.78 m at the default eye height) does not fit under it, a crouched one (1.13 m) does. */
+const LOW = [{ id: 'L0', name: 'Ground', elevation: 0, height: 1.9 }];
+const CROUCH_TICKS = Math.round(CROUCH_S / TICK);
+
+test('the crouch eye is the documented constant and nobody rises by crouching', () => {
+  near(CROUCH_EYE, 0.95, 0.05);
+  assert.equal(eyeAt(EYE_DEFAULT, 0), EYE_DEFAULT);
+  near(eyeAt(EYE_DEFAULT, 1), CROUCH_EYE, 1e-12);
+  assert.equal(crouchEyeOf(0.8), 0.8, 'a lower eye than the crouch one stays where it is');
+  assert.equal(eyeAt(0.8, 1), 0.8);
+});
+
+test('crouching eases the stance from standing to crouched in CROUCH_S, the eye with it, and nothing overshoots', () => {
+  const w = world();
+  const path = ticks(w, stand(w, 5, 5), CROUCH_TICKS + 3, DOWN);
+  near(path[Math.round(CROUCH_TICKS / 2) - 1].stance, 0.5, 0.02);
+  assert.equal(path.at(-1)!.stance, 1);
+  assert.ok(path[CROUCH_TICKS - 2].stance < 1, 'not there a tick early');
+  const eyes = path.map((b) => eyeAt(EYE_DEFAULT, b.stance));
+  assert.ok(
+    eyes.every((e, i) => i === 0 || e <= eyes[i - 1] + 1e-12),
+    'the eye only sinks',
+  );
+  near(eyes.at(-1)!, CROUCH_EYE, 1e-9);
+  const rising = ticks(w, path.at(-1)!, CROUCH_TICKS + 3, IDLE);
+  assert.equal(rising.at(-1)!.stance, 0, 'standing up takes the same time and ends fully up');
+  assert.equal(rising.at(-1)!.feet, rising.at(-1)!.walker.h);
+});
+
+test('the same crouch gives exactly the same stance at 30, 60 and 144 frames a second', () => {
+  const w = world();
+  const run = (fps: number) => {
+    let [b, acc] = [stand(w, 5, 5), 0];
+    for (let i = 0; i < fps / 2; i++) {
+      const r = stepFrame(w, b, acc, 1 / fps, DOWN);
+      [b, acc] = [r.body, r.acc];
+    }
+    return b.stance;
+  };
+  assert.equal(run(30), 1);
+  assert.equal(run(60), 1);
+  assert.equal(run(144), 1);
+});
+
+test('a crouch asked to snap (reduced motion, a lift ride) is complete at once', () => {
+  const w = world();
+  assert.equal(ticks(w, stand(w, 5, 5), 1, { ...DOWN, snap: true })[0].stance, 1);
+  assert.equal(ticks(w, { ...stand(w, 5, 5), stance: 1 }, 1, { ...IDLE, snap: true })[0].stance, 0);
+});
+
+test('a crouched walker moves at the crouch pace, and a crouched Shift is no run', () => {
+  const w = world();
+  const sprint = { ...EAST, intent: { forward: 1, strafe: 0, sprint: true } };
+  const pace = (d: Drive) => ticks(w, stand(w, 1, 5), 600, d).at(-1)!.v.x;
+  near(pace(EAST), WALK_SPEED, 0.01);
+  near(pace({ ...EAST, crouch: true }), WALK_SPEED * CROUCH_SPEED, 0.01);
+  near(pace({ ...sprint, crouch: true }), WALK_SPEED * CROUCH_SPEED, 0.01);
+  assert.ok(pace(sprint) > WALK_SPEED * 1.9, 'a standing sprint is still a sprint');
+});
+
+test('there is no crouch jump: a press while crouched, or still standing up, is dropped', () => {
+  const w = world();
+  const down = ticks(w, stand(w, 5, 5), CROUCH_TICKS + 3, DOWN).at(-1)!;
+  assert.ok(ticks(w, down, 60, { ...DOWN, jump: true }).every((b) => !b.air && b.buffer === 0));
+  const standing = ticks(w, down, 5, { ...IDLE, jump: true }); // let go of the crouch and press in the same tick
+  assert.ok(
+    standing.every((b) => !b.air),
+    'not a jump from half way up',
+  );
+  const up = ticks(w, standing.at(-1)!, CROUCH_TICKS + 3, IDLE).at(-1)!;
+  assert.ok(
+    ticks(w, up, 30, press).some((b) => b.air),
+    'standing again: Space jumps',
+  );
+});
+
+test('under a ceiling too low to stand the body stays crouched, and the eye never rises above the ceiling', () => {
+  const w = world({ levels: LOW });
+  const walker = standAt(w, 'L0', 5, 5)!;
+  assert.equal(canStand(w, walker, EYE_DEFAULT), false);
+  assert.equal(canStand(w, walker, 1.2), true, 'a shorter person fits (1.38 m < 1.7 m)');
+  const forced = ticks(w, bodyAt(walker), CROUCH_TICKS + 3, IDLE).at(-1)!; // nobody asked to crouch
+  assert.equal(forced.stance, 1);
+  near(eyeUnder(w, forced, EYE_DEFAULT), CROUCH_EYE, 1e-9);
+  assert.ok(
+    eyeUnder(w, bodyAt(walker), EYE_DEFAULT) <= 1.7 - FLOOR_T - HEAD_CLEAR,
+    'even on the first frame',
+  );
+  const held = ticks(w, forced, 120, { ...IDLE, crouch: false }).at(-1)!;
+  assert.equal(held.stance, 1, 'still down: the room is the same');
+  const roomy = world();
+  const free = ticks(roomy, { ...stand(roomy, 5, 5), stance: 1 }, CROUCH_TICKS + 3, IDLE).at(-1)!;
+  assert.equal(free.stance, 0, 'with room it stands');
+});
+
+test('a piece hung lower than a standing head is walked under crouched, and keeps you down while you are under it', () => {
+  const kind = 'dc_ceiling_pendant_cluster'; // its lowest part hangs at 1.36 m
+  const w = world({ items: [item('p', kind, 5, 5)] });
+  const east = { ...EAST, yaw: Math.PI / 2 };
+  const standingEnd = ticks(w, stand(w, 3, 5), 1200, east).at(-1)!;
+  assert.ok(standingEnd.walker.x < 5, `a standing head hits it: ${standingEnd.walker.x}`);
+  const crouchedEnd = ticks(w, stand(w, 3, 5), 1500, { ...east, crouch: true }).at(-1)!;
+  assert.ok(crouchedEnd.walker.x > 5.4, `a crouched one passes under: ${crouchedEnd.walker.x}`);
+  const under = standAt(w, 'L0', 5, 5)!;
+  assert.equal(canStand(w, under, EYE_DEFAULT), false);
+  const stays = ticks(w, { ...bodyAt(under), stance: 1 }, 240, IDLE).at(-1)!;
+  assert.equal(stays.stance, 1, 'cannot stand up under it');
+  near(headTop(EYE_DEFAULT, 0), 1.8, 1e-12);
+  near(headTop(EYE_DEFAULT, 1), FLOOR_T + CROUCH_EYE + HEAD_CLEAR, 1e-12);
+});
+
+test('crouching works on steps: no ceiling over a flight, the eye follows the floor as it climbs', () => {
+  const shell = [
+    wall('n', 0, 0, 6, 0),
+    wall('e', 6, 0, 6, 4),
+    wall('s', 6, 4, 0, 4),
+    wall('w', 0, 4, 0, 0),
+  ];
+  const w = world({
+    levels: [{ id: 'L0', name: 'Ground', elevation: 1, height: 1.9 }], // a ceiling no standing head fits under
+    building: { type: 'house', entry: 'stairs' },
+    rooms: [room('r', 0, 0, 6, 4)],
+    walls: shell,
+    openings: [opening('d', 's')],
+  });
+  const north: Drive = {
+    ...IDLE,
+    intent: { forward: 1, strafe: 0, sprint: false },
+    yaw: 0,
+    crouch: true,
+  };
+  let b = stand(w, 3, 7.5);
+  while (b.walker.ramp === null) b = ticks(w, b, 1, north)[0];
+  const climbed = ticks(w, b, 480, north).at(-1)!;
+  assert.ok(climbed.walker.h > b.walker.h, 'the floor under a crouched walker rises');
+  assert.equal(climbed.stance, 1);
+  assert.notEqual(climbed.walker.ramp, null, 'still on the steps');
+  assert.equal(canStand(w, climbed.walker, EYE_DEFAULT), true, 'a flight has no ceiling');
+  near(eyeUnder(w, climbed, EYE_DEFAULT), CROUCH_EYE, 1e-9);
 });

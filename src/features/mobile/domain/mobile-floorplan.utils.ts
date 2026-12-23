@@ -234,7 +234,7 @@ export function itemsPath(items: readonly Item[], rooms: readonly Room[]): strin
   const out: string[] = [];
   for (const i of items) {
     if (out.length >= MAX_ITEM_SHAPES) break;
-    if (!(i.w > 0 && i.d > 0) || !hitRoom(rooms, i.x, i.y, ROOM_MARGIN)) continue;
+    if (i.mount || !(i.w > 0 && i.d > 0) || !hitRoom(rooms, i.x, i.y, ROOM_MARGIN)) continue; // rack equipment is drawn inside its rack's outline
     const a = (i.rot * Math.PI) / 180;
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const pts = [

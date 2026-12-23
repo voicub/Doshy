@@ -82,7 +82,12 @@ export function attachWalkInput(canvas: HTMLCanvasElement, picker: Picker): () =
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typing(e.target)) return;
+    if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+      walkInput.keys.add(e.code); // Ctrl held crouches (where the browser lets the key through: Ctrl with another key is a browser or app shortcut and is left alone below)
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape') {
       if (!dialogOpen()) useWalk.getState().leave(); // with a card open, Esc closes the card first (the app's own handler)
       return;
@@ -98,6 +103,10 @@ export function attachWalkInput(canvas: HTMLCanvasElement, picker: Picker): () =
     } else if (e.code === 'KeyM' && !e.repeat) {
       take();
       useWalk.getState().setMap(!useWalk.getState().map);
+    } else if (e.code === 'KeyC' && !e.repeat) {
+      take();
+      walkInput.crouch = !walkInput.crouch; // a toggle: press again, or Space, to stand
+      autoLock();
     } else if (e.code === 'Space' && !overlayOpen()) {
       take();
       if (!e.repeat) walkInput.jump = true; // a press, not a held key: no bunny hopping by holding it

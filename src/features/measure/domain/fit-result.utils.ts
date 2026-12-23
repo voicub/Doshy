@@ -44,7 +44,7 @@ export type Surroundings = { furniture: Obstacle[]; doors: DoorZone[]; obstacles
 export function surroundingsOf(plan: Plan): Surroundings {
   const furniture: Obstacle[] = plan.items.flatMap((it) => {
     const def = CATALOG[it.kind];
-    return def && classify(def, it.kind) === 'floor'
+    return def && !it.mount && classify(def, it.kind) === 'floor'
       ? [
           {
             id: it.id,

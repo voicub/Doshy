@@ -22,12 +22,19 @@ import DeskOptions from '@/features/standing-desk/presentation/desk-options';
 import InfraInspector from '@/features/utilities-layers/presentation/infra-inspector';
 import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-style';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
+import SwapPieceModel from '@/features/catalog/presentation/swap-piece-model';
 import { ColourField } from './material-fields';
 import RoomItems from './room-items';
 import { toggleLock } from '@/features/plan-editor/application/item-ops.service';
 import { useVp } from '@/core/hooks/use-vp';
 import { closeInspector } from '@/features/plan-editor/application/close-inspector.utils';
 import './lock.css';
+import dynamic from 'next/dynamic';
+
+// the rack and device sections load only for a rack or a piece of rack equipment
+const RackInspector = dynamic(() => import('@/features/racks/presentation/rack-inspector'), {
+  loading: () => null,
+});
 
 /** Common heights above the floor for things sitting on furniture or hung on a wall. */
 const ELEV_PRESETS = [
@@ -122,6 +129,7 @@ function SizeGroup({
   typed,
   set,
 }: TypedProps & { def: Def; set: (p: Partial<Item>) => void }) {
+  if (def.rack || it.mount) return <p className="hint ins-size">Size follows the rack kind.</p>;
   return (
     <>
       <Group label="Size" className="ins-size">
@@ -295,11 +303,13 @@ export default function FurnitureInspector({ id }: { id: string }) {
       />
       {def.lift && <DeskOptions item={it} def={def} />}
       <InfraInspector item={it} />
+      {(def.rack || def.gear || it.mount) && <RackInspector item={it} />}
       {canSeparate(it.kind) && <SeparateGroup id={it.id} />}
       {!compact && lock}
       {!compact && camera}
       {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
+      <SwapPieceModel item={it} />
       {compact ? (
         <details className="adv">
           <summary>Advanced</summary>

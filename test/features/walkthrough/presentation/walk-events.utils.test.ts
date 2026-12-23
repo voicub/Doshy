@@ -405,6 +405,34 @@ describe('the walkthrough input listeners', () => {
 
       expect(walkInput.jump).toBe(false);
     });
+
+    it('C toggles the crouch, once per press, and keeps the browser from using the key', async () => {
+      const w = await attach();
+      const down = key('KeyC');
+
+      w.win.fire('keydown', down);
+      expect(walkInput.crouch).toBe(true);
+      expect(down.preventDefault).toHaveBeenCalled();
+      w.win.fire('keydown', key('KeyC', { repeat: true }));
+      expect(walkInput.crouch).toBe(true);
+      w.win.fire('keydown', key('KeyC'));
+
+      expect(walkInput.crouch).toBe(false);
+    });
+
+    it('Ctrl held is a held key (crouch while it is down), and Ctrl with another key is left alone', async () => {
+      const w = await attach();
+
+      w.win.fire('keydown', key('ControlLeft', { ctrlKey: true }));
+      expect(walkInput.keys.has('ControlLeft')).toBe(true);
+      w.win.fire('keyup', key('ControlLeft'));
+      expect(walkInput.keys.has('ControlLeft')).toBe(false);
+      const copy = key('KeyC', { ctrlKey: true });
+      w.win.fire('keydown', copy);
+
+      expect(walkInput.crouch).toBe(false);
+      expect(copy.preventDefault).not.toHaveBeenCalled();
+    });
   });
 
   it('a window blur lets go of every held key', async () => {

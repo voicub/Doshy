@@ -28,6 +28,8 @@ import type { ITracePlanFileUseCase } from '@/features/trace/domain/trace-plan-f
 import { FLOOR_PHOTO_TYPES } from '@/features/floor-photo/domain/floor-photo.types';
 import type { IFloorPhotoPlanFileUseCase } from '@/features/floor-photo/domain/floor-photo-plan-file.usecase.interface';
 import { materialsFor, restoreMaterials } from '@/features/polyhaven/domain/material-file-io.utils';
+import { sketchfabCreditsOf } from '@/features/catalog/domain/piece-credits.utils';
+import { creditsText } from '@/features/models/domain/model-credits.utils';
 
 const modelStore = () => getInjection<IModelStore>(MODELS_TYPES.ModelStore);
 const tracePlanFile = () => getInjection<ITracePlanFileUseCase>(TRACE_TYPES.PlanFileUseCase);
@@ -56,7 +58,8 @@ async function bundleFor(plan: Plan): Promise<Bundle | null> {
     const stored = await modelStore().get(model.id);
     if (stored) models.push({ id: model.id, ext: stored.ext, b64: toBase64(stored.buf) });
   }
-  return { pieces, models };
+  const credits = creditsText(sketchfabCreditsOf(pieces)); // the readable attribution travels with the file
+  return { pieces, models, ...(credits.length ? { credits } : {}) };
 }
 
 /** Save `plan` as a file. `identity` is the plan's name, icon... for the file; by default that of the plan on screen. */

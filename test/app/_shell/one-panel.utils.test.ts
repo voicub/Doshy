@@ -73,6 +73,13 @@ describe('openPanels', () => {
     expect(openPanels({ ...closed, house: true, live: true }).has('house')).toBe(true);
   });
 
+  it('counts the Rack panel only in the Live view, and it shares the right edge with the stats panel', () => {
+    expect(openPanels({ ...closed, rack: true, live: false }).size).toBe(0);
+    const open = openPanels({ ...closed, rack: true, stats: true, live: true });
+    expect([...open].sort()).toEqual(['rack', 'stats']);
+    expect(othersOf(open, 'rack', false)).toEqual(['stats']);
+  });
+
   it('counts the Layers sheet and the time bar only in the Live view', () => {
     expect(openPanels({ ...closed, layers: true, history: true, live: false }).size).toBe(0);
     expect([...openPanels({ ...closed, layers: true, history: true, live: true })]).toEqual([
@@ -135,7 +142,7 @@ describe('one panel per edge', () => {
 
   it('gives every panel an edge', () => {
     const keys = Object.keys(EDGE) as PanelKey[];
-    expect(keys).toHaveLength(20);
+    expect(keys).toHaveLength(21);
     expect(new Set(keys.map((k) => EDGE[k]))).toEqual(
       new Set(['left', 'right', 'sheet', 'card', 'bottom', 'full']),
     );

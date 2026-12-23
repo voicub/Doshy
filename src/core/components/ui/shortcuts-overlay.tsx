@@ -80,11 +80,24 @@ const GROUPS: { title: string; rows: [string, string[]][] }[] = [
     ],
   },
   {
+    title: 'Rack panel (the elevation)',
+    rows: [
+      ['Move the focused device one U up or down', ['UP', 'DOWN']],
+      ['Walk to the previous or next device', ['[', ']']],
+      ['First or last device', ['HOME', 'END']],
+      ['Select the focused device', ['ENTER']],
+      ['Remove the focused device (Undo brings it back)', ['DEL']],
+      ['Let go of the device, then close the panel', ['ESC']],
+    ],
+  },
+  {
     title: 'Walkthrough (first person)',
     rows: [
       ['Walk', ['W', 'A', 'S', 'D']],
       ['Run', ['SHIFT']],
       ['Jump', ['SPACE']],
+      ['Crouch, and again to stand', ['C']],
+      ['Crouch while held', ['CTRL']],
       ['Turn with the keyboard', ['LEFT', 'RIGHT']],
       ['Use the device under the crosshair', ['E']],
       ['Mini-map', ['M']],

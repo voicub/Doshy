@@ -1,5 +1,7 @@
 import type { Def, Part } from './catalog.utils';
 import { isAssetId } from '@/features/polyhaven/domain/polyhaven.utils';
+import { isUid, SLUGS } from '@/features/models/domain/model-license.utils';
+import type { LicenseSlug } from '@/features/models/domain/model-library.model';
 import { isRecord } from '@/core/utils/guards.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 
@@ -47,11 +49,23 @@ export type CustomPiece = {
 export type PiecePack = { id: string; name: string; author?: string; licence?: string; at: number };
 
 /** Which Poly Haven asset a piece was made from; `authors` is already joined ("A, B"). */
-export type PieceSource = { type: 'polyhaven'; id: string; name: string; authors?: string };
+export type PolyHavenSource = { type: 'polyhaven'; id: string; name: string; authors?: string };
+
+/** Which Sketchfab model a piece was made from (`id` is the 32 hex uid); the licence and author stay with the piece wherever it goes. */
+export type SketchfabSource = {
+  type: 'sketchfab';
+  id: string;
+  name: string;
+  authors?: string;
+  authorUrl?: string;
+  license: LicenseSlug;
+};
+export type PieceSource = PolyHavenSource | SketchfabSource;
 
 /** One imported 3D model as it travels inside an exported plan. */
 export type BundleModel = { id: string; ext: 'glb' | 'gltf'; b64: string };
-export type Bundle = { pieces: CustomPiece[]; models: BundleModel[] };
+/** `credits`: the readable attribution lines of the Sketchfab models in the plan (for people reading the file; the pieces' `source` is what the app uses). */
+export type Bundle = { pieces: CustomPiece[]; models: BundleModel[]; credits?: string[] };
 
 const isCustomKind = (kind: string) => kind.startsWith(PREFIX);
 
@@ -202,15 +216,40 @@ function cleanPack(raw: unknown): PiecePack | undefined {
   };
 }
 
-/** Checks the Poly Haven source of a stored piece; undefined when missing or unusable. The id ends up in a link, so it must be a real asset id. */
+/** Only a plain https link on sketchfab.com (no login part, no look-alike host) may end up in a credit link. */
+function sketchfabUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string' || raw.length > 200) return undefined;
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.toLowerCase();
+    const ok = host === 'sketchfab.com' || host.endsWith('.sketchfab.com');
+    return u.protocol === 'https:' && ok && !u.username && !u.password ? u.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Checks the source of a stored piece (Poly Haven or Sketchfab); undefined when missing or unusable. The id ends up in a link, so it must be a real asset id or uid. */
 function cleanSource(raw: unknown): PieceSource | undefined {
-  if (!isRecord(raw) || raw.type !== 'polyhaven' || !isAssetId(raw.id)) return undefined;
+  if (!isRecord(raw)) return undefined;
   const authors = cleanText(raw.authors, MAX_PACK_TEXT);
+  if (raw.type === 'polyhaven' && isAssetId(raw.id))
+    return {
+      type: 'polyhaven',
+      id: raw.id,
+      name: cleanText(raw.name, MAX_PACK_TEXT, raw.id),
+      ...(authors ? { authors } : {}),
+    };
+  if (raw.type !== 'sketchfab' || !isUid(raw.id) || !(SLUGS as unknown[]).includes(raw.license))
+    return undefined;
+  const authorUrl = sketchfabUrl(raw.authorUrl);
   return {
-    type: 'polyhaven',
+    type: 'sketchfab',
     id: raw.id,
-    name: cleanText(raw.name, MAX_PACK_TEXT, raw.id),
+    name: cleanText(raw.name, MAX_PACK_TEXT, 'Sketchfab model'),
     ...(authors ? { authors } : {}),
+    ...(authorUrl ? { authorUrl } : {}),
+    license: raw.license as LicenseSlug,
   };
 }
 

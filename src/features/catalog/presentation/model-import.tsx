@@ -12,12 +12,24 @@ import {
   tagsOf,
 } from '@/features/polyhaven/domain/polyhaven-piece.utils';
 import {
+  cleanName,
   cleanPiece,
+  cleanText,
   lockedSize,
   MAX_MODEL_BYTES,
+  MAX_PACK_TEXT,
   newKind,
   type CustomPiece,
+  type PieceSource,
 } from '@/features/catalog/domain/custom-catalog.utils';
+import { optimiseSummary } from '@/features/catalog/domain/swap-piece-model.utils';
+import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
+import {
+  creditLine as sketchfabLine,
+  creditOf as sketchfabCreditOf,
+  SKETCHFAB_CREDIT,
+} from '@/features/models/domain/model-credits.utils';
+import type { ModelStats, PickedModel } from '@/features/models/domain/model-finder.model';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
@@ -140,6 +152,40 @@ function ModelForm({ m, lock, onLock }: FormProps) {
   );
 }
 
+/** What the import form was opened with: a model downloaded from Poly Haven, or one the Sketchfab finder picked (already optimised; `stats` says what that did). */
+export type ImportSource =
+  | { kind: 'polyhaven'; item: PhItem; file: File }
+  | {
+      kind: 'sketchfab';
+      file: File;
+      name: string;
+      source: PieceSource;
+      credit: string;
+      stats?: { before: ModelStats; after: ModelStats };
+    };
+
+/** The import form's input for a model the finder picked: the file is named after the model's uid, the credit sentence is rebuilt from its attribution. */
+export const sketchfabImport = (m: PickedModel): ImportSource => ({
+  kind: 'sketchfab',
+  file: new File([m.glb], `${m.attribution.uid}.glb`, { type: 'model/gltf-binary' }),
+  name: cleanName(m.attribution.name, 'Sketchfab model'),
+  source: sketchfabSourceOf(m.attribution),
+  credit: sketchfabLine(sketchfabCreditOf(m.attribution)),
+  stats: { before: m.before, after: m.after },
+});
+
+/** The credit that stays with a Sketchfab model, what Sketchfab's terms ask the app to say, and what the optimiser did to it. */
+function SketchfabNote({ s }: { s: Extract<ImportSource, { kind: 'sketchfab' }> }) {
+  return (
+    <>
+      <p className="field-note">
+        {s.credit} {SKETCHFAB_CREDIT}.
+      </p>
+      {s.stats && <p className="field-note">{optimiseSummary(s.stats.before, s.stats.after)}</p>}
+    </>
+  );
+}
+
 /**
  * "Import a 3D model": pick a .glb / .gltf from this computer, say how big it should be, name it, done.
  * The file is read right here in the browser and kept in this browser's storage; nothing is uploaded.
@@ -151,17 +197,18 @@ export default function ModelImport({
   onClose,
 }: {
   piece?: CustomPiece;
-  source?: { item: PhItem; file: File };
+  source?: ImportSource;
   onClose: (placeKind?: string) => void;
 }) {
   const m = useModelSource(piece);
   const { src, busy, err, big, name, dims, thumb } = m;
   const [lock, setLock] = useState(true);
   const { read, setName } = m;
-  // a model from Poly Haven goes through the same reading as a picked file; only the name is Poly Haven's own
+  // a model from Poly Haven or Sketchfab goes through the same reading as a picked file; only the name is the source's own
   useEffect(() => {
     if (!source) return;
-    void read(source.file).then(() => setName(phPieceName(source.item)));
+    const own = source.kind === 'polyhaven' ? phPieceName(source.item) : source.name;
+    void read(source.file).then(() => setName(own));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the file the dialog was opened with
   }, [source]);
 
@@ -192,13 +239,15 @@ export default function ModelImport({
       ...dims,
       model: { id, ext: src.ext, bytes: src.bytes },
       ...(thumb ? { thumb } : {}),
-      ...(source
+      ...(source?.kind === 'polyhaven'
         ? {
             source: sourceOf(source.item),
             pack: packOf(source.item, `m_${uid()}`, Date.now()),
             tags: tagsOf(source.item),
           }
-        : {}),
+        : source
+          ? { source: source.source, tags: cleanText(name.toLowerCase(), MAX_PACK_TEXT) }
+          : {}),
       at: Date.now(),
     });
     if (!made) return m.setErr('Could not make a piece from this model.');
@@ -208,7 +257,15 @@ export default function ModelImport({
 
   return (
     <PieceDialog
-      title={piece ? 'Edit your model' : source ? 'Import from Poly Haven' : 'Import a 3D model'}
+      title={
+        piece
+          ? 'Edit your model'
+          : source?.kind === 'polyhaven'
+            ? 'Import from Poly Haven'
+            : source
+              ? 'Import from Sketchfab'
+              : 'Import a 3D model'
+      }
       onClose={() => onClose()}
     >
       <div className="pi-body">
@@ -236,12 +293,13 @@ export default function ModelImport({
           </p>
         )}
         {(src || piece) && <ModelForm m={m} lock={lock} onLock={() => setLock((l) => !l)} />}
-        {source && src && (
+        {source?.kind === 'polyhaven' && src && (
           <p className="field-note">
             {creditLine(source.item)}. {PH_CREDIT}.
             {isHeavy(source.item) && ` ${modelDetail(source.item)?.text ?? ''}`}
           </p>
         )}
+        {source?.kind === 'sketchfab' && src && <SketchfabNote s={source} />}
       </div>
       <footer className="pb-foot">
         <span className="field-note">{src ? `File ${fileSize(src.bytes)}` : ''}</span>

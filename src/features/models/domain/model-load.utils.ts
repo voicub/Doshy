@@ -1,7 +1,8 @@
 import { Box3, Group, LoadingManager, Mesh, Texture, Vector3, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { errorMessage } from '@/core/utils/guards.utils';
+import { errorMessage, isRecord } from '@/core/utils/guards.utils';
+import { textureTarget } from './model-budget.utils';
 import type { ModelExt, Template } from './model-template.model';
 
 /**
@@ -66,18 +67,94 @@ export async function parseModel(buf: ArrayBuffer, ext: ModelExt): Promise<Templ
   return { root, size };
 }
 
-/** Free the GPU memory a template holds (geometries, materials and their textures). */
+const closeBitmap = (t: Texture) => {
+  if (typeof ImageBitmap !== 'undefined' && t.image instanceof ImageBitmap) t.image.close();
+};
+
+/** Free the memory a template holds (geometries, materials, their textures and the decoded pictures). */
 export function disposeTemplate(t: Template) {
   t.root.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     o.geometry.dispose();
     for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
       const fields: unknown[] = Object.values(mat);
-      for (const v of fields) if (v instanceof Texture) v.dispose();
+      for (const v of fields) {
+        if (!(v instanceof Texture)) continue;
+        v.dispose();
+        closeBitmap(v);
+      }
       mat.dispose();
     }
   });
 }
 
-/** A copy of a template for one placed piece (cheap: shares geometry and materials with the template). */
-export const instanceOf = (t: Template): Object3D => cloneWithSkeleton(t.root);
+/**
+ * A copy of a template for one placed piece (cheap: shares geometry and materials with the template). With a `level`, a file that has
+ * both a "near" and a "far" group keeps only that one in the copy, so the choice is made here and drawing costs nothing extra; without
+ * one (the car viewer switches levels itself) the copy keeps both.
+ */
+export function instanceOf(t: Template, level?: 'near' | 'far'): Object3D {
+  const copy = cloneWithSkeleton(t.root);
+  const [near, far] = [copy.getObjectByName('near'), copy.getObjectByName('far')];
+  if (level && near && far) (level === 'far' ? near : far).removeFromParent();
+  return copy;
+}
+
+const sideOf = (v: unknown) => (typeof v === 'number' ? v : 0);
+
+/** The size a texture's picture should be redrawn at to fit `px`, or null when it already fits (or has no measurable picture). Never enlarges. */
+export function textureCap(t: Texture, px: number): [number, number] | null {
+  const img: unknown = t.image;
+  if (!isRecord(img)) return null;
+  const [w, h] = [
+    sideOf(img.naturalWidth) || sideOf(img.width),
+    sideOf(img.naturalHeight) || sideOf(img.height),
+  ];
+  return w > 0 && h > 0 && Math.max(w, h) > px ? textureTarget(w, h, px) : null;
+}
+
+/** Every different texture of a template, grouped by the picture they share (a glTF sampler variant is a clone on the same picture). */
+function texturesByPicture(t: Template): Map<Texture['source'], Texture[]> {
+  const out = new Map<Texture['source'], Texture[]>();
+  t.root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
+      const fields: unknown[] = Object.values(mat);
+      for (const v of fields) {
+        if (!(v instanceof Texture)) continue;
+        const same = out.get(v.source) ?? [];
+        if (!same.includes(v)) out.set(v.source, [...same, v]);
+      }
+    }
+  });
+  return out;
+}
+
+/**
+ * Redraws every picture of the template whose longest side exceeds `px` at the size `textureCap` gives. `createImageBitmap` does the
+ * work off the main thread; a browser without it, or a picture it cannot take (compressed data), is left as it is. The template is
+ * expected to be fresh (not yet drawn), so the smaller picture is the only one that ever reaches the GPU.
+ */
+export async function shrinkTemplateTextures(t: Template, px: number): Promise<void> {
+  if (typeof createImageBitmap === 'undefined') return;
+  for (const [source, textures] of texturesByPicture(t)) {
+    const cap = textureCap(textures[0], px);
+    if (!cap) continue;
+    try {
+      const picture = textures[0].image as ImageBitmapSource; // a sized picture (textureCap checked); anything createImageBitmap cannot read throws below
+      const small = await createImageBitmap(picture, {
+        resizeWidth: cap[0],
+        resizeHeight: cap[1],
+        resizeQuality: 'high',
+        premultiplyAlpha: 'none', // as the glTF loader decodes them
+        colorSpaceConversion: 'none',
+      });
+      const big: unknown = source.data;
+      source.data = small;
+      for (const tex of textures) tex.needsUpdate = true;
+      if (typeof ImageBitmap !== 'undefined' && big instanceof ImageBitmap) big.close();
+    } catch {
+      // a picture createImageBitmap cannot read stays full size
+    }
+  }
+}

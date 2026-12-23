@@ -90,3 +90,16 @@ Final pacer table (Balanced 33 ms under the owner's hand), rebuilt and re-run fo
 6. **Per-label React roots** (effort M): `declutter-marker.tsx` makes one `createRoot` per label and re-renders it after every owner render; `createPortal` into one tree removes the roots and 40 label commits per 12 s of idle.
 7. **Small**: `CompassHud` imperative ring (28 commits a second while orbiting); `OpenAir` and `OpenGlow` mounted only while a window is open (2 `Stream` shader materials per linked window); `useItemFrame` early-out for settled items; `SceneHtml` writes style only on change; `Color.set(string)` per frame in `flows.tsx`/`energy-flow.tsx`; `matchMedia` per walk frame; `cloud-shadows.tsx` calls `keepAlive()` at night with the group hidden (no gain while the foliage keeps the loop awake); the overlay layer host is not gated by view; twin registry fetch at startup in every view.
 8. **Startup**: the first frames at any tier spend about 8 s of JS compiling shaders in software GL, and procedural texture slicers (`vnoise`) run for the first 10 s; see [performance-load.md](performance-load.md).
+
+## Imported models (Sketchfab)
+
+A downloaded model is not cheaper than a procedural piece in triangles or texture memory (1k to 5k triangles and 16 to 50 MB of pictures each against about 130 triangles and no pictures), but a single-material model needs 2 to 6 draw calls per copy where the procedural sofa needs 22, and an unmerged one (32 primitives) 96. The import optimiser merges per material, shrinks pictures and keeps a far level of detail that Eco and Light draw; the plan's model budget per tier and the numbers are in [models.md](models.md). Instancing across copies was measured and not built (1.4 ms of JS at 30 merged copies).
+
+## Rack Manager
+
+Idle scenario, 800x500, software GL, two alternating runs each, the owner's plan with and without 3 racks holding 35 devices (details in [rack-manager.md](rack-manager.md)):
+
+| tier | draw calls | triangles | frame JS ms | commits/s |
+|---|---|---|---|---|
+| Eco, without / with | 1,353 / 1,363 | 133,200 / 132,100 | 6.4 / 6.6 | 2.0 / 1.4 |
+| Balanced, without / with | 3,069 / 3,298 (+7 %) | 463,200 / 479,500 (+3.5 %) | 15.1 / 16.2 | 2.25 / 1.95 |

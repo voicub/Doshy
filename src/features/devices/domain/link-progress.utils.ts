@@ -1,6 +1,7 @@
 import type { HAState } from './ha-state.model';
 import { PLACEABLE_DOMAINS, entitiesOfRoom, type HaArea } from './ha-areas.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
+import { entitiesOfItem } from '@/features/racks/domain/rack-consumers.utils';
 
 export type LinkProgress = {
   total: number;
@@ -21,7 +22,7 @@ export function linkProgress(
   const placeable = Object.keys(states)
     .filter((id) => PLACEABLE_DOMAINS.includes(id.split('.')[0]))
     .sort();
-  const linkedIds = new Set(plan.items.flatMap((i) => (i.entity ? [i.entity] : [])));
+  const linkedIds = new Set(plan.items.flatMap(entitiesOfItem));
   const seen = new Set<string>();
   const ordered: string[] = [];
   for (const room of plan.rooms.filter((r) => !r.parent)) {

@@ -1,0 +1,289 @@
+/* The Rack panel (rack-panel.tsx): a right-hand panel on a regular screen, a sheet with detents on a small one (sheet.css). Tokens only. */
+.rkp {
+  position: absolute;
+  z-index: var(--z-panel);
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  top: calc(var(--top) + 52px);
+  bottom: 92px;
+  width: min(440px, calc(100vw - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 14px 16px 12px;
+  background: var(--elev-fill);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rkp {
+    animation: slide-in-r 0.3s var(--ease);
+  }
+}
+/* the centred stacks (notices, history bar) keep clear of the wider panel */
+.app.hud-r-panel:has(.rkp) {
+  --hud-side-r: calc(var(--hud-edge) + 440px + var(--hud-gap));
+}
+.rkp-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-right: 4px;
+}
+.rkp-body > * {
+  flex: none;
+}
+.rkp-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--rule-soft);
+}
+details.rkp-sec > summary {
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+}
+
+/* name, switcher and the capacity line */
+.rkp-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rkp-plate {
+  padding: var(--sp-3) var(--sp-2);
+}
+.rkp-name {
+  margin: 0;
+}
+.rkp-switch select {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 2px 8px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--text);
+}
+.rkp-cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rkp-est {
+  font-style: normal;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rkp-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--sp-4);
+  margin: 2px 0 0;
+}
+.rkp-extra div {
+  display: flex;
+  gap: var(--sp-1);
+  align-items: baseline;
+}
+.rkp-extra dt {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.rkp-extra dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-2);
+}
+
+/* the LED strip button in the header: a ring in the light's own colour */
+.rk-light-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--sunken);
+  color: var(--text-dim);
+}
+.rk-light-btn.is-on {
+  border-color: var(--rk-light);
+  color: var(--rk-light);
+}
+.rk-light-btn.is-unavailable {
+  border-style: dashed;
+}
+.rk-light-btn:disabled {
+  opacity: 0.6;
+}
+.rkp-head:has(.rk-light-btn) .rkp-switch,
+.rkp-head:has(.rk-light-btn) .rkp-name {
+  padding-right: 40px;
+}
+
+/* doors */
+.rk-doors {
+  border-top: 0;
+  padding-top: 0;
+}
+.rk-door-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rk-door-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+.rk-door-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--panel-solid);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+.rk-door-chip.is-ok {
+  border-color: rgb(var(--ok-rgb) / 0.5);
+  color: var(--ok-text);
+}
+.rk-door-chip.is-warn {
+  border-color: rgb(var(--warn-rgb) / 0.6);
+  color: var(--warn-text);
+}
+.rk-door-chip.is-info {
+  border-color: rgb(var(--info-rgb) / 0.5);
+  color: var(--info-text);
+}
+.rk-door-since {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+}
+.rk-door-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rk-door-toggle .hint {
+  flex: 1 1 200px;
+}
+.rk-door-links summary {
+  cursor: pointer;
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rk-hist {
+  margin: 4px 0 0;
+}
+.rk-hist-svg {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+.rk-hist-cell {
+  fill: rgb(var(--ok-rgb) / 0.3);
+}
+.rk-hist-cell.is-open {
+  fill: var(--warn);
+}
+.rk-hist-cell.is-unknown {
+  fill: rgb(var(--fg-rgb) / 0.14);
+}
+.rk-hist figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rk-hist figcaption b {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* actions and the live message */
+.rkp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-2);
+}
+.rkp-tidy summary {
+  list-style: none;
+  cursor: pointer;
+}
+.rkp-tidy summary::-webkit-details-marker {
+  display: none;
+}
+.rkp-tidy[open] {
+  flex: 1 1 100%;
+}
+.rkp-tidy .rk-btns {
+  margin-top: var(--sp-2);
+}
+.rkp-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rkp-empty {
+  text-align: center;
+  padding: var(--sp-3) 0;
+}
+
+@media (pointer: coarse) {
+  .rk-light-btn {
+    width: var(--hit);
+    height: var(--hit);
+  }
+  .rkp-head:has(.rk-light-btn) .rkp-switch,
+  .rkp-head:has(.rk-light-btn) .rkp-name {
+    padding-right: calc(var(--hit) + var(--sp-2));
+  }
+  .rkp .btn,
+  .rkp .icon-btn {
+    min-height: var(--hit);
+  }
+}

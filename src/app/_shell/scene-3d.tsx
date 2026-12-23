@@ -59,7 +59,7 @@ import AnnotationPins from '@/features/scene3d/presentation/annotation-pins';
 import MaintenanceMarkers from '@/features/maintenance/presentation/maintenance-markers';
 import { useThemeColors } from '@/core/hooks/use-theme-colors';
 import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
-import { useWalkActive } from '@/features/walkthrough/application/walk.store';
+import { useWalkActive, useWalking } from '@/features/walkthrough/application/walk.store';
 import { switchPlan } from '@/features/plans/application/active-plan.store';
 
 const WalkLayer = lazy(() => import('@/features/walkthrough/presentation/walk-layer')); // the first-person camera and the lift ride: downloaded the first time somebody walks
@@ -234,6 +234,7 @@ function SceneContents({
   const [sun, setSun] = useState<DirectionalLight | null>(null); // the sun's light, once mounted (a new one replaces it when the shadow map is rebuilt)
   const surroundings = useSurroundings() !== null;
   const walking = useWalkActive(); // first person: the isometric view's floating labels are off and the walker's camera is mounted
+  const inside = useWalking(); // in first person (the flight in too) there is no rain, snow or fog haze drawn over the picture: the weather's particles are not mounted at all
   const themed = useThemeColors(); // the Studio's clear colour follows the HUD theme (read once per theme change); the garden's sky logic is untouched
   const backdrop = garden ? BACKDROP.garden : themed.sceneBackdrop;
   return (
@@ -280,7 +281,7 @@ function SceneContents({
       <group position-y={baseElevation(plan)}>
         <HolidayDecor />
       </group>
-      <Weather cx={frame.cx} cz={frame.cz} half={frame.half} />
+      {!inside && <Weather cx={frame.cx} cz={frame.cz} half={frame.half} />}
       {view === 'live' && <AmbientLife />}
       {view === 'furniture' && <FurnitureEditor3D />}
       {view === 'ha' && <SelectionPicker />}

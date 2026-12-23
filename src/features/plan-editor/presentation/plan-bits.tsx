@@ -3,6 +3,7 @@ import { clamp } from '@/core/utils/math-util.utils';
 import type { Def } from '@/features/catalog/domain/catalog.utils';
 import type { Item, Pt } from '@/features/plans/domain/plan.model';
 import { PillarShape } from './pillars';
+import { RackMark } from './rack-mark';
 import type { Box } from '@/core/lib/view-inset.utils';
 import MeasureToggles from '@/features/measure/presentation/measure-toggles';
 import { ACCENT, HALO, MONO } from '@/features/plan-editor/domain/plan-style.utils';
@@ -80,9 +81,10 @@ export function Dim({ a, b, text, u }: { a: Pt; b: Pt; text: string; u: number }
   );
 }
 
-/** A structural element standing in the plan (column, riser): hatched like cut concrete. Furniture is not drawn in plan mode. */
+/** A structural element standing in the plan (column, riser): hatched like cut concrete; a rack is drawn as its own footprint. Furniture is not drawn in plan mode. */
 export function SolidShape({ it, def }: { it: Item; def: Def }) {
-  return def.solid ? <PillarShape it={it} /> : null;
+  if (!def.solid || it.mount) return null;
+  return def.rack ? <RackMark it={it} def={def} /> : <PillarShape it={it} />;
 }
 
 /** Multiples of 5 m inside [from, from + span]. */

@@ -25,6 +25,8 @@ import { hdriGain } from '@/features/polyhaven/domain/polyhaven-env.utils';
 import { gustAt, gustiness } from '@/features/weather/domain/wind.utils';
 import { moonGain } from '@/features/sky/domain/moon.utils';
 import { useKnobs } from '@/core/lib/quality.store';
+import { walkRig } from '@/features/walkthrough/domain/walk-light.runtime';
+import { applyWalkLook } from '@/features/walkthrough/domain/walk-light.utils';
 
 const { damp, clamp } = MathUtils;
 const RAD = Math.PI / 180;
@@ -34,6 +36,13 @@ const WEATHER_RATE = 0.9; // rain / snow / fog fade in and out
 const DRY_RATE = 0.12; // the ground dries slowly
 const SUN_MIN_EL = 6 * RAD; // lowest light elevation: keeps shadows finite at sunrise
 const WALK_FAR_MAX = 100; // a perspective camera with a far plane this close is the walker's eyes (the isometric flight keeps 340 m)
+const WALK_FOG_NEAR = 6; // m: haze never starts nearer than this for a walker (a room is never hazy)
+const WALK_FOG_SPAN = 30; // m: and takes at least this far to thicken
+
+/** Is this camera the walker's eyes: a perspective one with a close far plane (the isometric flight keeps 340 m)? */
+const walkerEyes = (camera: Camera): camera is PerspectiveCamera =>
+  (camera as PerspectiveCamera).isPerspectiveCamera &&
+  (camera as PerspectiveCamera).far <= WALK_FAR_MAX;
 const MOON_EL = 38 * RAD;
 const LIGHTNING_PULSE_GAP: [number, number] = [0.07, 0.17];
 const LIGHTNING_WAIT: [number, number] = [15, 45];
@@ -222,6 +231,7 @@ function gradeLook() {
     L.env += f * 0.6;
     L.bloom += f * 0.9;
   }
+  applyWalkLook(L, walkRig, day); // a walker's interior fill (src/features/walkthrough/domain/walk-light.utils.ts): nothing outside a walk
   return L;
 }
 
@@ -247,10 +257,13 @@ function driveFog(
   fog.near = dist + MathUtils.lerp(240, -6, haze);
   fog.far = dist + MathUtils.lerp(480, 30, haze);
   // the walker draws nothing beyond its far plane (WalkRig FAR, 60 m, Eco 32 m): the last stretch fades into the sky's haze, so the world ends in a soft horizon and not a cut line
-  const lens = camera as PerspectiveCamera;
-  if (sky && lens.isPerspectiveCamera && lens.far <= WALK_FAR_MAX) {
-    fog.near = Math.min(fog.near, lens.far * 0.3);
-    fog.far = Math.min(fog.far, lens.far * 0.98);
+  if (walkerEyes(camera)) {
+    if (sky) {
+      fog.near = Math.min(fog.near, camera.far * 0.3);
+      fog.far = Math.min(fog.far, camera.far * 0.98);
+    }
+    fog.near = Math.max(fog.near, WALK_FOG_NEAR); // fog weather softens what is far, never the room you stand in
+    fog.far = Math.max(fog.far, fog.near + WALK_FOG_SPAN);
   }
   if (scene.background instanceof Color) {
     if (sky) scene.background.copy(live.fogColor);
@@ -302,8 +315,9 @@ export default function SkyDriver({
     first.current = false;
     driveSun(s, bearing.current, snap, dt);
     driveWeather(s, w, bearing.current, snap, dt, clock.elapsedTime);
-    driveLightning(bolt.current, w, dt, reduced, lightning);
-    if (isSettling(s, w, lightning)) keepAlive(false); // the sun's shadow map follows the sun on its own (Scene3D Lighting)
+    const bolts = lightning && !walkerEyes(camera); // a storm's flashes light the whole home: not while somebody walks through it
+    driveLightning(bolt.current, w, dt, reduced, bolts);
+    if (isSettling(s, w, bolts)) keepAlive(false); // the sun's shadow map follows the sun on its own (Scene3D Lighting)
     const L = gradeLook();
     driveFog(
       fog,

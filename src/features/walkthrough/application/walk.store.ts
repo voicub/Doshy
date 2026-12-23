@@ -3,6 +3,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { EYE_DEFAULT, clampEye } from '@/features/walkthrough/domain/walk-move.utils';
+import {
+  WALK_LIGHTING_DEFAULT,
+  asWalkLighting,
+  type WalkLighting,
+} from '@/features/walkthrough/domain/walk-light.utils';
 
 /** off: not walking. enter: the camera is flying in from the isometric view. walk: first person. exit: flying back out. */
 export type WalkPhase = 'off' | 'enter' | 'walk' | 'exit';
@@ -40,9 +45,13 @@ type WalkState = {
   note: string | null;
   /** The mouse is captured (pointer lock): the HUD says how to let go. */
   locked: boolean;
+  /** The walker is crouched (the Crouch button shows it pressed): published by the rig a few times a second. Not remembered. */
+  crouched: boolean;
   /** My height (m), the head bob, the mini-map and the "How to walk" card: remembered. */
   eye: number;
   bob: boolean;
+  /** The walkthrough's lighting rig (src/features/walkthrough/domain/walk-light.utils.ts): Natural, Bright or Cozy. */
+  lighting: WalkLighting;
   map: boolean;
   helpSeen: boolean;
   begin: (roomId?: string | null) => void;
@@ -54,8 +63,10 @@ type WalkState = {
   setAim: (a: WalkAim | null) => void;
   setNote: (n: string | null) => void;
   setLocked: (on: boolean) => void;
+  setCrouched: (on: boolean) => void;
   setEye: (m: number) => void;
   setBob: (on: boolean) => void;
+  setLighting: (mode: WalkLighting) => void;
   setMap: (on: boolean) => void;
   dismissHelp: () => void;
 };
@@ -70,8 +81,10 @@ export const useWalk = create<WalkState>()(
       aim: null,
       note: null,
       locked: false,
+      crouched: false,
       eye: EYE_DEFAULT,
       bob: true,
+      lighting: WALK_LIGHTING_DEFAULT,
       map: true,
       helpSeen: false,
       begin: (roomId = null) => {
@@ -101,6 +114,7 @@ export const useWalk = create<WalkState>()(
           aim: null,
           note: null,
           locked: false,
+          crouched: false,
         });
       },
       arrived: () => set((s) => (s.phase === 'enter' ? { phase: 'walk' } : {})),
@@ -112,7 +126,7 @@ export const useWalk = create<WalkState>()(
       },
       finished: () => {
         before = null;
-        set({ phase: 'off', aim: null, locked: false });
+        set({ phase: 'off', aim: null, locked: false, crouched: false });
       },
       setLevel: (level) => {
         if (get().level === level) return;
@@ -127,15 +141,23 @@ export const useWalk = create<WalkState>()(
       },
       setNote: (note) => set({ note }),
       setLocked: (locked) => set({ locked }),
+      setCrouched: (crouched) => get().crouched !== crouched && set({ crouched }),
       setEye: (m) => set({ eye: clampEye(m) }),
       setBob: (bob) => set({ bob }),
+      setLighting: (lighting) => set({ lighting }),
       setMap: (map) => set({ map }),
       dismissHelp: () => set({ helpSeen: true }),
     }),
     {
       name: 'housey-walk',
       storage: createJSONStorage(() => storage),
-      partialize: (s) => ({ eye: s.eye, bob: s.bob, map: s.map, helpSeen: s.helpSeen }),
+      partialize: (s) => ({
+        eye: s.eye,
+        bob: s.bob,
+        lighting: s.lighting,
+        map: s.map,
+        helpSeen: s.helpSeen,
+      }),
       merge: (saved, current) => {
         const p = (typeof saved === 'object' && saved !== null ? saved : {}) as Record<
           string,
@@ -145,6 +167,7 @@ export const useWalk = create<WalkState>()(
           ...current,
           eye: clampEye(p.eye),
           bob: typeof p.bob === 'boolean' ? p.bob : current.bob,
+          lighting: asWalkLighting(p.lighting),
           map: typeof p.map === 'boolean' ? p.map : current.map,
           helpSeen: p.helpSeen === true,
         };

@@ -37,8 +37,8 @@ const FLOOR_DECOR_H = 0.12;
 const HIGH_ELEV = 0.35;
 /** Pieces smaller than this in both directions are not obstacles (sensors, plugs). */
 const MIN_FOOTPRINT = 0.15;
-/** A part whose underside is higher than this clears a standing person's head. */
-const HEAD = 1.8;
+/** A part whose underside is higher than this clears a standing person's head. A crouched person's head is lower (walk-physics.utils.ts `headTop`), so a piece hung lower than this is walked under. */
+export const HEAD = 1.8;
 /** A wall lower than this is a kerb, not a wall. */
 const LOW_WALL = 0.3;
 const MIN_SPAN = 1e-3;
@@ -58,8 +58,19 @@ const TREE = /tree|conifer|palm|birch|maple|oak|pine|cypress|willow|olive|poplar
 const TRUNK = 0.4;
 
 type Seg = { ax: number; ay: number; bx: number; by: number; r: number };
-/** A rectangle: centre, unit vector of its long axis `a`, half extents along `a` and across it. */
-type Obb = { cx: number; cy: number; ax: number; ay: number; ha: number; hb: number };
+/**
+ * A rectangle: centre, unit vector of its long axis `a`, half extents along `a` and across it. `under`: the height of a piece's lowest part above its storey's floor origin (m), set on
+ * furniture boxes only: a box does not stop a walker whose head is lower than that.
+ */
+type Obb = {
+  cx: number;
+  cy: number;
+  ax: number;
+  ay: number;
+  ha: number;
+  hb: number;
+  under?: number;
+};
 type Rect = { x0: number; y0: number; x1: number; y1: number };
 type End = { level: string; y: number };
 
@@ -332,7 +343,9 @@ function makeWalkWorld(plan: Plan): WalkWorld {
     const boxes: Obb[] = [];
     for (const it of c.items) {
       const def = CATALOG[it.kind];
-      if (def && blocksWalker(it, def)) boxes.push(itemBox(it, def));
+      if (def && !it.mount && blocksWalker(it, def))
+        // rack equipment stands inside its rack's own box
+        boxes.push({ ...itemBox(it, def), under: lowestPart(it, def) + (it.elev ?? 0) });
     }
     for (const v of plan.voids ?? []) {
       if (v.auto || levelIdOf(plan, v) !== lv.id || !levelBelow(plan, lv.id)) continue; // a stair's own opening is the ramp; the lowest storey's holes do nothing
@@ -433,8 +446,14 @@ function pushFromBox(b: Obb, px: number, py: number, r: number): [number, number
   return [mx * b.ax - my * b.ay, mx * b.ay + my * b.ax];
 }
 
-/** Pushes a circle out of every wall (and, unless `onStairs`, furniture and floor holes) it overlaps; a few passes settle a corner. */
-function resolve(lv: LevelWorld, x: number, y: number, withBoxes: boolean): [number, number] {
+/** Pushes a circle out of every wall (and, unless `onStairs`, furniture and floor holes) it overlaps; a few passes settle a corner. A piece hung higher than `head` (a crouched head) is passed under. */
+function resolve(
+  lv: LevelWorld,
+  x: number,
+  y: number,
+  withBoxes: boolean,
+  head = HEAD,
+): [number, number] {
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
     for (const s of lv.segs) {
@@ -443,6 +462,7 @@ function resolve(lv: LevelWorld, x: number, y: number, withBoxes: boolean): [num
     }
     if (withBoxes) {
       for (const b of lv.boxes) {
+        if (b.under !== undefined && b.under >= head) continue;
         const p = pushFromBox(b, x, y, WALK_RADIUS);
         if (p) [x, y, moved] = [x + p[0], y + p[1], true];
       }
@@ -481,7 +501,14 @@ function stepOnRamp(world: WalkWorld, w: Walker, r: Ramp, dx: number, dy: number
   return { x, y, level: lv?.id ?? w.level, h: rampY(r, s), ramp: r.id };
 }
 
-function subStep(world: WalkWorld, w: Walker, dx: number, dy: number, feet: number): Walker {
+function subStep(
+  world: WalkWorld,
+  w: Walker,
+  dx: number,
+  dy: number,
+  feet: number,
+  head: number,
+): Walker {
   if (w.ramp !== null) {
     const r = world.ramps.find((q) => q.id === w.ramp);
     return r ? stepOnRamp(world, w, r, dx, dy) : { ...w, ramp: null };
@@ -495,7 +522,7 @@ function subStep(world: WalkWorld, w: Walker, dx: number, dy: number, feet: numb
   const airborne = feet > w.h + 1e-3;
   const reaches = (h: number) => (airborne ? h <= feet + AIR_STEP : Math.abs(h - w.h) <= STEP_H);
   const tryAt = (x: number, y: number): Walker | null => {
-    const [rx, ry] = resolve(lv, x, y, true);
+    const [rx, ry] = resolve(lv, x, y, true, head);
     const h = floorAt(world, w.level, rx, ry);
     return h !== null && (offFloor || reaches(h)) ? { ...w, x: rx, y: ry, h } : null;
   };
@@ -504,7 +531,8 @@ function subStep(world: WalkWorld, w: Walker, dx: number, dy: number, feet: numb
 
 /**
  * Moves a walker by (dx, dy) plan metres, stopped and slid by whatever is in the way. Long moves are taken in short pieces. `feet` is the height of the feet when they are off
- * the floor (a jump): a floor up to a hair above them can be landed on, a higher one is a wall (default: standing on the floor).
+ * the floor (a jump): a floor up to a hair above them can be landed on, a higher one is a wall (default: standing on the floor). `head` is the height of the top of the head above
+ * the floor (default: a standing person's): pieces hung lower than it are in the way, higher ones are walked under.
  */
 export function stepWalker(
   world: WalkWorld,
@@ -512,16 +540,32 @@ export function stepWalker(
   dx: number,
   dy: number,
   feet = from.h,
+  head = HEAD,
 ): Walker {
   const n = clamp(Math.ceil(Math.hypot(dx, dy) / MAX_SUB), 1, 60);
   let w = from;
-  for (let i = 0; i < n; i++) w = subStep(world, w, dx / n, dy / n, feet);
+  for (let i = 0; i < n; i++) w = subStep(world, w, dx / n, dy / n, feet, head);
   return w;
 }
 
 /** The underside of the ceiling over a storey (m above the ground), or Infinity for an unknown one. */
 export const ceilingOf = (world: WalkWorld, levelId: string): number =>
   world.levels.get(levelId)?.ceil ?? Infinity;
+
+/** The room (m) between the floor under a walker and the ceiling over their storey; unlimited on a staircase between storeys (no ceiling over a flight). */
+export const ceilingRoom = (world: WalkWorld, w: Walker): number =>
+  w.ramp !== null ? Infinity : ceilingOf(world, w.level) - w.h;
+
+/** The room (m) under the lowest piece hung over a walker's spot (the circle of their body); unlimited when nothing hangs over them. Pieces higher than a standing head are not in the world at all. */
+export function overheadRoom(world: WalkWorld, w: Walker): number {
+  const lv = world.levels.get(w.level);
+  if (!lv || w.ramp !== null) return Infinity;
+  let room = Infinity;
+  for (const b of lv.boxes)
+    if (b.under !== undefined && pushFromBox(b, w.x, w.y, WALK_RADIUS))
+      room = Math.min(room, lv.elevation + b.under - w.h);
+  return room;
+}
 
 // ---- where to stand ----
 

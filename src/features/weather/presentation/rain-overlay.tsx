@@ -4,6 +4,7 @@ import { clamp } from '@/core/utils/math-util.utils';
 import { useSky } from '@/features/sky/application/use-sky';
 import { isLite, useQuality } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useWalking } from '@/features/walkthrough/application/walk.store';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { drawScene, type RainSprites } from '@/features/weather/domain/rain-draw.utils';
 import {
@@ -101,10 +102,13 @@ function createEngine(
 /**
  * The dashboard seen through wet glass: rain streaks, gathering drops that run down, snow, fog haze, storm flashes.
  * Driven by the sky's weather; kept in cinema mode, hidden in the Plan editor. Never intercepts input.
+ * Not drawn in first person: a walker is inside a house, and a screen of drops, streaks, snow or fog haze over the picture is the opposite of a window. While somebody walks (the
+ * flight in included) the canvas, its timers and its frame loop are gone; they come back when the walk is over.
  */
 export default function RainOverlay() {
   const w = useSky().weather;
   const live = useStore((s) => s.view === 'live');
+  const walking = useWalking();
   const lite = useQuality((s) => isLite(s.tier));
   const still = useReducedMotion() || lite; // a full-window 2D canvas redrawn 60 times a second (streaks, drops with trails, fog sprites) is not something Eco can afford: the flat tint stands in for it
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -130,7 +134,7 @@ export default function RainOverlay() {
   }, [w.kind, rain, snow, fog, tilt, live]);
 
   useEffect(() => {
-    if (still || !canvas.current) return;
+    if (still || walking || !canvas.current) return;
     const e = createEngine(canvas.current, input);
     if (!e) return;
     engine.current = e;
@@ -139,8 +143,9 @@ export default function RainOverlay() {
       e.dispose();
       engine.current = null;
     };
-  }, [still]);
+  }, [still, walking]);
 
+  if (walking) return null;
   if (still)
     return <div className="rain-tint" aria-hidden style={{ opacity: live && rain > 0 ? 1 : 0 }} />;
   return <canvas ref={canvas} className="rain-canvas" aria-hidden />;

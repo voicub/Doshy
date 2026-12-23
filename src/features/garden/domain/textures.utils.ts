@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  LinearFilter,
   LinearMipmapLinearFilter,
   NearestFilter,
   RepeatWrapping,
@@ -38,18 +39,36 @@ function canvasOf(kind: TexKind) {
   return c;
 }
 
+/** Every tiled clone in use, so the filter can be changed on all of them at once (a clone leaves the set when it is disposed). */
+const live = new Set<Texture>();
+let smooth = false;
+
 function baseTexture(kind: TexKind) {
   let t = base.get(kind);
   if (!t) {
     t = new CanvasTexture(canvasOf(kind));
     t.wrapS = t.wrapT = RepeatWrapping;
-    t.magFilter = NearestFilter;
+    t.magFilter = smooth ? LinearFilter : NearestFilter;
     t.minFilter = LinearMipmapLinearFilter;
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 4;
     base.set(kind, t);
   }
   return t;
+}
+
+/**
+ * The voxel textures are 64 px tiles drawn with hard texels (the isometric look at Eco and Light). Seen from arm's length in the walkthrough each texel is a block of a dozen screen
+ * pixels, which reads as rough and pixelated: while somebody walks (`on`) every one of them is magnified smoothly (bilinear) instead. Takes effect on the clones in use and on the new ones.
+ */
+export function smoothVoxelTextures(on: boolean): void {
+  if (smooth === on) return;
+  smooth = on;
+  const mag = on ? LinearFilter : NearestFilter;
+  for (const t of [...base.values(), ...live]) {
+    t.magFilter = mag;
+    t.needsUpdate = true; // the sampler is set when the texture is uploaded
+  }
 }
 
 /**
@@ -69,6 +88,8 @@ export function tiledTexture(
   t.needsUpdate = true;
   t.repeat.set(wMetres / m, hMetres / m);
   t.offset.set(offX / m, offY / m);
+  live.add(t);
+  t.addEventListener('dispose', () => live.delete(t));
   return t;
 }
 

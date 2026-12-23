@@ -20,10 +20,14 @@ import {
   DIP_PER_SPEED,
   FLOOR_T,
   bodyAt,
+  eyeUnder,
   stepFrame,
   type Body,
 } from '@/features/walkthrough/domain/walk-physics.utils';
+import { walkRig } from '@/features/walkthrough/domain/walk-light.runtime';
+import { indoorAt, stepRig } from '@/features/walkthrough/domain/walk-light.utils';
 import { levelSpot, walkStart } from '@/features/walkthrough/domain/walk-start.utils';
+import { smoothVoxelTextures } from '@/features/garden/domain/textures.utils';
 import { useWalk, useWalkPose } from '@/features/walkthrough/application/walk.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
@@ -76,6 +80,8 @@ type Session = {
   poseAt: number;
   aimAt: number;
   aimDirty: boolean;
+  /** Is the walker under a roof (the lighting rig eases toward it): checked a few times a second, not every frame. */
+  inside: boolean;
 };
 
 function controlsTarget(state: RootState): Vector3 | null {
@@ -111,7 +117,9 @@ function open(
     poseAt: 0,
     aimAt: 0,
     aimDirty: true,
+    inside: indoorAt(plan, start.walker.level, start.walker.x, start.walker.y),
   };
+  walkRig.room = s.inside ? 1 : 0; // a walk starts at home in the room it is in
   eyePose(start.walker.x, start.walker.h + FLOOR_T + eye, start.walker.y, start.yaw, 0, s.eye);
   if (ortho && target) isoPose(ortho, target, s.iso);
   else s.t = 1; // no isometric camera to fly from (or no point it looks at): start in place
@@ -165,6 +173,9 @@ function walk(
   };
   const pressed = walkInput.jump;
   walkInput.jump = false;
+  if (locked) walkInput.crouch = false; // a lift ride stands you up
+  const hold = k.has('ControlLeft') || k.has('ControlRight');
+  if (pressed && s.body.stance > 0 && !hold) walkInput.crouch = false; // Space while crouched stands up (the press itself is not a jump: walk-physics.utils.ts)
   const from = s.body.walker;
   const frame = stepFrame(world, { ...s.body, impact: 0 }, s.acc, dt, {
     intent,
@@ -172,6 +183,8 @@ function walk(
     jump: pressed,
     eye,
     canJump: !locked,
+    crouch: walkInput.crouch || hold,
+    snap: reduced || locked,
   });
   [s.body, s.acc] = [frame.body, frame.acc];
   const moved = Math.hypot(s.body.walker.x - from.x, s.body.walker.y - from.y);
@@ -190,7 +203,8 @@ function walk(
     : reduced || settled
       ? s.body.walker.h
       : MathUtils.damp(s.drawH, s.body.walker.h, HEIGHT_EASE, dt);
-  return asked || moved > 0 || !settled || s.body.air || dipping || pressed;
+  const stancing = s.body.stance > 0 && s.body.stance < 1; // the eye is still sinking or rising
+  return asked || moved > 0 || !settled || s.body.air || dipping || pressed || stancing;
 }
 
 /** Tell the mini-map, the room name and the level chip where the walker is (a few times a second, and only when it changed). */
@@ -204,6 +218,8 @@ function publish(s: Session, plan: Plan, now: number): void {
   const walk = useWalk.getState();
   walk.setLevel(level);
   walk.setRoom(roomNameAt(plan, level, x, y));
+  walk.setCrouched(s.body.stance > 0.5);
+  s.inside = indoorAt(plan, level, x, y);
 }
 
 /**
@@ -217,9 +233,10 @@ export default function WalkRig() {
   const plan = useStore((s) => s.plan);
   const reduced = useReducedMotion();
   const far = useQuality((s) => (isLite(s.tier) ? FAR_ECO : FAR));
+  const lite = useQuality((s) => isLite(s.tier)); // Eco and Light stay static: the lighting rig takes its value at once instead of easing between rooms
   const world = useMemo(() => buildWalkWorld(plan), [plan]);
-  const now = useRef({ plan, world, reduced, far });
-  now.current = { plan, world, reduced, far };
+  const now = useRef({ plan, world, reduced, far, lite });
+  now.current = { plan, world, reduced, far, lite };
   const cam = useRef<PerspectiveCam>(null);
   const ses = useRef<Session | null>(null);
   if (ses.current === null)
@@ -246,7 +263,15 @@ export default function WalkRig() {
     const s = ses.current;
     if (c && s) blendCamera(c, s.iso, s.eye, s.t, 1 - s.t, now.current.far);
   }, []);
-
+  useEffect(() => {
+    walkRig.on = true;
+    smoothVoxelTextures(true); // the voxel textures of Eco and Light are magnified smoothly while walking
+    return () => {
+      walkRig.on = false; // what the sky driver reads: the isometric view is lit as it always was
+      walkRig.amount = 0;
+      smoothVoxelTextures(false);
+    };
+  }, []);
   useEffect(() => {
     const c = cam.current;
     const s = ses.current;
@@ -263,9 +288,12 @@ export default function WalkRig() {
     const c = cam.current;
     if (!s || !c) return;
     const dt = Math.min(rawDt, MAX_DT); // a slow computer still walks at real speed: stepWalker takes a long move in short pieces, so a long frame cannot tunnel through a wall
-    const { phase: ph, eye, bob } = useWalk.getState();
-    const { world: w, plan: p, reduced: calm, far: farPlane } = now.current;
+    const { phase: ph, eye, bob, lighting } = useWalk.getState();
+    const { world: w, plan: p, reduced: calm, far: farPlane, lite: still } = now.current;
     const t = performance.now();
+    const amount = ph === 'exit' ? 1 - smooth(s.t) : ph === 'enter' ? smooth(s.t) : 1; // the rig grows over the flight in and fades over the flight out
+    const rigDt = { mode: lighting, amount, inside: s.inside, dt, snap: calm || still };
+    if (stepRig(walkRig, rigDt)) keepAlive(false);
     if (ph === 'exit') {
       const target = controlsTarget(state);
       if (!s.ortho || !target || calm) return useWalk.getState().finished();
@@ -280,7 +308,14 @@ export default function WalkRig() {
     const speed = Math.hypot(s.body.v.x, s.body.v.y);
     const bobY = bob && !calm && !s.body.air ? headBob(s.body.travelled, speed) : 0;
     const { x, y } = s.body.walker;
-    eyePose(x, s.drawH + FLOOR_T + eye + bobY - s.dip, y, s.yaw, s.pitch, s.eye);
+    eyePose(
+      x,
+      s.drawH + FLOOR_T + eyeUnder(w, s.body, eye) + bobY - s.dip,
+      y,
+      s.yaw,
+      s.pitch,
+      s.eye,
+    );
     if (ph === 'enter') {
       s.t = Math.min(1, s.t + dt / ENTER_S);
       blendCamera(c, s.iso, s.eye, smooth(s.t), 1 - smooth(s.t), farPlane);

@@ -23,9 +23,13 @@ import CatalogChips from './catalog-chips';
 import CatalogFilters from './catalog-filters';
 import CatalogOwn from './catalog-own';
 import CatalogSearch from './catalog-search';
-import ModelImport from './model-import';
+import ModelImport, { sketchfabImport, type ImportSource } from './model-import';
 import { PolyHavenModelPick } from '@/features/polyhaven/presentation/polyhaven-lazy';
-import type { PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
+import {
+  SketchfabModelPick,
+  ModelBudgetMeter,
+} from '@/features/models/presentation/sketchfab-lazy';
+import { budgetLinesOf } from '@/features/catalog/domain/swap-piece-model.utils';
 import { CreditsLink } from '@/features/cars/presentation/car-credits';
 import { CarTools } from '@/features/cars/presentation/car-auto';
 import PieceBuilder, { type Draft } from './piece-builder';
@@ -42,8 +46,9 @@ const OFFERED = KINDS.filter((k) => !CATALOG[k].legacy && !CATALOG[k].pillar).le
 
 type Modal =
   | { t: 'build'; draft: Draft; editing?: CustomPiece }
-  | { t: 'model'; piece?: CustomPiece; source?: { item: PhItem; file: File } }
+  | { t: 'model'; piece?: CustomPiece; source?: ImportSource }
   | { t: 'ph' }
+  | { t: 'sf' }
   | null;
 type Note = { text: string; bad?: boolean };
 const MODES: { id: CatalogMode; label: string }[] = [
@@ -119,6 +124,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
   const pieceOf = useMemo(() => new Map(pieces.map((p) => [p.kind, p])), [pieces]);
   const mineKinds = useMemo(() => [...pieces].reverse().map((p) => p.kind), [pieces]);
   const missing = useMemo(() => missingKinds(pieces, items), [pieces, items]);
+  const modelLines = useMemo(() => budgetLinesOf(pieces, items), [pieces, items]);
   const favSet = useMemo(() => new Set(favs), [favs]);
   const hasCars = useMemo(() => items.some((i) => CATALOG[i.kind]?.car), [items]);
   const { kinds, shown, end, rove, setRove } = useCatalogList({
@@ -271,6 +277,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           missing={missing.length}
           onImportModel={() => setModal({ t: 'model' })}
           onImportPolyHaven={() => setModal({ t: 'ph' })}
+          onFindSketchfab={() => setModal({ t: 'sf' })}
           onBuild={() => setModal({ t: 'build', draft: { name: 'My piece', parts: [] } })}
           onCopy={() => {
             pickMode('all');
@@ -280,6 +287,9 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           }}
           onImportFile={(f) => void importPieces(f)}
         />
+      )}
+      {!needle && mode === 'mine' && modelLines.length > 0 && (
+        <ModelBudgetMeter lines={modelLines} />
       )}
       {note && (
         <p className={`field-note${note.bad ? ' warn' : ' ok'}`} role="status">
@@ -322,7 +332,15 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       )}
       {modal?.t === 'ph' && (
         <PolyHavenModelPick
-          onPicked={(item, file) => setModal({ t: 'model', source: { item, file } })}
+          onPicked={(item, file) =>
+            setModal({ t: 'model', source: { kind: 'polyhaven', item, file } })
+          }
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.t === 'sf' && (
+        <SketchfabModelPick
+          onPicked={(m) => setModal({ t: 'model', source: sketchfabImport(m) })}
           onClose={() => setModal(null)}
         />
       )}

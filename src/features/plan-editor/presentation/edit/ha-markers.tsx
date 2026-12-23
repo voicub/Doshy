@@ -20,6 +20,7 @@ import type { Item, Room, Sel } from '@/features/plans/domain/plan.model';
 import DeviceGlyph from '@/features/devices/presentation/device-glyph';
 import { Marker } from '@/features/scene3d/presentation/declutter-marker';
 import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import './pick.css';
 
 const DOMAIN_ICON: Record<string, Icon> = {
@@ -126,6 +127,7 @@ export default function HaMarkers() {
         const def = CATALOG[it.kind];
         if (
           !def ||
+          isMounted(it) || // equipment is linked from the rack panel: its marks would pile on the rack
           !(
             it.entity ||
             def.light ||

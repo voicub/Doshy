@@ -10,6 +10,8 @@ const KEEP = [
   'rgb_color',
   'brightness',
   'color_temp_kelvin',
+  'color_temp',
+  'effect',
   'current_temperature',
   'elevation',
   'azimuth',

@@ -2,6 +2,7 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { WALL_T } from '@/features/plans/domain/geometry.utils';
 import { levelIdOf, onLevel } from '@/features/plans/domain/levels.utils';
 import { classify } from '@/features/plan-editor/domain/placement.utils';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import { isOpenAir } from '@/features/plans/domain/stairs.utils';
 import type { Item, Opening, Plan, Pt, Wall } from '@/features/plans/domain/plan.model';
 
@@ -159,7 +160,14 @@ export function buildGrid(
 
   for (const it of lv.items) {
     const def = CATALOG[it.kind];
-    if (!def || skip(it) || classify(def, it.kind) !== 'floor' || (it.elev ?? 0) > RAISED) continue;
+    if (
+      !def ||
+      skip(it) ||
+      isMounted(it) ||
+      classify(def, it.kind) !== 'floor' ||
+      (it.elev ?? 0) > RAISED
+    )
+      continue;
     solid(rect(it.x, it.y, it.rot, it.w, it.d));
   }
   for (const v of plan.voids ?? [])

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import {
   Box3,
   BoxGeometry,
@@ -10,12 +10,14 @@ import {
   MeshStandardMaterial,
   SphereGeometry,
   TorusKnotGeometry,
+  Texture,
   Vector3,
   type Object3D,
 } from 'three';
 import {
   countTriangles,
   optimiseCar,
+  optimiseModel,
   simplifyGeometry,
 } from '@/features/cars/domain/car-optimise.utils';
 
@@ -205,4 +207,106 @@ test('progress runs 0..1 and never goes backwards', async () => {
   await optimiseCar(carScene(), {}, (f, s) => seen.push([f, s]));
   assert.equal(seen.at(-1)?.[0], 1);
   assert.ok(seen.every(([f], i) => f >= 0 && f <= 1 && (i === 0 || f >= seen[i - 1][0])));
+});
+
+test('optimiseModel keeps every part: no car heuristics drop the ground, a screw or the engine', async () => {
+  const scene = carScene();
+  scene.add(named(new Mesh(new BoxGeometry(60, 0.001, 60), mat('Ground')), 'Ground'));
+  const { root, report } = await optimiseModel(scene);
+  assert.equal(report.droppedParts, 0);
+  assert.ok(meshesOf(near(root)).some((m) => m.name === 'Ground'));
+  assert.ok(meshesOf(near(root)).some((m) => m.name === 'Dark'));
+  assert.ok(near(root) && far(root));
+});
+
+test('optimiseModel with jpeg tags the pictures of opaque materials on clones, pictures with alpha stay PNG', async () => {
+  const picture = (w: number) => new Texture({ width: w, height: w });
+  const opaque = new MeshStandardMaterial({ name: 'Wood', map: picture(8), normalMap: picture(4) });
+  const glassy = new MeshStandardMaterial({ name: 'Leaf', map: picture(8), transparent: true });
+  const scene = new Group();
+  scene.add(new Mesh(new BoxGeometry(1, 1, 1), opaque), new Mesh(new BoxGeometry(1, 1, 1), glassy));
+  const { root } = await optimiseModel(scene, { jpeg: true });
+  const materialOf = (name: string) => {
+    const found = meshesOf(near(root)).find((m) => m.name === name);
+    assert.ok(found && found.material instanceof MeshStandardMaterial);
+    return found.material;
+  };
+  assert.equal(materialOf('Wood').map?.userData.mimeType, 'image/jpeg');
+  assert.equal(materialOf('Wood').normalMap?.userData.mimeType, 'image/jpeg');
+  assert.equal(materialOf('Leaf').map?.userData.mimeType, undefined);
+  assert.equal(opaque.map?.userData.mimeType, undefined); // the input texture is never tagged
+  assert.notEqual(materialOf('Wood').map, opaque.map);
+});
+
+test('optimiseModel with jpeg: only the base colour picture of a blended material stays PNG, the others are JPEG', async () => {
+  const picture = () => new Texture({ width: 8, height: 8 });
+  const glassy = new MeshStandardMaterial({
+    name: 'Leaf',
+    map: picture(),
+    normalMap: picture(),
+    transparent: true,
+  });
+  const scene = new Group().add(new Mesh(new BoxGeometry(1, 1, 1), glassy));
+  const { root } = await optimiseModel(scene, { jpeg: true });
+  const leaf = meshesOf(near(root))[0].material as MeshStandardMaterial;
+  assert.equal(leaf.map?.userData.mimeType, undefined); // no way to read its pixels here: assume alpha
+  assert.equal(leaf.normalMap?.userData.mimeType, 'image/jpeg');
+  assert.equal(leaf.transparent, true);
+});
+
+test('optimiseModel with jpeg turns a blend that blends nothing into an opaque material', async () => {
+  const pixels = (alpha: number) => ({
+    data: new Uint8ClampedArray([9, 9, 9, alpha, 9, 9, 9, 255]),
+  });
+  let answer = pixels(255);
+  vi.stubGlobal('document', {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage: () => undefined, getImageData: () => answer }),
+    }),
+  });
+  try {
+    const blend = (name: string, over: Partial<MeshStandardMaterial> = {}) =>
+      new MeshStandardMaterial({ name, transparent: true, depthWrite: false, ...over });
+    const scene = new Group();
+    const make = (m: MeshStandardMaterial) => scene.add(new Mesh(new BoxGeometry(1, 1, 1), m));
+    make(blend('Plain', { map: new Texture({ width: 8, height: 8 }) }));
+    make(blend('Colour'));
+    make(blend('Half', { opacity: 0.5 }));
+    make(blend('Masked', { alphaTest: 0.5 }));
+    const out = await optimiseModel(scene, { jpeg: true });
+    const byName = (n: string) =>
+      meshesOf(near(out.root)).find((m) => m.name === n)?.material as MeshStandardMaterial;
+    assert.equal(byName('Plain').transparent, false);
+    assert.equal(byName('Plain').depthWrite, true);
+    assert.equal(byName('Plain').map?.userData.mimeType, 'image/jpeg');
+    assert.equal(byName('Colour').transparent, false);
+    assert.equal(byName('Half').transparent, true);
+    assert.equal(byName('Masked').transparent, true);
+
+    answer = pixels(200); // one translucent pixel: the blend is real
+    const cut = new Group();
+    cut.add(
+      new Mesh(
+        new BoxGeometry(1, 1, 1),
+        blend('Cutout', { map: new Texture({ width: 8, height: 8 }) }),
+      ),
+    );
+    const kept = (await optimiseModel(cut, { jpeg: true })).root;
+    const cutout = meshesOf(near(kept))[0].material as MeshStandardMaterial;
+    assert.equal(cutout.transparent, true);
+    assert.equal(cutout.map?.userData.mimeType, undefined);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('optimiseCar never tags JPEG', async () => {
+  const scene = carScene();
+  const body = (scene.children[0].children[0] as Group).children[0] as Mesh;
+  (body.material as MeshStandardMaterial).map = new Texture({ width: 4, height: 4 });
+  const { root } = await optimiseCar(scene);
+  const bodyMesh = meshesOf(near(root)).find((m) => m.name === 'CarPaint');
+  assert.equal((bodyMesh?.material as MeshStandardMaterial).map?.userData.mimeType, undefined);
 });

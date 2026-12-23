@@ -12,11 +12,12 @@ describe('the walker input', () => {
     expect(walkInput.pitch).toBeCloseTo(0);
   });
 
-  it('reset clears the keys, the stick, the turning, the asked floor, a waiting jump, a teleport, the lock and the held name', () => {
+  it('reset clears the keys, the stick, the turning, the asked floor, a waiting jump, a toggled crouch, a teleport, the lock and the held name', () => {
     walkInput.keys.add('KeyW');
     walkInput.stick = { forward: 1, strafe: -1, sprint: true };
     walkInput.level = 'L1';
     walkInput.jump = true;
+    walkInput.crouch = true;
     walkInput.teleport = { x: 1, y: 2, level: 'L0', h: 0, yaw: 0 };
     walkInput.locked = true;
     walkInput.aimHold = 99;
@@ -31,6 +32,7 @@ describe('the walker input', () => {
       pitch: 0,
       level: null,
       jump: false,
+      crouch: false,
       teleport: null,
       locked: false,
       aimHold: 0,

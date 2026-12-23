@@ -28,6 +28,7 @@ import { DEFAULT_AZIMUTH, DEFAULT_ELEVATION } from '@/features/plans/domain/room
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
 import { wallOrbitStep } from '@/features/scene3d/domain/wall-orbit.utils';
 import { useWalk, useWalkActive } from '@/features/walkthrough/application/walk.store';
+import { useRackCamera } from '@/features/racks/application/use-rack-camera';
 
 const { damp, DEG2RAD } = MathUtils;
 const CAM_DISTANCE = 40;
@@ -262,6 +263,7 @@ export default function Rig() {
   if (isOrtho(defaultCam)) isoCam.current = defaultCam; // a walkthrough makes its own camera the default: the controls stay on this one, with its target, so leaving finds the view as it was
   const walking = useWalkActive();
   useFraming(ctl, goal);
+  useRackCamera(ctl, goal); // opening a rack in Live eases the camera to its front and back again on close (src/features/racks)
 
   useEffect(() => {
     drift.current = { t0: -1, yaw: 0, breathe: 1, stopped: false };

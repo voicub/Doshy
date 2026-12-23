@@ -87,6 +87,15 @@ A fan that the plan draws as a light fixture is a Twin health finding with one t
 
 `linkProgress` (`domain/link-progress.utils.ts`) counts the controllable devices (the `PLACEABLE_DOMAINS` of `ha-areas.utils.ts`) present in the live states and how many some plan item links through `item.entity`. The unlinked ones are ordered by room (plan order), then entity id, so "next" is stable. `LinkProgressChip` shows "N of M devices linked" with a progress bar (a button that calls `onJump(next)`), "All M devices linked" when done, and nothing when there are no devices. It reads the stores itself, so it works outside the entity browser. In the browser, a jump clears the search and filters, opens the group, scrolls to the row and highlights it until the search changes (the row is not armed: arming hides Place and Link). The browser also does this when it opens with a query that is exactly one entity id. The "Map N devices to rooms" button hides when nothing is left to map.
 
+## Rack equipment and door contacts
+
+A piece of rack equipment ([rack-manager.md](rack-manager.md)) is a normal plan item that is linked from the Rack panel, not from the 3D scene:
+
+- **`Item.entities`**: up to 12 extra entities next to the primary `Item.entity` (`MAX_GEAR_ENTITIES`, bounded and de-duplicated by `cleanEntities` when a plan loads). `Item.rack.door`, `rearDoor` and the interior light entity of a rack are the rack's own links.
+- **What counts as linked**: `entitiesOfItem` (`racks/domain/rack-consumers.utils.ts`) is the primary entity, the extras, both door contacts and the light entity. `devicePlacements` (`ha-areas.utils.ts`) and `linkProgress` read it, so a device that sits in a rack or a contact that sits on a rack door is not offered as "not on the plan" and counts in "N of M devices linked". Mounted items have no map marker or pin of their own.
+- **Roles** (`racks/domain/rack-readout.utils.ts`, words in `rack-role-words.constants.ts`): each extra is read by what it IS (unit, device class, then name words): power, temperature, CPU, memory, disk, uptime, port, PoE, fan, battery, runtime, load, traffic. A device row in the elevation shows the status LED of the primary entity and at most three chips chosen by the kind's role order; the same readings drive the LEDs and the totals of the rack header (watts, hottest sensor), marked as estimated when they come from the catalog's declared figures.
+- **A `switch` primary is switched only through the guarded path**: the inspector's Power button calls the plans store's `toggle` (`toggleMany`: it does nothing during a replay or on a guest page, shows the new state at once and asks Home Assistant through `toggleEntity`) and turning OFF asks first ("Turn off X? Anything on it stops."). The panel itself never calls a service.
+
 ## Behaviour that is easy to break
 
 - `fetchStates` hands back the very same array while the server answers 304, so memoised readers of one entity see no change. The ETag belongs to the home it came from: after a plan switch another home's validator is never sent.

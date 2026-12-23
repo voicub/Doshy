@@ -1,6 +1,6 @@
 'use client';
 import { SpeakerHighIcon } from '@phosphor-icons/react';
-import { memo, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { lazy, memo, Suspense, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Color, type Group } from 'three';
 import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import { finishOf, carPresence } from '@/features/cars/domain/cars.utils';
@@ -64,7 +64,11 @@ import DeskRide from '@/features/standing-desk/presentation/desk-ride';
 import DeskRig from '@/features/standing-desk/presentation/desk-rig';
 import DeskTip, { deskPointer } from '@/features/standing-desk/presentation/desk-tip';
 import Vacuum from '@/features/ambient/presentation/vacuum';
+import { useRackClutter } from '@/features/racks/application/use-rack-clutter';
+import { rackPointerProps } from '@/features/racks/presentation/rack-pointer.utils';
 import WashFx from '@/features/appliances/presentation/wash-fx';
+
+const RackRig = lazy(() => import('@/features/racks/presentation/rack-rig')); // what is inside a rack (equipment, LEDs, doors): downloaded with the first rack
 
 const DEG = Math.PI / 180;
 const WALL_CAP = '#23262e'; // same dark top as the cut-away walls
@@ -171,7 +175,15 @@ function ItemInner({
   });
   // Only an item that does something on a tap carries handlers: every handler makes the item a raycast target for each pointer move, and a lamp or a rug with no entity has nothing to answer.
   const interactive = !!item.entity || motion.curtainCard;
-  const pointer = edit ? {} : desk ? deskPointer(item.id, plain) : interactive ? plain : {}; // a desk: hover or a tap opens its Sit and Stand tip
+  const pointer = edit
+    ? {}
+    : def.rack
+      ? rackPointerProps(item.id) // a tap opens the rack, then picks a piece in it (src/features/racks)
+      : desk
+        ? deskPointer(item.id, plain)
+        : interactive
+          ? plain
+          : {}; // a desk: hover or a tap opens its Sit and Stand tip
 
   return (
     <group
@@ -221,6 +233,11 @@ function ItemInner({
         {!model.node && item.kind === 'sn_barometer' && <Barometer state={st} edit={edit} />}
         {model.node}
       </group>
+      {def.rack && (
+        <Suspense fallback={null}>
+          <RackRig item={item} def={def} />
+        </Suspense>
+      )}
       {!model.node && def.critter && (
         <Critter item={item} def={def} ghost={away} edit={edit} elev={elev} />
       )}
@@ -344,10 +361,11 @@ export default memo(function ItemMesh({ item }: { item: Item }) {
       !!def &&
       emitsLight(item.entity, def, item.kind, item.entity ? s.states[item.entity] : undefined),
   );
-  useIsoSink(rooms, useIsoItemGone(item.id), lamp); // a lamp's group stays in the scene (flat): a hidden light would recompile every material
+  const rackClutter = useRackClutter(item); // a rack is open: the pieces standing in front of it sink out of the way, like another room's furniture in Room mode
+  useIsoSink(rooms, useIsoItemGone(item.id) || rackClutter, lamp); // a lamp's group stays in the scene (flat): a hidden light would recompile every material
   const wallGone = useWallPieceGone(item, !!def?.wall, cutaway); // a piece hangs on its wall, so it goes while that wall is cut (Cut-away All, or the automatic cut), unless a device on the wall holds it up (the wall never lowers)
   const pillarCut = useAutoCut(def?.pillar ? item.id : undefined) === 'cut'; // Cut-away off: a pillar on the camera's side of the building is lowered
-  if (!def || outOfSeason) return null;
+  if (!def || outOfSeason || item.mount) return null; // a mounted piece of equipment is drawn by its rack's rig
   if (wallGone && def.wall && !edit && !iso)
     return def.cat === 'Sensors' ? <SensorStub item={item} /> : null; // the wall's piece goes with the wall; a sensor keeps its badge
   // stairs stay whole (you need to see where they lead); other solid parts are cut down with Cut-away on; pillars ease in PillarSquash instead
@@ -355,7 +373,7 @@ export default memo(function ItemMesh({ item }: { item: Item }) {
     <ItemInner
       item={item}
       def={def}
-      cut={cutaway && !!def.solid && !def.stair && !def.pillar}
+      cut={cutaway && !!def.solid && !def.stair && !def.pillar && !def.rack} // a rack is furniture with its equipment inside: it is never lowered like a column
       rootRef={root}
     />
   );

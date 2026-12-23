@@ -2,6 +2,7 @@
 // piece whose entity moved to another area in Home Assistant. Pure; one finding per stored link.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { domainOf } from '@/features/devices/domain/ha-state.model';
+import { rackSubject } from '@/features/racks/domain/rack-twin-name.utils';
 import type { Finding, Fix } from './twin-finding.model';
 import {
   refKey,
@@ -25,6 +26,12 @@ const roomName = (ctx: TwinContext, id: string | undefined): string | undefined 
 const where = (ctx: TwinContext, b: Binding): string => {
   const r = roomName(ctx, b.roomId);
   if (b.ref.site === 'item') {
+    const racked = rackSubject(
+      ctx.plan.items,
+      b.ref.id,
+      b.ref.field === 'door' ? 'door' : b.ref.field === 'light' ? 'light' : undefined,
+    );
+    if (racked) return racked;
     const label = b.kind ? CATALOG[b.kind]?.label : undefined;
     return `${label ?? 'A piece'}${r ? ` in ${r}` : ''}`;
   }
@@ -245,7 +252,7 @@ export function duplicateFindings(ctx: TwinContext): Finding[] {
 export function movedFindings(ctx: TwinContext): Finding[] {
   const out: Finding[] = [];
   for (const b of ctx.bindings) {
-    if (b.ref.site !== 'item' || b.ref.field !== 'entity' || !b.roomId) continue;
+    if (b.ref.site !== 'item' || b.ref.field !== 'entity' || !b.roomId || b.mounted) continue;
     const area = ctx.entityArea.get(b.entity);
     const mine = ctx.roomAreas.get(b.roomId);
     if (!area || !mine?.length || mine.includes(area)) continue;

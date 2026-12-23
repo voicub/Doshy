@@ -1,0 +1,252 @@
+/* The "Import from Home Assistant" wizard (rack-import-wizard.tsx, rack-import-row.tsx, rack-import-preview.tsx, rack-import-order.tsx). Tokens only; it sits in the Rack panel's body. */
+.rki {
+  border-top: 0;
+  padding-top: 0;
+}
+.rki h3,
+.rki h4 {
+  margin: 0;
+}
+.rki-bar,
+.rki-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-2) var(--sp-3);
+}
+.rki-rack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 12em;
+}
+.rki-rack select,
+.rki-kind select {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 2px 8px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--text);
+}
+.rki-live {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* the door contact offer */
+.rki-door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--hairline);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.rki-door p {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+/* one device */
+.rki-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rki-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.rki-row.is-linked {
+  opacity: 0.6;
+}
+.rki-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.rki-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  cursor: pointer;
+}
+.rki-check input {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.rki-name {
+  font-weight: 500;
+  font-size: var(--fs-sm);
+}
+.rki-state,
+.rki-conf {
+  padding: 0 6px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.rki-conf[data-level='high'] {
+  color: var(--ok-text);
+}
+.rki-conf[data-level='low'] {
+  color: var(--warn-text);
+}
+.rki-why {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rki-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.rki-kind {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 11em;
+}
+.rki-chips,
+.rki-more ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rki-chips li {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: 1px 8px;
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+.rki-chips i,
+.rki-more i {
+  font-family: var(--font-label);
+  font-style: normal;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.rki-chips span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rki-more summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.rki-more ul {
+  flex-direction: column;
+  gap: 0;
+}
+.rki-more .rki-check {
+  font-size: var(--fs-sm);
+}
+
+/* the order list */
+.rki-order {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rki-order li {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--hit);
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: var(--fs-sm);
+}
+.rki-order-n {
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-dim);
+}
+.rki-order .btn {
+  min-width: var(--hit);
+  min-height: var(--hit);
+}
+
+/* the preview and the result */
+.rki-preview,
+.rki-done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--rule-soft);
+}
+.rki-lines {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rki-lines li {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: var(--fs-sm);
+}
+.rki-range {
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--text-dim);
+}
+.rki-skipped {
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--warn-text);
+}
+.rki-rules ul {
+  margin: 0;
+  padding-left: var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}

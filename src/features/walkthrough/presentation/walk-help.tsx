@@ -10,6 +10,10 @@ const ROWS: readonly (readonly [string, string])[] = [
   ['Run', 'Hold Shift; on a touch screen push the stick past its ring'],
   ['Jump', 'Space; on a touch screen the Jump button at the bottom right'],
   [
+    'Crouch',
+    'C to crouch and again to stand (or hold Ctrl); on a touch screen the Crouch button beside Jump. Slower, and you stay down where the ceiling is too low to stand. Space stands you up',
+  ],
+  [
     'Use a device',
     'Point at it and click or press E; on a touch screen tap it. Walls hide what is behind them',
   ],

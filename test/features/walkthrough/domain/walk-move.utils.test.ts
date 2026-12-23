@@ -1,6 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
+  CROUCH_SPEED,
   EYE_DEFAULT,
   EYE_MAX,
   EYE_MIN,
@@ -43,6 +44,19 @@ test('a diagonal is no faster than straight ahead, and a sprint doubles the pace
   near(Math.hypot(d.x, d.y), WALK_SPEED);
   const s = wishVelocity({ forward: 1, strafe: 0, sprint: true }, 0.7);
   near(Math.hypot(s.x, s.y), WALK_SPEED * SPRINT_FACTOR);
+});
+
+test('crouching slows the pace to CROUCH_SPEED and takes the run away, smoothly', () => {
+  const walk = { forward: 1, strafe: 0, sprint: false };
+  const run = { ...walk, sprint: true };
+  const pace = (i: typeof walk, stance: number) =>
+    Math.hypot(...Object.values(wishVelocity(i, 0.3, stance)));
+  near(pace(walk, 0), WALK_SPEED);
+  near(pace(walk, 1), WALK_SPEED * CROUCH_SPEED);
+  near(pace(run, 1), WALK_SPEED * CROUCH_SPEED);
+  near(pace(run, 0), WALK_SPEED * SPRINT_FACTOR);
+  assert.ok(pace(walk, 0.5) < pace(walk, 0) && pace(walk, 0.5) > pace(walk, 1), 'half way between');
+  assert.ok(pace(run, 0.5) < pace(run, 0) && pace(run, 0.5) > pace(run, 1), 'no snap from a run');
 });
 
 test('velocity eases toward the wish at any frame rate', () => {

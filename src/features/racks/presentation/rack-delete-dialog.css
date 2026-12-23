@@ -1,0 +1,47 @@
+/* The question asked before a rack that holds equipment is deleted (rack-delete-dialog.tsx). */
+.rk-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: auto;
+  padding: 20px;
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--text);
+  background: var(--panel-solid);
+  box-shadow: var(--elev-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+}
+.rk-dialog::backdrop {
+  background: var(--scrim);
+}
+.rk-dialog h2 {
+  margin: 0 0 var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-xl) * var(--title-k));
+  font-weight: var(--fw-state-title);
+}
+.rk-dialog p {
+  margin: var(--sp-3) 0;
+}
+.rk-dialog-note {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+.rk-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+@media (pointer: coarse) {
+  .rk-dialog-actions .btn {
+    min-height: var(--hit);
+  }
+}

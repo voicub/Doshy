@@ -3,6 +3,7 @@ import type { IModelStore } from '@/features/models/domain/model-store.service.i
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';
 import type { Template, ThumbSize } from '@/features/models/domain/model-template.model';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
+import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
 
 const FREE_AFTER_MS = 1500; // a model nobody shows is freed this long after its last piece leaves the scene
 const DEFAULT_THUMB: ThumbSize = { w: 192, h: 144 };
@@ -16,7 +17,11 @@ type Entry = {
 // three.js is loaded on first use (a dynamic import), so pages that only resolve the container (the phone dashboards) never download it.
 const parser = () => import('@/features/models/domain/model-load.utils');
 
-/** One parsed template per stored model, shared by every placed copy: copies are clones that reuse its geometry and materials. */
+/**
+ * One parsed template per stored model, shared by every placed copy: copies are clones that reuse its geometry and materials.
+ * A template is loaded with the picture cap of the quality tier in force (`TIER_MODEL_BUDGET[tier].texturePx`, shrink only) and keeps it
+ * until it is freed (1.5 s after its last piece leaves) or the page reloads; a tier change is picked up by the next load.
+ */
 @injectable()
 export class ModelTemplatesService implements IModelTemplates {
   private readonly cache = new Map<string, Entry>();
@@ -28,7 +33,14 @@ export class ModelTemplatesService implements IModelTemplates {
     if (!e) {
       const loading = this.models
         .get(id)
-        .then(async (m) => (m ? (await parser()).parseModel(m.buf, m.ext) : null))
+        .then(async (m) => {
+          if (!m) return null;
+          const load = await parser();
+          const tpl = await load.parseModel(m.buf, m.ext);
+          const { tier } = (await import('@/core/lib/quality.store')).useQuality.getState(); // read late: the store needs a browser
+          await load.shrinkTemplateTextures(tpl, TIER_MODEL_BUDGET[tier].texturePx);
+          return tpl;
+        })
         .catch((err) => {
           console.warn(`housey: model ${id} could not be loaded`, err);
           return null;

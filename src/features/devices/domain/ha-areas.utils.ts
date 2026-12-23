@@ -1,6 +1,7 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import type { HAState } from './ha-state.model';
 import type { Plan, Room } from '@/features/plans/domain/plan.model';
+import { entitiesOfItem } from '@/features/racks/domain/rack-consumers.utils';
 
 export type HaArea = { id: string; name: string };
 type AreasResponse = { areas: HaArea[]; entityArea: Record<string, string | null> };
@@ -91,7 +92,7 @@ export function devicePlacements(
   entityArea: Record<string, string | null>,
   areas: HaArea[],
 ): DevicePlacement[] {
-  const linked = new Set(plan.items.flatMap((i) => (i.entity ? [i.entity] : [])));
+  const linked = new Set(plan.items.flatMap(entitiesOfItem));
   return plan.rooms
     .filter((r) => !r.parent)
     .flatMap((room) => {

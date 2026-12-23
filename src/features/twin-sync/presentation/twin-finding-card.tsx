@@ -12,6 +12,8 @@ type Props = {
   onShow: (finding: Finding) => void;
   onOpenMaintenance: () => void;
   onRestore: (id: string) => void;
+  /** Opens the Rack panel on a rack (only the shell can join the two features). */
+  onOpenRack?: (rackId: string) => void;
 };
 
 /** One finding: what is wrong in plain words, the fixes that are one tap, and the ways to leave it alone (snooze, ignore with a reason). */
@@ -22,6 +24,7 @@ export default function TwinFindingCard({
   onShow,
   onOpenMaintenance,
   onRestore,
+  onOpenRack,
 }: Props) {
   const [asking, setAsking] = useState(false);
   const [reason, setReason] = useState('');
@@ -53,6 +56,11 @@ export default function TwinFindingCard({
             {f.owner === 'maintenance' && (
               <button className="btn" onClick={onOpenMaintenance}>
                 Open maintenance
+              </button>
+            )}
+            {f.rackId && onOpenRack && (
+              <button className="btn" onClick={() => f.rackId && onOpenRack(f.rackId)}>
+                Open rack
               </button>
             )}
             {canShow && (

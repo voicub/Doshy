@@ -12,7 +12,7 @@ export const hexToRgb = (hex: string): RGB => {
 const c255 = (v: number) => Math.min(255, Math.max(0, Math.round(v)));
 
 /** Tanner Helland approximation: colour temperature (K) to RGB. */
-function kelvinToRgb(kelvin: number): RGB {
+export function kelvinToRgb(kelvin: number): RGB {
   const t = kelvin / 100;
   const r = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;
   const g =

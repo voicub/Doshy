@@ -19,7 +19,9 @@ import {
   isUid,
   licenseSlug,
 } from '@/features/models/domain/model-license.utils';
+import { DEFAULT_TRIANGLES, quickFilter, rankByQuality } from '@/features/models/domain/home-model-filters.utils';
 import {
+  allowedSlugs,
   decodeCursor,
   type Cursor,
   interleave,
@@ -56,7 +58,9 @@ export class SketchfabGateway implements ISketchfabGateway {
   }
 
   async search(p: SearchParams): Promise<SearchPage | Failure> {
-    const q = clean(String(p.q ?? '')).slice(0, 100);
+    const home = p.scope === 'home';
+    const typed = clean(String(p.q ?? '')).slice(0, 100);
+    const q = home && p.filter ? typed || quickFilter(p.filter).terms : typed;
     if (q.length < 2) return fail('bad_request', 'Type at least 2 letters to search.');
     let cur: Cursor | null = null;
     if (p.cursor) {
@@ -64,7 +68,8 @@ export class SketchfabGateway implements ISketchfabGateway {
       if (!cur) return fail('bad_request', 'That page link is no longer valid. Search again.');
     }
     const cursors = cur;
-    const active = cursors ? SLUGS.filter((s) => cursors[s]) : SLUGS;
+    const allowed = home ? allowedSlugs(p.license) : SLUGS;
+    const active = cursors ? allowed.filter((s) => cursors[s]) : allowed;
     const results = await Promise.all(active.map((slug) => this.searchOne(q, slug, p, cursors?.[slug])));
     const good = results.filter((r): r is Required<LicensePage> => 'hits' in r);
     if (active.length && !good.length) {
@@ -74,7 +79,8 @@ export class SketchfabGateway implements ISketchfabGateway {
         return fail('offline', 'Could not reach Sketchfab. Check your internet connection.');
       return fail('upstream', 'Sketchfab did not answer. Try again in a minute.');
     }
-    return { hits: interleave(good), next: nextCursor(good), canDownload: this.hasToken() };
+    const hits = interleave(good);
+    return { hits: home ? rankByQuality(hits) : hits, next: nextCursor(good), canDownload: this.hasToken() };
   }
 
   private async searchOne(
@@ -83,7 +89,15 @@ export class SketchfabGateway implements ISketchfabGateway {
     p: SearchParams,
     cursor: string | undefined,
   ): Promise<LicensePage> {
-    const url = `${SKETCHFAB_API}/search?${searchQuery(q, slug, { heavy: p.heavy, anyCategory: p.anyCategory, cursor })}`;
+    const home =
+      p.scope === 'home'
+        ? {
+            category: p.filter ? quickFilter(p.filter).category : undefined,
+            maxTriangles: p.maxTriangles ?? DEFAULT_TRIANGLES,
+            pbr: p.pbr === true,
+          }
+        : undefined;
+    const url = `${SKETCHFAB_API}/search?${searchQuery(q, slug, { heavy: p.heavy, anyCategory: p.anyCategory, cursor, home })}`;
     try {
       const res = await this.env.fetch(url, {
         headers: headersFor(this.env.token),

@@ -6,7 +6,7 @@ import {
   MAX_PACK_TEXT,
   type CustomPiece,
   type PiecePack,
-  type PieceSource,
+  type PolyHavenSource,
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { HEAVY_TRIANGLES, PH_SITE, type PhItem } from './polyhaven.utils';
 
@@ -43,7 +43,7 @@ export function modelDetail(
 }
 
 /** Which asset a piece came from, kept on the piece. */
-export const sourceOf = (item: Pick<PhItem, 'id' | 'name' | 'authors'>): PieceSource => {
+export const sourceOf = (item: Pick<PhItem, 'id' | 'name' | 'authors'>): PolyHavenSource => {
   const authors = cleanText(item.authors.join(', '), MAX_PACK_TEXT);
   return {
     type: 'polyhaven',
@@ -76,9 +76,10 @@ export const tagsOf = (item: Pick<PhItem, 'cats' | 'tags'>): string =>
 export const sourceLink = (id: string): string => `${PH_SITE}/a/${id}`;
 
 /** The Poly Haven pieces of a list, one entry per asset (the same model imported twice is credited once). */
-export function creditsOf(pieces: readonly Pick<CustomPiece, 'source'>[]): PieceSource[] {
-  const seen = new Map<string, PieceSource>();
-  for (const p of pieces) if (p.source && !seen.has(p.source.id)) seen.set(p.source.id, p.source);
+export function creditsOf(pieces: readonly Pick<CustomPiece, 'source'>[]): PolyHavenSource[] {
+  const seen = new Map<string, PolyHavenSource>();
+  for (const { source } of pieces)
+    if (source?.type === 'polyhaven' && !seen.has(source.id)) seen.set(source.id, source);
   return [...seen.values()];
 }
 

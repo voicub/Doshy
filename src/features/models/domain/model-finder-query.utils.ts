@@ -1,0 +1,67 @@
+import { DEFAULT_TRIANGLES } from './home-model-filters.utils';
+import type { FinderQuery, HomeFilterId, LicenseChoice } from './model-finder.model';
+import type { SearchHit } from './model-library.model';
+
+/** What the finder's controls hold: the words as typed (the search waits for a pause), the chip, the options. */
+export type FinderFilters = {
+  q: string;
+  filter?: HomeFilterId;
+  license: LicenseChoice;
+  maxTriangles: number;
+  pbr: boolean;
+};
+
+export const DEFAULT_FINDER_FILTERS: FinderFilters = {
+  q: '',
+  license: 'all',
+  maxTriangles: DEFAULT_TRIANGLES,
+  pbr: false,
+};
+
+export const LICENSE_OPTIONS: readonly { id: LicenseChoice; label: string }[] = [
+  { id: 'all', label: 'Any free licence' },
+  { id: 'cc0', label: 'CC0 only' },
+  { id: 'cc0-by', label: 'CC0 and CC BY' },
+];
+
+export const TRIANGLE_OPTIONS: readonly { value: number; label: string }[] = [
+  { value: 5_000, label: 'Up to 5k triangles' },
+  { value: 10_000, label: 'Up to 10k triangles' },
+  { value: DEFAULT_TRIANGLES, label: 'Up to 30k triangles' },
+  { value: 100_000, label: 'Up to 100k triangles' },
+];
+
+/** Same rule as the server (`parseFinderQuery`): a chip, or at least two letters. Anything less would only come back as a refusal. */
+export const isSearchable = (f: Pick<FinderFilters, 'q' | 'filter'>): boolean =>
+  f.filter !== undefined || f.q.replace(/[^\p{L}]/gu, '').length >= 2;
+
+/** The request of the current controls (and of the next page when `cursor` is set). */
+export function toFinderQuery(f: FinderFilters, cursor?: string): FinderQuery {
+  const q: FinderQuery = {
+    q: f.q.trim(),
+    license: f.license,
+    maxTriangles: f.maxTriangles,
+    pbr: f.pbr,
+  };
+  if (f.filter) q.filter = f.filter;
+  if (cursor) q.cursor = cursor;
+  return q;
+}
+
+/** The query string of `GET /api/models/search`: `scope=home` always, the rest only when it says something. */
+export function finderSearchParams(query: FinderQuery): URLSearchParams {
+  const p = new URLSearchParams({ scope: 'home' });
+  if (query.q) p.set('q', query.q);
+  if (query.filter) p.set('filter', query.filter);
+  p.set('lic', query.license);
+  p.set('maxTris', String(query.maxTriangles));
+  if (query.pbr) p.set('pbr', '1');
+  if (query.cursor) p.set('cursor', query.cursor);
+  return p;
+}
+
+/** The next page after the ones shown: a model that moved between pages is listed once. */
+export function mergeHits(shown: readonly SearchHit[], page: readonly SearchHit[]): SearchHit[] {
+  const seen = new Set(shown.map((h) => h.uid));
+  return [...shown, ...page.filter((h) => !seen.has(h.uid))];
+}

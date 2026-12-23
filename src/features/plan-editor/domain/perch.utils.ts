@@ -2,6 +2,7 @@ import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import { FLAT_MAX_H } from './placement.utils';
 import { elevationOf, levelIdOf } from '@/features/plans/domain/levels.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import { deskLift } from '@/features/standing-desk/domain/desk-height.utils';
 
 /** A part must cover at least this share of its piece's footprint to count as a surface (a worktop, a mattress, a seat), not a rail or a backrest. */
@@ -49,7 +50,7 @@ export function covers(
 
 /** A piece another can rest on: its footprint and the height of its top above the level floor, or null when it is not one (walls, rugs, ceiling pieces, stairs, pillars, self). A height adjustable desk counts at the height it is set to. */
 export function supportTop(plan: Plan, levelId: string, o: Item, exceptId?: string): number | null {
-  if (o.id === exceptId || levelIdOf(plan, o) !== levelId) return null;
+  if (o.id === exceptId || isMounted(o) || levelIdOf(plan, o) !== levelId) return null; // rack equipment is the rack's: nothing perches on it
   const def = CATALOG[o.kind];
   if (!def || def.wall || def.stair || def.pillar || def.h <= FLAT_MAX_H || /ceiling/.test(o.kind))
     return null;

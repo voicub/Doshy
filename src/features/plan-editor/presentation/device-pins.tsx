@@ -7,6 +7,7 @@ import { iconComponent } from '@/features/devices/presentation/device-icon-compo
 import { domainIcon } from '@/features/devices/domain/domain-icon.utils';
 import MdiGlyph from '@/features/mdi-icons/presentation/mdi-glyph';
 import { useItemIcon } from '@/features/mdi-icons/application/use-item-icon';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 
 /** Device pins use nested SVG, not HTML, so plan exports and zooming preserve the drawing. */
 function Pin({ item, px }: { item: Item; px: number }) {
@@ -56,6 +57,6 @@ function Pin({ item, px }: { item: Item; px: number }) {
 
 export default function DevicePins({ items, px }: { items: readonly Item[]; px: number }) {
   return items
-    .filter((item) => item.entity)
+    .filter((item) => item.entity && !isMounted(item)) // a rack's equipment is told in the rack panel, not as 30 pins on one spot
     .map((item) => <Pin key={item.id} item={item} px={px} />);
 }

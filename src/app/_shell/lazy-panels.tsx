@@ -121,3 +121,11 @@ export const AdvisorPanel = lazyPanel(
 export const TwinPanel = lazyPanel(() => import('./twin-host'), 'Twin health');
 export const ToolsSheet = lazyOverlay(() => import('./tools-sheet'));
 export const ScenePopover = lazyOverlay(() => import('./scene-popover'));
+export const RackPanel = lazyPanel(
+  () => import('@/features/racks/presentation/rack-panel'),
+  'Rack',
+  'right',
+);
+export const RackDeleteDialog = lazyOverlay(
+  () => import('@/features/racks/presentation/rack-delete-dialog'),
+);

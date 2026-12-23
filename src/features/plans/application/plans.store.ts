@@ -26,10 +26,12 @@ import { useToggleFeedback } from '@/core/services/toggle-feedback.store';
 import { mergeStates } from '@/features/devices/domain/states-merge.utils';
 import { isReplaying, rememberPoll } from '@/features/replay/domain/replay-gate.utils';
 import { onGuestPage } from '@/core/lib/guest-mode.utils';
+import { askRackDelete } from '@/features/racks/application/rack-delete.store';
 import { bindEditHistory } from '@/core/services/edit-history/edit-history.runtime';
 import { singleFlight } from '@/core/utils/single-flight.utils';
 import { createChangeOnlyStorage } from '@/core/lib/persist-stable.store';
 import { FLOOR_COLORS } from '@/features/plans/domain/floor-colors.utils';
+import { deleteRack } from '@/features/racks/domain/rack-ops.utils';
 import {
   beginEdit,
   commitPlan,
@@ -501,16 +503,19 @@ export const useStore = create<State>()(
         }),
       remove: (type, id) =>
         set((s) => {
-          const rows: readonly { id: string }[] = s.plan[KEY[type]] ?? [];
+          if (type === 'item' && askRackDelete(s.plan, id)) return {}; // a rack that holds equipment asks first (Unmount all, Delete all, Cancel)
+          // deleting a rack sets its equipment down in front of it (the pieces would float where the rack stood)
+          const base = (type === 'item' && deleteRack(s.plan, id, 'unmount')) || s.plan;
+          const rows: readonly { id: string }[] = base[KEY[type]] ?? [];
           return {
             sel: null,
             ...commitPlan(
               s,
               dropOrphanFlows({
-                ...s.plan,
+                ...base,
                 [KEY[type]]: rows.filter((o) => o.id !== id),
                 // deleting a wall takes its doors/windows with it
-                openings: s.plan.openings.filter((o) =>
+                openings: base.openings.filter((o) =>
                   type === 'wall' ? o.wallId !== id : type === 'opening' ? o.id !== id : true,
                 ),
               }),

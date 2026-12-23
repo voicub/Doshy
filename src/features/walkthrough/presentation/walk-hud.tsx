@@ -6,11 +6,17 @@ import {
   SlidersHorizontalIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
+import { WAKE_EVENT } from '@/core/lib/frame-pacer.utils';
 import { sortedLevels } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { EYE_MAX, EYE_MIN } from '@/features/walkthrough/domain/walk-move.utils';
 import { useWalk } from '@/features/walkthrough/application/walk.store';
 import { walkInput } from '@/features/walkthrough/domain/walk-input.utils';
+import {
+  WALK_LIGHTING_LABEL,
+  WALK_LIGHTING_MODES,
+} from '@/features/walkthrough/domain/walk-light.utils';
+import WalkCrouchButton from './walk-crouch-button';
 import WalkHelp from './walk-help';
 import WalkJoystick from './walk-joystick';
 import WalkJumpButton from './walk-jump-button';
@@ -44,11 +50,12 @@ function FloorButtons() {
   );
 }
 
-/** My height and the head bob: two plain choices, folded away until asked for. */
+/** My height, the walkthrough's lighting and the head bob: plain choices, folded away until asked for. */
 function Settings() {
   const eye = useWalk((s) => s.eye);
   const bob = useWalk((s) => s.bob);
-  const { setEye, setBob } = useWalk.getState();
+  const lighting = useWalk((s) => s.lighting);
+  const { setEye, setBob, setLighting } = useWalk.getState();
   return (
     <div className="walk-set hud brackets" role="group" aria-label="Walk settings">
       <label>
@@ -62,6 +69,24 @@ function Settings() {
           onChange={(e) => setEye(Number(e.target.value))}
         />
       </label>
+      <div className="walk-light" role="radiogroup" aria-label="Walkthrough lighting">
+        <span>Lighting</span>
+        {WALK_LIGHTING_MODES.map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={m === lighting}
+            className="walk-chip"
+            onClick={() => {
+              setLighting(m);
+              window.dispatchEvent(new Event(WAKE_EVENT)); // the scene redraws with the new light even when nothing moves
+            }}
+          >
+            {WALK_LIGHTING_LABEL[m]}
+          </button>
+        ))}
+      </div>
       <label className="walk-check">
         <input type="checkbox" checked={bob} onChange={(e) => setBob(e.target.checked)} />
         <span>Gentle head bob while walking</span>
@@ -164,7 +189,7 @@ export default function WalkHud() {
               className="walk-btn"
               aria-pressed={settings}
               onClick={() => setSettings((v) => !v)}
-              title="My height and head bob"
+              title="My height, lighting and head bob"
               aria-label="Walk settings"
             >
               <SlidersHorizontalIcon size={16} aria-hidden />
@@ -191,6 +216,7 @@ export default function WalkHud() {
           )}
           <WalkJoystick />
           <WalkJumpButton />
+          <WalkCrouchButton />
           {(help || !seen) && <WalkHelp onClose={closeHelp} />}
         </>
       )}

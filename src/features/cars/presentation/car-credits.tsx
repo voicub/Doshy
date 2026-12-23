@@ -10,6 +10,8 @@ import {
   creditsOf as phCredits,
   sourceLink,
 } from '@/features/polyhaven/domain/polyhaven-piece.utils';
+import { sketchfabCreditsOf } from '@/features/catalog/domain/piece-credits.utils';
+import { SKETCHFAB_CREDIT } from '@/features/models/domain/model-credits.utils';
 import PieceDialog from '@/core/components/ui/piece-dialog';
 import './car-model-finder.css';
 
@@ -22,52 +24,59 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
   const list = useMemo(() => creditsOf(models), [models]);
   const pieces = useCustom((s) => s.pieces);
   const ph = useMemo(() => phCredits(pieces), [pieces]);
+  const sf = useMemo(() => sketchfabCreditsOf(pieces), [pieces]);
+  // the car note and its empty state only when cars are in use, or when there is nothing else to credit
+  const showCars = list.length > 0 || (ph.length === 0 && sf.length === 0);
   return (
     <PieceDialog title="Credits for 3D models" onClose={onClose}>
       <div className="pd-scroll">
-        <p className="cmc-note">
-          Real car models come from{' '}
-          <a href="https://sketchfab.com" target="_blank" rel="noopener noreferrer">
-            Sketchfab
-          </a>
-          . They are not part of this app: each one was downloaded with your own Sketchfab account,
-          under a Creative Commons licence that allows reuse (CC0, CC BY or CC BY-SA), and is kept
-          only on your device. The author must be credited, so keep this list with any picture or
-          plan you share.
-        </p>
-        {list.length === 0 ? (
-          <EmptyState
-            title="No real car models in use"
-            text={`Open a car, then press "Make this car look exact".`}
-          />
-        ) : (
-          <ul className="cmc-list">
-            {list.map(({ attribution: a, carIds }) => (
-              <li key={a.uid}>
-                <strong>{a.name}</strong>
-                <span>
-                  by{' '}
-                  {a.authorUrl ? (
-                    <a href={a.authorUrl} target="_blank" rel="noopener noreferrer">
-                      {a.author}
-                    </a>
-                  ) : (
-                    a.author
-                  )}
-                  {' · '}
-                  <a href={a.licenseUrl || undefined} target="_blank" rel="noopener noreferrer">
-                    {LICENSE_SHORT[a.license]}
-                  </a>
-                  {' · '}
-                  <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Source on Sketchfab
-                  </a>
-                </span>
-                <span>Used for: {carIds.map((id) => CATALOG[id]?.label ?? id).join(', ')}</span>
-                <span>{a.line}</span>
-              </li>
-            ))}
-          </ul>
+        {showCars && (
+          <>
+            <p className="cmc-note">
+              Real car models come from{' '}
+              <a href="https://sketchfab.com" target="_blank" rel="noopener noreferrer">
+                Sketchfab
+              </a>
+              . They are not part of this app: each one was downloaded with your own Sketchfab
+              account, under a Creative Commons licence that allows reuse (CC0, CC BY or CC BY-SA),
+              and is kept only on your device. The author must be credited, so keep this list with
+              any picture or plan you share.
+            </p>
+            {list.length === 0 ? (
+              <EmptyState
+                title="No real car models in use"
+                text={`Open a car, then press "Make this car look exact".`}
+              />
+            ) : (
+              <ul className="cmc-list">
+                {list.map(({ attribution: a, carIds }) => (
+                  <li key={a.uid}>
+                    <strong>{a.name}</strong>
+                    <span>
+                      by{' '}
+                      {a.authorUrl ? (
+                        <a href={a.authorUrl} target="_blank" rel="noopener noreferrer">
+                          {a.author}
+                        </a>
+                      ) : (
+                        a.author
+                      )}
+                      {' · '}
+                      <a href={a.licenseUrl || undefined} target="_blank" rel="noopener noreferrer">
+                        {LICENSE_SHORT[a.license]}
+                      </a>
+                      {' · '}
+                      <a href={a.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        Source on Sketchfab
+                      </a>
+                    </span>
+                    <span>Used for: {carIds.map((id) => CATALOG[id]?.label ?? id).join(', ')}</span>
+                    <span>{a.line}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
         {ph.length > 0 && (
           <>
@@ -84,6 +93,39 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
                     {s.authors ? `by ${s.authors} · ` : ''}
                     <a href={sourceLink(s.id)} target="_blank" rel="noopener noreferrer">
                       Source on Poly Haven
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {sf.length > 0 && (
+          <>
+            <h3 className="label">Furniture and architecture models (Sketchfab)</h3>
+            <p className="cmc-note">
+              {SKETCHFAB_CREDIT}. Keep this list with any picture or plan you share.
+            </p>
+            <ul className="cmc-list">
+              {sf.map((c) => (
+                <li key={c.uid}>
+                  <strong>{c.name}</strong>
+                  <span>
+                    by{' '}
+                    {c.authorUrl ? (
+                      <a href={c.authorUrl} target="_blank" rel="noopener noreferrer">
+                        {c.author}
+                      </a>
+                    ) : (
+                      c.author
+                    )}
+                    {' · '}
+                    <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
+                      {c.licenseLabel}
+                    </a>
+                    {' · '}
+                    <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      Source on Sketchfab
                     </a>
                   </span>
                 </li>

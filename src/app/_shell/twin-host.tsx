@@ -2,6 +2,7 @@
 import { useMaintenanceUi } from '@/features/maintenance/application/maintenance-ui.store';
 import { useHealthUi } from '@/features/anomaly/application/health-ui.store';
 import { useItemFocus } from '@/features/devices/application/item-focus.store';
+import { openRackView } from '@/features/racks/application/rack-commands.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import TwinPanel from '@/features/twin-sync/presentation/twin-panel';
@@ -30,6 +31,7 @@ export default function TwinHost({ onClose }: { onClose: () => void }) {
       onShow={showOnModel}
       onOpenMaintenance={() => useMaintenanceUi.getState().show()}
       onOpenHealth={() => useHealthUi.getState().show()}
+      onOpenRack={openRackView}
     />
   );
 }

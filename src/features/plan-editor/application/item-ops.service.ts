@@ -3,6 +3,7 @@ import { snapElev } from '@/features/plan-editor/domain/edit-math.utils';
 import { PLATE_FIT_KEY } from '@/features/cars/domain/plate-fit.utils';
 import { clearWalls, collisionWalls } from '@/features/plan-editor/domain/placement.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { cloneInRack, isMounted, isRackItem } from '@/features/racks/domain/rack-consumers.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { clsOf, fp } from '@/features/plan-editor/domain/place.utils';
 
@@ -37,6 +38,17 @@ function lookParams(params: Item['params']): Item['params'] {
 export function cloneItem(src: Item, x: number, y: number, rot = src.rot) {
   once(() => {
     const s = useStore.getState();
+    // a rack comes with its equipment, a mounted piece goes to a free place of its rack (null: no room, so a floor copy below)
+    let made: string | undefined;
+    s.editPlan((plan) => {
+      const r = cloneInRack(plan, src, { x, y, rot });
+      made = r?.id;
+      return r ? r.plan : plan;
+    });
+    if (made) {
+      if (isRackItem(src)) s.select({ type: 'item', id: made });
+      return;
+    }
     s.addItem(src.kind, x, y);
     const id = useStore.getState().sel?.id;
     const params = lookParams(src.params);
@@ -47,7 +59,7 @@ export function cloneItem(src: Item, x: number, y: number, rot = src.rot) {
         d: src.d,
         h: src.h,
         color: src.color,
-        elev: src.elev,
+        elev: isMounted(src) ? undefined : src.elev,
         ...(params ? { params } : {}),
       });
   });

@@ -71,7 +71,7 @@ const STOPS: [night: Stop, dusk: Stop, day: Stop] = [
 ];
 
 /** The look at one instant: preallocated, rewritten in place every frame (no allocations). */
-type Look = {
+export type Look = {
   hemiSky: Color;
   hemiGround: Color;
   hemiI: number;

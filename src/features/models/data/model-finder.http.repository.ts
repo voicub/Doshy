@@ -1,0 +1,76 @@
+import { injectable } from 'inversify';
+import {
+  REQUEST_TIMEOUT_MS,
+  TRANSFER_TIMEOUT_MS,
+  within,
+} from '@/core/utils/request-timeout.utils';
+import { ModelFinderError } from '@/features/models/domain/model-finder.errors';
+import type {
+  FinderDownload,
+  FinderQuery,
+  IModelFinderClient,
+} from '@/features/models/domain/model-finder.model';
+import { finderSearchParams } from '@/features/models/domain/model-finder-query.utils';
+import type {
+  ApiError,
+  ImportReport,
+  ModelAttribution,
+  SearchPage,
+} from '@/features/models/domain/model-library.model';
+
+/** Plain-language failure for a response that is not our JSON error (server down, offline). */
+const OFFLINE = new ModelFinderError(
+  'offline',
+  'Could not reach the app server. Check that it is running and that this computer is online.',
+);
+
+async function asError(res: Response): Promise<ModelFinderError> {
+  const body = (await res.json().catch(() => null)) as ApiError | null;
+  const e = body?.error;
+  return e
+    ? new ModelFinderError(e.code, e.message, e.steps)
+    : new ModelFinderError('upstream', 'The model library did not answer. Try again in a minute.');
+}
+
+type DownloadMeta = { attribution: ModelAttribution; report: ImportReport };
+
+function decodeMeta(header: string | null): DownloadMeta {
+  if (!header)
+    throw new ModelFinderError(
+      'upstream',
+      'The download came without its credits, so it was not kept.',
+    );
+  const bytes = Uint8Array.from(atob(header), (c) => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes)) as DownloadMeta;
+}
+
+/** A fetch that turns a network failure into the plain "cannot reach the server" sentence and a refusal into its `ModelFinderError`; an abort passes through. */
+async function call(url: string, init: RequestInit): Promise<Response> {
+  const res = await fetch(url, init).catch((e) => {
+    if (e instanceof Error && e.name === 'AbortError') throw e;
+    throw OFFLINE;
+  });
+  if (!res.ok) throw await asError(res);
+  return res;
+}
+
+/** The home model finder's calls to the model library routes of our own server (/api/models/*), which hold the Sketchfab token. */
+@injectable()
+export class ModelFinderHttpRepository implements IModelFinderClient {
+  async search(query: FinderQuery, signal?: AbortSignal): Promise<SearchPage> {
+    const res = await call(`/api/models/search?${finderSearchParams(query)}`, {
+      signal: within(REQUEST_TIMEOUT_MS, signal),
+    });
+    return (await res.json()) as SearchPage;
+  }
+
+  async download(uid: string, signal?: AbortSignal): Promise<FinderDownload> {
+    const res = await call('/api/models/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid }),
+      signal: within(TRANSFER_TIMEOUT_MS, signal),
+    });
+    return { buf: await res.arrayBuffer(), ...decodeMeta(res.headers.get('x-housey-model')) };
+  }
+}

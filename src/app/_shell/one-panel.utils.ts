@@ -13,6 +13,7 @@ export type PanelKey =
   | 'calendar'
   | 'roomSheet'
   | 'layers'
+  | 'rack'
   | 'left'
   | 'catalog'
   | 'device'
@@ -37,6 +38,7 @@ export const EDGE: Record<PanelKey, Edge> = {
   calendar: 'right',
   roomSheet: 'right',
   layers: 'right',
+  rack: 'right',
   tools: 'sheet',
   scene: 'sheet',
   house: 'right',
@@ -113,6 +115,8 @@ export type OpenState = {
   cal: boolean;
   roomSheet: boolean;
   layers: boolean;
+  /** The Rack panel (src/features/racks): a right-hand panel in the Live view. */
+  rack?: boolean;
   left: boolean;
   catalog: boolean;
   device: boolean;
@@ -138,6 +142,7 @@ export function openPanels(o: OpenState): Set<PanelKey> {
   if (o.cal) open.add('calendar');
   if (o.roomSheet) open.add('roomSheet');
   if (o.layers && o.live) open.add('layers');
+  if (o.rack && o.live) open.add('rack');
   if (o.left) open.add('left');
   if (o.catalog) open.add('catalog');
   if (o.device) open.add('device');

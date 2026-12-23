@@ -181,7 +181,7 @@ export const GROUPS: { id: string; label: string; cats: string[] }[] = [
   {
     id: 'tech',
     label: 'Home tech',
-    cats: ['Appliances', 'Climate', 'Lighting & devices', 'Security', 'Energy'],
+    cats: ['Appliances', 'Climate', 'Lighting & devices', 'Security', 'Energy', 'Rack'],
   },
   { id: 'style', label: 'Decor & stairs', cats: ['Decor', 'Stairs'] },
   { id: 'out', label: 'Garage & outside', cats: ['Garage & EV', 'Outdoor', 'Garden', 'Animals'] },

@@ -1,5 +1,6 @@
 // The words of the twin: what the diff between the plan and Home Assistant can find, and the plan edits that fix each finding. A fix is DATA (a `FixAction`), applied
 // by src/features/twin-sync/domain/twin-fixes.utils.ts to a plan in one pass, so a bulk fix is one undo step. Pure types.
+import type { RackGearPlan } from '@/features/racks/domain/rack-twin-fix.utils';
 import type { KindPick } from './twin-kinds.utils';
 
 export type FindingKind =
@@ -17,7 +18,9 @@ export type FindingKind =
   | 'offline'
   | 'fan-on-light'
   | 'light-on-fan'
-  | 'room-fan-unset';
+  | 'room-fan-unset'
+  | 'rack-unracked'
+  | 'rack-door-open';
 
 /** problem: the twin is wrong now. warning: it will be soon or may be. note: worth a look, nothing is broken. */
 export type Severity = 'problem' | 'warning' | 'note';
@@ -27,6 +30,10 @@ export type Category = 'bindings' | 'coverage' | 'rooms' | 'sensors';
 export type BindingRef =
   | { site: 'item'; id: string; field: 'entity' }
   | { site: 'item'; id: string; field: 'param'; key: string }
+  /** An extra entity of a rack's equipment (`Item.entities`), and a rack's door contacts (`Item.rack`). */
+  | { site: 'item'; id: string; field: 'entities'; entity: string }
+  | { site: 'item'; id: string; field: 'door'; key: 'door' | 'rearDoor' }
+  | { site: 'item'; id: string; field: 'light' }
   | { site: 'opening'; id: string; field: 'entity' }
   | { site: 'room'; id: string; field: 'tempEntity' | 'humidityEntity' }
   | {
@@ -56,6 +63,8 @@ export type FixAction =
   | { type: 'move-item'; itemId: string; roomId: string }
   /** Draw the piece as another catalog kind: the entity, spot, turn and level stay, the size is the new kind's. */
   | { type: 'set-kind'; itemId: string; kind: string }
+  /** Mount a device in the roomiest rack that has room (the rack is chosen when the fix is applied). Skipped when the plan already links its entities. */
+  | { type: 'rack-add'; gear: RackGearPlan }
   | { type: 'ignore'; ids: string[]; reason?: string }
   | { type: 'snooze'; ids: string[]; days: number };
 
@@ -84,6 +93,8 @@ export type Finding = {
   roomName?: string;
   itemId?: string;
   areaId?: string;
+  /** The finding is about this rack: the card offers `Open rack`. */
+  rackId?: string;
   /** Another panel owns this check (the maintenance board keeps batteries and offline devices): the finding says so and links there. */
   owner?: 'maintenance';
   fixes: Fix[];

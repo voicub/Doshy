@@ -77,7 +77,7 @@ function shapesOf(plan: Plan): { under: Shape[]; walls: Shape[]; pieces: Shape[]
   const pieces: Shape[] = [];
   for (const i of plan.items) {
     if (pieces.length >= MAX_PIECES) break;
-    if (here(i) && finite(i.x, i.y, i.w, i.d))
+    if (!i.mount && here(i) && finite(i.x, i.y, i.w, i.d))
       pieces.push({ pts: turned(i.x, i.y, i.w, i.d, i.rot), fill: COLORS.item, opacity: 0.85 });
   }
   return { under, walls, pieces };

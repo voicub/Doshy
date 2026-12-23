@@ -11,6 +11,7 @@ import '@/features/calendar/application/calendar-tool.registry';
 import '@/features/alerts/application/inbox-tool.registry';
 import '@/features/scenes/application/scenes-tool.registry';
 import '@/features/devices/application/devices-tool.registry';
+import '@/features/racks/application/racks-tool.registry';
 import '@/features/routines/application/routines-tool.registry';
 import '@/features/advisor/application/advisor-tool.registry';
 import '@/features/anomaly/application/health-tool.registry';

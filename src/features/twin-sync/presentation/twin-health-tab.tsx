@@ -46,9 +46,16 @@ type Props = {
   onShow: (f: Finding) => void;
   onOpenMaintenance: () => void;
   onOpenHealth: () => void;
+  onOpenRack?: (rackId: string) => void;
 };
 
-export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpenHealth }: Props) {
+export default function TwinHealthTab({
+  onFix,
+  onShow,
+  onOpenMaintenance,
+  onOpenHealth,
+  onOpenRack,
+}: Props) {
   const { report, status, error, load, recompute } = useTwin();
   const [showQuiet, setShowQuiet] = useState(false);
   const restore = useTwin((s) => s.restore);
@@ -164,6 +171,7 @@ export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpen
                   onFix={onFix}
                   onShow={onShow}
                   onOpenMaintenance={onOpenMaintenance}
+                  onOpenRack={onOpenRack}
                   onRestore={restore}
                 />
               ))}
@@ -186,6 +194,7 @@ export default function TwinHealthTab({ onFix, onShow, onOpenMaintenance, onOpen
                   onFix={onFix}
                   onShow={onShow}
                   onOpenMaintenance={onOpenMaintenance}
+                  onOpenRack={onOpenRack}
                   onRestore={restore}
                 />
               ))}

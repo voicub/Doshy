@@ -45,7 +45,7 @@ export async function bundle(only) {
     bundle: true,
     write: false,
     format: 'esm',
-    target: 'es2022',
+    target: 'safari16', // iOS 16 and the Home Assistant app on it: esbuild lowers what Safari 16 lacks (class static blocks and the like); the Safari baseline is in docs/lovelace-cards.md
     minify: true,
     legalComments: 'none',
     tsconfig: resolve(root, 'tsconfig.json'),

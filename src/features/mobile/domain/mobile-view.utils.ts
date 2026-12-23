@@ -65,6 +65,9 @@ const itemOf = (i: unknown): Item | null =>
         h: 0,
         entity: str(i.entity),
         level: str(i.level),
+        ...(isObj(i.mount)
+          ? { mount: { rack: String(i.mount.rack ?? ''), u: num(i.mount.u) } }
+          : {}),
       }
     : null;
 const ptOf = (p: unknown): Pt | null =>

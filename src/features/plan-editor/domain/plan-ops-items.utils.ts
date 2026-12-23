@@ -2,6 +2,7 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { swings } from '@/features/plans/domain/openings.utils';
 import { classify, clearWalls, doorSwing, settleItem, swingHitsFootprint } from './placement.utils';
 import type { Item, Opening, Plan, Wall } from '@/features/plans/domain/plan.model';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 
 /**
  * Apply typed values to an item without ever leaving it inside a wall. A typed X/Y moves the item from where it
@@ -33,7 +34,12 @@ export function doorSwingBlockers(plan: Plan, o: Opening): Item[] {
   const sw = doorSwing(o, wall);
   return plan.items.filter((i) => {
     const def = CATALOG[i.kind];
-    if (!def || def.stair === 'step' || classify({ wall: def.wall, h: i.h }, i.kind) !== 'floor')
+    if (
+      isMounted(i) ||
+      !def ||
+      def.stair === 'step' ||
+      classify({ wall: def.wall, h: i.h }, i.kind) !== 'floor'
+    )
       return false; // entry steps sit outside the door: its leaf swings over them
     const base = i.elev ?? 0;
     if (base >= o.sill + o.height || base + i.h <= o.sill) return false; // passes above or below the leaf

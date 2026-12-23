@@ -28,6 +28,7 @@ import { Grade, type GradeEffectImpl } from './grade-effect.utils';
 import Godrays from '@/features/daylight/presentation/godrays';
 import { probe } from './dev-probe.utils';
 import { useWalkActive } from '@/features/walkthrough/application/walk.store';
+import { WALK_FX } from '@/features/walkthrough/domain/walk-light.utils';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 
 const LITE_MSAA = 4; // samples of the Light picture: smooth edges without a separate anti-aliasing pass (cheap on tiled mobile GPUs)
@@ -45,6 +46,7 @@ const DOF_EASE = 3.4;
 const GRAIN = { normal: 0.07, cinema: 0.1 }; // overlay opacity
 const VIGNETTE = { normal: 0.6, cinema: 0.75 };
 const CA_OFFSET: Vector2Tuple = [0.0007, 0.0009];
+const NO_CA: Vector2Tuple = [0, 0];
 // Ambient occlusion reach. original: the look the scene always had (also the Light and Balanced tiers); tuned: wider and a touch stronger, for the tiers that can afford more samples.
 const AO = {
   original: { aoRadius: 0.8, distanceFalloff: 1.2, intensity: 2.4 },
@@ -105,7 +107,7 @@ export default function PostFx({ sun }: { sun: DirectionalLight | null }) {
       {film && (
         <N8AO
           key={`${k.aoQuality}-${k.aoHalfRes}`}
-          {...(k.ao ? AO.tuned : AO.original)}
+          {...(walking ? WALK_FX.ao : k.ao ? AO.tuned : AO.original)}
           quality={k.aoQuality}
           halfRes={k.aoHalfRes}
           color="black"
@@ -132,15 +134,25 @@ export default function PostFx({ sun }: { sun: DirectionalLight | null }) {
           levels={8}
         />
       )}
-      {film && <ChromaticAberration offset={CA_OFFSET} radialModulation modulationOffset={0.25} />}
+      {film && (
+        <ChromaticAberration
+          offset={walking ? NO_CA : CA_OFFSET}
+          radialModulation
+          modulationOffset={0.25}
+        />
+      )}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Grade ref={grade} />
-      <Vignette eskil={false} offset={0.25} darkness={cinema ? VIGNETTE.cinema : VIGNETTE.normal} />
+      <Vignette
+        eskil={false}
+        offset={0.25}
+        darkness={walking ? WALK_FX.vignette : cinema ? VIGNETTE.cinema : VIGNETTE.normal}
+      />
       {film && <SMAA key={k.smaa} preset={SMAA_PRESET[k.smaa]} />}
       {film && (
         <Noise
           blendFunction={BlendFunction.OVERLAY}
-          opacity={cinema ? GRAIN.cinema : GRAIN.normal}
+          opacity={walking ? WALK_FX.grain : cinema ? GRAIN.cinema : GRAIN.normal}
         />
       )}
     </EffectComposer>

@@ -2,6 +2,7 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { WALL_T } from '@/features/plans/domain/geometry.utils';
 import { firstLevelId, levelIdOf, onLevel } from '@/features/plans/domain/levels.utils';
 import type { Item, Plan, Wall } from '@/features/plans/domain/plan.model';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 
 type V = { x: number; y: number };
 export type Footprint = { x: number; y: number; w: number; d: number; rot: number };
@@ -345,7 +346,7 @@ export function obstacleWalls(
 ): Wall[] {
   const out: Wall[] = [];
   for (const it of items) {
-    if (it.id === exceptId || !defs[it.kind]?.solid) continue;
+    if (it.id === exceptId || isMounted(it) || !defs[it.kind]?.solid) continue; // rack equipment is inside its rack's own solid footprint
     const along = it.w >= it.d;
     const long = along ? it.w : it.d;
     const thickness = along ? it.d : it.w;

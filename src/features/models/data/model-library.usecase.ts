@@ -12,6 +12,7 @@ import type {
   ImportOk,
   SearchHit,
   SearchPage,
+  SearchParams,
 } from '@/features/models/domain/model-library.model';
 import type { IModelLibraryUseCase } from '@/features/models/domain/model-library.usecase.interface';
 import { isUid } from '@/features/models/domain/model-license.utils';
@@ -55,11 +56,7 @@ export class ModelLibraryUseCase implements IModelLibraryUseCase {
     return { tokenConfigured: this.sketchfab.hasToken() };
   }
 
-  async search(query: {
-    q: string;
-    cursor?: string;
-    heavy?: boolean;
-  }): Promise<SearchPage | Failure> {
+  async search(query: SearchParams): Promise<SearchPage | Failure> {
     if (!this.takeSearch()) return fail('rate_limited', 'Too many searches. Try again in a minute.');
     return this.sketchfab.search(query);
   }

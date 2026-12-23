@@ -14,6 +14,7 @@ import { useUpdateNotice } from '@/features/offline/presentation/use-update-noti
 import { useStore } from '@/features/plans/application/plans.store';
 import { usePlanNotices } from '@/features/plans/presentation/use-plan-notices';
 import { useSyncNotices } from '@/features/plans/presentation/use-sync-notices';
+import { useRackDoorNotice } from '@/features/racks/presentation/use-rack-door-notice';
 import { useSceneNotice } from '@/features/scenes/presentation/use-scene-notice';
 import { useTwinNotice } from '@/features/twin-sync/presentation/use-twin-notice';
 import { useFirstRunNotice } from './use-first-run-notice';
@@ -38,12 +39,25 @@ export function useTrayNotices(
   const health = useHealthNotice();
   const twin = useTwinNotice();
   const advisor = useAdvisorNotice();
+  const rackDoor = useRackDoorNotice();
   const firstRun = useFirstRunNotice(openTool, () => openSettings('appearance'));
   const reached = useStore(anyState);
   return useMemo(() => {
     // before Home Assistant was ever reached the first step of the checklist says why: the connection notice would only repeat it
     const link = firstRun !== null && !reached ? null : connection;
-    const single = [link, toggle, scene, inbox, graphics, update, health, twin, advisor, firstRun];
+    const single = [
+      link,
+      toggle,
+      scene,
+      inbox,
+      graphics,
+      update,
+      health,
+      twin,
+      advisor,
+      rackDoor,
+      firstRun,
+    ];
     return [...alerts, ...plan, ...sync, ...single.filter((n): n is TrayNotice => n !== null)];
   }, [
     alerts,
@@ -59,6 +73,7 @@ export function useTrayNotices(
     twin,
     advisor,
     firstRun,
+    rackDoor,
     reached,
   ]);
 }

@@ -1,3 +1,5 @@
+import type { HomeFilterId, LicenseChoice } from './model-finder.model';
+
 export type LicenseSlug = 'cc0' | 'by' | 'by-sa';
 
 export type SearchHit = {
@@ -16,6 +18,8 @@ export type SearchHit = {
   published: string;
   textures: number | null;
   textureMax: number | null;
+  /** Quality score 0 to 100, set by the finder search (`scope=home`) only. */
+  score?: number;
 };
 
 export type SearchPage = { hits: SearchHit[]; next: string | null; canDownload: boolean };
@@ -57,7 +61,18 @@ export type ApiError = { error: { code: ErrorCode; message: string; steps?: stri
 /** A refusal with the HTTP status the route replies it with. */
 export type Failure = ApiError & { status: number };
 
-export type SearchParams = { q: string; cursor?: string; heavy?: boolean; anyCategory?: boolean };
+export type SearchParams = {
+  q: string;
+  cursor?: string;
+  heavy?: boolean;
+  anyCategory?: boolean;
+  /** `home` is the furniture and architecture finder; absent or `cars` is the car search. The fields below apply to `home` only. */
+  scope?: 'cars' | 'home';
+  filter?: HomeFilterId;
+  license?: LicenseChoice;
+  maxTriangles?: number;
+  pbr?: boolean;
+};
 
 /** A downloaded, validated and cleaned model, with its attribution (`header` is the same as base64 JSON, for the `x-housey-model` header). */
 export type ImportOk = {

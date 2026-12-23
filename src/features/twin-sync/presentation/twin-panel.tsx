@@ -18,9 +18,16 @@ type Props = {
   onShow: (f: Finding) => void;
   onOpenMaintenance: () => void;
   onOpenHealth: () => void;
+  onOpenRack?: (rackId: string) => void;
 };
 
-export default function TwinPanel({ onClose, onShow, onOpenMaintenance, onOpenHealth }: Props) {
+export default function TwinPanel({
+  onClose,
+  onShow,
+  onOpenMaintenance,
+  onOpenHealth,
+  onOpenRack,
+}: Props) {
   const tab = useTwinUi((s) => s.tab);
   const score = useTwin((s) => s.report?.health.score ?? null);
   const apply = useTwin((s) => s.apply);
@@ -60,6 +67,7 @@ export default function TwinPanel({ onClose, onShow, onOpenMaintenance, onOpenHe
             onShow={onShow}
             onOpenMaintenance={onOpenMaintenance}
             onOpenHealth={onOpenHealth}
+            onOpenRack={onOpenRack}
           />
         ) : (
           <TwinSyncTab />

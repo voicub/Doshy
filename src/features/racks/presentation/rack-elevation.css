@@ -1,0 +1,215 @@
+/* The rack elevation (rack-elevation.tsx): an SVG drawn to scale. Tokens only, so every theme recolours it. */
+.rk-el {
+  display: flex;
+  justify-content: center;
+}
+.rk-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y; /* the list scrolls under a finger; the grip of the selected piece takes the drag */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rk-svg[data-dragging] {
+  cursor: grabbing;
+}
+
+/* frame and ruler */
+.rk-post {
+  fill: var(--panel-2);
+  stroke: var(--border-strong);
+}
+.rk-rail {
+  fill: var(--sunken);
+}
+.rk-row {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+}
+.rk-num {
+  fill: var(--text-dim);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* a piece of equipment */
+.rk-dev {
+  cursor: pointer;
+  outline: none;
+}
+.rk-dev-body {
+  fill: var(--bg-elev);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.rk-dev-edge {
+  fill: var(--text-dim);
+}
+.rk-dev-icon {
+  fill: var(--text-2);
+}
+.rk-dev-name {
+  fill: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .rk-dev:hover .rk-dev-body {
+    stroke: var(--accent);
+  }
+}
+.rk-dev[data-sel] .rk-dev-body {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.rk-dev[data-sel] .rk-dev-edge {
+  fill: var(--accent);
+}
+.rk-dev:focus-visible .rk-dev-body {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+}
+.rk-dev[data-drag] {
+  opacity: 0.88;
+  cursor: grabbing;
+  pointer-events: none;
+}
+.rk-dev[data-drag] .rk-dev-body {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* status LED: shape as well as colour (a dot, hollow when off, dashed when unknown, a triangle when it needs attention) */
+.rk-led {
+  stroke-width: 1.5;
+}
+.rack-led-on {
+  fill: var(--ok);
+  stroke: var(--ok);
+}
+.rack-led-off {
+  fill: none;
+  stroke: var(--text-dim);
+}
+.rack-led-problem {
+  fill: var(--warn);
+  stroke: var(--warn);
+  stroke-linejoin: round;
+}
+.rack-led-unknown {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-dasharray: 2 2;
+}
+
+/* the mini readout chips */
+.rk-chip {
+  fill: var(--text-2);
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.rk-chip.is-ok {
+  fill: var(--ok-text);
+}
+.rk-chip.is-warn {
+  fill: var(--warn-text);
+}
+.rk-chip.is-bad {
+  fill: var(--bad-text);
+}
+.rk-chip.is-idle {
+  fill: var(--text-dim);
+}
+
+/* the grip a finger drags by */
+.rk-grip {
+  cursor: grab;
+  touch-action: none;
+}
+.rk-grip rect {
+  fill: rgb(var(--accent-rgb) / 0.12);
+  touch-action: none;
+}
+.rk-grip path {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* a free run of rows */
+.rk-gap {
+  cursor: pointer;
+  outline: none;
+}
+.rk-gap[aria-disabled='true'] {
+  cursor: default;
+}
+.rk-gap-box {
+  fill: none;
+  stroke: var(--text-dim);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.rk-plus {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.rk-gap-text {
+  fill: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+}
+@media (hover: hover) {
+  .rk-gap:not([aria-disabled='true']):hover .rk-gap-box {
+    stroke: var(--accent);
+  }
+}
+.rk-gap:focus-visible .rk-gap-box {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+/* vertical 0U strips beside the rails */
+.rk-strip {
+  cursor: pointer;
+  outline: none;
+}
+.rk-strip-body {
+  fill: var(--bg-elev);
+  stroke: var(--border-strong);
+}
+.rk-strip[data-sel] .rk-strip-body {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.rk-strip:focus-visible .rk-strip-body {
+  stroke: var(--focus);
+  stroke-width: 2.5;
+}
+.rk-strip-icon {
+  fill: var(--text-2);
+}
+
+/* where a dragged piece would land */
+.rk-drop {
+  pointer-events: none;
+  stroke-width: 2;
+}
+.rk-drop.is-ok {
+  fill: rgb(var(--ok-rgb) / 0.18);
+  stroke: var(--ok);
+}
+.rk-drop.is-bad {
+  fill: rgb(var(--bad-rgb) / 0.18);
+  stroke: var(--bad);
+  stroke-dasharray: 5 3;
+}

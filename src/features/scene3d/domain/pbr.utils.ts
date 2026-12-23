@@ -28,6 +28,8 @@ type PbrOpts = TileOpts;
 const SLICE_MS = 6; // work per timer tick
 const TICK_MS = 10; // pause between ticks: the frame in between draws normally
 const ANISOTROPY = 8;
+/** Tiles bigger than 256 px are the tiers that can pay for a sharper floor at a grazing angle (a plank floor seen from eye height): the driver caps it at what the graphics chip supports. */
+const ANISOTROPY_SHARP = 16;
 
 type Entry = {
   key: string;
@@ -64,6 +66,7 @@ const placeholder = (rgb: [number, number, number]): Texture => {
 /** Swap a texture's pixels for the finished tile (a new size needs the GPU texture re-created). */
 function fill(t: Texture, data: Uint8Array, size: number) {
   t.image = { data, width: size, height: size };
+  t.anisotropy = size > 256 ? ANISOTROPY_SHARP : ANISOTROPY;
   t.dispose();
   t.needsUpdate = true;
 }

@@ -5,6 +5,8 @@ import { clamp } from '@/core/utils/math-util.utils';
 /** Walking pace (m/s): a relaxed adult indoors. Shift (or the joystick pushed to its rim) doubles it. */
 export const WALK_SPEED = 1.4;
 export const SPRINT_FACTOR = 2;
+/** The share of the walking pace kept while crouched (stance 1): running is not possible down there, so a crouched Shift is the same slow walk. */
+export const CROUCH_SPEED = 0.5;
 /** How quickly velocity follows what is asked for (1/s): full speed in about a third of a second, no snap. */
 const ACCEL = 9;
 
@@ -28,11 +30,15 @@ export type Look = { yaw: number; pitch: number };
 
 export const headingOf = (yaw: number): Vec => ({ x: Math.sin(yaw), y: -Math.cos(yaw) });
 
-/** The velocity (m/s, plan axes) an intent asks for when facing `yaw`. Diagonals are not faster than straight ahead. */
-export function wishVelocity(i: Intent, yaw: number): Vec {
+/**
+ * The velocity (m/s, plan axes) an intent asks for when facing `yaw`. Diagonals are not faster than straight ahead. `stance` (0 standing .. 1 crouched) slows the pace to CROUCH_SPEED
+ * and takes the run away, smoothly, so crouching in mid-stride does not snap the speed.
+ */
+export function wishVelocity(i: Intent, yaw: number, stance = 0): Vec {
   const m = Math.hypot(i.forward, i.strafe);
   const [f, s] = m > 1 ? [i.forward / m, i.strafe / m] : [i.forward, i.strafe];
-  const speed = WALK_SPEED * (i.sprint ? SPRINT_FACTOR : 1);
+  const run = i.sprint ? 1 + (SPRINT_FACTOR - 1) * (1 - stance) : 1;
+  const speed = WALK_SPEED * run * (1 - (1 - CROUCH_SPEED) * stance);
   const ahead = headingOf(yaw);
   return {
     x: (ahead.x * f + Math.cos(yaw) * s) * speed,

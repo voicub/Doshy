@@ -168,6 +168,7 @@ export function takenBoxes(plan: Plan, room: Room, spot: Spot): Box[] {
   return plan.items
     .filter(
       (i) =>
+        !i.mount &&
         levelIdOf(plan, i) === level &&
         i.x >= room.x &&
         i.x <= room.x + room.w &&

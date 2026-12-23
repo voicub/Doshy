@@ -129,6 +129,20 @@ html[data-walk] .stage canvas {
 .walk-set input[type='checkbox'] {
   accent-color: var(--accent);
 }
+.walk-light {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.walk-light > span {
+  flex: 1 0 100%;
+}
+.walk-light .walk-chip[aria-checked='true'] {
+  border-color: var(--accent);
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--accent);
+}
 .walk-check {
   grid-auto-flow: column;
   justify-content: start;
@@ -252,8 +266,9 @@ html[data-walk] .stage canvas {
 html[data-coarse='1'] .walk-stick {
   display: block;
 }
-/* the jump button: opposite the stick, 72 px (never under 44) */
-.walk-jump {
+/* the jump and crouch buttons: opposite the stick, jump 72 px and crouch 56 px beside it (never under 44) */
+.walk-jump,
+.walk-crouch {
   display: none;
   position: absolute;
   right: calc(22px + env(safe-area-inset-right, 0px));
@@ -274,16 +289,25 @@ html[data-coarse='1'] .walk-stick {
   user-select: none;
   -webkit-user-select: none;
 }
-.walk-jump:active {
+.walk-jump:active,
+.walk-crouch:active,
+.walk-crouch[aria-pressed='true'] {
   border-color: var(--accent);
   background: rgb(var(--accent-rgb) / 0.3);
   color: var(--accent);
 }
-.walk-jump:focus-visible {
+.walk-jump:focus-visible,
+.walk-crouch:focus-visible {
   outline: var(--focus-w) solid var(--focus);
   outline-offset: 2px;
 }
-html[data-coarse='1'] .walk-jump {
+.walk-crouch {
+  width: 56px;
+  height: 56px;
+  right: calc(22px + 72px + 12px + env(safe-area-inset-right, 0px));
+}
+html[data-coarse='1'] .walk-jump,
+html[data-coarse='1'] .walk-crouch {
   display: block;
 }
 html[data-coarse='1'] .walk-reticle,
@@ -405,6 +429,12 @@ html[data-vp='tiny'] .walk-jump {
   width: 64px;
   height: 64px;
   right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+html[data-vp='tiny'] .walk-crouch {
+  width: 48px;
+  height: 48px;
+  right: calc(14px + 64px + 10px + env(safe-area-inset-right, 0px));
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 }
 html[data-vp='tiny'] .walk-help table {

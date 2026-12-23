@@ -84,7 +84,9 @@ import {
   ScenePopover,
   ToolsSheet,
 } from './lazy-panels';
-import { LayersSheet, Timeline } from './lazy-panels';
+import { LayersSheet, RackDeleteDialog, RackPanel, Timeline } from './lazy-panels';
+import { useRackDelete } from '@/features/racks/application/rack-delete.store';
+import { useRackUi } from '@/features/racks/application/rack-ui.store';
 import { AskAssist } from './ask-assist';
 import { COMMAND_PROVIDERS } from './command-providers.registry';
 import { AutomationHost } from '@/features/automations/presentation/automation-host';
@@ -149,6 +151,8 @@ export default function Dashboard() {
   const cal = useCalendar((s) => s.open);
   const replayOpen = useReplay((s) => s.open); // the history time bar (lazy: only mounted while open)
   const layersOpen = useLayersUi((s) => s.open); // the Layers sheet: overlay, time, events (lazy: only mounted while open)
+  const rackOpen = useRackUi((s) => s.open !== null); // the Rack panel (lazy: nothing of it loads until a rack is opened)
+  const rackDeleting = useRackDelete((s) => s.id !== null); // the question asked before a rack that holds equipment is deleted
   const people = usePeopleUi((s) => s.open); // the People sheet is a modal: it does not take a panel slot
   const whoIsWhere = useOccupancyUi((s) => s.open); // so is the Who is where sheet
   const healthOpen = useHealthUi((s) => s.open); // and the Health sheet (lazy: nothing runs while it is closed)
@@ -205,6 +209,7 @@ export default function Dashboard() {
     cal,
     roomSheet,
     layers: layersOpen,
+    rack: rackOpen,
     left: !!left,
     catalog,
     device: !!device,
@@ -232,6 +237,7 @@ export default function Dashboard() {
     camera: cards.closeCamera,
     curtain: cards.closeCurtain,
     layers: () => useLayersUi.getState().close(),
+    rack: () => useRackUi.getState().closeRack(),
     history: () => useReplay.getState().close(),
     sky: () => useSkyChartUi.getState().close(),
     map: () => useMapUi.getState().close(),
@@ -253,7 +259,15 @@ export default function Dashboard() {
   const entities = useStore(entityCount);
   const washDevice = useStore((s) => !!device && !!washdataOf(s.states, device.entity));
   const status: HaStatus = haError ? 'offline' : entities === 0 ? 'loading' : 'online';
-  const rightEdgeFree = !stats && !energy && !inbox && !roomSheet && !media && !cal && !layersOpen;
+  const rightEdgeFree =
+    !stats &&
+    !energy &&
+    !inbox &&
+    !roomSheet &&
+    !media &&
+    !cal &&
+    !layersOpen &&
+    !(rackOpen && live);
   const rightPanel = !rightEdgeFree || isolated; // a panel owns the right edge: the centred stacks keep clear of it (src/app/layers.css)
   const shell = toolShellOf({
     lp,
@@ -319,6 +333,7 @@ export default function Dashboard() {
           <ThermalHost />
           {stats && live && <StatsPanel onClose={() => setStats(false)} />}
           {layersOpen && live && <LayersSheet />}
+          {rackOpen && live && <RackPanel />}
           {energy && live && <EnergyPanel onClose={() => useEnergyUi.getState().set(false)} />}
           {inbox && <InboxPanel />}
           {cal && <CalendarPanel />}
@@ -422,6 +437,7 @@ export default function Dashboard() {
       <MaintenanceDriver />
       <HomeHealthDriver />
       <TwinDriver />
+      {rackDeleting && <RackDeleteDialog />}
       <AdvisorDriver />
       {help && <ShortcutsOverlay onClose={() => setHelp(false)} />}
     </div>

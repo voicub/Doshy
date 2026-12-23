@@ -1,12 +1,15 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
+  HEAD,
   WALK_RADIUS,
   blocksWalker,
   buildWalkWorld,
+  ceilingRoom,
   floorAt,
   isFree,
   nearestFree,
+  overheadRoom,
   solidSpans,
   standAt,
   stepWalker,
@@ -369,4 +372,29 @@ test('the nearest free spot is outside a piece of furniture', () => {
   const spot = nearestFree(w, 'L0', 3, 3);
   assert.ok(spot && isFree(w, 'L0', spot.x, spot.y));
   assert.ok(Math.hypot(spot.x - 3, spot.y - 3) < 1.5);
+});
+
+test('a piece hung lower than the head only stops a walker whose head reaches it', () => {
+  const w = buildWalkWorld(plan({ items: [item('p', 'dc_ceiling_pendant_cluster', 5, 5)] })); // its lowest part hangs at 1.36 m
+  const from = at(w, 3, 5);
+  const standing = stepWalker(w, from, 4, 0, from.h, HEAD);
+  const crouched = stepWalker(w, from, 4, 0, from.h, 1.13);
+  assert.ok(standing.x < 5, `a standing head is stopped: ${standing.x}`);
+  assert.ok(crouched.x > 6.9, `a crouched head goes under: ${crouched.x}`);
+  assert.equal(stepWalker(w, from, 4, 0).x, standing.x, 'the default head is a standing one');
+});
+
+test('the room over a walker is the ceiling and the lowest piece hung over their body', () => {
+  const w = buildWalkWorld(plan({ items: [item('p', 'dc_ceiling_pendant_cluster', 5, 5)] }));
+  near(ceilingRoom(w, at(w, 2, 2)), 2.4 - 0, 0.25); // a default storey: 2.4 m of wall
+  assert.equal(overheadRoom(w, at(w, 2, 2)), Infinity);
+  near(overheadRoom(w, at(w, 5, 5)), 1.36, 0.02);
+  near(overheadRoom(w, at(w, 5.4, 5)), 1.36, 0.02); // the body is a circle: its rim is under the piece
+  assert.equal(overheadRoom(w, at(w, 5 + 0.3 + WALK_RADIUS + 0.1, 5)), Infinity);
+  assert.equal(
+    ceilingRoom(w, { ...at(w, 5, 5), ramp: 'up' }),
+    Infinity,
+    'no ceiling over a flight',
+  );
+  assert.equal(overheadRoom(w, { ...at(w, 5, 5), ramp: 'up' }), Infinity);
 });

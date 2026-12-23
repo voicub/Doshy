@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EYE_DEFAULT, EYE_MAX, EYE_MIN } from '@/features/walkthrough/domain/walk-move.utils';
 
-type Settings = { eye?: unknown; bob?: unknown; map?: unknown; helpSeen?: unknown };
+type Settings = {
+  eye?: unknown;
+  bob?: unknown;
+  lighting?: unknown;
+  map?: unknown;
+  helpSeen?: unknown;
+};
 
 /** The database backed storage replaced by a map, with the same `bind` the real one has. */
 function stubStorage(initial: Record<string, string> = {}) {
@@ -62,6 +68,8 @@ describe('the walk store', () => {
       locked: false,
       eye: EYE_DEFAULT,
       bob: true,
+      lighting: 'cozy',
+      crouched: false,
       map: true,
       helpSeen: false,
     });
@@ -181,6 +189,17 @@ describe('the walk store', () => {
 
       expect(useWalk.getState()).toMatchObject({ phase: 'off', aim: null, locked: false });
     });
+
+    it('a walk ends standing: the crouched flag goes with it', async () => {
+      const { useWalk } = await load();
+      useWalk.getState().begin();
+      useWalk.getState().setCrouched(true);
+      useWalk.getState().leave();
+
+      useWalk.getState().finished();
+
+      expect(useWalk.getState().crouched).toBe(false);
+    });
   });
 
   describe('what the walker reports', () => {
@@ -203,6 +222,18 @@ describe('the walk store', () => {
       const aim = { name: 'Lamp', state: 'on', action: 'switch' as const };
       useWalk.getState().setAim(aim);
       useWalk.getState().setAim({ ...aim });
+
+      expect(seen).toHaveBeenCalledTimes(2);
+    });
+
+    it('the crouched flag is published only when it changes', async () => {
+      const { useWalk } = await load();
+      const seen = vi.fn();
+      useWalk.subscribe(seen);
+
+      useWalk.getState().setCrouched(true);
+      useWalk.getState().setCrouched(true);
+      useWalk.getState().setCrouched(false);
 
       expect(seen).toHaveBeenCalledTimes(2);
     });
@@ -230,10 +261,12 @@ describe('the walk store', () => {
       expect(useWalk.getState().eye).toBe(EYE_MIN);
     });
 
-    it('saves the four settings and nothing about a walk in progress', async () => {
+    it('saves the five settings and nothing about a walk in progress', async () => {
       const { useWalk, data } = await load();
       useWalk.getState().begin('hall');
       useWalk.getState().setBob(false);
+      useWalk.getState().setLighting('bright');
+      useWalk.getState().setCrouched(true);
       useWalk.getState().setMap(false);
       useWalk.getState().dismissHelp();
       useWalk.getState().setEye(1.7);
@@ -242,15 +275,28 @@ describe('the walk store', () => {
         state: Record<string, unknown>;
       };
 
-      expect(saved.state).toEqual({ eye: 1.7, bob: false, map: false, helpSeen: true });
+      expect(saved.state).toEqual({
+        eye: 1.7,
+        bob: false,
+        lighting: 'bright',
+        map: false,
+        helpSeen: true,
+      });
     });
 
     it('reads them back', async () => {
-      const { useWalk } = await load({ eye: 1.75, bob: false, map: false, helpSeen: true });
+      const { useWalk } = await load({
+        eye: 1.75,
+        bob: false,
+        lighting: 'natural',
+        map: false,
+        helpSeen: true,
+      });
 
       expect(useWalk.getState()).toMatchObject({
         eye: 1.75,
         bob: false,
+        lighting: 'natural',
         map: false,
         helpSeen: true,
         phase: 'off',
@@ -258,11 +304,18 @@ describe('the walk store', () => {
     });
 
     it('takes each field of an outside blob on its own: junk falls back to the defaults', async () => {
-      const { useWalk } = await load({ eye: 'tall', bob: 'yes', map: 3, helpSeen: 'true' });
+      const { useWalk } = await load({
+        eye: 'tall',
+        bob: 'yes',
+        lighting: 'disco',
+        map: 3,
+        helpSeen: 'true',
+      });
 
       expect(useWalk.getState()).toMatchObject({
         eye: EYE_DEFAULT,
         bob: true,
+        lighting: 'cozy',
         map: true,
         helpSeen: false,
       });

@@ -1,0 +1,40 @@
+import {
+  BatteryChargingIcon,
+  CpuIcon,
+  CubeIcon,
+  DatabaseIcon,
+  FanIcon,
+  GlobeIcon,
+  HardDrivesIcon,
+  KeyboardIcon,
+  LightningIcon,
+  NetworkIcon,
+  PathIcon,
+  PlugIcon,
+  PlugsIcon,
+  RowsIcon,
+  SquareIcon,
+  WifiHighIcon,
+  type Icon,
+} from '@phosphor-icons/react';
+import type { GearRole } from '@/features/racks/domain/rack.model';
+
+/** One icon per kind of equipment, in the panel's elevation, the picker and the search results. */
+export const ROLE_ICON: Record<GearRole, Icon> = {
+  server: HardDrivesIcon,
+  router: GlobeIcon,
+  switch: NetworkIcon,
+  patch: PlugsIcon,
+  cable: PathIcon,
+  blank: SquareIcon,
+  shelf: RowsIcon,
+  ups: BatteryChargingIcon,
+  pdu: PlugIcon,
+  nas: DatabaseIcon,
+  kvm: KeyboardIcon,
+  fan: FanIcon,
+  fiber: LightningIcon,
+  pi: CpuIcon,
+  ap: WifiHighIcon,
+  unknown: CubeIcon,
+};

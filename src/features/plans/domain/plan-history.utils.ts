@@ -1,4 +1,5 @@
 import type { Plan, Sel } from './plan.model';
+import { syncMounts } from '@/features/racks/domain/rack-layout.utils';
 import { withAutoVoids } from './voids.utils';
 
 /** Most undo steps kept. */
@@ -23,7 +24,7 @@ const cap = (plans: Plan[]) => plans.slice(-HISTORY_LIMIT);
  * inside a gesture the step was already taken by `beginEdit`, so only the plan changes. An identical plan is a no-op.
  */
 export function commitPlan(s: HistoryState, edited: Plan): Partial<HistoryState> {
-  const plan = withAutoVoids(edited); // every edit goes through here, so stair holes can never lag behind their stairs (and share the stair's undo step)
+  const plan = syncMounts(withAutoVoids(edited)); // every edit goes through here, so stair holes can never lag behind their stairs (and share the stair's undo step), nor a rack's equipment behind its rack
   if (plan === s.plan) return {};
   if (s.gesture) return s.future.length ? { plan, future: [] } : { plan };
   return { plan, past: cap([...s.past, s.plan]), future: [] };

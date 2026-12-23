@@ -14,6 +14,8 @@ import { HOME_KITCHEN } from './catalog-home-kitchen.utils';
 import { HOME_LIVING } from './catalog-home-living.utils';
 import { HOME_OFFICE } from './catalog-home-office.utils';
 import { STANDING_DESKS } from './catalog-standing-desks.utils';
+import { RACKS } from './catalog-racks.utils';
+import { RACK_GEAR } from './catalog-rack-gear.utils';
 import { KITCHEN_SINKS, KITCHEN_TAPS } from './catalog-kitchen-sinks.utils';
 import { KITCHEN_HOBS } from './catalog-kitchen-hobs.utils';
 import { KITCHEN_OVENS } from './catalog-kitchen-ovens.utils';
@@ -29,6 +31,7 @@ import { STAIRS } from './catalog-stairs.utils';
 import { VEGETATION, vegPart } from './catalog-vegetation.utils';
 import { UTILITIES } from './catalog-utilities.utils';
 import { ITEMS } from './catalog-items.utils';
+import type { GearSpec, RackSpec } from '@/features/racks/domain/rack.model';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import type { CritterSpec } from '@/features/ambient/domain/critters.utils';
 import type { Species } from '@/features/vegetation/domain/vegetation.utils';
@@ -50,6 +53,7 @@ export const CATEGORIES = [
   'Stairs',
   'Garage & EV',
   'Energy',
+  'Rack',
   'Security',
   'Outdoor',
   'Garden',
@@ -139,6 +143,10 @@ export type Def = {
   /** A height adjustable (sit-stand) piece: the lowest and highest desktop height in metres, and `pad`, the centre of its keypad's front face at the lowest pose (where the 3D view puts the up and down buttons). Its parts are drawn with the top at `lo`; a part with `rise` follows the desktop up by `rise` times the extra height (src/features/standing-desk/domain/desk-height.utils.ts, drawn and animated in src/features/devices/application/use-item-frame.ts). */
   lift?: { lo: number; hi: number; pad: [number, number, number] };
   critter?: CritterSpec; // a living animal (src/features/ambient/domain/critters.utils.ts): `parts` is its standing pose, drawn instead as bones that breathe, wag, peck and (when the user lets it) wander (src/features/ambient/presentation/critter.tsx)
+  /** A rack (cabinet, open frame, wall enclosure, 10 inch mini rack): true 19 inch geometry in rack units, equipment is mounted in it with `Item.mount` (src/features/racks). */
+  rack?: RackSpec;
+  /** A piece of rack equipment (server, switch, patch panel, UPS, PDU ...): its height in U, row width and facts for the rack's totals (src/features/racks/domain/rack.model.ts). */
+  gear?: GearSpec;
 };
 
 type Opt = {
@@ -298,6 +306,8 @@ export const CATALOG: Record<string, Def> = {
   ...BASE_DECOR,
   ...HOME_OFFICE,
   ...STANDING_DESKS,
+  ...RACKS,
+  ...RACK_GEAR,
   ...HOME_LIVING,
   ...HOME_KITCHEN,
   ...HOME_BATH,

@@ -3,6 +3,7 @@ import { WALL_CUT_H } from '@/features/plans/domain/geometry.utils';
 import { floorY, levelIdOf } from '@/features/plans/domain/levels.utils';
 import { buildEntry, type PickEntry } from './pick-entry.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
+import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import { clsOf } from './place.utils';
 
 /** The pick entries of the items the current editing view lets you pick: written by `Proxies`, read by the pointer logic. */
@@ -16,7 +17,7 @@ export function entriesOf(plan: Plan, activeLevel: string | undefined, all: bool
   const out: PickEntry[] = [];
   plan.items.forEach((it, order) => {
     const def = CATALOG[it.kind];
-    if (!def || def.pillar) return; // pillars are edited in Plan mode: still solid, never picked here
+    if (!def || def.pillar || isMounted(it)) return; // pillars are edited in Plan mode: still solid, never picked here; rack equipment is picked through its rack
     if (!all && levelIdOf(plan, it) !== level) return;
     const lv = floorY(plan, it);
     let e = cache.get(it);

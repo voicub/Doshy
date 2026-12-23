@@ -74,7 +74,7 @@ export function buildWorld(
   for (const o of lv.items) {
     if (o.id === home.id) continue;
     const d = defs[o.kind];
-    if (!d || d.wall || (o.elev ?? 0) >= LIFTED) continue;
+    if (!d || d.wall || o.mount || (o.elev ?? 0) >= LIFTED) continue; // rack equipment stands inside its rack
     const box = itemBox(home, o);
     if (d.critter) {
       if (d.critter.kind === spec.kind && Math.hypot(box.x, box.z) <= 3) mates.push(o);

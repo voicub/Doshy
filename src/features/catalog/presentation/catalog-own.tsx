@@ -14,6 +14,7 @@ type Props = {
   missing: number;
   onImportModel: () => void;
   onImportPolyHaven: () => void;
+  onFindSketchfab: () => void;
   onBuild: () => void;
   onCopy: () => void;
   onImportFile: (f: File) => void;
@@ -24,6 +25,7 @@ export default function CatalogOwn({
   missing,
   onImportModel,
   onImportPolyHaven,
+  onFindSketchfab,
   onBuild,
   onCopy,
   onImportFile,
@@ -51,6 +53,9 @@ export default function CatalogOwn({
       </div>
       <button className="cat-link" onClick={onImportPolyHaven}>
         <CubeIcon size={12} /> Import from Poly Haven...
+      </button>
+      <button className="cat-link" onClick={onFindSketchfab}>
+        <CubeIcon size={12} /> Find on Sketchfab...
       </button>
       <button className="cat-link" onClick={() => file.current?.click()}>
         <UploadSimpleIcon size={12} /> Import pieces from a plan file

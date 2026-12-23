@@ -3,6 +3,7 @@
 // name a Home Assistant device are removed or, when the owner switched on "live states", replaced by made-up ids so the guest never learns the real ones.
 import { isHealthEntity } from '@/features/health/domain/health-privacy.utils';
 import { isRecord } from '@/core/utils/guards.utils';
+import { lightLook } from '@/features/racks/domain/rack-light.utils';
 import { withMaterials } from '@/features/plans/domain/plan-materials.utils';
 import { mdiName } from '@/features/mdi-icons/domain/mdi.utils';
 import { iconsFor } from '@/features/mdi-icons/domain/mdi-plan.utils';
@@ -105,9 +106,18 @@ const links = (alias: Alias, reals: unknown): string[] | undefined => {
 };
 
 function guestItem(it: Item, alias: Alias): Item {
-  const { entity, params, locked: _locked, ...rest } = it; // `locked` is an editing lock: meaningless to a viewer
+  const { entity, params, entities: _entities, gear, rack, locked: _locked, ...rest } = it; // `locked` is an editing lock: meaningless to a viewer
   const p = plainParams(params);
-  return { ...rest, ...link(alias, entity), ...(p ? { params: p } : {}) };
+  const label = typeof gear?.label === 'string' ? plainText(gear.label) : '';
+  // rack equipment: the front label only. Notes, serial and asset tag, the extra entities (readings) and the door contacts never reach a guest, live links or not.
+  // The LED strip keeps its style and colour (drawn in its fallback colour), never its light entity.
+  return {
+    ...rest,
+    ...lightLook(rack?.light),
+    ...link(alias, entity),
+    ...(p ? { params: p } : {}),
+    ...(label ? { gear: { label } } : {}),
+  };
 }
 
 function guestRoom(r: Room, alias: Alias): Room {
