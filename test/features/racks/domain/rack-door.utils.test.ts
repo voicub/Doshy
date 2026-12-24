@@ -6,6 +6,7 @@ import {
   doorOpenTooLong,
   doorSince,
   doorStateOf,
+  isDoorContact,
   suggestDoorSensor,
   type DoorCandidate,
 } from '@/features/racks/domain/rack-door.utils';
@@ -243,5 +244,22 @@ describe('suggestDoorSensor', () => {
         { entity_id: 'binary_sensor.a_rack_door', ...a },
       ])?.entity_id,
     ).toBe('binary_sensor.a_rack_door');
+  });
+});
+
+describe('isDoorContact', () => {
+  it.each([
+    ['binary_sensor.a', 'door', true],
+    ['binary_sensor.a', 'window', true],
+    ['binary_sensor.a', 'opening', true],
+    ['binary_sensor.a', 'garage_door', true],
+    ['binary_sensor.a', 'motion', false],
+    ['binary_sensor.a', undefined, false],
+    ['cover.garage', 'garage', false],
+    ['cover.a', 'door', false],
+  ])('%s with class %s is %s', (id, deviceClass, expected) => {
+    expect(isDoorContact(st(id, 'off', deviceClass ? { device_class: deviceClass } : {}))).toBe(
+      expected,
+    );
   });
 });

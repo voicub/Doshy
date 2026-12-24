@@ -112,4 +112,19 @@ describe('the standing desk kinds', () => {
     expect(l.some((id) => id.endsWith('left'))).toBe(true);
     for (const id of l) expect(CATALOG[id].d).toBeGreaterThan(1);
   });
+
+  it('rests a worktop on two ALEX drawer units: the top is level with them lowest and the legs stand clear of them', () => {
+    const top = CATALOG.sd_worktop_alex_180x70;
+    const alex = CATALOG.of_alex_drawers;
+    expect(top.lift!.lo - TOP_T).toBeCloseTo(alex.h, 6); // underside of the top on the drawers' top plates
+    const inner = top.w / 2 - alex.w; // the drawers stand flush with the ends: their inner edges
+    const legs = top.parts.filter((p) => p.rise === undefined && p.s[1] > 0.1 && p.s[0] <= 0.07);
+    expect(legs.length).toBeGreaterThanOrEqual(2);
+    for (const l of legs)
+      expect(Math.abs(l.p[0]) + l.s[0] / 2, 'leg clear of a drawer unit').toBeLessThanOrEqual(
+        inner,
+      );
+    expect(top.lift!.hi - top.lift!.lo).toBeGreaterThan(0.45);
+    expect(searchKinds(CATALOG, KINDS, 'kitchen table top')).toContain('sd_worktop_alex_180x70');
+  });
 });

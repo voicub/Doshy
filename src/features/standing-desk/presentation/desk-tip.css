@@ -22,6 +22,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.desk-chip-phase {
+  font-weight: 600;
+}
+.desk-chip-phase.unavailable {
+  color: var(--warn-text);
+}
 .desk-chip-btn {
   min-height: 28px;
   min-width: 44px;

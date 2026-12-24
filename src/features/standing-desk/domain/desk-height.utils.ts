@@ -75,6 +75,6 @@ export function deskLift(item: Pick<Item, 'kind' | 'params'>, def?: Def): number
   return r ? Math.max(0, deskHeight(item.params, r) - r.lo) : 0;
 }
 
-/** Home Assistant domains a desk can follow: a cover (position), a number (height), or a sensor (read only). Undefined for anything that is not a desk. */
+/** Home Assistant domains a desk can follow: a cover (position), a number (height), a sensor (height, read only) or a binary_sensor (contact: standing or sitting, read only). Undefined for anything that is not a desk. */
 export const deskDomains = (kind: string): string[] | undefined =>
-  isDeskKind(kind) ? ['cover', 'number', 'input_number', 'sensor'] : undefined;
+  isDeskKind(kind) ? ['cover', 'number', 'input_number', 'sensor', 'binary_sensor'] : undefined;

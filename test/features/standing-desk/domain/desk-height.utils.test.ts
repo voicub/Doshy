@@ -76,8 +76,14 @@ describe('desk height', () => {
     expect(deskLift({ kind: 'micke', params: { height: 1.2 } })).toBe(0);
   });
 
-  it('links a desk to a cover, a number or a sensor, and no other kind', () => {
-    expect(deskDomains('sd_gen_160x80')).toEqual(['cover', 'number', 'input_number', 'sensor']);
+  it('links a desk to a cover, a number, a sensor or a contact sensor, and no other kind', () => {
+    expect(deskDomains('sd_gen_160x80')).toEqual([
+      'cover',
+      'number',
+      'input_number',
+      'sensor',
+      'binary_sensor',
+    ]);
     expect(deskDomains('micke')).toBeUndefined();
   });
 });

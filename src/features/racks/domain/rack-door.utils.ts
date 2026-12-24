@@ -17,6 +17,14 @@ export function doorKind(raw: string | undefined): DoorState {
   return 'unknown';
 }
 
+/** The device classes of a contact sensor that can be a rack door: the picker lists these first, every other binary sensor sits behind "Show all". */
+export const DOOR_CONTACT_CLASSES: readonly string[] = ['door', 'window', 'opening', 'garage_door'];
+
+/** A binary sensor whose device class says it watches something opening (door, window, opening, garage door). */
+export const isDoorContact = (st: HAState): boolean =>
+  domainOf(st.entity_id) === 'binary_sensor' &&
+  DOOR_CONTACT_CLASSES.includes(String(st.attributes.device_class ?? ''));
+
 /** The door contact's state and when it last changed. A missing entity or a state of unavailable is `unknown`. */
 export function doorStateOf(entityId: string | undefined, states: States): DoorReading {
   const st: HAState | undefined = entityId ? states[entityId] : undefined;

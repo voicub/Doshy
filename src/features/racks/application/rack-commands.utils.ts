@@ -7,6 +7,7 @@ import { isReplaying } from '@/features/replay/domain/replay-gate.utils';
 import { lightStateOf } from '@/features/racks/domain/rack-light.utils';
 import { racksOf } from '@/features/racks/domain/rack-ops.utils';
 import { uniqueNames } from '@/features/racks/domain/rack-names.utils';
+import type { States } from '@/features/racks/domain/rack-reading.utils';
 import { useRackUi } from './rack-ui.store';
 
 export type RackCommand = { id: string; label: string; run: () => void };
@@ -29,13 +30,15 @@ export function setRackLightOn(entity: string, on: boolean): void {
 
 /**
  * Two racks of the same name are told apart by a number: `Open rack Server cabinet 42U`, `Open rack Server cabinet 42U (2)`. A rack with a light entity also gets
- * `Rack light on` and `Rack light off` (named after the rack when more than one rack has a light); none while `replaying`.
+ * `Rack light on` and `Rack light off` (named after the rack when more than one rack has a light, and marked `, not answering` while the light is unavailable: the press
+ * would do nothing); none while `replaying`. They work from anywhere (the rack need not be open) and reach the light through the guarded device path.
  */
 export function rackCommands(
   plan: Plan,
   open: (rackId: string) => void = openRackView,
   setLight: (entity: string, on: boolean) => void = setRackLightOn,
   replaying: boolean = isReplaying(),
+  states: States = useStore.getState().states,
 ): RackCommand[] {
   const racks = racksOf(plan);
   const names = uniqueNames(racks);
@@ -49,9 +52,10 @@ export function rackCommands(
     ...lit.flatMap((rack) => {
       const entity = rack.rack?.light?.entity ?? '';
       const who = lit.length > 1 ? ` (${names.get(rack.id)})` : '';
+      const gone = lightStateOf(entity, states).state === 'unavailable' ? ', not answering' : '';
       return [true, false].map((on) => ({
         id: `rack-light-${on ? 'on' : 'off'}:${rack.id}`,
-        label: `Rack light ${on ? 'on' : 'off'}${who}`,
+        label: `Rack light ${on ? 'on' : 'off'}${who}${gone}`,
         run: () => setLight(entity, on),
       }));
     }),

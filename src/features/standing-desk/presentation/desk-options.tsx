@@ -23,6 +23,8 @@ import {
   deskPresets,
   deskRange,
 } from '@/features/standing-desk/domain/desk-height.utils';
+import { isDeskSensor } from '@/features/standing-desk/domain/desk-sensor.utils';
+import DeskSensorOptions from './desk-sensor-options';
 import './desk-options.css';
 
 const SEND_DELAY_MS = 500; // a drag or a held stepper tells a real desk once it settles, not on every step
@@ -51,6 +53,7 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
   const presets = deskPresets(range);
   const real = entityHeight(st, range);
   const controls = isDeskControllable(item.entity);
+  const sensor = isDeskSensor(item.entity);
   const change = (v: number) => {
     commitDeskHeight(item.id, v);
     window.clearTimeout(timer.current);
@@ -66,103 +69,112 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
   const near = (v: number | null) => v !== null && Math.abs(h - v) < 0.005;
 
   return (
-    <Group label="Height" className="ins-desk">
-      <NumField
-        label="Desktop height"
-        unit="m"
-        value={h}
-        min={range.lo}
-        max={range.hi}
-        step={0.01}
-        onChange={change}
-      />
-      <label className="desk-slider">
-        <MonoLabel>
-          Sitting {range.lo.toFixed(2)} m to standing {range.hi.toFixed(2)} m
-        </MonoLabel>
-        <input
-          type="range"
-          className="rng"
+    <>
+      <Group label="Height" className="ins-desk">
+        <NumField
+          label="Desktop height"
+          unit="m"
+          value={h}
           min={range.lo}
           max={range.hi}
           step={0.01}
-          value={h}
-          aria-label="Desktop height"
-          aria-valuetext={`${h.toFixed(2)} metres`}
-          onChange={(e) => change(Number(e.target.value))}
-          onKeyUp={() => void sendDeskHeight(item.id).then(setProblem)}
-          {...gesture}
-          onPointerUp={() => {
-            gesture.onPointerUp();
-            void sendDeskHeight(item.id).then(setProblem);
-          }}
+          onChange={change}
         />
-      </label>
-      <div className="presets" role="group" aria-label="Height presets">
-        <button
-          type="button"
-          className="preset"
-          aria-pressed={near(presets.sit)}
-          onClick={() => go(presets.sit)}
-        >
-          Sitting {presets.sit.toFixed(2)}
-        </button>
-        <button
-          type="button"
-          className="preset"
-          aria-pressed={near(presets.stand)}
-          onClick={() => go(presets.stand)}
-        >
-          Standing {presets.stand.toFixed(2)}
-        </button>
-      </div>
-      <MonoLabel>Memory</MonoLabel>
-      <div className="desk-mem" role="group" aria-label="Memory heights">
-        {SLOTS.map((slot) => {
-          const v = deskMemory(item.params, range, slot);
-          return (
-            <div key={slot} className="desk-mem-row">
-              <button
-                type="button"
-                className="preset"
-                disabled={v === null}
-                aria-pressed={near(v)}
-                onClick={() => v !== null && go(v)}
-              >
-                {v === null ? `Memory ${slot}: empty` : `Memory ${slot}: ${v.toFixed(2)}`}
-              </button>
-              <button
-                type="button"
-                className="preset"
-                aria-label={`Store ${h.toFixed(2)} metres in memory ${slot}`}
-                onClick={() => storeDeskMemory(item.id, slot)}
-              >
-                Save here
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      <small className="field-note">
-        Things standing on the desk go up and down with it, and keep their place on it. In the Live
-        view, hold the arrows on the keypad under the front edge, or double click an arrow for
-        memory 1 or 2.
-      </small>
-      {problem && (
-        <small className="field-note warn" role="alert">
-          {problem}
+        <label className="desk-slider">
+          <MonoLabel>
+            Sitting {range.lo.toFixed(2)} m to standing {range.hi.toFixed(2)} m
+          </MonoLabel>
+          <input
+            type="range"
+            className="rng"
+            min={range.lo}
+            max={range.hi}
+            step={0.01}
+            value={h}
+            aria-label="Desktop height"
+            aria-valuetext={`${h.toFixed(2)} metres`}
+            onChange={(e) => change(Number(e.target.value))}
+            onKeyUp={() => void sendDeskHeight(item.id).then(setProblem)}
+            {...gesture}
+            onPointerUp={() => {
+              gesture.onPointerUp();
+              void sendDeskHeight(item.id).then(setProblem);
+            }}
+          />
+        </label>
+        <div className="presets" role="group" aria-label="Height presets">
+          <button
+            type="button"
+            className="preset"
+            aria-pressed={near(presets.sit)}
+            onClick={() => go(presets.sit)}
+          >
+            Sitting {presets.sit.toFixed(2)}
+          </button>
+          <button
+            type="button"
+            className="preset"
+            aria-pressed={near(presets.stand)}
+            onClick={() => go(presets.stand)}
+          >
+            Standing {presets.stand.toFixed(2)}
+          </button>
+        </div>
+        <MonoLabel>Memory</MonoLabel>
+        <div className="desk-mem" role="group" aria-label="Memory heights">
+          {SLOTS.map((slot) => {
+            const v = deskMemory(item.params, range, slot);
+            return (
+              <div key={slot} className="desk-mem-row">
+                <button
+                  type="button"
+                  className="preset"
+                  disabled={v === null}
+                  aria-pressed={near(v)}
+                  onClick={() => v !== null && go(v)}
+                >
+                  {v === null ? `Memory ${slot}: empty` : `Memory ${slot}: ${v.toFixed(2)}`}
+                </button>
+                <button
+                  type="button"
+                  className="preset"
+                  aria-label={`Store ${h.toFixed(2)} metres in memory ${slot}`}
+                  onClick={() => storeDeskMemory(item.id, slot)}
+                >
+                  Save here
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <small className="field-note">
+          Things standing on the desk go up and down with it, and keep their place on it. In the
+          Live view, hold the arrows on the keypad under the front edge, or double click an arrow
+          for memory 1 or 2.
         </small>
-      )}
-      {item.entity && (
-        <small className="field-note" role="status">
-          {real !== null
-            ? `${st?.attributes.friendly_name ?? item.entity} reports ${real.toFixed(2)} m, and the 3D desk follows it. `
-            : `${item.entity} has no height to show yet. `}
-          {controls
-            ? 'Changing the height here moves the real desk too.'
-            : 'It only reports: the real desk is not moved from here.'}
-        </small>
-      )}
-    </Group>
+        {sensor && (
+          <small className="field-note">
+            A contact sensor decides what the 3D desk shows. This height is what it shows while the
+            sensor is unavailable, and where the things on the desk were placed.
+          </small>
+        )}
+        {problem && (
+          <small className="field-note warn" role="alert">
+            {problem}
+          </small>
+        )}
+        {item.entity && !sensor && (
+          <small className="field-note" role="status">
+            {real !== null
+              ? `${st?.attributes.friendly_name ?? item.entity} reports ${real.toFixed(2)} m, and the 3D desk follows it. `
+              : `${item.entity} has no height to show yet. `}
+            {controls
+              ? 'Changing the height here moves the real desk too.'
+              : 'It only reports: the real desk is not moved from here.'}
+          </small>
+        )}
+      </Group>
+      <DeskSensorOptions item={item} range={range} />
+    </>
   );
 }

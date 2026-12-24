@@ -165,7 +165,7 @@ function Sheet({ room, zone }: { room: Room; zone?: Zone }) {
                 </h3>
                 <ul>
                   {g.rows.map((r) => (
-                    <Row key={`${r.itemId}${r.layer ?? ''}`} row={r} />
+                    <Row key={`${r.itemId}${r.layer ?? ''}:${r.entity}`} row={r} />
                   ))}
                 </ul>
               </section>

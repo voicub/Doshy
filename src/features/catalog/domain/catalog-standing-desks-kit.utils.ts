@@ -25,6 +25,10 @@ export type DeskSpec = {
   motors: 1 | 2;
   top: string;
   frame: string;
+  /** Distance of the legs from the centre line, for a top that rests on pedestals at its ends (default: 12 cm in from each end). */
+  legX?: number;
+  /** Distance of the keypad from the centre line (default: 26 cm in from the end). */
+  padX?: number;
 };
 
 /** Desktop thickness. */
@@ -56,7 +60,7 @@ const footLenOf = (s: DeskSpec) => Math.min(0.72, (s.arm ? s.arm.depth : s.d) - 
 /** Leg positions (x, z): two at the ends of the long arm, one more at the free end of an L's return. */
 export function legSpots(s: DeskSpec): [number, number][] {
   const zMain = s.arm ? -s.d / 2 + s.arm.depth / 2 : 0;
-  const lx = s.w / 2 - 0.12;
+  const lx = s.legX ?? s.w / 2 - 0.12;
   const spots: [number, number][] = [
     [-lx, zMain],
     [lx, zMain],
@@ -123,7 +127,7 @@ function leg(x: number, z: number, s: DeskSpec, footLen: number): Part[] {
 function keypadAt(s: DeskSpec): [number, number, number] {
   const sgn = s.shape === 'l-right' ? -1 : 1;
   const zFront = s.arm ? -s.d / 2 + s.arm.depth : s.d / 2;
-  return [sgn * (s.w / 2 - 0.26), s.lo - TOP_T - KEYPAD.h / 2, zFront];
+  return [sgn * (s.padX ?? s.w / 2 - 0.26), s.lo - TOP_T - KEYPAD.h / 2, zFront];
 }
 
 function keypad(s: DeskSpec): Part[] {

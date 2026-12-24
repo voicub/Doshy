@@ -25,6 +25,50 @@ function run(from: number, to: number, speed = DESK_SPEED, maxS = 30) {
   return { path, seconds: t, end: m };
 }
 
+describe('stepDesk with a gentle ease', () => {
+  const speed = 0.038; // a real desk's 3.8 cm/s
+  const accel = speed / 1.5;
+  /** Frame by frame at 60 fps until it stops. */
+  function travel(from: number, to: number) {
+    let m: DeskMotion = { h: from, v: 0 };
+    let t = 0;
+    let top = 0;
+    while (t < 60) {
+      const before = m.h;
+      m = stepDesk(m, to, 1 / 60, speed, accel);
+      top = Math.max(top, Math.abs(m.h - before) * 60);
+      t += 1 / 60;
+      if (m.h === to && m.v === 0) break;
+    }
+    return { seconds: t, top, end: m };
+  }
+
+  it('takes the stroke over the real travel time, plus the ease, and stops exactly', () => {
+    const { seconds, end } = travel(0.725, 1.1);
+    expect(end).toEqual({ h: 1.1, v: 0 });
+    expect(seconds).toBeGreaterThan((1.1 - 0.725) / speed); // the ease adds to the plain distance over speed
+    expect(seconds).toBeLessThan((1.1 - 0.725) / speed + 2.5);
+  });
+
+  it('starts slowly: after a quarter of a second it has moved a few millimetres only', () => {
+    let m: DeskMotion = { h: 0.725, v: 0 };
+    for (let i = 0; i < 15; i++) m = stepDesk(m, 1.1, 1 / 60, speed, accel);
+    expect(m.h - 0.725).toBeGreaterThan(0);
+    expect(m.h - 0.725).toBeLessThan(0.002);
+  });
+
+  it('never exceeds the leg speed and never overshoots, up or down', () => {
+    for (const [a, b] of [
+      [0.725, 1.1],
+      [1.1, 0.725],
+    ]) {
+      const { top, end } = travel(a, b);
+      expect(top).toBeLessThanOrEqual(speed + 1e-6);
+      expect(end.h).toBe(b);
+    }
+  });
+});
+
 describe('stepDesk', () => {
   it('goes from sitting to standing in about four seconds and stops exactly on the target', () => {
     const { seconds, end } = run(0.72, 1.28);

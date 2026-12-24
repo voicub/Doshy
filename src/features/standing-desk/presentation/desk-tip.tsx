@@ -14,21 +14,44 @@ import {
   deskRange,
   type DeskRange,
 } from '@/features/standing-desk/domain/desk-height.utils';
+import {
+  deskPhase,
+  deskSensorCfg,
+  isDeskSensor,
+  sensorTarget,
+  type DeskPhase,
+  type SensorCfg,
+} from '@/features/standing-desk/domain/desk-sensor.utils';
 import './desk-tip.css';
 
 const READOUT_MS = 100; // how often the figure follows a moving desk
 
-/** The height drawn now, in metres to the centimetre, following the desk while it moves. */
-function useShownHeight(id: string, stored: number): number {
-  const [h, setH] = useState(stored);
+type Readout = { h: number; aim: number };
+
+/** The height drawn now (m) and the one the desk heads for, following the desk while it moves. */
+function useReadout(id: string, stored: number): Readout {
+  const [r, setR] = useState<Readout>({ h: stored, aim: stored });
   useEffect(() => {
-    const read = () => setH(deskLiveOf(id)?.shown ?? stored);
+    const read = () => {
+      const live = deskLiveOf(id);
+      const h = live?.shown ?? stored;
+      const aim = live?.target ?? h;
+      setR((p) => (p.h === h && p.aim === aim ? p : { h, aim }));
+    };
     read();
     const t = window.setInterval(read, READOUT_MS);
     return () => window.clearInterval(t);
   }, [id, stored]);
-  return h;
+  return r;
 }
+
+const PHASE_TEXT: Record<DeskPhase, string> = {
+  unavailable: 'Sensor unavailable, holding',
+  rising: 'Rising',
+  lowering: 'Lowering',
+  standing: 'Standing',
+  sitting: 'Sitting',
+};
 
 type ChipProps = {
   id: string;
@@ -36,15 +59,18 @@ type ChipProps = {
   stored: number;
   open: boolean;
   real: string | null;
+  /** The desk follows a contact sensor: it says what the desk is doing and has no Sit and Stand buttons (a sensor cannot move the real desk). */
+  sensor: { cfg: SensorCfg; known: boolean } | null;
 };
 
 /** The chip itself: the height, and Sit and Stand buttons while the desk is hovered or tapped. Lives in the marker's own React root. */
-function Chip({ id, range, stored, open, real }: ChipProps) {
-  const h = useShownHeight(id, stored);
+function Chip({ id, range, stored, open, real, sensor }: ChipProps) {
+  const { h, aim } = useReadout(id, stored);
   const p = deskPresets(range);
   const enter = useDeskUi((s) => s.enter);
   const leave = useDeskUi((s) => s.leave);
   const at = (v: number) => Math.abs(h - v) < 0.005;
+  const phase = sensor ? deskPhase({ shown: h, aim, cfg: sensor.cfg, known: sensor.known }) : null;
   return (
     <div
       className="desk-chip"
@@ -54,8 +80,13 @@ function Chip({ id, range, stored, open, real }: ChipProps) {
       aria-label="Desk height"
     >
       <span className="desk-chip-h">{h.toFixed(2)} m</span>
+      {phase && (
+        <span className={`desk-chip-phase ${phase}`} role="status">
+          {PHASE_TEXT[phase]}
+        </span>
+      )}
       {real && <span className="desk-chip-note">{real}</span>}
-      {open && (
+      {open && !sensor && (
         <>
           <button
             type="button"
@@ -81,7 +112,7 @@ function Chip({ id, range, stored, open, real }: ChipProps) {
 
 /**
  * The tip of a height adjustable desk in the Live view: its height and Sit and Stand while the pointer is over it (or after a tap on a touch screen); a desk linked to a
- * real one keeps the height showing, from the entity, with the real desk's own name.
+ * real one keeps the height showing, from the entity, with the real desk's own name. A desk that follows a contact sensor says Standing, Sitting, Rising or Lowering instead.
  */
 export default function DeskTip({
   item,
@@ -99,6 +130,7 @@ export default function DeskTip({
   const range = deskRange(def);
   if (!range || (!open && !item.entity)) return null;
   const real = item.entity ? (st?.attributes.friendly_name ?? domainOf(item.entity)) : null;
+  const cfg = isDeskSensor(item.entity) ? deskSensorCfg(item.params, range) : null;
   return (
     <Marker id={`${item.id}:desk`} kind="chip" position={[0, y, 0]} label="Desk height">
       <Chip
@@ -107,6 +139,7 @@ export default function DeskTip({
         stored={deskHeight(item.params, range)}
         open={open}
         real={real}
+        sensor={cfg ? { cfg, known: sensorTarget(st, cfg) !== null } : null}
       />
     </Marker>
   );

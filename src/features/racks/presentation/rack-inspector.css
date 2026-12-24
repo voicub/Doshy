@@ -103,6 +103,14 @@
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
+.rk-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
 
 /* rack lighting: the strip's light, style and colour */
 .rk-light {

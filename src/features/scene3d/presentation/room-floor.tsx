@@ -98,7 +98,7 @@ export default function RoomFloor({ room }: { room: Room }) {
   const lights = useStore(useShallow((s) => roomLightEntities(plan, room, s.states))); // names tell a fan switch from a light, so the states are read; the list only changes when the lights do
   const fanCount = useRoomFanIds(room).length; // a room with a fan has a device list even when no piece is linked
   const linked = useMemo(
-    () => fanCount > 0 || roomItems(plan, room).some((i) => i.entity),
+    () => fanCount > 0 || roomItems(plan, room).some((i) => i.entity || i.rack?.light?.entity),
     [plan, room, fanCount],
   ); // the devices button only where something is linked
   // This room's own entities, not the whole map: a poll that changes other rooms' lights or any other reading does not render this room (and its label) again

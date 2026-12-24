@@ -16,6 +16,7 @@ import { rowWords } from '@/features/appliances/domain/wash-words.utils';
 import { washdataOf, type WashKind } from '@/features/appliances/domain/washdata.utils';
 import { washView } from '@/features/appliances/domain/wash-view.utils';
 import type { Item, Plan, Room } from '@/features/plans/domain/plan.model';
+import { gearName } from '@/features/racks/domain/rack-names.utils';
 import { explicitRoomFans, hostRoom } from '@/features/plans/domain/room-fans.utils';
 
 export const DEVICE_TYPES = [
@@ -61,7 +62,8 @@ const CLIMATE_DOMAINS = ['climate', 'water_heater', 'humidifier'];
 
 function typeOf(item: Item, entity: string, states: Record<string, HAState>): DeviceType {
   const d = domainOf(entity);
-  if (lightOf(item, states)) return 'lights';
+  if (lightOf(item, states) || (d === 'light' && entity === item.rack?.light?.entity))
+    return 'lights';
   if (SECURITY_DOMAINS.includes(d) || CATALOG[item.kind]?.cat === 'Security') return 'security';
   if (SENSOR_DOMAINS.includes(d)) return 'sensors';
   if (CLIMATE_DOMAINS.includes(d)) return 'climate';
@@ -142,11 +144,20 @@ const rowOf = (
   };
 };
 
+/** A rack's strip light is a device of the room the rack stands in: one row named after the rack ("Server cabinet light"), whatever the light's own name. */
+function rackLightRow(item: Item, states: Record<string, HAState>): DeviceRow | null {
+  const entity = item.rack?.light?.entity;
+  if (!entity || entity === item.entity) return null;
+  const row = rowOf(item, states, entity);
+  if (!row) return null;
+  return { ...row, name: `${gearName(item)} light` };
+}
+
 /** A window curtain with two layers lists both: "<name> (sheer)" and "<name> (sun-blocking)", each with its own entity. Any other piece is one row. */
 function rowsOf(item: Item, states: Record<string, HAState>): DeviceRow[] {
   const def = CATALOG[item.kind];
   const rig = def && isWindowCurtain(item.kind, def.cat) ? curtainRig(def.parts) : null;
-  if (!rig) return [rowOf(item, states)].flatMap((r) => r ?? []);
+  if (!rig) return [rowOf(item, states), rackLightRow(item, states)].flatMap((r) => r ?? []);
   const blackout = item.params?.blackoutEntity;
   const both = !!rig.sheer && !!rig.blackout;
   return [

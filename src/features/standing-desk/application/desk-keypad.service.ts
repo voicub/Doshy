@@ -10,6 +10,7 @@ import {
   deskMemory,
   deskRange,
 } from '@/features/standing-desk/domain/desk-height.utils';
+import { isDeskSensor } from '@/features/standing-desk/domain/desk-sensor.utils';
 import { moveDesk } from './desk-command.service';
 import { deskLiveOf } from './desk-live.runtime';
 
@@ -20,7 +21,7 @@ export function pressDeskArrow(id: string, dir: 1 | -1): void {
   const live = deskLiveOf(id);
   const item = useStore.getState().plan.items.find((i) => i.id === id);
   const range = deskRange(item && CATALOG[item.kind]);
-  if (!live || !range || isReplaying() || onGuestPage()) return; // the keypad is dead in a replay and on the read-only guest page
+  if (!live || !range || isReplaying() || onGuestPage() || isDeskSensor(item?.entity)) return; // the keypad is dead in a replay, on the read-only guest page and on a desk a contact sensor decides
   const from = live.shown;
   const at = performance.now();
   live.hold = dir;
@@ -39,6 +40,7 @@ export function pressDeskArrow(id: string, dir: 1 | -1): void {
 export function recallDeskMemory(id: string, dir: 1 | -1): void {
   const item = useStore.getState().plan.items.find((i) => i.id === id);
   const range = deskRange(item && CATALOG[item.kind]);
+  if (isDeskSensor(item?.entity)) return;
   const h = item && range ? deskMemory(item.params, range, dir > 0 ? 2 : 1) : null;
   if (h !== null) void moveDesk(id, h);
 }

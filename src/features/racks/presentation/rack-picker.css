@@ -73,14 +73,6 @@
   justify-content: space-between;
   gap: var(--sp-2);
 }
-.rk-check {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  min-height: var(--hit);
-  font-size: var(--fs-sm);
-  color: var(--text-2);
-}
 .rk-picker-list {
   display: flex;
   flex-direction: column;

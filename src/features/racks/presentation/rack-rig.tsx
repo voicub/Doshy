@@ -14,6 +14,7 @@ import RackDoors from './rack-doors';
 import RackGearMesh from './rack-gear-mesh';
 import RackLedsMesh from './rack-leds-mesh';
 import RackLightMesh from './rack-light-mesh';
+import RackSceneChip from './rack-scene-chip';
 import RackSelectOutline from './rack-select-outline';
 
 /**
@@ -43,6 +44,7 @@ export default function RackRig({ item, def }: { item: Item; def: Def }) {
       {hasStrip(strip) && <RackLightMesh spec={spec} light={strip} />}
       {pose && <RackSelectOutline gear={gear[at]} pose={pose} />}
       <RackDoors rackId={item.id} def={def} spec={spec} meta={item.rack} live={live} />
+      <RackSceneChip rack={item} y={Math.min(def.h, 2.4) + 0.3} />
       {/* the tap target: one invisible box, so the pointer never raycasts the merged geometry */}
       <mesh visible={false} position={[0, def.h / 2, 0]}>
         <boxGeometry args={[def.w, def.h, def.d]} />

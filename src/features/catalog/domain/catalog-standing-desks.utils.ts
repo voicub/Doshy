@@ -186,6 +186,23 @@ const ROWS: Record<string, Row> = {
     frame: BLACK,
     tags: 'uppspel gaming',
   },
+  // A kitchen worktop or table top on motorised legs that stand between two ALEX drawer units (36 x 58 x 70 cm, ids of_alex_drawers): in the lowest pose the underside of
+  // the top is 70 cm high, level with the drawers' top plates, so the top rests on them; raised, the legs slide out and the drawers stay.
+  sd_worktop_alex_180x70: {
+    label: 'Worktop desk 180 x 70 on motorised legs, rests on two ALEX drawer units',
+    brand: 'Generic',
+    w: 1.8,
+    d: 0.7,
+    lo: 0.725,
+    hi: 1.25,
+    stages: 2,
+    motors: 2,
+    top: OAK,
+    frame: BLACK,
+    legX: 0.45,
+    padX: 0.3,
+    tags: 'worktop table top tabletop kitchen countertop counter slab alex drawers pedestal ekbacken karlby contact sensor',
+  },
 };
 
 export const STANDING_DESKS: Record<string, Def> = Object.fromEntries(

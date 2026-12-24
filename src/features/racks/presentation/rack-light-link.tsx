@@ -7,11 +7,13 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { rackPatch } from '@/features/racks/application/use-rack-edit';
 import { gearName } from '@/features/racks/domain/rack-names.utils';
+import { useRackLight } from '@/features/racks/application/use-rack-light';
 import {
   DEFAULT_STRIP_COLOR,
   DEFAULT_STRIP_STYLE,
   suggestLightEntity,
   type LightCandidate,
+  type LightKind,
 } from '@/features/racks/domain/rack-light.utils';
 import { cleanRackLight, cleanRackMeta } from '@/features/racks/domain/rack-sanitize.utils';
 import {
@@ -28,6 +30,12 @@ const STYLE_WORD: Record<RackLightStyle, string> = {
   'front-rails': 'Front rails',
   top: 'Top edge',
   all: 'Everything',
+};
+
+const STATE_WORD: Record<LightKind, string> = {
+  on: 'The light is on now. Tap its bulb on the rack in the home view to switch it.',
+  off: 'The light is off now. Tap its bulb on the rack in the home view to switch it.',
+  unavailable: 'Home Assistant says this light is unavailable, so the strip shows grey.',
 };
 
 /** Change the strip's settings: one undo step. An entry set to undefined is removed. */
@@ -67,6 +75,7 @@ function useLightSuggestion(rack: Item): LightCandidate | undefined {
 export default function RackLightLink({ rack, editable }: { rack: Item; editable: boolean }) {
   const light = rack.rack?.light;
   const suggestion = useLightSuggestion(rack);
+  const reading = useRackLight(light?.entity);
   return (
     <fieldset className="rk-light" disabled={!editable}>
       <legend className="eyebrow">Rack lighting</legend>
@@ -77,6 +86,11 @@ export default function RackLightLink({ rack, editable }: { rack: Item; editable
         domains={LIGHT_DOMAINS}
         fit={LIGHT_DOMAINS}
       />
+      {light?.entity && (
+        <small className="field-note" role="status">
+          {STATE_WORD[reading.state]}
+        </small>
+      )}
       {editable && !light?.entity && suggestion && (
         <p className="rk-suggest">
           <span>Looks like a rack light: {suggestion.name ?? suggestion.entity_id}.</span>

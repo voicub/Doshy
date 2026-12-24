@@ -13,6 +13,10 @@ export type DeskLive = {
   hold?: 1 | -1;
   /** The height asked of a real desk and until when that is believed over what the entity says. */
   command?: DeskCommand;
+  /** A height the desk heads for on its own, to try a contact sensor's sit and stand heights in the inspector without any sensor: wins over the sensor until cleared. */
+  preview?: number;
+  /** The height the desk heads for this frame (written by the drive; the tip reads it to say Rising, Lowering, Standing or Sitting). */
+  target?: number;
 };
 
 const live: Record<string, DeskLive | undefined> = {};
@@ -26,6 +30,13 @@ export function registerDesk(id: string, entry: DeskLive): void {
 /** Forget a desk that left the scene, unless a newer registration replaced it already. */
 export function forgetDesk(id: string, entry: DeskLive): void {
   if (live[id] === entry) delete live[id];
+}
+
+/** Starts (`h`) or ends (undefined) the preview of desk `id` (the owner's click already wakes the view). Does nothing for a desk that is not in the scene. */
+export function setDeskPreview(id: string, h: number | undefined): void {
+  const entry = live[id];
+  if (!entry) return;
+  entry.preview = h;
 }
 
 /** Seconds on the clock command times are measured on. */

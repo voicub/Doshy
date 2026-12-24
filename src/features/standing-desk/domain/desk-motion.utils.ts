@@ -20,20 +20,26 @@ const ARRIVED = 0.0005; // close and slow enough to stop (m, m/s)
 
 export type DeskMotion = { h: number; v: number };
 
-/** Advances one desk `dt` seconds toward `target`: accelerates up to `speed`, brakes so it stops on the target without overshoot. */
-export function stepDesk(m: DeskMotion, target: number, dt: number, speed: number): DeskMotion {
+/** Advances one desk `dt` seconds toward `target`: accelerates (`accel`, m/s^2) up to `speed`, brakes so it stops on the target without overshoot. */
+export function stepDesk(
+  m: DeskMotion,
+  target: number,
+  dt: number,
+  speed: number,
+  accel = DESK_ACCEL,
+): DeskMotion {
   let { h, v } = m;
   let left = Math.min(Math.max(dt, 0), 0.25);
   while (left > 0) {
     const s = Math.min(STEP, left);
     left -= s;
     const dist = target - h;
-    if (Math.abs(dist) < ARRIVED && Math.abs(v) < DESK_ACCEL * STEP * 2) {
+    if (Math.abs(dist) < ARRIVED && Math.abs(v) < accel * STEP * 2) {
       return { h: target, v: 0 };
     }
     // the speed that still lets it brake in time, toward the target
-    const want = Math.sign(dist) * Math.min(speed, Math.sqrt(2 * DESK_ACCEL * Math.abs(dist)));
-    const dv = DESK_ACCEL * s;
+    const want = Math.sign(dist) * Math.min(speed, Math.sqrt(2 * accel * Math.abs(dist)));
+    const dv = accel * s;
     v = v < want ? Math.min(want, v + dv) : Math.max(want, v - dv);
     h += v * s;
     if ((target - h) * dist <= 0) return { h: target, v: 0 }; // reached or crossed the target: stop on it, never overshoot

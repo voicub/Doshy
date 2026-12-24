@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'vitest';
 import { rackCommands } from '@/features/racks/application/rack-commands.utils';
 import { emptyPlan, gearItem, rackItem } from '@test/features/racks/domain/rack-core.fixture';
+import { st } from '@test/features/racks/domain/rack-import.fixture';
 
 describe('rackCommands', () => {
   test('one Open rack row per rack, named by its label or its kind, never for equipment', () => {
@@ -41,6 +42,7 @@ describe('rackCommands', () => {
   });
 
   describe('rack light rows', () => {
+    const answers = (entity: string, state: string) => ({ [entity]: st(entity, state) });
     const lit = (id: string, label: string, entity: string) =>
       rackItem(id, 'rk_cab_42u_800x1000', 0, 0, 0, {
         gear: { label },
@@ -54,6 +56,7 @@ describe('rackCommands', () => {
         () => undefined,
         (entity, on) => set.push([entity, on]),
         false,
+        answers('light.rack_led', 'on'),
       );
       assert.deepEqual(
         rows.map((r) => r.label).filter((l) => l.startsWith('Rack light')),
@@ -73,10 +76,28 @@ describe('rackCommands', () => {
         () => undefined,
         () => undefined,
         false,
+        { ...answers('light.a', 'on'), ...answers('light.b', 'off') },
       );
       const labels = rows.map((r) => r.label);
       assert.ok(labels.includes('Rack light on (Core)'));
       assert.ok(labels.includes('Rack light off (Lab)'));
+    });
+
+    test('a light that does not answer says so in the row, and a pressed row still reaches the setter', () => {
+      const set: [string, boolean][] = [];
+      const rows = rackCommands(
+        emptyPlan([lit('a', 'Core', 'light.gone')]),
+        () => undefined,
+        (entity, on) => set.push([entity, on]),
+        false,
+        answers('light.gone', 'unavailable'),
+      );
+      assert.deepEqual(
+        rows.map((r) => r.label).filter((l) => l.startsWith('Rack light')),
+        ['Rack light on, not answering', 'Rack light off, not answering'],
+      );
+      rows[1].run();
+      assert.deepEqual(set, [['light.gone', true]]);
     });
 
     test('no light rows while a past moment is replayed', () => {

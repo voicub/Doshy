@@ -18,6 +18,19 @@
   grid-template-columns: 1fr auto;
   gap: 6px;
 }
+.ins-desk .desk-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.ins-desk .desk-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
 .ins-desk .preset:focus-visible,
 .ins-desk .desk-slider .rng:focus-visible {
   outline: var(--focus-w) solid var(--focus);

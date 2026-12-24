@@ -1,0 +1,11 @@
+/* The rack's light ring in the home view (rack-scene-chip.tsx): the generic scene ring is 32 px, a finger gets the 44 px hit size. Tokens only. */
+@media (pointer: coarse) {
+  .ring.rk-ring {
+    width: var(--hit);
+    height: var(--hit);
+  }
+}
+html:not([data-vp='regular']) .ring.rk-ring {
+  width: var(--hit);
+  height: var(--hit);
+}

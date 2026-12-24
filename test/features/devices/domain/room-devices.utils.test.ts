@@ -298,3 +298,37 @@ test('a piece on a room fan is marked and not listed twice', () => {
   assert.equal(rows[0].itemId, 'fan');
   assert.equal(rows[0].roomFan, true);
 });
+
+test('a rack in the room lists its strip light as one row named after the rack, switchable', () => {
+  const rack: Item = {
+    ...item('r', 'rk_cab_42u_800x1000', undefined),
+    gear: { label: 'Core rack' },
+    rack: { light: { entity: 'light.rack_led' } },
+  };
+  const states = Object.fromEntries([
+    st('light.rack_led', 'on', { friendly_name: 'Zigbee strip', brightness: 128 }),
+  ]);
+  const rows = deviceRows(plan([rack]), states, living);
+  assert.deepEqual(
+    rows.map((r) => [r.itemId, r.entity, r.name, r.type, r.value, r.on, r.toggleable]),
+    [['r', 'light.rack_led', 'Core rack light', 'lights', '50%', true, true]],
+  );
+});
+
+test('a rack light that is gone reads Unavailable, a rack with no light has no row', () => {
+  const lit: Item = { ...item('r', 'rk_cab_42u_800x1000'), rack: { light: { entity: 'light.x' } } };
+  assert.equal(deviceRows(plan([lit]), {}, living)[0].value, 'Unavailable');
+  assert.deepEqual(deviceRows(plan([item('r', 'rk_cab_42u_800x1000')]), {}, living), []);
+});
+
+test('a rack light on a switch entity lists under Switches', () => {
+  const lit: Item = {
+    ...item('r', 'rk_cab_42u_800x1000'),
+    rack: { light: { entity: 'switch.led' } },
+  };
+  const rows = deviceRows(plan([lit]), Object.fromEntries([st('switch.led', 'off')]), living);
+  assert.deepEqual(
+    rows.map((r) => [r.type, r.name, r.toggleable]),
+    [['switches', 'Server cabinet 42U 800 x 1000 light', true]],
+  );
+});
