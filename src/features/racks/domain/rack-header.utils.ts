@@ -16,13 +16,15 @@ export type HeaderFacts = {
   kg: number | null;
   maxKg: number | null;
   upsRuntimeMin: number | null;
+  /** The runtime is worked out from the declared battery and draw, no UPS sensor says it. */
+  upsEstimated: boolean;
 };
 
 const round = (n: number): number => Math.round(n);
 
 export function headerFacts(s: RackStats): HeaderFacts {
   const { measured, estimated, watts } = s.power;
-  const runtime = s.ups.find((u) => u.runtimeMin !== undefined)?.runtimeMin;
+  const ups = s.ups.find((u) => u.runtimeMin !== undefined);
   return {
     capacity: s.capacity,
     usedU: s.usedU,
@@ -35,7 +37,8 @@ export function headerFacts(s: RackStats): HeaderFacts {
     poeBudgetW: round(s.poeBudgetW),
     kg: s.kg === undefined ? null : round(s.kg),
     maxKg: s.maxKg === undefined ? null : round(s.maxKg),
-    upsRuntimeMin: runtime === undefined ? null : round(runtime),
+    upsRuntimeMin: ups?.runtimeMin === undefined ? null : round(ups.runtimeMin),
+    upsEstimated: ups?.source === 'estimate',
   };
 }
 
@@ -66,6 +69,9 @@ export function extraFacts(f: HeaderFacts): { label: string; text: string }[] {
   if (f.kg !== null)
     out.push({ label: 'Weight', text: f.maxKg ? `${f.kg} of ${f.maxKg} kg` : `${f.kg} kg` });
   if (f.upsRuntimeMin !== null)
-    out.push({ label: 'UPS', text: `${spanText(f.upsRuntimeMin * 60_000)} left` });
+    out.push({
+      label: 'UPS',
+      text: `${spanText(f.upsRuntimeMin * 60_000)} left${f.upsEstimated ? ', estimated' : ''}`,
+    });
   return out;
 }

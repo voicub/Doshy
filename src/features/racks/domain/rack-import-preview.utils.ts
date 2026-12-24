@@ -1,7 +1,7 @@
 // The wizard's preview and its one plan edit. `previewImport` runs the lead's `planImport` on a scratch copy of the plan (each placement takes its rows in the scratch, so the next one
 // sees them), so what is shown is exactly what `applyImport` then builds with `addManyGear`. Nothing existing is touched: new pieces only, a rack door only when it has none. Pure.
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
-import { firstFree, usedRows } from './rack-fit.utils';
+import { checkFit, firstFree, usedRows } from './rack-fit.utils';
 import { gearDefOf } from './rack-geometry.utils';
 import { BOTTOM_ROLES } from './rack-import-kinds.constants';
 import {
@@ -18,6 +18,12 @@ import { addGear, addManyGear } from './rack-ops.utils';
 /** The wizard fills a rack from the top, except heavy gear (the UPS), which takes the lowest free rows. */
 const fromTopOf = (kind: string): boolean =>
   !BOTTOM_ROLES.includes(gearDefOf(kind)?.gear.role ?? '');
+
+/** A piece deeper than the rack is left out with the same "no free space" start (the half width offer keys on it): say the other reason after it. */
+function tooDeepNote(why: string, rack: Item, kind?: string): string {
+  const fit = kind ? checkFit(rack, [], kind, { rack: rack.id, u: 1 }) : undefined;
+  return fit && !fit.ok && fit.why === 'depth' ? `${why} It is deeper than this rack.` : why;
+}
 
 /** A device that will land in the rack: where, how tall, which kind, and what it links. */
 export type PreviewLine = Placement & { name: string; range: string };
@@ -79,7 +85,11 @@ export function previewImport(
       const face = faces.get(p.key);
       return { ...p, ...(face ? { face } : {}), name: p.label, range: uRange(p.u, p.size) };
     }),
-    skipped: out.skipped.map((s) => ({ ...s, name: nameOf(s.key) })),
+    skipped: out.skipped.map((s) => ({
+      ...s,
+      why: tooDeepNote(s.why, rack, next.find((n) => n.key === s.key)?.kind),
+      name: nameOf(s.key),
+    })),
     ...(hint ? { hint } : {}),
   };
 }

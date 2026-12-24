@@ -7,6 +7,7 @@ Doshy shows the air pressure from a barometer in your Home Assistant, how fast i
 - A pressure chip in the telemetry bar and a row in the house card ("Pressure 1013 hPa, rising slowly"). The compact strip and the wall display's clock slide show it too. The tooltip adds the 3-hour change, the indication and where the number comes from.
 - A history card (24 hours) when you open a pressure entity, with the unit switch.
 - An analog wall barometer in the catalogue (**Analog wall barometer**, `sn_barometer`): a dial from 960 to 1060 hPa with the classic words Rain, Change, Fair. Link it to a pressure entity and the needle follows the reading. A missing or implausible reading never shows "fair": the needle is left alone.
+- In the link picker the "Pressure sensors" group (one tap to link a barometer) shows only for the analog wall barometer item; other pickers (a UPS, a rack service, a power meter) do not list barometers first.
 - Optional alert "Falling pressure" and an Advisor tip ("bring the cushions in"), both only on a very rapid fall.
 - The Live sky can lean toward rain on a fast fall (a fall of more than 3.5 hPa in 3 hours with no real weather entity).
 

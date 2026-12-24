@@ -20,6 +20,7 @@ Open a rack in the 3D view, see what is mounted in it, place equipment by U and 
 
 - Open: tap a rack in Live, the palette row `Open rack <name>`, the Tools tile `Racks`, or the rack inspector. The door swings open (a view action), the camera eases to the front (rear with Rear view), walls between the camera and the rack are lowered, tall pieces near it sink away.
 - The Rack panel (lazy, side panel on desktop, sheet on compact screens): capacity line (`23 of 42U used, 410 W, 31 C max`, estimated figures marked), door state, a front elevation (SVG, U ruler both sides, status LED and up to three readouts per device, dashed free slots with `+`), rear view, search across racks, rack switcher.
+- The header's UPS line reads `UPS 3 h 14 min left, estimated` when no runtime sensor is linked (the time is worked out from the declared battery and the rack's draw); a linked runtime sensor drops the word.
 - Move: drag with snap and live validity, arrow keys (1 U), Delete removes (undo), or select then Move up, Move down, Move to U, Flip, Unmount, Close gaps. A refusal says why. Add equipment: the picker is filtered to what fits the clicked gap. Locate blinks the device LED in 3D for a few seconds.
 - Inspector sections for a device (label, primary entity, extra entities with their role, notes, serial, asset) and for a rack (name, door contacts, alert minutes, duplicate, delete).
 
@@ -68,6 +69,7 @@ What the wizard folds before it guesses (`rack-import-merge.utils.ts`, `rack-imp
 - "Also found: not placed": a Proxmox node that nothing in Home Assistant sees on the network (no tracker: the integration is all it knows) and a TrueNAS in a virtual machine are listed in their own part of the wizard, unticked, with their services shown ("5 services run on it"). Home Assistant cannot say whether they sit in a rack: tick one to mount it. A node with a tracker (a Dell seen by UniFi) is ticked as before. Those machines raise no "not in a rack" note in Twin health.
 - Applying mounts the ticked devices with their services in the same undo step; a piece already in a rack takes the services of the scan it does not have yet ("Update N pieces from this scan"), keeping the ones it has and the notes you wrote.
 - Small racks: when the ticked devices need more U than the rack has, the preview says what is left out and, if mounting the server guesses as mini PCs (`rg_minipc_half_1u`) and the small board trays as half width trays (`rg_pi_tray_half`) would make more of them fit, offers "Mount them half width" (two half width pieces share one row, left and right: a mini PC and a coordinator side by side on one shelf). Nothing changes until you press it, a kind you chose yourself stays, and there is no kind of 1U shelf that holds other pieces: the two pieces side by side in one row are the honest model of a shelf.
+- A piece that is deeper than the rack (a deep 2U server in a 450 mm wall rack) is left out with "There is no free space for 2U in this rack. It is deeper than this rack.", so a rack with U free does not read as a mystery; the half width offer above still applies (a mini PC is shallow).
 
 ## Example: a UniFi homelab rack
 

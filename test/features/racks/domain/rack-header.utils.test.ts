@@ -60,6 +60,11 @@ describe('extra facts', () => {
     ]);
   });
 
+  test('a UPS runtime worked out from the declared battery says it is estimated', () => {
+    const f = headerFacts({ ...base, ups: [{ id: 'u', runtimeMin: 194, source: 'estimate' }] });
+    assert.deepEqual(extraFacts(f), [{ label: 'UPS', text: '3 h 14 min left, estimated' }]);
+  });
+
   test('a rack with none of them has no extra line', () => {
     assert.deepEqual(extraFacts(headerFacts(base)), []);
   });

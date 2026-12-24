@@ -81,6 +81,7 @@ export function ItemLink({ id }: { id: string }) {
           }
           fit={deskDomains(it.kind) ?? utilityDomains(it.kind) ?? domainsForCategory(def?.cat)}
           preferAreas={prefer}
+          pressure={it.kind === 'sn_barometer'}
           wash={
             def && offersWashdata(it.kind, def.label, def.cat)
               ? { family: familyOf(`${it.kind} ${def.label}`) }

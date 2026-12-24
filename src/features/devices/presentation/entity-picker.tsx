@@ -48,6 +48,8 @@ type PickerProps = {
   filter?: (st: HAState) => boolean;
   /** Washers, dryers, dishwashers and other appliances: list the WashData appliances first, one tap to link. `family` puts the matching kind on top. The domain list is unchanged. */
   wash?: { family?: Family };
+  /** The barometer link: list the pressure sensors first, one tap to link. Off elsewhere (a UPS, a service or a power meter is not a barometer). */
+  pressure?: boolean;
 };
 
 /** Compact screens: a big "linked to" row with Choose / Unlink buttons; Choose opens the entity list as a full-screen page (EntityPickerFull). */
@@ -157,12 +159,14 @@ export default function EntityPicker(props: PickerProps) {
       {props.wash && (
         <WashLinkGroup value={props.value} family={props.wash.family} onPick={props.onChange} />
       )}
-      <PressureLinkGroup
-        value={props.value}
-        domains={props.domains}
-        filter={props.filter}
-        onPick={props.onChange}
-      />
+      {props.pressure && (
+        <PressureLinkGroup
+          value={props.value}
+          domains={props.domains}
+          filter={props.filter}
+          onPick={props.onChange}
+        />
+      )}
       {tiny ? <TinyPicker {...props} /> : <DesktopPicker {...props} />}
     </>
   );
