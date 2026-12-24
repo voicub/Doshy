@@ -13,7 +13,7 @@ const ws = () =>
     areas: [{ area_id: 'bed', name: 'Bedroom', floor_id: 'up' }, { area_id: 'hall' }],
     devices: [
       { id: 'd1', name_by_user: 'Lamp', name: 'Hue', area_id: 'bed', disabled_by: null },
-      { id: 'd2', name: 'Old', area_id: null, disabled_by: 'user' },
+      { id: 'd2', name: 'Old', area_id: null, disabled_by: 'user', via_device_id: 'd1' },
     ],
     entities: [
       { entity_id: 'light.lamp', device_id: 'd1', area_id: null },
@@ -47,6 +47,12 @@ describe('registryFromWs', () => {
     const off = r.entities.find((e) => e.id === 'switch.off');
     expect(off).toMatchObject({ disabled: true, hidden: true });
     expect(r.entities.find((e) => e.id === 'sensor.override')?.category).toBe('diagnostic');
+  });
+
+  it('keeps the device a device hangs off (the host of a guest) and only when there is one', () => {
+    const r = ws();
+    expect(r.devices[0].viaDeviceId).toBeUndefined();
+    expect(r.devices[1].viaDeviceId).toBe('d1');
   });
 
   it('caps every list', () => {

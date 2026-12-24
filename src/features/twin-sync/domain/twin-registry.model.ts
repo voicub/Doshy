@@ -11,6 +11,8 @@ export type HaDevice = {
   manufacturer?: string;
   model?: string;
   disabled: boolean;
+  /** The device this one hangs off (a guest's host node, a child of a hub); absent for a device of its own. */
+  viaDeviceId?: string;
 };
 export type HaRegEntity = {
   id: string;
@@ -89,12 +91,14 @@ const deviceOf = (r: Record<string, unknown>): HaDevice | undefined => {
   if (!id) return undefined;
   const manufacturer = text(r.manufacturer, 60);
   const model = text(r.model, 80);
+  const viaDeviceId = idText(r.via_device_id ?? r.viaDeviceId);
   return {
     id,
     name: text(r.name_by_user) ?? text(r.name) ?? id,
     areaId: idText(r.area_id ?? r.areaId) ?? null,
     ...(manufacturer ? { manufacturer } : {}),
     ...(model ? { model } : {}),
+    ...(viaDeviceId ? { viaDeviceId } : {}),
     disabled: r.disabled === true || (typeof r.disabled_by === 'string' && r.disabled_by !== ''),
   };
 };

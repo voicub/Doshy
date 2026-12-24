@@ -2,6 +2,7 @@
 // A fake Home Assistant for load tests: the REST and WebSocket surface the Doshy server uses, deterministic data, latency and fault injection, request statistics.
 //   node scripts/perf/fake-ha.mjs [--port 3290] [--entities 1200] [--latency-ms 0] [--jitter-ms 0] [--token fake-token] [--down] [--seed 1] [--health]
 // `--unifi-lab` adds a SYNTHETIC UniFi home lab as the integrations register it (scripts/perf/fake-ha-unifi-lab.mjs): the import wizard's real-home case.
+// `--owner-lab` adds a SYNTHETIC Proxmox and TrueNAS homelab (scripts/perf/fake-ha-owner-lab.mjs): two nodes, their guests with parents, TrueNAS apps; for the Rack Manager services.
 // `--homelab` adds a SYNTHETIC homelab in an area Homelab (scripts/perf/fake-ha-homelab.mjs): gateway, PoE switch, NAS, servers, UPS, PDU, a rack door contact; for the Rack Manager.
 // `--health` adds SYNTHETIC health data (scripts/perf/fake-ha-health.mjs): people, phones, Apple Health sensors and their history, for the Health panel and card.
 // Then start Doshy with HA_URL=http://127.0.0.1:3290 HA_TOKEN=fake-token. Controls (not authenticated): GET /__stats, POST /__reset, GET/POST /__mode.
@@ -801,12 +802,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       health: { type: 'boolean', default: false },
       homelab: { type: 'boolean', default: false },
       'unifi-lab': { type: 'boolean', default: false },
+      'owner-lab': { type: 'boolean', default: false },
     },
   });
   const adders = [
     v.health && (await import('./fake-ha-health.mjs')).addHealth,
     v.homelab && (await import('./fake-ha-homelab.mjs')).addHomelab,
     v['unifi-lab'] && (await import('./fake-ha-unifi-lab.mjs')).addUnifiLab,
+    v['owner-lab'] && (await import('./fake-ha-owner-lab.mjs')).addOwnerLab,
   ].filter(Boolean);
   const extend = adders.length ? (home) => adders.forEach((add) => add(home)) : undefined;
   const fake = await startFakeHa({

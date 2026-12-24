@@ -54,7 +54,7 @@ export function addGear(
   rackId: string,
   kind: string,
   at: Pick<Mount, 'u' | 'slot' | 'face'>,
-  extra: Partial<Pick<Item, 'entity' | 'entities' | 'gear'>> = {},
+  extra: Partial<Pick<Item, 'entity' | 'entities' | 'gear' | 'services'>> = {},
 ): { plan: Plan; id: string } | null {
   const rack = itemOf(plan, rackId);
   const def = gearDefOf(kind);
@@ -214,7 +214,7 @@ export function addManyGear(
   rackId: string,
   list: {
     kind: string;
-    extra?: Partial<Pick<Item, 'entity' | 'entities' | 'gear'>>;
+    extra?: Partial<Pick<Item, 'entity' | 'entities' | 'gear' | 'services'>>;
     face?: Face;
     /** Overrides `opts.fromTop` for this piece (a UPS goes to the lowest free rows). */
     fromTop?: boolean;

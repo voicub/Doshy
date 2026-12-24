@@ -1,5 +1,6 @@
 // The home as the dashboard builders see it: entities grouped by domain, role and area, found by what exists. Pure: entries in, a `Home` out. A card is only ever built
 // from an id that is in the input, so the dashboard cannot name an entity the home does not have.
+import { detectHomelab } from './homelab-data.mjs';
 import { inferEntity } from './infer.mjs';
 
 const LIGHT_SWITCH = /light|lamp/;
@@ -32,7 +33,7 @@ const ANY_CATEGORY = new Set([
 const RESOLUTION = /_(high|medium|low)_resolution(_channel)?$/;
 const sortById = (a, b) => a.localeCompare(b);
 
-/** Entries from Home Assistant's `/api/ha/states` answer and, when known, the entity registry (`/api/ha/registry`). Values are never read: only id, friendly name, device class, unit, category. */
+/** Entries from Home Assistant's `/api/ha/states` answer and, when known, the entity registry (`/api/ha/registry`). Values are never read: only id, friendly name, device class, unit, category, platform and device. */
 export function entriesFromStates(states, registry = []) {
   const reg = new Map(registry.map((r) => [r.id, r]));
   return states.map((s) => ({
@@ -44,6 +45,8 @@ export function entriesFromStates(states, registry = []) {
     }),
     category: reg.get(s.entity_id)?.category ?? null,
     hidden: Boolean(reg.get(s.entity_id)?.hidden || reg.get(s.entity_id)?.disabled),
+    platform: reg.get(s.entity_id)?.platform ?? null,
+    deviceId: reg.get(s.entity_id)?.deviceId ?? null,
   }));
 }
 
@@ -53,6 +56,8 @@ export function entriesFromIds(list) {
     ...(typeof row === 'string' ? inferEntity(row) : inferEntity(row.id, row)),
     category: null,
     hidden: false,
+    platform: row.platform ?? null,
+    deviceId: row.deviceId ?? null,
   }));
 }
 
@@ -84,11 +89,20 @@ function areaByName(entry, areas) {
 /**
  * opts: `areas` `[{ id, name }]` and `entityArea` `{ id: areaId }` (Home Assistant's: an entity's own area, else its device's); `assign` `{ id: areaId }` to place an entity by hand (it wins over
  * everything); `roles` `{ id: 'fan' | 'light' | 'plug' | 'protected' }` for switches; `names` `{ id: name }`; `hide` ids to leave out; `energyDashboard` true when Home Assistant's Energy
- * dashboard is set up; `mergeAreas` `{ area: intoArea }`; `areaNames` `{ area: name }`; `planRooms` `{ area: name of the room in the Doshy plan }`.
+ * dashboard is set up; `devices` the device registry `[{ id, name, model, viaDeviceId }]` and `homelab` its settings (homelab-data.mjs); `cameras` true to include camera entities (off by default); `mergeAreas` `{ area: intoArea }`; `areaNames` `{ area: name }`; `planRooms` `{ area: name of the room in the Doshy plan }`.
  * Order: `assign` (the owner's word), the area Home Assistant gives the entity (its own, else its device's), then its name (`areaByName`).
  */
 export function buildHome(entries, opts = {}) {
-  const hidden = new Set(opts.hide ?? []);
+  // the homelab (Proxmox, TrueNAS, network gear...) is found from the device registry; the second copy of every Proxmox device (one per config entry) is left out everywhere
+  const lab = opts.devices?.length
+    ? detectHomelab(
+        entries.filter((e) => !e.hidden && !(opts.hide ?? []).includes(e.id)),
+        opts.devices,
+        opts.homelab ?? {},
+      )
+    : null;
+  const hidden = new Set([...(opts.hide ?? []), ...(lab?.twins ?? [])]);
+  const names = { ...(lab?.names ?? {}), ...(opts.names ?? {}) };
   const everything = entries.filter((e) => !hidden.has(e.id) && !e.hidden);
   const usable = (e) =>
     !hidden.has(e.id) &&
@@ -99,7 +113,9 @@ export function buildHome(entries, opts = {}) {
     !(e.domain === 'switch' && NOISE_SWITCH.test(e.object));
   const all = entries.filter(usable);
   const byId = new Map(all.map((e) => [e.id, e]));
-  const areas = opts.areas ?? [];
+  const areas = [...(opts.areas ?? [])];
+  if (lab && !areas.some((a) => a.id === lab.areaId))
+    areas.push({ id: lab.areaId, name: 'Homelab' });
   const merged = (areaId) => (areaId ? (opts.mergeAreas?.[areaId] ?? areaId) : areaId);
   const entityArea = {};
   for (const e of all)
@@ -108,6 +124,8 @@ export function buildHome(entries, opts = {}) {
         opts.entityArea?.[e.id] ??
         (areas.length ? areaByName(e, areas) : null),
     );
+  // everything the Homelab view shows is in the Homelab area, whatever area Home Assistant gave it (Proxmox nodes sit in the area of whoever set them up)
+  for (const id of lab?.owned ?? []) if (id in entityArea) entityArea[id] = merged(lab.areaId);
   const roles = opts.roles ?? {};
   const list = (domain, test = () => true) =>
     all
@@ -168,8 +186,9 @@ export function buildHome(entries, opts = {}) {
   const home = {
     has: (id) => byId.has(id),
     entry: (id) => byId.get(id) ?? null,
-    name: (id) => opts.names?.[id] ?? byId.get(id)?.name ?? id,
-    names: opts.names ?? {},
+    name: (id) => names[id] ?? byId.get(id)?.name ?? id,
+    names,
+    lab,
     list,
     sensors,
     binary,
@@ -182,7 +201,8 @@ export function buildHome(entries, opts = {}) {
     climates: list('climate'),
     humidifiers: list('humidifier'),
     covers: list('cover'),
-    cameras: [...cameraGroups.values()].map((c) => c.id).sort(sortById),
+    // cameras are off unless the config asks for them (`cameras: true`): no camera entity reaches any view otherwise
+    cameras: opts.cameras ? [...cameraGroups.values()].map((c) => c.id).sort(sortById) : [],
     persons: list('person'),
     players,
     scenes: list('scene'),

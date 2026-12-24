@@ -13,7 +13,7 @@ import {
 } from './rack-import-kinds.constants';
 import { KIND_RULES } from './rack-import-table.constants';
 import type { EntityRole } from './rack-role-words.constants';
-import type { RackWidth } from './rack.model';
+import type { RackWidth, ServiceSpec } from './rack.model';
 
 export type ImportCandidate = {
   /** `dev:<registry device id>` or `stem:<entity id stem>`: stable between scans. */
@@ -40,8 +40,12 @@ export type ImportCandidate = {
   /** The other entities of the device the owner can still add. */
   unlinked: string[];
   alreadyLinked: boolean;
-  /** The virtual machines that run on this host (informational: they are not rack equipment), set by rack-import-virtual.utils.ts. */
-  guests?: string[];
+  /** What runs on this device (Proxmox guests, TrueNAS apps and services): becomes `Item.services`. Set by rack-import-virtual.utils.ts and rack-import-truenas.utils.ts. */
+  services?: ServiceSpec[];
+  /** The scan cannot say the machine sits in a rack: a Proxmox node that only the integration knows, or a TrueNAS in a virtual machine. Offered under "Also found: not placed", unticked. */
+  elsewhere?: true;
+  /** A machine that is a virtual machine (TrueNAS in a Proxmox guest): ticking it mounts a stand-in for it. */
+  virtual?: true;
 };
 
 const MAX_UNLINKED = 80;

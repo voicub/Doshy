@@ -115,30 +115,6 @@ function scenes(home, { doshy, ha, section }) {
   return section('Alarm, scenes and quick actions', 'mdi:palette-swatch-outline', cards);
 }
 
-/** Cameras that no room holds (the street, the garden): a still picture each, live view only on a tap. Cameras of a room are on that room's view. */
-function cameras(home, { ha, section }) {
-  const loose = home.cameras.filter((id) => !home.roomOf(id));
-  if (!loose.length) return null;
-  return section(
-    'Cameras',
-    'mdi:cctv',
-    loose.map((entity) =>
-      ha(
-        'picture-entity',
-        {
-          entity,
-          camera_view: 'auto',
-          show_state: false,
-          show_name: true,
-          tap_action: { action: 'more-info' },
-        },
-        { cols: 12 },
-      ),
-    ),
-    { span: loose.length > 1 ? 2 : 1 },
-  );
-}
-
 function energy(home, { doshy, section }) {
   const power = home.energy.housePower;
   if (!power) return null;
@@ -213,7 +189,6 @@ export function homeView(home, c) {
     scenes(home, c),
     energy(home, c),
     attention(home, c),
-    cameras(home, c),
     home.persons.length
       ? section(
           'People',

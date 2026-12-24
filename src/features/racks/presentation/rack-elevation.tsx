@@ -22,7 +22,7 @@ import { ROLE_ICON } from './rack-role-icon.utils';
 import RackElevationDevice from './rack-elevation-device';
 import './rack-elevation.css';
 
-const IDLE: DeviceLive = { status: 'unknown', chips: [] };
+const IDLE: DeviceLive = { status: 'unknown', chips: [], stopped: 0 };
 
 /** The frame: posts, the rail opening, a ruler of U numbers on both sides counted from the bottom, and a hairline between rows. */
 function Frame({ grid }: { grid: Grid }) {
@@ -266,6 +266,7 @@ export default function RackElevation({
                 grid={grid}
                 status={l.status}
                 chips={l.chips}
+                stopped={l.stopped}
                 selected={selected === d.item.id}
                 tab={tabId === d.item.id}
                 editable={editable}

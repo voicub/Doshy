@@ -18,6 +18,7 @@ import {
 } from '@/features/racks/domain/rack.model';
 import RackText from './rack-field';
 import RackEntities, { GEAR_DOMAINS } from './rack-inspector-entities';
+import RackServices from './rack-inspector-services';
 import './rack-inspector.css';
 
 /** One text of the notes block, changed on its own as one undo step. */
@@ -97,6 +98,7 @@ export default function RackInspectorGear({ item }: { item: Item }) {
         <p className="hint">Entity: {item.entity ?? 'none linked'}</p>
       )}
       <RackEntities item={item} editable={editable} />
+      <RackServices item={item} />
       <PowerSwitch item={item} editable={editable} />
       <RackText
         label="Notes"

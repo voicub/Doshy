@@ -20,7 +20,8 @@ export type FindingKind =
   | 'light-on-fan'
   | 'room-fan-unset'
   | 'rack-unracked'
-  | 'rack-door-open';
+  | 'rack-door-open'
+  | 'rack-service-down';
 
 /** problem: the twin is wrong now. warning: it will be soon or may be. note: worth a look, nothing is broken. */
 export type Severity = 'problem' | 'warning' | 'note';

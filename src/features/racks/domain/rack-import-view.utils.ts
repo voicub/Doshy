@@ -21,12 +21,15 @@ export type RowPick = { on: boolean; kind?: string; extras: string[] };
 export type WizardPicks = Record<string, RowPick>;
 export type PlaceMode = 'top' | 'order';
 
-/** A scan with no ticks and no changes; high and medium guesses start ticked, a low guess and a device that is already in a rack never. */
+/** A scan with no ticks and no changes; high and medium guesses start ticked, a low guess, a device that is already in a rack and a machine that may be elsewhere never. */
 export function defaultPicks(candidates: readonly ImportCandidate[]): WizardPicks {
   return Object.fromEntries(
     candidates.map((c) => [
       c.key,
-      { on: !c.alreadyLinked && c.confidence !== 'low', extras: [] } satisfies RowPick,
+      {
+        on: !c.alreadyLinked && !c.elsewhere && c.confidence !== 'low',
+        extras: [],
+      } satisfies RowPick,
     ]),
   );
 }

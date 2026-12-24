@@ -32,11 +32,10 @@
     "script.activate_alexa_actionable_notification",
     "script.set_echo_dot_volume",
     "script.start_follow_up_listening",
-    "script.read_calendar_event"
+    "script.read_calendar_event",
+    "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
+    "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_state"
   ],
-  "assign": {
-    "light.rack_light": "homelab"
-  },
   "areas": {
     "order": [
       "living_room",
@@ -52,5 +51,30 @@
     "skip": [],
     "merge": {},
     "names": {}
+  },
+  "cameras": false,
+  "homelab": {
+    "require": true,
+    "area": "homelab",
+    "hosts": {
+      "thor": {
+        "name": "Thor",
+        "where": "in the rack"
+      },
+      "odin": {
+        "name": "Odin",
+        "where": "not in the rack"
+      }
+    },
+    "names": {
+      "ha.thor.housey.ro": "Home Assistant",
+      "windows-11": "Windows 11"
+    },
+    "truenas": {
+      "name": "Nasty"
+    }
+  },
+  "assign": {
+    "light.rack_light": "homelab"
   }
 }

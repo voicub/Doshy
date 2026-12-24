@@ -4,13 +4,14 @@
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import type { HaRegistry } from '@/features/twin-sync/domain/twin-registry.model';
-import { candidateOf, RANK, type ImportCandidate } from './rack-import-candidate.utils';
-import { groupEntities } from './rack-import-group.utils';
+import type { ImportCandidate } from './rack-import-candidate.utils';
 import { KIND_ORDER } from './rack-import-kinds.constants';
-import { splitGuests, withGuests } from './rack-import-virtual.utils';
-import { MAX_GEAR_ENTITIES, MAX_LABEL, type RackWidth } from './rack.model';
+import { scanImport } from './rack-import-scan.utils';
+import { MAX_GEAR_ENTITIES, MAX_LABEL, type RackWidth, type ServiceSpec } from './rack.model';
 
 export type { ImportCandidate } from './rack-import-candidate.utils';
+export type { ImportScan } from './rack-import-scan.utils';
+export { scanImport } from './rack-import-scan.utils';
 
 /** Every entity id a plan item links, as a set (what "already linked" means). */
 export const linkedEntityIds = (plan: Pick<Plan, 'items'>): Set<string> =>
@@ -27,16 +28,7 @@ export function buildCandidates(
   registry: HaRegistry | undefined,
   linked: ReadonlySet<string> = new Set(),
 ): ImportCandidate[] {
-  const split = splitGuests(groupEntities(states, registry), registry);
-  return withGuests(
-    split.rest.flatMap((g) => candidateOf(g, registry, linked) ?? []),
-    split,
-  ).sort(
-    (a, b) =>
-      RANK[b.confidence] - RANK[a.confidence] ||
-      a.name.localeCompare(b.name) ||
-      a.key.localeCompare(b.key),
-  );
+  return scanImport(states, registry, linked).candidates;
 }
 
 /** What the owner chose for one candidate: the key, and optionally another kind (with its height and width), another label or another entity set (only ids the candidate offered are kept). */
@@ -63,6 +55,8 @@ export type Placement = {
   entity?: string;
   entities: string[];
   label: string;
+  /** What runs on the device: becomes `Item.services`. */
+  services?: ServiceSpec[];
 };
 
 /**
@@ -149,6 +143,7 @@ export function planImport(
       ...(entity ? { entity } : {}),
       entities,
       label: (p.name?.trim() || c.name).slice(0, MAX_LABEL),
+      ...(c.services?.length ? { services: c.services } : {}),
     });
   }
   return { placements, skipped };

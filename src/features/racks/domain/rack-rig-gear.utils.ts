@@ -10,6 +10,8 @@ export type RigGear = {
   mount: Mount;
   entity?: string;
   entities?: string[];
+  /** The status entities of its services: a stopped one turns the LED amber. */
+  services?: { entity?: string }[];
 };
 
 const order = (a: Item, b: Item): number => (a.mount?.u || 99) - (b.mount?.u || 99);
@@ -25,6 +27,9 @@ export function rigGearOf(items: readonly Item[], rackId: string): RigGear[] {
       mount: i.mount as Mount,
       ...(i.entity ? { entity: i.entity } : {}),
       ...(i.entities?.length ? { entities: i.entities } : {}),
+      ...(i.services?.some((s) => s.entity)
+        ? { services: i.services.map((s) => ({ ...(s.entity ? { entity: s.entity } : {}) })) }
+        : {}),
     }));
 }
 
@@ -32,7 +37,7 @@ export const rigGearSig = (gear: readonly RigGear[]): string =>
   gear
     .map(
       (g) =>
-        `${g.id}:${g.kind}:${g.mount.u}:${g.mount.face ?? 'front'}:${g.mount.slot ?? 0}:${g.entity ?? ''}:${g.entities?.join(',') ?? ''}`,
+        `${g.id}:${g.kind}:${g.mount.u}:${g.mount.face ?? 'front'}:${g.mount.slot ?? 0}:${g.entity ?? ''}:${g.entities?.join(',') ?? ''}:${g.services?.map((s) => s.entity ?? '').join(',') ?? ''}`,
     )
     .join('|');
 

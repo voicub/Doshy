@@ -1,6 +1,7 @@
 'use client';
 import { memo, type PointerEvent } from 'react';
 import { ledClass, type Chip, type RackStatus } from '@/features/racks/domain/rack-readout.utils';
+import { serviceCountText } from '@/features/racks/domain/rack-service.utils';
 import {
   chipsThatFit,
   charsIn,
@@ -29,6 +30,8 @@ type Props = {
   grid: Grid;
   status: RackStatus;
   chips: readonly Chip[];
+  /** How many of its services are stopped (the aria-label says so; the LED is already amber). */
+  stopped?: number;
   selected: boolean;
   /** The one device a Tab reaches (roving tabindex). */
   tab: boolean;
@@ -59,6 +62,7 @@ function RackElevationDevice({
   grid,
   status,
   chips,
+  stopped = 0,
   selected,
   tab,
   editable,
@@ -78,13 +82,26 @@ function RackElevationDevice({
   const tall = d.n >= 2;
   const nameChars = charsIn(w - PAD * 2 - ICON - 6 - 16);
   const sideRoom = w - PAD * 2 - ICON - 6 - 16 - (Math.min(name.length, 14) * 6.2 + 8);
+  const count = serviceCountText(d.item);
+  const countW = count.length * 6.2 + 12;
+  const countSlack = 8; // the name estimate above already leaves this much
+  // the service count comes first (it is what a host is for) and is dropped only when it would not fit beside the name and the LED; the readout chips take what is left
+  // the drag grip of a selected, editable row covers the right end: a narrow row gives up the count then (the inspector has the summary)
+  const gripRoom = selected && editable ? GRIP_W : 0;
+  const countSide = !!count && !tall && sideRoom - gripRoom + countSlack >= countW;
+  const countRow = !!count && tall && w - PAD * 2 - ICON - 6 >= countW;
   const sideTexts = chips.map((c) => c.text);
-  const sideCount = !tall && !d.half ? chipsThatFit(sideTexts, sideRoom) : 0;
+  const sideCount =
+    !tall && !d.half ? chipsThatFit(sideTexts, sideRoom - (countSide ? countW : 0)) : 0;
   const rowTexts = tall ? chips.map((c) => `${c.label} ${c.text}`) : [];
-  const rowCount = tall ? chipsThatFit(rowTexts, w - PAD * 2 - ICON - 6) : 0;
-  const label = `${name}, ${uRange(d.u, d.n)}, ${STATUS_WORD[status]}${chips.length ? `, ${chips.map((c) => `${c.label} ${c.text}`).join(', ')}` : ''}`;
+  const rowCount = tall
+    ? chipsThatFit(rowTexts, w - PAD * 2 - ICON - 6 - (countRow ? countW : 0))
+    : 0;
+  const countWord = count && stopped ? `${count}, ${stopped} stopped` : count;
+  const label = `${name}, ${uRange(d.u, d.n)}, ${STATUS_WORD[status]}${chips.length ? `, ${chips.map((c) => `${c.label} ${c.text}`).join(', ')}` : ''}${countWord ? `, ${countWord}` : ''}`;
   const cy = tall ? y + 12 : y + h / 2;
-  let sideX = x + w - 18;
+  const countX = x + w - 18 - (count.length * 6.2 + 12);
+  let sideX = countSide ? countX : x + w - 18;
   return (
     <g
       className="rk-dev"
@@ -125,13 +142,32 @@ function RackElevationDevice({
       })}
       {rowTexts.slice(0, rowCount).map((t, k) => {
         const at =
-          x + PAD + ICON + 8 + rowTexts.slice(0, k).reduce((a, s) => a + s.length * 6.2 + 14, 0);
+          x +
+          PAD +
+          ICON +
+          8 +
+          (countRow ? countW : 0) +
+          rowTexts.slice(0, k).reduce((a, s) => a + s.length * 6.2 + 14, 0);
         return (
           <text key={chips[k].id} className={`rk-chip is-${chips[k].level}`} x={at} y={y + 12 + 15}>
             {t}
           </text>
         );
       })}
+      {countSide && (
+        <text className={`rk-chip is-${stopped ? 'warn' : 'idle'}`} x={countX} y={cy + 4}>
+          {count}
+        </text>
+      )}
+      {countRow && (
+        <text
+          className={`rk-chip is-${stopped ? 'warn' : 'idle'}`}
+          x={x + PAD + ICON + 8}
+          y={y + 12 + 15}
+        >
+          {count}
+        </text>
+      )}
       {selected && editable && (
         <g
           className="rk-grip"

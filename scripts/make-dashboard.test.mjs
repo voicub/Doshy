@@ -126,7 +126,11 @@ test('the home is grouped by role and area', () => {
       !h.list('switch').includes('switch.plug_child_lock'),
     'settings of devices are not switches to show',
   );
-  assert.deepEqual(h.cameras, ['camera.front_medium_resolution_channel', 'camera.garden']);
+  assert.deepEqual(h.cameras, [], 'cameras are off unless the config asks for them');
+  assert.deepEqual(buildHome(entries, { ...OPTS, cameras: true }).cameras, [
+    'camera.front_medium_resolution_channel',
+    'camera.garden',
+  ]);
   assert.ok(!h.players.includes('media_player.voice_assistant_media_player'));
   assert.deepEqual(h.doors, ['binary_sensor.front_door', 'binary_sensor.kitchen_window']);
   assert.deepEqual(h.batteries, ['sensor.door_battery', 'sensor.garden_battery']);
@@ -134,7 +138,7 @@ test('the home is grouped by role and area', () => {
   assert.equal(
     h.areas.map((a) => a.id).join(),
     'bathroom,bedroom,garden,kitchen,living_room',
-    'sorted by name; garden holds the camera named after it',
+    'sorted by name; garden holds what is named after it',
   );
   assert.ok(
     !buildHome(entries, {

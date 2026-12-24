@@ -1,13 +1,8 @@
 // What the 3D rig of a rack needs from Home Assistant, squeezed into one short string: per piece its LED status, a quarter-step activity, whether its fan spins and its
 // battery bars, plus the two door contacts. The rig subscribes to the store through this string, so a poll that changes nothing the rig draws (every attribute tick, a
 // temperature that moved a tenth) never re-renders it. Pure.
-import {
-  activityOf,
-  entityRole,
-  fanSpinning,
-  statusOf,
-  type RackStatus,
-} from './rack-readout.utils';
+import { activityOf, entityRole, fanSpinning, type RackStatus } from './rack-readout.utils';
+import { deviceStatus } from './rack-service.utils';
 import { linkedIds, numberOf, type States } from './rack-reading.utils';
 import { doorStateOf, type DoorState } from './rack-door.utils';
 import { BATTERY_BARS } from './rack-rig-led.utils';
@@ -45,7 +40,7 @@ export function liveKey(gear: readonly RigGear[], doors: DoorLinks, states: Stat
   const each = gear.map((g) => {
     const act = Math.round(activityOf(g, states) * ACTIVITY_STEPS);
     const bars = batteryBars(g, states);
-    return `${STATUS_CODE[statusOf(g, states)]}${act}${fanSpinning(g, states) ? 1 : 0}${bars ?? '-'}`;
+    return `${STATUS_CODE[deviceStatus(g, states)]}${act}${fanSpinning(g, states) ? 1 : 0}${bars ?? '-'}`;
   });
   const door = (id: string | undefined) =>
     DOOR_CODE[id ? doorStateOf(id, states).state : 'unknown'];

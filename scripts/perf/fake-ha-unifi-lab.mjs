@@ -36,7 +36,7 @@ const vm = (stem) => [
 const UNIFI = { maker: 'Ubiquiti Networks', platform: 'unifi' };
 
 /** { id, name, maker, model, area, platform, rows } */
-const DEVICES = [
+export const DEVICES = [
   {
     id: 'udm_protect',
     name: 'Dream Machine Professional',
@@ -225,7 +225,7 @@ const attrsOf = (id, name) => ({
     ? { rgb_color: [255, 180, 120], brightness: 200, supported_color_modes: ['rgb'] }
     : {}),
 });
-const area = (id, name, home) => {
+export const area = (id, name, home) => {
   if (!home.areas.some((a) => a.area_id === id))
     home.areas.push({
       area_id: id,
@@ -238,13 +238,11 @@ const area = (id, name, home) => {
     });
 };
 
-/** Adds the UniFi lab to a fake home: states, devices, registry rows and the areas Homelab and Office. */
-export function addUnifiLab(home) {
+/** Adds devices (`{ id, name, maker, model, area, platform, via, rows }`) to a fake home: states, device and entity registry rows. `via` is the id of the parent device. `state` overrides the invented state of an entity id. */
+export function addDevices(home, devices, state = {}) {
   const now = Date.now();
-  let n = 96000;
-  area('homelab', 'Homelab', home);
-  area('office', 'Office', home);
-  for (const d of DEVICES) {
+  let n = 96000 + home.specs.length;
+  for (const d of devices) {
     const id = `dev_unifilab_${d.id}`;
     home.devices.push({
       id,
@@ -252,6 +250,7 @@ export function addUnifiLab(home) {
       area_id: d.area ?? null,
       ...(d.maker ? { manufacturer: d.maker } : {}),
       ...(d.model ? { model: d.model } : {}),
+      via_device_id: d.via ? `dev_unifilab_${d.via}` : null,
       disabled_by: null,
     });
     for (const r of d.rows) {
@@ -270,7 +269,7 @@ export function addUnifiLab(home) {
         });
         home.states.set(r.id, {
           entity_id: r.id,
-          state: stateOf(r.id),
+          state: state[r.id] ?? stateOf(r.id),
           attributes: attrsOf(r.id, friendly),
           last_changed: iso(now - 20 * MIN),
           last_updated: iso(now - MIN),
@@ -297,4 +296,11 @@ export function addUnifiLab(home) {
       });
     }
   }
+}
+
+/** Adds the UniFi lab to a fake home: states, devices, registry rows and the areas Homelab and Office. */
+export function addUnifiLab(home) {
+  area('homelab', 'Homelab', home);
+  area('office', 'Office', home);
+  addDevices(home, DEVICES);
 }

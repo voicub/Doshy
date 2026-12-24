@@ -247,3 +247,51 @@ describe('links of rack devices in Twin health', () => {
     expect(next.items.find((i) => i.id === 'r')?.rack?.door).toBe(DOOR);
   });
 });
+
+describe('rack-service-down', () => {
+  const ZORAXY = 'binary_sensor.zoraxy_status';
+  const plan = planOf([
+    main(),
+    gearItem(
+      'thor',
+      'rg_server_2u',
+      { rack: 'r', u: 38 },
+      {
+        gear: { label: 'Thor' },
+        services: [
+          { label: 'Zoraxy', kind: 'container', entity: ZORAXY },
+          { label: 'Docker', kind: 'container', entity: 'binary_sensor.docker_status' },
+        ],
+      },
+    ),
+  ]);
+  const found = (states: HAState[]) =>
+    diff(plan, statesOf(states)).findings.filter((f) => f.kind === 'rack-service-down');
+
+  it('says which service is stopped, on which device and in which rack, with no fix button', () => {
+    const [f] = found([
+      state(ZORAXY, 'off', { device_class: 'running' }, 5),
+      state('binary_sensor.docker_status', 'on', { device_class: 'running' }, 5),
+    ]);
+    expect(f).toMatchObject({
+      id: 'rack-service-down:thor:zoraxy',
+      severity: 'warning',
+      title: 'Zoraxy is stopped',
+      itemId: 'thor',
+      rackId: 'r',
+      entity: ZORAXY,
+      fixes: [],
+    });
+    expect(f.detail).toContain('Thor in Main rack');
+  });
+
+  it('stays quiet for running, unavailable and missing services (only a stopped one is a finding)', () => {
+    expect(
+      found([
+        state(ZORAXY, 'on', { device_class: 'running' }, 5),
+        state('binary_sensor.docker_status', 'unavailable', {}, 5),
+      ]),
+    ).toEqual([]);
+    expect(found([])).toEqual([]);
+  });
+});

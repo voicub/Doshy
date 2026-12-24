@@ -349,6 +349,21 @@ describe('the committed dashboard', () => {
     expect(rowNames.some((n) => n.startsWith('Bathroom: '))).toBe(true);
   });
 
+  test('the Homelab view monitors the services; no camera and no button of Proxmox or TrueNAS is anywhere', async () => {
+    const dashboard = await committed();
+    const views = dashboard.views as Rec[];
+    const lab = views.find((v) => v.path === 'homelab') as Rec;
+    expect(lab.icon).toBe('mdi:server-network');
+    const types = cardsOf({ views: [lab] }).map((c) => String(c.type));
+    expect(types.filter((t) => t === 'custom:doshy-services').length).toBeGreaterThanOrEqual(5);
+    for (const t of ['custom:doshy-gauge', 'custom:doshy-chart', 'custom:doshy-bar'])
+      expect(types).toContain(t);
+    const text = JSON.stringify(dashboard);
+    expect(text).not.toMatch(/picture-entity|doshy-camera|"camera\./);
+    expect([...idsIn(dashboard)].filter((id) => id.startsWith('button.'))).toEqual([]);
+    expect(navigationPaths(views[0])).toContain('/doshy-home/homelab');
+  });
+
   test('the list of known ids holds ids only (no values, no tokens, no addresses)', () => {
     const ids = readJson('test/fixtures/dashboard-home-ids.json') as unknown[];
     expect(ids.every((i) => typeof i === 'string' && ID.test(i))).toBe(true);
@@ -423,5 +438,38 @@ describe('the generator for any home', () => {
     const dashboard = await make({ entries: [] });
     const views = dashboard.views as Rec[];
     expect(views.every((v) => (v.sections as unknown[]).length > 0)).toBe(true);
+  });
+
+  test('a homelab (Proxmox with twin config entries, TrueNAS, UniFi gear, SLZB, UPS) makes a dashboard every card validator accepts', async () => {
+    const homelab = readJson('test/fixtures/dashboard-synthetic-homelab.json') as {
+      states: { entity_id: string }[];
+      registry: { entities: unknown[]; devices: unknown[] };
+    };
+    const model = await load<{
+      buildHome: (e: unknown[], o: Rec) => unknown;
+      entriesFromStates: (s: unknown[], r: unknown[]) => unknown[];
+    }>('scripts/dashboard/model.mjs');
+    const build = await load<{ buildDashboard: (h: unknown, o: Rec) => Rec }>(
+      'scripts/dashboard/build.mjs',
+    );
+    const home = model.buildHome(
+      model.entriesFromStates(homelab.states, homelab.registry.entities),
+      {
+        areas: [{ id: 'homelab', name: 'Homelab' }],
+        entityArea: { 'light.rack_light': 'homelab' },
+        devices: homelab.registry.devices,
+        homelab: {
+          hosts: { thor: { name: 'Thor', where: 'in the rack' } },
+          truenas: { name: 'Nasty' },
+        },
+      },
+    );
+    const dashboard = JSON.parse(
+      JSON.stringify(build.buildDashboard(home, {}), (k, v) =>
+        k.startsWith('# ') ? undefined : v,
+      ),
+    ) as Rec;
+    expect((dashboard.views as Rec[]).map((v) => v.path)).toContain('homelab');
+    expect(problemsOf(dashboard, new Set(homelab.states.map((s) => s.entity_id)))).toEqual([]);
   });
 });

@@ -6,13 +6,9 @@ import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { gearDefOf } from '@/features/racks/domain/rack-geometry.utils';
 import { headerFacts, type HeaderFacts } from '@/features/racks/domain/rack-header.utils';
-import {
-  readoutOf,
-  statusOf,
-  type Chip,
-  type RackStatus,
-} from '@/features/racks/domain/rack-readout.utils';
+import { readoutOf, type Chip, type RackStatus } from '@/features/racks/domain/rack-readout.utils';
 import type { States } from '@/features/racks/domain/rack-reading.utils';
+import { deviceStatus, stoppedServices } from '@/features/racks/domain/rack-service.utils';
 import { rackStats } from '@/features/racks/domain/rack-stats.utils';
 
 /** The rack item and what is mounted in it, recomputed only when the plan's items change. */
@@ -34,18 +30,20 @@ export function useRackFacts(rackId: string): HeaderFacts {
   );
 }
 
-export type DeviceLive = { status: RackStatus; chips: Chip[] };
+/** `stopped` is how many of the device's services are stopped (0 for a device with none). */
+export type DeviceLive = { status: RackStatus; chips: Chip[]; stopped: number };
 
 const liveKey = (id: string, l: DeviceLive) =>
-  `${id}:${l.status}:${l.chips.map((c) => `${c.text}${c.level}`).join(',')}`;
+  `${id}:${l.status}:${l.stopped}:${l.chips.map((c) => `${c.text}${c.level}`).join(',')}`;
 
 function liveOf(mounted: readonly Item[], states: States): Map<string, DeviceLive> {
   const out = new Map<string, DeviceLive>();
   const now = Date.now();
   for (const it of mounted)
     out.set(it.id, {
-      status: statusOf(it, states),
+      status: deviceStatus(it, states),
       chips: readoutOf(it, gearDefOf(it.kind), states, now),
+      stopped: stoppedServices(it, states).length,
     });
   return out;
 }

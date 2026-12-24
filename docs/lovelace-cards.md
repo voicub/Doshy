@@ -212,7 +212,7 @@ Home Assistant's card dialog shows a live preview next to it. The code editor (Y
 
 ## The catalogue
 
-Thirty-two cards in ten families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
+Thirty-three cards in eleven families. Every card has the shared model above (elements, rules, visibility, actions, templates, Look), a visual editor, and a stub config that fills itself from your real entities.
 
 **Charts and statistics** ([charts](lovelace-cards-charts.md), [shapes](lovelace-cards-shapes.md), [gauges](lovelace-cards-gauges.md), [grids](lovelace-cards-grids.md))
 
@@ -265,6 +265,12 @@ Thirty-two cards in ten families. Every card has the shared model above (element
 | Card | What it is |
 |---|---|
 | `doshy-health` | Activity rings, steps, heart rate, sleep and 7 or 30 day trends of the people in your home, found by itself from the health sensors of the Companion app, Health Auto Export or any integration; values can be hidden until tapped. For information only |
+
+**Homelab** ([services](lovelace-cards-services.md))
+
+| Card | What it is |
+|---|---|
+| `doshy-services` | Your VMs, containers, apps, services and storage grouped by host: a status dot and word per service, optional CPU, memory, disk and uptime, a `7 of 8 running` summary, as a list, tiles, one line of dots or a table. For Proxmox, TrueNAS, Docker or anything with a status entity |
 
 ### doshy-button
 

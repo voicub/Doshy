@@ -11,7 +11,7 @@ import type { Site } from '@/features/site/domain/site.model';
 import type { RoomSensors, ThermalSettings } from '@/features/thermal/domain/thermal.model';
 import type { Infra } from '@/features/utilities-layers/domain/infra.model';
 import type { Twin } from '@/features/twin-sync/domain/twin-prefs.utils';
-import type { GearNotes, Mount, RackMeta } from '@/features/racks/domain/rack.model';
+import type { GearNotes, Mount, RackMeta, ServiceSpec } from '@/features/racks/domain/rack.model';
 /**
  * What a wall face is made of. `plaster` and `brick` are the original two; the rest are listed with their looks in src/features/polyhaven/domain/materials.utils.ts.
  * `glass` makes the whole wall a transparent pane with a thin frame.
@@ -197,6 +197,8 @@ export type Item = {
   entities?: string[];
   /** The owner's own words on a rack or a piece of equipment: front label, notes, serial and asset tag (bounded). */
   gear?: GearNotes;
+  /** Rack equipment only: what runs on this device (VMs, containers, apps), up to 24, each with an optional status entity (src/features/racks/domain/rack-service.utils.ts). Never in a guest link. */
+  services?: ServiceSpec[];
   /** Racks only: door contact sensors and the open-door alert time (src/features/racks/domain/rack.model.ts). */
   rack?: RackMeta;
   level?: string;

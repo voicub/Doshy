@@ -258,7 +258,10 @@ export class DoshyEditor extends HTMLElement {
       Array.isArray(getPath(this.cfg, f.key)) ? (getPath(this.cfg, f.key) as Cfg[]) : [];
     const set = (next: Cfg[]) =>
       this.emit(setPath(this.cfg, f.key, next.length ? next : undefined));
-    const item = f.item ?? [];
+    // a list inside a row (the services of a group) is edited as YAML: the ha-form object selector
+    const item = (f.item ?? []).map((x) =>
+      x.kind === 'list' ? { ...x, kind: 'object' as const } : x,
+    );
     rows().forEach((_row, i) => {
       const d = document.createElement('details');
       d.innerHTML = `<summary>${esc(f.itemLabel ?? 'Row')} ${i + 1}</summary>`;

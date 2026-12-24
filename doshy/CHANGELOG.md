@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- **Services in the rack.** A rack device can now hold the services it runs: virtual machines, containers, apps and system services, each with a status from Home Assistant (Running, Stopped, Unavailable, Update available), CPU, memory, disk and uptime readings, and a count chip in the rack. A stopped service turns the device LED amber and Twin health says which one. **Import from Home Assistant** puts Proxmox guests and TrueNAS apps under the machine that runs them, recognises a UniFi homelab (24 port switch, Dream Machine Pro, Zigbee coordinator, a Proxmox server, an UPS found by name, the rack light), can mount a mini PC and a coordinator side by side on one shelf row when the stack does not fit, and updates pieces already in the rack without moving them.
+- **A card to monitor services, `doshy-services`.** Groups of services by host in four layouts (list, grid, compact, table) with a status word and shape per service, CPU, memory, disk and uptime, a header such as "7 of 8 running", update chips and tap for details. **Update the HACS integration and restart Home Assistant.**
+- **A Homelab page in the generated Home Assistant dashboard** (hosts, services by host, TrueNAS apps, services, pools and disks, backups, network, Zigbee, the rack), found from the device registry, no buttons that could stop a machine. Cameras are off the dashboard (`cameras` switch in the dashboard config).
+
 ## 0.8.2
 
 - **Fix: the 3D cards of the Doshy add-on showed "404: Not Found".** `doshy-card` asked Home Assistant for `/api/hassio_ingress/<token>?embed=1`, which Home Assistant refuses without the closing slash. The card now asks for `/api/hassio_ingress/<token>/?embed=1`. **Update the HACS integration and restart Home Assistant.**

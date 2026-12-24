@@ -1,5 +1,5 @@
 // Twin health, the rack family: homelab devices Home Assistant has in a homelab like area that no rack holds yet (`rack-unracked`), and a rack door that has stayed open too long
-// (`rack-door-open`). Both are notes and never scored (they are not links that break). Pure: states, registry and the clock come in through the twin's context, which the twin only
+// (`rack-door-open`) and a service of a rack device that is stopped (`rack-service-down`, a warning). The first two are notes and never scored (they are not links that break). Pure: states, registry and the clock come in through the twin's context, which the twin only
 // rebuilds outside a replay, so a past moment never raises a door alert.
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { Finding } from '@/features/twin-sync/domain/twin-finding.model';
@@ -7,8 +7,9 @@ import type { TwinContext } from '@/features/twin-sync/domain/twin-index.utils';
 import { doorOpenTooLong, doorSince } from './rack-door.utils';
 import { buildCandidates, linkedEntityIds, type ImportCandidate } from './rack-import.utils';
 import { HOMELAB_AREA_WORDS } from './rack-import-kinds.constants';
-import { uniqueNames } from './rack-names.utils';
+import { gearName, uniqueNames } from './rack-names.utils';
 import { racksOf } from './rack-ops.utils';
+import { serviceState } from './rack-service.utils';
 import type { RackGearPlan } from './rack-twin-fix.utils';
 
 /** Minutes a rack door may stay open before the note, when the rack does not say (`Item.rack.alertMin`). */
@@ -36,7 +37,7 @@ function unracked(ctx: TwinContext): ImportCandidate[] {
     if ((reg?.deviceId && devices.has(reg.deviceId)) || (area && areas.has(area))) pool.push(st);
   }
   return buildCandidates(pool, ctx.registry, linkedEntityIds(ctx.plan)).filter(
-    (c) => !c.alreadyLinked && c.confidence !== 'low' && homelabName(c.area),
+    (c) => !c.alreadyLinked && c.confidence !== 'low' && !c.elsewhere && homelabName(c.area),
   );
 }
 
@@ -108,8 +109,36 @@ function doorFindings(ctx: TwinContext): Finding[] {
   return out;
 }
 
+/** A service of a rack device (a Proxmox guest, a TrueNAS app) whose status entity says stopped. One warning per service; no fix: starting it is done in Proxmox or TrueNAS, never from here. */
+function serviceFindings(ctx: TwinContext): Finding[] {
+  const racks = racksOf(ctx.plan);
+  const names = uniqueNames(racks);
+  const out: Finding[] = [];
+  for (const item of ctx.plan.items) {
+    const rackId = item.mount?.rack;
+    if (!rackId || !item.services?.length) continue;
+    for (const svc of item.services) {
+      if (serviceState(svc, ctx.states) !== 'stopped') continue;
+      out.push({
+        id: `rack-service-down:${item.id}:${svc.label.toLowerCase()}`,
+        kind: 'rack-service-down',
+        severity: 'warning',
+        category: 'sensors',
+        title: `${svc.label} is stopped`,
+        detail: `It runs on ${gearName(item)} in ${names.get(rackId) ?? 'the rack'}. Start it in Proxmox or TrueNAS: Doshy only shows its state.`,
+        ...(svc.entity ? { entity: svc.entity } : {}),
+        itemId: item.id,
+        rackId,
+        fixes: [],
+      });
+    }
+  }
+  return out;
+}
+
 /** Every finding of the rack family. */
 export const rackFindings = (ctx: TwinContext): Finding[] => [
   ...unrackedFindings(ctx),
   ...doorFindings(ctx),
+  ...serviceFindings(ctx),
 ];

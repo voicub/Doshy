@@ -106,6 +106,31 @@ export const RACK_LIGHT_STYLES: readonly RackLightStyle[] = [
   'all',
 ];
 
+/** What a service is: a virtual machine, a container, an app (TrueNAS, Docker), a system service (SMB, SSH) or a storage. */
+export type ServiceKind = 'vm' | 'container' | 'app' | 'service' | 'storage';
+export const SERVICE_KINDS: readonly ServiceKind[] = [
+  'vm',
+  'container',
+  'app',
+  'service',
+  'storage',
+];
+/**
+ * A service that runs ON a piece of equipment (a Proxmox guest, a TrueNAS app). Not mounted gear: it takes no U and has no mesh. `entity` is its status (running or stopped);
+ * `entities` are its readings (CPU, memory, disk, uptime), `note` one short line of the owner's own words.
+ */
+export type ServiceSpec = {
+  label: string;
+  kind: ServiceKind;
+  entity?: string;
+  entities?: string[];
+  note?: string;
+};
+/** At most this many services per device, readings per service, and characters in a service note. */
+export const MAX_SERVICES = 24;
+export const MAX_SERVICE_ENTITIES = 6;
+export const MAX_SERVICE_NOTE = 80;
+
 export const MAX_LABEL = 40;
 export const MAX_NOTES = 400;
 export const MAX_SERIAL = 40;

@@ -217,6 +217,7 @@ export function readoutOf(
   def: Pick<Def, 'gear'> | undefined,
   states: States,
   now: number = Date.now(),
+  limit: number = MAX_CHIPS,
 ): Chip[] {
   const mine: Entry[] = [];
   for (const id of linkedIds(item)) {
@@ -228,7 +229,7 @@ export function readoutOf(
   for (const role of order) {
     const chip = chipFor(role, mine, now);
     if (chip) chips.push(chip);
-    if (chips.length >= MAX_CHIPS) break;
+    if (chips.length >= limit) break;
   }
   return chips;
 }

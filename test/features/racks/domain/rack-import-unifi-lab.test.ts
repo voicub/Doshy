@@ -127,12 +127,12 @@ describe.each([
     expect(rest.every((c) => c.confidence === 'low')).toBe(true);
   });
 
-  it('folds the copies of the Proxmox host and its Dell tracker into ONE Thor that lists its VMs', () => {
+  it('folds the copies of the Proxmox host and its Dell tracker into ONE Thor that runs its VMs as services', () => {
     const thor = ticked().find((c) => nameOf(c) === 'Thor');
     const ids = [thor?.primary, ...(thor?.extras ?? []), ...(thor?.unlinked ?? [])];
     expect(ids.filter((id) => id?.endsWith('_2'))).toEqual([]);
     expect(ids).toContain('device_tracker.ubuntu_server');
-    expect(thor?.guests).toEqual(['Nasty', 'ha.thor.housey.ro']);
+    expect(thor?.services?.map((s) => s.label)).toEqual(['ha.thor.housey.ro', 'Nasty']);
   });
 
   it('suggests the rack light for the rack, not as equipment', () => {

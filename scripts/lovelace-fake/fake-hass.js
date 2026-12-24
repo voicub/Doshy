@@ -7,6 +7,7 @@ import { estatsPrefs, estatsRows, estatsStates, isEstats } from './energy-stats-
 import { eflowPrefs, eflowStates } from './energy-flow-fake.js';
 import { healthFamilyStates, healthRegistry, healthValue, isHealthId } from './health-family.js';
 import { humidifierFamilyStates } from './humidifier-family.js';
+import { servicesFamilyStates } from './services-family.js';
 
 const now = () => Date.now();
 const st = (entity_id, state, attributes = {}) => ({ entity_id, state: String(state), attributes, last_changed: new Date(now() - 3600e3).toISOString(), last_updated: new Date(now() - 60e3).toISOString() });
@@ -86,6 +87,7 @@ export function householdStates() {
     ...eflowStates(st),
     ...healthFamilyStates(st),
     ...humidifierFamilyStates(st),
+    ...servicesFamilyStates(st),
   ];
   return Object.fromEntries(s.map((x) => [x.entity_id, x]));
 }

@@ -201,7 +201,7 @@ export const KIND_RULES: readonly KindRule[] = [
     byMaker: 'high',
     byName: 'medium',
     byIds: 'medium',
-    doc: 'Proxmox (its nodes; the virtual machines on it are listed under it, not placed), ESXi, Ubuntu, Debian, PowerEdge, ProLiant, Supermicro: server, 2U (a 1U to 4U in the name wins)',
+    doc: 'Proxmox (its nodes; the virtual machines and containers on it are its services, not placed), ESXi, Ubuntu, Debian, PowerEdge, ProLiant, Supermicro: server, 2U (a 1U to 4U in the name wins)',
   },
   {
     id: 'server-generic',
@@ -291,3 +291,10 @@ export const KIND_RULES: readonly KindRule[] = [
 
 /** The same table as plain sentences, for the wizard and the docs. */
 export const IMPORT_RULES_TEXT: readonly string[] = KIND_RULES.map((r) => r.doc);
+
+/** What the wizard does with what runs ON a device (not table rows: a guest is not equipment). Plain sentences for the wizard and the docs. */
+export const SERVICE_RULES_TEXT: readonly string[] = [
+  'Proxmox virtual machines and containers: services of the node that runs them, from the parent device Home Assistant records (with several nodes and no parent they wait for your choice)',
+  'TrueNAS (truenas_link): one machine with its apps and system services as services; one in a virtual machine takes the name of that machine and is listed under Also found: not placed',
+  'a Proxmox node that nothing in Home Assistant sees on the network (no tracker) starts unticked under Also found: not placed',
+];

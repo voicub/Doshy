@@ -1,4 +1,5 @@
 // Pieces of the Rooms view: the icon of a room, the fan and light buttons, the washing machine pair. Every id comes from `home` (or from the ids of one area).
+import { runningIds } from './homelab-data.mjs';
 
 /** Comfort limits shared by the room tiles and the Climate view: a tile turns warm or alert outside them. */
 export const TEMP_LIMITS = { warn_above: 24, alert_above: 28, warn_below: 18, alert_below: 16 };
@@ -12,7 +13,8 @@ const ROOM_ICONS = [
   [/bed|sleep/, 'mdi:bed-outline'],
   [/bath|toilet|wc|shower/, 'mdi:shower-head'],
   [/patio|balcon|terrace|garden|porch/, 'mdi:flower-outline'],
-  [/home ?lab|server|garage|basement/, 'mdi:server-outline'],
+  [/home ?lab|server/, 'mdi:server-network'],
+  [/garage|basement/, 'mdi:server-outline'],
 ];
 
 /** A room icon picked by keyword over the area's id and name. */
@@ -84,8 +86,13 @@ export function washerCards({ doshy }, home, ids) {
 const countIn = (ids, state) =>
   `{{ ${ids.map((id) => `is_state('${id}', '${state}')`).join(' + ')} + 0 }}`;
 
-/** The line under a room's name on a tile: temperature, humidity, lights on, contacts open: a template read from the live states, each part only when the room has it. `sep` joins the parts. */
+/** The line under a room's name on a tile (the homelab's: "11 of 12 running"): temperature, humidity, lights on, contacts open: a template read from the live states, each part only when the room has it. `sep` joins the parts. */
 export function roomSummary(home, area, sep = ' · ') {
+  // the homelab's button says how many of its services run (a disk temperature is not the temperature of a room)
+  if (home.lab && area.id === home.lab.areaId) {
+    const ids = runningIds(home.lab);
+    return ids.length ? `${countIn(ids, 'on')} of ${ids.length} running` : '';
+  }
   const r = home.room(area);
   return [
     r.temperature && `{{ states('${r.temperature}') | round(1) }}°`,

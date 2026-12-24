@@ -254,8 +254,8 @@
                 },
                 {
                   "name": "Homelab",
-                  "icon": "mdi:server-outline",
-                  "state": "{{ is_state('light.rack_light', 'on') + 0 }} on",
+                  "icon": "mdi:server-network",
+                  "state": "{{ is_state('binary_sensor.docker_status', 'on') + is_state('binary_sensor.ha_thor_housey_ro_status', 'on') + is_state('binary_sensor.loki_status', 'on') + is_state('binary_sensor.nasty_status', 'on') + is_state('binary_sensor.njord_housey_ro_status', 'on') + is_state('binary_sensor.paperclip_status', 'on') + is_state('binary_sensor.pbs_status', 'on') + is_state('binary_sensor.windows_11_status', 'on') + is_state('binary_sensor.pangolin_status', 'on') + is_state('binary_sensor.truenas_apps_immich', 'on') + is_state('binary_sensor.truenas_apps_nextcloud', 'on') + is_state('binary_sensor.truenas_apps_onlyoffice_document_server', 'on') + is_state('binary_sensor.truenas_apps_plex', 'on') + is_state('binary_sensor.truenas_apps_portainer', 'on') + is_state('binary_sensor.truenas_apps_prowlarr', 'on') + is_state('binary_sensor.truenas_apps_qbittorrent', 'on') + is_state('binary_sensor.truenas_apps_radarr', 'on') + is_state('binary_sensor.truenas_apps_scrutiny', 'on') + is_state('binary_sensor.truenas_apps_seerr', 'on') + is_state('binary_sensor.truenas_apps_sonarr', 'on') + 0 }} of 20 running",
                   "tap_action": {
                     "action": "navigate",
                     "navigation_path": "/doshy-home/homelab"
@@ -343,8 +343,8 @@
                 },
                 {
                   "name": "Homelab",
-                  "icon": "mdi:server-outline",
-                  "state": "{{ is_state('light.rack_light', 'on') + 0 }} on",
+                  "icon": "mdi:server-network",
+                  "state": "{{ is_state('binary_sensor.docker_status', 'on') + is_state('binary_sensor.ha_thor_housey_ro_status', 'on') + is_state('binary_sensor.loki_status', 'on') + is_state('binary_sensor.nasty_status', 'on') + is_state('binary_sensor.njord_housey_ro_status', 'on') + is_state('binary_sensor.paperclip_status', 'on') + is_state('binary_sensor.pbs_status', 'on') + is_state('binary_sensor.windows_11_status', 'on') + is_state('binary_sensor.pangolin_status', 'on') + is_state('binary_sensor.truenas_apps_immich', 'on') + is_state('binary_sensor.truenas_apps_nextcloud', 'on') + is_state('binary_sensor.truenas_apps_onlyoffice_document_server', 'on') + is_state('binary_sensor.truenas_apps_plex', 'on') + is_state('binary_sensor.truenas_apps_portainer', 'on') + is_state('binary_sensor.truenas_apps_prowlarr', 'on') + is_state('binary_sensor.truenas_apps_qbittorrent', 'on') + is_state('binary_sensor.truenas_apps_radarr', 'on') + is_state('binary_sensor.truenas_apps_scrutiny', 'on') + is_state('binary_sensor.truenas_apps_seerr', 'on') + is_state('binary_sensor.truenas_apps_sonarr', 'on') + 0 }} of 20 running",
                   "tap_action": {
                     "action": "navigate",
                     "navigation_path": "/doshy-home/homelab"
@@ -568,7 +568,6 @@
                 "binary_sensor.office_window_contact",
                 "binary_sensor.patio_door_contact",
                 "binary_sensor.bathroom_flood_water_leak",
-                "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
                 "sensor.bathroom_climate_battery",
                 "sensor.bathroom_flood_battery",
                 "sensor.bedroom_bed_switch_left_battery",
@@ -611,47 +610,6 @@
               "grid_options": {
                 "columns": 12,
                 "rows": "auto"
-              }
-            }
-          ]
-        },
-        {
-          "type": "grid",
-          "column_span": 2,
-          "cards": [
-            {
-              "type": "heading",
-              "heading": "Cameras",
-              "heading_style": "title",
-              "icon": "mdi:cctv",
-              "grid_options": {
-                "columns": "full"
-              }
-            },
-            {
-              "type": "picture-entity",
-              "entity": "camera.front_medium_resolution_channel",
-              "camera_view": "auto",
-              "show_state": false,
-              "show_name": true,
-              "tap_action": {
-                "action": "more-info"
-              },
-              "grid_options": {
-                "columns": "full"
-              }
-            },
-            {
-              "type": "picture-entity",
-              "entity": "camera.side_medium_resolution_channel",
-              "camera_view": "auto",
-              "show_state": false,
-              "show_name": true,
-              "tap_action": {
-                "action": "more-info"
-              },
-              "grid_options": {
-                "columns": "full"
               }
             }
           ]
@@ -2289,16 +2247,10 @@
                 "update.office_fp2",
                 "update.office_mini_desk",
                 "update.office_occupancy",
-                "update.office_odin_software_update",
-                "update.office_odin_software_update_2",
                 "update.office_pc_display",
                 "update.office_sofa_lamp_1",
                 "update.office_sofa_lamp_2",
-                "update.office_sofa_lamp_3",
-                "update.office_thor_software_update",
-                "update.office_thor_software_update_2",
-                "update.slzb_06p10_core_firmware",
-                "update.slzb_06p10_zigbee_firmware"
+                "update.office_sofa_lamp_3"
               ],
               "state_filter": [
                 "on"
@@ -3494,7 +3446,7 @@
     {
       "title": "Homelab",
       "path": "homelab",
-      "icon": "mdi:server-outline",
+      "icon": "mdi:server-network",
       "type": "sections",
       "max_columns": 4,
       "dense_section_placement": true,
@@ -3507,28 +3459,7 @@
               "type": "heading",
               "heading": "Homelab",
               "heading_style": "title",
-              "icon": "mdi:server-outline",
-              "visibility": [
-                {
-                  "condition": "screen",
-                  "media_query": "(max-width: 599px)"
-                }
-              ],
-              "grid_options": {
-                "columns": "full"
-              }
-            },
-            {
-              "type": "heading",
-              "heading": "Homelab",
-              "heading_style": "title",
-              "icon": "mdi:server-outline",
-              "visibility": [
-                {
-                  "condition": "screen",
-                  "media_query": "(min-width: 600px)"
-                }
-              ],
+              "icon": "mdi:server-network",
               "grid_options": {
                 "columns": "full"
               }
@@ -3550,6 +3481,286 @@
                 "columns": "full",
                 "rows": "auto"
               }
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Everything at a glance",
+              "layout": "compact",
+              "groups": [
+                {
+                  "name": "Services",
+                  "icon": "mdi:application-cog-outline",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.docker_status",
+                      "name": "Docker",
+                      "kind": "container",
+                      "cpu": "sensor.docker_cpu_usage",
+                      "memory": "sensor.docker_memory_usage_percentage",
+                      "uptime": "sensor.docker_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.ha_thor_housey_ro_status",
+                      "name": "Home Assistant",
+                      "kind": "vm",
+                      "cpu": "sensor.ha_thor_housey_ro_cpu_usage",
+                      "memory": "sensor.ha_thor_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.ha_thor_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.loki_status",
+                      "name": "Huginn",
+                      "kind": "container",
+                      "cpu": "sensor.loki_cpu_usage",
+                      "memory": "sensor.loki_memory_usage_percentage",
+                      "uptime": "sensor.loki_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.nasty_status",
+                      "name": "Nasty",
+                      "kind": "vm",
+                      "cpu": "sensor.nasty_cpu_usage",
+                      "memory": "sensor.nasty_memory_usage_percentage",
+                      "uptime": "sensor.nasty_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.njord_housey_ro_status",
+                      "name": "Njord.housey.ro",
+                      "kind": "container",
+                      "cpu": "sensor.njord_housey_ro_cpu_usage",
+                      "memory": "sensor.njord_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.njord_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.paperclip_status",
+                      "name": "Paperclip",
+                      "kind": "container",
+                      "cpu": "sensor.paperclip_cpu_usage",
+                      "memory": "sensor.paperclip_memory_usage_percentage",
+                      "uptime": "sensor.paperclip_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pbs_status",
+                      "name": "PBS",
+                      "kind": "vm",
+                      "cpu": "sensor.pbs_cpu_usage",
+                      "memory": "sensor.pbs_memory_usage_percentage",
+                      "uptime": "sensor.pbs_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.windows_11_status",
+                      "name": "Windows 11",
+                      "kind": "vm",
+                      "cpu": "sensor.windows_11_cpu_usage",
+                      "memory": "sensor.windows_11_memory_usage_percentage",
+                      "uptime": "sensor.windows_11_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pangolin_status",
+                      "name": "Zoraxy",
+                      "kind": "container",
+                      "cpu": "sensor.pangolin_cpu_usage",
+                      "memory": "sensor.pangolin_memory_usage_percentage",
+                      "uptime": "sensor.pangolin_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_immich",
+                      "name": "Immich",
+                      "kind": "app",
+                      "update": "update.truenas_apps_immich"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_nextcloud",
+                      "name": "Nextcloud",
+                      "kind": "app",
+                      "update": "update.truenas_apps_nextcloud"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_onlyoffice_document_server",
+                      "name": "Onlyoffice document server",
+                      "kind": "app",
+                      "update": "update.truenas_apps_onlyoffice_document_server"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_plex",
+                      "name": "Plex",
+                      "kind": "app",
+                      "update": "update.truenas_apps_plex"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_portainer",
+                      "name": "Portainer",
+                      "kind": "app",
+                      "update": "update.truenas_apps_portainer"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_prowlarr",
+                      "name": "Prowlarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_prowlarr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_qbittorrent",
+                      "name": "Qbittorrent",
+                      "kind": "app",
+                      "update": "update.truenas_apps_qbittorrent"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_radarr",
+                      "name": "Radarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_radarr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_scrutiny",
+                      "name": "Scrutiny",
+                      "kind": "app",
+                      "update": "update.truenas_apps_scrutiny"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_seerr",
+                      "name": "Seerr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_seerr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_sonarr",
+                      "name": "Sonarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_sonarr"
+                    }
+                  ]
+                },
+                {
+                  "name": "Hosts",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.odin_status",
+                      "name": "Odin",
+                      "kind": "service",
+                      "icon": "mdi:server",
+                      "cpu": "sensor.odin_cpu_usage",
+                      "memory": "sensor.odin_memory_usage_percentage",
+                      "uptime": "sensor.odin_uptime",
+                      "update": "update.office_odin_software_update"
+                    },
+                    {
+                      "entity": "binary_sensor.thor_status",
+                      "name": "Thor",
+                      "kind": "service",
+                      "icon": "mdi:server",
+                      "cpu": "sensor.thor_cpu_usage",
+                      "memory": "sensor.thor_memory_usage_percentage",
+                      "uptime": "sensor.thor_uptime",
+                      "update": "update.office_thor_software_update"
+                    }
+                  ]
+                },
+                {
+                  "name": "Storage",
+                  "icon": "mdi:harddisk",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.truenas_system_boot_pool_healthy",
+                      "name": "boot-pool",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_system_mimir_healthy",
+                      "name": "Mimir",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_system_vault_healthy",
+                      "name": "Vault",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.storage_local_lvm_storage_active",
+                      "name": "Storage (local-lvm)",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.storage_local_storage_active",
+                      "name": "Storage (local)",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.storage_pbs_storage_active",
+                      "name": "Storage (PBS)",
+                      "kind": "storage"
+                    }
+                  ]
+                },
+                {
+                  "name": "Backups",
+                  "icon": "mdi:backup-restore",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.odin_backup_status",
+                      "name": "Odin backup",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.thor_backup_status",
+                      "name": "Thor backup",
+                      "kind": "service"
+                    }
+                  ]
+                },
+                {
+                  "name": "Network",
+                  "icon": "mdi:lan",
+                  "items": [
+                    {
+                      "entity": "sensor.1st_floor_u6_state",
+                      "name": "1st floor U6+",
+                      "kind": "service",
+                      "icon": "mdi:access-point",
+                      "cpu": "sensor.1st_floor_u6_cpu_utilization",
+                      "memory": "sensor.1st_floor_u6_memory_utilization",
+                      "uptime": "sensor.1st_floor_u6_uptime",
+                      "update": "update.1st_floor_u6"
+                    },
+                    {
+                      "entity": "sensor.dream_machine_professional_state",
+                      "name": "Dream Machine Professional",
+                      "kind": "service",
+                      "icon": "mdi:router-network",
+                      "cpu": "sensor.dream_machine_professional_cpu_utilization_2",
+                      "memory": "sensor.dream_machine_professional_memory_utilization_2",
+                      "uptime": "sensor.dream_machine_professional_uptime_2",
+                      "update": "update.dream_machine_professional"
+                    },
+                    {
+                      "entity": "sensor.usw_24_poe_state",
+                      "name": "USW-24-PoE",
+                      "kind": "service",
+                      "icon": "mdi:switch",
+                      "cpu": "sensor.usw_24_poe_cpu_utilization",
+                      "memory": "sensor.usw_24_poe_memory_utilization",
+                      "uptime": "sensor.usw_24_poe_uptime",
+                      "update": "update.usw_24_poe"
+                    }
+                  ]
+                },
+                {
+                  "name": "Zigbee",
+                  "icon": "mdi:zigbee",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.zigbee2mqtt_bridge_connection_state",
+                      "name": "Zigbee2MQTT",
+                      "kind": "service"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
             }
           ]
         },
@@ -3558,20 +3769,1137 @@
           "cards": [
             {
               "type": "heading",
-              "heading": "Lights and scenes",
+              "heading": "Hosts",
               "heading_style": "title",
-              "icon": "mdi:lightbulb-group-outline"
+              "icon": "mdi:server"
             },
             {
-              "type": "custom:doshy-lights",
-              "entities": [
+              "type": "custom:doshy-services",
+              "name": "Proxmox hosts",
+              "layout": "list",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
                 {
-                  "entity": "light.rack_light"
+                  "name": "Hosts",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.odin_status",
+                      "name": "Odin",
+                      "kind": "service",
+                      "icon": "mdi:server",
+                      "cpu": "sensor.odin_cpu_usage",
+                      "memory": "sensor.odin_memory_usage_percentage",
+                      "uptime": "sensor.odin_uptime",
+                      "update": "update.office_odin_software_update"
+                    },
+                    {
+                      "entity": "binary_sensor.thor_status",
+                      "name": "Thor",
+                      "kind": "service",
+                      "icon": "mdi:server",
+                      "cpu": "sensor.thor_cpu_usage",
+                      "memory": "sensor.thor_memory_usage_percentage",
+                      "uptime": "sensor.thor_uptime",
+                      "update": "update.office_thor_software_update"
+                    }
+                  ]
                 }
               ],
-              "layout": "orbs",
-              "sort": "on_first",
-              "orb_size": 56,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.odin_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.odin_memory_usage_percentage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Odin",
+              "grid_options": {
+                "columns": 12,
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.odin_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.odin_memory_usage_percentage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Odin",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.thor_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.thor_memory_usage_percentage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Thor",
+              "grid_options": {
+                "columns": 12,
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.thor_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.thor_memory_usage_percentage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Thor",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Services by host",
+              "heading_style": "title",
+              "icon": "mdi:application-cog-outline",
+              "grid_options": {
+                "columns": "full"
+              }
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Services",
+              "layout": "list",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "Odin (not in the rack)",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.loki_status",
+                      "name": "Huginn",
+                      "kind": "container",
+                      "cpu": "sensor.loki_cpu_usage",
+                      "memory": "sensor.loki_memory_usage_percentage",
+                      "uptime": "sensor.loki_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.nasty_status",
+                      "name": "Nasty",
+                      "kind": "vm",
+                      "cpu": "sensor.nasty_cpu_usage",
+                      "memory": "sensor.nasty_memory_usage_percentage",
+                      "uptime": "sensor.nasty_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.paperclip_status",
+                      "name": "Paperclip",
+                      "kind": "container",
+                      "cpu": "sensor.paperclip_cpu_usage",
+                      "memory": "sensor.paperclip_memory_usage_percentage",
+                      "uptime": "sensor.paperclip_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pbs_status",
+                      "name": "PBS",
+                      "kind": "vm",
+                      "cpu": "sensor.pbs_cpu_usage",
+                      "memory": "sensor.pbs_memory_usage_percentage",
+                      "uptime": "sensor.pbs_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.windows_11_status",
+                      "name": "Windows 11",
+                      "kind": "vm",
+                      "cpu": "sensor.windows_11_cpu_usage",
+                      "memory": "sensor.windows_11_memory_usage_percentage",
+                      "uptime": "sensor.windows_11_uptime"
+                    }
+                  ]
+                },
+                {
+                  "name": "Thor (in the rack)",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.docker_status",
+                      "name": "Docker",
+                      "kind": "container",
+                      "cpu": "sensor.docker_cpu_usage",
+                      "memory": "sensor.docker_memory_usage_percentage",
+                      "uptime": "sensor.docker_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.ha_thor_housey_ro_status",
+                      "name": "Home Assistant",
+                      "kind": "vm",
+                      "cpu": "sensor.ha_thor_housey_ro_cpu_usage",
+                      "memory": "sensor.ha_thor_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.ha_thor_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.njord_housey_ro_status",
+                      "name": "Njord.housey.ro",
+                      "kind": "container",
+                      "cpu": "sensor.njord_housey_ro_cpu_usage",
+                      "memory": "sensor.njord_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.njord_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pangolin_status",
+                      "name": "Zoraxy",
+                      "kind": "container",
+                      "cpu": "sensor.pangolin_cpu_usage",
+                      "memory": "sensor.pangolin_memory_usage_percentage",
+                      "uptime": "sensor.pangolin_uptime"
+                    }
+                  ]
+                }
+              ],
+              "down_first": true,
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Services",
+              "layout": "table",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "Odin (not in the rack)",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.loki_status",
+                      "name": "Huginn",
+                      "kind": "container",
+                      "cpu": "sensor.loki_cpu_usage",
+                      "memory": "sensor.loki_memory_usage_percentage",
+                      "uptime": "sensor.loki_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.nasty_status",
+                      "name": "Nasty",
+                      "kind": "vm",
+                      "cpu": "sensor.nasty_cpu_usage",
+                      "memory": "sensor.nasty_memory_usage_percentage",
+                      "uptime": "sensor.nasty_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.paperclip_status",
+                      "name": "Paperclip",
+                      "kind": "container",
+                      "cpu": "sensor.paperclip_cpu_usage",
+                      "memory": "sensor.paperclip_memory_usage_percentage",
+                      "uptime": "sensor.paperclip_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pbs_status",
+                      "name": "PBS",
+                      "kind": "vm",
+                      "cpu": "sensor.pbs_cpu_usage",
+                      "memory": "sensor.pbs_memory_usage_percentage",
+                      "uptime": "sensor.pbs_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.windows_11_status",
+                      "name": "Windows 11",
+                      "kind": "vm",
+                      "cpu": "sensor.windows_11_cpu_usage",
+                      "memory": "sensor.windows_11_memory_usage_percentage",
+                      "uptime": "sensor.windows_11_uptime"
+                    }
+                  ]
+                },
+                {
+                  "name": "Thor (in the rack)",
+                  "icon": "mdi:server",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.docker_status",
+                      "name": "Docker",
+                      "kind": "container",
+                      "cpu": "sensor.docker_cpu_usage",
+                      "memory": "sensor.docker_memory_usage_percentage",
+                      "uptime": "sensor.docker_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.ha_thor_housey_ro_status",
+                      "name": "Home Assistant",
+                      "kind": "vm",
+                      "cpu": "sensor.ha_thor_housey_ro_cpu_usage",
+                      "memory": "sensor.ha_thor_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.ha_thor_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.njord_housey_ro_status",
+                      "name": "Njord.housey.ro",
+                      "kind": "container",
+                      "cpu": "sensor.njord_housey_ro_cpu_usage",
+                      "memory": "sensor.njord_housey_ro_memory_usage_percentage",
+                      "uptime": "sensor.njord_housey_ro_uptime"
+                    },
+                    {
+                      "entity": "binary_sensor.pangolin_status",
+                      "name": "Zoraxy",
+                      "kind": "container",
+                      "cpu": "sensor.pangolin_cpu_usage",
+                      "memory": "sensor.pangolin_memory_usage_percentage",
+                      "uptime": "sensor.pangolin_uptime"
+                    }
+                  ]
+                }
+              ],
+              "down_first": true,
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Nasty apps",
+              "heading_style": "title",
+              "icon": "mdi:apps",
+              "grid_options": {
+                "columns": "full"
+              }
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Nasty apps",
+              "layout": "grid",
+              "columns": 0,
+              "down_first": true,
+              "groups": [
+                {
+                  "name": "Apps",
+                  "icon": "mdi:apps",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.truenas_apps_immich",
+                      "name": "Immich",
+                      "kind": "app",
+                      "update": "update.truenas_apps_immich"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_nextcloud",
+                      "name": "Nextcloud",
+                      "kind": "app",
+                      "update": "update.truenas_apps_nextcloud"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_onlyoffice_document_server",
+                      "name": "Onlyoffice document server",
+                      "kind": "app",
+                      "update": "update.truenas_apps_onlyoffice_document_server"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_plex",
+                      "name": "Plex",
+                      "kind": "app",
+                      "update": "update.truenas_apps_plex"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_portainer",
+                      "name": "Portainer",
+                      "kind": "app",
+                      "update": "update.truenas_apps_portainer"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_prowlarr",
+                      "name": "Prowlarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_prowlarr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_qbittorrent",
+                      "name": "Qbittorrent",
+                      "kind": "app",
+                      "update": "update.truenas_apps_qbittorrent"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_radarr",
+                      "name": "Radarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_radarr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_scrutiny",
+                      "name": "Scrutiny",
+                      "kind": "app",
+                      "update": "update.truenas_apps_scrutiny"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_seerr",
+                      "name": "Seerr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_seerr"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_apps_sonarr",
+                      "name": "Sonarr",
+                      "kind": "app",
+                      "update": "update.truenas_apps_sonarr"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Nasty services",
+              "layout": "grid",
+              "columns": 0,
+              "groups": [
+                {
+                  "name": "Services",
+                  "icon": "mdi:cog-transfer-outline",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.truenas_services_ftp",
+                      "name": "FTP",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_iscsitarget",
+                      "name": "iSCSI",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_nfs",
+                      "name": "NFS",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_nvmet",
+                      "name": "NVMe over fabrics",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_cifs",
+                      "name": "SMB",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_snmp",
+                      "name": "SNMP",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_ssh",
+                      "name": "SSH",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_services_ups",
+                      "name": "UPS service",
+                      "kind": "service"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Nasty: system and storage",
+              "heading_style": "title",
+              "icon": "mdi:nas",
+              "grid_options": {
+                "columns": "full"
+              }
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.truenas_system_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.truenas_system_memory_usage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Nasty",
+              "grid_options": {
+                "columns": "full",
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "style": "rings",
+              "show_label": true,
+              "rings": [
+                {
+                  "entity": "sensor.truenas_system_cpu_usage",
+                  "name": "CPU",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                },
+                {
+                  "entity": "sensor.truenas_system_memory_usage",
+                  "name": "Memory",
+                  "unit": "%",
+                  "min": 0,
+                  "max": 100
+                }
+              ],
+              "label": "Nasty",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Nasty",
+              "layout": "list",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "System",
+                  "icon": "mdi:nas",
+                  "items": [
+                    {
+                      "entity": "update.truenas_system",
+                      "name": "Nasty",
+                      "kind": "service",
+                      "icon": "mdi:nas",
+                      "cpu": "sensor.truenas_system_cpu_usage",
+                      "memory": "sensor.truenas_system_memory_usage",
+                      "uptime": "sensor.truenas_system_uptime"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "glance",
+              "entities": [
+                {
+                  "entity": "binary_sensor.truenas_system_critical_alerts",
+                  "name": "Critical alerts"
+                },
+                {
+                  "entity": "sensor.truenas_system_alerts",
+                  "name": "Alerts"
+                },
+                {
+                  "entity": "binary_sensor.truenas_system_reboot_required",
+                  "name": "Reboot required"
+                },
+                {
+                  "entity": "sensor.truenas_system_temperature",
+                  "name": "Temperature"
+                }
+              ],
+              "show_state": true,
+              "columns": 4,
+              "grid_options": {
+                "columns": "full"
+              }
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Pools",
+              "layout": "list",
+              "groups": [
+                {
+                  "name": "Pools",
+                  "icon": "mdi:harddisk",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.truenas_system_boot_pool_healthy",
+                      "name": "boot-pool",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_system_mimir_healthy",
+                      "name": "Mimir",
+                      "kind": "storage"
+                    },
+                    {
+                      "entity": "binary_sensor.truenas_system_vault_healthy",
+                      "name": "Vault",
+                      "kind": "storage"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-bar",
+              "name": "Free space by pool",
+              "mode": "bars",
+              "entities": [
+                {
+                  "entity": "sensor.truenas_system_boot_pool_free",
+                  "name": "boot-pool free"
+                },
+                {
+                  "entity": "sensor.truenas_system_mimir_free",
+                  "name": "Mimir free"
+                },
+                {
+                  "entity": "sensor.truenas_system_vault_free",
+                  "name": "Vault free"
+                }
+              ],
+              "unit": "GB",
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-bar",
+              "name": "Biggest datasets",
+              "mode": "ranking",
+              "sort": "desc",
+              "top": 10,
+              "unit": "GB",
+              "entities": [
+                {
+                  "entity": "sensor.truenas_datasets_mimir",
+                  "name": "Mimir"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_firefly_uploads",
+                  "name": "Mimir/firefly_uploads"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_gitlab",
+                  "name": "Mimir/gitlab"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_immich_data",
+                  "name": "Mimir/immich_data"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_media",
+                  "name": "Mimir/media"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_nextcloud_data",
+                  "name": "Mimir/nextcloud_data"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_portainer_data",
+                  "name": "Mimir/portainer_data"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_scrutiny_data",
+                  "name": "Mimir/scrutiny_data"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_synapse_data",
+                  "name": "Mimir/synapse_data"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_mimir_torrents",
+                  "name": "Mimir/torrents"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_vault",
+                  "name": "Vault"
+                },
+                {
+                  "entity": "sensor.truenas_datasets_vault_configs",
+                  "name": "Vault/configs"
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-bar",
+              "name": "Disk temperatures",
+              "mode": "ranking",
+              "sort": "desc",
+              "unit": "°C",
+              "max": 70,
+              "entities": [
+                {
+                  "entity": "sensor.truenas_disks_sda",
+                  "name": "sda"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdb",
+                  "name": "sdb"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdc",
+                  "name": "sdc"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdd",
+                  "name": "sdd"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sde",
+                  "name": "sde"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdf",
+                  "name": "sdf"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdg",
+                  "name": "sdg"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdh",
+                  "name": "sdh"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdi",
+                  "name": "sdi"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdj",
+                  "name": "sdj"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdk",
+                  "name": "sdk"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdl",
+                  "name": "sdl"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdm",
+                  "name": "sdm"
+                },
+                {
+                  "entity": "sensor.truenas_disks_sdn",
+                  "name": "sdn"
+                }
+              ],
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Backups",
+              "heading_style": "title",
+              "icon": "mdi:backup-restore"
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Backups",
+              "layout": "list",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "Proxmox backups",
+                  "icon": "mdi:backup-restore",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.odin_backup_status",
+                      "name": "Odin backup",
+                      "kind": "service"
+                    },
+                    {
+                      "entity": "binary_sensor.thor_backup_status",
+                      "name": "Thor backup",
+                      "kind": "service"
+                    }
+                  ]
+                },
+                {
+                  "name": "Backup server",
+                  "icon": "mdi:server-security",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.pbs_status",
+                      "name": "PBS",
+                      "kind": "vm",
+                      "cpu": "sensor.pbs_cpu_usage",
+                      "memory": "sensor.pbs_memory_usage_percentage",
+                      "uptime": "sensor.pbs_uptime"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "custom:doshy-gauge",
+              "entity": "sensor.storage_pbs_storage_usage_percentage",
+              "name": "Storage (PBS) used",
+              "style": "radial",
+              "min": 0,
+              "max": 100,
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            },
+            {
+              "type": "entities",
+              "entities": [
+                {
+                  "entity": "sensor.odin_last_backup",
+                  "name": "Odin: last backup"
+                },
+                {
+                  "entity": "sensor.thor_last_backup",
+                  "name": "Thor: last backup"
+                },
+                {
+                  "entity": "sensor.backup_last_successful_automatic_backup",
+                  "name": "Home Assistant: last backup"
+                },
+                {
+                  "entity": "sensor.backup_next_scheduled_automatic_backup",
+                  "name": "Home Assistant: next backup"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Network",
+              "heading_style": "title",
+              "icon": "mdi:lan"
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Network",
+              "layout": "list",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "Network",
+                  "icon": "mdi:lan",
+                  "items": [
+                    {
+                      "entity": "sensor.1st_floor_u6_state",
+                      "name": "1st floor U6+",
+                      "kind": "service",
+                      "icon": "mdi:access-point",
+                      "cpu": "sensor.1st_floor_u6_cpu_utilization",
+                      "memory": "sensor.1st_floor_u6_memory_utilization",
+                      "uptime": "sensor.1st_floor_u6_uptime",
+                      "update": "update.1st_floor_u6"
+                    },
+                    {
+                      "entity": "sensor.dream_machine_professional_state",
+                      "name": "Dream Machine Professional",
+                      "kind": "service",
+                      "icon": "mdi:router-network",
+                      "cpu": "sensor.dream_machine_professional_cpu_utilization_2",
+                      "memory": "sensor.dream_machine_professional_memory_utilization_2",
+                      "uptime": "sensor.dream_machine_professional_uptime_2",
+                      "update": "update.dream_machine_professional"
+                    },
+                    {
+                      "entity": "sensor.usw_24_poe_state",
+                      "name": "USW-24-PoE",
+                      "kind": "service",
+                      "icon": "mdi:switch",
+                      "cpu": "sensor.usw_24_poe_cpu_utilization",
+                      "memory": "sensor.usw_24_poe_memory_utilization",
+                      "uptime": "sensor.usw_24_poe_uptime",
+                      "update": "update.usw_24_poe"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-services",
+              "name": "Network",
+              "layout": "table",
+              "show": [
+                "cpu",
+                "memory",
+                "uptime"
+              ],
+              "groups": [
+                {
+                  "name": "Network",
+                  "icon": "mdi:lan",
+                  "items": [
+                    {
+                      "entity": "sensor.1st_floor_u6_state",
+                      "name": "1st floor U6+",
+                      "kind": "service",
+                      "icon": "mdi:access-point",
+                      "cpu": "sensor.1st_floor_u6_cpu_utilization",
+                      "memory": "sensor.1st_floor_u6_memory_utilization",
+                      "uptime": "sensor.1st_floor_u6_uptime",
+                      "update": "update.1st_floor_u6"
+                    },
+                    {
+                      "entity": "sensor.dream_machine_professional_state",
+                      "name": "Dream Machine Professional",
+                      "kind": "service",
+                      "icon": "mdi:router-network",
+                      "cpu": "sensor.dream_machine_professional_cpu_utilization_2",
+                      "memory": "sensor.dream_machine_professional_memory_utilization_2",
+                      "uptime": "sensor.dream_machine_professional_uptime_2",
+                      "update": "update.dream_machine_professional"
+                    },
+                    {
+                      "entity": "sensor.usw_24_poe_state",
+                      "name": "USW-24-PoE",
+                      "kind": "service",
+                      "icon": "mdi:switch",
+                      "cpu": "sensor.usw_24_poe_cpu_utilization",
+                      "memory": "sensor.usw_24_poe_memory_utilization",
+                      "uptime": "sensor.usw_24_poe_uptime",
+                      "update": "update.usw_24_poe"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-sensors",
+              "entities": [
+                {
+                  "entity": "sensor.housey_clients",
+                  "name": "Housey Clients",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.housey_iot_clients",
+                  "name": "Housey IoT Clients",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.housey_guests_clients",
+                  "name": "Housey Guests Clients",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.unifi_identity_clients",
+                  "name": "UniFi Identity Clients",
+                  "sparkline": true
+                }
+              ],
+              "layout": "tiles",
+              "columns": 0,
               "grid_options": {
                 "columns": 12,
                 "rows": "auto"
@@ -3584,26 +4912,252 @@
           "cards": [
             {
               "type": "heading",
-              "heading": "Batteries and updates",
+              "heading": "Zigbee",
               "heading_style": "title",
-              "icon": "mdi:battery-heart-variant"
+              "icon": "mdi:zigbee"
             },
             {
-              "type": "entity-filter",
+              "type": "custom:doshy-services",
+              "name": "Zigbee",
+              "layout": "list",
+              "groups": [
+                {
+                  "name": "Coordinator and bridge",
+                  "icon": "mdi:zigbee",
+                  "items": [
+                    {
+                      "entity": "binary_sensor.slzb_06p10_ethernet",
+                      "name": "SLZB-06P10",
+                      "kind": "service",
+                      "icon": "mdi:zigbee",
+                      "update": "update.slzb_06p10_core_firmware"
+                    },
+                    {
+                      "entity": "binary_sensor.zigbee2mqtt_bridge_connection_state",
+                      "name": "Zigbee2MQTT bridge",
+                      "kind": "service",
+                      "update": "update.zigbee2mqtt_update"
+                    }
+                  ]
+                }
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "glance",
               "entities": [
-                "update.dream_machine_professional"
+                {
+                  "entity": "binary_sensor.slzb_06p10_ethernet",
+                  "name": "Ethernet"
+                },
+                {
+                  "entity": "binary_sensor.slzb_06p10_vpn",
+                  "name": "VPN"
+                },
+                {
+                  "entity": "binary_sensor.slzb_06p10_wi_fi",
+                  "name": "Wi-Fi"
+                },
+                {
+                  "entity": "binary_sensor.slzb_06p10_internet",
+                  "name": "Internet"
+                }
               ],
-              "state_filter": [
-                "on"
-              ],
-              "card": {
-                "type": "entities",
-                "title": "Updates available"
-              },
-              "show_empty": false,
+              "show_state": true,
+              "columns": 4,
               "grid_options": {
                 "columns": 12
               }
+            },
+            {
+              "type": "custom:doshy-sensors",
+              "entities": [
+                {
+                  "entity": "sensor.slzb_06p10_core_chip_temp",
+                  "name": "Core chip temp",
+                  "sparkline": true,
+                  "warn_above": 70,
+                  "alert_above": 85
+                },
+                {
+                  "entity": "sensor.slzb_06p10_zigbee_chip_temp",
+                  "name": "Zigbee chip temp",
+                  "sparkline": true,
+                  "warn_above": 70,
+                  "alert_above": 85
+                }
+              ],
+              "layout": "tiles",
+              "columns": 0,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Rack",
+              "heading_style": "title",
+              "icon": "mdi:server-network"
+            },
+            {
+              "type": "custom:doshy-lights",
+              "entities": [
+                {
+                  "entity": "light.rack_light"
+                }
+              ],
+              "layout": "orbs",
+              "orb_size": 56,
+              "grid_options": {
+                "columns": 12,
+                "rows": "auto"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "column_span": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Last 24 hours",
+              "heading_style": "title",
+              "icon": "mdi:chart-line",
+              "grid_options": {
+                "columns": "full"
+              }
+            },
+            {
+              "type": "custom:doshy-chart",
+              "name": "Host CPU, last 24 hours",
+              "series": [
+                {
+                  "entity": "sensor.odin_cpu_usage",
+                  "name": "Odin"
+                },
+                {
+                  "entity": "sensor.thor_cpu_usage",
+                  "name": "Thor"
+                }
+              ],
+              "chart_type": "spline",
+              "period": "day",
+              "show_legend": true,
+              "grid_options": {
+                "columns": "full",
+                "rows": 5
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-chart",
+              "name": "Host memory, last 24 hours",
+              "series": [
+                {
+                  "entity": "sensor.odin_memory_usage_percentage",
+                  "name": "Odin"
+                },
+                {
+                  "entity": "sensor.thor_memory_usage_percentage",
+                  "name": "Thor"
+                }
+              ],
+              "chart_type": "spline",
+              "period": "day",
+              "show_legend": true,
+              "grid_options": {
+                "columns": "full",
+                "rows": 5
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-chart",
+              "name": "Nasty free space, last 24 hours",
+              "series": [
+                {
+                  "entity": "sensor.truenas_system_boot_pool_free",
+                  "name": "boot-pool free"
+                },
+                {
+                  "entity": "sensor.truenas_system_mimir_free",
+                  "name": "Mimir free"
+                },
+                {
+                  "entity": "sensor.truenas_system_vault_free",
+                  "name": "Vault free"
+                }
+              ],
+              "chart_type": "spline",
+              "period": "day",
+              "show_legend": true,
+              "grid_options": {
+                "columns": "full",
+                "rows": 5
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(min-width: 600px)"
+                }
+              ]
+            },
+            {
+              "type": "custom:doshy-sensors",
+              "entities": [
+                {
+                  "entity": "sensor.odin_cpu_usage",
+                  "name": "Odin",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.thor_cpu_usage",
+                  "name": "Thor",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.odin_memory_usage_percentage",
+                  "name": "Odin memory",
+                  "sparkline": true
+                },
+                {
+                  "entity": "sensor.thor_memory_usage_percentage",
+                  "name": "Thor memory",
+                  "sparkline": true
+                }
+              ],
+              "layout": "tiles",
+              "columns": 0,
+              "grid_options": {
+                "columns": "full",
+                "rows": "auto"
+              },
+              "visibility": [
+                {
+                  "condition": "screen",
+                  "media_query": "(max-width: 599px)"
+                }
+              ]
             }
           ]
         }
@@ -4034,14 +5588,6 @@
                   "name": "Office: Occupancy"
                 },
                 {
-                  "entity": "update.office_odin_software_update",
-                  "name": "Office: Odin Software update"
-                },
-                {
-                  "entity": "update.office_odin_software_update_2",
-                  "name": "Office: Odin Software update"
-                },
-                {
                   "entity": "update.office_pc_display",
                   "name": "Office: PC display"
                 },
@@ -4058,22 +5604,6 @@
                   "name": "Office: Sofa lamp 3"
                 },
                 {
-                  "entity": "update.office_thor_software_update",
-                  "name": "Office: Thor Software update"
-                },
-                {
-                  "entity": "update.office_thor_software_update_2",
-                  "name": "Office: Thor Software update"
-                },
-                {
-                  "entity": "update.slzb_06p10_core_firmware",
-                  "name": "Office: SLZB-06P10 Core firmware"
-                },
-                {
-                  "entity": "update.slzb_06p10_zigbee_firmware",
-                  "name": "Office: SLZB-06P10 Zigbee firmware"
-                },
-                {
                   "entity": "update.bathroom_climate",
                   "name": "Bathroom: Climate"
                 },
@@ -4086,12 +5616,84 @@
                   "name": "Bathroom: Washing machine switch"
                 },
                 {
+                  "entity": "update.1st_floor_u6",
+                  "name": "Homelab: 1st floor U6+ Firmware"
+                },
+                {
                   "entity": "update.dream_machine_professional",
                   "name": "Homelab: Dream Machine Professional Firmware"
                 },
                 {
-                  "entity": "update.1st_floor_u6",
-                  "name": "House: 1st floor U6+ Firmware"
+                  "entity": "update.office_odin_software_update",
+                  "name": "Homelab: Odin software update"
+                },
+                {
+                  "entity": "update.office_thor_software_update",
+                  "name": "Homelab: Thor software update"
+                },
+                {
+                  "entity": "update.slzb_06p10_core_firmware",
+                  "name": "Homelab: SLZB-06P10 Core firmware"
+                },
+                {
+                  "entity": "update.slzb_06p10_zigbee_firmware",
+                  "name": "Homelab: SLZB-06P10 Zigbee firmware"
+                },
+                {
+                  "entity": "update.truenas_apps_immich",
+                  "name": "Homelab: Immich app update"
+                },
+                {
+                  "entity": "update.truenas_apps_nextcloud",
+                  "name": "Homelab: Nextcloud app update"
+                },
+                {
+                  "entity": "update.truenas_apps_onlyoffice_document_server",
+                  "name": "Homelab: Onlyoffice document server app update"
+                },
+                {
+                  "entity": "update.truenas_apps_plex",
+                  "name": "Homelab: Plex app update"
+                },
+                {
+                  "entity": "update.truenas_apps_portainer",
+                  "name": "Homelab: Portainer app update"
+                },
+                {
+                  "entity": "update.truenas_apps_prowlarr",
+                  "name": "Homelab: Prowlarr app update"
+                },
+                {
+                  "entity": "update.truenas_apps_qbittorrent",
+                  "name": "Homelab: Qbittorrent app update"
+                },
+                {
+                  "entity": "update.truenas_apps_radarr",
+                  "name": "Homelab: Radarr app update"
+                },
+                {
+                  "entity": "update.truenas_apps_scrutiny",
+                  "name": "Homelab: Scrutiny app update"
+                },
+                {
+                  "entity": "update.truenas_apps_seerr",
+                  "name": "Homelab: Seerr app update"
+                },
+                {
+                  "entity": "update.truenas_apps_sonarr",
+                  "name": "Homelab: Sonarr app update"
+                },
+                {
+                  "entity": "update.truenas_system",
+                  "name": "Homelab: Nasty system update"
+                },
+                {
+                  "entity": "update.usw_24_poe",
+                  "name": "Homelab: USW-24-PoE Firmware"
+                },
+                {
+                  "entity": "update.zigbee2mqtt_update",
+                  "name": "Homelab: Zigbee2MQTT Update"
                 },
                 {
                   "entity": "update.alarmo",
@@ -4254,16 +5856,12 @@
                   "name": "House: TouchKio Dashboard App"
                 },
                 {
-                  "entity": "update.usw_24_poe",
-                  "name": "House: USW-24-PoE Firmware"
+                  "entity": "update.truenas_link",
+                  "name": "House: TrueNAS Link"
                 },
                 {
                   "entity": "update.washdata",
                   "name": "House: WashData"
-                },
-                {
-                  "entity": "update.zigbee2mqtt_update",
-                  "name": "House: Zigbee2MQTT Update"
                 }
               ],
               "state_filter": [
@@ -4365,10 +5963,6 @@
                   "name": "Patio: Outside switch Battery"
                 },
                 {
-                  "entity": "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
-                  "name": "House: AIRNOVAX Smart-UPS 1500 FW:653.18.I USB FW:7.3 Level"
-                },
-                {
                   "entity": "sensor.note9_battery_level",
                   "name": "House: Note9 Battery level"
                 }
@@ -4391,10 +5985,6 @@
             {
               "type": "custom:doshy-bar",
               "entities": [
-                {
-                  "entity": "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
-                  "name": "House: AIRNOVAX Smart-UPS 1500 FW:653.18.I USB FW:7.3 Level"
-                },
                 {
                   "entity": "sensor.bathroom_climate_battery",
                   "name": "Bathroom: Climate Battery"
@@ -4702,9 +6292,7 @@
               "entities": [
                 "person.heimdall",
                 "person.szilvia_deak",
-                "person.voicu_babiciu",
-                "camera.front_medium_resolution_channel",
-                "camera.side_medium_resolution_channel"
+                "person.voicu_babiciu"
               ],
               "grid_options": {
                 "columns": 12,
@@ -4846,8 +6434,8 @@
                 },
                 {
                   "name": "Homelab",
-                  "icon": "mdi:server-outline",
-                  "state": "{{ is_state('light.rack_light', 'on') + 0 }} on",
+                  "icon": "mdi:server-network",
+                  "state": "{{ is_state('binary_sensor.docker_status', 'on') + is_state('binary_sensor.ha_thor_housey_ro_status', 'on') + is_state('binary_sensor.loki_status', 'on') + is_state('binary_sensor.nasty_status', 'on') + is_state('binary_sensor.njord_housey_ro_status', 'on') + is_state('binary_sensor.paperclip_status', 'on') + is_state('binary_sensor.pbs_status', 'on') + is_state('binary_sensor.windows_11_status', 'on') + is_state('binary_sensor.pangolin_status', 'on') + is_state('binary_sensor.truenas_apps_immich', 'on') + is_state('binary_sensor.truenas_apps_nextcloud', 'on') + is_state('binary_sensor.truenas_apps_onlyoffice_document_server', 'on') + is_state('binary_sensor.truenas_apps_plex', 'on') + is_state('binary_sensor.truenas_apps_portainer', 'on') + is_state('binary_sensor.truenas_apps_prowlarr', 'on') + is_state('binary_sensor.truenas_apps_qbittorrent', 'on') + is_state('binary_sensor.truenas_apps_radarr', 'on') + is_state('binary_sensor.truenas_apps_scrutiny', 'on') + is_state('binary_sensor.truenas_apps_seerr', 'on') + is_state('binary_sensor.truenas_apps_sonarr', 'on') + 0 }} of 20 running",
                   "tap_action": {
                     "action": "navigate",
                     "navigation_path": "/doshy-home/homelab"

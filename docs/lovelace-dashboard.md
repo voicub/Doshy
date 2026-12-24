@@ -1,13 +1,13 @@
 # A Doshy dashboard for Home Assistant, by room
 
-A complete, responsive, **native Home Assistant dashboard** organised by **room**, not by type of device: a Lovelace sections dashboard that lives in Home Assistant's own dashboard system (Settings > Dashboards, the sidebar, the raw configuration editor), not a page of the Doshy app. **Home** shows the whole house, with the Doshy 3D home in a card; then **one view per room**, each with that room's 3D view, what you can do in it and what it measures; then the few views of what is truly house wide (Energy, People, Maintenance) and the wall tablet's Kiosk. It is built from the [Doshy cards](lovelace-cards.md) and Home Assistant's own cards, in the quiet Atelier look ([visual-direction.md](visual-direction.md): warm ink and parchment, one brass accent). It runs on a phone, a wall tablet or a Raspberry Pi screen and a big desktop monitor. The file is made by a generator from the entities of your home, so it names only what you have, and you can make it again after adding devices.
+A complete, responsive, **native Home Assistant dashboard** organised by **room**, not by type of device: a Lovelace sections dashboard that lives in Home Assistant's own dashboard system (Settings > Dashboards, the sidebar, the raw configuration editor), not a page of the Doshy app. **Home** shows the whole house, with the Doshy 3D home in a card; then **one view per room**, each with that room's 3D view, what you can do in it and what it measures; a **Homelab** view that monitors the servers and the services on them; then the few views of what is truly house wide (Energy, People, Maintenance) and the wall tablet's Kiosk. It is built from the [Doshy cards](lovelace-cards.md) and Home Assistant's own cards, in the quiet Atelier look ([visual-direction.md](visual-direction.md): warm ink and parchment, one brass accent). It runs on a phone, a wall tablet or a Raspberry Pi screen and a big desktop monitor. The file is made by a generator from the entities of your home, so it names only what you have, and you can make it again after adding devices.
 
 - Dashboard: [home.yaml](lovelace-dashboard/home.yaml) to paste into the raw configuration editor, and [home.json](lovelace-dashboard/home.json), the same dashboard as the configuration object Home Assistant's `lovelace/config/save` command takes (`{ "title": ..., "views": [...] }`). Both were made for the home they were built from; yours will differ: see [Make it for your home](#make-it-for-your-home).
 - Generator: `scripts/make-dashboard.mjs` (no dependencies), settings in [docs/lovelace-dashboard/dashboard.config.json](lovelace-dashboard/dashboard.config.json)
 
 ## What it looks like
 
-These are renders of the real Doshy cards on the [fake Lovelace page](lovelace-cards.md#verifying-without-home-assistant) with made up values, not screenshots of Home Assistant. Two kinds of card cannot run there and show as dashed boxes: Home Assistant's own cards (alarm panel, map, cameras, lists, logbook, weather, glance) with the card's name, and the **3D cards**, which are frames around Doshy itself: the box says which view the real card asks for (`3d` or `room:<name>`), its shape and whether it waits for a tap. Everything else is the real card.
+These are renders of the real Doshy cards on the [fake Lovelace page](lovelace-cards.md#verifying-without-home-assistant) with made up values, not screenshots of Home Assistant. Two kinds of card cannot run there and show as dashed boxes: Home Assistant's own cards (alarm panel, map, lists, logbook, weather, glance) with the card's name, and the **3D cards**, which are frames around Doshy itself: the box says which view the real card asks for (`3d` or `room:<name>`), its shape and whether it waits for a tap. Everything else is the real card.
 
 | Home on a phone, 390 px (the 3D view waits for a tap, the room buttons keep two columns) | Wall tablet, 1024x600 |
 | --- | --- |
@@ -29,20 +29,29 @@ These are renders of the real Doshy cards on the [fake Lovelace page](lovelace-c
 | --- | --- |
 | ![Maintenance](lovelace-dashboard/shots/maintenance-1366x768-dark.webp) | ![People](lovelace-dashboard/shots/people-1366x768-dark.webp) |
 
+The Homelab view (made up values: one service is stopped on purpose, so you see what a problem looks like):
+
+![Homelab on a desktop, dark](lovelace-dashboard/shots/homelab-1366x768-dark.webp)
+
+| Homelab on a desktop, light | Homelab on a phone, 390 px |
+| --- | --- |
+| ![Homelab, light](lovelace-dashboard/shots/homelab-1366x768-light.webp) | ![Homelab on a phone](lovelace-dashboard/shots/homelab-390x844-dark.webp) |
+
 ## The views
 
-Every view is a `type: sections` view. The tab bar reads Home, the rooms in the order of the config, Energy, People, Maintenance, Kiosk. Every view has a stable `path` (`/<dashboard>/<path>`), so a link, a bookmark or a navigation action to it never changes.
+Every view is a `type: sections` view. The tab bar reads Home, the rooms in the order of the config (the Homelab view stands where the `homelab` area stands in `areas.order`), Energy, People, Maintenance, Kiosk. Every view has a stable `path` (`/<dashboard>/<path>`), so a link, a bookmark or a navigation action to it never changes.
 
 | View | Path | What it shows |
 | --- | --- | --- |
-| **Home** | `home` | Badges for people, weather, alarm and leaks. The greeting with status chips and the weather. **The whole house in 3D.** One button per room (name, temperature, humidity, lights on, doors open: they read the live states; a tap opens the room), two columns on every screen. The alarm panel, scenes and six quick actions. The power of the house (a flow diagram on big screens). What needs attention. The cameras no room holds. The people. |
+| **Home** | `home` | Badges for people, weather, alarm and leaks. The greeting with status chips and the weather. **The whole house in 3D.** One button per room (name, temperature, humidity, lights on, doors open: they read the live states; a tap opens the room; the Homelab's says how many services run), two columns on every screen. The alarm panel, scenes and six quick actions. The power of the house (a flow diagram on big screens). What needs attention. The **Homelab** room button reads "19 of 20 running" (counted live from the states) and opens the Homelab view. The people. |
 | **One view per room** | the area id with hyphens: `living-room`, `office`... | See [A room view](#a-room-view). Rooms are the Home Assistant areas that hold something, in the order of `areas.order`. |
+| **Homelab** | `homelab` | The servers and the services on them: a status strip, the hosts, the services by host, the TrueNAS apps, storage and disks, backups, the network, the Zigbee coordinator, the rack and 24 hours of history. See [The Homelab view](#the-homelab-view). |
 | **Energy** | `energy` | Power now (the house, a diagram of the biggest devices), energy over time and cost, and **who uses it by room**: a ranking of the power of every device and of its energy, each named with its room ("Office: Dehumidifier"). |
 | **People** | `people` | Who is home, health rings per person (values hidden), a week of presence, a map. |
 | **Maintenance** | `maintenance` | What needs care in the whole house. **Every item names its room** ("Bathroom: Flood battery"; what has no room says "House") and lists are **grouped by room**, in the order of the tab bar: updates available, low batteries and a ranking of all of them, leaks and the washing machine, automations, to do lists and calendar, notices. |
 | **Kiosk** | `kiosk` | A wall display: a big clock, weather, people, **one big button per room** that opens the room's view, the **house in 3D** (loaded at once, no button first), the thermostat and the power as a ring, six big action buttons, scenes, one rotating alert. Few cards, large targets, nothing to drag; on an 800x480 screen the third section sits under the first two, so it scrolls once. |
 
-The things that used to be views of their own are where they belong: the thermostat and the dehumidifier in the room they are in, the media players, doors, windows, motion sensors and cameras in their rooms, the alarm panel on Home, the temperature and humidity of every room in that room's own view (and as the line on its button).
+The things that used to be views of their own are where they belong: the thermostat and the dehumidifier in the room they are in, the media players, doors, windows and motion sensors in their rooms, the alarm panel on Home, the temperature and humidity of every room in that room's own view (and as the line on its button).
 
 ### A room view
 
@@ -56,12 +65,39 @@ One coherent page, chosen by what the room actually has (the generator looks at 
 | **Devices** | A fan as a button whose icon spins while it runs, covers (blinds, shutters) you drag, plugs, media players (a list, and a player card for each one that is playing), the washing machine as a progress gauge and a state. |
 | **Climate** | The readings of the room as tiles with sparklines and comfort colours (temperature, humidity, CO2, light level, pressure); a chart of temperature and humidity today on a tablet or desktop. |
 | **Power** | Power and energy of the devices in this room (the washing machine in the Bathroom, the dehumidifier and the PC in the Office), tiles with sparklines and a chart on a tablet or desktop. |
-| **Doors, motion and leaks** | The states of the room's doors, windows, motion, presence and vibration sensors, their day as a timeline (tablet or desktop), leak sensors, the room's cameras (a still picture, live view only on a tap). |
+| **Doors, motion and leaks** | The states of the room's doors, windows, motion, presence and vibration sensors, their day as a timeline (tablet or desktop), leak sensors (and the room's cameras, a still picture with the live view only on a tap, when the config switches `cameras` on). |
 | **Batteries and updates** | The battery levels of the devices in this room as a ranking, the ones that are low, the updates available. |
+
+### The Homelab view
+
+A monitoring page for the servers and what runs on them, **found from Home Assistant's device registry** (the platform and the device of every entity), not from a list of ids: it works for a Proxmox and TrueNAS home without writing anything, and says nothing for a home without them. A section exists only when the generator finds its entities. The committed file was made for a home with two Proxmox nodes, a TrueNAS VM, UniFi gear, a SLZB Zigbee coordinator and a rack light; the counts are the distinct entities of each section in it.
+
+| Section | Holds | Entities |
+| --- | --- | --- |
+| **Homelab** (header, two columns wide) | A way home and the **status strip**: one compact line of status dots per group (Services, Hosts, Storage, Backups, Network, Zigbee, and the UPS only when there is one) under a summary such as "34 of 35 running" that turns red when something is stopped. | 93 |
+| **Hosts** | The Proxmox nodes (Thor, Odin): status, CPU, memory, uptime, "update available", and a ring gauge of CPU and memory each. | 10 |
+| **Services by host** | Every Proxmox guest (VM and container) under the node the registry says hosts it, with CPU, memory and uptime: a list on a phone, a table on a tablet or desktop. A guest whose host the registry does not agree on goes under **Cluster**. | 36 |
+| **<name> apps** (Nasty) | The TrueNAS apps with "update available", and the TrueNAS services (SMB, NFS, SSH...). | 30 |
+| **<name>: system and storage** | CPU and memory rings, the system row (up to date or update, uptime), alerts, the pools (healthy or not), free space by pool, the biggest datasets, disk temperatures. | 40 |
+| **Backups** | Backup status and last backup of every Proxmox node, the backup server guest (PBS) and its storage usage, Home Assistant's own backups. | 11 |
+| **Network** | The UniFi gateway and switches: state, CPU, memory, uptime, firmware; clients per WLAN when UniFi reports them. | 19 |
+| **Zigbee** | The SLZB coordinator and the Zigbee2MQTT bridge (connection, firmware update), the coordinator's connections and chip temperatures. | 9 |
+| **Rack** | The rack light as a one tap light, a rack temperature sensor if there is one, and **the UPS only when entities with `ups` in their id exist** (the TrueNAS "UPS service" is a service, not an UPS). | 3 |
+| **Last 24 hours** | Host CPU and memory and the free space of every pool as charts (tablet or desktop), the same as tiles with sparklines on a phone. | 7 |
+
+How it decides:
+
+- **Proxmox**: a device of the `proxmoxve` platform is a node, VM, container or storage by its model. Every device exists **once per config entry** (two entries listing the whole cluster give every entity a twin with a `_2` id): one set is used (the lowest suffix) and the other is left out of the whole dashboard. The host of a guest is the registry's `via_device_id`, read from every copy; when the copies disagree (storages do) the guest goes under **Cluster**, unless `homelab.guestHost` names it. The entity ids of a guest say nothing (`binary_sensor.loki_status` is the guest "huginn"): everything is found through the device.
+- **TrueNAS** (`truenas_link`): the devices System, Datasets, Disks, Services and Apps; an app's update entity is the one of the same name.
+- **Everything the view shows is in the Homelab area**, whatever area Home Assistant gave it (the Proxmox nodes of a home may sit in the Office), so no room page holds them, and Maintenance lists their updates under the **Homelab** label ("Homelab: Sonarr app update").
+- **Never a button.** The detector only picks sensors, binary sensors, updates and the rack light. The Proxmox start, stop and restart buttons, the TrueNAS actions and switches are never offered on any card.
+- **Words, not colour alone, and no raw ids**: every row has its status in words (Running, Stopped, Unavailable, Update available) and a name made from the device ("Core chip temp", "Nasty apps").
+
+`dashboard.config.json` has an explicit override map, `homelab` (see [Settings](#settings-dashboardconfigjson)). When the config says `"require": true`, the generator **refuses to write a dashboard without a Homelab view** (for example when Home Assistant answered the registry with areas only, without devices) instead of silently leaving it empty.
 
 ### The room mapping
 
-A room is a Home Assistant **area**. The generator decides which area an entity is in, in this order: the explicit `assign` map of the config (your word wins), the area Home Assistant gives the entity, which is **its own area, else the area of its device** (most entities have none of their own), then a name fallback (`ripple_livingroom_motion` is in Living Room, `office_mini_desk` in Office). An entity with no room anywhere is left out of the room views; it appears only where it is house wide (the cameras no room holds on Home, power and energy on Energy, people, and labelled "House" in Maintenance).
+A room is a Home Assistant **area**. The generator decides which area an entity is in, in this order: the explicit `assign` map of the config (your word wins), the area Home Assistant gives the entity, which is **its own area, else the area of its device** (most entities have none of their own), then a name fallback (`ripple_livingroom_motion` is in Living Room, `office_mini_desk` in Office). An entity with no room anywhere is left out of the room views; it appears only where it is house wide (power and energy on Energy, people, and labelled "House" in Maintenance).
 
 The Doshy plan has its own room names, and the 3D room card finds a room **by its name** (not case sensitive; a name that matches no room shows the whole plan, which is why the generator never writes a 3D card for an area with no plan room). The `planRooms` setting maps areas to plan rooms:
 
@@ -75,11 +111,11 @@ The Doshy plan has its own room names, and the 3D room card finds a room **by it
 | Bathroom (`bathroom`) | Bathroom |
 | Patio (`patio`) | Patio |
 | Balcony | Patio (the plan calls the outdoor room Patio and lists the Balcony area in it; the Balcony area holds nothing, so it has no view) |
-| Homelab (`homelab`) | none: not in the plan, so no 3D card |
+| Homelab (`homelab`) | none: not in the plan, so no 3D card; the Homelab view is not a room page ([The Homelab view](#the-homelab-view)) |
 
 Doshy lists the areas a plan room covers (the plan's `areas`): this table was read from the owner's plan. If you rename a room in Doshy, change it here.
 
-Cards inside a section are placed in a 12 column grid. The committed file has 13 views and, besides 77 headings: 88 Doshy cards of 21 kinds (bar, button, chart, climate, clock, energy-bars, energy-flow, gauge, health, hero, humidifier, lights, media, people, power-now, quick, scenes, sensors, stat, ticker, timeline), 53 built-in cards of 9 kinds (alarm-panel, entities, entity-filter, glance, map, picture-entity, tile, todo-list, weather-forecast) and 9 of the 3D card (one on Home, one on the Kiosk, seven in the rooms that have a plan room). Nothing needs a card that is not installed: no card_mod, mushroom, button-card, mini-graph-card, apexcharts or auto-entities. The update and battery lists use the built-in `entity-filter` card with explicit entity ids.
+Cards inside a section are placed in a 12 column grid. The committed file has 13 views and, besides 83 headings: 116 Doshy cards of 22 kinds (bar, button, chart, climate, clock, energy-bars, energy-flow, gauge, health, hero, humidifier, lights, media, people, power-now, quick, scenes, sensors, services, stat, ticker, timeline), 52 built-in cards of 8 kinds (alarm-panel, entities, entity-filter, glance, map, tile, todo-list, weather-forecast) and 9 of the 3D card (one on Home, one on the Kiosk, seven in the rooms that have a plan room). Nothing needs a card that is not installed: no card_mod, mushroom, button-card, mini-graph-card, apexcharts or auto-entities. The update and battery lists use the built-in `entity-filter` card with explicit entity ids.
 
 ## Install
 
@@ -119,13 +155,13 @@ node scripts/make-dashboard.mjs --url http://localhost:3001 --out docs/lovelace-
 
 The dashboard does not need Doshy at all once it is in Home Assistant (the 3D cards apart): the Doshy cards are Home Assistant custom cards that read `hass` directly. The generator only needs a **list of your entities** and which room each is in, and gets them in one of three ways:
 
-- `--url` the address of a running Doshy server, as a read only source of entity ids and rooms (it makes GET requests of `/api/ha/states`, `/api/ha/areas`, `/api/ha/registry` and `/api/ha/energy-prefs`; it never writes to Home Assistant and never reads a state value, only ids, names, device classes, units and the registry category). The rooms it gets are Home Assistant's: an entity's own area, else its device's.
-- `--file states.json`, the states as Home Assistant gives them, exported from your own Home Assistant: `hass-cli --output json state list > states.json` (the Home Assistant command line client), or the REST call `GET /api/states` with a long lived access token. Optional `--areas-file areas.json` (`{ "areas": [{ "id", "name" }], "entityArea": { "entity_id": "area_id" } }`; `entityArea` should hold each entity's own area, else its device's) puts entities in rooms, and `--registry-file registry.json` (`{ "entities": [{ "id", "category", "hidden" }] }`) leaves out the settings entities; without them rooms are guessed from the names where an area is given and settings are left out by name.
+- `--url` the address of a running Doshy server, as a read only source of entity ids and rooms (it makes GET requests of `/api/ha/states`, `/api/ha/areas`, `/api/ha/registry` and `/api/ha/energy-prefs`; it never writes to Home Assistant and never reads a state value, only ids, names, device classes, units, the registry category, platform and device; the Doshy server is flaky under load, so an answer of the wrong shape is asked for again up to four times, and a registry that stays area-only is said out loud on stderr). The rooms it gets are Home Assistant's: an entity's own area, else its device's.
+- `--file states.json`, the states as Home Assistant gives them, exported from your own Home Assistant: `hass-cli --output json state list > states.json` (the Home Assistant command line client), or the REST call `GET /api/states` with a long lived access token. Optional `--areas-file areas.json` (`{ "areas": [{ "id", "name" }], "entityArea": { "entity_id": "area_id" } }`; `entityArea` should hold each entity's own area, else its device's) puts entities in rooms, and `--registry-file registry.json` (`{ "entities": [{ "id", "category", "hidden", "platform", "deviceId" }], "devices": [{ "id", "name", "model", "viaDeviceId" }] }`: the shape of Doshy's `/api/ha/registry`; the devices make the Homelab view) leaves out the settings entities; without them rooms are guessed from the names where an area is given and settings are left out by name.
 - `--ids list.json`, a list of entity ids (the rest is guessed from the names).
 
 More options: `--home <id>` (a Doshy home), `--config <file>`, `--look <preset>`, `--no-3d`, `--title <text>`, `--out <file>`; `--json <file>` also writes the dashboard as JSON (the `home.json` twin); without `--out` and `--json` it prints the YAML.
 
-How it chooses: a card appears only when what it needs exists (no thermostat in a room, no thermostat card; no cameras, no camera section); switches that are device settings (do not disturb, child lock, UniFi rules and so on) are left out by the registry category and by name; one camera per physical camera, the medium resolution channel; occupancy sensors over motion sensors for presence. The companions of a dehumidifier are the entities of the same device (their ids start with the humidifier's, `office_dehumidifier_power` for `humidifier.office_dehumidifier`), diagnostics included. Every id in the file came from the input: the tests check that, and that the YAML reads back to the same data.
+How it chooses: a card appears only when what it needs exists (no thermostat in a room, no thermostat card; no homelab devices, no Homelab view); switches that are device settings (do not disturb, child lock, UniFi rules and so on) are left out by the registry category and by name; cameras are left out of the dashboard (the config switch `cameras` brings them back: one per physical camera, the medium resolution channel); occupancy sensors over motion sensors for presence. The companions of a dehumidifier are the entities of the same device (their ids start with the humidifier's, `office_dehumidifier_power` for `humidifier.office_dehumidifier`), diagnostics included. Every id in the file came from the input: the tests check that, and that the YAML reads back to the same data.
 
 ### Settings (`dashboard.config.json`)
 
@@ -144,6 +180,8 @@ How it chooses: a card appears only when what it needs exists (no thermostat in 
 | `areas.merge` | `{ "kitchen": "living_room" }`: the first area's entities go to the second, and the first has no view |
 | `areas.names` | `{ "living_room": "Living & kitchen" }`: a different name for a room |
 | `look` | A Look preset written on every Doshy card |
+| `cameras` | `false` (the default): no camera entity and no camera card in any view. `true`: the cameras of each room view come back (a still picture, live view on a tap) |
+| `homelab` | The Homelab view's overrides: `require` (`true`: no dashboard without a Homelab view), `area` (the area id the view takes, default `homelab`), `hosts` (`{ "thor": { "name": "Thor", "where": "in the rack" } }`, by the lowercase name of the Proxmox node), `names` (`{ "ha.thor.housey.ro": "Home Assistant" }`, by the guest's device name), `guestHost` (`{ "paperclip": "odin" }`: the host of a guest the registry does not settle), `truenas` (`{ "name": "Nasty" }`, the name of the NAS in titles), `rack` (`{ "lights": ["light.x"] }`: lights that are the rack's besides the ones with `rack` in the id), `ups` (ids of UPS entities the id does not name), `hide` (ids to leave out of the Homelab view) |
 
 The committed `home.yaml` is the generator's output for the owner's home with this file and nothing edited by hand.
 
@@ -171,7 +209,7 @@ What it cannot do: change which view opens by screen size; hide a whole section 
 
 - **Health.** `doshy-health` is set to `hide_values: true`: the rings show dashes until someone taps Show values. That is not access control: everyone who can open the dashboard can tap it. Leave the People view out of a dashboard on a shared wall screen (or generate without people).
 - **Where people are.** The map card and the person badges show locations. The map is not on phones and loads only when the People view is open.
-- **Cameras.** The cards show a still picture and open the live view only on a tap. Do not put the Home view (its cameras) or a room with a camera on a wall display in a public place.
+- **Cameras** are off (`cameras: false`). With `cameras: true` the cards show a still picture and open the live view only on a tap: do not put a room with a camera on a wall display in a public place.
 - **The 3D cards** show your floor plan and let anyone who can open the dashboard switch the devices you can tap in it (interactive), as the Doshy app does.
 - The generator and the committed files hold no state values, no tokens and no addresses of your Home Assistant.
 
@@ -182,6 +220,8 @@ What it cannot do: change which view opens by screen size; hide a whole section 
 | "Custom element doesn't exist: doshy-..." | The Doshy integration is not loaded or the page is stale: update it in HACS, restart Home Assistant, hard reload the browser (or clear the app cache in the companion app) |
 | A card says an option is wrong | Home Assistant is older than the card or you edited the card: the message names the key |
 | A card is empty or "Unavailable" | The entity is missing or offline: the cards show it calmly; remove the card or regenerate |
+| The Homelab view is missing, or `make-dashboard: the config requires a Homelab view` | The registry has no devices (Home Assistant answered the areas only: the token may not read the device registry) or the home has no Proxmox, TrueNAS, UniFi or SLZB devices. Use a token that may read the registries (an admin token), then generate again |
+| A guest is under Cluster | The registry's two Proxmox config entries disagree on its host: name it in `homelab.guestHost` |
 | `make-dashboard: could not read ... /api/ha/states` | The Doshy server is not running, or it cannot reach Home Assistant: open Doshy first and check it shows live data |
 | A room button or the Home chip opens nothing | The dashboard is not at `/doshy-home`: set `dashboardPath` in the config to its address and generate again |
 | The 3D card says Doshy did not answer | See [lovelace-card.md](lovelace-card.md): the add-on, https and mixed content |
@@ -193,7 +233,8 @@ What it cannot do: change which view opens by screen size; hide a whole section 
 ## What was checked, and what was not
 
 - `scripts/make-dashboard.test.mjs`: the YAML writer and reader agree; the home is grouped by role and area; the views are Home, a view per room by the slug of its area, then the house views; a room never takes a house view's path; rooms can be merged and renamed; the 3D cards (one per view, a room only when the plan has it, none when switched off); every navigation action opens a view of the dashboard; a room holds what its area holds and nothing of another; Maintenance names the room; no dashboard names an entity that is not in the input; empty and one light homes; the Look option; the command line.
-- `test/features/lovelace/dashboard-yaml.test.ts`: the committed `home.yaml` and the output for a made up home pass the real card validators of the Doshy cards (every option, choice and element name), every card type is known, `grid_options` and `visibility` are well formed, every navigation path is a view, every 3D card asks for `3d` or `room:<name>` in a ratio, interactive, and waits for a tap on a phone, no view has more than one 3D card, the tab bar order, the 3D room of each view is the one `planRooms` names, and every entity id is in `test/fixtures/dashboard-home-ids.json` (the ids the dashboard uses, taken from the live states of the home it was built from; ids only).
+- `test/features/lovelace/dashboard-yaml.test.ts`: the committed `home.yaml` and the output for a made up home pass the real card validators of the Doshy cards (every option, choice and element name), every card type is known, `grid_options` and `visibility` are well formed, every navigation path is a view, every 3D card asks for `3d` or `room:<name>` in a ratio, interactive, and waits for a tap on a phone, no view has more than one 3D card, the tab bar order, the 3D room of each view is the one `planRooms` names, and every entity id is in `test/fixtures/dashboard-home-ids.json` (the ids the dashboard uses, taken from the live states of the home it was built from; ids only). The Homelab view of the committed file holds the services cards, the gauge, chart and bar cards, no camera and no `button.` entity, and Home opens it; a made up homelab (Proxmox twins, TrueNAS, UniFi, SLZB, UPS) makes a dashboard that passes the same rules.
+- `scripts/make-dashboard-homelab.test.mjs`: the Homelab view from a fixture of a real homelab's ids (`test/fixtures/dashboard-synthetic-homelab.json`: platforms, devices and names, no values): guests under their host, one set of every twin, Cluster, never a button or a camera, the TrueNAS cards, the status strip, the UPS only when it exists, the Homelab button of Home, the Homelab label in Maintenance, the cameras switch, and the refusal when the registry has no devices.
 - `scripts/doshy-card.test.mjs`: the `lazy` option of the 3D card.
 - `DOSHY_BROWSER_TESTS=1 node --test scripts/lovelace-dashboard-browser.test.mjs`: every view of the dashboard on the fake Lovelace page (`scripts/lovelace-fake/dashboard.html`) at 390, 800, 1024, 1366 and 1920 px, dark and light, with the real card bundle: no console errors, no empty card, no horizontal overflow, no card wider than its section. `node scripts/lovelace-dashboard-shots.mjs --out docs/lovelace-dashboard/shots --views home,office --sizes 390x844,1366x768` makes the screenshots above.
 - `node scripts/lovelace-fake/phone-audit.mjs --dashboard --widths 320,360,390,430`: the phone audit ([lovelace-cards.md](lovelace-cards.md#phone-audit)) on every view of the dashboard: text cut off or covering other text, a control cut off by a fixed row height, tap targets under 44 px, text under 11 px. No high or medium finding.

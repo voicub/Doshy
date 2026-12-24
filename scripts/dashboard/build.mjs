@@ -3,6 +3,7 @@
 import { makeCards } from './cards.mjs';
 import { energyView } from './view-energy.mjs';
 import { homeView } from './view-home.mjs';
+import { homelabView } from './view-homelab.mjs';
 import { kioskView } from './view-kiosk.mjs';
 import { maintenanceView } from './view-maintenance.mjs';
 import { peopleView } from './view-people.mjs';
@@ -21,7 +22,10 @@ export function buildDashboard(home, opts = {}) {
     title: opts.title ?? 'Home',
     views: [
       homeView(home, c),
-      ...home.areas.map((area) => roomView(home, c, area)),
+      // the area the homelab lives in (home.lab) is the Homelab view, built from the registry's devices, not a room page
+      ...home.areas.map((area) =>
+        home.lab && area.id === home.lab.areaId ? homelabView(home, c) : roomView(home, c, area),
+      ),
       energyView(home, c),
       peopleView(home, c),
       maintenanceView(home, c),

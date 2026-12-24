@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes a native Home Assistant dashboard (sections views, Doshy cards plus built-in cards) for the home it reads, organised by room: Home (the whole house), one view per room, then
-// Energy, People, Maintenance and Kiosk. As YAML to paste into the raw configuration editor and/or as JSON for `lovelace/config/save`. The home is read from a Doshy server (read-only
+// Writes a native Home Assistant dashboard (sections views, Doshy cards plus built-in cards) for the home it reads, organised by room: Home (the whole house), one view per room, a Homelab
+// view (servers and their services, found from the device registry) where the homelab area stands, then Energy, People, Maintenance and Kiosk. As YAML to paste into the raw configuration editor and/or as JSON for `lovelace/config/save`. The home is read from a Doshy server (read-only
 // GETs of /api/ha/*, only a source of entity ids: the dashboard itself never depends on the Doshy app), a states file you export from Home Assistant (`hass-cli --output json state list`,
 // or GET /api/states), or a list of ids. Nothing is invented.
 //   node scripts/make-dashboard.mjs --url http://localhost:3001 --out docs/lovelace-dashboard/home.yaml
@@ -33,29 +33,45 @@ export function parseArgs(argv) {
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-async function fetchJson(base, path, home, required) {
-  try {
-    const res = await fetch(`${base}/api/ha/${path}`, {
-      headers: home ? { 'x-doshy-home': home } : {},
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } catch (e) {
-    if (required)
-      throw new Error(
-        `could not read ${base}/api/ha/${path}: ${e.message}. Is the Doshy server running and Home Assistant reachable?`,
-      );
-    return null;
+const TRIES = 4;
+const RETRY_MS = 2500;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One GET of the Doshy server, tried again when it answers badly (the server is flaky under load: a timeout, a wrong shape). `accept` says whether the answer is the one wanted. */
+async function fetchJson(base, path, home, required, accept = () => true) {
+  let last = 'no answer';
+  for (let i = 0; i < TRIES; i++) {
+    try {
+      const res = await fetch(`${base}/api/ha/${path}`, {
+        headers: home ? { 'x-doshy-home': home } : {},
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      if (accept(body)) return body;
+      last = 'an answer of the wrong shape';
+    } catch (e) {
+      last = e.message;
+    }
+    if (i < TRIES - 1) await wait(RETRY_MS);
   }
+  if (required)
+    throw new Error(
+      `could not read ${base}/api/ha/${path}: ${last}. Is the Doshy server running and Home Assistant reachable?`,
+    );
+  return null;
 }
 
-/** The input of the home: `{ entries, areas, entityArea, energyDashboard }` from a server, saved files or an id list. */
+/** The full registry (devices included) comes from a token that may read the registries; an area-only answer (`source: template`) has no devices. */
+const fullRegistry = (body) => body?.source === 'websocket' && Array.isArray(body.devices);
+
+/** The input of the home: `{ entries, areas, entityArea, devices, energyDashboard }` from a server, saved files or an id list. */
 export async function readHome(args) {
   if (args.ids)
     return {
       entries: entriesFromIds(readJson(args.ids)),
       areas: [],
       entityArea: {},
+      devices: [],
       energyDashboard: false,
     };
   if (args.file) {
@@ -64,18 +80,29 @@ export async function readHome(args) {
     return {
       entries: entriesFromStates(readJson(args.file), registry.entities ?? []),
       ...areas,
+      devices: registry.devices ?? [],
       energyDashboard: false,
     };
   }
   const base = (args.url ?? 'http://localhost:3001').replace(/\/$/, '');
-  const states = await fetchJson(base, 'states', args.home, true);
-  const [areas, registry, energy] = await Promise.all(
-    ['areas', 'registry', 'energy-prefs'].map((p) => fetchJson(base, p, args.home, false)),
-  );
+  const states = await fetchJson(base, 'states', args.home, true, Array.isArray);
+  const [areas, registry, energy] = await Promise.all([
+    fetchJson(base, 'areas', args.home, false),
+    // the registry decides which entity is which device: an area-only answer is asked for again, and said out loud when it stays that way
+    fetchJson(base, 'registry', args.home, false, fullRegistry).then(
+      (body) => body ?? fetchJson(base, 'registry', args.home, false),
+    ),
+    fetchJson(base, 'energy-prefs', args.home, false),
+  ]);
+  if (!fullRegistry(registry))
+    console.error(
+      'make-dashboard: the registry came back without devices (an area-only answer): the Homelab view cannot be told which entity is which device.',
+    );
   return {
     entries: entriesFromStates(states, registry?.entities ?? []),
     areas: areas?.areas ?? [],
     entityArea: areas?.entityArea ?? {},
+    devices: registry?.devices ?? [],
     energyDashboard: Object.keys(energy?.guess ?? {}).length > 0,
   };
 }
@@ -95,7 +122,15 @@ export function compose(input, config, args) {
     mergeAreas: config.areas?.merge,
     areaNames: config.areas?.names,
     planRooms: config.planRooms,
+    devices: input.devices,
+    homelab: config.homelab,
+    cameras: Boolean(config.cameras),
   });
+  // a home that says it has a homelab (`homelab.require`) never gets a dashboard without its Homelab view, whatever the registry answered
+  if (config.homelab?.require && !home.lab)
+    throw new Error(
+      'the config requires a Homelab view but the registry holds no homelab devices: is the registry complete (source websocket, devices included)?',
+    );
   return buildDashboard(home, {
     title: args.title ?? config.title,
     look: args.look ?? config.look ?? null,

@@ -11,12 +11,18 @@ import {
   MAX_LABEL,
   MAX_NOTES,
   MAX_SERIAL,
+  MAX_SERVICE_ENTITIES,
+  MAX_SERVICE_NOTE,
+  MAX_SERVICES,
   RACK_LIGHT_STYLES,
+  SERVICE_KINDS,
   type GearNotes,
   type Mount,
   type RackLight,
   type RackLightStyle,
   type RackMeta,
+  type ServiceKind,
+  type ServiceSpec,
 } from './rack.model';
 
 const ENTITY = /^[a-z_]+\.[a-z0-9_]+$/;
@@ -110,6 +116,36 @@ export function cleanEntities(v: unknown, primary?: string): string[] | undefine
   return out.length ? out.slice(0, MAX_GEAR_ENTITIES) : undefined;
 }
 
+/** The services of a device: valid ones only (a label, a known kind, entity ids that look like ids), at most 24, a label once. Undefined when none is left. */
+export function cleanServices(v: unknown): ServiceSpec[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: ServiceSpec[] = [];
+  const seen = new Set<string>();
+  for (const raw of v) {
+    if (typeof raw !== 'object' || raw === null || out.length >= MAX_SERVICES) continue;
+    const o = raw as Record<string, unknown>;
+    const label = line(o.label, MAX_LABEL);
+    if (!label || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase());
+    const entity = isEntityId(o.entity) ? o.entity : undefined;
+    const readings = Array.isArray(o.entities)
+      ? [...new Set(o.entities.filter((e): e is string => isEntityId(e) && e !== entity))].slice(
+          0,
+          MAX_SERVICE_ENTITIES,
+        )
+      : [];
+    const note = line(o.note, MAX_SERVICE_NOTE);
+    out.push({
+      label,
+      kind: SERVICE_KINDS.includes(o.kind as ServiceKind) ? (o.kind as ServiceKind) : 'service',
+      ...(entity ? { entity } : {}),
+      ...(readings.length ? { entities: readings } : {}),
+      ...(note ? { note } : {}),
+    });
+  }
+  return out.length ? out : undefined;
+}
+
 /** The mount as plain numbers, or undefined when it is not one. Fit is checked separately. */
 function shapeMount(v: unknown): Mount | undefined {
   if (typeof v !== 'object' || v === null) return undefined;
@@ -130,20 +166,22 @@ const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringif
 function cleaned(it: Item): Item {
   const isRack = !!CATALOG[it.kind]?.rack;
   const isGear = !!CATALOG[it.kind]?.gear;
-  const { mount: _m, entities: e, gear: g, rack: r, ...rest } = it;
+  const { mount: _m, entities: e, gear: g, rack: r, services: sv, ...rest } = it;
   const entities = cleanEntities(e, it.entity);
   const gear = cleanGear(g);
+  const services = isGear ? cleanServices(sv) : undefined;
   const rack = isRack ? cleanRackMeta(r) : undefined;
   const next: Item = {
     ...rest,
     ...(it.mount && isGear ? { mount: it.mount } : {}),
     ...(entities ? { entities } : {}),
     ...(gear ? { gear } : {}),
+    ...(services ? { services } : {}),
     ...(rack ? { rack } : {}),
   };
   return sameJson(
-    [it.entities, it.gear, it.rack, !!it.mount === !!next.mount],
-    [next.entities, next.gear, next.rack, true],
+    [it.entities, it.gear, it.services, it.rack, !!it.mount === !!next.mount],
+    [next.entities, next.gear, next.services, next.rack, true],
   )
     ? it
     : next;
@@ -152,7 +190,7 @@ function cleaned(it: Item): Item {
 /** The plan with every rack field made valid and every mounted piece placed by its rack. The same object when there is nothing to fix; a plan without racks is untouched. */
 export function withRacks(plan: Plan): Plan {
   const touched = plan.items.some(
-    (i) => i.mount || i.entities || i.gear || i.rack || CATALOG[i.kind]?.rack,
+    (i) => i.mount || i.entities || i.gear || i.services || i.rack || CATALOG[i.kind]?.rack,
   );
   if (!touched) return plan;
   const byId = new Map(plan.items.map((i) => [i.id, i]));

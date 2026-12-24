@@ -3,7 +3,7 @@
 // candidate is then not proposed again). Only what is plainly the guess is replaced: a label the owner wrote, and entities outside the candidate, stay. Pure.
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
 import type { ImportCandidate } from './rack-import-candidate.utils';
-import { MAX_GEAR_ENTITIES, MAX_LABEL } from './rack.model';
+import { MAX_GEAR_ENTITIES, MAX_LABEL, MAX_SERVICES, type ServiceSpec } from './rack.model';
 
 export type Refresh = {
   plan: Plan;
@@ -34,6 +34,23 @@ function matchOf(
   return bareOfKind.length === 1 && rivals.length === 1 ? bareOfKind[0] : undefined;
 }
 
+/** The services of a piece plus the ones of the scan it does not have yet (by label); the owner's own services and notes stay, a service with no status entity takes the scan's. */
+function mergedServices(
+  have: readonly ServiceSpec[] | undefined,
+  scan: readonly ServiceSpec[] | undefined,
+): ServiceSpec[] | undefined {
+  if (!scan?.length) return have ? [...have] : undefined;
+  const out = (have ?? []).map((s) => {
+    const found = scan.find((x) => x.label.toLowerCase() === s.label.toLowerCase());
+    return found?.entity && !s.entity
+      ? { ...s, entity: found.entity, ...(found.entities ? { entities: found.entities } : {}) }
+      : s;
+  });
+  const names = new Set(out.map((s) => s.label.toLowerCase()));
+  for (const s of scan) if (!names.has(s.label.toLowerCase())) out.push(s);
+  return out.slice(0, MAX_SERVICES);
+}
+
 /** The piece with the candidate's name and links; the same object when nothing changes. */
 function refreshed(item: Item, c: ImportCandidate): Item {
   const mine = idsOf(c);
@@ -47,7 +64,9 @@ function refreshed(item: Item, c: ImportCandidate): Item {
     0,
     MAX_GEAR_ENTITIES,
   );
+  const services = mergedServices(item.services, c.services);
   const same =
+    JSON.stringify(services) === JSON.stringify(item.services) &&
     newLabel === item.gear?.label &&
     entity === item.entity &&
     entities.length === (item.entities?.length ?? 0) &&
@@ -57,6 +76,7 @@ function refreshed(item: Item, c: ImportCandidate): Item {
     ...item,
     ...(entity ? { entity } : {}),
     entities,
+    ...(services ? { services } : {}),
     gear: { ...item.gear, label: newLabel },
   };
 }

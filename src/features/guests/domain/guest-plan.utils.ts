@@ -106,10 +106,19 @@ const links = (alias: Alias, reals: unknown): string[] | undefined => {
 };
 
 function guestItem(it: Item, alias: Alias): Item {
-  const { entity, params, entities: _entities, gear, rack, locked: _locked, ...rest } = it; // `locked` is an editing lock: meaningless to a viewer
+  const {
+    entity,
+    params,
+    entities: _entities,
+    services: _services,
+    gear,
+    rack,
+    locked: _locked,
+    ...rest
+  } = it; // `locked` is an editing lock: meaningless to a viewer
   const p = plainParams(params);
   const label = typeof gear?.label === 'string' ? plainText(gear.label) : '';
-  // rack equipment: the front label only. Notes, serial and asset tag, the extra entities (readings) and the door contacts never reach a guest, live links or not.
+  // rack equipment: the front label only. Notes, serial and asset tag, the extra entities (readings), the services and the door contacts never reach a guest, live links or not.
   // The LED strip keeps its style and colour (drawn in its fallback colour), never its light entity.
   return {
     ...rest,

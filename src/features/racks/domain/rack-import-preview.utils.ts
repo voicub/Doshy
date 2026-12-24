@@ -100,6 +100,7 @@ export function applyImport(
       extra: {
         ...(l.entity ? { entity: l.entity } : {}),
         ...(l.entities.length ? { entities: l.entities } : {}),
+        ...(l.services?.length ? { services: l.services } : {}),
         gear: { label: l.label },
       },
     })),

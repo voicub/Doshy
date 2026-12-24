@@ -6,16 +6,18 @@ import PanelState from '@/core/components/ui/panel-state';
 import Segmented from '@/core/components/ui/segmented';
 import { useHaStatus } from '@/features/devices/application/use-ha-status';
 import { useStore } from '@/features/plans/application/plans.store';
+import { gearDefOf } from '@/features/racks/domain/rack-geometry.utils';
 import { useRackEditable } from '@/features/racks/application/use-rack-edit';
-import {
-  importIntoRack,
-  linkRackDoor,
-  useRackScan,
-} from '@/features/racks/application/use-rack-import';
+import { importIntoRack, useRackScan } from '@/features/racks/application/use-rack-import';
 import { refreshMounted } from '@/features/racks/domain/rack-import-refresh.utils';
-import { buildCandidates, linkedEntityIds } from '@/features/racks/domain/rack-import.utils';
+import { linkedEntityIds, scanImport } from '@/features/racks/domain/rack-import.utils';
+import { halfWidthOffer } from '@/features/racks/domain/rack-import-fit.utils';
+import { withAssigned, type Assigned } from '@/features/racks/domain/rack-import-loose.utils';
 import { previewImport, type Skipped } from '@/features/racks/domain/rack-import-preview.utils';
-import { IMPORT_RULES_TEXT } from '@/features/racks/domain/rack-import-table.constants';
+import {
+  IMPORT_RULES_TEXT,
+  SERVICE_RULES_TEXT,
+} from '@/features/racks/domain/rack-import-table.constants';
 import {
   defaultRack,
   doorOffer,
@@ -25,15 +27,16 @@ import {
   rackChoices,
   rowsOf,
   type PlaceMode,
-  type RowPick,
   type WizardPicks,
 } from '@/features/racks/domain/rack-import-view.utils';
 import { useToolMessage } from '@/features/tools/application/tool-message.store';
+import RackImportDoorOffer from './rack-import-door-offer';
+import RackImportLoose from './rack-import-loose';
 import RackImportLightOffer from './rack-import-light-offer';
 import RackImportRefreshOffer from './rack-import-refresh-offer';
 import RackImportOrder from './rack-import-order';
 import RackImportPreview from './rack-import-preview';
-import RackImportRow from './rack-import-row';
+import RackImportRows from './rack-import-rows';
 import './rack-import.css';
 
 const MODES: readonly PlaceMode[] = ['top', 'order'];
@@ -65,15 +68,20 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
   const [manual, setManual] = useState<string[]>([]);
   const [done, setDone] = useState<Done | null>(null);
   const [doorNote, setDoorNote] = useState('');
+  const [assigned, setAssigned] = useState<Assigned>({});
 
   const known = useMemo(
     () => Object.fromEntries(scan.states.map((s) => [s.entity_id, s])),
     [scan.states],
   );
   const linked = useMemo(() => linkedEntityIds(plan), [plan]);
-  const scanned = useMemo(
-    () => buildCandidates(scan.states, scan.registry, linked),
+  const found = useMemo(
+    () => scanImport(scan.states, scan.registry, linked),
     [scan.states, scan.registry, linked],
+  );
+  const scanned = useMemo(
+    () => withAssigned(found.candidates, found.loose, assigned),
+    [found, assigned],
   );
   // a bare piece of the plan that a candidate stands for is not proposed a second time
   const candidates = useMemo(() => {
@@ -97,7 +105,17 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
   );
   const kinds = useMemo(() => kindGroups(), []);
   const rackName = choices.find((r) => r.id === rack)?.name ?? 'the rack';
-  const rows = rowsOf(candidates);
+  const all = rowsOf(candidates);
+  const rows = all.filter((c) => !c.elsewhere || c.alreadyLinked);
+  const elsewhere = all.filter((c) => c.elsewhere && !c.alreadyLinked);
+  const machines = candidates.filter((c) =>
+    ['server', 'nas'].includes(gearDefOf(c.kind)?.gear.role ?? ''),
+  );
+  const fit = useMemo(
+    () =>
+      rack && preview ? halfWidthOffer(plan, rack, candidates, picks, preview, mode, manual) : null,
+    [rack, preview, candidates, picks, plan, mode, manual],
+  );
   const firstScan = scan.busy && !scan.registry && !scan.registryFailed;
 
   const apply = () => {
@@ -110,9 +128,14 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
         ? [{ key: 'left', name: plural(out.left, 'device', 'devices'), why: 'no longer fit.' }]
         : []),
     ];
+    const services = preview.lines.reduce((n, l) => n + (l.services?.length ?? 0), 0);
     useToolMessage
       .getState()
-      .say(`Added ${plural(out.ids.length, 'device', 'devices')} to ${rackName}.`);
+      .say(
+        `Added ${plural(out.ids.length, 'device', 'devices')} to ${rackName}${
+          services ? ` with ${plural(services, 'service', 'services')}` : ''
+        }.`,
+      );
     if (skipped.length === 0) return onClose();
     setDone({ added: out.ids.length, rackName, skipped });
   };
@@ -150,23 +173,13 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
           </p>
         )}
         {offer && rack && (
-          <div className="rki-door">
-            <p>
-              <b>{offer.name}</b> looks like the door of this rack. Linked, the rack shows when the
-              door is open.
-            </p>
-            <button
-              type="button"
-              className="btn"
-              disabled={!editable}
-              onClick={() => {
-                if (linkRackDoor(rack, offer.entity))
-                  setDoorNote(`${offer.name} is now the door of ${rackName}.`);
-              }}
-            >
-              Use {offer.name} as the door of this rack
-            </button>
-          </div>
+          <RackImportDoorOffer
+            rack={rack}
+            rackName={rackName}
+            offer={offer}
+            editable={editable}
+            onLinked={setDoorNote}
+          />
         )}
         <RackImportRefreshOffer
           plan={plan}
@@ -207,26 +220,23 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
             }}
           />
         </div>
-        {rows.length === 0 ? (
-          <p className="hint">
-            Nothing that looks like rack equipment was found. Doshy looks for the devices below.
-          </p>
-        ) : (
-          <ul className="rki-rows">
-            {rows.map((c) => (
-              <RackImportRow
-                key={c.key}
-                c={c}
-                pick={picks[c.key]}
-                linked={linked}
-                states={known}
-                kinds={kinds}
-                editable={editable}
-                onChange={(next: RowPick) => setTouched((t) => ({ ...t, [c.key]: next }))}
-              />
-            ))}
-          </ul>
-        )}
+        <RackImportRows
+          rows={rows}
+          elsewhere={elsewhere}
+          picks={picks}
+          linked={linked}
+          states={known}
+          kinds={kinds}
+          editable={editable}
+          onChange={(key, next) => setTouched((t) => ({ ...t, [key]: next }))}
+        />
+        <RackImportLoose
+          loose={found.loose}
+          hosts={machines}
+          assigned={assigned}
+          editable={editable}
+          onAssign={(key, host) => setAssigned((a) => ({ ...a, [key]: host || undefined }))}
+        />
         {mode === 'order' && (
           <RackImportOrder candidates={candidates} order={order} onOrder={setManual} />
         )}
@@ -236,12 +246,21 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
             rackName={rackName}
             editable={editable}
             onApply={apply}
+            fit={
+              fit
+                ? {
+                    names: fit.names,
+                    left: fit.left,
+                    onFit: () => setTouched((t) => ({ ...t, ...fit.changed })),
+                  }
+                : undefined
+            }
           />
         )}
         <details className="rkp-sec rki-rules">
           <summary>How Doshy guesses</summary>
           <ul>
-            {IMPORT_RULES_TEXT.map((t) => (
+            {[...IMPORT_RULES_TEXT, ...SERVICE_RULES_TEXT].map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>

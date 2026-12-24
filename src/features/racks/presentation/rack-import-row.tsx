@@ -3,6 +3,7 @@ import { useId } from 'react';
 import Numeral from '@/core/components/ui/numeral';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import type { ImportCandidate } from '@/features/racks/domain/rack-import.utils';
+import { SERVICE_KIND_WORD } from '@/features/racks/domain/rack-service.utils';
 import {
   chipOf,
   chipsOf,
@@ -31,7 +32,7 @@ type Props = {
 
 /**
  * One device the scan found: tick it, see what it looks like and why, change the kind, see the entities that will be linked (with what each measures) and tick more of the device's
- * other entities (12 in all). A device the plan already links is dimmed, says so and cannot be ticked, so a second run never adds it twice.
+ * other entities (12 in all), see the services that run on it. A device the plan already links is dimmed, says so and cannot be ticked, so a second run never adds it twice.
  */
 export default function RackImportRow({
   c,
@@ -72,10 +73,27 @@ export default function RackImportRow({
         </span>
       </div>
       <p className="rki-why">{c.why}</p>
-      {c.guests?.length ? (
+      {c.elsewhere && (
         <p className="rki-why">
-          VMs on it, shown here only, not placed in the rack: {c.guests.join(', ')}
+          {c.virtual
+            ? 'A virtual machine, not a box: tick it only if you want a stand-in for it in the rack.'
+            : 'Home Assistant knows it only as a Proxmox node, so it cannot tell where it sits. Tick it if it is in this rack.'}
         </p>
+      )}
+      {c.services?.length ? (
+        <details className="rki-more rki-services">
+          <summary>
+            {c.services.length} {c.services.length === 1 ? 'service runs' : 'services run'} on it
+          </summary>
+          <ul>
+            {c.services.map((s) => (
+              <li key={s.label}>
+                <span>{s.label}</span>
+                <i>{SERVICE_KIND_WORD[s.kind]}</i>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
       <div className="rki-size">
         <Numeral value={size.u} unit="U" size="sm" />

@@ -8,10 +8,12 @@ type Props = {
   rackName: string;
   editable: boolean;
   onApply: () => void;
+  /** Offered when the ticked devices do not fit but would as half width kinds. */
+  fit?: { names: string[]; left: number; onFit: () => void };
 };
 
 /** Where each ticked device would land (`U40 to U41  Server (2U)`) and what does not fit, before anything is added. One button adds them all as one undo step. */
-export default function RackImportPreview({ preview, rackName, editable, onApply }: Props) {
+export default function RackImportPreview({ preview, rackName, editable, onApply, fit }: Props) {
   const n = preview.lines.length;
   return (
     <section className="rki-preview" aria-label="Preview">
@@ -20,7 +22,10 @@ export default function RackImportPreview({ preview, rackName, editable, onApply
         <ol className="rki-lines">
           {preview.lines.map((l) => (
             <li key={l.key}>
-              <span className="rki-range">{l.range}</span>
+              <span className="rki-range">
+                {l.range}
+                {l.width === 'half' && (l.slot === 1 ? ', right' : ', left')}
+              </span>
               <span className="rki-line-name">{l.name}</span>
               <span className="rki-line-size">
                 <Numeral value={l.size} unit="U" size="sm" />
@@ -41,6 +46,18 @@ export default function RackImportPreview({ preview, rackName, editable, onApply
         </ul>
       )}
       {preview.hint && <p className="field-note">{preview.hint}</p>}
+      {fit && (
+        <div className="rki-fit">
+          <p className="field-note">
+            Mounted as half width pieces, {fit.names.join(', ')} share rows (
+            {fit.left === 0 ? 'everything fits' : `${fit.left} still left out`}). A mini PC and a
+            small coordinator on one shelf are a half width row each, side by side.
+          </p>
+          <button type="button" className="btn" disabled={!editable} onClick={fit.onFit}>
+            Mount them half width
+          </button>
+        </div>
+      )}
       <button
         type="button"
         className="btn primary"

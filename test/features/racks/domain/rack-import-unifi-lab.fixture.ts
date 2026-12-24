@@ -62,7 +62,8 @@ const udm = (
   area: 'homelab',
   ...over,
 });
-const CORE: Dev[] = [
+/** The devices of the lab without the noise around it; the homelab fixture builds on them. */
+export const CORE: Dev[] = [
   udm('d_udm_protect', 'Dream Machine Professional', {
     maker: 'Ubiquiti',
     model: 'UDM Pro',

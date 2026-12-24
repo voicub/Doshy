@@ -250,3 +250,59 @@
   font-size: var(--fs-sm);
   color: var(--text-2);
 }
+
+/* services of a device, machines that may be elsewhere, guests that need a host */
+.rki-services li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+.rki-services ul {
+  flex-direction: column;
+  gap: 2px;
+}
+.rki-sec {
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+.rki-loose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+}
+.rki-loose-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rki-loose-list label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+}
+.rki-loose-list select {
+  min-width: 11em;
+  max-width: 100%;
+}
+.rki-loose-name i {
+  font-family: var(--font-label);
+  font-style: normal;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.rki-fit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  align-items: flex-start;
+}

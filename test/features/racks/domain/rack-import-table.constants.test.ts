@@ -8,7 +8,11 @@ import {
   switchSize,
   upsSize,
 } from '@/features/racks/domain/rack-import-size.utils';
-import { IMPORT_RULES_TEXT, KIND_RULES } from '@/features/racks/domain/rack-import-table.constants';
+import {
+  IMPORT_RULES_TEXT,
+  KIND_RULES,
+  SERVICE_RULES_TEXT,
+} from '@/features/racks/domain/rack-import-table.constants';
 import { buildCandidates } from '@/features/racks/domain/rack-import.utils';
 import { diag, r, registryOf, statesOf, type Dev } from './rack-import-lab-kit.fixture';
 
@@ -72,7 +76,8 @@ describe('rack import table', () => {
 
   it('lists every row as a plain sentence and ranks every kind', () => {
     expect(IMPORT_RULES_TEXT).toHaveLength(KIND_RULES.length);
-    for (const line of IMPORT_RULES_TEXT) expect(line).not.toMatch(/[\u2013\u2014]/);
+    for (const line of [...IMPORT_RULES_TEXT, ...SERVICE_RULES_TEXT])
+      expect(line).not.toMatch(/[\u2013\u2014]/);
     expect([...KIND_ORDER].sort()).toEqual(
       [...KIND_IDS].filter((id) => KIND_ORDER.includes(id)).sort(),
     );

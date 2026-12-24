@@ -22,6 +22,8 @@ export type Dev = {
   model?: string;
   area?: string;
   platform: string;
+  /** The id of the parent device (the node that runs a guest). */
+  via?: string;
   rows: Row[];
 };
 
@@ -48,6 +50,7 @@ const device = (d: Dev): HaDevice => ({
   areaId: d.area ?? null,
   ...(d.maker ? { manufacturer: d.maker } : {}),
   ...(d.model ? { model: d.model } : {}),
+  ...(d.via ? { viaDeviceId: d.via } : {}),
   disabled: false,
 });
 const regEntity = (d: Dev, x: Row): HaRegEntity => ({

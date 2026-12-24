@@ -1,6 +1,7 @@
 // SYNTHETIC states for the dashboard preview page: every entity id mentioned in a dashboard gets a plausible, invented state built from what its id says (infer.mjs). No real
 // values, ever: a number comes from a hash of the id, so the page looks the same on every load.
 import { inferEntity } from '/dashboard/infer.mjs';
+import { homelabState } from './dashboard-homelab-states.js';
 import { healthPhonesFor } from './health-family.js';
 
 const DOMAINS = new Set([
@@ -172,6 +173,12 @@ const days = (n, unit) =>
 function make(id) {
   const e = inferEntity(id);
   const a = { friendly_name: e.name };
+  const lab = homelabState(id, e, { hash, between, iso });
+  if (lab)
+    return [
+      lab[0],
+      { ...a, ...(e.device_class ? { device_class: e.device_class } : {}), ...lab[1] },
+    ];
   switch (e.domain) {
     case 'light':
       return lightState(id, e.name, hash(id) % 3 !== 0);
