@@ -10,6 +10,14 @@ import {
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { makeItem, makePlan, makeWall } from '@test/features/plans/domain/plan.fixture';
+import {
+  selectedIds,
+  setAdding,
+  setSelection,
+  toggleInSelection,
+  useMultiSel,
+} from '@/features/plan-editor/application/multi-select.store';
+import { Vector3 } from 'three';
 import { makeCtx, pointer, stubBrowser } from './controller.harness';
 
 vi.mock(
@@ -190,5 +198,208 @@ describe('furniture gestures', () => {
       load(makePlan());
       expect(() => finish(makeCtx(), true)).not.toThrow();
     });
+  });
+});
+
+describe('furniture gestures with several pieces', () => {
+  const mod = { shiftKey: true };
+  const row = () =>
+    makePlan({
+      items: [sofa({ id: 'a', x: 0 }), sofa({ id: 'b', x: 3 }), sofa({ id: 'c', x: 6 })],
+    });
+  const loadRow = (plan: Plan = row()) => {
+    load(plan);
+    useMultiSel.setState({ ids: [], adding: false, marquee: null, asking: false });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    stubBrowser();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a Shift press on a piece does not change the selection by itself: a click adds it', () => {
+    loadRow();
+    setSelection(['a']);
+    const c = makeCtx();
+    beginAt(c, pointer(3, 0, mod));
+    expect(selectedIds()).toEqual(['a']);
+    expect(c.active).toMatchObject({ mode: 'move', id: 'b', mod: true, wasSelected: false });
+    toggleInSelection('b'); // what the click on release does
+    expect(selectedIds()).toEqual(['a', 'b']);
+    finish(c, false);
+  });
+
+  it('dragging a selected piece moves the whole selection by the same distance, as one undo step', () => {
+    loadRow();
+    setSelection(['a', 'b']);
+    const c = makeCtx();
+    beginAt(c, pointer(0, 0));
+    expect(c.active).toMatchObject({ also: ['b'] });
+    apply(c, pointer(1, 0.5));
+    apply(c, pointer(2, 1));
+    finish(c, false);
+    const at = (id: string) => get().plan.items.find((i) => i.id === id)!;
+    expect(at('a')).toMatchObject({ x: 2, y: 1 });
+    expect(at('b')).toMatchObject({ x: 5, y: 1 });
+    expect(at('c')).toMatchObject({ x: 6, y: 0 });
+    expect(get().past).toHaveLength(1);
+  });
+
+  it('pressing a piece of a group selects the whole group and drags it all', () => {
+    loadRow(
+      makePlan({
+        items: [
+          sofa({ id: 'a', x: 0, group: 'g' }),
+          sofa({ id: 'b', x: 3, group: 'g' }),
+          sofa({ id: 'c', x: 6 }),
+        ],
+      }),
+    );
+    const c = makeCtx();
+    beginAt(c, pointer(3, 0));
+    expect([...selectedIds()].sort()).toEqual(['a', 'b']);
+    apply(c, pointer(3, 2));
+    apply(c, pointer(3, 3));
+    finish(c, false);
+    const ys = get().plan.items.map((i) => i.y);
+    expect(ys).toEqual([3, 3, 0]);
+  });
+
+  it('a locked piece in the selection stays where it is while the rest move', () => {
+    loadRow(
+      makePlan({
+        items: [sofa({ id: 'a', x: 0 }), sofa({ id: 'b', x: 3, locked: true })],
+      }),
+    );
+    setSelection(['a', 'b']);
+    const c = makeCtx();
+    beginAt(c, pointer(0, 0));
+    apply(c, pointer(0, 1));
+    apply(c, pointer(0, 2));
+    finish(c, false);
+    expect(get().plan.items.map((i) => i.y)).toEqual([2, 0]);
+  });
+
+  it('Shift-dragging a piece that is not selected selects it and then drags it alone', () => {
+    loadRow();
+    setSelection(['a']);
+    const c = makeCtx();
+    beginAt(c, pointer(3, 0, mod));
+    apply(c, pointer(3, 1, mod));
+    apply(c, pointer(3, 2, mod));
+    finish(c, false);
+    expect(selectedIds()).toEqual(['b']);
+    expect(get().plan.items.map((i) => i.y)).toEqual([0, 2, 0]);
+  });
+
+  it('Shift on a cabinet module is a click until it is dragged: no copy is made by the press itself', () => {
+    loadRow(
+      makePlan({ items: [sofa({ id: 'a', kind: 'eket_open_35', w: 0.35, d: 0.35, h: 0.35 })] }),
+    );
+    const c = makeCtx();
+    beginAt(c, pointer(0, 0, mod));
+    finish(c, false);
+    expect(get().plan.items).toHaveLength(1);
+  });
+
+  it('Shift-dragging a cabinet module still leaves the original and drags a copy', () => {
+    loadRow(
+      makePlan({ items: [sofa({ id: 'a', kind: 'eket_open_35', w: 0.35, d: 0.35, h: 0.35 })] }),
+    );
+    const c = makeCtx();
+    beginAt(c, pointer(0, 0, mod));
+    apply(c, pointer(1, 0, mod));
+    apply(c, pointer(2, 0, mod));
+    finish(c, false);
+    expect(get().plan.items).toHaveLength(2);
+    expect(get().plan.items.find((i) => i.id === 'a')?.x).toBe(0);
+  });
+
+  it('"Select several" makes every press a modified press, with no key held', () => {
+    loadRow();
+    setAdding(true);
+    const c = makeCtx();
+    beginAt(c, pointer(3, 0));
+    expect(c.active).toMatchObject({ mod: true });
+    finish(c, false);
+  });
+});
+
+describe('tilting with the arcs', () => {
+  beforeEach(() => {
+    useMultiSel.setState(useMultiSel.getInitialState(), true);
+    vi.useFakeTimers();
+    stubBrowser();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** An isometric view of the scene, and the pointer at a world point as that camera sees it. */
+  function isoCtx() {
+    const c = makeCtx();
+    const cam = c.get().camera;
+    cam.position.set(8, 6, 8);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(0, 0.5, 0);
+    cam.updateMatrixWorld(true);
+    const on = (p: [number, number, number], keys = {}) => {
+      const v = new Vector3(...p).project(cam);
+      return pointer(0, 0, keys, { clientX: 500 + v.x * 500, clientY: 500 - v.y * 500 });
+    };
+    return { c, on };
+  }
+  const chair = (over = {}) =>
+    makeItem({ id: 'a', kind: 'of_chair_ergo_black', x: 0, y: 0, w: 0.6, d: 0.6, h: 1, ...over });
+  const R = 0.74; // the arc's radius at this zoom: half the height plus the 24 px gap
+  const onPitch = (deg: number): [number, number, number] => [
+    0,
+    R * Math.cos((deg * Math.PI) / 180),
+    R * Math.sin((deg * Math.PI) / 180),
+  ];
+
+  it('dragging the pitch arc tips the piece, snapped to 15 degrees, as one undo step', () => {
+    load(makePlan({ items: [chair()] }));
+    useStore.setState({ sel: { type: 'item', id: 'a' } });
+    const { c, on } = isoCtx();
+
+    expect(beginAt(c, on(onPitch(40)))).toBe(true);
+    expect(c.active).toMatchObject({ mode: 'tilt', axis: 'pitch' });
+    apply(c, on(onPitch(55)));
+    apply(c, on(onPitch(72)));
+    finish(c, false);
+
+    expect(get().plan.items[0].rx).toBe(30);
+    expect('rz' in get().plan.items[0]).toBe(false);
+    expect(get().past).toHaveLength(1);
+  });
+
+  it('Esc (cancel) puts the piece back upright', () => {
+    load(makePlan({ items: [chair()] }));
+    useStore.setState({ sel: { type: 'item', id: 'a' } });
+    const { c, on } = isoCtx();
+    beginAt(c, on(onPitch(40)));
+    apply(c, on(onPitch(80)));
+    expect(get().plan.items[0].rx).toBeGreaterThan(0);
+    finish(c, true);
+    expect(get().plan.items[0].rx).toBeUndefined();
+  });
+
+  it('a piece that cannot tilt has no arcs to grab', () => {
+    load(makePlan({ items: [chair({ kind: 'ceiling_light' })] }));
+    useStore.setState({ sel: { type: 'item', id: 'a' } });
+    const { c, on } = isoCtx();
+    beginAt(c, on(onPitch(40)));
+    expect(c.active?.mode).not.toBe('tilt'); // the press lands on the piece itself: a plain move
+  });
+
+  it('a locked piece has no arcs either', () => {
+    load(makePlan({ items: [chair({ locked: true })] }));
+    useStore.setState({ sel: { type: 'item', id: 'a' } });
+    const { c, on } = isoCtx();
+    expect(beginAt(c, on(onPitch(40)))).toBe(false); // a locked piece is not even picked
   });
 });

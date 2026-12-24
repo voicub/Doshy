@@ -77,6 +77,16 @@ describe('item ops', () => {
       expect(get().past).toHaveLength(1);
     });
 
+    it('brings the colours of a recoloured model along', () => {
+      const tint = { all: '#33aa66', materials: { Fabric: '#aa3333' } };
+      const src = makeItem({ id: 'a', tint });
+      load(makePlan({ items: [src] }));
+
+      cloneItem(src, 3, 4);
+
+      expect(get().plan.items[1].tint).toEqual(tint);
+    });
+
     it('brings the looks of a car along and leaves the options that drive a device behind', () => {
       const src = makeItem({
         id: 'a',
@@ -185,5 +195,32 @@ describe('item ops', () => {
       toggleLock('a');
       expect(itemOf('a')?.locked).toBeUndefined();
     });
+  });
+});
+
+describe('a copy of a tilted piece', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps its pitch and roll', () => {
+    const src = makeItem({
+      id: 's',
+      kind: 'of_chair_ergo_black',
+      x: 1,
+      y: 1,
+      w: 0.6,
+      d: 0.6,
+      h: 1,
+      rx: 30,
+      rz: -15,
+    });
+    load(makePlan({ items: [src] }));
+    cloneItem(src, 3, 4);
+    const copy = get().plan.items.find((i) => i.id !== 's');
+    expect(copy).toMatchObject({ rx: 30, rz: -15, x: 3, y: 4 });
   });
 });

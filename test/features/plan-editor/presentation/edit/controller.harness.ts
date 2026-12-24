@@ -83,6 +83,7 @@ export function makeCtx(
     ptr: { clientX: 0, clientY: 0, pointerType: 'mouse', inside: false },
     hoverRaf: 0,
     sticky: false,
+    marquee: null,
   };
 }
 

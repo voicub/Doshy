@@ -11,16 +11,27 @@ import { withThermal } from '@/features/thermal/domain/thermal.model';
 import { withInfra } from '@/features/utilities-layers/domain/infra.utils';
 import { withTwin } from '@/features/twin-sync/domain/twin-prefs.utils';
 import { withRacks } from '@/features/racks/domain/rack-sanitize.utils';
+import { withItemTints } from '@/features/models/domain/model-tint.utils';
+import { withItemTilts } from './item-tilt.utils';
+import { dissolveSmallGroups } from './item-groups.utils';
 
 /** The plan with `annotations`, `trace` and the rooms' `floorPhoto` made valid. The same object when there is nothing to fix (nearly always); a plan without either stays without it. */
 export function withDesign(plan: Plan): Plan {
   // photos first: a floor whose photo is unusable keeps its material; the upkeep tasks and the pipes (src/features/maintenance/domain/maintenance.utils.ts, src/features/utilities/domain/utilities.utils.ts) ride along; the rooms' fans are checked last
-  return withRacks(
-    withRoomFans(
-      withTwin(
-        withInfra(
-          withThermal(
-            withUtilities(withMaintenance(withMaterials(withFloorPhotos(withNotesAndTrace(plan))))),
+  return dissolveSmallGroups(
+    withItemTilts(
+      withRacks(
+        withRoomFans(
+          withTwin(
+            withInfra(
+              withThermal(
+                withUtilities(
+                  withMaintenance(
+                    withMaterials(withFloorPhotos(withNotesAndTrace(withItemTints(plan)))),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

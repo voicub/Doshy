@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { Vector3 } from 'three';
 import { useStore } from '@/features/plans/application/plans.store';
-import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
+import { boxOf, unionBox } from '@/features/plan-editor/domain/selection-box.utils';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 
 const v = new Vector3();
@@ -12,7 +13,16 @@ const v = new Vector3();
 export default function SelectionScreen() {
   const sel = useStore((s) => s.sel);
   const plan = useStore((s) => s.plan);
-  const box = useMemo(() => (sel?.type === 'item' ? boxOf(plan, sel) : null), [plan, sel]);
+  const ids = useMultiSel((s) => s.ids);
+  const box = useMemo(
+    () =>
+      ids.length > 1
+        ? unionBox(ids.flatMap((id) => boxOf(plan, { type: 'item', id }) ?? []))
+        : sel?.type === 'item'
+          ? boxOf(plan, sel)
+          : null,
+    [plan, sel, ids],
+  );
   useEffect(() => () => useEditUi.getState().set({ selRect: null }), []);
   useFrame(({ camera, size }) => {
     const ui = useEditUi.getState();

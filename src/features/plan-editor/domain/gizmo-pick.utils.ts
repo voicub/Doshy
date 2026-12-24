@@ -1,4 +1,5 @@
 import type { Ray } from './pick-entry.utils';
+import type { TiltAxis } from './tilt-gizmo.utils';
 
 /** On-screen size (px) of the grab area of a handle: mouse / touch. The drawn handle is thinner, the grab area is generous. */
 export const HANDLE_PX = 36;
@@ -86,10 +87,16 @@ export function hitArrow(
 }
 
 type GizmoBox = { x: number; z: number; y1: number; lv: number; w: number; d: number };
-type GizmoKind = 'rotate' | 'elev';
+/** Every handle of the selected piece: the yaw ring, the lift arrow and the pitch and roll arcs. `gizmoAt` finds the first two; the arcs are `tiltArcAt` (tilt-gizmo.utils.ts). */
+export type GizmoKind = 'rotate' | 'elev' | TiltAxis;
 
 /** Which handle of the selected item is under the pointer ray: the arrow first (it floats over everything), then the ring. */
-export function gizmoAt(ray: Ray, box: GizmoBox, zoom: number, coarse: boolean): GizmoKind | null {
+export function gizmoAt(
+  ray: Ray,
+  box: GizmoBox,
+  zoom: number,
+  coarse: boolean,
+): 'rotate' | 'elev' | null {
   const s = gizmoSizes(zoom, coarse);
   if (hitArrow(ray, box.x, box.y1 + s.arrowGap, box.z, s.arrowLen, s.arrowR)) return 'elev';
   if (hitRing(ray, box.x, box.z, box.lv + RING_Y, ringRadius(box.w, box.d, s), s.band))

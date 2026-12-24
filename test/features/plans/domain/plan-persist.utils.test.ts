@@ -3,7 +3,7 @@ import { OPENING_DEFAULTS } from '@/features/plans/domain/geometry.utils';
 import { migratePlanState } from '@/features/plans/domain/plan-persist.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { STARTER_VERSION, starterPlan } from '@/features/plans/domain/starter-plan.utils';
-import { makeOpening, makePlan, makeWall } from './plan.fixture';
+import { makeItem, makeOpening, makePlan, makeWall } from './plan.fixture';
 
 /** What a plan saved by an older build looks like: lists missing, openings without their own size. */
 type LegacyPlan = {
@@ -60,6 +60,23 @@ describe('migratePlanState', () => {
 
       expect(next.plan.walls.map((w) => w.id)).toEqual(['mine']);
       expect(next.time).toBe('night');
+    });
+
+    it('keeps the colours of a recoloured model, repairs a damaged tint and loads a plan without one', () => {
+      const tint = { all: '#33aa66', materials: { Fabric: '#aa3333' } };
+      const mine = makePlan({
+        items: [
+          makeItem({ id: 'a', tint }),
+          makeItem({ id: 'b', tint: { all: 'green' } }),
+          makeItem({ id: 'c' }),
+        ],
+      });
+
+      const next = migrate({ plan: JSON.parse(JSON.stringify(mine)) }, STARTER_VERSION);
+
+      expect(next.plan.items[0].tint).toEqual(tint);
+      expect('tint' in next.plan.items[1]).toBe(false);
+      expect('tint' in next.plan.items[2]).toBe(false);
     });
 
     it('is kept for a version newer than this build knows', () => {

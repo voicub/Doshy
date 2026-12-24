@@ -24,6 +24,8 @@ import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import SwapPieceModel from '@/features/catalog/presentation/swap-piece-model';
 import { ColourField } from './material-fields';
+import RotateGroup from './rotate-group';
+import ModelColours from './model-colours';
 import RoomItems from './room-items';
 import { toggleLock } from '@/features/plan-editor/application/item-ops.service';
 import { useVp } from '@/core/hooks/use-vp';
@@ -95,23 +97,6 @@ function PositionGroup({ item: it, typed, notice }: TypedProps & { notice: strin
           live={false}
           onChange={(y) => typed({ y })}
         />
-        <NumField
-          label="Rotation"
-          unit="deg"
-          value={it.rot}
-          step={15}
-          live={false}
-          onChange={(rot) => typed({ rot: ((rot % 360) + 360) % 360 })}
-        />
-      </div>
-      <div className="presets compact-only" role="group" aria-label="Turn">
-        <button
-          type="button"
-          className="preset"
-          onClick={() => typed({ rot: (it.rot + 90) % 360 })}
-        >
-          Turn 90 deg
-        </button>
       </div>
       {notice && (
         <small className="field-note warn" role="status">
@@ -291,6 +276,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
     <HudPanel title="Furniture" meta={def.brand} onClose={closeInspector} className="inspector">
       <h3 className="hud-name">{def.label}</h3>
       <PositionGroup item={it} typed={typed} notice={notice} />
+      <RotateGroup item={it} def={def} typed={typed} set={set} />
       <SizeGroup item={it} def={def} typed={typed} set={set} />
       <ElevationGroup
         item={it}
@@ -309,6 +295,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
       {!compact && camera}
       {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
+      <ModelColours item={it} />
       <SwapPieceModel item={it} />
       {compact ? (
         <details className="adv">

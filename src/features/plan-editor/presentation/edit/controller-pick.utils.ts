@@ -20,6 +20,12 @@ import {
 import { finish } from './controller-gesture.utils';
 import { describePick } from '@/features/plan-editor/domain/pick-info.utils';
 import { pickIndex } from '@/features/plan-editor/domain/pick-index.utils';
+import {
+  selectWithGroup,
+  setSelection,
+  useMultiSel,
+} from '@/features/plan-editor/application/multi-select.store';
+import { addsToSelection } from './controller-marquee.utils';
 
 const TIP_DELAY_MS = 250;
 
@@ -90,7 +96,18 @@ export function clickSelect(c: Ctx, e: PointerEvent, alt: boolean, hold = false)
         text: `${cycle.index + 1} of ${all.length}: ${describePick(st().plan, st().states, picked).name}`,
       },
     });
-  st().select(picked ? { type: picked.type, id: picked.id } : null);
+  if (picked?.type === 'item' && c.furniture)
+    selectWithGroup(picked.id); // a piece of a group takes the whole group
+  else if (!picked && (addsToSelection(e) || useMultiSel.getState().adding))
+    return; // an empty click while adding must not drop the selection
+  else st().select(picked ? { type: picked.type, id: picked.id } : null);
+}
+
+/** A double click on a piece of a group: step into the group and select that piece alone (it keeps its group; the panel's Group button joins it again). */
+export function enterGroup(c: Ctx, e: MouseEvent) {
+  if (!c.furniture || placing()) return;
+  const top = rankAt(c, e)[0];
+  if (top?.type === 'item' && itemOf(top.id)?.group) setSelection([top.id]);
 }
 
 /** Tab / Shift+Tab with a piece selected: the next or previous piece under the pointer, else in its room. */

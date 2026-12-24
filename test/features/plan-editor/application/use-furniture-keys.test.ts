@@ -5,6 +5,7 @@ import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import useFurnitureKeys from '@/features/plan-editor/application/use-furniture-keys';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
+import { setSelection, useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { makeItem, makePlan } from '@test/features/plans/domain/plan.fixture';
 
 vi.mock(
@@ -20,7 +21,10 @@ vi.mock('react', () => ({
 }));
 
 type Key = Partial<
-  Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'defaultPrevented'>
+  Pick<
+    KeyboardEvent,
+    'key' | 'code' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey' | 'defaultPrevented'
+  >
 > & {
   target?: unknown;
 };
@@ -114,17 +118,49 @@ describe('furniture keys', () => {
   });
 
   describe('turning', () => {
-    it('R turns 90 degrees, Shift+R back, [ and ] 15 degrees', () => {
+    it('R turns 90 degrees, [ and ] 15 degrees', () => {
       load(makePlan({ items: [sofa()] }));
       press('r');
       expect(itemOf('a')?.rot).toBe(90);
-      press('R', { shiftKey: true });
-      expect(itemOf('a')?.rot).toBe(0);
       press(']');
-      expect(itemOf('a')?.rot).toBe(15);
+      expect(itemOf('a')?.rot).toBe(105);
       press('[');
       press('[');
-      expect(itemOf('a')?.rot).toBe(345);
+      press('[');
+      press('[');
+      expect(itemOf('a')?.rot).toBe(45);
+    });
+
+    it('Shift+R pitches 15 degrees, Alt+R rolls, Shift+Alt+R rolls back: one undo step each', () => {
+      load(makePlan({ items: [sofa()] }));
+      press('R', { shiftKey: true });
+      press('R', { shiftKey: true });
+      expect(itemOf('a')).toMatchObject({ rx: 30, rot: 0 });
+      press('®', { altKey: true, code: 'KeyR' }); // a Mac gives another character for Alt+R: the key code decides
+      expect(itemOf('a')?.rz).toBe(15);
+      press('R', { altKey: true, shiftKey: true, code: 'KeyR' });
+      press('R', { altKey: true, shiftKey: true, code: 'KeyR' });
+      expect(itemOf('a')?.rz).toBe(-15);
+      expect(get().past).toHaveLength(5);
+      get().undo();
+      expect(itemOf('a')?.rz).toBeUndefined(); // back to the first Shift+Alt step: upright again
+    });
+
+    it('Shift+R on a piece that cannot tilt, or a locked one, does nothing', () => {
+      load(makePlan({ items: [sofa({ kind: 'ceiling_light' })] }));
+      press('R', { shiftKey: true });
+      expect(itemOf('a')?.rx).toBeUndefined();
+      load(makePlan({ items: [sofa({ locked: true })] }));
+      press('R', { shiftKey: true });
+      expect(itemOf('a')?.rx).toBeUndefined();
+    });
+
+    it('with several pieces selected it tips them all', () => {
+      load(makePlan({ items: [sofa(), sofa({ id: 'b', x: 8 })] }));
+      setSelection(['a', 'b']);
+      press('R', { shiftKey: true });
+      expect([itemOf('a')?.rx, itemOf('b')?.rx]).toEqual([15, 15]);
+      expect(get().past).toHaveLength(1);
     });
 
     it('while placing, it turns the next piece and its ghost instead', () => {
@@ -232,6 +268,64 @@ describe('furniture keys', () => {
       load(makePlan({ items: [sofa()] }));
       press('r', { ctrlKey: true });
       expect(itemOf('a')?.rot).toBe(0);
+    });
+  });
+
+  describe('with several pieces selected', () => {
+    const three = () =>
+      makePlan({ items: [sofa({ id: 'a' }), sofa({ id: 'b', x: 7 }), sofa({ id: 'c', x: 9 })] });
+    const several = (ids: string[]) => {
+      load(three(), null);
+      useMultiSel.setState({ ids: [], adding: false, marquee: null, asking: false });
+      setSelection(ids);
+    };
+
+    it('the arrows nudge all of them together', () => {
+      several(['a', 'b']);
+      press('ArrowUp');
+      expect(itemOf('a')?.y).toBeCloseTo(4.95, 6);
+      expect(itemOf('b')?.y).toBeCloseTo(4.95, 6);
+      expect(itemOf('c')?.y).toBe(5);
+    });
+
+    it('R turns them about their middle and Page Up raises them', () => {
+      several(['a', 'b']);
+      press('r');
+      expect(itemOf('a')?.rot).toBe(90);
+      expect(itemOf('b')?.rot).toBe(90);
+      press('PageUp');
+      expect(itemOf('a')?.elev).toBeCloseTo(0.05, 6);
+      expect(itemOf('b')?.elev).toBeCloseTo(0.05, 6);
+    });
+
+    it('Ctrl+G groups, Ctrl+Shift+G ungroups', () => {
+      several(['a', 'b']);
+      press('g', { ctrlKey: true });
+      expect(itemOf('a')?.group).toBeDefined();
+      expect(itemOf('a')?.group).toBe(itemOf('b')?.group);
+      expect(itemOf('c')?.group).toBeUndefined();
+      press('G', { ctrlKey: true, shiftKey: true });
+      expect(itemOf('a')?.group).toBeUndefined();
+    });
+
+    it('Delete asks first and removes nothing yet', () => {
+      several(['a', 'b']);
+      press('Delete');
+      expect(useMultiSel.getState().asking).toBe(true);
+      expect(get().plan.items).toHaveLength(3);
+    });
+
+    it('Esc clears the selection', () => {
+      several(['a', 'b']);
+      press('Escape');
+      expect(get().sel).toBeNull();
+      expect(useMultiSel.getState().ids).toEqual([]);
+    });
+
+    it('Ctrl+D copies them all', () => {
+      several(['a', 'b']);
+      press('d', { ctrlKey: true });
+      expect(get().plan.items).toHaveLength(5);
     });
   });
 

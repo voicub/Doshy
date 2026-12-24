@@ -4,7 +4,9 @@
 import { isHealthEntity } from '@/features/health/domain/health-privacy.utils';
 import { isRecord } from '@/core/utils/guards.utils';
 import { lightLook } from '@/features/racks/domain/rack-light.utils';
+import { cleanTint } from '@/features/models/domain/model-tint.utils';
 import { withMaterials } from '@/features/plans/domain/plan-materials.utils';
+import { withItemTilts } from '@/features/plans/domain/item-tilt.utils';
 import { mdiName } from '@/features/mdi-icons/domain/mdi.utils';
 import { iconsFor } from '@/features/mdi-icons/domain/mdi-plan.utils';
 import type {
@@ -113,10 +115,12 @@ function guestItem(it: Item, alias: Alias): Item {
     services: _services,
     gear,
     rack,
+    tint,
     locked: _locked,
     ...rest
   } = it; // `locked` is an editing lock: meaningless to a viewer
   const p = plainParams(params);
+  const colours = cleanTint(tint); // a recoloured model keeps its colours for the guest: they are only looks
   const label = typeof gear?.label === 'string' ? plainText(gear.label) : '';
   // rack equipment: the front label only. Notes, serial and asset tag, the extra entities (readings), the services and the door contacts never reach a guest, live links or not.
   // The LED strip keeps its style and colour (drawn in its fallback colour), never its light entity.
@@ -125,6 +129,7 @@ function guestItem(it: Item, alias: Alias): Item {
     ...lightLook(rack?.light),
     ...link(alias, entity),
     ...(p ? { params: p } : {}),
+    ...(colours ? { tint: colours } : {}),
     ...(label ? { gear: { label } } : {}),
   };
 }
@@ -188,7 +193,8 @@ export function guestPlan(raw: unknown, opts: GuestOptions): GuestPlan {
     ...(site ? { site } : {}),
   };
   const icons = iconsFor(plan.items, p.icons); // the drawings of the hand-picked icons travel with the guest page: it never asks the icon service (and a guest-only server has no such route)
-  return { plan: withMaterials(Object.keys(icons).length ? { ...plan, icons } : plan), entities }; // a texture reference of the stored plan is re-checked like any file: the guest page loads what it names
+  const clean = withItemTilts(withMaterials(Object.keys(icons).length ? { ...plan, icons } : plan)); // a tilt is only a look: it stays, made valid like any file
+  return { plan: clean, entities }; // a texture reference of the stored plan is re-checked like any file: the guest page loads what it names
 }
 
 // ---- live states -------------------------------------------------------------------------------------------------------------------------------------

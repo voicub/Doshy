@@ -9,11 +9,15 @@ type HintContext = {
   placingLabel?: string;
   selected: boolean;
   /** A drag in progress in the furniture view. */
-  gesture?: 'move' | 'rotate' | 'elev' | null;
+  gesture?: 'move' | 'rotate' | 'elev' | 'tilt' | null;
   /** Link mode: the Connect energy tool is on. */
   connect?: boolean;
   /** "Pick through" is on. */
   passThrough?: boolean;
+  /** "Select several" is on: a tap adds or removes a piece. */
+  adding?: boolean;
+  /** Two or more pieces are selected. */
+  several?: boolean;
 };
 
 const PLAN: Record<string, string> = {
@@ -47,8 +51,20 @@ export function touchHint(c: HintContext): string {
   if (c.gesture === 'move') return 'Drop it where it should stand.';
   if (c.gesture === 'rotate') return 'Turn it, then let go.';
   if (c.gesture === 'elev') return 'Lift it, then let go.';
+  if (c.gesture === 'tilt') return 'Tip it, then let go.';
   if (c.passThrough) return 'Pick through is on: a tap selects what is behind the top piece.';
+  if (c.adding)
+    return 'Select several is on: tap pieces to add or remove them. Press Done to finish.';
+  if (c.several)
+    return 'Several pieces: drag one to move them all. The arrows nudge, the panel groups and turns them.';
   return c.selected
     ? 'Drag to move. The ring turns it, the arrow lifts it.'
     : 'Tap a piece to select it. Drag the empty floor to look around.';
 }
+
+/**
+ * The compact context bar is a strip a few hundred px wide: while one piece is selected its quick buttons (turn, lift, lock, copy, delete) come first and need the room, so
+ * "Select several" shrinks to its icon (still 44 px, still named). With nothing selected, or while it is on ("Done"), it keeps its word.
+ */
+export const severalIconOnly = (pieceSelected: boolean, adding: boolean): boolean =>
+  pieceSelected && !adding;

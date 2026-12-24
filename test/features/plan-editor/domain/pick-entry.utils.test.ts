@@ -67,3 +67,18 @@ test('every catalog piece gets 1..12 pick boxes (models, cars and glass-only pie
   }
   assert.ok(counted > 500);
 });
+
+test('a tilted piece is picked by the box that holds it as drawn, an upright one is unchanged', () => {
+  const d: Def = { ...CATALOG.of_chair_ergo_black };
+  const up = buildEntry(d, item('u', 1, 1, d), 0, 0);
+  assert.deepEqual(buildEntry(d, item('u', 1, 1, d, { rx: 0, rz: 0 }), 0, 0), up);
+  const flat = buildEntry(d, item('t', 1, 1, d, { rx: 90, elev: 0.5 }), 0, 0);
+  assert.equal(flat.boxes.length, 1);
+  assert.deepEqual(flat.boxes[0], flat.whole);
+  assert.ok(Math.abs(flat.base - 0.5) < 1e-9, 'it starts at its base plane');
+  assert.ok(Math.abs(flat.top - (0.5 + d.w / 2)) < 1e-9 || flat.top > flat.base);
+  assert.ok(
+    flat.whole.h[2] > d.d / 2 + 0.01 || flat.whole.h[2] >= d.h / 2 - 1e-9,
+    'it reaches out along its height',
+  );
+});

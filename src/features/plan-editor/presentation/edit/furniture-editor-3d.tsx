@@ -5,6 +5,7 @@ import CameraPresets from './camera-presets';
 import Controller from './controller';
 import Ghost from './ghost';
 import Gizmos from './gizmos';
+import TiltArcs from './tilt-arcs';
 import Highlights from './highlights';
 import PaintPicker from './paint-picker';
 import Proxies from './proxies';
@@ -28,6 +29,7 @@ export default function FurnitureEditor3D() {
     <>
       <Proxies group={proxies} all={false} />
       <Gizmos />
+      <TiltArcs />
       <SelectionScreen />
       <Highlights furniture />
       <Ghost />

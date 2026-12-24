@@ -3,7 +3,19 @@ import type { RefObject } from 'react';
 import type { Group, Raycaster, Vector3 } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { surfaceHit } from '@/features/plan-editor/domain/edit-math.utils';
-import { gizmoAt } from '@/features/plan-editor/domain/gizmo-pick.utils';
+import {
+  gizmoAt,
+  gizmoSizes,
+  type GizmoKind,
+} from '@/features/plan-editor/domain/gizmo-pick.utils';
+import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { canTilt } from '@/features/plans/domain/item-tilt.utils';
+import {
+  tiltArcAt,
+  tiltRingOf,
+  type TiltAxis,
+  type TiltRing,
+} from '@/features/plan-editor/domain/tilt-gizmo.utils';
 import { elevationOf, groundable, outsideRooms } from '@/features/plans/domain/levels.utils';
 import {
   minPartWidth,
@@ -22,6 +34,7 @@ import { isOrtho } from '@/features/scene3d/domain/camera.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { pickIndex } from '@/features/plan-editor/domain/pick-index.utils';
 import { pickAll, aim } from './pick.utils';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
@@ -41,9 +54,20 @@ export type Base = {
   pointer: number;
 };
 export type Active =
-  | (Base & { mode: 'move'; off: Pt; lift: number })
+  | (Base & {
+      mode: 'move';
+      off: Pt;
+      lift: number;
+      /** The press held Shift, Ctrl or Cmd (or "Select several" is on): a click adds or removes the piece, a drag of one that is not selected selects it alone first. */
+      mod: boolean;
+      /** Pieces that move with the pressed one (the rest of the selection, or of its group). */
+      also: readonly string[];
+      /** The pressed piece was selected when the press began. */
+      wasSelected: boolean;
+    })
   | (Base & { mode: 'rotate'; center: Pt; startRot: number; startAngle: number })
-  | (Base & { mode: 'elev'; center: Pt; normal: Pt; startElev: number; startY: number });
+  | (Base & { mode: 'elev'; center: Pt; normal: Pt; startElev: number; startY: number })
+  | (Base & { mode: 'tilt'; axis: TiltAxis; ring: TiltRing; start: number; startSweep: number });
 
 /**
  * One mounted Controller: the canvas, the camera access and every piece of pointer state the gestures share.
@@ -71,6 +95,8 @@ export type Ctx = {
   hoverRaf: number;
   /** The press landed on the already-selected piece although another one ranks first. */
   sticky: boolean;
+  /** A rectangle select in progress on empty floor (Shift, Ctrl or Cmd held at the press). */
+  marquee: { sx: number; sy: number; started: boolean } | null;
 };
 
 export const controls = (c: Ctx) => c.get().controls as OrbitControls | null;
@@ -130,17 +156,27 @@ export const rankAt = (c: Ctx, e: Client, raw = false): readonly Cand[] => {
   return c.furniture && !raw && ui().passThrough ? behind(all) : all;
 };
 
-/** The handle (ring or arrow) of the selected, unlocked piece under the aimed ray. */
-export const gizmoUnderPointer = (c: Ctx) => {
+/** The handle (yaw ring, lift arrow, or a pitch or roll arc of a piece that can tilt) of the selected, unlocked piece under the aimed ray. */
+export const gizmoUnderPointer = (c: Ctx): GizmoKind | null => {
   const s = st();
-  if (!c.furniture || s.sel?.type !== 'item' || itemOf(s.sel.id)?.locked) return null;
+  const it = s.sel?.type === 'item' ? itemOf(s.sel.id) : undefined;
+  if (!c.furniture || !it || it.locked) return null;
+  if (useMultiSel.getState().ids.length > 1) return null; // several pieces: no ring or arrow, the panel turns and lifts them
   const box = boxOf(s.plan, s.sel);
-  return box
-    ? gizmoAt(
-        c.rayObj,
-        { x: box.x, z: box.z, y1: box.y1, lv: box.lv, w: box.w, d: box.d },
-        zoomOf(c),
-        isCoarse(),
-      )
+  if (!box) return null;
+  const [zoom, coarse] = [zoomOf(c), isCoarse()];
+  const sizes = gizmoSizes(zoom, coarse);
+  // the arcs are drawn over the yaw ring and the arrow, so where they cross on screen the arc is the one that is under the pointer
+  const arc = canTilt(CATALOG[it.kind], it)
+    ? tiltArcAt(c.rayObj, tiltRingOf(it, box.lv, sizes.ringGap), sizes.band)
     : null;
+  return (
+    arc ??
+    gizmoAt(
+      c.rayObj,
+      { x: box.x, z: box.z, y1: box.y1, lv: box.lv, w: box.w, d: box.d },
+      zoom,
+      coarse,
+    )
+  );
 };

@@ -2,6 +2,7 @@ import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import { FLAT_MAX_H } from './placement.utils';
 import { elevationOf, levelIdOf } from '@/features/plans/domain/levels.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
+import { isTilted } from '@/features/plans/domain/item-tilt.utils';
 import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import { deskLift } from '@/features/standing-desk/domain/desk-height.utils';
 
@@ -50,7 +51,8 @@ export function covers(
 
 /** A piece another can rest on: its footprint and the height of its top above the level floor, or null when it is not one (walls, rugs, ceiling pieces, stairs, pillars, self). A height adjustable desk counts at the height it is set to. */
 export function supportTop(plan: Plan, levelId: string, o: Item, exceptId?: string): number | null {
-  if (o.id === exceptId || isMounted(o) || levelIdOf(plan, o) !== levelId) return null; // rack equipment is the rack's: nothing perches on it
+  if (o.id === exceptId || isMounted(o) || isTilted(o) || levelIdOf(plan, o) !== levelId)
+    return null; // rack equipment is the rack's: nothing perches on it; a tilted piece has no flat top (item-tilt.utils.ts), so it carries nothing
   const def = CATALOG[o.kind];
   if (!def || def.wall || def.stair || def.pillar || def.h <= FLAT_MAX_H || /ceiling/.test(o.kind))
     return null;

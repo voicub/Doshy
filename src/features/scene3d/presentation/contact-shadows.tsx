@@ -9,6 +9,7 @@ import {
   ShaderMaterial,
 } from 'three';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { hasTilt } from '@/features/plans/domain/item-tilt.utils';
 import { elevationOf, floorY } from '@/features/plans/domain/levels.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -55,10 +56,11 @@ void main() {
   });
 }
 
-/** Items that rest on the floor and are tall enough to matter. */
+/** Items that rest on the floor and are tall enough to matter. A tilted piece is left out: its footprint halo (drawn for the upright box) would lie where it no longer stands. */
 const restsOnFloor = (item: Item): boolean => {
   const def = CATALOG[item.kind];
   return (
+    !hasTilt(item) &&
     !!def &&
     !def.wall &&
     !def.critter &&

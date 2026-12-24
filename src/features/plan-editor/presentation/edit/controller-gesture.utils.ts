@@ -14,6 +14,8 @@ import {
   settleItem,
   wallClearance,
 } from '@/features/plan-editor/domain/placement.utils';
+import { dragTilt, tiltRingOf, tiltSweep } from '@/features/plan-editor/domain/tilt-gizmo.utils';
+import type { GizmoKind } from '@/features/plan-editor/domain/gizmo-pick.utils';
 import { floorY, levelIdOf } from '@/features/plans/domain/levels.utils';
 import { pressTarget } from '@/features/plan-editor/domain/pick-rank.utils';
 import type { Wall } from '@/features/plans/domain/plan.model';
@@ -43,6 +45,13 @@ import {
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
 import { offSurface, perchElev, rayPerch } from '@/features/plan-editor/domain/perch.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import {
+  selectedIds,
+  selectWithGroup,
+  useMultiSel,
+} from '@/features/plan-editor/application/multi-select.store';
+import { moveItemsBy } from '@/features/plan-editor/domain/multi-ops.utils';
+import { addsToSelection } from './controller-marquee.utils';
 
 export const CLICK_PX = 4; // a press that moves less than this is a click, not a drag
 const RING_PLANE_Y = 0.09;
@@ -87,13 +96,8 @@ export function finish(c: Ctx, cancel: boolean) {
   cursor(c, '');
 }
 
-/** A press on the selected piece's ring or arrow starts a rotate / lift; returns false when it cannot. */
-function beginGizmo(
-  c: Ctx,
-  e: PointerEvent,
-  g: 'rotate' | 'elev',
-  base: Omit<Base, 'id'>,
-): boolean {
+/** A press on the selected piece's ring, arrow or tilt arc starts a rotate / lift / tilt; returns false when it cannot. */
+function beginGizmo(c: Ctx, e: PointerEvent, g: GizmoKind, base: Omit<Base, 'id'>): boolean {
   const s = st();
   const it = s.sel && itemOf(s.sel.id);
   if (!it) return false;
@@ -114,6 +118,14 @@ function beginGizmo(
       },
       e,
     );
+    return true;
+  }
+  if (g === 'pitch' || g === 'roll') {
+    const ring = tiltRingOf(it, floorY(s.plan, it), 0); // only the angle about the pivot is read, so the radius does not matter
+    const sweep = tiltSweep(c.rayObj, ring, g);
+    if (sweep === null) return false; // the arc is seen edge on
+    const start = g === 'pitch' ? (it.rx ?? 0) : (it.rz ?? 0);
+    lock(c, { ...base, mode: 'tilt', id: it.id, axis: g, ring, start, startSweep: sweep }, e);
     return true;
   }
   const len = Math.hypot(d.x, d.z) || 1;
@@ -140,10 +152,27 @@ function dragACopy(c: Ctx, it: Item) {
     d: it.d,
     h: it.h,
     color: it.color,
+    tint: it.tint,
     elev: it.elev,
   });
   c.active.id = nid;
   c.active.changed = true;
+}
+
+/** The pieces that move with the pressed one: the rest of the selection, minus locked ones (they stay put). */
+const followers = (id: string): string[] =>
+  selectedIds().filter((n) => n !== id && !itemOf(n)?.locked);
+
+/**
+ * The drag of a press that held Shift, Ctrl or Cmd (or "Select several") has begun: a piece that was not selected is selected first (with its group); Shift-dragging a module that
+ * is alone in the selection leaves the original and drags a copy.
+ */
+function beginModDrag(c: Ctx, a: Extract<Active, { mode: 'move' }>, e: PointerEvent) {
+  const it = itemOf(a.id);
+  if (!it) return;
+  if (!a.wasSelected) selectWithGroup(it.id);
+  a.also = followers(it.id);
+  if (e.shiftKey && familyOf(it.kind) && selectedIds().length === 1) dragACopy(c, it);
 }
 
 /** Pointer down in Furniture mode: grab a handle or the piece under the pointer (false: nothing to drag, the press is a click). */
@@ -165,12 +194,18 @@ export function beginAt(c: Ctx, e: PointerEvent): boolean {
   if (hit?.type !== 'item') return false;
   const it = itemOf(hit.id);
   if (!it) return false;
-  s.select({ type: 'item', id: it.id });
+  const mod = addsToSelection(e) || useMultiSel.getState().adding;
+  const wasSelected = selectedIds().includes(it.id);
+  if (!mod && !wasSelected) selectWithGroup(it.id); // a piece of a group takes the whole group
   const lift = it.elev ?? 0;
   const p = rayPlane(c.rayObj.o, c.rayObj.d, floorY(s.plan, it) + lift); // the plane the item actually stands in: no parallax at the grab
   if (!p) return false;
-  lock(c, { ...base, mode: 'move', id: it.id, off: grabOffset(p, it), lift }, e);
-  if (e.shiftKey && familyOf(it.kind) && c.active) dragACopy(c, it);
+  const also = mod && !wasSelected ? [] : followers(it.id); // a modified press on a piece that is not selected has not changed the selection yet
+  lock(
+    c,
+    { ...base, mode: 'move', id: it.id, off: grabOffset(p, it), lift, mod, also, wasSelected },
+    e,
+  );
   return true;
 }
 
@@ -187,9 +222,10 @@ function stepMove(k: Step, a: Extract<Active, { mode: 'move' }>): boolean | null
   const s = st();
   const cls = clsOf(it.kind, it.h);
   const f = fp(it);
-  const fam = familyOf(it.kind);
+  const crowd = a.also.length > 0; // dragging several: they slide together, no module snapping or perching
+  const fam = crowd ? undefined : familyOf(it.kind);
   // a piece that perches follows the pointer over the tops of the pieces it passes (a hob on a counter, a pillow on a bed) and falls back to the floor off them
-  const perched = !fam && !!CATALOG[it.kind]?.perch && !e.altKey;
+  const perched = !crowd && !fam && !!CATALOG[it.kind]?.perch && !e.altKey;
   const hit = perched ? rayPerch(s.plan, levelIdOf(s.plan, it), c.rayObj, it.id) : null;
   const p =
     hit ?? surfaceAt(c, levelIdOf(s.plan, it), perched ? offSurface(s.plan, it) : a.lift)?.p;
@@ -210,7 +246,8 @@ function stepMove(k: Step, a: Extract<Active, { mode: 'move' }>): boolean | null
   if (perched) at = { ...at, elev: perchStep(s.plan, it, at, hit?.elev) };
   showSnap(sn?.label ? sn : null, it);
   if (at.x !== it.x || at.y !== it.y || at.rot !== it.rot || at.elev !== (it.elev ?? 0)) {
-    s.patch('item', it.id, fam || perched ? at : { x: at.x, y: at.y, rot: at.rot });
+    if (crowd) s.editPlan((p) => moveItemsBy(p, [it.id, ...a.also], at.x - it.x, at.y - it.y));
+    else s.patch('item', it.id, fam || perched ? at : { x: at.x, y: at.y, rot: at.rot });
     a.changed = true;
   }
   const w = wallClearance({ ...f, ...settled }, walls, WALL_REACH);
@@ -237,6 +274,26 @@ function stepRotate(k: Step, a: Extract<Active, { mode: 'rotate' }>): boolean | 
     a.changed = true;
   }
   return blocked;
+}
+
+/** A drag on a tilt arc: the piece tips by the angle the pointer sweeps round its pivot, snapped to 15 degrees (Shift 1, Alt free). Pitch and roll never move the footprint, so no wall is involved. */
+function stepTilt(k: Step, a: Extract<Active, { mode: 'tilt' }>): boolean | null {
+  const { c, e, it } = k;
+  const sweep = tiltSweep(c.rayObj, a.ring, a.axis);
+  if (sweep === null) return null; // seen edge on for this frame: keep the last angle
+  const to = dragTilt(
+    a.axis,
+    a.start,
+    a.startSweep,
+    sweep,
+    e.shiftKey ? 1 : e.altKey ? 0 : RING_SNAP,
+  );
+  const key = a.axis === 'pitch' ? 'rx' : 'rz';
+  if (to !== (it[key] ?? 0)) {
+    st().patch('item', it.id, { [key]: to || undefined });
+    a.changed = true;
+  }
+  return false;
 }
 
 function stepElev(k: Step, a: Extract<Active, { mode: 'elev' }>): boolean | null {
@@ -274,6 +331,7 @@ export function apply(c: Ctx, e: PointerEvent) {
   if (!a.started) {
     if (Math.hypot(e.clientX - a.sx, e.clientY - a.sy) < CLICK_PX) return;
     a.started = true;
+    if (a.mode === 'move' && a.mod) beginModDrag(c, a, e);
     ui().set({ gesture: { id: a.id, mode: a.mode, blocked: false } });
     cursor(c, a.mode === 'elev' ? 'ns-resize' : 'grabbing');
   }
@@ -283,7 +341,13 @@ export function apply(c: Ctx, e: PointerEvent) {
   if (!it) return;
   const k: Step = { c, e, it, walls: collisionWalls(s.plan, it.id) };
   const blocked =
-    a.mode === 'move' ? stepMove(k, a) : a.mode === 'rotate' ? stepRotate(k, a) : stepElev(k, a);
+    a.mode === 'move'
+      ? stepMove(k, a)
+      : a.mode === 'rotate'
+        ? stepRotate(k, a)
+        : a.mode === 'tilt'
+          ? stepTilt(k, a)
+          : stepElev(k, a);
   if (blocked === null) return;
   if (blocked !== !!ui().gesture?.blocked)
     ui().set({ gesture: { id: a.id, mode: a.mode, blocked } });

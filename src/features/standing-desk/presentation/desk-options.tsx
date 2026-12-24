@@ -24,6 +24,7 @@ import {
   deskRange,
 } from '@/features/standing-desk/domain/desk-height.utils';
 import { isDeskSensor } from '@/features/standing-desk/domain/desk-sensor.utils';
+import DeskAttachOptions from './desk-attach-options';
 import DeskSensorOptions from './desk-sensor-options';
 import './desk-options.css';
 
@@ -173,6 +174,7 @@ export default function DeskOptions({ item, def }: { item: Item; def: Def }) {
               : 'It only reports: the real desk is not moved from here.'}
           </small>
         )}
+        <DeskAttachOptions item={item} />
       </Group>
       <DeskSensorOptions item={item} range={range} />
     </>

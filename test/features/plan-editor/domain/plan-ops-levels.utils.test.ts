@@ -161,3 +161,21 @@ test('level operations never mutate the input plan', () => {
 test('buildingExtent of no levels is zero', () => {
   assert.deepEqual(buildingExtent([]), { top: 0, bottom: 0, height: 0 });
 });
+
+test('copying a level gives the copied pieces groups of their own, never the original group', () => {
+  const plan = twoStoreys();
+  plan.items.push(
+    { ...plan.items[0], id: 'g1', group: 'grp' },
+    { ...plan.items[0], id: 'g2', group: 'grp' },
+  );
+  const { plan: out, id } = addLevelTo(plan, { copyFrom: 'L0' }, ids());
+  const copies = out.items.filter((i) => i.level === id && i.group);
+  assert.equal(copies.length, 2);
+  assert.equal(copies[0].group, copies[1].group);
+  assert.notEqual(copies[0].group, 'grp');
+  assert.equal(
+    out.items.filter((i) => i.group === 'grp').length,
+    2,
+    'the original group is untouched',
+  );
+});

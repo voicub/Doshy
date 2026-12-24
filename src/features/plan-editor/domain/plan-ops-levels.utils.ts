@@ -21,6 +21,7 @@ import { uid } from '@/core/utils/uid.utils';
 import { withAutoVoids } from '@/features/plans/domain/voids.utils';
 import { dropOrphanFlows } from '@/features/energy/domain/flows.utils';
 import { unlinkedCopy } from '@/features/racks/domain/rack-consumers.utils';
+import { regroupCopies } from '@/features/plans/domain/item-groups.utils';
 
 // ---- levels and building ----
 
@@ -122,12 +123,14 @@ export function addLevelTo(
     const itemIds = new Map(from.items.map((i) => [i.id, newId()]));
     items = [
       ...items,
-      ...from.items.map((i) => ({
-        ...unlinkedCopy(i, itemIds),
-        id: itemIds.get(i.id) ?? i.id,
-        entity: undefined,
-        level: id,
-      })),
+      ...regroupCopies(
+        from.items.map((i) => ({
+          ...unlinkedCopy(i, itemIds),
+          id: itemIds.get(i.id) ?? i.id,
+          entity: undefined,
+          level: id,
+        })),
+      ),
     ];
   }
   const copied = src

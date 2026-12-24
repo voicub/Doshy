@@ -13,6 +13,8 @@ export type RailState = {
   catalog: boolean;
   browser: boolean;
   flow: boolean;
+  /** "Select several" is on: a tap adds or removes a piece. */
+  several?: boolean;
 };
 
 /** One tool of a group: its registry id, and when it counts as on (an action such as Duplicate is never on). */
@@ -54,6 +56,7 @@ const FURNITURE_GROUPS: readonly RailGroup[] = [
     items: [
       { id: 'furniture-select', on: (s) => s.tool === 'select' && !s.catalog },
       { id: 'pick-through', on: (s) => s.passThrough },
+      { id: 'select-several', on: (s) => !!s.several },
     ],
   },
   only('catalog', 'Catalog', { id: 'catalog', on: (s) => s.catalog || s.tool.startsWith('add:') }),

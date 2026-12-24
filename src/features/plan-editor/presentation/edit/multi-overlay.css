@@ -1,0 +1,43 @@
+/* The rectangle of a Shift drag on empty floor (multi-marquee.tsx) and the question before several pieces are deleted (multi-delete-dialog.tsx). Tokens only. */
+.multi-marquee {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+.multi-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  margin: auto;
+  padding: 20px;
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--text);
+  background: var(--panel-solid);
+  box-shadow: var(--elev-3);
+  font-family: var(--font-ui);
+}
+.multi-dialog::backdrop {
+  background: var(--scrim);
+}
+.multi-dialog h2 {
+  margin: 0 0 var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-xl) * var(--title-k));
+  font-weight: var(--fw-state-title);
+}
+.multi-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.multi-dialog-actions .btn {
+  min-height: 44px;
+  min-width: 88px;
+}

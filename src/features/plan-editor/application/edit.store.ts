@@ -2,11 +2,12 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import type { Guide } from '@/features/plan-editor/domain/edit-math.utils';
+import type { GizmoKind } from '@/features/plan-editor/domain/gizmo-pick.utils';
 import type { PickTarget } from '@/features/plan-editor/domain/pick-info.utils';
 import type { Item, Pt, Sel } from '@/features/plans/domain/plan.model';
 
 export type Preset = 'iso' | 'top' | 'front' | 'reset';
-type Gesture = 'move' | 'rotate' | 'elev';
+type Gesture = 'move' | 'rotate' | 'elev' | 'tilt';
 /** Where a catalog item would land right now. */
 export type Ghost = {
   kind: string;
@@ -46,7 +47,7 @@ type EditUi = {
   cycle: (Anchor & { text: string; n: number }) | null;
   chooser: (Anchor & { picks: PickTarget[] }) | null;
   /** Handle of the selection under the pointer (it lights up), and how many more pieces lie behind what a click would select ("+n behind"). */
-  hoverGizmo: 'rotate' | 'elev' | null;
+  hoverGizmo: GizmoKind | null;
   hoverMore: number;
   /** Where the selection is on screen (px inside the canvas box): the quick toolbar hangs off it. */
   selRect: { x0: number; y0: number; x1: number; y1: number } | null;

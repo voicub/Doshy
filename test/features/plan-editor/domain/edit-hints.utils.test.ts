@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
+import { severalIconOnly, touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
 
 test('placing a piece names it', () => {
   assert.match(
@@ -61,4 +61,10 @@ test('furniture view: paint, then placing, then gestures, then pick through, the
   assert.notEqual(f({ passThrough: true }), f({}));
   assert.equal(f({ passThrough: true, gesture: 'move' }), f({ gesture: 'move' })); // a drag in progress outranks pick through
   assert.notEqual(f({ selected: true }), f({}));
+});
+
+test('Select several shrinks to its icon only while a piece is selected, so the quick buttons keep the room', () => {
+  assert.equal(severalIconOnly(true, false), true);
+  assert.equal(severalIconOnly(false, false), false, 'with nothing selected it keeps its word');
+  assert.equal(severalIconOnly(true, true), false, 'Done keeps its word');
 });

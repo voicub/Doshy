@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useVp } from '@/core/hooks/use-vp';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import {
   PLAN_MENU,
   RAIL_GROUPS,
@@ -46,6 +47,7 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
   const view = useStore((s) => s.view);
   const tool = useStore((s) => s.tool);
   const passThrough = useEditUi((s) => s.passThrough);
+  const several = useMultiSel((s) => s.adding);
   const flow = useFlowUi((s) => s.on);
   const inspectorOpen = useEditUi((s) => s.inspectorOpen);
   const [opened, setOpened] = useState<Opened>(null);
@@ -72,7 +74,7 @@ export default function ToolRail({ left, onCloseLeft, onBrowse }: Props) {
   }, [opened]);
 
   if (!mode) return null;
-  const state: RailState = { tool, passThrough, catalog, browser, flow };
+  const state: RailState = { tool, passThrough, catalog, browser, flow, several };
   const open = (id: string, button: HTMLElement) =>
     setOpened((o) => (o?.id === id ? null : { id, button }));
   const close = () => setOpened(null);

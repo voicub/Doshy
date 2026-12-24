@@ -6,9 +6,34 @@ import { useEditUi } from './edit.store';
 import { activeLv } from './edit-level.service';
 import { cloneItem, COPY_OFFSET, duplicateItem, liftItem, turnItem } from './item-ops.service';
 import { ghostAt } from '@/features/plan-editor/domain/place.utils';
-import { ARROW_DIRS, NUDGE, NUDGE_FAR, NUDGE_FINE, nudgeItem } from './nudge.utils';
+import { pickIndex } from '@/features/plan-editor/domain/pick-index.utils';
+import { ARROW_DIRS, NUDGE, NUDGE_FAR, NUDGE_FINE, nudgeItem, nudgeMany } from './nudge.utils';
+import {
+  deleteSelection,
+  duplicateSelection,
+  groupSelection,
+  liftSelection,
+  turnSelection,
+  ungroupSelection,
+} from './multi-actions.service';
+import { rotateSelection, TILT_STEP } from './tilt-actions.service';
+import { selectedIds, setSelection } from './multi-select.store';
 
-/** Editing shortcuts of the furniture view. Window-level, ignored in text fields; the dashboard's own single-key hotkeys do not use these keys. Locked pieces ignore the keys that move, turn or lift. */
+/** Ctrl or Cmd with a letter, in the several-pieces case: group, ungroup, select all, duplicate. Returns true when the key was taken. */
+function modKeyMany(k: string, shift: boolean, e: KeyboardEvent): boolean {
+  if (k === 'g') (e.preventDefault(), shift ? ungroupSelection() : groupSelection());
+  else if (k === 'a') {
+    e.preventDefault();
+    setSelection(pickIndex.entries.filter((p) => !p.locked && !p.dot).map((p) => p.id)); // every piece of the level shown
+  } else if (k === 'd' && selectedIds().length > 1) (e.preventDefault(), duplicateSelection());
+  else return false;
+  return true;
+}
+
+/**
+ * Editing shortcuts of the furniture view. Window-level, ignored in text fields; the dashboard's own single-key hotkeys do not use these keys. Locked pieces ignore the keys that move, turn or lift.
+ * With several pieces selected the same keys act on all of them (arrows, R, [ ], Page Up and Down, Delete asks first); Ctrl or Cmd+G groups, with Shift ungroups, +A selects the whole level.
+ */
 export default function useFurnitureKeys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -23,19 +48,24 @@ export default function useFurnitureKeys() {
       const adding = s.tool.startsWith('add:');
       const mod = e.metaKey || e.ctrlKey;
       const sel = s.sel;
+      const ids = selectedIds();
+      const many = ids.length > 1;
       const item = sel?.type === 'item' ? s.plan.items.find((i) => i.id === sel.id) : undefined;
       const k = e.key.toLowerCase();
 
       if (ARROW_DIRS[e.key]) {
         if (!item) return;
         e.preventDefault();
-        if (item.locked) return;
-        nudgeItem(item, ARROW_DIRS[e.key], mod ? NUDGE_FAR : e.shiftKey ? NUDGE_FINE : NUDGE);
+        const step = mod ? NUDGE_FAR : e.shiftKey ? NUDGE_FINE : NUDGE;
+        if (many) nudgeMany(ids, ARROW_DIRS[e.key], step);
+        else if (!item.locked) nudgeItem(item, ARROW_DIRS[e.key], step);
         return;
       }
       if (mod) {
         if (k === 'z') (e.preventDefault(), e.shiftKey ? s.redo() : s.undo());
         else if (k === 'y') (e.preventDefault(), s.redo());
+        else if (k === 'g' || k === 'a') modKeyMany(k, e.shiftKey, e);
+        else if (k === 'd' && many) modKeyMany(k, e.shiftKey, e);
         else if (k === 'd' && item) {
           e.preventDefault();
           duplicateItem(item);
@@ -60,6 +90,17 @@ export default function useFurnitureKeys() {
         }
         return;
       }
+      // Shift+R pitches the selection 15 degrees (the top tips forward), Alt+R rolls it (to the right; with Shift too: to the left). While a piece is being placed Shift+R still turns the ghost.
+      if ((e.code === 'KeyR' || k === 'r') && (e.altKey || e.shiftKey) && !adding) {
+        if (item || many) {
+          e.preventDefault();
+          rotateSelection(
+            e.altKey ? 'roll' : 'pitch',
+            e.altKey && e.shiftKey ? -TILT_STEP : TILT_STEP,
+          );
+        }
+        return;
+      }
       if (e.altKey) return;
 
       if (e.key === 'Escape') {
@@ -77,15 +118,17 @@ export default function useFurnitureKeys() {
         if (adding) {
           const placeRot = (ui.placeRot + turn + 360) % 360;
           ui.set({ placeRot, ghost: ui.ghost && { ...ui.ghost, rot: placeRot } });
-        } else if (item) turnItem(item.id, turn);
+        } else if (many) turnSelection(turn);
+        else if (item) turnItem(item.id, turn);
         return;
       }
       if (!item) return;
-      if (e.key === 'Delete' || e.key === 'Backspace')
-        (e.preventDefault(), s.remove('item', item.id));
+      if (e.key === 'Delete' || e.key === 'Backspace') (e.preventDefault(), deleteSelection());
       else if (e.key === 'PageUp' || e.key === 'PageDown') {
         e.preventDefault();
-        liftItem(item.id, e.key === 'PageUp' ? 1 : -1, e.shiftKey);
+        const dir = e.key === 'PageUp' ? 1 : -1;
+        if (many) liftSelection(dir, e.shiftKey);
+        else liftItem(item.id, dir, e.shiftKey);
       }
     };
     window.addEventListener('keydown', onKey);

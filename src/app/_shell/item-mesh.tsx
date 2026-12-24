@@ -67,6 +67,7 @@ import Vacuum from '@/features/ambient/presentation/vacuum';
 import { useRackClutter } from '@/features/racks/application/use-rack-clutter';
 import { rackPointerProps } from '@/features/racks/presentation/rack-pointer.utils';
 import WashFx from '@/features/appliances/presentation/wash-fx';
+import { canTilt, hasTilt, tiltPose } from '@/features/plans/domain/item-tilt.utils';
 
 const RackRig = lazy(() => import('@/features/racks/presentation/rack-rig')); // what is inside a rack (equipment, LEDs, doors): downloaded with the first rack
 
@@ -138,7 +139,7 @@ function ItemInner({
   const tint = useMemo(() => new Color(lv.sensor?.color ?? '#ffffff'), [lv.sensor?.color]);
   const motion = useItemMotion(item, def, st);
   const gesture = useDeviceGesture(item.entity);
-  const model = useModelNode(def, item.kind);
+  const model = useModelNode(def, item.kind, item.tint);
   const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
   const frame = useItemFrame({
     item,
@@ -185,12 +186,14 @@ function ItemInner({
           ? plain
           : {}; // a desk: hover or a tap opens its Sit and Stand tip
 
+  // the one place a piece is posed: yaw, then pitch and roll about its base centre, lifted so no corner sinks (src/features/plans/domain/item-tilt.utils.ts); everything below follows it (parts, lights, shadows, picking, badges)
+  const pose = tiltPose(hasTilt(item) && !canTilt(def, item) ? { ...item, rx: 0, rz: 0 } : item);
   return (
     <group
       ref={rootRef}
       name={`item:${item.id}`}
-      position={[item.x, drop, item.y]}
-      rotation={[0, -item.rot * DEG, 0]}
+      position={[item.x + pose.offset[0], drop + pose.offset[1], item.y + pose.offset[2]]}
+      rotation={pose.rotation}
       {...pointer}
     >
       <group
@@ -252,7 +255,9 @@ function ItemInner({
         </SceneHtml>
       )}
       {cutK < 1 && <CutCap item={item} def={def} y={elev} />}
-      {carrier && rootRef && <DeskRide root={rootRef} deskId={carrier} base={drop} />}
+      {carrier && rootRef && (
+        <DeskRide root={rootRef} deskId={carrier} base={drop + pose.offset[1]} />
+      )}
       {desk && !edit && def.lift && (
         <DeskTip item={item} def={def} st={st} y={elev + (def.lift.hi * item.h) / def.h + 0.2} />
       )}

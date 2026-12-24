@@ -13,6 +13,8 @@ import { useEditUi, type Preset } from '@/features/plan-editor/application/edit.
 import FlowPanel from './flow-panel';
 import PickOverlay from './pick-overlay';
 import QuickToolbar from './quick-toolbar';
+import MultiOverlay from './multi-overlay';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import './edit.css';
 
@@ -30,6 +32,8 @@ function useHint(view: 'furniture' | 'ha'): string {
   const gesture = useEditUi((s) => s.gesture);
   const connect = useFlowUi((s) => s.on);
   const pass = useEditUi((s) => s.passThrough);
+  const adding = useMultiSel((s) => s.adding);
+  const several = useMultiSel((s) => s.ids.length > 1);
   if (view === 'ha' && connect)
     return 'Connect energy: click the item the power comes from, then where it goes  /  click a label to edit a line  /  Esc closes';
   if (view === 'ha')
@@ -46,11 +50,17 @@ function useHint(view: 'furniture' | 'ha'): string {
     return 'Release to set  /  snaps to 15 deg  /  Shift = 1 deg  /  Esc cancels';
   if (gesture?.mode === 'elev')
     return 'Release to set  /  sticks to 0.45 / 0.75 / 0.90 / 1.50 / 1.85 m  /  Alt = free';
+  if (gesture?.mode === 'tilt')
+    return 'Release to set  /  snaps to 15 deg  /  Shift = 1 deg  /  Alt = free  /  Esc cancels';
   if (pass)
     return 'Pick through is on: a click selects what lies behind the piece under the pointer  /  turn it off with Pick through in Tools';
+  if (adding)
+    return 'Select several: click pieces to add or remove them  /  click Select several in the rail again to finish';
+  if (several)
+    return 'Several selected: drag one to move all  /  arrows nudge  /  R turns  /  Ctrl+G groups  /  double click a grouped piece to pick it alone  /  Del removes';
   if (sel)
     return 'Drag to move  /  ring turns  /  arrow lifts  /  Tab next piece  /  Alt-click lists what is here  /  R rotates  /  Del removes';
-  return 'Click a piece to select  /  drag it across the floor  /  click again for the one behind  /  drag from the catalog to place';
+  return 'Click a piece to select  /  Shift-click adds more, Shift-drag draws a box  /  drag a piece across the floor  /  drag from the catalog to place';
 }
 
 /** Camera preset chips and the mode hint, over the canvas of the furniture and Home Assistant views. */
@@ -81,6 +91,7 @@ export default function EditOverlay({ view }: { view: 'furniture' | 'ha' }) {
       )}
       {view === 'ha' && <FlowPanel />}
       {view === 'furniture' && !tiny && <QuickToolbar />}
+      {view === 'furniture' && <MultiOverlay />}
       <PickOverlay />
     </div>
   );

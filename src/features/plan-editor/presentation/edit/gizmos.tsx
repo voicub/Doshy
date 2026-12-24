@@ -12,6 +12,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { CYAN, WARN } from './outlines';
 import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
 
 const DEG = Math.PI / 180;
@@ -48,12 +49,13 @@ export default function Gizmos() {
   const gesture = useEditUi((s) => s.gesture);
   const hot = useEditUi((s) => s.hoverGizmo);
   const zoom = useHandleZoom();
+  const several = useMultiSel((s) => s.ids.length > 1); // the panel turns and lifts several pieces
   const box = useMemo(
     () =>
-      sel?.type === 'item' && !plan.items.find((i) => i.id === sel.id)?.locked
+      !several && sel?.type === 'item' && !plan.items.find((i) => i.id === sel.id)?.locked
         ? boxOf(plan, sel)
         : null,
-    [plan, sel],
+    [plan, sel, several],
   );
   const coarse = isCoarse();
   const s = useMemo(() => gizmoSizes(zoom, coarse), [zoom, coarse]);
@@ -63,8 +65,8 @@ export default function Gizmos() {
     : [LINE_PX, KNOB_PX, CONE_PX, CONE_LEN_PX, 0.07];
   const mode = gesture?.mode;
   const base = gesture?.blocked ? WARN : CYAN;
-  const ring = !!box && mode !== 'move' && mode !== 'elev';
-  const arrow = !!box && mode !== 'move' && mode !== 'rotate';
+  const ring = !!box && mode !== 'move' && mode !== 'elev' && mode !== 'tilt';
+  const arrow = !!box && mode !== 'move' && mode !== 'rotate' && mode !== 'tilt';
   const radius = box ? ringRadius(box.w, box.d, s) : 0;
   const ringColor = hot === 'rotate' ? HOT : base;
   const arrowColor = hot === 'elev' ? HOT : base;

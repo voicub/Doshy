@@ -1,6 +1,6 @@
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { snapElev } from '@/features/plan-editor/domain/edit-math.utils';
-import { PLATE_FIT_KEY } from '@/features/cars/domain/plate-fit.utils';
+import { lookParams } from '@/features/plan-editor/domain/item-copy.utils';
 import { clearWalls, collisionWalls } from '@/features/plan-editor/domain/placement.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { cloneInRack, isMounted, isRackItem } from '@/features/racks/domain/rack-consumers.utils';
@@ -21,17 +21,6 @@ export function once(fn: () => void) {
   s.beginEdit();
   fn();
   s.endEdit();
-}
-
-/**
- * The options that are only looks (a car's paint finish, number plate text, style and place): they come along with a copy. Any other option may name a
- * device or an address (a camera stream, a battery sensor), and a copy must not drive the same one twice, so those stay behind.
- */
-const LOOK_PARAMS = ['finish', 'plate', 'plateStyle', PLATE_FIT_KEY.front, PLATE_FIT_KEY.rear];
-
-function lookParams(params: Item['params']): Item['params'] {
-  const kept = Object.entries(params ?? {}).filter(([k]) => LOOK_PARAMS.includes(k));
-  return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
 /** Add a copy of `src` at (x, y) as one undo step, the copy selected; the Home Assistant link is not copied (it would drive the same device twice). */
@@ -55,10 +44,13 @@ export function cloneItem(src: Item, x: number, y: number, rot = src.rot) {
     if (id)
       useStore.getState().patch('item', id, {
         rot,
+        rx: src.rx,
+        rz: src.rz,
         w: src.w,
         d: src.d,
         h: src.h,
         color: src.color,
+        tint: src.tint,
         elev: isMounted(src) ? undefined : src.elev,
         ...(params ? { params } : {}),
       });

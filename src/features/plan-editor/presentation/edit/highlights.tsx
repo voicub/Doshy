@@ -10,6 +10,8 @@ import { BoxEdges, CYAN, Plate, WARN } from './outlines';
 import { boxOf, type Box } from '@/features/plan-editor/domain/selection-box.utils';
 import { useEditUi, type Clear } from '@/features/plan-editor/application/edit.store';
 import { gizmoSizes } from '@/features/plan-editor/domain/gizmo-pick.utils';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
+import GroupOutlines from './group-outline';
 import { useHandleZoom } from './gizmos';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
 import './pick.css';
@@ -207,16 +209,20 @@ export default function Highlights({ furniture }: { furniture: boolean }) {
     [plan, hover, sel],
   );
   const blocked = !!gesture?.blocked;
+  const several = useMultiSel((s) => s.ids.length > 1);
   const item =
-    furniture && sel?.type === 'item' ? plan.items.find((i) => i.id === sel.id) : undefined;
+    furniture && sel?.type === 'item' && !several
+      ? plan.items.find((i) => i.id === sel.id)
+      : undefined;
   return (
     <>
       <CeilingMarkers furniture={furniture} />
       {hoverBox && <BoxEdges box={hoverBox} color={CYAN} opacity={0.55} />}
-      {selBox && <BoxEdges box={selBox} color={blocked ? WARN : CYAN} />}
-      {selBox && <Plate box={selBox} color={blocked ? WARN : CYAN} />}
+      {selBox && !several && <BoxEdges box={selBox} color={blocked ? WARN : CYAN} />}
+      {selBox && !several && <Plate box={selBox} color={blocked ? WARN : CYAN} />}
       {selBox && item && <Dimensions box={selBox} elev={item.elev ?? 0} />}
       {selBox && gesture?.mode === 'move' && clearance && <Clearances box={selBox} c={clearance} />}
+      {furniture && <GroupOutlines />}
       {furniture && <SnapGuides />}
     </>
   );

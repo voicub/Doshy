@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WALL_CUT_H } from '@/features/plans/domain/geometry.utils';
-import { boxOf } from '@/features/plan-editor/domain/selection-box.utils';
+import { boxOf, unionBox } from '@/features/plan-editor/domain/selection-box.utils';
 import {
   makeItem,
   makeOpening,
@@ -114,5 +114,43 @@ describe('boxOf', () => {
       const plan = makePlan({ openings: [makeOpening({ id: 'o', wallId: 'missing' })] });
       expect(boxOf(plan, { type: 'opening', id: 'o' })).toBeNull();
     });
+  });
+});
+
+describe('unionBox', () => {
+  const box = (x: number, z: number, w: number, d: number, rot = 0) => ({
+    x,
+    z,
+    y0: 0,
+    y1: 1,
+    lv: 0,
+    w,
+    d,
+    rot,
+  });
+
+  it('is the upright box round every box, turned ones included', () => {
+    const u = unionBox([box(0, 0, 2, 2), box(4, 0, 2, 2, 90)])!;
+    expect(u).toMatchObject({ x: 2, z: 0, w: 6, d: 2, rot: 0 });
+    const turned = unionBox([box(0, 0, 4, 2, 90)])!; // a 4 x 2 piece turned a quarter stands 2 wide, 4 deep
+    expect(turned.w).toBeCloseTo(2, 6);
+    expect(turned.d).toBeCloseTo(4, 6);
+  });
+
+  it('is nothing for no boxes', () => {
+    expect(unionBox([])).toBeNull();
+  });
+});
+
+describe('boxOf for a tilted item', () => {
+  it('keeps the yaw footprint and spans the piece from its lowest to its highest point', () => {
+    const upright = makeItem({ id: 'a', kind: 'ektorp', x: 3, y: 2, w: 2, d: 0.9, h: 0.8 });
+    const tilted = { ...upright, rx: 90 };
+    const a = boxOf(makePlan({ items: [upright] }), { type: 'item', id: 'a' })!;
+    const b = boxOf(makePlan({ items: [tilted] }), { type: 'item', id: 'a' })!;
+    expect(b).toMatchObject({ x: 3, z: 2, w: 2, d: 0.9, rot: 0 });
+    expect(b.y0).toBeCloseTo(0, 9);
+    expect(b.y1).toBeCloseTo(0.9, 9); // lying on its back: as tall as it is deep
+    expect(a.y1).not.toBeCloseTo(b.y1, 3);
   });
 });

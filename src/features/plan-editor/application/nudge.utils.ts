@@ -20,6 +20,8 @@ import { patchAnnotation } from '@/features/plan-editor/domain/annotations.utils
 import { movedBy } from '@/features/plan-editor/domain/annotation-tools.utils';
 import { useAnnotateUi } from './annotate-ui.store';
 import { inOneStep } from './one-step.utils';
+import { moveItemsBy } from '@/features/plan-editor/domain/multi-ops.utils';
+import { useMultiSel } from './multi-select.store';
 
 export const NUDGE = 0.05; // one tap, one key press (m)
 export const NUDGE_FINE = 0.01; // Shift + arrow
@@ -74,10 +76,32 @@ export function nudgeItem(item: Item, dir: NudgeDir, step: number, furniture = t
   );
 }
 
+/**
+ * Move several pieces `step` metres along a screen direction: the one last clicked (else the first free one) is settled against the walls like a single nudge, and the others slide by the
+ * same distance, so they keep their offsets. Locked pieces stay put.
+ */
+export function nudgeMany(ids: readonly string[], dir: NudgeDir, step: number) {
+  const s = useStore.getState();
+  const free = s.plan.items.filter((i) => ids.includes(i.id) && !i.locked);
+  const lead = free.find((i) => i.id === s.sel?.id) ?? free[0];
+  if (!lead) return;
+  const ax = screenAxis(dir, getCameraYaw());
+  const to = { x: lead.x + ax.x * step, y: lead.y + ax.y * step };
+  const at = settleItem(
+    fp(lead),
+    to,
+    collisionWalls(s.plan, lead.id),
+    clsOf(lead.kind, lead.h),
+    false,
+  );
+  s.editPlan((p) => moveItemsBy(p, ids, at.x - lead.x, at.y - lead.y));
+}
+
 /** The slice of the store the pad reads: what `nudgeTarget` takes and what a selector hands over. */
 type NudgeState = { sel: Sel; plan: Plan; view: View };
 type Target =
   | { kind: 'item'; item: Item }
+  | { kind: 'items'; ids: readonly string[] }
   | { kind: 'room'; room: Room }
   | { kind: 'void'; void: SlabVoid }
   | { kind: 'wall'; wall: Wall }
@@ -92,11 +116,16 @@ type Target =
 export function nudgeTarget(
   { sel, plan, view }: NudgeState,
   note: string | null = null,
+  multi: readonly string[] = [],
 ): Target | null {
   if (view === 'plan' && note) {
     const a = plan.annotations?.find((x) => x.id === note);
     if (a) return { kind: 'note', note: a };
   }
+  if (view === 'furniture' && multi.length > 1)
+    return plan.items.some((i) => multi.includes(i.id) && !i.locked)
+      ? { kind: 'items', ids: multi }
+      : null;
   if (!sel || (view !== 'plan' && view !== 'furniture')) return null;
   if (sel.type === 'item') {
     const item = plan.items.find((i) => i.id === sel.id);
@@ -126,9 +155,12 @@ export function nudgeTarget(
   return null;
 }
 
-/** Is there something the pad can move? A store selector (`note`: the Notes tool's picked annotation). */
-export const canNudge = (s: NudgeState, note: string | null = null): boolean =>
-  nudgeTarget(s, note) !== null;
+/** Is there something the pad can move? A store selector (`note`: the Notes tool's picked annotation; `multi`: the pieces of a multi selection). */
+export const canNudge = (
+  s: NudgeState,
+  note: string | null = null,
+  multi: readonly string[] = [],
+): boolean => nudgeTarget(s, note, multi) !== null;
 
 /**
  * Move the current selection `step` metres along a screen direction, as one undo step (or inside the gesture already open). A room takes its walls, doors, windows, alcoves and
@@ -136,14 +168,15 @@ export const canNudge = (s: NudgeState, note: string | null = null): boolean =>
  */
 export function nudgeSelection(dir: NudgeDir, step = NUDGE): boolean {
   const s = useStore.getState();
-  const t = nudgeTarget(s, useAnnotateUi.getState().sel);
+  const t = nudgeTarget(s, useAnnotateUi.getState().sel, useMultiSel.getState().ids);
   if (!t) return false;
   const furniture = s.view === 'furniture';
   const ax = screenAxis(dir, furniture ? getCameraYaw() : 0);
   const [dx, dy] = [ax.x * step, ax.y * step];
   const shift = (p: Pt): Pt => ({ x: p.x + dx, y: p.y + dy });
   inOneStep(() => {
-    if (t.kind === 'item') nudgeItem(t.item, dir, step, furniture);
+    if (t.kind === 'items') nudgeMany(t.ids, dir, step);
+    else if (t.kind === 'item') nudgeItem(t.item, dir, step, furniture);
     else if (t.kind === 'room') s.moveRoom(t.room.parent ?? t.room.id, dx, dy, true);
     else if (t.kind === 'wall')
       s.patch('wall', t.wall.id, { a: shift(t.wall.a), b: shift(t.wall.b) });

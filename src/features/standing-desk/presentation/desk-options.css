@@ -31,6 +31,10 @@
   width: 20px;
   height: 20px;
 }
+.ins-desk .desk-attach {
+  min-height: 44px;
+  width: 100%;
+}
 .ins-desk .preset:focus-visible,
 .ins-desk .desk-slider .rng:focus-visible {
   outline: var(--focus-w) solid var(--focus);

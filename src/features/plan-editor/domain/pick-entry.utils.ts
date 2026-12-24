@@ -1,4 +1,5 @@
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { hasTilt, tiltBounds } from '@/features/plans/domain/item-tilt.utils';
 import { itemExtent } from './edit-math.utils';
 
 /**
@@ -154,11 +155,16 @@ export type ItemLike = {
   w: number;
   d: number;
   h: number;
+  rx?: number;
+  rz?: number;
   elev?: number;
   locked?: boolean;
 };
 
-/** Build the entry of an item standing on a surface at height `lv`. `cutH`: the wall cut-away height for solid pieces (their drawn top is clipped to it). */
+/**
+ * Build the entry of an item standing on a surface at height `lv`. `cutH`: the wall cut-away height for solid pieces (their drawn top is clipped to it). A tilted piece is picked by
+ * the one box that holds it as drawn (`tiltBounds`, in its yaw frame): its parts' boxes are for the upright pose.
+ */
 export function buildEntry(
   def: Def,
   it: ItemLike,
@@ -166,18 +172,24 @@ export function buildEntry(
   order: number,
   opts: { ceiling?: boolean; cutH?: number } = {},
 ): PickEntry {
-  const { y0, y1 } = itemExtent(def, it, opts.cutH);
-  const whole: LBox = {
-    c: [0, (y0 + y1) / 2, 0],
-    h: [it.w / 2, Math.max(0.005, (y1 - y0) / 2), it.d / 2],
-  };
+  const tb = hasTilt(it) ? tiltBounds(it) : null;
+  const e = it.elev ?? 0;
+  const { y0, y1 } = tb ? { y0: e + tb.y0, y1: e + tb.y1 } : itemExtent(def, it, opts.cutH);
+  const whole: LBox = tb
+    ? {
+        c: [(tb.x0 + tb.x1) / 2, (y0 + y1) / 2, (tb.z0 + tb.z1) / 2],
+        h: [(tb.x1 - tb.x0) / 2, Math.max(0.005, (y1 - y0) / 2), (tb.z1 - tb.z0) / 2],
+      }
+    : {
+        c: [0, (y0 + y1) / 2, 0],
+        h: [it.w / 2, Math.max(0.005, (y1 - y0) / 2), it.d / 2],
+      };
   const rad = (-it.rot * Math.PI) / 180;
   const kx = it.w / def.w;
   const ky = it.h / def.h;
   const kz = it.d / def.d;
-  const e = it.elev ?? 0;
   const top = y1;
-  const boxes = (boxesOfDef(def) ?? []).map((b): LBox => {
+  const boxes = (tb ? [] : (boxesOfDef(def) ?? [])).map((b): LBox => {
     // the same transform the item is drawn with, then clipped to the extent the whole box has (so floor-level and cut-away rules agree)
     const lo = Math.max(e, e + (b.c[1] - b.h[1]) * ky);
     const hi = Math.max(

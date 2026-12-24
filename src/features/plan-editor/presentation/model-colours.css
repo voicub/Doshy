@@ -1,0 +1,73 @@
+/* Colours of an imported 3D model (ModelColours): one row per material, one colour editor under the chosen row */
+.mc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-tight);
+  text-align: left;
+}
+.mc-row:hover {
+  border-color: var(--border-strong);
+}
+.mc-row[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.mc-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mc-chip {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
+}
+.mc-chip.whole {
+  background-image: conic-gradient(var(--ok), var(--accent), var(--bad), var(--ok));
+}
+.mc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mc-state {
+  flex: none;
+  font-family: var(--font-data);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.mc-editor {
+  margin-top: var(--sp-2);
+}
+.mc-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+/* a finger: 44 px rows and buttons on compact screens and touch panels (the same selector as the swatches in compact-inspector.css) */
+html:is(:not([data-vp='regular']), [data-coarse='1']) .inspector :is(.mc-row, .mc-actions .btn) {
+  min-height: 44px;
+}

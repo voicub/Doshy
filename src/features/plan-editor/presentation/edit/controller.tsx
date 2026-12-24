@@ -9,6 +9,7 @@ import {
   armLong,
   cancelLong,
   clickSelect,
+  enterGroup,
   cycleHere,
   hideTip,
   scheduleHover,
@@ -20,6 +21,8 @@ import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import { KIND_MIME } from '@/features/plan-editor/domain/edit-drag.constants';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
+import { toggleInSelection } from '@/features/plan-editor/application/multi-select.store';
+import { addsToSelection, beginMarquee, endMarquee, moveMarquee } from './controller-marquee.utils';
 
 const typing = (t: EventTarget | null) =>
   t instanceof Element &&
@@ -41,6 +44,7 @@ function onDown(c: Ctx, e: PointerEvent) {
   ui().set({ lastPress: { x: e.clientX, y: e.clientY } });
   armLong(c, e);
   if (c.furniture && !st().tool.startsWith('add:') && beginAt(c, e)) return;
+  if (c.furniture && !st().tool.startsWith('add:') && addsToSelection(e)) beginMarquee(c, e); // Shift, Ctrl or Cmd on empty floor: a rectangle select
   const flow = !c.furniture && useFlowUi.getState().on;
   c.press = {
     x: e.clientX,
@@ -55,6 +59,7 @@ function onMove(c: Ctx, e: PointerEvent) {
   const { lp, ptr } = c;
   if (lp && e.isPrimary && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > LONG_PRESS_PX)
     cancelLong(c);
+  if (c.marquee) return moveMarquee(c, e);
   if (c.active || e.buttons) hideTip(c);
   if (c.active) {
     c.pending = e;
@@ -94,7 +99,14 @@ function onUp(c: Ctx, e: PointerEvent) {
     if (c.pending) apply(c, c.pending);
     const click = a.mode === 'move' && !a.started && !a.changed && e.button === 0 && e.isPrimary; // pressed an item and let go without dragging
     finish(c, false);
-    if (click) clickSelect(c, e, c.downAlt, c.sticky);
+    if (click) {
+      if (a.mode === 'move' && a.mod) toggleInSelection(a.id);
+      else clickSelect(c, e, c.downAlt, c.sticky);
+    }
+    return;
+  }
+  if (c.marquee && endMarquee(c, e)) {
+    c.press = null;
     return;
   }
   const p = c.press;
@@ -120,10 +132,12 @@ function onUp(c: Ctx, e: PointerEvent) {
 function onCancel(c: Ctx) {
   cancelLong(c);
   c.press = null;
+  endMarquee(c, null);
   finish(c, true);
 }
 
 function onKey(c: Ctx, e: KeyboardEvent) {
+  if (e.key === 'Escape' && c.marquee) return (e.stopImmediatePropagation(), endMarquee(c, null));
   if (e.key === 'Escape' && c.active) return (e.stopImmediatePropagation(), finish(c, true));
   if (
     e.key === 'Tab' &&
@@ -163,6 +177,7 @@ function listen(c: Ctx): () => void {
   const over = (e: DragEvent) => onDragOver(c, e);
   const leave = () => ui().ghost && ui().set({ ghost: null });
   const drop = (e: DragEvent) => onDrop(c, e);
+  const dbl = (e: MouseEvent) => enterGroup(c, e);
   el.addEventListener('pointerdown', down, true);
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
@@ -172,6 +187,7 @@ function listen(c: Ctx): () => void {
   el.addEventListener('dragover', over);
   el.addEventListener('dragleave', leave);
   el.addEventListener('drop', drop);
+  el.addEventListener('dblclick', dbl);
   return () => {
     el.removeEventListener('pointerdown', down, true);
     window.removeEventListener('pointermove', move);
@@ -182,6 +198,7 @@ function listen(c: Ctx): () => void {
     el.removeEventListener('dragover', over);
     el.removeEventListener('dragleave', leave);
     el.removeEventListener('drop', drop);
+    el.removeEventListener('dblclick', dbl);
   };
 }
 
@@ -219,11 +236,13 @@ export default function Controller({
       ptr: { clientX: 0, clientY: 0, pointerType: 'mouse', inside: false },
       hoverRaf: 0,
       sticky: false,
+      marquee: null,
     };
     pickBridge.cycleHere = () => cycleHere(c);
     const unsubTool = installTouchPlacement(c);
     const unlisten = listen(c);
     return () => {
+      endMarquee(c, null);
       finish(c, false); // leaving mid-gesture must not leave an edit open
       unlisten();
       cursor(c, '');

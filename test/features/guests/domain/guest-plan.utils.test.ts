@@ -134,6 +134,15 @@ test('item options keep plain values (a colour, a number) and lose addresses, de
   assert.ok(!('locked' in lamp));
 });
 
+test('a recoloured model keeps its colours for a guest, cleaned: they are only looks', () => {
+  const h = home();
+  h.items[0] = { ...h.items[0], tint: { all: '#ABCDEF', materials: { Fabric: 'bad' } } } as never;
+  h.items[1] = { ...h.items[1], tint: { all: 'nope' } } as never;
+  const [first, second] = guestPlan(h, withoutLive).plan.items;
+  assert.deepEqual(first.tint, { all: '#abcdef' });
+  assert.ok(!('tint' in second));
+});
+
 test("'show the real home location' brings the coordinates, direction and surroundings back, and only that", () => {
   const { plan } = guestPlan(home(), { location: true, live: false });
   assert.equal(plan.site?.lat, 52.1234);
@@ -228,4 +237,31 @@ test('live states: made-up id -> a state word or a number, a few numbers and the
   const text = JSON.stringify(out);
   for (const secret of ['Mum', 'Secret', 'kitchen', '/api/x', 'HDMI', 'not_in_plan'])
     assert.ok(!text.includes(secret), secret);
+});
+
+test('a tilt is only a look: it reaches the guest, made valid', () => {
+  const plan = {
+    walls: [],
+    rooms: [],
+    openings: [],
+    items: [
+      {
+        id: 'a',
+        kind: 'of_chair_ergo_black',
+        x: 1,
+        y: 1,
+        rot: 0,
+        w: 0.6,
+        d: 0.6,
+        h: 1,
+        rx: 30,
+        rz: 190,
+      },
+      { id: 'b', kind: 'of_chair_ergo_black', x: 2, y: 1, rot: 0, w: 0.6, d: 0.6, h: 1, rx: 'x' },
+    ],
+  };
+  const { plan: out } = guestPlan(plan, { live: false, location: false });
+  assert.equal(out.items[0].rx, 30);
+  assert.equal(out.items[0].rz, -170);
+  assert.ok(!('rx' in out.items[1]));
 });

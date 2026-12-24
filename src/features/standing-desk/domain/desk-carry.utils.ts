@@ -1,5 +1,6 @@
 // Things that stand on a height adjustable desk go up and down with it. The relation is the one pieces that perch use (src/features/plan-editor/domain/perch.utils.ts):
-// a piece rides a desk when its centre is over the desk's footprint and its elevation is the desk's top; what stands on a piece that rides rides too (a mug on a book on the desk).
+// a piece rides a desk when its centre is over the desk's footprint and its elevation is the desk's top (4 mm); what stands on a piece that rides rides too (a mug on a book on the desk).
+// A group that holds a desk rides with it (src/features/plans/domain/item-groups.utils.ts): every rideable member goes by the same distance, whatever its elevation.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
@@ -16,18 +17,18 @@ import {
 /** A piece this close to a top stands on it (m): the top is rounded to the millimetre. */
 const RIDE_EPS = 0.004;
 
-const rideable = (o: Item) => {
+export const rideable = (o: Item) => {
   const def = CATALOG[o.kind];
   return (
     !!def && !isMounted(o) && !def.wall && !def.stair && !def.pillar && !/ceiling/.test(o.kind)
   ); // rack equipment moves with its rack
 };
 
-/** Every piece that rides the desk `desk`, directly or through another piece, at the desk's stored height. */
-export function ridersOf(plan: Plan, desk: Item): Item[] {
+/** What rides `desk` by the strict rule, plus everything standing (strictly) on `seeds`, which ride already: the carrier loop. */
+function strictRiders(plan: Plan, desk: Item, seeds: Item[] = []): Item[] {
   const level = levelIdOf(plan, desk);
-  const found = new Map<string, Item>();
-  const carriers: Item[] = [desk];
+  const found = new Map<string, Item>(seeds.map((s) => [s.id, s]));
+  const carriers: Item[] = [desk, ...seeds];
   for (let c = carriers.pop(); c; c = carriers.pop()) {
     const top = supportTop(plan, level, c);
     if (top === null) continue;
@@ -40,6 +41,33 @@ export function ridersOf(plan: Plan, desk: Item): Item[] {
     }
   }
   return [...found.values()];
+}
+
+const isDesk = (o: Item) => !!CATALOG[o.kind]?.lift;
+
+/**
+ * Every piece that rides the desk `desk`, directly or through another piece, at the desk's stored height. The strict rule decides for each desk; on top of it the FIRST desk
+ * of a group (plan order) also carries the rideable members of its group that ride no desk strictly, at any elevation (a monitor left at the old top). A group with two desks
+ * gives each its own strict riders, and the loose members go with the first. Pieces that cannot ride (wall, ceiling, stair, pillar, rack equipment) and other desks never are lifted.
+ */
+export function ridersOf(plan: Plan, desk: Item): Item[] {
+  const strict = strictRiders(plan, desk);
+  if (!desk.group || plan.items.find((o) => o.group === desk.group && isDesk(o))?.id !== desk.id)
+    return strict;
+  const level = levelIdOf(plan, desk);
+  const taken = new Set(strict.map((o) => o.id));
+  for (const d of plan.items)
+    if (d.id !== desk.id && isDesk(d)) for (const o of strictRiders(plan, d)) taken.add(o.id);
+  const loose = plan.items.filter(
+    (o) =>
+      o.group === desk.group &&
+      o.id !== desk.id &&
+      !taken.has(o.id) &&
+      !isDesk(o) &&
+      rideable(o) &&
+      levelIdOf(plan, o) === level,
+  );
+  return loose.length ? strictRiders(plan, desk, loose) : strict;
 }
 
 /** The same plan with the desk `id` set to `height` (clamped, to the millimetre) and everything riding it moved by the same distance: one change, so one undo step. Returns the plan itself when nothing changes. */

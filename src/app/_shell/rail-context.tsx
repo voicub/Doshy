@@ -2,6 +2,7 @@
 import {
   ArrowClockwiseIcon,
   CheckIcon,
+  SelectionPlusIcon,
   SlidersHorizontalIcon,
   XIcon,
   type Icon,
@@ -11,11 +12,12 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import { useFreeArea } from '@/features/plan-editor/application/use-free-area';
-import { touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
+import { severalIconOnly, touchHint } from '@/features/plan-editor/domain/edit-hints.utils';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import QuickToolbar from '@/features/plan-editor/presentation/edit/quick-toolbar';
 import LinkProgressChip from '@/features/devices/presentation/link-progress-chip';
 import NudgePad from '@/features/plan-editor/presentation/nudge-pad';
+import { setAdding, useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import './rail-context.css';
 
@@ -58,6 +60,7 @@ function CtxButton({
   primary,
   active,
   disabled,
+  iconOnly,
   onClick,
 }: {
   label: string;
@@ -65,6 +68,8 @@ function CtxButton({
   primary?: boolean;
   active?: boolean;
   disabled?: boolean;
+  /** Just the icon (the label stays as the accessible name): for a button that must not push its neighbours off a narrow strip. */
+  iconOnly?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -72,11 +77,13 @@ function CtxButton({
       type="button"
       className={`rc-btn${primary ? ' primary' : ''}`}
       aria-pressed={active}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
       disabled={disabled}
       onClick={onClick}
     >
       <Ico size={20} aria-hidden />
-      <span>{label}</span>
+      {!iconOnly && <span>{label}</span>}
     </button>
   );
 }
@@ -109,6 +116,21 @@ function PlaceActions({ kind }: { kind: string }) {
   );
 }
 
+/** "Select several" for a finger: while it is on, a tap on a piece adds it to the selection or takes it out; tap again (Done) to go back to one piece at a time. */
+function SeveralButton({ selected }: { selected: boolean }) {
+  const adding = useMultiSel((s) => s.adding);
+  return (
+    <CtxButton
+      label={adding ? 'Done' : 'Select several'}
+      icon={adding ? CheckIcon : SelectionPlusIcon}
+      primary={adding}
+      active={adding}
+      iconOnly={severalIconOnly(selected, adding)}
+      onClick={() => setAdding(!adding)}
+    />
+  );
+}
+
 /**
  * What the thing being done needs besides the rail, for a finger and for a screen with no hint line of its own: the one line of help, "Done" for a wall or a line that goes on
  * until told to stop, Cancel / Turn / Place while a piece waits to be put down, the quick buttons of the selected piece, the Link progress chip and, on compact layouts, the
@@ -131,6 +153,8 @@ export default function RailContext({
   const pass = useEditUi((s) => s.passThrough);
   const inspectorOpen = useEditUi((s) => s.inspectorOpen);
   const connect = useFlowUi((s) => s.on);
+  const adding = useMultiSel((s) => s.adding);
+  const several = useMultiSel((s) => s.ids.length > 1);
   const win = useWindowSize();
   const bar = useRef<HTMLDivElement>(null);
   useContextHeight(bar);
@@ -147,6 +171,8 @@ export default function RailContext({
     gesture: gesture?.mode ?? null,
     connect,
     passThrough: pass,
+    adding,
+    several,
   });
   const actions: ReactNode =
     view === 'plan' && DRAWING.has(tool) ? (
@@ -158,8 +184,11 @@ export default function RailContext({
       />
     ) : view === 'furniture' && placing ? (
       <PlaceActions kind={tool.slice(4)} />
-    ) : view === 'furniture' && quick ? (
-      <QuickToolbar docked />
+    ) : view === 'furniture' && tool === 'select' ? (
+      <>
+        <SeveralButton selected={quick} />
+        {quick && <QuickToolbar docked />}
+      </>
     ) : view === 'ha' ? (
       <LinkProgressChip onJump={onJump} />
     ) : null;

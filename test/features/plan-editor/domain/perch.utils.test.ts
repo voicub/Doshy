@@ -205,3 +205,19 @@ describe('offSurface', () => {
     expect(offSurface(plan, { ...riding, x: 2, y: 2.4 })).toBe(0);
   });
 });
+
+describe('a tilted piece', () => {
+  it('supports nothing once it has more than 2 degrees of pitch or roll, and still does at 2', () => {
+    const flat = makePlan({ items: [counter({ rx: 2 })] });
+    expect(perchElev(flat, L(flat), { x: 2.1, y: 2 })).toBeCloseTo(0.9);
+    for (const tilt of [{ rx: 2.5 }, { rz: -3 }]) {
+      const plan = makePlan({ items: [counter(tilt)] });
+      expect(perchElev(plan, L(plan), { x: 2.1, y: 2 })).toBeNull();
+    }
+  });
+
+  it('can itself perch on a flat support', () => {
+    const plan = makePlan({ items: [counter()] });
+    expect(perchElev(plan, L(plan), { x: 2.1, y: 2 }, 'a-tilted-hob')).toBeCloseTo(0.9);
+  });
+});

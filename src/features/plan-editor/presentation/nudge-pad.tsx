@@ -10,6 +10,7 @@ import {
 } from '@/features/plan-editor/application/nudge.utils';
 import { useAnnotateUi } from '@/features/plan-editor/application/annotate-ui.store';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
 import './nudge-pad.css';
 
 const HOLD_DELAY_MS = 400; // holding a button repeats after this
@@ -62,7 +63,8 @@ function useHoldToNudge() {
 /** Four arrows that move what is selected (a piece, a pillar, a room, a stairs opening) up, down, left or right on the screen. Nothing when nothing movable is selected. */
 export default function NudgePad() {
   const note = useAnnotateUi((s) => s.sel); // a note, arrow, dimension or zone picked with the Notes tool
-  const movable = useStore((s) => canNudge(s, note));
+  const multi = useMultiSel((s) => s.ids); // two or more pieces: the pad moves them together
+  const movable = useStore((s) => canNudge(s, note, multi));
   const { start, stop } = useHoldToNudge();
   if (!movable) return null;
   return (

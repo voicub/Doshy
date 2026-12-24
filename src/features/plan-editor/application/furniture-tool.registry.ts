@@ -11,6 +11,7 @@ import {
   MapTrifoldIcon,
   PaintBucketIcon,
   StackIcon,
+  SelectionPlusIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
@@ -25,6 +26,17 @@ import { canSeparate } from '@/features/plan-editor/domain/split-composite.utils
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { registerTool } from '@/features/tools/application/tool-registry.store';
+import {
+  deleteSelection,
+  duplicateSelection,
+  lockSelection,
+  turnSelection,
+} from '@/features/plan-editor/application/multi-actions.service';
+import {
+  selectedIds,
+  setAdding,
+  useMultiSel,
+} from '@/features/plan-editor/application/multi-select.store';
 
 const furniture = {
   group: 'edit',
@@ -79,6 +91,7 @@ registerTool({
   hint: 'Copy the selected piece',
   icon: CopyIcon,
   run: () => {
+    if (selectedIds().length > 1) return duplicateSelection();
     const item = selectedItem();
     if (item) duplicateItem(item);
   },
@@ -92,6 +105,7 @@ registerTool({
   icon: ArrowClockwiseIcon,
   hotkey: 'R',
   run: () => {
+    if (selectedIds().length > 1) return turnSelection(90);
     const item = selectedItem();
     if (item && !item.locked) turnItem(item.id, 90);
   },
@@ -104,6 +118,7 @@ registerTool({
   hint: 'Lock the selected piece in place, or unlock it',
   icon: LockSimpleIcon,
   run: () => {
+    if (selectedIds().length > 1) return lockSelection();
     const item = selectedItem();
     if (item) toggleLock(item.id);
   },
@@ -121,10 +136,20 @@ registerTool({
   icon: TrashIcon,
   hotkey: 'DEL',
   run: () => {
+    if (selectedIds().length > 1) return deleteSelection();
     const item = selectedItem();
     if (item) once(() => useStore.getState().remove('item', item.id));
   },
   useDisabled: useNoPiece,
+});
+registerTool({
+  ...furniture,
+  id: 'select-several',
+  label: 'Select several',
+  hint: 'Tap pieces to add or remove them (Shift-click does the same with a mouse), then group, move or delete them together',
+  icon: SelectionPlusIcon,
+  run: () => setAdding(!useMultiSel.getState().adding),
+  useActive: () => useMultiSel((s) => s.adding),
 });
 registerTool({
   ...furniture,

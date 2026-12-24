@@ -4,6 +4,9 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { kindLabel } from '@/features/catalog/domain/custom-catalog.utils';
 import '@/features/catalog/application/custom.store'; // registers the user's pieces in CATALOG before any item draws
 import { getInjection } from '@/core/di/container';
+import { materialKeys } from '@/features/models/domain/model-tint-apply.utils';
+import type { ItemTint } from '@/features/models/domain/model-tint.utils';
+import { useModelTint } from './use-model-tint';
 import '@/features/models/domain/models.module';
 import { instanceOf } from '@/features/models/domain/model-load.utils';
 import type { Template } from '@/features/models/domain/model-template.model';
@@ -17,7 +20,11 @@ import { useQuality } from '@/core/lib/quality.store';
  * one parsed model; geometries and textures are freed when the last copy goes), or nothing while it loads, so the stand-in box shows.
  * `missing` is a short notice when the piece or its model file is not on this device.
  */
-export function useModelNode(def: Def, kind: string): { node: ReactNode; missing: string | null } {
+export function useModelNode(
+  def: Def,
+  kind: string,
+  tint?: ItemTint,
+): { node: ReactNode; missing: string | null } {
   const id = def.model?.id;
   const [loaded, setLoaded] = useState<{ id: string; tpl: Template | null } | null>(null);
 
@@ -35,6 +42,8 @@ export function useModelNode(def: Def, kind: string): { node: ReactNode; missing
   const tpl = loaded && loaded.id === id ? loaded.tpl : null;
   const far = useQuality((s) => TIER_MODEL_BUDGET[s.tier].far); // a boolean, so tiers that agree do not rebuild the copy
   const copy = useMemo(() => (tpl ? instanceOf(tpl, far ? 'far' : 'near') : null), [tpl, far]); // a file with near and far groups keeps one level per copy
+  const keys = useMemo(() => (tpl ? materialKeys(tpl.root) : null), [tpl]);
+  useModelTint(copy, keys, tint); // the owner's colours: private material clones for this copy only, none when it has no tint
   const scale: [number, number, number] | null = tpl
     ? [
         def.w / Math.max(tpl.size.x, 1e-3),

@@ -1,0 +1,43 @@
+/* The "Several pieces" panel (multi-inspector.tsx). Tokens only; every button is a finger tall. */
+.multi-ins .multi-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.multi-ins .multi-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  min-width: 44px;
+}
+.multi-ins .multi-list ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  list-style: none;
+}
+.multi-ins .multi-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  min-height: 44px;
+  border-top: var(--hairline);
+}
+.multi-ins .multi-list li:first-child {
+  border-top: 0;
+}
+.multi-ins .multi-list small {
+  color: var(--text-dim);
+}
+.multi-ins .multi-only {
+  min-height: 44px;
+  min-width: 44px;
+}

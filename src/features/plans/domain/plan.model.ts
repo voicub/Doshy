@@ -12,6 +12,7 @@ import type { RoomSensors, ThermalSettings } from '@/features/thermal/domain/the
 import type { Infra } from '@/features/utilities-layers/domain/infra.model';
 import type { Twin } from '@/features/twin-sync/domain/twin-prefs.utils';
 import type { GearNotes, Mount, RackMeta, ServiceSpec } from '@/features/racks/domain/rack.model';
+import type { ItemTint } from '@/features/models/domain/model-tint.utils';
 /**
  * What a wall face is made of. `plaster` and `brick` are the original two; the rest are listed with their looks in src/features/polyhaven/domain/materials.utils.ts.
  * `glass` makes the whole wall a transparent pane with a thin frame.
@@ -181,16 +182,23 @@ export type Item = {
   x: number;
   y: number;
   rot: number; // degrees, clockwise in plan view
+  /** Pitch and roll in degrees, in [-180, 180): tipped forward / to the right about the base centre, after the yaw `rot`. Absent = 0 (upright, every plan saved before them). Which kinds can tilt and in which order: src/features/plans/domain/item-tilt.utils.ts. */
+  rx?: number;
+  rz?: number;
   w: number;
   d: number;
   h: number;
   color?: string; // finish override for the item's main material
+  /** Colours the owner picked for an imported 3D model (a Sketchfab or glTF piece): one for the whole model and one per material. Absent = the model's own colours (src/features/models/domain/model-tint.utils.ts). */
+  tint?: ItemTint;
   entity?: string;
   /** Per-piece options a catalog def exposes (stair width/turn, car colour, camera `fov` / `range`, vacuum position calibration `calX` / `calY` / `calScale` ...). Plain values only. */
   params?: Record<string, number | string | boolean>;
   elev?: number; // height of the item's base above the floor, e.g. a speaker on top of a fridge (default 0)
   /** Locked pieces cannot be picked, moved or turned with the pointer (or the keys); they stay in the lists and can still be selected there. Absent = free. */
   locked?: true;
+  /** Group id: the same string on every member of a group of two or more pieces on one level (src/features/plans/domain/item-groups.utils.ts). Selecting one member selects them all; a group with a height adjustable desk rides with it. Absent = not grouped; never on rack equipment. */
+  group?: string;
   /** Rack Manager (src/features/racks): the rack this piece of equipment is screwed into. Its position (x, y, rot, elev) is derived from the rack on every commit; never in the 2D editor or the floor lists. */
   mount?: Mount;
   /** Extra Home Assistant entities beside `entity` (power, temperature, CPU, ports, PoE, battery ...), up to 12; never in a guest link without live states. */

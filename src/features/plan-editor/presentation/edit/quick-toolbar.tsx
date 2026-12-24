@@ -18,6 +18,8 @@ import {
   turnItem,
 } from '@/features/plan-editor/application/item-ops.service';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
+import { useMultiSel } from '@/features/plan-editor/application/multi-select.store';
+import MultiQuickGroups from './multi-quick';
 import './quick.css';
 
 const EDGE = 8; // px kept clear at the canvas edge
@@ -55,6 +57,7 @@ export default function QuickToolbar({ docked = false }: { docked?: boolean }) {
   const gesture = useEditUi((s) => s.gesture);
   const chooser = useEditUi((s) => s.chooser);
   const ref = useRef<HTMLDivElement>(null);
+  const several = useMultiSel((s) => s.ids.length > 1);
   const shown = !!item && !gesture && !chooser && tool === 'select';
   useLayoutEffect(() => (docked ? undefined : place(ref.current, useEditUi.getState().selRect)));
   useEffect(
@@ -99,103 +102,109 @@ export default function QuickToolbar({ docked = false }: { docked?: boolean }) {
       hidden={!shown}
       onKeyDown={onKey}
     >
-      <div className="quick-grp" role="group" aria-label="Turn">
-        <button
-          type="button"
-          className="quick-btn"
-          disabled={locked}
-          title="Turn 15 degrees left"
-          aria-label="Turn 15 degrees anticlockwise"
-          onClick={() => turnItem(id, -15)}
-        >
-          -15°
-        </button>
-        <button
-          type="button"
-          className="quick-btn"
-          disabled={locked}
-          title="Turn 15 degrees right"
-          aria-label="Turn 15 degrees clockwise"
-          onClick={() => turnItem(id, 15)}
-        >
-          +15°
-        </button>
-        <button
-          type="button"
-          className="quick-btn"
-          disabled={locked}
-          title="Turn a quarter"
-          aria-label="Turn 90 degrees clockwise"
-          onClick={() => turnItem(id, 90)}
-        >
-          90°
-        </button>
-      </div>
-      <div className="quick-grp" role="group" aria-label="Height">
-        <button
-          type="button"
-          className="quick-btn"
-          disabled={locked}
-          title="Lower 5 cm (Shift: 1 cm)"
-          aria-label="Lower by 5 centimetres, hold Shift for 1"
-          onClick={(e) => liftItem(id, -1, e.shiftKey)}
-        >
-          <ArrowLineDownIcon size={16} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="quick-btn"
-          disabled={locked}
-          title="Raise 5 cm (Shift: 1 cm)"
-          aria-label="Raise by 5 centimetres, hold Shift for 1"
-          onClick={(e) => liftItem(id, 1, e.shiftKey)}
-        >
-          <ArrowLineUpIcon size={16} aria-hidden />
-        </button>
-      </div>
-      <div className="quick-grp" role="group" aria-label="Piece">
-        <button
-          type="button"
-          className="quick-btn"
-          title="Pick another piece here"
-          aria-label="Pick another piece at this spot"
-          onClick={() => pickBridge.cycleHere?.()}
-        >
-          <StackIcon size={16} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="quick-btn"
-          aria-pressed={locked}
-          title={locked ? 'Unlock' : 'Lock in place'}
-          aria-label={locked ? 'Unlock this piece' : 'Lock this piece in place'}
-          onClick={() => toggleLock(id)}
-        >
-          {locked ? (
-            <LockSimpleIcon size={16} aria-hidden />
-          ) : (
-            <LockSimpleOpenIcon size={16} aria-hidden />
-          )}
-        </button>
-        <button
-          type="button"
-          className="quick-btn"
-          title="Duplicate"
-          aria-label="Duplicate this piece"
-          onClick={() => duplicateItem(item)}
-        >
-          <CopyIcon size={16} aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="quick-btn danger"
-          title="Remove"
-          aria-label="Remove this piece"
-          onClick={() => useStore.getState().remove('item', id)}
-        >
-          <TrashIcon size={16} aria-hidden />
-        </button>
-      </div>
+      {several ? (
+        <MultiQuickGroups />
+      ) : (
+        <>
+          <div className="quick-grp" role="group" aria-label="Turn">
+            <button
+              type="button"
+              className="quick-btn"
+              disabled={locked}
+              title="Turn 15 degrees left"
+              aria-label="Turn 15 degrees anticlockwise"
+              onClick={() => turnItem(id, -15)}
+            >
+              -15°
+            </button>
+            <button
+              type="button"
+              className="quick-btn"
+              disabled={locked}
+              title="Turn 15 degrees right"
+              aria-label="Turn 15 degrees clockwise"
+              onClick={() => turnItem(id, 15)}
+            >
+              +15°
+            </button>
+            <button
+              type="button"
+              className="quick-btn"
+              disabled={locked}
+              title="Turn a quarter"
+              aria-label="Turn 90 degrees clockwise"
+              onClick={() => turnItem(id, 90)}
+            >
+              90°
+            </button>
+          </div>
+          <div className="quick-grp" role="group" aria-label="Height">
+            <button
+              type="button"
+              className="quick-btn"
+              disabled={locked}
+              title="Lower 5 cm (Shift: 1 cm)"
+              aria-label="Lower by 5 centimetres, hold Shift for 1"
+              onClick={(e) => liftItem(id, -1, e.shiftKey)}
+            >
+              <ArrowLineDownIcon size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="quick-btn"
+              disabled={locked}
+              title="Raise 5 cm (Shift: 1 cm)"
+              aria-label="Raise by 5 centimetres, hold Shift for 1"
+              onClick={(e) => liftItem(id, 1, e.shiftKey)}
+            >
+              <ArrowLineUpIcon size={16} aria-hidden />
+            </button>
+          </div>
+          <div className="quick-grp" role="group" aria-label="Piece">
+            <button
+              type="button"
+              className="quick-btn"
+              title="Pick another piece here"
+              aria-label="Pick another piece at this spot"
+              onClick={() => pickBridge.cycleHere?.()}
+            >
+              <StackIcon size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="quick-btn"
+              aria-pressed={locked}
+              title={locked ? 'Unlock' : 'Lock in place'}
+              aria-label={locked ? 'Unlock this piece' : 'Lock this piece in place'}
+              onClick={() => toggleLock(id)}
+            >
+              {locked ? (
+                <LockSimpleIcon size={16} aria-hidden />
+              ) : (
+                <LockSimpleOpenIcon size={16} aria-hidden />
+              )}
+            </button>
+            <button
+              type="button"
+              className="quick-btn"
+              title="Duplicate"
+              aria-label="Duplicate this piece"
+              onClick={() => duplicateItem(item)}
+            >
+              <CopyIcon size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="quick-btn danger"
+              title="Remove"
+              aria-label="Remove this piece"
+              onClick={() => useStore.getState().remove('item', id)}
+            >
+              <TrashIcon size={16} aria-hidden />
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
