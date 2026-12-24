@@ -520,3 +520,49 @@ test('a pack made by an import round trips again (re-sharing keeps pieces, drops
   assert.equal(pack?.pieces[0].pack, undefined);
   assert.equal(pack?.pieces[0].kind, 'my_stool_aaaa');
 });
+
+test('a curtain piece keeps its cloth through a pack', () => {
+  const curtain = cleanPiece({
+    kind: 'my_drape_cccc',
+    name: 'Drape',
+    w: 1.4,
+    d: 0.1,
+    h: 2.4,
+    wall: true,
+    model: { id: 'm_d', ext: 'glb', bytes: 12 },
+    cloth: { role: 'plain', gather: 'left', hangFromTop: true },
+    at: 7,
+  })!;
+  const made = buildPack({ name: 'Drapes' }, [curtain], [glb('m_d')], 1);
+  assert.ok(made.ok);
+  const read = parsePack(made.ok ? made.text : '');
+  assert.ok(read.ok);
+  if (!read.ok) return;
+  assert.deepEqual(read.warnings, []);
+  assert.deepEqual(read.pack.pieces[0].cloth, curtain.cloth);
+  assert.equal(read.pack.pieces[0].wall, true);
+});
+
+test('a model light keeps its light, emitter, glowing materials and wall mount through a pack', () => {
+  const sconce = cleanPiece({
+    kind: 'my_sconce_dddd',
+    name: 'Sconce',
+    w: 0.2,
+    d: 0.15,
+    h: 0.3,
+    wall: true,
+    model: { id: 'm_s', ext: 'glb', bytes: 12 },
+    light: { y: 0.2, color: '#ffd9a0', k: 0.8, x: 0.01, z: 0.05, role: 'wall', twinkle: 2 },
+    glow: ['Shade', 'Bulb'],
+    at: 7,
+  })!;
+  const made = buildPack({ name: 'Lamps' }, [sconce], [glb('m_s')], 1);
+  assert.ok(made.ok);
+  const read = parsePack(made.ok ? made.text : '');
+  assert.ok(read.ok);
+  if (!read.ok) return;
+  assert.deepEqual(read.warnings, []);
+  assert.deepEqual(read.pack.pieces[0].light, sconce.light);
+  assert.deepEqual(read.pack.pieces[0].glow, ['Shade', 'Bulb']);
+  assert.equal(read.pack.pieces[0].wall, true);
+});

@@ -4,6 +4,7 @@ import type { ModelFinder } from '@/features/models/application/use-model-finder
 import { QUICK_FILTERS } from '@/features/models/domain/home-model-filters.utils';
 import { formatCount, IMPORT_PRESETS } from '@/features/models/domain/model-budget.utils';
 import {
+  chipFilters,
   LICENSE_OPTIONS,
   TRIANGLE_OPTIONS,
 } from '@/features/models/domain/model-finder-query.utils';
@@ -76,7 +77,7 @@ export default function ModelFinderFilters({ finder }: { finder: ModelFinder }) 
             type="button"
             className="mf-chip"
             aria-pressed={filters.filter === f.id}
-            onClick={() => setFilters({ filter: filters.filter === f.id ? undefined : f.id })}
+            onClick={() => setFilters(chipFilters(filters.filter === f.id ? undefined : f.id))}
           >
             {f.label}
           </button>

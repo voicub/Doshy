@@ -5,7 +5,7 @@
 // `--owner-lab` adds a SYNTHETIC Proxmox and TrueNAS homelab (scripts/perf/fake-ha-owner-lab.mjs): two nodes, their guests with parents, TrueNAS apps; for the Rack Manager services.
 // `--homelab` adds a SYNTHETIC homelab in an area Homelab (scripts/perf/fake-ha-homelab.mjs): gateway, PoE switch, NAS, servers, UPS, PDU, a rack door contact; for the Rack Manager.
 // `--health` adds SYNTHETIC health data (scripts/perf/fake-ha-health.mjs): people, phones, Apple Health sensors and their history, for the Health panel and card.
-// Then start Doshy with HA_URL=http://127.0.0.1:3290 HA_TOKEN=fake-token. Controls (not authenticated): GET /__stats, POST /__reset, GET/POST /__mode.
+// Then start Doshy with HA_URL=http://127.0.0.1:3290 HA_TOKEN=fake-token. Controls (not authenticated): GET /__stats, POST /__reset, GET/POST /__mode, POST /__state {entity_id, state, attributes?} (set or create one entity: a window contact, a cover position, a fan).
 import http from 'node:http';
 import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
@@ -644,6 +644,27 @@ export async function startFakeHa(options = {}) {
     if (req.method === 'GET' && url.pathname === '/__mode') return reply(200, mode);
     if (req.method === 'POST' && url.pathname === '/__reset')
       return (resetStats(), reply(200, { ok: true }));
+    // POST /__state { entity_id, state, attributes? }: set (or create) one entity, as a device would report it: a window contact, a cover position, a fan.
+    if (req.method === 'POST' && url.pathname === '/__state') {
+      const body = await readBody(req);
+      const id = body && typeof body === 'object' ? body.entity_id : undefined;
+      if (typeof id !== 'string' || !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) || body.state === undefined)
+        return reply(400, { error: 'entity_id and state expected' });
+      const now = new Date().toISOString();
+      const st = home.states.get(id) ?? {
+        entity_id: id,
+        state: 'unknown',
+        attributes: {},
+        last_changed: now,
+        last_updated: now,
+        context: { id: 'fake', parent_id: null, user_id: null },
+      };
+      if (body.attributes && typeof body.attributes === 'object')
+        Object.assign(st.attributes, body.attributes);
+      home.states.set(id, st);
+      touch(st, String(body.state));
+      return reply(200, st);
+    }
     if (req.method === 'POST' && url.pathname === '/__mode') {
       const body = await readBody(req);
       if (!body || typeof body !== 'object') return reply(400, { error: 'JSON object expected' });

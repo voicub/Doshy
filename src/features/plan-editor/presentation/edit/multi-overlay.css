@@ -8,6 +8,7 @@
 }
 
 .multi-dialog {
+  pointer-events: auto; /* it sits inside .edit-overlay, which ignores the pointer, and a dialog inherits that */
   box-sizing: border-box;
   width: min(440px, calc(100vw - 24px));
   margin: auto;

@@ -23,6 +23,10 @@ import {
   type PieceSource,
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { optimiseSummary } from '@/features/catalog/domain/swap-piece-model.utils';
+import type { ClothSpec } from '@/features/models/domain/cloth.model';
+import ModelImportCloth from './model-import-cloth';
+import ModelImportLight from './model-import-light';
+import { useLightForm } from '@/features/catalog/application/use-light-form';
 import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
 import {
   creditLine as sketchfabLine,
@@ -194,15 +198,20 @@ function SketchfabNote({ s }: { s: Extract<ImportSource, { kind: 'sketchfab' }> 
 export default function ModelImport({
   piece,
   source,
+  makeLight,
   onClose,
 }: {
   piece?: CustomPiece;
   source?: ImportSource;
+  /** Open the editor with "This model is a light" already ticked (the My pieces card's "Make this a light"). */
+  makeLight?: boolean;
   onClose: (placeKind?: string) => void;
 }) {
   const m = useModelSource(piece);
   const { src, busy, err, big, name, dims, thumb } = m;
   const [lock, setLock] = useState(true);
+  const [cloth, setCloth] = useState<ClothSpec | null>(piece?.cloth ?? null);
+  const lf = useLightForm(piece, src?.tpl ?? null, makeLight);
   const { read, setName } = m;
   // a model from Poly Haven or Sketchfab goes through the same reading as a picked file; only the name is the source's own
   useEffect(() => {
@@ -216,7 +225,20 @@ export default function ModelImport({
     m.setErr(null);
     const store = useCustom.getState();
     if (piece) {
-      const next = cleanPiece({ ...piece, name, ...dims, ...(thumb ? { thumb } : {}) });
+      const next = cleanPiece({
+        ...piece,
+        name,
+        ...dims,
+        ...(thumb ? { thumb } : {}),
+        ...lf.fields(piece),
+        cloth: cloth ?? undefined,
+        wall:
+          cloth || lf.light?.role === 'wall'
+            ? true
+            : piece.cloth || piece.light?.role === 'wall'
+              ? undefined
+              : piece.wall,
+      });
       if (next) store.update(next);
       return onClose();
     }
@@ -248,6 +270,8 @@ export default function ModelImport({
         : source
           ? { source: source.source, tags: cleanText(name.toLowerCase(), MAX_PACK_TEXT) }
           : {}),
+      ...(lf.light ? { ...lf.fields(), ...(lf.light.role === 'wall' ? { wall: true } : {}) } : {}),
+      ...(cloth ? { wall: true, cloth } : {}),
       at: Date.now(),
     });
     if (!made) return m.setErr('Could not make a piece from this model.');
@@ -293,6 +317,24 @@ export default function ModelImport({
           </p>
         )}
         {(src || piece) && <ModelForm m={m} lock={lock} onLock={() => setLock((l) => !l)} />}
+        {(src || piece) && (
+          <ModelImportCloth
+            value={cloth}
+            onChange={(c) => {
+              setCloth(c);
+              if (c) lf.set(null, []); // a curtain is not a light
+            }}
+          />
+        )}
+        {(src || piece) && !cloth && (
+          <ModelImportLight
+            value={lf.light}
+            glow={lf.glow}
+            dims={dims}
+            materials={lf.materials}
+            onChange={lf.set}
+          />
+        )}
         {source?.kind === 'polyhaven' && src && (
           <p className="field-note">
             {creditLine(source.item)}. {PH_CREDIT}.

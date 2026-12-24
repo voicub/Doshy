@@ -3,7 +3,7 @@
   "firstLoadJsGzipBytes": 743624,
   "staticJsBytes": 10184563,
   "staticJsGzipBytes": 3376215,
-  "largestChunkBytes": 990810,
+  "largestChunkBytes": 995000,
   "cssBytes": 693850,
   "chunkCount": 229
 }

@@ -1,3 +1,4 @@
+import type { LightSpec } from './light-spec.model';
 import { BASE_DECOR } from './catalog-base-decor.utils';
 import { BASE_DINING } from './catalog-base-dining.utils';
 import { BASE_LIVING } from './catalog-base-living.utils';
@@ -31,6 +32,7 @@ import { STAIRS } from './catalog-stairs.utils';
 import { VEGETATION, vegPart } from './catalog-vegetation.utils';
 import { UTILITIES } from './catalog-utilities.utils';
 import { ITEMS } from './catalog-items.utils';
+import type { ClothSpec } from '@/features/models/domain/cloth.model';
 import type { GearSpec, RackSpec } from '@/features/racks/domain/rack.model';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import type { CritterSpec } from '@/features/ambient/domain/critters.utils';
@@ -108,12 +110,12 @@ export type Def = {
   d: number;
   h: number;
   parts: Part[];
-  light?: {
-    y: number;
-    color: string;
-    k?: number; /* intensity scale (default 1) for fixtures that share a spot, e.g. the three heads of one lamp */
-  };
+  light?: LightSpec;
+  /** A model piece that is a light: the keys of the model's materials that glow with the light's colour and brightness (src/features/models/domain/model-tint-apply.utils.ts `materialKeys`). */
+  glow?: string[];
   wall?: true; // mounted on a wall above the cut-away height: hidden when walls are lowered
+  /** A real-model curtain (src/features/models/domain/cloth.model.ts): it opens and closes like a catalog curtain, drawn by a cloth solver. */
+  cloth?: ClothSpec;
   family?: string; // modular system whose pieces snap together in the editor (e.g. "eket")
   solid?: true; // part of the building (column, plumbing riser, partition furniture): other items cannot overlap it
   pillar?: true; // a structural pillar (column, plumbing riser): edited in Plan mode like a wall, hidden from the furniture catalog and not selectable in Furniture mode. Implies `solid`

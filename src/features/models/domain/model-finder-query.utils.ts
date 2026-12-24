@@ -1,4 +1,4 @@
-import { DEFAULT_TRIANGLES } from './home-model-filters.utils';
+import { DEFAULT_TRIANGLES, quickFilter } from './home-model-filters.utils';
 import type { FinderQuery, HomeFilterId, LicenseChoice } from './model-finder.model';
 import type { SearchHit } from './model-library.model';
 
@@ -16,6 +16,14 @@ export const DEFAULT_FINDER_FILTERS: FinderFilters = {
   license: 'all',
   maxTriangles: DEFAULT_TRIANGLES,
   pbr: false,
+};
+
+/** The controls a chip sets: the chip, and the triangle cap that chip starts with (a curtain is dense cloth), else the cap stays as it is. */
+export const chipFilters = (
+  filter: HomeFilterId | undefined,
+): Pick<FinderFilters, 'filter'> & Partial<Pick<FinderFilters, 'maxTriangles'>> => {
+  const cap = filter && quickFilter(filter).maxTriangles;
+  return { filter, ...(cap ? { maxTriangles: cap } : {}) };
 };
 
 export const LICENSE_OPTIONS: readonly { id: LicenseChoice; label: string }[] = [

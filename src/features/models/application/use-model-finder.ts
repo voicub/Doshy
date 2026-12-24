@@ -14,6 +14,7 @@ import type {
   PickedModel,
 } from '@/features/models/domain/model-finder.model';
 import {
+  chipFilters,
   DEFAULT_FINDER_FILTERS,
   isSearchable,
   mergeHits,
@@ -76,7 +77,7 @@ export function useModelFinder({
   const [filters, setAll] = useState<FinderFilters>({
     ...DEFAULT_FINDER_FILTERS,
     q: initialQuery,
-    filter: initialFilter,
+    ...chipFilters(initialFilter),
   });
   const [typed, setTyped] = useState(initialQuery.trim()); // the words once the typing paused
   const [hits, setHits] = useState<SearchHit[]>([]);

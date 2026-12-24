@@ -1,5 +1,10 @@
 import type { Tier } from '@/core/lib/quality.store';
-import type { ImportReport, LicenseSlug, ModelAttribution, SearchPage } from './model-library.model';
+import type {
+  ImportReport,
+  LicenseSlug,
+  ModelAttribution,
+  SearchPage,
+} from './model-library.model';
 
 /**
  * Shared types of the furniture and architecture model finder (search by quick filter, import, budgets). Pure data: the pieces that
@@ -17,7 +22,8 @@ export type HomeFilterId =
   | 'kitchen'
   | 'lamps'
   | 'stairs'
-  | 'plants';
+  | 'plants'
+  | 'curtains';
 
 /** Which licences the finder shows: every usable one (CC0, CC BY, CC BY-SA), only CC0, or CC0 and CC BY (no share-alike). */
 export type LicenseChoice = 'all' | 'cc0' | 'cc0-by';
@@ -35,7 +41,11 @@ export type FinderQuery = {
 };
 
 /** A downloaded, validated and cleaned model straight from the server, before it is optimised. */
-export type FinderDownload = { buf: ArrayBuffer; attribution: ModelAttribution; report: ImportReport };
+export type FinderDownload = {
+  buf: ArrayBuffer;
+  attribution: ModelAttribution;
+  report: ImportReport;
+};
 
 /** The browser's view of the model library routes for the finder (the cars have their own: `ICarImportClient`). */
 export interface IModelFinderClient {

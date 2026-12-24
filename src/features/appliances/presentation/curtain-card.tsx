@@ -5,12 +5,14 @@ import {
   autoLine,
   blackoutDawnOn,
   curtainLayers,
-  curtainRig,
+  clothName,
+  curtainRigOf,
   LAYER_NAME,
   opennessWords,
   type AutoNote,
   type CurtainLayer,
 } from '@/features/appliances/domain/curtain.utils';
+import { clothOf } from '@/features/models/domain/cloth.model';
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
 import { useStore } from '@/features/plans/application/plans.store';
 import { hudScale, hudViewport } from '@/core/lib/display.store';
@@ -77,11 +79,23 @@ type LayerProps = {
   note?: AutoNote;
   error: string | null;
   setError: (e: string | null) => void;
+  /** A model curtain's own title (a plain drape is just "Curtain"); default is the layer's name. */
+  name?: string;
   children?: ReactNode;
 };
 
-function Layer({ layer, entity, st, itemId, note, error, setError, children }: LayerProps) {
-  const name = LAYER_NAME[layer];
+function Layer({
+  layer,
+  entity,
+  st,
+  itemId,
+  note,
+  error,
+  setError,
+  name: own,
+  children,
+}: LayerProps) {
+  const name = own ?? LAYER_NAME[layer];
   const cover = domainOf(entity) === 'cover';
   const bad = !st || st.state === 'unavailable' || st.state === 'unknown';
   const pos = st?.attributes.current_position;
@@ -165,7 +179,9 @@ export default function CurtainCard({
   const root = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Partial<Record<CurtainLayer, string | null>>>({});
   const layers = item ? curtainLayers(item) : undefined;
-  const rig = item ? curtainRig(CATALOG[item.kind]?.parts ?? []) : null;
+  const def = item && CATALOG[item.kind];
+  const rig = item && def ? curtainRigOf(def, item.kind, item.params) : null;
+  const model = item && def?.cloth ? clothOf(def.cloth, item.params) : null;
   const note = useCurtainAutomationStatus(!!rig?.blackout && !!layers?.blackout.entity)?.items[
     target.itemId
   ];
@@ -211,7 +227,6 @@ export default function CurtainCard({
           loading={ha.loading}
           label="Loading the curtain"
           lines={3}
-          error={ha.error}
           errorTitle="Could not load the curtain"
           onRetry={ha.retry}
           still="Your plan and other devices still work."
@@ -229,6 +244,7 @@ export default function CurtainCard({
                 itemId={item.id}
                 note={note}
                 error={errors[l] ?? null}
+                name={model ? clothName(model.role) : undefined}
                 setError={(e) => setErrors((x) => ({ ...x, [l]: e }))}
               >
                 {l === 'blackout' && domainOf(entity) === 'cover' && (

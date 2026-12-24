@@ -167,6 +167,18 @@ test('classify sorts the catalog into floor, mounted, ceiling and flat', () => {
   assert.equal(classify({ h: 2.6 }, 'of_ceiling_round'), 'ceiling'); // not every flush ceiling light carries the wall flag
 });
 
+test('a model light hangs from the ceiling by its role, not by its kind name', () => {
+  const model = (role: 'pendant' | 'spot' | 'floor' | 'wall' | 'strip') => ({
+    h: 0.4,
+    light: { role },
+  });
+  assert.equal(classify(model('pendant'), 'my_brass-lamp_ab12'), 'ceiling');
+  assert.equal(classify(model('spot'), 'my_brass-lamp_ab12'), 'ceiling');
+  assert.equal(classify(model('floor'), 'my_brass-lamp_ab12'), 'floor');
+  assert.equal(classify({ ...model('wall'), wall: true }, 'my_brass-lamp_ab12'), 'mounted');
+  assert.equal(classify(model('strip'), 'my_brass-lamp_ab12'), 'floor');
+});
+
 test('rotating an item that sits flush against a wall pushes it clear of the wall', () => {
   const flush = { x: 3, y: H + 0.25, w: 2, d: 0.5, rot: 0 };
   const turned = clearWalls({ ...flush, rot: 90 }, room, 'floor');

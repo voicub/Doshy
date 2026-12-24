@@ -1,0 +1,62 @@
+/* Light section of a model that is a light (LightModelFields): emitter numbers, presets, colour, glowing materials */
+.lm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.lm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sp-3);
+}
+.lm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.lm-presets .btn {
+  min-height: var(--hit);
+}
+.lm-colour {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: none;
+}
+.lm-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lm-chip {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+}
+.lm-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* touch and compact screens: the minus and plus buttons, the colour and the brightness slider are 44 px (the piece dialog's own rule only covers its box, not the inspector) */
+html:is(:not([data-vp='regular']), [data-coarse='1']) .lm .pb-bump {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .lm .pb-step {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .lm :is(.lm-colour, input[type='range']) {
+  min-height: 44px;
+}

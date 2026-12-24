@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseFinderQuery } from '@/features/models/domain/home-model-filters.utils';
 import {
+  chipFilters,
   DEFAULT_FINDER_FILTERS,
   finderSearchParams,
   isSearchable,
@@ -81,5 +82,26 @@ describe('mergeHits', () => {
     const b = makeHit({ uid: '2'.repeat(32) });
     const c = makeHit({ uid: '3'.repeat(32) });
     expect(mergeHits([a, b], [b, c]).map((h) => h.uid)).toEqual([a.uid, b.uid, c.uid]);
+  });
+});
+
+describe('chipFilters', () => {
+  it('sets the chip and, for a chip with its own cap, the triangle cap', () => {
+    expect(chipFilters('curtains')).toEqual({ filter: 'curtains', maxTriangles: 100_000 });
+    expect({ ...DEFAULT_FINDER_FILTERS, ...chipFilters('curtains') }.maxTriangles).toBe(100_000);
+  });
+
+  it('sets the lamps cap, and leaves the cap as it is for every other chip and for no chip', () => {
+    expect(chipFilters('lamps')).toEqual({ filter: 'lamps', maxTriangles: 20_000 });
+    expect(chipFilters('sofas')).toEqual({ filter: 'sofas' });
+    expect(chipFilters(undefined)).toEqual({ filter: undefined });
+    const kept = { ...DEFAULT_FINDER_FILTERS, maxTriangles: 5000, ...chipFilters('sofas') };
+    expect(kept.maxTriangles).toBe(5000);
+  });
+
+  it('a curtains search reaches the server with the cap and still passes its validation', () => {
+    const query = toFinderQuery({ ...DEFAULT_FINDER_FILTERS, ...chipFilters('curtains') });
+    expect(parseFinderQuery(finderSearchParams(query))).toEqual(query);
+    expect(query).toMatchObject({ filter: 'curtains', maxTriangles: 100_000 });
   });
 });

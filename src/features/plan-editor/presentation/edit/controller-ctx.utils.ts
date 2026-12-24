@@ -64,6 +64,8 @@ export type Active =
       also: readonly string[];
       /** The pressed piece was selected when the press began. */
       wasSelected: boolean;
+      /** What ranked under the pointer when the press began, best first. Selecting the piece can open the inspector, which shifts the picture before the button comes up, so a click decides from this list and not from a second look. */
+      cands: readonly Cand[];
     })
   | (Base & { mode: 'rotate'; center: Pt; startRot: number; startAngle: number })
   | (Base & { mode: 'elev'; center: Pt; normal: Pt; startElev: number; startY: number })

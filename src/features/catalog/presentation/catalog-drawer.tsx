@@ -46,7 +46,7 @@ const OFFERED = KINDS.filter((k) => !CATALOG[k].legacy && !CATALOG[k].pillar).le
 
 type Modal =
   | { t: 'build'; draft: Draft; editing?: CustomPiece }
-  | { t: 'model'; piece?: CustomPiece; source?: ImportSource }
+  | { t: 'model'; piece?: CustomPiece; source?: ImportSource; light?: true }
   | { t: 'ph' }
   | { t: 'sf' }
   | null;
@@ -170,6 +170,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           : `Remove "${p.name}"?`;
         if (confirm(text)) useCustom.getState().remove(p.kind);
       },
+      light: (p) => setModal({ t: 'model', piece: p, light: true }),
       focus: setRove,
     }),
     [setRove],
@@ -328,7 +329,12 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
         <PieceBuilder draft={modal.draft} editing={modal.editing} onClose={done} />
       )}
       {modal?.t === 'model' && (
-        <ModelImport piece={modal.piece} source={modal.source} onClose={done} />
+        <ModelImport
+          piece={modal.piece}
+          source={modal.source}
+          makeLight={modal.light}
+          onClose={done}
+        />
       )}
       {modal?.t === 'ph' && (
         <PolyHavenModelPick

@@ -144,3 +144,20 @@ describe('migratePlanState', () => {
     });
   });
 });
+
+describe('a plan with model curtains', () => {
+  it('loads with its curtain params untouched and the items as they were', () => {
+    const params = {
+      curtainRole: 'blackout',
+      curtainGather: 'left',
+      clothHang: 2.2,
+      blackoutEntity: 'cover.x',
+    };
+    const mine = makePlan({ items: [makeItem({ id: 'c', kind: 'my_drape_abcd', params })] });
+
+    const next = migrate({ plan: JSON.parse(JSON.stringify(mine)) }, STARTER_VERSION);
+
+    expect(next.plan.items[0].params).toEqual(params);
+    expect(migrate({ plan: mine }, STARTER_VERSION).plan.items[0]).toBe(mine.items[0]);
+  });
+});

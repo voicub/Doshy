@@ -84,6 +84,19 @@ export type Knobs = {
   nightSky: 0 | 1 | 2 | 3;
   /** The sky behind the Live view (src/features/sky/presentation/sky-backdrop.tsx, docs/live-sky.md): 0 a plain two-colour gradient that follows the sun and the weather (Eco), 1 also the horizon band, the sun and moon glows and a few dozen static stars (Light), 2 also drifting clouds (Balanced and up; their stars are the real night sky above). */
   skyBackdrop: 0 | 1 | 2;
+  /**
+   * Cloth physics of model curtains (src/features/models/domain/cloth-sim.utils.ts, docs/performance-runtime.md): at most `awake` curtains simulate at once (0 = none: the model keeps
+   * its gather but never sways), on a grid of `nx` (odd) by `ny` particles, `substeps` per fixed step, `iterations` constraint passes per substep, `hz` steps a second.
+   * The grid also carries the gather of a curtain that is not simulated, so Eco and Light still open and close the model.
+   */
+  cloth: {
+    awake: number;
+    nx: number;
+    ny: number;
+    substeps: number;
+    iterations: number;
+    hz: number;
+  };
 };
 
 export const TIERS: Record<Tier, Knobs> = {
@@ -118,6 +131,7 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 24,
     nightSky: 0,
     skyBackdrop: 0,
+    cloth: { awake: 0, nx: 9, ny: 17, substeps: 1, iterations: 2, hz: 30 },
   },
   low: {
     pixelRatio: 1.25,
@@ -150,6 +164,7 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 32,
     nightSky: 0,
     skyBackdrop: 1,
+    cloth: { awake: 0, nx: 9, ny: 17, substeps: 1, iterations: 2, hz: 30 },
   },
   medium: {
     pixelRatio: 1.5,
@@ -182,6 +197,7 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 48,
     nightSky: 1,
     skyBackdrop: 2,
+    cloth: { awake: 2, nx: 13, ny: 24, substeps: 2, iterations: 2, hz: 30 },
   },
   high: {
     pixelRatio: 1.75,
@@ -214,6 +230,7 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 64,
     nightSky: 2,
     skyBackdrop: 2,
+    cloth: { awake: 4, nx: 15, ny: 28, substeps: 2, iterations: 2, hz: 45 },
   },
   ultra: {
     pixelRatio: 2,
@@ -246,6 +263,7 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 80,
     nightSky: 3,
     skyBackdrop: 2,
+    cloth: { awake: 8, nx: 17, ny: 32, substeps: 3, iterations: 2, hz: 60 },
   },
 };
 

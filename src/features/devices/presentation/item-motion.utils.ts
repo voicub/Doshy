@@ -4,8 +4,7 @@ import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
 import {
   curtainLayers,
   curtainOpenness,
-  curtainRig,
-  isWindowCurtain,
+  curtainRigOf,
   type CurtainLayer,
   type CurtainRig,
 } from '@/features/appliances/domain/curtain.utils';
@@ -22,7 +21,7 @@ const swayable = (p: Part) => !p.r && !p.glow && p.s[2] <= 0.05 && p.s[1] >= 0.5
 
 /** What each part does when animated: spin (fans, drums) or, on curtains, sway from its top edge and, linked to a cover or sensor, draw open and closed (`drape`, moved by its own `layer`). */
 function partEffects(def: Def, kind: string, rig: CurtainRig | null): Fx[] {
-  const curtain = kind.includes('curtain');
+  const curtain = kind.includes('curtain') && !def.cloth; // a model curtain is one mesh: its stand-in box must not sway
   const drapes = new Map(
     [...(rig?.sheer?.drapes ?? []), ...(rig?.blackout?.drapes ?? [])].map((d) => [d.i, d]),
   );
@@ -44,7 +43,7 @@ function partEffects(def: Def, kind: string, rig: CurtainRig | null): Fx[] {
 }
 
 export function useItemMotion(item: Item, def: Def, st: HAState | undefined): ItemMotion {
-  const curtain = item.kind.includes('curtain');
+  const curtain = item.kind.includes('curtain') || !!def.cloth;
   const nearOpen = useStore(
     (s) =>
       curtain &&
@@ -54,8 +53,8 @@ export function useItemMotion(item: Item, def: Def, st: HAState | undefined): It
       }),
   );
   const rig = useMemo(
-    () => (isWindowCurtain(item.kind, def.cat) ? curtainRig(def.parts) : null),
-    [def, item.kind],
+    () => curtainRigOf(def, item.kind, item.params),
+    [def, item.kind, item.params],
   );
   const fx = useMemo(() => partEffects(def, item.kind, rig), [def, item.kind, rig]);
   const layers = curtainLayers(item);

@@ -203,7 +203,17 @@ export function beginAt(c: Ctx, e: PointerEvent): boolean {
   const also = mod && !wasSelected ? [] : followers(it.id); // a modified press on a piece that is not selected has not changed the selection yet
   lock(
     c,
-    { ...base, mode: 'move', id: it.id, off: grabOffset(p, it), lift, mod, also, wasSelected },
+    {
+      ...base,
+      mode: 'move',
+      id: it.id,
+      off: grabOffset(p, it),
+      lift,
+      mod,
+      also,
+      wasSelected,
+      cands,
+    },
     e,
   );
   return true;

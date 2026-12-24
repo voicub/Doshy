@@ -4,11 +4,12 @@ import type { Def } from '@/features/catalog/domain/catalog.utils';
 import { kindLabel } from '@/features/catalog/domain/custom-catalog.utils';
 import '@/features/catalog/application/custom.store'; // registers the user's pieces in CATALOG before any item draws
 import { getInjection } from '@/core/di/container';
-import { materialKeys } from '@/features/models/domain/model-tint-apply.utils';
+import { materialKeys, type GlowMaterial } from '@/features/models/domain/model-tint-apply.utils';
 import type { ItemTint } from '@/features/models/domain/model-tint.utils';
 import { useModelTint } from './use-model-tint';
 import '@/features/models/domain/models.module';
 import { instanceOf } from '@/features/models/domain/model-load.utils';
+import type { Object3D, Vector3 } from 'three';
 import type { Template } from '@/features/models/domain/model-template.model';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
@@ -24,7 +25,16 @@ export function useModelNode(
   def: Def,
   kind: string,
   tint?: ItemTint,
-): { node: ReactNode; missing: string | null } {
+  /** The piece lights the room (a lamp linked to a light): its meshes cast no shadow into its own point light. */
+  lamp = false,
+): {
+  node: ReactNode;
+  missing: string | null;
+  copy: Object3D | null;
+  size: Vector3 | null;
+  /** The copy's own glowing materials (a model light): the item's per frame glow writes the light's colour and level into them. */
+  glow: readonly GlowMaterial[];
+} {
   const id = def.model?.id;
   const [loaded, setLoaded] = useState<{ id: string; tpl: Template | null } | null>(null);
 
@@ -43,7 +53,7 @@ export function useModelNode(
   const far = useQuality((s) => TIER_MODEL_BUDGET[s.tier].far); // a boolean, so tiers that agree do not rebuild the copy
   const copy = useMemo(() => (tpl ? instanceOf(tpl, far ? 'far' : 'near') : null), [tpl, far]); // a file with near and far groups keeps one level per copy
   const keys = useMemo(() => (tpl ? materialKeys(tpl.root) : null), [tpl]);
-  useModelTint(copy, keys, tint); // the owner's colours: private material clones for this copy only, none when it has no tint
+  const glow = useModelTint(copy, keys, tint, def.glow, lamp); // the owner's colours: private material clones for this copy only, none when it has no tint; a model light's glowing materials (docs/models.md, Lights from models)
   const scale: [number, number, number] | null = tpl
     ? [
         def.w / Math.max(tpl.size.x, 1e-3),
@@ -64,5 +74,5 @@ export function useModelNode(
     : loaded && loaded.id === id && !loaded.tpl
       ? `Model file for ${def.label}\nnot found on this device`
       : null;
-  return { node, missing };
+  return { node, missing, copy, size: tpl?.size ?? null, glow };
 }

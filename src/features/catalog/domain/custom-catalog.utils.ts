@@ -3,6 +3,9 @@ import { isAssetId } from '@/features/polyhaven/domain/polyhaven.utils';
 import { isUid, SLUGS } from '@/features/models/domain/model-license.utils';
 import type { LicenseSlug } from '@/features/models/domain/model-library.model';
 import { isRecord } from '@/core/utils/guards.utils';
+import { cleanGlowKeys } from '@/features/models/domain/light-glow.utils';
+import { isLightRole } from './light-model-role.utils';
+import { cleanCloth, type ClothSpec } from '@/features/models/domain/cloth.model';
 import type { Item } from '@/features/plans/domain/plan.model';
 
 /**
@@ -32,9 +35,13 @@ export type CustomPiece = {
   /** Shapes of a built piece; a model piece keeps one stand-in box so lists and loading states have something to draw. */
   parts: Part[];
   model?: ModelRef;
+  /** A real-model curtain: its role, where it gathers and where it hangs from (src/features/models/domain/cloth.model.ts). Only a model piece has it. */
+  cloth?: ClothSpec;
   /** Small data: image of a model piece, shown in the catalog. */
   thumb?: string;
   light?: Def['light'];
+  /** A model that is a light: the materials that glow (keys of `materialKeys`, src/features/models/domain/light-glow.utils.ts). Needs a light with a role. */
+  glow?: string[];
   wall?: true;
   at: number;
   /** The furniture pack this piece came from (src/features/catalog/domain/piece-share.utils.ts); lets a pack be removed as a whole. Pieces made here have none. */
@@ -292,14 +299,26 @@ export function cleanPiece(raw: unknown): CustomPiece | null {
       o.thumb.length < 200_000
     )
       piece.thumb = o.thumb;
+    const cloth = cleanCloth(o.cloth);
+    if (cloth) piece.cloth = cloth;
   }
   const lt = isRecord(o.light) ? o.light : undefined;
-  if (lt && typeof lt.color === 'string' && HEX.test(lt.color))
+  if (lt && typeof lt.color === 'string' && HEX.test(lt.color)) {
+    const role = model && isLightRole(lt.role) ? lt.role : undefined; // only a model is a "model light"
     piece.light = {
       y: num(lt.y, 0, MAX_DIM, piece.h * 0.8),
       color: lt.color,
       ...(lt.k !== undefined ? { k: num(lt.k, 0, 5, 1) } : {}),
+      ...(model && typeof lt.x === 'number' ? { x: num(lt.x, -MAX_DIM, MAX_DIM, 0) } : {}),
+      ...(model && typeof lt.z === 'number' ? { z: num(lt.z, -MAX_DIM, MAX_DIM, 0) } : {}),
+      ...(role ? { role } : {}),
+      ...(role && typeof lt.twinkle === 'number' && lt.twinkle > 0
+        ? { twinkle: num(lt.twinkle, 0, 5, 1) }
+        : {}),
     };
+    const glow = model && role ? cleanGlowKeys(o.glow) : undefined;
+    if (glow) piece.glow = glow;
+  }
   if (o.wall === true) piece.wall = true;
   const pack = cleanPack(o.pack);
   if (pack) piece.pack = pack;
@@ -319,14 +338,16 @@ function defOf(piece: CustomPiece): Def {
   const def: Def = {
     label: piece.name,
     brand: 'Generic',
-    cat: 'Decor',
+    cat: piece.model && piece.light?.role ? 'Lighting & devices' : 'Decor', // a model made a light is listed with the lamps
     w: piece.w,
     d: piece.d,
     h: piece.h,
     parts: piece.parts,
     ...(piece.light ? { light: piece.light } : {}),
     ...(piece.wall ? { wall: true as const } : {}),
+    ...(piece.cloth ? { cloth: piece.cloth } : {}),
     ...(piece.model ? { model: { id: piece.model.id } } : {}),
+    ...(piece.model && piece.glow ? { glow: piece.glow } : {}),
     ...(piece.tags ? { tags: piece.tags } : {}),
   };
   defs.set(piece, def);

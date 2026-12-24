@@ -23,6 +23,7 @@ import InfraInspector from '@/features/utilities-layers/presentation/infra-inspe
 import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-style';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import SwapPieceModel from '@/features/catalog/presentation/swap-piece-model';
+import LightModelSection from '@/features/catalog/presentation/light-model-section';
 import { ColourField } from './material-fields';
 import RotateGroup from './rotate-group';
 import ModelColours from './model-colours';
@@ -296,6 +297,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
       {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
       <ModelColours item={it} />
+      <LightModelSection item={it} />
       <SwapPieceModel item={it} />
       {compact ? (
         <details className="adv">

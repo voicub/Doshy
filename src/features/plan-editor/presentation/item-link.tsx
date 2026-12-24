@@ -23,7 +23,7 @@ import PlugLink from './plug-link';
 import WashLine from './wash-line';
 import RoomItems from './room-items';
 import { VacuumPosition } from './security-options';
-import { isWindowCurtain } from '@/features/appliances/domain/curtain.utils';
+import { isCurtainItem } from '@/features/appliances/domain/curtain.utils';
 import CurtainOptions from './curtain-options';
 import { securityDomains } from '@/features/devices/domain/security-look.utils';
 import { isVacuumKind } from '@/features/ambient/domain/vacuum-grid.utils';
@@ -53,6 +53,7 @@ export function ItemLink({ id }: { id: string }) {
   const prefer = useMemo(() => (room ? roomAreaIds(plan, room, areas) : []), [plan, room, areas]);
   if (!it) return null;
   const def = CATALOG[it.kind];
+  const curtain = !!def && isCurtainItem(def, it.kind, it.params);
   const wash = washdataOf(states, it.entity); // linked to a WashData appliance: its own line, icon and no plug invitation
   return (
     <HudPanel
@@ -62,7 +63,7 @@ export function ItemLink({ id }: { id: string }) {
       className="inspector link-sheet"
     >
       <h3 className="hud-name">{def?.label ?? it.kind}</h3>
-      {!(def && isWindowCurtain(it.kind, def.cat)) && (
+      {!curtain && (
         <EntityPicker
           label={def?.cat === 'Sensors' ? 'Sensor' : 'Home Assistant entity'}
           value={it.entity}
@@ -97,7 +98,7 @@ export function ItemLink({ id }: { id: string }) {
         </small>
       )}
       {isVacuumKind(it.kind) && <VacuumPosition item={it} />}
-      {def && isWindowCurtain(it.kind, def.cat) && <CurtainOptions item={it} prefer={prefer} />}
+      {curtain && <CurtainOptions item={it} prefer={prefer} />}
       {it.entity && (
         <IconPicker
           item={it}
@@ -130,7 +131,7 @@ export function ItemLink({ id }: { id: string }) {
           }
         >
           <LinkBreakIcon size={14} /> Clear link
-          {def && isWindowCurtain(it.kind, def.cat) ? 's' : ''}
+          {curtain ? 's' : ''}
         </button>
       </More>
     </HudPanel>

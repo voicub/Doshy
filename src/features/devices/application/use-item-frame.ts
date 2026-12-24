@@ -120,7 +120,7 @@ function paintGlow(a: FrameArgs, f: ItemFrame, l: number, t: number): boolean {
     const m = f.glowMats.current[i];
     if (!m) continue;
     m.emissive.copy(work);
-    const tw = a.def.parts[i]?.twinkle; // fairy lights and candle flames shimmer, each bulb on its own phase (steady under reduced motion)
+    const tw = a.def.parts[i]?.twinkle ?? a.def.light?.twinkle; // fairy lights and candle flames shimmer, each bulb on its own phase (steady under reduced motion); a model light carries the shimmer of the lamp it replaced
     if (tw && !a.reduced) twinkling = true;
     m.emissiveIntensity = l * EMISSIVE_BOOST * (tw && !a.reduced ? twinkleLevel(t, i, tw) : 1);
   }

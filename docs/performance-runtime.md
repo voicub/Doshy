@@ -103,3 +103,22 @@ Idle scenario, 800x500, software GL, two alternating runs each, the owner's plan
 |---|---|---|---|---|
 | Eco, without / with | 1,353 / 1,363 | 133,200 / 132,100 | 6.4 / 6.6 | 2.0 / 1.4 |
 | Balanced, without / with | 3,069 / 3,298 (+7 %) | 463,200 / 479,500 (+3.5 %) | 15.1 / 16.2 | 2.25 / 1.95 |
+
+## Cloth physics of model curtains
+
+Curtains made from an imported model (docs/curtains.md, "Real model curtains") run a small position based solver on the processor: `knobs().cloth` gives the tier's grid, steps and how many curtains may be awake at once (Eco and Light 0, Balanced 2 at 13 by 24 with 2 substeps at 30 steps a second, Detailed 4, Ultra 8). A curtain simulates only while shown, on screen, within 12 m of the view and at least 80 px tall, and sleeps after a second of stillness (no steps, no frames asked for). The solver lives in a lazy chunk (`cloth-lazy.tsx`), typed arrays only, nothing allocated per frame; the position and normal buffers of each placed copy are private, so the template and other copies are untouched; the vertex binding is computed when the curtain first shows and not stored.
+
+Measured (the owner's build in a /tmp worktree, `next start`, Chrome 150 headless on an Apple M1 Max through ANGLE Metal, 1366x768, Balanced, a small synthetic room with four 6k vertex curtains, a window open and a fan on, JS time in animation frame callbacks and GL calls from `runtime-page-hooks.mjs`): 2.16 ms of JS per frame and 244 draw calls per frame with the cloth awake against 2.19 ms and 244 with reduced motion asked for (no measurable difference: the solver step of one 13 by 24 grid was 0.45 ms for 30 Hz in a Node micro measurement, about 0.2 ms a frame per awake curtain, and the vertex write of 6k vertices is of the same order). No draw call is added. Heap was 100 MB static and 115 MB while swaying after 20 s; the two minute heap run, a Raspberry Pi and a computer without a GPU were not measured.
+
+## Model lights against catalog lamps
+
+20 lamps in the same small starter room (20 `floor_lamp` against 20 copies of one imported floor lamp with a glowing shade, all linked to lit fake Home Assistant lights, the starter plan's own lights removed), production build, Chrome 150 headless on an Apple M1 Max through ANGLE Metal, 1366x768, 6 s window per tier. Draw calls and JS are totals per second over every `renderer.render` call (scene, shadow and post passes; the frame rate was not pinned), so compare the two columns of one row, not the rows.
+
+| tier | point lights (lit, shadow casting) catalog / model | draw calls per s catalog / model | JS ms per s catalog / model | geometries catalog / model | programs catalog / model |
+|---|---|---|---|---|---|
+| Eco | 0 (0, 0) / 0 (0, 0) | 4,715 / 4,715 | 32 / 36 | 186 / 187 | 18 / 19 |
+| Light | 4 (4, 0) / 4 (4, 0) | 10,041 / 10,041 | 67 / 63 | 193 / 194 | 23 / 24 |
+| Balanced | 20 (20, 9) / 20 (20, 9) | 130,932 / 112,113 | 445 / 467 | 273 / 268 | 65 / 69 |
+| Detailed | 20 (20, 9) / 20 (20, 9) | 138,120 / 111,648 | 497 / 468 | 276 / 269 | 73 / 77 |
+
+A model light takes its place in the same `lampRank` line: the real light counts and the 9 shadow casters of each tier are identical. Each model light adds one glow material clone per placed copy and no mesh; JS is within noise of the catalog lamps. Not measured: heap over time (the one-shot readings, 60 to 136 MB, moved with garbage collection more than with the scene), a Raspberry Pi, a real Home Assistant, 20 distinct models.

@@ -11,6 +11,9 @@ import { isCarKind } from '@/features/cars/domain/cars.utils';
 import type { ModelStats } from '@/features/models/domain/model-finder.model';
 import { formatBytes, formatCount } from '@/features/models/domain/model-budget.utils';
 import type { Item } from '@/features/plans/domain/plan.model';
+import { clothRoleOf, fitCurtain, flushCentre, isCurtainPiece } from './swap-curtain.utils';
+import { lightRoleOf } from './light-model-role.utils';
+import { lampPatch, planLamp } from './swap-light.utils';
 
 type Dims = { w: number; d: number; h: number };
 type Native = { x: number; y: number; z: number };
@@ -19,13 +22,18 @@ const MM = 1000;
 
 /**
  * Why a placed piece cannot be replaced by a model, or null when it can. A model is a plain standing object: pieces that do more (cars, wall
- * pieces, stairs, columns, sit-stand desks, animals, racks and what is screwed into them) keep their own look and behaviour.
+ * pieces, stairs, columns, sit-stand desks, animals, racks and what is screwed into them) keep their own look and behaviour. Two wall pieces may be
+ * replaced: a curtain (the model then opens, closes and sways like cloth) and a light (a sconce, a ceiling light, a string of lights: it stays a light).
  */
-export function swapProblem(item: Pick<Item, 'kind' | 'mount'>, def: Def): string | null {
+export function swapProblem(
+  item: Pick<Item, 'kind' | 'mount' | 'params'>,
+  def: Def,
+): string | null {
   if (def.car || isCarKind(item.kind))
     return 'Cars have their own exact models: open the car and press "Make this car look exact".';
+  const wall = def.wall && !isCurtainPiece(item, def) && !lightRoleOf(def, item.kind);
   const special =
-    def.wall || def.pillar || def.stair || def.lift || def.critter || def.rack || def.gear;
+    wall || def.pillar || def.stair || def.lift || def.critter || def.rack || def.gear;
   if (special || item.mount)
     return 'This piece does more than stand there, so it keeps its own look.';
   return null;
@@ -45,7 +53,10 @@ export function fitToFootprint(native: Native, box: Dims): Dims | null {
 
 export type SwapInput = {
   /** The placed piece being replaced: its own size is the box the model must fit in (the user may have resized it). */
-  item: Pick<Item, 'kind' | 'mount' | 'w' | 'd' | 'h'>;
+  item: Pick<
+    Item,
+    'kind' | 'mount' | 'w' | 'd' | 'h' | 'x' | 'y' | 'rot' | 'elev' | 'entity' | 'params'
+  >;
   def: Def;
   native: Native;
   model: NonNullable<CustomPiece['model']>;
@@ -54,16 +65,28 @@ export type SwapInput = {
   thumb?: string;
   kind?: string;
   now?: number;
+  /** The materials of the model that glow when the piece is a lamp (keys of `materialKeys`); the form picks them from the model's own names. */
+  glow?: string[];
 };
 
-/** The new piece and the change to the placed item: only the kind and the size change, so position, turn, level, entity, height and the rest stay. */
-export type Swap = { piece: CustomPiece; patch: Pick<Item, 'kind' | 'w' | 'd' | 'h'> };
+/**
+ * The new piece and the change to the placed item: only the kind and the size change, so position, turn, level, entity, height and the rest stay.
+ * A curtain also moves along its own front by half the change of depth, so its back face stays on the wall.
+ */
+export type Swap = {
+  piece: CustomPiece;
+  patch: Pick<Item, 'kind' | 'w' | 'd' | 'h'> & Partial<Pick<Item, 'x' | 'y' | 'elev' | 'params'>>;
+};
 
 /** Makes the custom piece for the picked model and the patch for the item (one undo step); `problem` is a sentence for the person. */
 export function planSwap(i: SwapInput): Swap | { problem: string } {
   const blocked = swapProblem(i.item, i.def);
   if (blocked) return { problem: blocked };
-  const fit = fitToFootprint(i.native, i.item);
+  const curtain = isCurtainPiece(i.item, i.def);
+  const lamp = curtain ? null : planLamp(i.item, i.def, i.native, i.glow);
+  const fit = curtain
+    ? fitCurtain(i.native, i.item)
+    : (lamp?.fit ?? fitToFootprint(i.native, i.item));
   if (!fit) return { problem: 'This model has no size, so it cannot replace the piece.' };
   const lit = i.def.light;
   const piece = cleanPiece({
@@ -74,12 +97,36 @@ export function planSwap(i: SwapInput): Swap | { problem: string } {
     ...(i.thumb ? { thumb: i.thumb } : {}),
     source: i.source,
     tags: cleanText(`${i.name} ${i.def.label}`, MAX_PACK_TEXT),
-    // a lamp keeps its light, at the same share of the height
-    ...(lit ? { light: { ...lit, y: Math.min(fit.h, (lit.y * fit.h) / i.def.h) } } : {}),
+    // a lamp keeps its light (a standing one at the same share of the height); other pieces with a light on the side keep it too
+    ...(lamp
+      ? { light: lamp.light, ...(lamp.glow ? { glow: lamp.glow } : {}) } // a lamp model is a light: role, emitter, colour and glowing materials
+      : lit
+        ? { light: { ...lit, y: Math.min(fit.h, (lit.y * fit.h) / i.def.h) } }
+        : {}),
+    ...(lamp?.wall ? { wall: true } : {}),
+    ...(curtain
+      ? {
+          wall: true,
+          cloth: { role: clothRoleOf(i.item, i.def), gather: 'auto', hangFromTop: true },
+        }
+      : {}),
     at: i.now ?? Date.now(),
   });
   if (!piece) return { problem: 'Could not make a piece from this model.' };
-  return { piece, patch: { kind: piece.kind, w: piece.w, d: piece.d, h: piece.h } };
+  const role = curtain ? piece.cloth?.role : undefined;
+  return {
+    piece,
+    patch: {
+      kind: piece.kind,
+      w: piece.w,
+      d: piece.d,
+      h: piece.h,
+      ...(curtain && piece.d !== i.item.d ? flushCentre(i.item, i.item.d, piece.d) : {}),
+      // the server's dawn rule cannot see custom pieces, so a sun-blocking curtain says so on the item
+      ...(role === 'blackout' ? { params: { ...i.item.params, curtainRole: 'blackout' } } : {}),
+      ...(lamp ? lampPatch(i.item, i.def, piece, lamp) : {}),
+    },
+  };
 }
 
 /** One line of the model budget meter per model of My pieces that the plan uses, with how many copies stand in the plan. */

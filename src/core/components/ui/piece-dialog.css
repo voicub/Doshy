@@ -277,6 +277,24 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.pi-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.pi-check input[type='checkbox'] {
+  flex: none;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
 .pi-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

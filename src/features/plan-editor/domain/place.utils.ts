@@ -9,6 +9,7 @@ import {
   type Placement,
   type Settled,
 } from './placement.utils';
+import { startElevation } from '@/features/catalog/domain/light-model-role.utils';
 import { perchElev } from './perch.utils';
 import type { Item, Plan, Pt, Wall } from '@/features/plans/domain/plan.model';
 
@@ -79,7 +80,8 @@ export function ghostAt(
   const blocked = Math.hypot(free.x - p.x, free.y - p.y) > 0.01;
   if (!def.family) {
     // a piece that perches (a hob, a pillow, a printer) lands on the top of whatever is under it; Alt keeps it on the floor
-    const elev = def.perch && snap ? perchElev(plan, levelId, settled) : null;
+    const elev =
+      (def.perch && snap ? perchElev(plan, levelId, settled) : null) ?? startElevation(def); // a model pendant or wall light does not start on the floor
     return { ...settled, blocked, ...(elev ? { elev } : {}) };
   }
   const elev = MODULE_MOUNT_H;

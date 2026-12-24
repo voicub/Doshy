@@ -2,6 +2,7 @@
 // a piece rides a desk when its centre is over the desk's footprint and its elevation is the desk's top (4 mm); what stands on a piece that rides rides too (a mug on a book on the desk).
 // A group that holds a desk rides with it (src/features/plans/domain/item-groups.utils.ts): every rideable member goes by the same distance, whatever its elevation.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { hangsFromCeiling } from '@/features/catalog/domain/light-model-role.utils';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
@@ -20,7 +21,12 @@ const RIDE_EPS = 0.004;
 export const rideable = (o: Item) => {
   const def = CATALOG[o.kind];
   return (
-    !!def && !isMounted(o) && !def.wall && !def.stair && !def.pillar && !/ceiling/.test(o.kind)
+    !!def &&
+    !isMounted(o) &&
+    !def.wall &&
+    !def.stair &&
+    !def.pillar &&
+    !hangsFromCeiling(o.kind, def)
   ); // rack equipment moves with its rack
 };
 

@@ -34,6 +34,9 @@ import {
   LampLight,
   useFloorPool,
 } from '@/features/devices/presentation/item-extras';
+import PendantCord from '@/features/devices/presentation/pendant-cord';
+import { useModelLight } from '@/features/devices/application/use-model-light';
+import { hangsFromCeiling, isModelLight } from '@/features/catalog/domain/light-model-role.utils';
 import { deviceDrive } from '@/features/devices/domain/item-drive.utils';
 import { useDeviceGesture } from '@/features/devices/presentation/item-gesture.utils';
 import { useItemMotion } from '@/features/devices/presentation/item-motion.utils';
@@ -51,6 +54,11 @@ import {
   useWallPieceGone,
 } from '@/features/scene3d/application/facing-state.store';
 import { useModelNode } from '@/features/scene3d/presentation/model-mesh';
+import { ClothDriver } from '@/features/models/presentation/cloth-lazy';
+import { clothOf, layerOfRole } from '@/features/models/domain/cloth.model';
+import { nudgeCloth } from '@/features/models/domain/cloth.runtime';
+import { useClothEnv } from '@/app/_shell/use-cloth-env';
+import type { ThreeEvent } from '@react-three/fiber';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { emitsLight, lampRank, pointShadowIds } from '@/features/scene3d/domain/point-shadow.utils';
 import SceneHtml from '@/features/scene3d/presentation/scene-html';
@@ -139,8 +147,10 @@ function ItemInner({
   const tint = useMemo(() => new Color(lv.sensor?.color ?? '#ffffff'), [lv.sensor?.color]);
   const motion = useItemMotion(item, def, st);
   const gesture = useDeviceGesture(item.entity);
-  const model = useModelNode(def, item.kind, item.tint);
+  const model = useModelNode(def, item.kind, item.tint, emits);
   const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
+  const cloth = clothOf(def.cloth, item.params); // a curtain made from a model: it opens, gathers and sways (docs/curtains.md)
+  const clothEnv = useClothEnv(item, !!cloth && !!model.copy);
   const frame = useItemFrame({
     item,
     def,
@@ -158,6 +168,7 @@ function ItemInner({
     targetLevel: notLamp ? 0 : emits ? info.level : drive.sec ? drive.sec.level : drive.level0,
     rgb: info.rgb,
   });
+  const emitter = useModelLight(item, def, model.glow, frame); // a model light: its glowing materials join the frame, its emitter sits where the owner put it
   const { drop, clips } = useFloorPool(item);
   const plateEditing = usePlateEdit((s) => (s.editing?.id === item.id ? s.editing.end : null)); // the plate the inspector is adjusting on this car, outlined
 
@@ -175,15 +186,24 @@ function ItemInner({
     toggle,
   });
   // Only an item that does something on a tap carries handlers: every handler makes the item a raycast target for each pointer move, and a lamp or a rug with no entity has nothing to answer.
-  const interactive = !!item.entity || motion.curtainCard;
+  const interactive = !!item.entity || motion.curtainCard || !!cloth;
+  const tapped = cloth
+    ? {
+        ...plain,
+        onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+          nudgeCloth(item.id, e.point); // a model curtain swings a little; the tap still does what it did
+          plain.onPointerDown?.(e);
+        },
+      }
+    : plain;
   const pointer = edit
     ? {}
     : def.rack
       ? rackPointerProps(item.id) // a tap opens the rack, then picks a piece in it (src/features/racks)
       : desk
-        ? deskPointer(item.id, plain)
+        ? deskPointer(item.id, tapped)
         : interactive
-          ? plain
+          ? tapped
           : {}; // a desk: hover or a tap opens its Sit and Stand tip
 
   // the one place a piece is posed: yaw, then pitch and roll about its base centre, lifted so no corner sinks (src/features/plans/domain/item-tilt.utils.ts); everything below follows it (parts, lights, shadows, picking, badges)
@@ -235,6 +255,22 @@ function ItemInner({
         )}
         {!model.node && item.kind === 'sn_barometer' && <Barometer state={st} edit={edit} />}
         {model.node}
+        {cloth && clothEnv && model.copy && model.size && (
+          <ClothDriver
+            id={item.id}
+            copy={model.copy}
+            native={model.size}
+            w={item.w}
+            h={item.h}
+            d={item.d}
+            elev={elev}
+            role={cloth.role}
+            gather={cloth.gather}
+            hang={cloth.hang}
+            goal={motion.goals[layerOfRole(cloth.role)]}
+            env={clothEnv}
+          />
+        )}
       </group>
       {def.rack && (
         <Suspense fallback={null}>
@@ -269,8 +305,12 @@ function ItemInner({
           litPoint={litPoint}
           castsPoint={castsPoint}
           lightY={lightY}
+          x={emitter.x}
+          z={emitter.z}
+          drop={emitter.drop}
         />
       )}
+      {isModelLight(def) && hangsFromCeiling(item.kind, def) && <PendantCord top={elev + item.h} />}
       {!edit && lv.sensor && <SensorFx item={item} def={def} elev={elev} info={lv.sensor} />}
       {!edit && lv.run && <RunFx item={item} elev={elev} run={lv.run} />}
       {!edit && lv.wash && <WashFx item={item} elev={elev} wash={lv.wash} />}

@@ -1,4 +1,5 @@
 import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
+import { hangsFromCeiling } from '@/features/catalog/domain/light-model-role.utils';
 import { FLAT_MAX_H } from './placement.utils';
 import { elevationOf, levelIdOf } from '@/features/plans/domain/levels.utils';
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
@@ -54,7 +55,14 @@ export function supportTop(plan: Plan, levelId: string, o: Item, exceptId?: stri
   if (o.id === exceptId || isMounted(o) || isTilted(o) || levelIdOf(plan, o) !== levelId)
     return null; // rack equipment is the rack's: nothing perches on it; a tilted piece has no flat top (item-tilt.utils.ts), so it carries nothing
   const def = CATALOG[o.kind];
-  if (!def || def.wall || def.stair || def.pillar || def.h <= FLAT_MAX_H || /ceiling/.test(o.kind))
+  if (
+    !def ||
+    def.wall ||
+    def.stair ||
+    def.pillar ||
+    def.h <= FLAT_MAX_H ||
+    hangsFromCeiling(o.kind, def)
+  )
     return null;
   const top = surfaceTop(def);
   if (top === null) return null;

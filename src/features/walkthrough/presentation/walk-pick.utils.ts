@@ -6,11 +6,7 @@ import { TOGGLEABLE, domainOf } from '@/features/devices/domain/ha-state.model';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { WalkAim } from '@/features/walkthrough/application/walk.store';
-import {
-  curtainLayers,
-  curtainRig,
-  isWindowCurtain,
-} from '@/features/appliances/domain/curtain.utils';
+import { curtainLayers, curtainRigOf } from '@/features/appliances/domain/curtain.utils';
 import { washdataOf } from '@/features/appliances/domain/washdata.utils';
 import { CURTAIN_EVENT, DEVICE_EVENT } from '@/features/devices/domain/service-actions.utils';
 
@@ -79,7 +75,7 @@ function usageOf(itemId: string): { use: Use; entity?: string } {
   if (!item || !def || onGuestPage()) return { use: 'none' };
   const layers = curtainLayers(item);
   const cover = (e?: string) => !!e && domainOf(e) === 'cover';
-  const rig = isWindowCurtain(item.kind, def.cat) ? curtainRig(def.parts) : null;
+  const rig = curtainRigOf(def, item.kind, item.params);
   if (rig && ((rig.sheer && cover(item.entity)) || (rig.blackout && cover(layers.blackout.entity))))
     return { use: 'curtain' };
   if (!item.entity) return { use: 'none' };

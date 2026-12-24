@@ -8,6 +8,7 @@ import { apply, beginAt, CLICK_PX, finish } from './controller-gesture.utils';
 import {
   armLong,
   cancelLong,
+  clickPressed,
   clickSelect,
   enterGroup,
   cycleHere,
@@ -21,7 +22,6 @@ import { useFlowUi } from '@/features/plan-editor/application/flow-ui.store';
 import { KIND_MIME } from '@/features/plan-editor/domain/edit-drag.constants';
 import { pickBridge } from '@/features/plan-editor/domain/pick-bridge.utils';
 import { isCoarse } from '@/features/plan-editor/domain/pointer-kind.utils';
-import { toggleInSelection } from '@/features/plan-editor/application/multi-select.store';
 import { addsToSelection, beginMarquee, endMarquee, moveMarquee } from './controller-marquee.utils';
 
 const typing = (t: EventTarget | null) =>
@@ -99,10 +99,7 @@ function onUp(c: Ctx, e: PointerEvent) {
     if (c.pending) apply(c, c.pending);
     const click = a.mode === 'move' && !a.started && !a.changed && e.button === 0 && e.isPrimary; // pressed an item and let go without dragging
     finish(c, false);
-    if (click) {
-      if (a.mode === 'move' && a.mod) toggleInSelection(a.id);
-      else clickSelect(c, e, c.downAlt, c.sticky);
-    }
+    if (click && a.mode === 'move') clickPressed(c, a, e);
     return;
   }
   if (c.marquee && endMarquee(c, e)) {

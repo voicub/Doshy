@@ -55,19 +55,50 @@ export function listMaterials(root: Object3D): MaterialInfo[] {
   );
 }
 
-/** What recolours one placed copy: swaps its meshes to private clones of the materials it paints, and gives them back when told. */
+/** A material a light can make glow: it has an emissive colour and strength (standard and physical materials, what glTF files load as). */
+export type GlowMaterial = Material & {
+  emissive: Color;
+  emissiveIntensity: number;
+  emissiveMap?: Texture | null;
+};
+const glowing = (m: Material): m is GlowMaterial => 'emissive' in m && m.emissive instanceof Color;
+
+const BLACK = new Color(0, 0, 0);
+
+/** One material a light could make glow: its key, its own base colour (`#rrggbb`) and whether the file already marks it emissive (a lit bulb, an LED strip). */
+export type GlowCandidate = { key: string; hex: string; emissive: boolean };
+
+export function listGlowCandidates(root: Object3D): GlowCandidate[] {
+  return [...materialKeys(root)].flatMap(([m, key]) =>
+    glowing(m)
+      ? [
+          {
+            key,
+            hex: paintable(m) ? `#${m.color.getHexString()}` : '#808080',
+            emissive: m.emissiveIntensity > 0 && (!m.emissive.equals(BLACK) || !!m.emissiveMap),
+          },
+        ]
+      : [],
+  );
+}
+
+/** What recolours one placed copy: swaps its meshes to private clones of the materials it paints (or makes glow), and gives them back when told. */
 export type Tinter = {
   /** Paint the copy with `tint` (a material without a colour goes back to the shared one). Cheap: only colours change once the clones exist. */
   set(tint: ItemTint | undefined): void;
   /** Give every mesh its shared material back and free the clones (their pictures stay: those belong to the model). */
   dispose(): void;
+  /** The copy's own clones of the materials named in `glow`: the lamp's colour and level are written into them every frame (src/features/devices/application/use-item-frame.ts). */
+  glow: readonly GlowMaterial[];
 };
 
 type Slot = {
   key: string;
-  base: Paintable;
+  base: Material;
   users: { mesh: Mesh; at: number }[];
-  clone?: Paintable;
+  clone?: Material;
+  /** A glowing material: its clone is made at once and kept until the copy goes. */
+  lit: boolean;
 };
 
 const assign = (users: Slot['users'], m: Material) => {
@@ -81,43 +112,61 @@ const assign = (users: Slot['users'], m: Material) => {
  * Per-copy recolouring without extra draw calls or pictures: copies of one model share their materials, so the copy that is painted gets its own
  * clone of each painted material (a clone shares the pictures and the shader program, so nothing is uploaded or compiled again) and the
  * unpainted copies keep using the shared ones. Meshes and draw calls are the same as before. `keys` is `materialKeys` of the model's template.
+ * A model light also gets its own clone of each material named in `glow`, made once, for the light to drive.
  */
-export function createTinter(copy: Object3D, keys: Map<Material, string>): Tinter {
+export function createTinter(
+  copy: Object3D,
+  keys: Map<Material, string>,
+  glow: readonly string[] = [],
+): Tinter {
   const slots = new Map<Material, Slot>();
   copy.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     materialsOf(o).forEach((m, at) => {
       const key = keys.get(m);
-      if (key === undefined || !paintable(m)) return;
-      const slot = slots.get(m) ?? { key, base: m, users: [] };
+      const lit = key !== undefined && glow.includes(key) && glowing(m);
+      if (key === undefined || (!lit && !paintable(m))) return;
+      const slot = slots.get(m) ?? { key, base: m, users: [], lit };
       slot.users.push({ mesh: o, at });
       slots.set(m, slot);
     });
   });
 
-  const release = (s: Slot) => {
+  const own = (s: Slot): Material => {
+    if (!s.clone) {
+      s.clone = s.base.clone();
+      assign(s.users, s.clone);
+    }
+    return s.clone;
+  };
+  const free = (s: Slot) => {
     if (!s.clone) return;
     assign(s.users, s.base);
     s.clone.dispose();
     s.clone = undefined;
   };
+  const release = (s: Slot) => {
+    if (!s.lit) return free(s);
+    if (s.clone && paintable(s.clone) && paintable(s.base)) s.clone.color.copy(s.base.color); // a glowing clone stays, in its own colour again
+  };
+  const glowMats: GlowMaterial[] = []; // filled by the first `set` (a clone made while rendering could be undone by the cleanup of the tinter it replaces)
   return {
+    glow: glowMats,
     set(tint) {
       for (const s of slots.values()) {
-        const hex = tintFor(tint, s.key);
+        if (s.lit && !s.clone) glowMats.push(own(s) as GlowMaterial);
+        const hex = paintable(s.base) ? tintFor(tint, s.key) : undefined;
         if (!hex) {
           release(s);
           continue;
         }
-        if (!s.clone) {
-          s.clone = s.base.clone() as Paintable;
-          assign(s.users, s.clone);
-        }
-        s.clone.color.copy(tintedColour(s.base.color, !!s.base.map, hex));
+        const clone = own(s);
+        if (paintable(clone) && paintable(s.base))
+          clone.color.copy(tintedColour(s.base.color, !!s.base.map, hex));
       }
     },
     dispose() {
-      for (const s of slots.values()) release(s);
+      for (const s of slots.values()) free(s);
     },
   };
 }

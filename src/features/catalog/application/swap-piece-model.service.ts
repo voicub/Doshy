@@ -1,6 +1,7 @@
 import { cleanName, cleanPiece } from '@/features/catalog/domain/custom-catalog.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { planSwap, swapProblem } from '@/features/catalog/domain/swap-piece-model.utils';
+import { lightRoleOf } from '@/features/catalog/domain/light-model-role.utils';
 import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import {
@@ -11,6 +12,8 @@ import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
 import type { PickedModel } from '@/features/models/domain/model-finder.model';
 import { disposeTemplate, parseModel } from '@/features/models/domain/model-load.utils';
+import { defaultGlowKeys } from '@/features/models/domain/light-glow.utils';
+import { listGlowCandidates } from '@/features/models/domain/model-tint-apply.utils';
 import type { IModelStore } from '@/features/models/domain/model-store.service.interface';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
@@ -45,6 +48,9 @@ export async function swapToModel(itemId: string, picked: PickedModel): Promise<
     model: { id, ext: 'glb', bytes: picked.glb.byteLength },
     name: cleanName(picked.attribution.name, 'Sketchfab model'),
     source: sketchfabSourceOf(picked.attribution),
+    glow: lightRoleOf(def, item.kind)
+      ? defaultGlowKeys(listGlowCandidates(tpl.root)) // a lamp: the shade and bulb materials glow from the start
+      : undefined,
   });
   if ('problem' in swap) {
     disposeTemplate(tpl);

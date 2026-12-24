@@ -30,7 +30,7 @@ const hit = (over: Partial<SearchHit> = {}): SearchHit => ({
 });
 
 describe('quick filters', () => {
-  it('has the ten filters, each with a valid id and words', () => {
+  it('has the eleven filters, each with a valid id and words', () => {
     expect(QUICK_FILTERS.map((f) => f.id)).toEqual([
       'doors',
       'windows',
@@ -42,7 +42,25 @@ describe('quick filters', () => {
       'lamps',
       'stairs',
       'plants',
+      'curtains',
     ]);
+  });
+
+  it('only the curtains and the lamps chips carry their own triangle cap', () => {
+    const curtains = QUICK_FILTERS.find((f) => f.id === 'curtains');
+    expect(curtains).toMatchObject({
+      label: 'Curtains and drapes',
+      category: 'furniture-home',
+      terms: 'curtain',
+      maxTriangles: 100_000,
+    });
+    expect(QUICK_FILTERS.find((f) => f.id === 'lamps')).toMatchObject({
+      label: 'Lamps and lights',
+      category: 'furniture-home',
+      terms: 'lamp light',
+      maxTriangles: 20_000,
+    });
+    expect(QUICK_FILTERS.filter((f) => f.maxTriangles !== undefined)).toHaveLength(2);
     expect(QUICK_FILTERS.every((f) => f.terms.length >= 2 && isHomeFilterId(f.id))).toBe(true);
     expect(isHomeFilterId('cars')).toBe(false);
   });
@@ -58,6 +76,11 @@ describe('quick filters', () => {
     expect(filterForPiece('Bar stool')).toBe('chairs');
     expect(filterForPiece('Fridge')).toBe('kitchen');
     expect(filterForPiece('Olive tree')).toBe('plants');
+    expect(filterForPiece('Grey blackout curtain with sheer', 'Decor')).toBe('curtains');
+    expect(filterForPiece('Roller blinds')).toBe('curtains');
+    expect(filterForPiece('Lamp shade')).toBe('lamps');
+    expect(filterForPiece('Silk drapes')).toBe('curtains');
+    expect(filterForPiece('Window seat')).toBe('windows');
     expect(filterForPiece('Rug', 'decor')).toBeNull();
     expect(filterForPiece('Thing', 'windows')).toBe('windows');
   });

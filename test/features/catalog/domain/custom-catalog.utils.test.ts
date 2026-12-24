@@ -321,3 +321,94 @@ test('a plan file with a credits note loads like one without', () => {
   assert.deepEqual(parseBundle(JSON.parse(JSON.stringify(wire))), { pieces: [p], models: [] });
   assert.deepEqual(parseBundle({ pieces: [p], models: [] }), { pieces: [p], models: [] });
 });
+
+test('a model piece keeps its cloth spec, repaired; a built piece never has one', () => {
+  const raw = {
+    kind: 'my_drape_abcd',
+    name: 'Drape',
+    w: 1.4,
+    d: 0.1,
+    h: 2.4,
+    model: { id: 'm_d', ext: 'glb', bytes: 1 },
+    wall: true,
+  };
+  const spec = { role: 'blackout', gather: 'both', hangFromTop: false } as const;
+  assert.deepEqual(cleanPiece({ ...raw, cloth: spec })!.cloth, spec);
+  assert.deepEqual(cleanPiece({ ...raw, cloth: { role: 'velvet', gather: 'up' } })!.cloth, {
+    role: 'sheer',
+    gather: 'auto',
+    hangFromTop: true,
+  });
+  assert.equal(cleanPiece({ ...raw, cloth: 'junk' })!.cloth, undefined);
+  assert.equal(cleanPiece(raw)!.cloth, undefined);
+  const builtPiece = cleanPiece({
+    kind: 'my_a_b',
+    name: 'x',
+    parts: [box(0, 0, 0, 1, 1, 1)],
+    cloth: spec,
+  })!;
+  assert.equal(builtPiece.cloth, undefined);
+  // survives a stored round trip and a bundle, and reaches the catalog definition
+  const kept = cleanPiece({ ...raw, cloth: spec })!;
+  assert.deepEqual(cleanPiece(JSON.parse(JSON.stringify(kept))), kept);
+  assert.deepEqual(parseBundle({ pieces: [kept] }).pieces[0].cloth, spec);
+  assert.deepEqual(cleanCustomState({ pieces: [kept] }).pieces[0].cloth, spec);
+  const cat: Record<string, Def> = {};
+  syncCatalog(cat, [kept], []);
+  assert.deepEqual(cat[kept.kind].cloth, spec);
+  assert.equal(cat[kept.kind].wall, true);
+});
+
+test('a model light keeps its role, emitter, shimmer and glowing materials, repaired; a built piece and a plain model never have them', () => {
+  const raw = {
+    kind: 'my_lamp_ab12',
+    name: 'Lamp',
+    w: 0.3,
+    d: 0.3,
+    h: 0.6,
+    model: { id: 'm_l', ext: 'glb', bytes: 10 },
+    at: 1,
+  };
+  const light = { y: 0.5, color: '#ffd9a0', k: 0.8, x: 0.05, z: -0.02, role: 'floor', twinkle: 1 };
+  const kept = cleanPiece({ ...raw, light, glow: ['Shade', 'Shade', 'Bulb'] })!;
+  assert.deepEqual(kept.light, light);
+  assert.deepEqual(kept.glow, ['Shade', 'Bulb']);
+  // survives a stored round trip, a bundle and a stored list, and reaches the catalog definition
+  assert.deepEqual(cleanPiece(JSON.parse(JSON.stringify(kept))), kept);
+  assert.deepEqual(parseBundle({ pieces: [kept] }).pieces[0].light, light);
+  assert.deepEqual(cleanCustomState({ pieces: [kept] }).pieces[0].glow, ['Shade', 'Bulb']);
+  const cat: Record<string, Def> = {};
+  syncCatalog(cat, [kept], []);
+  assert.deepEqual(cat[kept.kind].light, light);
+  assert.deepEqual(cat[kept.kind].glow, ['Shade', 'Bulb']);
+  assert.equal(cat[kept.kind].cat, 'Lighting & devices');
+  // bad values are repaired or dropped
+  const bad = cleanPiece({
+    ...raw,
+    light: { y: 'x', color: '#ffd9a0', role: 'desk', x: 'left', z: 1e9, twinkle: -3 },
+    glow: ['', 7, '__proto__', 'ok'],
+  })!;
+  assert.equal(bad.light?.role, undefined);
+  assert.equal(bad.light?.x, undefined);
+  assert.equal(bad.light?.z, 30);
+  assert.equal(bad.light?.twinkle, undefined); // no role: no shimmer or glow either
+  assert.equal(bad.glow, undefined);
+  assert.equal(
+    cleanPiece({ ...raw, light: { ...light, color: 'red' }, glow: ['Shade'] })!.light,
+    undefined,
+  );
+  // an old piece with only a catalog-style light loads as before
+  const old = cleanPiece({ ...raw, light: { y: 0.4, color: '#fff1d0', k: 0.5 } })!;
+  assert.deepEqual(old.light, { y: 0.4, color: '#fff1d0', k: 0.5 });
+  assert.equal(old.glow, undefined);
+  assert.equal(cat[kept.kind].wall, undefined);
+  const builtLamp = cleanPiece({
+    kind: 'my_b_ab12',
+    name: 'x',
+    parts: [box(0, 0, 0, 1, 1, 1)],
+    light: { y: 0.5, color: '#ffffff', role: 'pendant', x: 0.2, twinkle: 1 },
+    glow: ['Shade'],
+  })!;
+  assert.deepEqual(builtLamp.light, { y: 0.5, color: '#ffffff' });
+  assert.equal(builtLamp.glow, undefined);
+});

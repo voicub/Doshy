@@ -56,3 +56,19 @@ test('HOUSEY_AUTOMATION=off in any case or with spaces switches the rule off; an
   assert.equal(automationOff({ HOUSEY_AUTOMATION: 'on' }), false);
   assert.equal(automationOff({}), false);
 });
+
+test('a real-model curtain is driven only when its item says it is a sun-blocking one', () => {
+  const model = (id: string, params: Record<string, unknown>, over: Record<string, unknown> = {}) =>
+    curtainItem(id, { kind: 'my_drape_abcd', ...over, params });
+  const plan = planWith([
+    model('heavy', { curtainRole: 'blackout', blackoutEntity: 'cover.heavy' }),
+    model('nolink', { curtainRole: 'blackout' }),
+    model('sheer', { curtainRole: 'sheer', blackoutEntity: 'cover.left_over' }),
+    model('unset', { blackoutEntity: 'cover.left_over' }),
+    model('off', { curtainRole: 'blackout', blackoutEntity: 'cover.o', blackoutDawn: false }),
+    model('plain', { curtainRole: 'plain', blackoutEntity: 'cover.p' }),
+  ]);
+  assert.deepEqual(curtainsOf(plan), [
+    { id: 'heavy', entity: 'cover.heavy', rule: { dawn: true, openAt: undefined } },
+  ]);
+});

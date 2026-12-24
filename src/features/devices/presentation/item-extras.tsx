@@ -106,10 +106,23 @@ type LampProps = {
   litPoint: boolean;
   castsPoint: boolean;
   lightY: number;
+  /** Where the emitter sits sideways (m from the item's centre) and how far under `lightY` (a model light's emitter is exactly where the owner put it). */
+  x?: number;
+  z?: number;
+  drop?: number;
 };
 
 /** A light fixture's point light (the first few lamps only) and its soft pool on the floor, one per open space it reaches. */
-export function LampLight({ frame, clips, litPoint, castsPoint, lightY }: LampProps) {
+export function LampLight({
+  frame,
+  clips,
+  litPoint,
+  castsPoint,
+  lightY,
+  x = 0,
+  z = 0,
+  drop = 0.15,
+}: LampProps) {
   const ceiling = lightY > 1.8;
   const poolSize = ceiling ? 5.2 : 3.4;
   return (
@@ -117,7 +130,7 @@ export function LampLight({ frame, clips, litPoint, castsPoint, lightY }: LampPr
       {litPoint && (
         <pointLight
           ref={frame.lightRef}
-          position={[0, lightY - 0.15, 0]}
+          position={[x, lightY - drop, z]}
           intensity={0}
           distance={castsPoint ? (ceiling ? 9 : 6) : 3} // without a shadow map the light would pass through walls, so keep it short
           decay={1.6}
@@ -131,7 +144,7 @@ export function LampLight({ frame, clips, litPoint, castsPoint, lightY }: LampPr
         />
       )}
       {clips.map((planes, i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.075, 0]} renderOrder={2}>
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.075, z]} renderOrder={2}>
           <planeGeometry args={[poolSize, poolSize]} />
           <meshBasicMaterial
             ref={(m) => void (frame.poolMats.current[i] = m)}

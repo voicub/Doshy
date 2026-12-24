@@ -8,6 +8,8 @@ export type QuickFilter = {
   label: string;
   category: 'architecture' | 'furniture-home' | 'nature-plants';
   terms: string;
+  /** The triangle cap the finder starts with when this chip is chosen (cloth is dense): absent = leave the cap as it is. */
+  maxTriangles?: number;
 };
 
 export const QUICK_FILTERS: readonly QuickFilter[] = [
@@ -18,9 +20,22 @@ export const QUICK_FILTERS: readonly QuickFilter[] = [
   { id: 'tables', label: 'Tables', category: 'furniture-home', terms: 'table' },
   { id: 'chairs', label: 'Chairs', category: 'furniture-home', terms: 'chair' },
   { id: 'kitchen', label: 'Kitchen', category: 'furniture-home', terms: 'kitchen' },
-  { id: 'lamps', label: 'Lamps', category: 'furniture-home', terms: 'lamp' },
+  {
+    id: 'lamps',
+    label: 'Lamps and lights',
+    category: 'furniture-home',
+    terms: 'lamp light',
+    maxTriangles: 20_000, // a lamp is small: 20k triangles is the lightest band of the quality score
+  },
   { id: 'stairs', label: 'Stairs', category: 'architecture', terms: 'stairs' },
   { id: 'plants', label: 'Plants', category: 'nature-plants', terms: 'plant' },
+  {
+    id: 'curtains',
+    label: 'Curtains and drapes',
+    category: 'furniture-home',
+    terms: 'curtain',
+    maxTriangles: 100_000,
+  },
 ];
 
 export const isHomeFilterId = (v: unknown): v is HomeFilterId =>
@@ -31,12 +46,16 @@ export const quickFilter = (id: HomeFilterId): QuickFilter =>
 
 /** Words of a placed piece's label or category, in the order they are tried ("table lamp" is a lamp, "kitchen table" is kitchen). */
 const PIECE_WORDS: readonly [HomeFilterId, RegExp][] = [
+  ['curtains', /\b(curtain|drape|sheer|blind)s?\b/],
   ['sofas', /\b(sofa|couch|loveseat|settee)s?\b/],
   ['stairs', /\b(stair|stairs|staircase|steps)\b/],
   ['beds', /\b(bed|bunk|crib|cot)s?\b/],
   ['doors', /\b(door|doorway|gate)s?\b/],
   ['windows', /\bwindows?\b/],
-  ['lamps', /\b(lamp|light|lantern|chandelier|sconce)s?\b/],
+  [
+    'lamps',
+    /\b(lamp|light|lights|lighting|lantern|chandelier|sconce|pendant|candle|candelabra|bollard|fairy|festoon|led strip|spotlight|floodlight)s?\b/,
+  ],
   ['kitchen', /\b(kitchen|oven|fridge|refrigerator|sink|stove|cooker|hob|dishwasher)s?\b/],
   ['tables', /\b(table|desk|counter)s?\b/],
   ['chairs', /\b(chair|armchair|stool|bench|seat)s?\b/],

@@ -7,6 +7,7 @@
 // Never sink: the lowest corner of the tilted box is never lower than the base plane (the floor, or the surface the piece stands on): `tiltLift` raises the piece by the
 // difference, in the drawing only (the stored `elev` is untouched).
 import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
+import { hangsFromCeiling } from '@/features/catalog/domain/light-model-role.utils';
 import { isMounted } from '@/features/racks/domain/rack-consumers.utils';
 import type { Item, Plan } from './plan.model';
 
@@ -57,7 +58,8 @@ export function canTilt(
     def.rack ||
     def.critter ||
     isMounted(it as Item) ||
-    /ceiling|robot_vacuum/.test(it.kind)
+    hangsFromCeiling(it.kind, def) ||
+    /robot_vacuum/.test(it.kind)
   );
 }
 

@@ -1,7 +1,8 @@
 // Curtains that open and close by themselves: how open a linked Home Assistant entity says the curtain is (0 closed .. 1 open), and how the
 // modelled panels move for it. A window curtain has two layers, each with its own entity: the SHEER one (the light net / voile, `item.entity`) and
 // the BLACKOUT one (the heavy sun-blocking velvet, `item.params.blackoutEntity`). The 3D side is src/app/_shell/item-mesh.tsx.
-import type { Part } from '@/features/catalog/domain/catalog.utils';
+import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
+import { clothOf, layerOfRole, type ClothRole } from '@/features/models/domain/cloth.model';
 import { domainOf, type HAState } from '@/features/devices/domain/ha-state.model';
 
 export type CurtainLayer = 'sheer' | 'blackout';
@@ -220,3 +221,22 @@ export function drapeAt(d: Drape, open: number): { x: number; s: number } {
 /** Window curtains (Decor) open and close; a shower curtain in the bathroom does not. */
 export const isWindowCurtain = (kind: string, cat: string) =>
   cat === 'Decor' && (kind.includes('curtain') || kind.endsWith('_sheer'));
+
+/**
+ * The ONE test for "this item is a curtain": a real-model curtain (`def.cloth`, laid over by the item's params) gives one synthetic layer for its role
+ * (`{ mode: 'single', drapes: [] }`, so `rig.sheer` / `rig.blackout` presence checks work), a catalog window curtain its modelled rig, anything else null.
+ */
+export function curtainRigOf(def: Def, kind: string, params?: Params): CurtainRig | null {
+  const cloth = def.cloth ? clothOf(def.cloth, params) : null;
+  if (cloth) return { [layerOfRole(cloth.role)]: { mode: 'single', drapes: [] } };
+  return isWindowCurtain(kind, def.cat) ? curtainRig(def.parts) : null;
+}
+
+export const isCurtainItem = (def: Def, kind: string, params?: Params): boolean =>
+  curtainRigOf(def, kind, params) !== null;
+
+/** A model curtain's role in plain words: its card title and its device row suffix (a plain drape has none). */
+export const clothName = (role: ClothRole): string =>
+  role === 'plain' ? 'Curtain' : LAYER_NAME[layerOfRole(role)];
+export const clothRow = (role: ClothRole): string =>
+  role === 'plain' ? '' : LAYER_ROW[layerOfRole(role)];

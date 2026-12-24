@@ -3,12 +3,15 @@ import { useEditUi } from '@/features/plan-editor/application/edit.store';
 import { entriesOf, pickIndex } from '@/features/plan-editor/domain/pick-index.utils';
 import {
   cancelLong,
+  clickPressed,
   clickSelect,
   cycleHere,
   hideTip,
   scheduleHover,
   tabSelect,
 } from '@/features/plan-editor/presentation/edit/controller-pick.utils';
+import { beginAt } from '@/features/plan-editor/presentation/edit/controller-gesture.utils';
+import type { Ctx } from '@/features/plan-editor/presentation/edit/controller-ctx.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Plan } from '@/features/plans/domain/plan.model';
 import { makeItem, makePlan, makeRoom } from '@test/features/plans/domain/plan.fixture';
@@ -100,6 +103,55 @@ describe('selecting by pointer', () => {
 
       expect(get().sel).toEqual({ type: 'item', id: 'table' });
       expect(c.cycle?.index).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  describe('clickPressed', () => {
+    // A lamp stands at the origin and a wardrobe two metres to the right. Selecting the lamp opens the inspector, which shifts the picture, so the same screen spot then lies over the wardrobe.
+    const lampAndWardrobe = () =>
+      load(
+        makePlan({
+          items: [
+            piece('lamp', { w: 0.35, d: 0.35, h: 1.6 }),
+            piece('wardrobe', { x: 2, w: 1.75, d: 0.6, h: 2.5 }),
+          ],
+        }),
+      );
+    const shiftPicture = (c: Ctx, metres: number) => {
+      const cam = c.get().camera;
+      cam.position.x += metres;
+      cam.updateMatrixWorld(true);
+    };
+
+    it('a click keeps the piece the press selected when the picture shifts before the button comes up', () => {
+      lampAndWardrobe();
+      const c = makeCtx();
+      expect(beginAt(c, pointer(0, 0))).toBe(true);
+      expect(get().sel?.id).toBe('lamp');
+      shiftPicture(c, 2);
+
+      if (c.active?.mode !== 'move') throw new Error('the press did not start a move');
+      clickPressed(c, c.active, pointer(0, 0));
+
+      expect(get().sel?.id).toBe('lamp');
+    });
+
+    it('a plain re-rank under the shifted picture would have picked the wardrobe (the picture really moved)', () => {
+      lampAndWardrobe();
+      const c = makeCtx();
+      shiftPicture(c, 2);
+      clickSelect(c, pointer(0, 0), false);
+      expect(get().sel?.id).toBe('wardrobe');
+    });
+
+    it('a press with Shift, Ctrl or Cmd (or Select several) still toggles the pressed piece', () => {
+      lampAndWardrobe();
+      const c = makeCtx();
+      beginAt(c, pointer(0, 0, { shiftKey: true }));
+      shiftPicture(c, 2);
+      if (c.active?.mode !== 'move') throw new Error('the press did not start a move');
+      clickPressed(c, c.active, pointer(0, 0, { shiftKey: true }));
+      expect(get().sel?.id).toBe('lamp');
     });
   });
 

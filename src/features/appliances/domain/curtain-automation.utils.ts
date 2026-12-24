@@ -17,18 +17,17 @@ export function curtainsOf(planJson: string): AutomationCurtain[] {
   if (!Array.isArray(items)) return [];
   const out: AutomationCurtain[] = [];
   for (const it of items) {
-    if (
-      !it ||
-      typeof it !== 'object' ||
-      typeof it.id !== 'string' ||
-      typeof it.kind !== 'string' ||
-      !it.kind.includes('curtain')
-    )
+    if (!it || typeof it !== 'object' || typeof it.id !== 'string' || typeof it.kind !== 'string')
       continue;
     const params =
       it.params && typeof it.params === 'object' && !Array.isArray(it.params)
         ? it.params
         : undefined;
+    // a custom piece has no catalog entry here: it is a real-model curtain only when its item says so, and only a blackout one is driven
+    const eligible = it.kind.startsWith('my_')
+      ? params?.curtainRole === 'blackout'
+      : it.kind.includes('curtain');
+    if (!eligible) continue;
     const b = curtainLayers({
       entity: typeof it.entity === 'string' ? it.entity : undefined,
       params,

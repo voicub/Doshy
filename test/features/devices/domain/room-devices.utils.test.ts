@@ -1,5 +1,7 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
+import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { cleanPiece, syncCatalog } from '@/features/catalog/domain/custom-catalog.utils';
 import {
   filterRows,
   roomDevices,
@@ -331,4 +333,39 @@ test('a rack light on a switch entity lists under Switches', () => {
     rows.map((r) => [r.type, r.name, r.toggleable]),
     [['switches', 'Server cabinet 42U 800 x 1000 light', true]],
   );
+});
+
+test('a real-model curtain is one row for its role, with the role in the name', () => {
+  const made = cleanPiece({
+    kind: 'my_drape_abcd',
+    name: 'Drape',
+    w: 1.4,
+    d: 0.1,
+    h: 2.4,
+    model: { id: 'm_d', ext: 'glb', bytes: 1 },
+    wall: true,
+    cloth: { role: 'sheer', gather: 'auto', hangFromTop: true },
+    at: 1,
+  })!;
+  syncCatalog(CATALOG, [made], []);
+  try {
+    const cs = Object.fromEntries([
+      st('cover.net', 'open', { friendly_name: 'Net', current_position: 100 }),
+      st('cover.heavy', 'closed', { friendly_name: 'Heavy', current_position: 0 }),
+    ]);
+    const linked = {
+      ...item('m1', 'my_drape_abcd', 'cover.net'),
+      params: { blackoutEntity: 'cover.heavy' },
+    };
+    const rows = (it: Item) =>
+      deviceRows(plan([it]), cs, living).map((r) => [r.name, r.entity, r.layer]);
+    assert.deepEqual(rows(linked), [['Net (sheer)', 'cover.net', 'sheer']]);
+    const heavy = { ...linked, params: { ...linked.params, curtainRole: 'blackout' } };
+    assert.deepEqual(rows(heavy), [['Heavy (sun-blocking)', 'cover.heavy', 'blackout']]);
+    const plain = { ...linked, params: { curtainRole: 'plain' } };
+    assert.deepEqual(rows(plain), [['Net', 'cover.net', 'sheer']]);
+    assert.deepEqual(rows({ ...heavy, params: { curtainRole: 'blackout' } }), []); // no sun-blocking cover linked
+  } finally {
+    syncCatalog(CATALOG, [], []);
+  }
 });

@@ -196,6 +196,8 @@ const SHARED_KERNEL = new Set([
   'src/features/models/presentation/sketchfab-lazy',
   // catalog: the "Use a real model for this piece" section the furniture inspector embeds
   'src/features/catalog/presentation/swap-piece-model',
+  // catalog: the "Light" section (make a placed model a light, its emitter and glowing materials) the furniture inspector embeds
+  'src/features/catalog/presentation/light-model-section',
   // racks: opening a rack eases the scene camera to its front (the rig calls it with its goal)
   'src/features/racks/application/use-rack-camera',
   // racks: a wall between the camera and an open rack is lowered (the wall mesh asks)

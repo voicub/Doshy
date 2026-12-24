@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, KINDS } from '@/features/catalog/domain/catalog.utils';
+import { isModelLight } from '@/features/catalog/domain/light-model-role.utils';
 import {
   searchKinds,
   sizeClass,
@@ -47,7 +48,8 @@ export function useCatalogList({
     else if (mode === 'recent') list = recent.filter((k) => CATALOG[k]);
     else {
       const inGroup = group === 'all' ? null : groups.find((g) => g.id === group)?.cats;
-      list = KINDS.filter((k) => {
+      const lights = mineKinds.filter((k) => CATALOG[k] && isModelLight(CATALOG[k])); // a model made a light is listed with the lamps (Lights category)
+      list = [...KINDS, ...lights].filter((k) => {
         const d = CATALOG[k];
         if (cat ? d.cat !== cat : inGroup && !inGroup.includes(d.cat)) return false;
         return !body || d.tags?.split(/\s+/).includes(body);

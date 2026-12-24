@@ -4,7 +4,7 @@ import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import {
   curtainLayers,
   curtainOpenness,
-  curtainRig,
+  curtainRigOf,
   LAYER_NAME,
   opennessWords,
   readingOf,
@@ -16,6 +16,7 @@ import type { Item } from '@/features/plans/domain/plan.model';
 import EntityPicker from '@/features/devices/presentation/entity-picker';
 import NumField from '@/core/components/ui/num-field';
 import { CurtainAutomation } from './curtain-automation';
+import ClothOptions from './cloth-options';
 import { Group } from './inspector-shared';
 import './curtain-options.css';
 
@@ -129,10 +130,12 @@ export default function CurtainOptions({
   item: Item;
   prefer: readonly string[];
 }) {
-  const rig = curtainRig(CATALOG[item.kind]?.parts ?? []);
+  const def = CATALOG[item.kind];
+  const rig = def ? curtainRigOf(def, item.kind, item.params) : null;
   if (!rig) return null;
   return (
     <>
+      {def?.cloth && <ClothOptions item={item} />}
       {rig.sheer && (
         <LayerGroup
           item={item}

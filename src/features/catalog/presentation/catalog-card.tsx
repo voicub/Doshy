@@ -1,5 +1,11 @@
 'use client';
-import { CopyIcon, PencilSimpleIcon, StarIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+  CopyIcon,
+  LightbulbIcon,
+  PencilSimpleIcon,
+  StarIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import { memo, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
@@ -71,6 +77,8 @@ export type CardActions = {
   tweak: (k: string) => void;
   edit: (p: CustomPiece) => void;
   del: (p: CustomPiece) => void;
+  /** A model piece becomes a light: the editor opens with "This model is a light" ticked. */
+  light: (p: CustomPiece) => void;
   focus: (i: number) => void;
 };
 
@@ -114,6 +122,7 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
           <Thumb kind={k} piece={piece} />
         </Lazy>
         {d.car && <RealModelBadge kind={k} />}
+        {piece?.model && piece.light?.role && <span className="cmf-real">Real model</span>}
         <span className="card-label">{d.label}</span>
         <span className="card-meta">{`${piece ? 'My piece' : d.brand}  ${cm(d.w)} x ${cm(d.d)} cm`}</span>
       </button>
@@ -130,6 +139,17 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
         </button>
         {piece ? (
           <>
+            {piece.model && !piece.light?.role && !piece.cloth && (
+              <button
+                className="cat-btn"
+                tabIndex={t}
+                aria-label={`Make ${d.label} a light`}
+                title="Make this a light"
+                onClick={() => act.light(piece)}
+              >
+                <LightbulbIcon size={13} />
+              </button>
+            )}
             <button
               className="cat-btn"
               tabIndex={t}

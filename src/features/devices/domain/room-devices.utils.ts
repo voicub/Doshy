@@ -2,11 +2,12 @@
 //
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import {
-  curtainRig,
-  isWindowCurtain,
+  clothRow,
+  curtainRigOf,
   LAYER_ROW,
   type CurtainLayer,
 } from '@/features/appliances/domain/curtain.utils';
+import { clothOf, layerOfRole } from '@/features/models/domain/cloth.model';
 import { domainOf, isActive, TOGGLEABLE, type HAState } from './ha-state.model';
 import { isOn, lightInfo } from './light.utils';
 import { lightOf, roomItems } from '@/features/plans/domain/rooms.utils';
@@ -156,9 +157,18 @@ function rackLightRow(item: Item, states: Record<string, HAState>): DeviceRow | 
 /** A window curtain with two layers lists both: "<name> (sheer)" and "<name> (sun-blocking)", each with its own entity. Any other piece is one row. */
 function rowsOf(item: Item, states: Record<string, HAState>): DeviceRow[] {
   const def = CATALOG[item.kind];
-  const rig = def && isWindowCurtain(item.kind, def.cat) ? curtainRig(def.parts) : null;
+  const rig = def ? curtainRigOf(def, item.kind, item.params) : null;
   if (!rig) return [rowOf(item, states), rackLightRow(item, states)].flatMap((r) => r ?? []);
   const blackout = item.params?.blackoutEntity;
+  const model = def?.cloth ? clothOf(def.cloth, item.params) : null;
+  if (model) {
+    const layer = layerOfRole(model.role);
+    const entity =
+      layer === 'blackout' ? (typeof blackout === 'string' ? blackout : undefined) : item.entity;
+    const tag = clothRow(model.role);
+    const row = entity ? rowOf(item, states, entity, layer, tag && ` ${tag}`) : null; // no cover on this layer: no row (rowOf would fall back to the piece's entity)
+    return row ? [row] : [];
+  }
   const both = !!rig.sheer && !!rig.blackout;
   return [
     rig.sheer ? rowOf(item, states, item.entity, 'sheer', both ? ` ${LAYER_ROW.sheer}` : '') : null,

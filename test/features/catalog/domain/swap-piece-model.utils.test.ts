@@ -23,7 +23,7 @@ const def = (over: Partial<Def> = {}): Def => ({
   parts: [],
   ...over,
 });
-const item = { kind: 'sofa', w: 2, d: 1, h: 0.9 };
+const item = { kind: 'sofa', w: 2, d: 1, h: 0.9, x: 3, y: 4, rot: 0 };
 const model = { id: 'm_x', ext: 'glb' as const, bytes: 10 };
 const swap = (over: Partial<Parameters<typeof planSwap>[0]> = {}) =>
   planSwap({

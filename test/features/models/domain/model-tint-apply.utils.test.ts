@@ -13,6 +13,7 @@ import {
 import { instanceOf } from '@/features/models/domain/model-load.utils';
 import {
   createTinter,
+  listGlowCandidates,
   listMaterials,
   materialKeys,
   tintedColour,
@@ -213,5 +214,107 @@ describe('createTinter', () => {
     expect(copies.every((ms) => ms.length === 4)).toBe(true);
     expect(materials.size).toBe(40);
     expect(pictures.size).toBe(1);
+  });
+});
+
+describe('glowing materials of a model light', () => {
+  /** A table lamp the way the optimiser leaves it: a base, a shade that is a separate material and a bulb, near and far groups. */
+  function lamp() {
+    const base = new MeshStandardMaterial({ color: '#202020' });
+    base.name = 'Base';
+    const shade = new MeshStandardMaterial({ color: '#f4ead0' });
+    shade.name = 'Shade';
+    const bulb = new MeshStandardMaterial({ color: '#ffffff', emissive: '#ffcc66' });
+    bulb.name = 'Bulb';
+    const root = new Group();
+    const [near, far] = [new Group(), new Group()];
+    near.name = 'near';
+    far.name = 'far';
+    for (const m of [base, shade, bulb]) near.add(new Mesh(box, m));
+    for (const m of [base, shade]) far.add(new Mesh(box, m));
+    root.add(near, far);
+    return { root, base, shade, bulb };
+  }
+  const copyOf = (root: Group, level: 'near' | 'far' = 'near') =>
+    instanceOf({ root, size: new Vector3() }, level);
+
+  it('lists the materials that can glow with their colour and whether the file already marks them emissive', () => {
+    const { root } = lamp();
+    expect(listGlowCandidates(root)).toEqual([
+      { key: 'Base', hex: '#202020', emissive: false },
+      { key: 'Shade', hex: '#f4ead0', emissive: false },
+      { key: 'Bulb', hex: '#ffffff', emissive: true },
+    ]);
+  });
+
+  it('gives the copy its own clone of each glowing material once the tinter is set, and nothing before', () => {
+    const { root, shade } = lamp();
+    const copy = copyOf(root);
+    const tinter = createTinter(copy, materialKeys(root), ['Shade']);
+    expect(tinter.glow).toHaveLength(0);
+    expect(meshesOf(copy)[1].material).toBe(shade);
+
+    tinter.set(undefined);
+
+    expect(tinter.glow).toHaveLength(1);
+    const clone = meshesOf(copy)[1].material as MeshStandardMaterial;
+    expect(clone).toBe(tinter.glow[0]);
+    expect(clone).not.toBe(shade);
+    expect(`#${clone.color.getHexString()}`).toBe('#f4ead0');
+    expect(meshesOf(copy)[0].material).not.toBe(clone); // the base is not a glowing material: still shared
+  });
+
+  it('lets the light write the colour and level into the clone without touching the shared material or other copies', () => {
+    const { root, shade } = lamp();
+    const [a, b] = [copyOf(root), copyOf(root)];
+    const lit = createTinter(a, materialKeys(root), ['Shade']);
+    lit.set(undefined);
+    const clone = lit.glow[0] as MeshStandardMaterial;
+    clone.emissive.set('#ff0000');
+    clone.emissiveIntensity = 1.4;
+    expect(shade.emissiveIntensity).toBe(1);
+    expect(shade.emissive.getHexString()).toBe('000000');
+    expect((meshesOf(b)[1].material as MeshStandardMaterial).emissiveIntensity).toBe(1);
+  });
+
+  it('keeps the glowing clone when a colour is tinted and cleared, and tints it like any material', () => {
+    const { root } = lamp();
+    const copy = copyOf(root);
+    const tinter = createTinter(copy, materialKeys(root), ['Shade']);
+    tinter.set({ materials: { Shade: '#00ff00' } });
+    const clone = tinter.glow[0] as MeshStandardMaterial;
+    expect(`#${clone.color.getHexString()}`).toBe('#00ff00');
+    tinter.set(undefined);
+    expect(meshesOf(copy)[1].material).toBe(clone); // still the glowing clone
+    expect(`#${clone.color.getHexString()}`).toBe('#f4ead0'); // its own colour again
+  });
+
+  it('adds no meshes and no shader: the far group of a lamp at Eco is driven through the same material', () => {
+    const { root } = lamp();
+    const copy = copyOf(root, 'far');
+    const tinter = createTinter(copy, materialKeys(root), ['Shade']);
+    tinter.set(undefined);
+    expect(meshesOf(copy)).toHaveLength(2);
+    expect(meshesOf(copy)[1].material).toBe(tinter.glow[0]);
+  });
+
+  it('gives the shared materials back and frees the clone on dispose; a key the model does not have glows nothing', () => {
+    const { root, shade } = lamp();
+    const copy = copyOf(root);
+    const tinter = createTinter(copy, materialKeys(root), ['Gone', 'Shade']);
+    tinter.set(undefined);
+    expect(tinter.glow).toHaveLength(1);
+    let freed = 0;
+    tinter.glow[0].addEventListener('dispose', () => freed++);
+    tinter.dispose();
+    expect(meshesOf(copy)[1].material).toBe(shade);
+    expect(freed).toBe(1);
+  });
+
+  it('a model with no glow keys makes no clone at all', () => {
+    const { root } = lamp();
+    const tinter = createTinter(copyOf(root), materialKeys(root), []);
+    tinter.set(undefined);
+    expect(tinter.glow).toHaveLength(0);
   });
 });

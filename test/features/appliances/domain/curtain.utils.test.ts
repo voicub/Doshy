@@ -1,18 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { CATALOG, type Def } from '@/features/catalog/domain/catalog.utils';
 import {
   blackoutDawnOn,
+  clothName,
+  clothRow,
   curtainLayers,
   curtainOpenness,
   curtainParams,
   curtainRig,
+  curtainRigOf,
   drapeAt,
+  isCurtainItem,
   isWindowCurtain,
+  LAYER_NAME,
   readingOf,
   type CurtainRig,
   type Drape,
 } from '@/features/appliances/domain/curtain.utils';
+import { withClothParam } from '@/features/appliances/domain/curtain-params.utils';
+import { clothOf, MAX_HANG, type ClothRole } from '@/features/models/domain/cloth.model';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 
 const st = (entity_id: string, state: string, attributes: HAState['attributes'] = {}): HAState => ({
@@ -231,4 +238,108 @@ test('an unlinked curtain keeps exactly the look it was modelled with: every pan
       }
     }
   }
+});
+
+// ---- real-model curtains ---------------------------------------------------------------------------------------------------------
+
+const modelDef = (role: ClothRole, over: Partial<Def> = {}): Def => ({
+  label: 'Drape',
+  brand: 'Generic',
+  cat: 'Decor',
+  w: 1.4,
+  d: 0.1,
+  h: 2.4,
+  parts: [{ p: [0, 1.2, 0], s: [1.4, 2.4, 0.1], c: '#7b8794' }],
+  wall: true,
+  cloth: { role, gather: 'auto', hangFromTop: true },
+  ...over,
+});
+
+test('a catalog window curtain gives the same rig as before, a model curtain one synthetic layer', () => {
+  for (const kind of ['lv_sheer_curtain_door', 'of_curtain_grey_sheer', 'of_curtain_dark']) {
+    assert.deepEqual(curtainRigOf(CATALOG[kind], kind), curtainRig(CATALOG[kind].parts), kind);
+    assert.ok(isCurtainItem(CATALOG[kind], kind), kind);
+  }
+  const single = { mode: 'single', drapes: [] };
+  assert.deepEqual(curtainRigOf(modelDef('sheer'), 'my_d_abcd'), { sheer: single });
+  assert.deepEqual(curtainRigOf(modelDef('plain'), 'my_d_abcd'), { sheer: single });
+  assert.deepEqual(curtainRigOf(modelDef('blackout'), 'my_d_abcd'), { blackout: single });
+});
+
+test('the item may turn a model curtain into another role, and a name with curtain in it does not fool it', () => {
+  const def = modelDef('sheer');
+  assert.deepEqual(curtainRigOf(def, 'my_grey-curtain_abcd', { curtainRole: 'blackout' }), {
+    blackout: { mode: 'single', drapes: [] },
+  });
+  // a custom Decor piece named "curtain" without a cloth spec is not a curtain: it has no moving layer
+  assert.equal(curtainRigOf({ ...def, cloth: undefined }, 'my_grey-curtain_abcd'), null);
+  assert.equal(isCurtainItem({ ...def, cloth: undefined }, 'my_grey-curtain_abcd'), false);
+  // stray params on a plain piece do nothing
+  assert.equal(
+    curtainRigOf(CATALOG.lv_sofa ?? modelDef('sheer', { cloth: undefined }), 'lv_sofa', {
+      curtainRole: 'sheer',
+    }),
+    null,
+  );
+});
+
+test('each role follows its own layer through curtainLayers: sheer and plain the piece entity, blackout the sun-blocking one', () => {
+  const item = {
+    entity: 'cover.net',
+    params: { blackoutEntity: 'cover.heavy', blackoutInvert: true, curtainAbove: 20 },
+  };
+  const layers = curtainLayers(item);
+  for (const role of ['sheer', 'plain', 'blackout'] as const) {
+    const rig = curtainRigOf(modelDef(role), 'my_d_abcd', item.params)!;
+    const layer = role === 'blackout' ? 'blackout' : 'sheer';
+    assert.deepEqual(Object.keys(rig), [layer], role);
+    assert.equal(layers[layer].entity, role === 'blackout' ? 'cover.heavy' : 'cover.net');
+  }
+  assert.equal(layers.blackout.invert, true);
+  assert.equal(layers.sheer.above, 20);
+  assert.equal(layers.blackout.dawn, true); // a blackout cover gets the dawn rule unless switched off
+});
+
+test('the words: sheer, sun-blocking and plain', () => {
+  assert.equal(clothName('sheer'), 'Curtain (sheer)');
+  assert.equal(clothName('blackout'), 'Sun-blocking curtain');
+  assert.equal(clothName('plain'), 'Curtain');
+  assert.equal(clothRow('sheer'), '(sheer)');
+  assert.equal(clothRow('blackout'), '(sun-blocking)');
+  assert.equal(clothRow('plain'), '');
+  assert.equal(LAYER_NAME.sheer, 'Curtain (sheer)'); // the layer tables are unchanged
+});
+
+test('invalid stored cloth params are ignored when read: a bad role, gather or hang falls back to the piece', () => {
+  const own = { role: 'sheer', gather: 'left', hangFromTop: true } as const;
+  const clean = (params: Record<string, string | number | boolean>) => clothOf(own, params);
+  assert.deepEqual(clean({}), { role: 'sheer', gather: 'left', hang: undefined });
+  assert.deepEqual(clean({ curtainRole: 'blackout', curtainGather: 'both', clothHang: 1.5 }), {
+    role: 'blackout',
+    gather: 'both',
+    hang: 1.5,
+  });
+  for (const bad of [0, -1, MAX_HANG + 1, Number.NaN, Infinity, 'tall', true])
+    assert.equal(clean({ clothHang: bad })?.hang, undefined, String(bad));
+  assert.equal(clean({ curtainRole: 'velvet', curtainGather: 'up' })?.role, 'sheer');
+  assert.equal(clean({ curtainRole: 'velvet', curtainGather: 'up' })?.gather, 'left');
+  assert.equal(clothOf(undefined, undefined), null);
+});
+
+test('withClothParam keeps nothing that equals the piece and nothing when empty', () => {
+  assert.deepEqual(withClothParam({ a: 1 }, 'curtainRole', 'blackout', 'sheer'), {
+    a: 1,
+    curtainRole: 'blackout',
+  });
+  assert.deepEqual(
+    withClothParam({ a: 1, curtainRole: 'blackout' }, 'curtainRole', 'sheer', 'sheer'),
+    {
+      a: 1,
+    },
+  );
+  assert.equal(withClothParam({ clothHang: 1 }, 'clothHang', undefined), undefined);
+  assert.deepEqual(withClothParam(undefined, 'clothHang', 1.2), { clothHang: 1.2 });
+  const params = { x: true };
+  withClothParam(params, 'curtainGather', 'both');
+  assert.deepEqual(params, { x: true }); // the old object is never changed
 });

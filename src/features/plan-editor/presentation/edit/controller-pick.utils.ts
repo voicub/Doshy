@@ -14,6 +14,7 @@ import {
   rel,
   st,
   ui,
+  type Active,
   type Client,
   type Ctx,
 } from './controller-ctx.utils';
@@ -23,6 +24,7 @@ import { pickIndex } from '@/features/plan-editor/domain/pick-index.utils';
 import {
   selectWithGroup,
   setSelection,
+  toggleInSelection,
   useMultiSel,
 } from '@/features/plan-editor/application/multi-select.store';
 import { addsToSelection } from './controller-marquee.utils';
@@ -70,9 +72,17 @@ export function armLong(c: Ctx, e: PointerEvent) {
 /**
  * A click that did not drag: select the best target, or the next one behind when the same spot is clicked again; Alt opens the chooser.
  * `hold`: the press was on the already-selected piece behind a better-ranked one: it stays selected, and the next click steps on from it.
+ * `ranked`: what was under the pointer when the press began. A press on a piece selects it, which can open the inspector and shift the picture before the button comes up, so a second
+ * look at the same screen spot may find another piece (a lamp is chosen at the press and swapped for the wardrobe that now stands behind the pointer).
  */
-export function clickSelect(c: Ctx, e: PointerEvent, alt: boolean, hold = false) {
-  const all = rankAt(c, e);
+export function clickSelect(
+  c: Ctx,
+  e: PointerEvent,
+  alt: boolean,
+  hold = false,
+  ranked?: readonly Cand[],
+) {
+  const all = ranked ?? rankAt(c, e);
   if (alt && all.length) return openChooser(c, all, e);
   const at = rel(c, e);
   const cycle = nextCycle(
@@ -101,6 +111,12 @@ export function clickSelect(c: Ctx, e: PointerEvent, alt: boolean, hold = false)
   else if (!picked && (addsToSelection(e) || useMultiSel.getState().adding))
     return; // an empty click while adding must not drop the selection
   else st().select(picked ? { type: picked.type, id: picked.id } : null);
+}
+
+/** The button came up on the piece it went down on, with no drag: a modified press toggles that piece, a plain one is a click that decides from what the press saw. */
+export function clickPressed(c: Ctx, a: Extract<Active, { mode: 'move' }>, e: PointerEvent) {
+  if (a.mod) toggleInSelection(a.id);
+  else clickSelect(c, e, c.downAlt, c.sticky, a.cands);
 }
 
 /** A double click on a piece of a group: step into the group and select that piece alone (it keeps its group; the panel's Group button joins it again). */

@@ -1,4 +1,6 @@
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { hangsFromCeiling } from '@/features/catalog/domain/light-model-role.utils';
+import type { LightRole } from '@/features/catalog/domain/light-spec.model';
 import { WALL_T } from '@/features/plans/domain/geometry.utils';
 import { firstLevelId, levelIdOf, onLevel } from '@/features/plans/domain/levels.utils';
 import type { Item, Plan, Wall } from '@/features/plans/domain/plan.model';
@@ -24,8 +26,11 @@ const SNAP_REACH = 0.12; // flush-to-wall snapping distance
 const SNAP_ANGLE = 12; // degrees within which an item squares up to a wall
 const MOUNT_REACH = 0.8; // a wall-mounted item looks for a wall this close
 
-export function classify(def: { wall?: boolean; h: number }, kind: string): Placement {
-  if (/ceiling/.test(kind)) return 'ceiling';
+export function classify(
+  def: { wall?: boolean; h: number; light?: { role?: LightRole } },
+  kind: string,
+): Placement {
+  if (hangsFromCeiling(kind, def)) return 'ceiling';
   if (def.wall) return 'mounted';
   return def.h <= FLAT_MAX_H ? 'flat' : 'floor';
 }

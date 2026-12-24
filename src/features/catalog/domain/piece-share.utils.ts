@@ -57,6 +57,8 @@ const PIECE_KEYS = new Set([
   'thumb',
   'light',
   'wall',
+  'cloth',
+  'glow',
   'at',
   'pack',
   'source',

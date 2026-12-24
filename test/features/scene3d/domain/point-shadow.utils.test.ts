@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
+import { cleanPiece, syncCatalog } from '@/features/catalog/domain/custom-catalog.utils';
 import {
   NO_SHADOW,
   SHADOW_EVERY,
@@ -117,5 +118,59 @@ describe('a fan switch drawn as a ceiling light is no lamp', () => {
     expect(lampRank(items, 'fan', states)).toBe(Infinity);
     expect(lampRank(items, 'light', states)).toBe(0);
     expect(pointShadowIds(items, states).has('fan')).toBe(false);
+  });
+});
+
+describe('lights made from models share the same budget as catalog lamps', () => {
+  const piece = (name: string, role: 'floor' | 'pendant', h: number) =>
+    cleanPiece({
+      kind: `my_${name}_abcd`,
+      name,
+      w: 0.3,
+      d: 0.3,
+      h,
+      model: { id: `m_${name}`, ext: 'glb', bytes: 10 },
+      light: { y: h * 0.4, color: '#ffd9a0', role },
+      glow: ['Shade'],
+      at: 1,
+    })!;
+  const floor = piece('floorlamp', 'floor', 1.5);
+  const pendant = piece('pendantlamp', 'pendant', 0.4);
+
+  beforeAll(() => syncCatalog(CATALOG, [floor, pendant], []));
+  afterAll(() => syncCatalog(CATALOG, [], []));
+
+  it('a model light linked to a light entity emits like a catalog lamp, and one with no link does not', () => {
+    expect(emitsLight('light.x', CATALOG[floor.kind], floor.kind)).toBe(true);
+    expect(emitsLight(undefined, CATALOG[floor.kind], floor.kind)).toBe(false);
+  });
+
+  it('ranks a model pendant hung under the ceiling before a model floor lamp, by its elevation', () => {
+    const items = [
+      lamp('floor', floor.kind, 'light.floor', { h: 1.5 }),
+      lamp('pendant', pendant.kind, 'light.pendant', { h: 0.4, elev: 2.1 }),
+      lamp('catalog', 'floor_lamp'),
+    ];
+    expect(lampRank(items, 'pendant')).toBe(0);
+    expect(lampRank(items, 'floor')).toBeLessThan(Infinity);
+    expect(new Set(items.map((i) => lampRank(items, i.id))).size).toBe(3);
+  });
+
+  it('twenty model lights and twenty catalog lamps take twenty places each in one line, and only nine cast a shadow', () => {
+    const models = Array.from({ length: 20 }, (_, i) =>
+      lamp(`m${i}`, i % 2 ? floor.kind : pendant.kind, `light.m${i}`, {
+        h: i % 2 ? 1.5 : 0.4,
+        elev: i % 2 ? 0 : 2.1,
+      }),
+    );
+    const catalog = Array.from({ length: 20 }, (_, i) => lamp(`c${i}`, 'floor_lamp'));
+    const items = [...models, ...catalog];
+    const ranks = items.map((i) => lampRank(items, i.id));
+    expect(new Set(ranks).size).toBe(40); // one place each: the tiers' pointLights count cuts the line, whatever drew the lamp
+    expect(Math.max(...ranks)).toBe(39);
+    expect(pointShadowIds(items).size).toBe(9);
+    // the ten model pendants hang from the ceiling, so they come first
+    for (const i of models.filter((_, n) => n % 2 === 0))
+      expect(lampRank(items, i.id)).toBeLessThan(10);
   });
 });

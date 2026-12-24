@@ -39,7 +39,8 @@ export type ItemFrame = {
   level: { current: number };
   /** Eased 0..1 heat of a radiator (read by its halo). */
   heat: { current: number };
-  glowMats: { current: (MeshStandardMaterial | null)[] };
+  /** The materials the lamp's colour and level are written into: a catalog piece's glow parts (by part index) or a model light's glowing materials. */
+  glowMats: { current: (Pick<MeshStandardMaterial, 'emissive' | 'emissiveIntensity'> | null)[] };
   poolMats: { current: (MeshBasicMaterial | null)[] };
   partRefs: { current: (Group | null)[] };
   lightRef: { current: PointLight | null };
