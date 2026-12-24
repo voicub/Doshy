@@ -216,6 +216,8 @@ export function addManyGear(
     kind: string;
     extra?: Partial<Pick<Item, 'entity' | 'entities' | 'gear'>>;
     face?: Face;
+    /** Overrides `opts.fromTop` for this piece (a UPS goes to the lowest free rows). */
+    fromTop?: boolean;
   }[],
   opts: { fromTop?: boolean } = { fromTop: true },
 ): { plan: Plan; ids: string[]; left: number[] } {
@@ -225,7 +227,10 @@ export function addManyGear(
   list.forEach((entry, k) => {
     const rack = itemOf(cur, rackId);
     const at = rack
-      ? firstFree(rack, cur.items, entry.kind, { fromTop: opts.fromTop, face: entry.face })
+      ? firstFree(rack, cur.items, entry.kind, {
+          fromTop: entry.fromTop ?? opts.fromTop,
+          face: entry.face,
+        })
       : null;
     const done = at
       ? addGear(cur, rackId, entry.kind, { ...at, face: entry.face }, entry.extra)

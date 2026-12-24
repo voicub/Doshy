@@ -121,7 +121,7 @@ describe('rack-unracked', () => {
     ]);
     const found = unracked(plan);
     const next = apply(plan, found.flatMap(fixOf));
-    const mounted = next.items.filter((i) => i.mount && !i.id.startsWith('f'));
+    const mounted = next.items.filter((i) => i.mount && !/^f\d$/.test(i.id)); // the fixture's own ids (a random new id may start with f)
     expect(mounted).toHaveLength(3);
     expect(mounted.every((i) => i.mount?.rack === 'r')).toBe(true);
     expect(new Set(mounted.map((i) => i.mount?.u)).size).toBe(3);

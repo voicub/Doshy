@@ -56,6 +56,31 @@ export const NETWORK_BRANDS =
 /** At most this many ports are linked automatically; a bigger port set stays in the list of other entities (a half linked set would show a wrong "ports up"). */
 export const PORT_BUDGET = 6;
 
+/** Words in an id that say a reading is the size or the limit of the thing (`thor_max_cpu`), never its live value: such an entity is linked last. */
+export const CAPACITY_WORDS: readonly string[] = ['max', 'min', 'limit', 'capacity'];
+/** Words of a binary sensor that say the device itself is up (`thor_status`); a link word (`slzb_internet`) comes after a tracker; ports are never the primary. */
+export const STATUS_WORDS: readonly string[] = [
+  'status',
+  'online',
+  'connected',
+  'connection',
+  'running',
+  'available',
+];
+export const LINK_WORDS: readonly string[] = ['internet', 'link', 'uplink'];
+
+/** Entities whose id says they are an attached thing (a UPS on the USB port of a Mac, reported by its phone app), not the device that reports them: they group by their own id. */
+export const DETACH_IDS = /(?:^|_)ups(?:_|$)/;
+
+/** Gear roles that sit at the BOTTOM of a rack (heavy: the UPS), the rest is placed from the top. */
+export const BOTTOM_ROLES: readonly string[] = ['ups'];
+
+/** Plain names for what a maker calls its product: the first row whose pattern fits the device name wins. The original name stays in the sentence beside it. */
+export const NAME_RULES: readonly { match: RegExp; name: string }[] = [
+  { match: /^dream machine pro(?:fessional)?$/i, name: 'Dream Machine Pro' },
+  { match: /^slzb[ -]?\d/i, name: 'Zigbee coordinator' },
+];
+
 export type KindRule = {
   id: string;
   kind: string;
@@ -70,6 +95,9 @@ export type KindRule = {
   needs?: readonly EntityRole[];
   needsAny?: readonly EntityRole[];
   orDomains?: readonly string[];
+  /** The group holds at least / at most this many outlets (switches that say on or off): a single plug is not a PDU. */
+  minOutlets?: number;
+  maxOutlets?: number;
   byMaker: Confidence;
   byName: Confidence;
   byIds: Confidence;

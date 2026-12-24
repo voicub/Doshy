@@ -40,6 +40,7 @@ export default function RackImportPreview({ preview, rackName, editable, onApply
           ))}
         </ul>
       )}
+      {preview.hint && <p className="field-note">{preview.hint}</p>}
       <button
         type="button"
         className="btn primary"

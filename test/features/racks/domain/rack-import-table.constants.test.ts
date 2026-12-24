@@ -9,6 +9,8 @@ import {
   upsSize,
 } from '@/features/racks/domain/rack-import-size.utils';
 import { IMPORT_RULES_TEXT, KIND_RULES } from '@/features/racks/domain/rack-import-table.constants';
+import { buildCandidates } from '@/features/racks/domain/rack-import.utils';
+import { diag, r, registryOf, statesOf, type Dev } from './rack-import-lab-kit.fixture';
 
 describe('rack import table', () => {
   it('names only rg_ ids', () => {
@@ -79,5 +81,49 @@ describe('rack import table', () => {
 
   it('has unique row ids', () => {
     expect(new Set(KIND_RULES.map((r) => r.id)).size).toBe(KIND_RULES.length);
+  });
+});
+
+describe('rows on a small home', () => {
+  const one = (d: Dev) => buildCandidates(statesOf([d]), registryOf([d]));
+
+  it('a UniFi switch with no port readings is still a PoE switch of the right size', () => {
+    const [c] = one({
+      id: 's',
+      name: 'USW-24-PoE',
+      maker: 'Ubiquiti Networks',
+      model: 'USL24PB',
+      platform: 'unifi',
+      rows: [diag('device_tracker.usw_24_poe'), diag('sensor.usw_24_poe_state', 'State')],
+    });
+    expect(c).toMatchObject({ kind: 'rg_switch_24_poe', u: 1, confidence: 'high' });
+  });
+
+  it('a single smart plug is only a guess, two outlets with power are a PDU', () => {
+    const plug = (outlets: number): Dev => ({
+      id: 'p',
+      name: 'Lab plug',
+      area: 'homelab',
+      platform: 'tasmota',
+      rows: [
+        r('switch.lab_plug', 'Lab plug'),
+        ...(outlets > 1 ? [r('switch.lab_plug_b', 'Outlet B')] : []),
+        r('sensor.lab_plug_power', 'Power'),
+      ],
+    });
+    expect(one(plug(1))[0]).toMatchObject({ kind: 'rg_pdu_1u_8', confidence: 'low' });
+    expect(one(plug(2))[0]).toMatchObject({ kind: 'rg_pdu_1u_8', confidence: 'medium' });
+  });
+
+  it('an access point is a guess nobody ticks: it hangs on a ceiling', () => {
+    const [c] = one({
+      id: 'a',
+      name: 'Hall U6+',
+      maker: 'Ubiquiti Networks',
+      model: 'UAPL6',
+      platform: 'unifi',
+      rows: [diag('device_tracker.hall_u6'), diag('sensor.hall_u6_uptime', 'Uptime')],
+    });
+    expect(c).toMatchObject({ kind: 'rg_ap_tray_1u', confidence: 'low' });
   });
 });

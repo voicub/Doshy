@@ -10,7 +10,7 @@ import { suggestLightEntity, type LightCandidate } from './rack-light.utils';
 
 export type LightOffer = { entity: string; name: string };
 
-/** A light whose name says it is the strip of this rack, when the rack has none and no other rack or device already uses it. */
+/** A light whose name says it is the strip of this rack, when the rack has none and no other rack or mounted device already uses it. A lamp or a cabinet of a room may link the same light: that is its own control, not the strip. */
 export function lightOffer(
   plan: Plan,
   rackId: string,
@@ -19,9 +19,10 @@ export function lightOffer(
 ): LightOffer | null {
   const rack = racksOf(plan).find((r) => r.id === rackId);
   if (!rack || rack.rack?.light?.entity) return null;
+  const racks = racksOf(plan);
   const taken = new Set([
-    ...linkedEntityIds(plan),
-    ...racksOf(plan).flatMap((r) => r.rack?.light?.entity ?? []),
+    ...linkedEntityIds({ items: plan.items.filter((i) => i.mount || racks.includes(i)) }),
+    ...racks.flatMap((r) => r.rack?.light?.entity ?? []),
   ]);
   const regById = new Map((registry?.entities ?? []).map((e) => [e.id, e]));
   const pool: LightCandidate[] = Object.values(states).flatMap((st): LightCandidate[] => {

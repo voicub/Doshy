@@ -70,13 +70,12 @@ describe('previewImport', () => {
     expect(preview.skipped[0].name).not.toBe(preview.skipped[0].key);
   });
 
-  it('follows the owner order', () => {
+  it('follows the owner order, and the heavy UPS still takes the lowest rows', () => {
     const c = scan(planWith());
     const { preview } = run(planWith(), undefined, 'order', ['stem:ups', 'dev:d_udm']);
     expect(c.length).toBeGreaterThan(2);
-    expect(preview.lines[0]).toMatchObject({ key: 'stem:ups', u: 41, size: 2 });
-    expect(preview.lines[1].key).toBe('dev:d_udm');
-    expect(preview.lines[1].u).toBe(40);
+    expect(preview.lines[0]).toMatchObject({ key: 'stem:ups', u: 1, size: 2 });
+    expect(preview.lines[1]).toMatchObject({ key: 'dev:d_udm', u: 42 });
   });
 
   it('uses the chosen kind and the ticked extra entities', () => {

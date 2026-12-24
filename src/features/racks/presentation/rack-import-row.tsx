@@ -72,6 +72,11 @@ export default function RackImportRow({
         </span>
       </div>
       <p className="rki-why">{c.why}</p>
+      {c.guests?.length ? (
+        <p className="rki-why">
+          VMs on it, shown here only, not placed in the rack: {c.guests.join(', ')}
+        </p>
+      ) : null}
       <div className="rki-size">
         <Numeral value={size.u} unit="U" size="sm" />
         <span>{WIDTH_WORD[size.width]}</span>

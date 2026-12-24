@@ -7,6 +7,7 @@ import type { HaRegistry } from '@/features/twin-sync/domain/twin-registry.model
 import { candidateOf, RANK, type ImportCandidate } from './rack-import-candidate.utils';
 import { groupEntities } from './rack-import-group.utils';
 import { KIND_ORDER } from './rack-import-kinds.constants';
+import { splitGuests, withGuests } from './rack-import-virtual.utils';
 import { MAX_GEAR_ENTITIES, MAX_LABEL, type RackWidth } from './rack.model';
 
 export type { ImportCandidate } from './rack-import-candidate.utils';
@@ -19,21 +20,23 @@ export const linkedEntityIds = (plan: Pick<Plan, 'items'>): Set<string> =>
 
 /**
  * The rack equipment Home Assistant seems to hold, best guess first (high confidence before low, then by name). `states` is `/api/ha/states`, `registry` is `/api/ha/registry`
- * (undefined or without devices: entities group by id stem). A group no row of the table fits is not offered.
+ * (undefined or without devices: entities group by id stem). A group no row of the table fits is not offered; virtual machines are not equipment, they are named under their host.
  */
 export function buildCandidates(
   states: readonly HAState[],
   registry: HaRegistry | undefined,
   linked: ReadonlySet<string> = new Set(),
 ): ImportCandidate[] {
-  return groupEntities(states, registry)
-    .flatMap((g) => candidateOf(g, registry, linked) ?? [])
-    .sort(
-      (a, b) =>
-        RANK[b.confidence] - RANK[a.confidence] ||
-        a.name.localeCompare(b.name) ||
-        a.key.localeCompare(b.key),
-    );
+  const split = splitGuests(groupEntities(states, registry), registry);
+  return withGuests(
+    split.rest.flatMap((g) => candidateOf(g, registry, linked) ?? []),
+    split,
+  ).sort(
+    (a, b) =>
+      RANK[b.confidence] - RANK[a.confidence] ||
+      a.name.localeCompare(b.name) ||
+      a.key.localeCompare(b.key),
+  );
 }
 
 /** What the owner chose for one candidate: the key, and optionally another kind (with its height and width), another label or another entity set (only ids the candidate offered are kept). */

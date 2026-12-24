@@ -15,6 +15,8 @@ import {
   type PreviewLine,
 } from '@/features/racks/domain/rack-import-preview.utils';
 import { setRackLightEntity } from '@/features/racks/domain/rack-import-light.utils';
+import { refreshMounted, type Refresh } from '@/features/racks/domain/rack-import-refresh.utils';
+import type { ImportCandidate } from '@/features/racks/domain/rack-import.utils';
 import { useRackUi } from './rack-ui.store';
 
 export type RackScan = {
@@ -115,4 +117,14 @@ export function linkRackLight(rackId: string, entity: string): boolean {
   if (!next) return false;
   s.editPlan(() => next);
   return true;
+}
+
+/** Bring the pieces already mounted up to date with a scan (name and Home Assistant links, never position or kind), as ONE undo step. Null when read-only or nothing changes. */
+export function refreshRackPieces(candidates: readonly ImportCandidate[]): Refresh | null {
+  if (readOnly()) return null;
+  const s = useStore.getState();
+  const done = refreshMounted(s.plan, candidates);
+  if (done.plan === s.plan) return null;
+  s.editPlan(() => done.plan);
+  return done;
 }

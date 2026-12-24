@@ -3,21 +3,24 @@
 import { domainOf } from '@/features/devices/domain/ha-state.model';
 import type { HaRegistry } from '@/features/twin-sync/domain/twin-registry.model';
 import type { Group, Member } from './rack-import-group.utils';
+import { extrasOf, primaryOf } from './rack-import-link.utils';
+import { labelOf, plainName } from './rack-import-name.utils';
 import {
   HOMELAB_AREA_WORDS,
   NETWORK_BRANDS,
-  PORT_BUDGET,
   type Confidence,
   type KindRule,
 } from './rack-import-kinds.constants';
 import { KIND_RULES } from './rack-import-table.constants';
 import type { EntityRole } from './rack-role-words.constants';
-import { MAX_GEAR_ENTITIES, MAX_LABEL, type RackWidth } from './rack.model';
+import type { RackWidth } from './rack.model';
 
 export type ImportCandidate = {
   /** `dev:<registry device id>` or `stem:<entity id stem>`: stable between scans. */
   key: string;
   name: string;
+  /** The name Home Assistant gives the device when the table renamed it ("Dream Machine Professional" for "Dream Machine Pro"). */
+  was?: string;
   manufacturer?: string;
   model?: string;
   area?: string;
@@ -37,87 +40,19 @@ export type ImportCandidate = {
   /** The other entities of the device the owner can still add. */
   unlinked: string[];
   alreadyLinked: boolean;
+  /** The virtual machines that run on this host (informational: they are not rack equipment), set by rack-import-virtual.utils.ts. */
+  guests?: string[];
 };
 
 const MAX_UNLINKED = 80;
 export const RANK: Record<Confidence, number> = { high: 3, medium: 2, low: 1 };
-/** What to link after the primary entity, most useful first (one entity per role; ports are the whole set or none). */
-const EXTRA_ROLES: readonly EntityRole[] = [
-  'power',
-  'temperature',
-  'cpu',
-  'memory',
-  'disk',
-  'uptime',
-  'poe',
-  'battery',
-  'runtime',
-  'load',
-  'port',
-  'fan',
-  'traffic',
-];
-const ACRONYMS = ['ups', 'nas', 'pve', 'usw', 'udm', 'poe', 'pdu', 'cpu', 'ap', 'kvm', 'vm'];
 
 const norm = (s: string | undefined): string =>
   (s ?? '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-const known = (m: Member): boolean => !['unavailable', 'unknown', ''].includes(m.st.state);
-const pct = (m: Member): boolean => m.st.attributes?.unit_of_measurement === '%';
-const byId = (a: { id: string }, b: { id: string }): number =>
-  a.id.length - b.id.length || a.id.localeCompare(b.id);
 
-const pretty = (stem: string): string =>
-  stem
-    .split('_')
-    .filter(Boolean)
-    .map((w) => (ACRONYMS.includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
-    .join(' ');
-
-/** The entity that says the device is up: a tracker first, then a connectivity, running or problem sensor, a lone switch, a status text. Never a port or an update. */
-function primaryOf(members: readonly Member[]): Member | undefined {
-  const switches = members.filter((m) => m.role === 'state' && domainOf(m.id) === 'switch');
-  const score = (m: Member): number | undefined => {
-    if (m.role !== 'state') return undefined;
-    const domain = domainOf(m.id);
-    const cls = m.st.attributes?.device_class;
-    if (domain === 'device_tracker') return 0;
-    if (domain === 'binary_sensor')
-      return cls === 'connectivity' ? 1 : cls === 'running' ? 2 : cls === 'problem' ? 3 : 4;
-    if (domain === 'switch') return switches.length === 1 ? 5 : undefined;
-    return domain === 'sensor' ? 6 : undefined;
-  };
-  return members
-    .flatMap((m) => {
-      const s = score(m);
-      return s === undefined ? [] : [{ m, s }];
-    })
-    .sort((a, b) => a.s - b.s || byId(a.m, b.m))[0]?.m;
-}
-
-/** One entity per useful role (known readings first, a percent sensor before another, then the shortest id), and a port set when it is small enough to show a true count. */
-function extrasOf(members: readonly Member[], primary: Member | undefined): Member[] {
-  const rest = members.filter((m) => m !== primary);
-  const out: Member[] = [];
-  for (const role of EXTRA_ROLES) {
-    const of = rest.filter((m) => m.role === role);
-    if (role === 'port') {
-      const ports = of.filter((m) => ['binary_sensor', 'switch'].includes(domainOf(m.id)));
-      if (ports.length && ports.length <= PORT_BUDGET) out.push(...ports.sort(byId));
-      continue;
-    }
-    const best = of
-      .filter((m) => domainOf(m.id) === 'sensor')
-      .sort(
-        (a, b) =>
-          Number(known(b)) - Number(known(a)) || Number(pct(b)) - Number(pct(a)) || byId(a, b),
-      )[0];
-    if (best) out.push(best);
-  }
-  return out.slice(0, MAX_GEAR_ENTITIES);
-}
 /** The highest port number among the device's port entities (`port_24` -> 24): a hint for the switch size when the name has none. */
 const maxPortOf = (members: readonly Member[]): number =>
   Math.max(
@@ -135,6 +70,8 @@ type Ctx = {
   brand: boolean;
   roles: Set<EntityRole>;
   domains: Set<string>;
+  /** Entities that say on or off by themselves (outlets, ports): switches. */
+  outlets: number;
 };
 
 /** The confidence a rule earns on a device, or undefined when it does not fit. */
@@ -143,6 +80,8 @@ function fits(rule: KindRule, c: Ctx): Confidence | undefined {
   if (gate === 'area' && !c.homelab) return undefined;
   if (gate === 'brand' && !c.brand) return undefined;
   if (gate === 'either' && !c.homelab && !c.brand) return undefined;
+  if (rule.minOutlets !== undefined && c.outlets < rule.minOutlets) return undefined;
+  if (rule.maxOutlets !== undefined && c.outlets > rule.maxOutlets) return undefined;
   if (rule.needs && !rule.needs.every((r) => c.roles.has(r))) return undefined;
   if (
     rule.needsAny &&
@@ -169,35 +108,33 @@ export function candidateOf(
   registry: HaRegistry | undefined,
   linked: ReadonlySet<string>,
 ): ImportCandidate | undefined {
-  const device = group.deviceId
-    ? registry?.devices.find((d) => d.id === group.deviceId)
-    : undefined;
+  const devices = group.deviceIds.flatMap((id) => registry?.devices.find((d) => d.id === id) ?? []);
+  const maker = devices.find((d) => d.manufacturer)?.manufacturer;
+  const model = devices.find((d) => d.model)?.model;
   const areaName = (id: string | null | undefined): string | undefined =>
     id ? registry?.areas.find((a) => a.id === id)?.name : undefined;
   const area =
-    areaName(device?.areaId) ??
+    areaName(devices.find((d) => d.areaId)?.areaId) ??
     mostCommon(group.members.flatMap((m) => areaName(m.reg?.areaId) ?? []));
   const primary = primaryOf(group.members);
   const extras = extrasOf(group.members, primary);
-  const friendly = primary?.st.attributes?.friendly_name?.trim();
-  // a tracker or a switch carries the device's own name; a status sensor's name is "<device> status"
-  const own =
-    primary && ['device_tracker', 'switch'].includes(domainOf(primary.id)) ? friendly : undefined;
-  const name = (device?.name || own || pretty(group.stem)).replace(/\s+/g, ' ').slice(0, MAX_LABEL);
+  const label = labelOf(group, devices, primary);
+  const { name, was } = plainName(label);
 
   const platforms = group.members.map((m) => m.reg?.platform ?? '').join(' ');
   const ctx: Ctx = {
-    maker: norm(`${device?.manufacturer ?? ''} ${device?.model ?? ''}`),
-    name: norm(`${name} ${group.stem.replace(/_/g, ' ')} ${platforms}`),
+    maker: norm(devices.map((d) => `${d.manufacturer ?? ''} ${d.model ?? ''}`).join(' ')),
+    name: norm(`${label} ${group.stem.replace(/_/g, ' ')} ${platforms}`),
     ids: norm(
       group.members.map((m) => `${m.id} ${m.st.attributes?.friendly_name ?? ''}`).join(' '),
     ),
     homelab: norm(area)
       .split(' ')
       .some((w) => HOMELAB_AREA_WORDS.includes(w)),
-    brand: NETWORK_BRANDS.test(norm(device?.manufacturer)),
+    brand: NETWORK_BRANDS.test(norm(devices.map((d) => d.manufacturer).join(' '))),
     roles: new Set(group.members.map((m) => m.role)),
     domains: new Set(group.members.map((m) => domainOf(m.id))),
+    outlets: group.members.filter((m) => m.role === 'state' && domainOf(m.id) === 'switch').length,
   };
   const hit = KIND_RULES.map((rule) => ({ rule, conf: fits(rule, ctx) })).find((h) => h.conf);
   if (!hit?.conf) return undefined;
@@ -207,12 +144,14 @@ export function candidateOf(
   const u = sized.u ?? rule.u;
   const noun = sized.noun ?? rule.noun;
   const face = sized.face ?? rule.face;
+  const title = was ? `${name} (${was})` : name;
   const shown = [primary?.id, ...extras.map((m) => m.id)];
   return {
     key: group.key,
     name,
-    ...(device?.manufacturer ? { manufacturer: device.manufacturer } : {}),
-    ...(device?.model ? { model: device.model } : {}),
+    ...(was ? { was } : {}),
+    ...(maker ? { manufacturer: maker } : {}),
+    ...(model ? { model } : {}),
     ...(area ? { area } : {}),
     kind: sized.kind ?? rule.kind,
     u,
@@ -221,8 +160,8 @@ export function candidateOf(
     confidence: hit.conf,
     why:
       hit.conf === 'low'
-        ? `${name}${area ? ` in ${area}` : ''}, maybe a ${u}U ${noun}`
-        : `${name}, ${u ? `${u}U ` : ''}${noun}`,
+        ? `${title}${area ? ` in ${area}` : ''}, maybe a ${u}U ${noun}`
+        : `${title}, ${u ? `${u}U ` : ''}${noun}`,
     ...(primary ? { primary: primary.id } : {}),
     extras: extras.map((m) => m.id),
     unlinked: group.members

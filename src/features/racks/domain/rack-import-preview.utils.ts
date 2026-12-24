@@ -1,7 +1,9 @@
 // The wizard's preview and its one plan edit. `previewImport` runs the lead's `planImport` on a scratch copy of the plan (each placement takes its rows in the scratch, so the next one
 // sees them), so what is shown is exactly what `applyImport` then builds with `addManyGear`. Nothing existing is touched: new pieces only, a rack door only when it has none. Pure.
 import type { Item, Plan } from '@/features/plans/domain/plan.model';
-import { firstFree } from './rack-fit.utils';
+import { firstFree, usedRows } from './rack-fit.utils';
+import { gearDefOf } from './rack-geometry.utils';
+import { BOTTOM_ROLES } from './rack-import-kinds.constants';
 import {
   planImport,
   type FirstFree,
@@ -9,13 +11,18 @@ import {
   type Placement,
 } from './rack-import.utils';
 import { faceOf, kindOf, sizeOf, toImportPicks, type WizardPicks } from './rack-import-view.utils';
+import { roomHint, neededU } from './rack-import-room.utils';
 import { uRange } from './rack-names.utils';
 import { addGear, addManyGear } from './rack-ops.utils';
+
+/** The wizard fills a rack from the top, except heavy gear (the UPS), which takes the lowest free rows. */
+const fromTopOf = (kind: string): boolean =>
+  !BOTTOM_ROLES.includes(gearDefOf(kind)?.gear.role ?? '');
 
 /** A device that will land in the rack: where, how tall, which kind, and what it links. */
 export type PreviewLine = Placement & { name: string; range: string };
 export type Skipped = { key: string; name: string; why: string };
-export type Preview = { lines: PreviewLine[]; skipped: Skipped[] };
+export type Preview = { lines: PreviewLine[]; skipped: Skipped[]; hint?: string };
 
 /** The ticked devices placed top down in `order` in the free rows of `rackId` (as the plan stands now). */
 export function previewImport(
@@ -52,7 +59,10 @@ export function previewImport(
     if (i < 0) return null;
     at = i + 1;
     const n = next[i];
-    const spot = firstFree(rack, scratch.items, n.kind, { fromTop: true, face: n.face });
+    const spot = firstFree(rack, scratch.items, n.kind, {
+      fromTop: fromTopOf(n.kind),
+      face: n.face,
+    });
     const done = spot ? addGear(scratch, rackId, n.kind, { ...spot, face: n.face }) : null;
     if (!spot || !done) return null;
     scratch = done.plan;
@@ -61,12 +71,16 @@ export function previewImport(
 
   const out = planImport(plan, candidates, importPicks, free, order);
   const faces = new Map(next.map((n) => [n.key, n.face]));
+  const room = out.skipped.filter((s) => s.why.startsWith('There is no free space')).length;
+  const rows = usedRows(rack, plan.items);
+  const hint = roomHint(neededU(candidates, picks, order), rows.free, rows.used, room);
   return {
     lines: out.placements.map(({ face: _guessed, ...p }): PreviewLine => {
       const face = faces.get(p.key);
       return { ...p, ...(face ? { face } : {}), name: p.label, range: uRange(p.u, p.size) };
     }),
     skipped: out.skipped.map((s) => ({ ...s, name: nameOf(s.key) })),
+    ...(hint ? { hint } : {}),
   };
 }
 
@@ -82,6 +96,7 @@ export function applyImport(
     lines.map((l) => ({
       kind: l.kind,
       face: l.face,
+      fromTop: fromTopOf(l.kind),
       extra: {
         ...(l.entity ? { entity: l.entity } : {}),
         ...(l.entities.length ? { entities: l.entities } : {}),

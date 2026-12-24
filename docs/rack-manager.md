@@ -36,7 +36,7 @@ A rack door (front, rear) can be linked to a contact sensor (any open or closed 
 
 ## Rack lighting
 
-A rack can have an LED strip inside it, linked to a Home Assistant light (or a switch). Rack inspector, section `Rack lighting`: the entity (lights first, then switches), where the strip runs (`perimeter`: the four vertical rails front and back plus the top and bottom front edges, `front-rails`, `top`, `all`) and the colour it shows when the light gives none (`#rrggbb`, default warm white). The import wizard offers a `light.*` named like `Rack LED`, `Server rack light`, `Homelab strip` or the rack's own name, beside the door offer.
+A rack can have an LED strip inside it, linked to a Home Assistant light (or a switch). Rack inspector, section `Rack lighting`: the entity (lights first, then switches), where the strip runs (`perimeter`: the four vertical rails front and back plus the top and bottom front edges, `front-rails`, `top`, `all`) and the colour it shows when the light gives none (`#rrggbb`, default warm white). The import wizard offers a `light.*` named like `Rack LED`, `Server rack light`, `Homelab strip` or the rack's own name, beside the door offer; a lamp or a cabinet of a room that links the same light does not hide the offer, another rack's strip or a mounted device that links it does.
 
 - Colour: `rgb_color`, else `color_temp_kelvin` (or `color_temp` in mireds), else the fallback colour; strength from `brightness`. Off is a dark strip, unavailable a dim grey with a dashed ring. A `switch` has no colour or brightness: it shows the fallback colour at full strength.
 - Effects: a light that reports an `effect` (WLED, ESPHome) other than `none` or `Solid` breathes slowly at Balanced and up; instant (steady) at Eco, Light and reduced motion.
@@ -47,7 +47,26 @@ A rack can have an LED strip inside it, linked to a Home Assistant light (or a s
 
 ## Import wizard
 
-Rack panel, Import from Home Assistant (lazy). It reads states and the registry (the Twin registry path), groups entities by device and lists likely equipment: UniFi and Ubiquiti, TrueNAS, Synology, QNAP, Unraid, Proxmox, NUT, APC, CyberPower, Pi-hole, Zigbee and Z-Wave coordinators, ESPHome boards, PDUs, network brands, anything in an area named like Homelab, Server, Rack, Network or Garage. The kind and U are guessed from a documented table (`rack-import-table.constants.ts`, sentence list `IMPORT_RULES_TEXT`). Primary, power and temperature are linked automatically; other entities of the device stay listed and can be ticked (12 extras at most). Placement is top down or by your order, with a preview; Apply is one undo step. Re-running never duplicates (matched by entity) and never moves an existing device.
+Rack panel, Import from Home Assistant (lazy). It reads states and the registry (the Twin registry path), groups entities by device and lists likely equipment: UniFi and Ubiquiti, TrueNAS, Synology, QNAP, Unraid, Proxmox, NUT, APC, CyberPower, Pi-hole, Zigbee and Z-Wave coordinators, ESPHome boards, PDUs, network brands, anything in an area named like Homelab, Server, Rack, Network or Garage. The kind and U are guessed from a documented table (`rack-import-table.constants.ts`, sentence list `IMPORT_RULES_TEXT`). Primary, power and temperature are linked automatically; other entities of the device stay listed and can be ticked (12 extras at most). Placement is top down or by your order, with a preview; the heavy UPS takes the lowest free rows, everything else fills from the top. Apply is one undo step. Re-running never duplicates (matched by entity) and never moves an existing device.
+
+What the wizard folds before it guesses (`rack-import-merge.utils.ts`, `rack-import-virtual.utils.ts`, `rack-import-group.utils.ts`): the same integration entered twice (every entity again with a `_2` suffix and the very same name) is ONE device, the one with the original ids; devices with the same name and a compatible maker and area (a UniFi Network and a UniFi Protect device of one Dream Machine Pro, a coordinator and its tracker, a Proxmox host and the tracker of its Dell) are ONE candidate; virtual machines (a guest model such as `VM`, or a snapshot button) are not equipment, they are named under the host that runs them ("VMs on it, shown here only"); an entity whose id names a UPS leaves the device that reports it (a phone app reporting the USB UPS of a Mac) and becomes a UPS of its own. Weak guesses stay in the list but unticked: an access point, a single smart plug, a board in the lab area. When Home Assistant gives no device registry (a token that is not an admin) the same rules run on the entity ids and friendly names.
+
+## Example: a UniFi homelab rack
+
+A rack with a UniFi 24 port PoE switch, a Dream Machine Pro, a Zigbee coordinator, a Proxmox server, a UPS and an LED strip. Open the rack, tap Import from Home Assistant, check the list, Apply. What the wizard proposes (synthetic home, same rules: `test/features/racks/domain/rack-import-unifi-lab.test.ts`):
+
+| piece | kind | U | linked | found by |
+|---|---|---|---|---|
+| Dream Machine Pro | router `rg_router_1u` | 1 | tracker, CPU, memory, storage, uptime | maker or name (UDM, Dream Machine); the UniFi Network and UniFi Protect devices are merged and renamed |
+| USW-24-PoE | PoE switch `rg_switch_24_poe` | 1 | tracker, CPU, memory, uptime | `USW` or the model `USL24PB`; the 24 and PoE come from the name (no port entity is needed) |
+| Zigbee coordinator (SLZB-06P10) | coordinator tray `rg_ap_tray_1u` | 1 | tracker, chip temperature, RAM, uptime, Ethernet | `SLZB` in the maker or name; a small PoE dongle is not 19 inch gear, the tray is the closest kind |
+| Thor | server `rg_server_2u` | 2 | Proxmox status (main), CPU, memory, disk, uptime | the Proxmox integration or a Dell, Ubuntu or Proxmox name; the copies and the virtual machines are folded away |
+| Smart-UPS 1500 | UPS `rg_ups_2u` | 2 | state (main), battery level | `ups` in the entity id, even with no device registry row, 2U (3U from 3000 VA) |
+| Rack light | the strip of the rack | none | the `light.rack_light` | a light named like Rack LED or Rack light, offered beside the door contact |
+
+Already have pieces from an older import? The wizard shows "N pieces already in a rack can take the name and Home Assistant links of this scan" with one button: it renames them and relinks them to the scan's entities (your own extra links and a label you wrote stay) without moving them or changing their kind, in one undo step; a piece with no link at all that is the only one of its kind is taken over instead of being proposed again. When the ticked devices need more U than the rack has free, the preview names what is left out, how many U are needed and a cabinet that would hold them.
+
+Placement from the top: gateway U42, switch U41, coordinator U40, server U38 to 39, UPS at the bottom (U1 to 2). Adjust a row in the wizard before Apply: another kind in the Kind list (a 1U server, a 3U UPS), a tick for an extra entity, a new name; after Apply every piece has an inspector for the same changes. A guess that is wrong for your home is a row of `rack-import-table.constants.ts` (words on the maker, model, name or entity ids) or `rack-import-kinds.constants.ts` (name rules, which roles sit at the bottom).
 
 ## Twin health, palette, tools
 
@@ -63,7 +82,7 @@ One rig per rack: merged geometry per material, shared materials, ONE instanced 
 
 ## Testing locally
 
-`node scripts/perf/fake-ha.mjs --homelab` adds a SYNTHETIC homelab (gateway, PoE switch, NAS, servers, UPS, PDU, door contact, WLED strip light `light.rack_led`, area Homelab) to the fake Home Assistant.
+`node scripts/perf/fake-ha.mjs --unifi-lab` adds the SYNTHETIC UniFi home lab of the example above as the integrations register it (two devices for one Dream Machine Pro, a Proxmox host entered twice with its VMs, a UPS that only exists as two phone app sensors, a Zigbee rack light, and the cameras, access point and plug that are not rack equipment). `node scripts/perf/fake-ha.mjs --homelab` adds a SYNTHETIC homelab (gateway, PoE switch, NAS, servers, UPS, PDU, door contact, WLED strip light `light.rack_led`, area Homelab) to the fake Home Assistant.
 
 ## Limits
 

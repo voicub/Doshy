@@ -176,7 +176,7 @@ describe('plan store with a rack', () => {
 
     duplicateItem(find(get().plan, 'g3'));
 
-    const extra = get().plan.items.filter((i) => i.kind === 'rg_blank_1u' && !i.id.startsWith('g'));
+    const extra = get().plan.items.filter((i) => i.kind === 'rg_blank_1u' && !/^g\d+$/.test(i.id)); // a random new id may start with g
     expect(extra).toHaveLength(1);
     expect(extra[0].mount).toBeUndefined();
     expect(extra[0].elev).toBeUndefined();

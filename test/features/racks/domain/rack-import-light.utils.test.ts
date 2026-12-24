@@ -32,6 +32,19 @@ describe('lightOffer', () => {
     expect(lightOffer(plan({ entity: 'light.rack_led' }), 'r', states, undefined)).toBeNull();
   });
 
+  it('still offers a light a lamp or a cabinet of the room links, but not one a mounted device links', () => {
+    const lamp = emptyPlan([
+      rackItem('r', 'rk_cab_42u_800x1000', 2, 3, 0),
+      { ...rackItem('cab', 'lv_network_cabinet', 5, 3), entity: 'light.rack_led' },
+    ]);
+    expect(lightOffer(lamp, 'r', states, undefined)?.entity).toBe('light.rack_led');
+    const mounted = emptyPlan([
+      rackItem('r'),
+      { ...rackItem('g', 'rg_ap_tray_1u'), mount: { rack: 'r', u: 3 }, entity: 'light.rack_led' },
+    ]);
+    expect(lightOffer(mounted, 'r', states, undefined)).toBeNull();
+  });
+
   it('never offers a switch', () => {
     const only = { 'switch.rack_led_power': states['switch.rack_led_power'] };
     expect(lightOffer(plan(), 'r', only, undefined)).toBeNull();

@@ -45,6 +45,11 @@ describe('entityRole', () => {
     expect(entityRole(id, st(id, '1', attrs))).toBe(role);
   });
 
+  it('reads the level of a UPS as its battery, and a level of anything else as nothing special', () => {
+    expect(entityRole('sensor.smart_ups_1500_usb_level')).toBe('battery');
+    expect(entityRole('sensor.water_tank_level')).toBe('other');
+  });
+
   it('classifies by id alone when no state is known', () => {
     expect(entityRole('sensor.nas_cpu_load')).toBe('cpu');
   });

@@ -137,6 +137,16 @@ describe('fill and compact', () => {
     expect(toomany.ids).toHaveLength(1);
   });
 
+  it('lets one piece ask for the lowest free rows (a UPS) while the rest fill from the top', () => {
+    const r = addManyGear(emptyPlan([rackItem('m', 'rk_cab_42u_800x1000')]), 'm', [
+      { kind: 'rg_server_2u' },
+      { kind: 'rg_ups_2u', fromTop: false },
+      { kind: 'rg_switch_24' },
+    ]);
+    const u = r.ids.map((id) => find(r.plan, id).mount?.u);
+    expect(u).toEqual([41, 1, 40]);
+  });
+
   it('closes the gaps in one commit', () => {
     const p = compactRack(base(), 'r', 'front', 'down')!;
     expect(find(p, 'a').mount?.u).toBe(1);

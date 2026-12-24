@@ -12,6 +12,7 @@ import {
   linkRackDoor,
   useRackScan,
 } from '@/features/racks/application/use-rack-import';
+import { refreshMounted } from '@/features/racks/domain/rack-import-refresh.utils';
 import { buildCandidates, linkedEntityIds } from '@/features/racks/domain/rack-import.utils';
 import { previewImport, type Skipped } from '@/features/racks/domain/rack-import-preview.utils';
 import { IMPORT_RULES_TEXT } from '@/features/racks/domain/rack-import-table.constants';
@@ -29,6 +30,7 @@ import {
 } from '@/features/racks/domain/rack-import-view.utils';
 import { useToolMessage } from '@/features/tools/application/tool-message.store';
 import RackImportLightOffer from './rack-import-light-offer';
+import RackImportRefreshOffer from './rack-import-refresh-offer';
 import RackImportOrder from './rack-import-order';
 import RackImportPreview from './rack-import-preview';
 import RackImportRow from './rack-import-row';
@@ -69,10 +71,15 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
     [scan.states],
   );
   const linked = useMemo(() => linkedEntityIds(plan), [plan]);
-  const candidates = useMemo(
+  const scanned = useMemo(
     () => buildCandidates(scan.states, scan.registry, linked),
     [scan.states, scan.registry, linked],
   );
+  // a bare piece of the plan that a candidate stands for is not proposed a second time
+  const candidates = useMemo(() => {
+    const { adopted } = refreshMounted(plan, scanned);
+    return scanned.map((c) => (adopted.has(c.key) ? { ...c, alreadyLinked: true } : c));
+  }, [plan, scanned]);
   const picks = useMemo(() => keepPicks(candidates, touched), [candidates, touched]);
   const choices = useMemo(() => rackChoices(plan), [plan]);
   const rack = defaultRack(choices, chosen);
@@ -161,6 +168,12 @@ export default function RackImportWizard({ rackId, onClose }: Props) {
             </button>
           </div>
         )}
+        <RackImportRefreshOffer
+          plan={plan}
+          candidates={scanned}
+          editable={editable}
+          onDone={setDoorNote}
+        />
         {rack && (
           <RackImportLightOffer
             plan={plan}

@@ -136,9 +136,10 @@ const NOISE = [
   }),
 ];
 
-/** A smart plug in the lab area: the "outlets with power" rule needs the area. */
+/** A two outlet strip in the lab area: the "outlets with power" rule needs the area and two outlets (a single smart plug is only a guess). */
 const LAB_PLUG = [
   st('switch.lab_plug', 'on'),
+  st('switch.lab_plug_2', 'on'),
   st('sensor.lab_plug_power', '55', { unit_of_measurement: 'W', device_class: 'power' }),
 ];
 

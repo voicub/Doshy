@@ -77,6 +77,7 @@ export function entityRole(id: string, st?: Reading): EntityRole {
   if (UNITS.rpm.includes(unit)) return 'fan';
   if (CLASS_ROLE[cls] === 'traffic' || UNITS.traffic.test(unit)) return 'traffic';
   if (poe) return 'poe';
+  if (words.has('ups') && words.has('level')) return 'battery'; // "Smart-UPS 1500 Level": the charge
   const byWord = ROLE_WORDS.find((r) => r.words.some((w) => words.has(w)));
   if (byWord) return byWord.role;
   return CLASS_ROLE[cls] ?? 'other';
