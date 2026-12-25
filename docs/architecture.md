@@ -233,6 +233,7 @@ Tooling notes: `typescript` in `package.json` is the JavaScript API build (`@typ
 | arrival | 11 | 2435 | The arrival scene: lights and sounds when you come home. |
 | assist | 18 | 1135 | Assist voice and text conversation. |
 | automations | 23 | 2221 | Creating Home Assistant automations from the plan. |
+| backup | 35 | 3109 | Export everything and Import everything: one zip with plans, pieces, models, pictures, mobile dashboards and preferences. |
 | calendar | 27 | 2931 | The calendar panel and its events. |
 | cars | 66 | 16474 | Procedural cars: designs, builder, models, paint, energy ring. |
 | catalog | 174 | 41691 | Furniture, decor and kit catalog, catalog search and drawer, custom catalog items. |

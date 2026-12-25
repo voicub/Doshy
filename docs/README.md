@@ -4,6 +4,7 @@
 |---|---|
 | [architecture.md](architecture.md) | The code architecture: feature folders (domain, data, application, presentation), `src/core`, Inversify dependency injection (browser and server containers), naming and import rules enforced by lint, the testing recipe, the shared kernel policy, coverage and the known backlog, and the feature table. |
 | [database.md](database.md) | The SQLite database: connection, forward-only migrations, tables, `/api/db/*` routes, sync and backup rules. |
+| [backup.md](backup.md) | Backup and move: Export everything and Import everything as one zip (plans, pieces, models, pictures, mobile dashboards, preferences), the bundle format, what is never included, preview and the Add / Replace modes, limits, measurements, moving a dev server to the Home Assistant add-on. |
 | [tools.md](tools.md) | The mode bar, the Tools sheet and the tool registry: what is pinned and where, how a feature adds a tool so the sheet, the bar and the command palette all show it. |
 | [settings.md](settings.md) | Settings: the one list of every setting (appearance, accessibility, graphics, wall display and Pi, notifications, Home Assistant, units, backups), how to open it, how it behaves on a phone and a 7 inch panel, how to add a setting. |
 | [ux-states-audit.md](ux-states-audit.md) | Loading, empty and error state of every panel before and after phase 7, the raw runtime strings that were removed, the copy pass, what is still open. |

@@ -125,7 +125,8 @@ export class PlanSyncService implements IPlanSync {
       synced: false,
     };
     s.docs.set(name, doc);
-    if (s.started && !s.frozen)
+    // A store that registers after the first reconcile (the custom pieces: they load with the 3D scene) still reads the server. A frozen sync (another tab moved to a different plan) must not, but an embedded page is frozen only so it never SENDS: without this its pieces never arrived and every imported model showed "Missing" in the 3D card.
+    if (s.started && (!s.frozen || embedded))
       void this.reconcileDocs([doc]).then(() => this.afterReconcile([doc]), this.fail);
     else this.start();
     return {

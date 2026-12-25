@@ -3247,6 +3247,9 @@ views:
     - type: todo-list
       entity: todo.alexa_account_b7bbc1f3_to_do_list
       grid_options: { columns: full }
+    - type: calendar
+      entities: [calendar.office_epic_games_store_discount_games]
+      grid_options: { columns: full }
   - type: grid
     cards:
     - type: heading

@@ -4,6 +4,7 @@ import { DB_TYPES } from '@/core/services/db/db.types';
 import {
   getPlan,
   getPlanRev,
+  getVersion,
   listVersions,
   putPlan,
   restoreVersion,
@@ -38,6 +39,10 @@ export class PlansSqliteRepository implements IPlansRepository {
 
   listVersions(scope: DbScope, dashboardId: number): Version[] {
     return listVersions(this.database.open(scope), dashboardId);
+  }
+
+  getVersion(scope: DbScope, dashboardId: number, id: number): { format: number; json: string } {
+    return getVersion(this.database.open(scope), dashboardId, id);
   }
 
   saveVersion(scope: DbScope, dashboardId: number, label: unknown, now = Date.now()): Version {

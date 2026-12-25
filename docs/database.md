@@ -57,7 +57,7 @@ All routes: Node runtime, `dynamic = "force-dynamic"`, JSON replies `Cache-Contr
 | `GET /api/db/resources/<id>[?h=<sha256>]` | the file with its stored type. With the matching `h`: `Cache-Control: private, max-age=31536000, immutable`; without: `no-cache` + `ETag`. A revalidation that matches answers 304 from the resource's hash alone (the file is not read); a download hands the bytes to the socket as one chunk, without the extra copy `new Response(bytes)` makes |
 | `DELETE /api/db/resources/<id>` | |
 | `GET /api/db/info` | sizes, counts, last save, last backup, and per plan its size and number of versions (for the Data panel) |
-| `GET /api/db/backup` | a consistent copy of the whole database (`.db`) |
+| `GET /api/db/backup` | a consistent copy of the whole database (`.db`). Not the export of [backup.md](backup.md) (`/api/backup/*`): that one is partial, readable and never carries secrets |
 | `POST /api/db/backup` | raw `.db` body: checked (healthy SQLite, our tables, `meta.app`, not from a newer build), safety copy made, then swapped in |
 | `GET /api/db/events?start=&end=` / `POST /api/db/events` / `DELETE /api/db/events/<id>` | the dashboard's own calendar, in Home Assistant's event shape |
 | `GET /api/automation/curtains` | what the dawn rule last did per curtain (see `docs/curtains.md`) |
@@ -90,7 +90,7 @@ Per plan: a change to the working plan first keeps the plan it replaces as an au
 - **Banner**: "We kept your previous plan from ...: Restore it / Not now" shows from localStorage alone (no server needed) while a stashed plan that differs from the plan on screen has not been dealt with.
 - **Two versions of your plan**: when this device and the server differ and neither is the untouched starter, the choice shows both sides (items, walls, rooms, when) with **Keep this device's version** as the primary button; **Load the server's version...** needs a second confirm and says the device's plan is stored first. A device that never synced and has its own plan is never silently replaced: it is kept when the server only has the untouched starter (the server's plan stays as a version), and the user decides otherwise.
 - **Tests never touch the real database**: in development a request with `X-Housey-Test: <8-32 chars a-z0-9>` is served from a throwaway database in the temp folder (`getTestDb`); it is ignored in production and cannot import backups.
-- **Big uploads and `proxyClientMaxBodySize`**: because `src/proxy.ts` exists, Next buffers a request body only up to `experimental.proxyClientMaxBodySize` and silently cuts the rest (default 10 MB). A backup over 10 MB then arrived truncated and was refused as "not a Doshy backup", and a 15 MB file upload stored 10 MiB. `next.config.ts` sets 800 MB (the biggest legal upload is 756 MiB: every stored file plus the database); the routes keep their own limits, and `test/config/next-config.test.ts` guards the value.
+- **Big uploads and `proxyClientMaxBodySize`**: because `src/proxy.ts` exists, Next buffers a request body only up to `experimental.proxyClientMaxBodySize` and silently cuts the rest (default 10 MB). A backup over 10 MB then arrived truncated and was refused as "not a Doshy backup", and a 15 MB file upload stored 10 MiB. `next.config.ts` sets 1536 MB (the biggest legal upload is a backup bundle of 1.5 GB, [backup.md](backup.md); a database backup is at most 756 MiB: every stored file plus the database); the routes keep their own limits, and `test/config/next-config.test.ts` guards the value.
 
 ## Why SQLite, not PocketBase
 

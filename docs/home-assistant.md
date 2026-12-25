@@ -17,6 +17,10 @@ HACS cannot install add-ons, so the add-on comes from the add-on store and the H
 
 The add-on reaches Home Assistant through the Supervisor (`http://supervisor/core`, with the add-on's own token); `ha_url` and `ha_token` are only for a Home Assistant somewhere else. Data (database, backups, imported models) lives in the add-on's `/data`, which Home Assistant backups include.
 
+### Moving your library to the add-on
+
+The add-on keeps its own database in `/data`: plans, **My pieces** and the imported 3D models you made on a dev server or in Docker are not there until you move them. **Tools > Manage > Backup and move** exports everything as one zip on the old Doshy and imports it in the add-on (through the sidebar entry: the download is a plain link and the upload a plain request, both work under the ingress prefix), with a preview first and a mode that never overwrites by default. Home Assistant connections and tokens are never in the zip. Steps, limits and what is included: [backup.md](backup.md). The 3D cards show the models after the import and one reload of the Home Assistant page.
+
 ### Open from the sidebar (ingress)
 
 The add-on uses Home Assistant's **ingress**, like Zigbee2MQTT and most add-ons with a web page: the browser talks to Home Assistant at `/api/hassio_ingress/<token>/...` (the token is different on every installation), Home Assistant checks the login and the Supervisor forwards the request to the add-on. So there is no port to open, no reverse proxy and no second login, it works wherever Home Assistant works (https, Nabu Casa, the companion apps), and Home Assistant's own sign-in protects it. Every Home Assistant user may open it (`panel_admin: false`, like the HACS panel; port 3000 has no login at all).

@@ -1,0 +1,187 @@
+/* Backup and move: the dialog (BackupSheet) and the export, import, preview and result pages inside it. Classes are `bk-*`: class names are global. */
+
+.bk-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 10);
+  display: grid;
+  place-items: center;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px))
+    calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px));
+  background: rgb(var(--scrim-rgb) / 0.55);
+}
+.hud.bk {
+  width: min(520px, 100%);
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--sheet-fill, rgb(var(--panel-rgb) / 0.97));
+}
+.bk-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+.bk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bk-actions .btn {
+  min-height: 44px;
+  text-decoration: none;
+}
+.bk-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.bk-text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bk-text.dim {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.bk-text.warn {
+  color: var(--err-text);
+}
+.bk-text.ok {
+  color: var(--ok-text);
+}
+
+/* a checkbox row and a radio row: the whole row is the target */
+.bk-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--text);
+  cursor: pointer;
+}
+.bk-pick:hover,
+.bk-pick:focus-within {
+  background: var(--accent-soft);
+}
+.bk-pick:has(input:checked) {
+  border-color: var(--accent);
+}
+.bk-pick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+.bk-pick span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+.bk-pick small {
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.bk-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.bk-total.over b {
+  color: var(--err-text);
+}
+
+.bk-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-md);
+}
+.bk-drop.over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* the preview and the result */
+.bk-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.bk-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text);
+}
+.bk-list small {
+  color: var(--text-dim);
+}
+.bk-blockers {
+  padding: 10px 12px;
+  border: 1px solid var(--err);
+  border-radius: var(--r-md);
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  .hud.bk .seg button,
+  .hud.bk .btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .bk-scrim {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .hud.bk {
+    width: 100%;
+    max-height: 92%;
+  }
+}

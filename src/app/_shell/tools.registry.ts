@@ -29,5 +29,6 @@ import '@/features/map/application/map-tool.registry';
 import '@/features/plans/application/plans-tool.registry';
 import '@/features/mobile/application/mobile-tool.registry';
 import '@/features/sharing/application/share-tool.registry';
+import '@/features/backup/application/backup-tool.registry';
 import './shell-tools.registry';
 export {};

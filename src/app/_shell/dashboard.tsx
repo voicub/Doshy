@@ -94,6 +94,7 @@ import ArrivalHost from '@/features/arrival/presentation/arrival-host';
 import SkyChartHost from '@/features/sky/presentation/sky-chart-host';
 import MapHost from '@/features/map/presentation/map-host';
 import ShareHost from './share-host';
+import BackupHost from './backup-host';
 import MobileConfigHost from '@/features/mobile/presentation/mobile-config-host';
 import MaintenanceDriver from '@/features/maintenance/presentation/maintenance-driver';
 import WalkHud from '@/features/walkthrough/presentation/walk-hud';
@@ -433,6 +434,7 @@ export default function Dashboard() {
       <SkyChartHost />
       <MapHost />
       <ShareHost />
+      <BackupHost />
       <MobileConfigHost />
       <MaintenanceDriver />
       <HomeHealthDriver />

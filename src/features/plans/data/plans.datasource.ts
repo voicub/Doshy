@@ -178,6 +178,22 @@ export function listVersions(db: DatabaseSync, dashboardId: number): Version[] {
   ).map(asVersion);
 }
 
+/** The plan text and format of one version of this dashboard (a version of another dashboard is "not found"). */
+export function getVersion(
+  db: DatabaseSync,
+  dashboardId: number,
+  id: number,
+): { format: number; json: string } {
+  const r = one(
+    db,
+    'SELECT json, format FROM plans WHERE id = ? AND dashboard_id = ? AND active = 0',
+    id,
+    dashboardId,
+  );
+  if (!r) throw new HttpError(404, 'not_found', 'That version no longer exists.');
+  return { format: Number(r.format), json: String(r.json) };
+}
+
 /** "Save version now": keep the working plan as a labelled version. */
 export function saveVersion(
   db: DatabaseSync,

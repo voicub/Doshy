@@ -6273,6 +6273,15 @@
               "grid_options": {
                 "columns": "full"
               }
+            },
+            {
+              "type": "calendar",
+              "entities": [
+                "calendar.office_epic_games_store_discount_games"
+              ],
+              "grid_options": {
+                "columns": "full"
+              }
             }
           ]
         },

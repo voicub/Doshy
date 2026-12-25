@@ -134,6 +134,13 @@ export class FakePlansRepository
     return [...this.slot(dashboardId).versions].reverse().map((v) => v.version);
   }
 
+  getVersion(scope: DbScope, dashboardId: number, id: number): { format: number; json: string } {
+    this.record('getVersion', [scope, dashboardId, id]);
+    const v = this.slot(dashboardId).versions.find((x) => x.version.id === id);
+    if (!v) throw notFound();
+    return { format: v.format, json: v.json };
+  }
+
   saveVersion(scope: DbScope, dashboardId: number, label: unknown, now = 1000): Version {
     this.record('saveVersion', [scope, dashboardId, label, now]);
     const slot = this.slot(dashboardId);

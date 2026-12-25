@@ -84,6 +84,7 @@
   "binary_sensor.truenas_system_vault_healthy",
   "binary_sensor.windows_11_status",
   "binary_sensor.zigbee2mqtt_bridge_connection_state",
+  "calendar.office_epic_games_store_discount_games",
   "climate.flat_thermostat",
   "humidifier.office_dehumidifier",
   "input_number.electricity_price",

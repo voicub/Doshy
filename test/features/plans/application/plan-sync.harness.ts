@@ -37,6 +37,8 @@ const { getSettings, setSettings } = settingsHelpers([new PlanSettingsKeyGuard()
 export type Harness = {
   /** localStorage */
   ls: Map<string, string>;
+  /** sessionStorage (where an embedded page keeps its copy) */
+  session: Map<string, string>;
   /** "METHOD /path" of every request the client made, in order */
   requests: string[];
   /** while true every request fails like an unreachable server */
@@ -57,6 +59,9 @@ const raw = (text: string, status = 200) =>
 /** One field of a request body (the harness's stand-in for the routes' body checks). */
 const field = (body: unknown, key: string): unknown => (isRecord(body) ? body[key] : undefined);
 
+/** The pieces the stand-in server lists for `GET /api/db/resources?kind=piece&inline=1` (set by `installBrowser`). */
+const served: { pieces: unknown[] } = { pieces: [] };
+
 function route(
   db: DatabaseSync,
   method: string,
@@ -70,7 +75,12 @@ function route(
       ? json({ changed: setSettings(db, field(body, 'settings')) })
       : json({ settings: getSettings(db) });
   if (path === '/api/db/resources')
-    return json({ resources: [], totals: { count: 0, bytes: 0, limit: 0 } });
+    return json({
+      resources: query.get('inline')
+        ? served.pieces.map((p) => ({ id: field(p, 'kind'), json: p }))
+        : [],
+      totals: { count: 0, bytes: 0, limit: 0 },
+    });
   const m = /^\/api\/db\/dashboards(?:\/(\w+)(?:\/(\w+))?)?$/.exec(path);
   if (!m) return json({ error: 'no such route', code: 'not_found' }, 404);
   const [, idText, sub] = m;
@@ -120,9 +130,11 @@ function route(
 
 export function installBrowser(
   db: DatabaseSync,
-  opts: { search?: string; local?: Record<string, string> } = {},
+  opts: { search?: string; local?: Record<string, string>; pieces?: unknown[] } = {},
 ): Harness {
+  served.pieces = opts.pieces ?? [];
   const ls = new Map(Object.entries(opts.local ?? {}));
+  const session = new Map<string, string>();
   const requests: string[] = [];
   const offline = { value: false };
   const polls: (() => void)[] = [];
@@ -132,8 +144,13 @@ export function installBrowser(
     removeItem: (k: string) => void ls.delete(k),
   };
   const noop = () => undefined;
+  const sessionStorage = {
+    getItem: (k: string) => session.get(k) ?? null,
+    setItem: (k: string, v: string) => void session.set(k, v),
+    removeItem: (k: string) => void session.delete(k),
+  };
   Object.assign(globalThis, {
-    window: { localStorage, addEventListener: noop },
+    window: { localStorage, sessionStorage, addEventListener: noop },
     document: { visibilityState: 'visible', addEventListener: noop },
     location: { search: opts.search ?? '', pathname: '/', hash: '', reload: noop },
     setInterval: (fn: () => void) => {
@@ -163,6 +180,7 @@ export function installBrowser(
   });
   return {
     ls,
+    session,
     requests,
     offline,
     polls,

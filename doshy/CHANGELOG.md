@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+- **Fix: the 3D cards of the add-on said "Missing: ... import it in My pieces" for every imported model.** A page embedded in a card did not read your pieces from the server, so a Doshy that had them still showed them as missing. It does now.
+- **Backup and move.** **Tools > Manage > Backup and move** exports everything in one zip (plans, versions, My pieces, model files, pictures and textures, dashboards, mobile dashboards and preferences; never Home Assistant connections, guest links or tokens) and imports it into another Doshy: a preview first (what is new, what is already there, which plans use missing pieces), then **Add what is missing** (never deletes or overwrites) or **Replace what is in the bundle**, all or nothing. Use it to move your dev server library into the Home Assistant add-on. See docs/backup.md.
+- **Home Assistant dashboard:** a calendar card for the calendar you added; the generated dashboard is installed room by room with the Homelab page.
+
 ## 0.9.0
 
 - **Real models for lights.** Any light can be replaced by an imported model ("Use a real model for this light", or **Make this a light** on a piece in My pieces). A model light keeps a real light: emitter position (X, Y, Z and presets), a glowing material that follows the Home Assistant colour and brightness, pendants hang from the ceiling with a cord and sconces stay on the wall. It shares the point-light budget with catalog lamps.

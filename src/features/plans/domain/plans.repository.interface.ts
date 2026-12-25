@@ -35,6 +35,8 @@ export interface IPlansRepository {
   listVersions(scope: DbScope, dashboardId: number): Version[];
   /** "Save version now": keeps the working plan as a labelled version. 409 `empty` when there is none. */
   saveVersion(scope: DbScope, dashboardId: number, label: unknown, now?: number): Version;
+  /** The plan text of one saved version (a bundle export reads it), 404 when the version is not this dashboard's. */
+  getVersion(scope: DbScope, dashboardId: number, id: number): { format: number; json: string };
   /** Keeps a plan that is not the working plan as a saved version. */
   saveVersionOf(
     scope: DbScope,

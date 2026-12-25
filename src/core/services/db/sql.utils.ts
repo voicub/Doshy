@@ -19,8 +19,26 @@ export const all = (db: DatabaseSync, sql: string, ...args: SQLInputValue[]): Ro
 export const run = (db: DatabaseSync, sql: string, ...args: SQLInputValue[]) =>
   stmt(db, sql).run(...args);
 
-/** Run `fn` in a write transaction that takes the write lock up front, so two writers queue (busy_timeout) instead of failing half way. */
+let savepoints = 0;
+
+/**
+ * Run `fn` in a write transaction that takes the write lock up front, so two writers queue (busy_timeout) instead of failing half way.
+ * Called inside a transaction it becomes a savepoint: it still undoes its own writes when `fn` throws, and the outer transaction decides the rest
+ * (a bundle import wraps many repository calls, each with its own `tx`, in one all or nothing transaction).
+ */
 export function tx<T>(db: DatabaseSync, fn: () => T): T {
+  if (db.isTransaction) {
+    const name = `sp${++savepoints}`;
+    db.exec(`SAVEPOINT ${name}`);
+    try {
+      const out = fn();
+      db.exec(`RELEASE ${name}`);
+      return out;
+    } catch (e) {
+      if (db.isTransaction) db.exec(`ROLLBACK TO ${name}; RELEASE ${name}`);
+      throw e;
+    }
+  }
   db.exec('BEGIN IMMEDIATE');
   try {
     const out = fn();

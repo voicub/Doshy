@@ -37,6 +37,8 @@ export const FEATURES = {
   ambient: 'Ambient life: vacuum map and drive, pets, critters, smoke.',
   guests: 'Guest links, guest view and the guest API.',
   sharing: 'Sharing plans and packs: export, import, preview.',
+  backup:
+    'Export everything and Import everything: one zip with plans, pieces, models, pictures, mobile dashboards and preferences.',
   homes: 'Several Home Assistant homes: connections, home switcher, home names.',
   walkthrough: 'Walking through the home in first person.',
   measure: 'Measuring on the plan.',

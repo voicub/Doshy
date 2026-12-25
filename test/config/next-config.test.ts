@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MAX_BUNDLE_BYTES } from '@/features/backup/domain/backup.constants';
 import { MAX_TOTAL_BYTES } from '@/features/models/domain/resources.constants';
 
 const MIB = 1024 * 1024;
@@ -17,5 +18,9 @@ describe('next config', () => {
   // Next cuts a request body at this size without an error when src/proxy.ts exists: a bigger backup then arrives damaged.
   it('lets the biggest upload through the proxy (everything stored plus the database)', () => {
     expect(proxyBodyLimit()).toBeGreaterThanOrEqual(MAX_TOTAL_BYTES + 256 * MIB);
+  });
+
+  it('lets the biggest backup bundle through too (Export everything / Import everything)', () => {
+    expect(proxyBodyLimit()).toBeGreaterThanOrEqual(MAX_BUNDLE_BYTES);
   });
 });

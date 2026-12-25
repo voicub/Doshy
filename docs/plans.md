@@ -25,7 +25,7 @@ You can keep up to 24 plans.
 
 - **Default for new devices.** A device that never picked a plan shows the default plan. The **curtain automation reads only the default plan**.
 - **Delete.** Asked first, then a message with **Undo** stays for 10 seconds (the server keeps a deleted plan for 7 days). The default plan and your last plan cannot be deleted; make another plan the default first.
-- **Export this plan** saves `doshy-plan.json`; **Import a file** in New plan reads it as a new plan. (**Import plan** in the Plan mode Tools sheet still replaces the plan on screen, and **Templates** replaces it with a template.)
+- **Export this plan** saves `doshy-plan.json`; **Import a file** in New plan reads it as a new plan. To move every plan, your pieces and your models to another Doshy at once (a dev server to the Home Assistant add-on), use **Tools > Manage > Backup and move**: [backup.md](backup.md). (**Import plan** in the Plan mode Tools sheet still replaces the plan on screen, and **Templates** replaces it with a template.)
 - If a plan is deleted on another device while you have it open, Doshy shows the default plan and says so ("This plan was deleted on another device. Showing Home."); this device's copy is kept in the stash.
 
 ## Pin a device to one plan (wall display)
