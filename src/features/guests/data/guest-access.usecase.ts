@@ -34,6 +34,7 @@ import type { IResourcesRepository } from '@/features/models/domain/resources.re
 import { ID_RE } from '@/features/models/domain/resources.constants';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import type { IDashboardsRepository } from '@/features/plans/domain/dashboards.repository.interface';
+import { SKIN_IMAGE, skinResourceIds } from '@/features/models/domain/model-skin.utils';
 import { materialIds } from '@/features/plans/domain/plan-materials.utils';
 import type { IPlansRepository } from '@/features/plans/domain/plans.repository.interface';
 import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
@@ -41,9 +42,16 @@ import { PLANS_TYPES } from '@/features/plans/domain/plans.types';
 type Seen = { link: GuestLink; now: number; ip: string; limits: GuestLimits };
 
 /** What `plan` answers, and what the other methods need of it. */
-type Snapshot = { body: string; entities: Map<string, string>; modelIds: Set<string>; materialIds: Set<string> };
+type Snapshot = {
+  body: string;
+  entities: Map<string, string>;
+  modelIds: Set<string>;
+  materialIds: Set<string>;
+  imageIds: Set<string>;
+};
 
 const MY_PREFIX = 'my_';
+const MAT_ID = /^mat-/;
 const withoutThumb = (p: CustomPiece): CustomPiece => {
   const { thumb: _thumb, ...rest } = p; // a picture of a model piece for the owner's catalog: not needed to draw it, and it can be 200 KB
   return rest;
@@ -159,7 +167,13 @@ export class GuestAccessUseCase implements IGuestAccessUseCase {
     if (!limits.files.allow(ip, now))
       throw new GuestError(429, 'slow_down', 'Too many downloads. Try again in a minute.', 60);
     const snap = ID_RE.test(id) ? await this.snapshotOf(scope, link) : null;
-    const kind = snap?.modelIds.has(id) ? 'model' : snap?.materialIds.has(id) ? 'material' : null;
+    const kind = snap?.modelIds.has(id)
+      ? 'model'
+      : snap?.materialIds.has(id)
+        ? 'material'
+        : snap?.imageIds.has(id)
+          ? 'image'
+          : null;
     if (!kind) throw guestNotFound();
     const file = this.resources.get(scope, id);
     if (!file || file.info.kind !== kind) throw guestNotFound();
@@ -234,11 +248,14 @@ export class GuestAccessUseCase implements IGuestAccessUseCase {
       pieces,
       models,
     });
+    // the pictures the item skins wear (src/features/models/domain/model-skin.utils.ts): uploads and Poly Haven textures only. A floor photo is never served to a guest, so a skin that names one shows the model's own look
+    const skinned = skinResourceIds(plan.items);
     return {
       body,
       entities,
       modelIds: new Set(models.map((m) => m.id)),
-      materialIds: new Set(materialIds(plan)),
+      materialIds: new Set([...materialIds(plan), ...skinned.filter((id) => MAT_ID.test(id))]),
+      imageIds: new Set(skinned.filter((id) => SKIN_IMAGE.idRe.test(id))),
     };
   }
 

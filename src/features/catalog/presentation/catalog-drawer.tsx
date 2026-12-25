@@ -24,6 +24,7 @@ import CatalogFilters from './catalog-filters';
 import CatalogOwn from './catalog-own';
 import CatalogSearch from './catalog-search';
 import ModelImport, { sketchfabImport, type ImportSource } from './model-import';
+import { SplitPartsDialog } from './split-parts-lazy';
 import { PolyHavenModelPick } from '@/features/polyhaven/presentation/polyhaven-lazy';
 import {
   SketchfabModelPick,
@@ -47,6 +48,7 @@ const OFFERED = KINDS.filter((k) => !CATALOG[k].legacy && !CATALOG[k].pillar).le
 type Modal =
   | { t: 'build'; draft: Draft; editing?: CustomPiece }
   | { t: 'model'; piece?: CustomPiece; source?: ImportSource; light?: true }
+  | { t: 'split'; piece: CustomPiece }
   | { t: 'ph' }
   | { t: 'sf' }
   | null;
@@ -171,6 +173,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
         if (confirm(text)) useCustom.getState().remove(p.kind);
       },
       light: (p) => setModal({ t: 'model', piece: p, light: true }),
+      split: (p) => setModal({ t: 'split', piece: p }),
       focus: setRove,
     }),
     [setRove],
@@ -336,6 +339,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           onClose={done}
         />
       )}
+      {modal?.t === 'split' && <SplitPartsDialog mode="piece" piece={modal.piece} onClose={done} />}
       {modal?.t === 'ph' && (
         <PolyHavenModelPick
           onPicked={(item, file) =>

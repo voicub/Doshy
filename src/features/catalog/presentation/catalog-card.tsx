@@ -3,6 +3,7 @@ import {
   CopyIcon,
   LightbulbIcon,
   PencilSimpleIcon,
+  ScissorsIcon,
   StarIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
@@ -79,6 +80,8 @@ export type CardActions = {
   del: (p: CustomPiece) => void;
   /** A model piece becomes a light: the editor opens with "This model is a light" ticked. */
   light: (p: CustomPiece) => void;
+  /** A model piece is split into parts: the Split parts dialog opens. */
+  split: (p: CustomPiece) => void;
   focus: (i: number) => void;
 };
 
@@ -140,15 +143,26 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
         {piece ? (
           <>
             {piece.model && !piece.light?.role && !piece.cloth && (
-              <button
-                className="cat-btn"
-                tabIndex={t}
-                aria-label={`Make ${d.label} a light`}
-                title="Make this a light"
-                onClick={() => act.light(piece)}
-              >
-                <LightbulbIcon size={13} />
-              </button>
+              <>
+                <button
+                  className="cat-btn"
+                  tabIndex={t}
+                  aria-label={`Make ${d.label} a light`}
+                  title="Make this a light"
+                  onClick={() => act.light(piece)}
+                >
+                  <LightbulbIcon size={13} />
+                </button>
+                <button
+                  className="cat-btn"
+                  tabIndex={t}
+                  aria-label={`Split ${d.label} into parts`}
+                  title="Split into parts"
+                  onClick={() => act.split(piece)}
+                >
+                  <ScissorsIcon size={13} />
+                </button>
+              </>
             )}
             <button
               className="cat-btn"

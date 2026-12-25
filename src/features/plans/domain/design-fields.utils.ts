@@ -12,6 +12,7 @@ import { withInfra } from '@/features/utilities-layers/domain/infra.utils';
 import { withTwin } from '@/features/twin-sync/domain/twin-prefs.utils';
 import { withRacks } from '@/features/racks/domain/rack-sanitize.utils';
 import { withItemTints } from '@/features/models/domain/model-tint.utils';
+import { withItemSkins } from '@/features/models/domain/model-skin.utils';
 import { withItemTilts } from './item-tilt.utils';
 import { dissolveSmallGroups } from './item-groups.utils';
 
@@ -27,7 +28,9 @@ export function withDesign(plan: Plan): Plan {
               withThermal(
                 withUtilities(
                   withMaintenance(
-                    withMaterials(withFloorPhotos(withNotesAndTrace(withItemTints(plan)))),
+                    withMaterials(
+                      withFloorPhotos(withNotesAndTrace(withItemSkins(withItemTints(plan)))),
+                    ),
                   ),
                 ),
               ),

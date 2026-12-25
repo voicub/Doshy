@@ -153,6 +153,7 @@ function dragACopy(c: Ctx, it: Item) {
     h: it.h,
     color: it.color,
     tint: it.tint,
+    skin: it.skin,
     elev: it.elev,
   });
   c.active.id = nid;

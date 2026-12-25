@@ -198,6 +198,8 @@ const SHARED_KERNEL = new Set([
   'src/features/catalog/presentation/swap-piece-model',
   // catalog: the "Light" section (make a placed model a light, its emitter and glowing materials) the furniture inspector embeds
   'src/features/catalog/presentation/light-model-section',
+  // catalog: the "Split this model" section (keep one part of a multi-part model as a new piece, or replace the placed piece with it) the furniture inspector embeds
+  'src/features/catalog/presentation/split-piece-model',
   // racks: opening a rack eases the scene camera to its front (the rig calls it with its goal)
   'src/features/racks/application/use-rack-camera',
   // racks: a wall between the camera and an open rack is lowered (the wall mesh asks)

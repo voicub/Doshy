@@ -1,9 +1,9 @@
 {
   "firstLoadJsBytes": 2320867,
-  "firstLoadJsGzipBytes": 743624,
-  "staticJsBytes": 10184563,
-  "staticJsGzipBytes": 3376215,
+  "firstLoadJsGzipBytes": 744400,
+  "staticJsBytes": 10360000,
+  "staticJsGzipBytes": 3445000,
   "largestChunkBytes": 995000,
-  "cssBytes": 693850,
-  "chunkCount": 229
+  "cssBytes": 700000,
+  "chunkCount": 234
 }

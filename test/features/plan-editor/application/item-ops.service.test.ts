@@ -87,6 +87,16 @@ describe('item ops', () => {
       expect(get().plan.items[1].tint).toEqual(tint);
     });
 
+    it('brings the textures of a retextured model along', () => {
+      const skin = { materials: { Fabric: { tex: 'look:leather', rot: 90 } } };
+      const src = makeItem({ id: 'a', skin });
+      load(makePlan({ items: [src] }));
+
+      cloneItem(src, 3, 4);
+
+      expect(get().plan.items[1].skin).toEqual(skin);
+    });
+
     it('brings the looks of a car along and leaves the options that drive a device behind', () => {
       const src = makeItem({
         id: 'a',

@@ -17,7 +17,7 @@ const PREFIX = 'my_';
 export const MY_PIECES = 'My pieces';
 export const MAX_PARTS = 120;
 export const MAX_MODEL_BYTES = 25 * 1024 * 1024; // the database refuses bigger files (MAX_RESOURCE_BYTES in src/features/models/domain/resources.constants.ts)
-const MAX_NAME = 40;
+export const MAX_NAME = 40;
 /** Longest pack name, author and licence note (a piece's own name stays at 40). */
 export const MAX_PACK_TEXT = 120;
 const MIN_DIM = 0.01;

@@ -1,5 +1,6 @@
-import { Vector3 } from 'three';
+import { Mesh, Texture, type Material, type Object3D } from 'three';
 import {
+  countTriangles,
   exportGlb,
   optimiseModel,
   type OptimiseResult,
@@ -29,6 +30,66 @@ const worse = (after: ModelStats, before: ModelStats) =>
   after.triangles >= before.triangles &&
   after.drawCalls >= before.drawCalls;
 
+/**
+ * Frees what the optimiser made (geometries, material copies, resized pictures). Pictures shared with the source scene stay open: the
+ * source may still be in use (the Split parts tool optimises several subsets of one model).
+ */
+function freeResult(out: Object3D, source: Object3D) {
+  const inUse = new Set<unknown>();
+  const each = (o: Object3D, fn: (m: Material, t: Texture[]) => void) =>
+    o.traverse((c) => {
+      if (!(c instanceof Mesh)) return;
+      for (const m of Array.isArray(c.material) ? c.material : [c.material]) {
+        const fields: unknown[] = Object.values(m);
+        fn(
+          m,
+          fields.filter((v): v is Texture => v instanceof Texture),
+        );
+      }
+    });
+  each(source, (_, textures) => textures.forEach((t) => inUse.add(t.image)));
+  out.traverse((c) => c instanceof Mesh && c.geometry.dispose());
+  each(out, (m, textures) => {
+    for (const t of textures) {
+      t.dispose();
+      if (
+        typeof ImageBitmap !== 'undefined' &&
+        t.image instanceof ImageBitmap &&
+        !inUse.has(t.image)
+      )
+        t.image.close();
+    }
+    m.dispose();
+  });
+}
+
+/**
+ * The optimiser pipeline for a scene that is already parsed: merge per material, near and far levels, picture caps of `detail`, JPEG,
+ * then the packed GLB. The scene is only read. `triangles` defaults to the scene's own count (files pass the count of their header).
+ */
+export async function optimiseModelRoot(
+  root: Object3D,
+  detail: ImportDetail,
+  onStep?: (fraction: number, label: string) => void,
+  triangles = countTriangles(root),
+): Promise<ArrayBuffer> {
+  let result: OptimiseResult | null = null;
+  try {
+    result = await optimiseModel(
+      root,
+      { ...importTargets(triangles, detail), jpeg: true },
+      (f, label) => onStep?.(f * OPTIMISE_END, label),
+    );
+    onStep?.(OPTIMISE_END, 'Packing the file');
+    await tick();
+    const glb = await exportGlb(result.root);
+    await tick();
+    return glb;
+  } finally {
+    if (result) freeResult(result.root, root);
+  }
+}
+
 export async function optimiseModelFile(
   buf: ArrayBuffer,
   detail: ImportDetail,
@@ -40,24 +101,19 @@ export async function optimiseModelFile(
 
   onStep?.(0, 'Reading the model');
   const source = await parseModel(buf, 'glb');
-  let result: OptimiseResult | null = null;
   try {
     onStep?.(PARSE_END, 'Reading the model');
-    result = await optimiseModel(
+    const glb = await optimiseModelRoot(
       source.root,
-      { ...importTargets(before.triangles, detail), jpeg: true },
-      (f, label) => onStep?.(PARSE_END + f * (OPTIMISE_END - PARSE_END), label),
+      detail,
+      (f, label) => onStep?.(PARSE_END + f * (1 - PARSE_END), label),
+      before.triangles,
     );
-    onStep?.(OPTIMISE_END, 'Packing the file');
-    await tick();
-    const glb = await exportGlb(result.root);
-    await tick();
     const after = glbStats(glb);
     if (!after) throw new Error('The optimised model could not be packed into a file.');
     onStep?.(1, 'Done');
     return worse(after, before) ? { glb: buf, before, after: before } : { glb, before, after };
   } finally {
     disposeTemplate(source);
-    if (result) disposeTemplate({ root: result.root, size: new Vector3() });
   }
 }

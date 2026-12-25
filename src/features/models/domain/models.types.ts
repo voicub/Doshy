@@ -11,4 +11,5 @@ export const MODELS_TYPES = {
   PendingQueue: Symbol.for('ModelsPendingQueue'), // browser
   ServerClient: Symbol.for('ModelsServerClient'), // browser
   FinderClient: Symbol.for('ModelsFinderClient'), // browser
+  SkinLibrary: Symbol.for('ModelsSkinLibrary'), // browser
 };

@@ -79,6 +79,23 @@ describe('migratePlanState', () => {
       expect('tint' in next.plan.items[2]).toBe(false);
     });
 
+    it('keeps the texture of a retextured model, repairs a damaged skin and loads a plan without one', () => {
+      const skin = { materials: { Fabric: { tex: `look:wood`, rep: [2, 2] as [number, number] } } };
+      const mine = makePlan({
+        items: [
+          makeItem({ id: 'a', skin }),
+          makeItem({ id: 'b', skin: { materials: { Fabric: { tex: 'img:nope' } } } }),
+          makeItem({ id: 'c' }),
+        ],
+      });
+
+      const next = migrate({ plan: JSON.parse(JSON.stringify(mine)) }, STARTER_VERSION);
+
+      expect(next.plan.items[0].skin).toEqual(skin);
+      expect('skin' in next.plan.items[1]).toBe(false);
+      expect('skin' in next.plan.items[2]).toBe(false);
+    });
+
     it('is kept for a version newer than this build knows', () => {
       const mine = makePlan({ walls: [makeWall({ id: 'mine' })] });
 

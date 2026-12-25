@@ -1,4 +1,13 @@
 import { Color, Mesh, type Material, type Object3D, type Texture } from 'three';
+import { skinFor, type ItemSkin } from './model-skin.utils';
+import {
+  disposeWorn,
+  skinnable,
+  undressSkin,
+  wearSkin,
+  type SkinTextures,
+  type Worn,
+} from './model-skin-apply.utils';
 import { tintFor, MAX_TINT_KEY, type ItemTint } from './model-tint.utils';
 
 /** A material the tint can paint: it has a base colour, and maybe a picture that colour multiplies. */
@@ -82,11 +91,19 @@ export function listGlowCandidates(root: Object3D): GlowCandidate[] {
   );
 }
 
-/** What recolours one placed copy: swaps its meshes to private clones of the materials it paints (or makes glow), and gives them back when told. */
+/** What recolours one placed copy: swaps its meshes to private clones of the materials it paints, skins (or makes glow), and gives them back when told. */
 export type Tinter = {
-  /** Paint the copy with `tint` (a material without a colour goes back to the shared one). Cheap: only colours change once the clones exist. */
-  set(tint: ItemTint | undefined): void;
-  /** Give every mesh its shared material back and free the clones (their pictures stay: those belong to the model). */
+  /**
+   * Paint the copy with `tint` and dress it in `skin` (a material with neither goes back to the shared one). `loaded` holds the pictures of the skin references
+   * that have arrived (by `SkinMaterial.tex`): a skin whose picture is not there yet, or never comes, keeps the material's own pictures. Cheap: once the
+   * clones exist, a repeat, turn, offset or colour change writes numbers only.
+   */
+  set(
+    tint: ItemTint | undefined,
+    skin?: ItemSkin,
+    loaded?: ReadonlyMap<string, SkinTextures>,
+  ): void;
+  /** Give every mesh its shared material back and free the clones (their pictures stay: those belong to the model and the texture registry). */
   dispose(): void;
   /** The copy's own clones of the materials named in `glow`: the lamp's colour and level are written into them every frame (src/features/devices/application/use-item-frame.ts). */
   glow: readonly GlowMaterial[];
@@ -99,6 +116,8 @@ type Slot = {
   clone?: Material;
   /** A glowing material: its clone is made at once and kept until the copy goes. */
   lit: boolean;
+  /** What the clone wears as a skin, when it does. */
+  worn?: Worn;
 };
 
 const assign = (users: Slot['users'], m: Material) => {
@@ -139,29 +158,43 @@ export function createTinter(
     }
     return s.clone;
   };
+  const unwear = (s: Slot) => {
+    if (s.clone && s.worn) undressSkin(s.clone, s.base, s.worn);
+    s.worn = undefined;
+  };
   const free = (s: Slot) => {
     if (!s.clone) return;
     assign(s.users, s.base);
+    if (s.worn) disposeWorn(s.worn);
+    s.worn = undefined;
     s.clone.dispose();
     s.clone = undefined;
   };
   const release = (s: Slot) => {
     if (!s.lit) return free(s);
+    unwear(s);
     if (s.clone && paintable(s.clone) && paintable(s.base)) s.clone.color.copy(s.base.color); // a glowing clone stays, in its own colour again
   };
   const glowMats: GlowMaterial[] = []; // filled by the first `set` (a clone made while rendering could be undone by the cleanup of the tinter it replaces)
   return {
     glow: glowMats,
-    set(tint) {
+    set(tint, skin, loaded) {
       for (const s of slots.values()) {
         if (s.lit && !s.clone) glowMats.push(own(s) as GlowMaterial);
         const hex = paintable(s.base) ? tintFor(tint, s.key) : undefined;
-        if (!hex) {
+        const wanted = skinFor(skin, s.key);
+        const textures = wanted && skinnable(s.base) ? loaded?.get(wanted.tex) : undefined;
+        if (!hex && !textures) {
           release(s);
           continue;
         }
         const clone = own(s);
-        if (paintable(clone) && paintable(s.base))
+        if (wanted && textures) {
+          s.worn = wearSkin(clone, s.base, wanted, textures, hex, s.worn);
+          continue;
+        }
+        unwear(s);
+        if (hex && paintable(clone) && paintable(s.base))
           clone.color.copy(tintedColour(s.base.color, !!s.base.map, hex));
       }
     },

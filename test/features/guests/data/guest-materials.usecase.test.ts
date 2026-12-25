@@ -77,6 +77,29 @@ test("a texture only counts while the shared plan still wears it", async () => {
   t.cleanup();
 });
 
+const skinIds = { img: `skin-${"a".repeat(24)}`, otherImg: `skin-${"b".repeat(24)}`, mat: `mat-${"8".repeat(24)}`, photo: `floor-${"c".repeat(24)}` };
+const skinned = {
+  ...plan,
+  items: [{ id: "i1", kind: "my_x", x: 1, y: 1, rot: 0, w: 1, d: 1, h: 1, color: "#fff", skin: { materials: { Wood: { tex: `img:${skinIds.img}` }, Seat: { tex: `mat:${skinIds.mat}` }, Back: { tex: `photo:${skinIds.photo}` }, Bad: { tex: "img:../x" } } } }],
+};
+
+test("a guest can fetch the uploads and library textures the item skins wear, and nothing else stored", async () => {
+  const t = setup();
+  putPlan(t.db, 1, { json: JSON.stringify(skinned), baseRev: 1, format: 1 }, NOW + 1);
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 2]);
+  putResource(t.db, { id: skinIds.img, kind: "image", name: "Skin", mime: "image/png", data: png, meta: { use: "skin" } }, NOW);
+  putResource(t.db, { id: skinIds.otherImg, kind: "image", name: "Other", mime: "image/png", data: png }, NOW);
+  putResource(t.db, { id: skinIds.mat, kind: "material", name: "Skin texture", mime: "application/octet-stream", data: texture(9) }, NOW);
+  putResource(t.db, { id: skinIds.photo, kind: "floor-photo", name: "Photo", mime: "image/png", data: png }, NOW);
+  const { token } = await createLink(t.db, base, NOW);
+  const e = env(t.db);
+  const body: { plan: { items: { skin?: unknown }[] } } = JSON.parse(await (await guestPlanReply(get(token, "plan"), token, e)).text());
+  assert.deepEqual(body.plan.items[0].skin, { materials: { Wood: { tex: `img:${skinIds.img}` }, Seat: { tex: `mat:${skinIds.mat}` }, Back: { tex: `photo:${skinIds.photo}` } } });
+  for (const id of [skinIds.img, skinIds.mat]) assert.equal((await guestResourceReply(get(token, `resource/${id}`), token, id, e)).status, 200, id);
+  for (const id of [skinIds.otherImg, skinIds.photo, "photo_1"]) assert.equal((await guestResourceReply(get(token, `resource/${id}`), token, id, e)).status, 404, id);
+  t.cleanup();
+});
+
 test("the guest page may not ask for Poly Haven or any texture route of the owner", () => {
   const token = "AbCdEfGhIjKlMnOpQrStUv";
   for (const url of ["/api/polyhaven/assets?t=textures", "/api/polyhaven/download?kind=material&id=oak", "/api/polyhaven/thumb?id=oak", `/api/db/resources/${ids.floor}`, "https://api.polyhaven.com/assets", "https://dl.polyhaven.org/file/x.jpg"]) {

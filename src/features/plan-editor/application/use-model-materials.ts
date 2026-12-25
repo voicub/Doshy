@@ -1,14 +1,32 @@
 'use client';
 import { useEffect, useState } from 'react';
+import type { Object3D } from 'three';
 import { getInjection } from '@/core/di/container';
 import '@/features/models/domain/models.module';
-import { listMaterials } from '@/features/models/domain/model-tint-apply.utils';
+import { uvHealth } from '@/features/models/domain/model-skin-uv.utils';
+import type { UvHealth } from '@/features/models/domain/skin-controls.utils';
+import { listMaterials, materialKeys } from '@/features/models/domain/model-tint-apply.utils';
 import type { IModelTemplates } from '@/features/models/domain/model-templates.service.interface';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { textureThumb } from './texture-thumb.utils';
 
-/** A material as the colour list shows it: its key, its own colour and a small picture of its texture when it has one. */
-export type MaterialRow = { key: string; hex: string; thumb: string | null };
+/**
+ * A material as the colour and texture lists show it: its key, its own colour, a small picture of its texture when it has one, and whether the model's own UVs
+ * can carry a new picture (`uv`: a material with no or degenerate UVs needs box mapping).
+ */
+export type MaterialRow = { key: string; hex: string; thumb: string | null; uv: UvHealth };
+
+function rowsOf(root: Object3D): MaterialRow[] {
+  const health = uvHealth(root);
+  const uvByKey = new Map<string, UvHealth>();
+  for (const [material, key] of materialKeys(root)) uvByKey.set(key, health.get(material) ?? 'ok');
+  return listMaterials(root).map(({ key, hex, map }) => ({
+    key,
+    hex,
+    thumb: map ? textureThumb(map) : null,
+    uv: uvByKey.get(key) ?? 'ok',
+  }));
+}
 
 /**
  * The materials of a stored model, read from the template every placed copy already shares (`acquire` / `release`, so opening the list costs no
@@ -23,14 +41,7 @@ export function useModelMaterials(modelId: string | undefined): MaterialRow[] | 
     const templates = getInjection<IModelTemplates>(MODELS_TYPES.ModelTemplates);
     void templates.acquire(modelId).then((tpl) => {
       if (!live) return;
-      const list = tpl
-        ? listMaterials(tpl.root).map(({ key, hex, map }) => ({
-            key,
-            hex,
-            thumb: map ? textureThumb(map) : null,
-          }))
-        : null;
-      setRows({ id: modelId, list });
+      setRows({ id: modelId, list: tpl ? rowsOf(tpl.root) : null });
     });
     return () => {
       live = false;

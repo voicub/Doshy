@@ -13,6 +13,7 @@ import type { Infra } from '@/features/utilities-layers/domain/infra.model';
 import type { Twin } from '@/features/twin-sync/domain/twin-prefs.utils';
 import type { GearNotes, Mount, RackMeta, ServiceSpec } from '@/features/racks/domain/rack.model';
 import type { ItemTint } from '@/features/models/domain/model-tint.utils';
+import type { ItemSkin } from '@/features/models/domain/model-skin.utils';
 /**
  * What a wall face is made of. `plaster` and `brick` are the original two; the rest are listed with their looks in src/features/polyhaven/domain/materials.utils.ts.
  * `glass` makes the whole wall a transparent pane with a thin frame.
@@ -191,6 +192,8 @@ export type Item = {
   color?: string; // finish override for the item's main material
   /** Colours the owner picked for an imported 3D model (a Sketchfab or glTF piece): one for the whole model and one per material. Absent = the model's own colours (src/features/models/domain/model-tint.utils.ts). */
   tint?: ItemTint;
+  /** Pictures the owner put on materials of an imported 3D model instead of its own: a library texture, an uploaded picture or a procedural look per material key. Absent = the model's own pictures (src/features/models/domain/model-skin.utils.ts). */
+  skin?: ItemSkin;
   entity?: string;
   /** Per-piece options a catalog def exposes (stair width/turn, car colour, camera `fov` / `range`, vacuum position calibration `calX` / `calY` / `calScale` ...). Plain values only. */
   params?: Record<string, number | string | boolean>;

@@ -25,6 +25,7 @@ import {
 import { optimiseSummary } from '@/features/catalog/domain/swap-piece-model.utils';
 import type { ClothSpec } from '@/features/models/domain/cloth.model';
 import ModelImportCloth from './model-import-cloth';
+import SplitPartsOffer from './split-parts-offer';
 import ModelImportLight from './model-import-light';
 import { useLightForm } from '@/features/catalog/application/use-light-form';
 import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
@@ -317,6 +318,18 @@ export default function ModelImport({
           </p>
         )}
         {(src || piece) && <ModelForm m={m} lock={lock} onLock={() => setLock((l) => !l)} />}
+        {!piece && src && (
+          <SplitPartsOffer
+            tpl={src.tpl}
+            onKeep={(glb) => {
+              // the chosen parts are read like a picked file; the name the owner may already have typed stays
+              const keepName = name;
+              void read(
+                new File([glb], `${keepName || 'model'}.glb`, { type: 'model/gltf-binary' }),
+              ).then(() => setName(keepName));
+            }}
+          />
+        )}
         {(src || piece) && (
           <ModelImportCloth
             value={cloth}

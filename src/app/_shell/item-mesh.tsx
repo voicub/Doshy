@@ -147,7 +147,7 @@ function ItemInner({
   const tint = useMemo(() => new Color(lv.sensor?.color ?? '#ffffff'), [lv.sensor?.color]);
   const motion = useItemMotion(item, def, st);
   const gesture = useDeviceGesture(item.entity);
-  const model = useModelNode(def, item.kind, item.tint, emits);
+  const model = useModelNode(def, item.kind, item.tint, emits, item.skin);
   const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
   const cloth = clothOf(def.cloth, item.params); // a curtain made from a model: it opens, gathers and sways (docs/curtains.md)
   const clothEnv = useClothEnv(item, !!cloth && !!model.copy);

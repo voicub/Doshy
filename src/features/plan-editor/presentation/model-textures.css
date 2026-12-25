@@ -1,0 +1,197 @@
+/* Textures of an imported 3D model (ModelTextures): rows are the Colours rows (model-colours.css, `mc-*`); this adds the chooser, the library grid and the controls.
+   Classes are `tx-*`. Tokens only (src/app/design-tokens.css); no motion beyond the --dur tokens, which reduced motion sets to 0. */
+.tx > summary {
+  min-height: var(--hit);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  cursor: pointer;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+}
+.tx > summary:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+.tx-body,
+.tx-editor,
+.tx-picker,
+.tx-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.tx-body {
+  margin-top: var(--sp-2);
+}
+.tx-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2);
+  border: 1px solid rgb(var(--warn-rgb) / 0.5);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+.tx-credit {
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+}
+.tx-credit a,
+.tx-body a {
+  color: var(--accent);
+}
+.tx-actions,
+.tx-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.tx-seg > button[aria-pressed='true'],
+.tx-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tx-error {
+  margin: 0;
+  color: var(--bad-text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.tx-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+.tx-file:focus-visible + .btn {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* the library: a search box and a grid that scrolls inside the inspector, never wider than it */
+.tx-picker {
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--sunken);
+}
+.tx-search {
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--sunken);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+}
+.tx-search:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 1px;
+}
+.tx-group {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.tx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tx-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: var(--hit);
+  padding: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  text-align: left;
+}
+.tx-tile:hover {
+  border-color: var(--border-strong);
+}
+.tx-tile[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tx-tile:focus-visible,
+.tx-seg > button:focus-visible,
+.tx-btn:focus-visible {
+  outline: var(--focus-w) solid var(--focus);
+  outline-offset: 2px;
+}
+.tx-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-sm);
+  background-color: var(--sunken);
+  background-size: cover;
+  background-position: center;
+  object-fit: cover;
+}
+.tx-tile > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the controls of one textured material */
+.tx-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.tx-slider > .rng {
+  width: 100%;
+}
+.tx-check {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--hit);
+  font-size: var(--fs-md);
+}
+.tx-check input {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+/* a finger: 44 px buttons, tiles and fields on compact screens and touch panels (the same selector as model-colours.css) */
+html:is(:not([data-vp='regular']), [data-coarse='1'])
+  .inspector
+  :is(.tx > summary, .tx-tile, .tx-search, .tx-seg > button, .tx-actions .btn, .tx-btn, .tx-check) {
+  min-height: 44px;
+}
+html:is(:not([data-vp='regular']), [data-coarse='1']) .inspector .tx-slider > .rng {
+  min-height: 44px;
+}

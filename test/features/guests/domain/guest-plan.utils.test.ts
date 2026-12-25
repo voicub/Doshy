@@ -143,6 +143,19 @@ test('a recoloured model keeps its colours for a guest, cleaned: they are only l
   assert.ok(!('tint' in second));
 });
 
+test('a retextured model keeps its skin for a guest, cleaned: bad references are dropped', () => {
+  const tex = `img:skin-${'a'.repeat(24)}`;
+  const h = home();
+  h.items[0] = {
+    ...h.items[0],
+    skin: { materials: { Wood: { tex, rot: 450 }, Bad: { tex: 'img:../x' } } },
+  } as never;
+  h.items[1] = { ...h.items[1], skin: { materials: { Bad: { tex: 'http://x/y.png' } } } } as never;
+  const [first, second] = guestPlan(h, withoutLive).plan.items;
+  assert.deepEqual(first.skin, { materials: { Wood: { tex, rot: 90 } } });
+  assert.ok(!('skin' in second));
+});
+
 test("'show the real home location' brings the coordinates, direction and surroundings back, and only that", () => {
   const { plan } = guestPlan(home(), { location: true, live: false });
   assert.equal(plan.site?.lat, 52.1234);

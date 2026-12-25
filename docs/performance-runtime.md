@@ -122,3 +122,7 @@ Measured (the owner's build in a /tmp worktree, `next start`, Chrome 150 headles
 | Detailed | 20 (20, 9) / 20 (20, 9) | 138,120 / 111,648 | 497 / 468 | 276 / 269 | 73 / 77 |
 
 A model light takes its place in the same `lampRank` line: the real light counts and the 9 shadow casters of each tier are identical. Each model light adds one glow material clone per placed copy and no mesh; JS is within noise of the catalog lamps. Not measured: heap over time (the one-shot readings, 60 to 136 MB, moved with garbage collection more than with the scene), a Raspberry Pi, a real Home Assistant, 20 distinct models.
+
+## Model texture skins and Split parts
+
+Headless Chrome 150 (Apple M1 Max, ANGLE Metal), production build, a copy of the owner's plan on Eco, synthetic GLBs, GL calls counted by wrapping the context (relative numbers only). Ten copies of a 3 primitive cabinet: plain 155 draw calls in the last pass, with ten different skins (two uploads, eight looks, four box projected) 155; triangles, geometries (727) and shader programs (67) unchanged; the skins created 8 GL textures once (the distinct pictures), nothing per frame. A 4096 px upload is stored at 2048 px and drawn at 512 px (Eco) or 2048 px (Balanced). Splitting: part detection of a 100k triangle merged mesh took 16 to 24 ms in Node and the import form showed "This model has 50 parts" 522 ms after choosing the 3 MB file (no long task over 50 ms). Details and limits: [models.md](models.md), "Changing textures" and "Splitting a model into parts".

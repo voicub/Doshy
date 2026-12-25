@@ -23,10 +23,12 @@ import InfraInspector from '@/features/utilities-layers/presentation/infra-inspe
 import RailingStyle, { isRailing } from '@/features/garden/presentation/railing-style';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import SwapPieceModel from '@/features/catalog/presentation/swap-piece-model';
+import SplitPieceModel from '@/features/catalog/presentation/split-piece-model';
 import LightModelSection from '@/features/catalog/presentation/light-model-section';
 import { ColourField } from './material-fields';
 import RotateGroup from './rotate-group';
 import ModelColours from './model-colours';
+import ModelTextures from './model-textures';
 import RoomItems from './room-items';
 import { toggleLock } from '@/features/plan-editor/application/item-ops.service';
 import { useVp } from '@/core/hooks/use-vp';
@@ -297,8 +299,10 @@ export default function FurnitureInspector({ id }: { id: string }) {
       {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
       <ModelColours item={it} />
+      <ModelTextures item={it} />
       <LightModelSection item={it} />
       <SwapPieceModel item={it} />
+      <SplitPieceModel item={it} />
       {compact ? (
         <details className="adv">
           <summary>Advanced</summary>
