@@ -208,9 +208,9 @@ class DoshyCard extends HTMLElement {
     if (this._config.title) card.setAttribute("header", String(this._config.title));
     const poster = document.createElement("div");
     poster.className = "poster";
-    const room = /^room:\s*(.+)$/i.exec(String(this._config.view ?? ""))?.[1];
+    const [, kind, name] = /^(room|rack)(?::\s*(.*))?$/i.exec(String(this._config.view ?? "").trim()) ?? [];
     const label = document.createElement("span");
-    label.textContent = room ? `3D view of ${room}` : "Your home in 3D";
+    label.textContent = kind?.toLowerCase() === "rack" ? (name ? `3D view of ${name}` : "Your rack in 3D") : name ? `3D view of ${name}` : "Your home in 3D";
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "Show 3D";
@@ -243,7 +243,7 @@ class DoshyCard extends HTMLElement {
 
     if (!result.interactive) frame.classList.add("view-only");
     const iframe = document.createElement("iframe");
-    iframe.title = result.mobile ? "Doshy mobile dashboard" : "Doshy 3D home";
+    iframe.title = result.mobile ? "Doshy mobile dashboard" : /^rack/i.test(String(this._config.view ?? "").trim()) ? "Doshy 3D rack" : "Doshy 3D home";
     iframe.referrerPolicy = "no-referrer";
     iframe.allow = "fullscreen";
     const skeleton = document.createElement("div");

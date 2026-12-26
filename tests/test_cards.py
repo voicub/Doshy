@@ -31,7 +31,7 @@ class CardsModule(unittest.TestCase):
 
 class LookLists(unittest.TestCase):
     def test_presets_equal_the_typescript_ones(self):
-        self.assertEqual(cards.LOOK_PRESETS, ts_list("LOOK_PRESET_IDS"))
+        self.assertEqual(cards.LOOK_PRESETS, ["ha"] + ts_list("LOOK_PRESET_IDS"))
 
     def test_card_styles_equal_the_typescript_ones(self):
         self.assertEqual(cards.CARD_STYLES, ts_list("CARD_STYLES"))
@@ -41,7 +41,11 @@ class CardLook(unittest.TestCase):
     def test_nothing_saved_is_the_default_preset(self):
         for saved in (None, {}, "x", [], {"preset": "nope"}):
             with self.subTest(saved=saved):
-                self.assertEqual(cards.card_look(saved), {"preset": "atelier"})
+                self.assertEqual(cards.card_look(saved), {"preset": "ha"})
+
+    def test_atelier_stays_selectable(self):
+        self.assertEqual(cards.card_look({"preset": "atelier"}), {"preset": "atelier"})
+        self.assertEqual(cards.card_look({"preset": "ha", "accent": "#f80"}), {"preset": "ha", "palette": {"accent": "#ff8800"}})
 
     def test_only_valid_values_survive(self):
         look = cards.card_look({"preset": "cyber-neon", "card_style": "neon", "accent": "#F80", "glow": 150, "radius": 12.4})

@@ -78,9 +78,9 @@ test(
   },
 );
 
-// The phone audit (scripts/lovelace-fake/phone-audit.mjs, docs/lovelace-cards.md "Phone audit"), its quick plan: every scenario at 360 and 320 px wide in dark Atelier with touch
+// The phone audit (scripts/lovelace-fake/phone-audit.mjs, docs/lovelace-cards.md "Phone audit"), its quick plan: every scenario at 360 and 320 px wide in dark and light, default look, with touch
 // emulation. No high finding may be left: content cut off or covered, a drag handle that scrolls, a class member Home Assistant overwrites, a card that draws nothing. The full plan
-// (five widths, light, Classic, half width, 2x) is run by hand.
+// (five widths, Atelier, Classic, half width, 2x) is run by hand.
 test(
   'the phone audit finds nothing high at 360 and 320 px',
   { skip, timeout: 900_000 },

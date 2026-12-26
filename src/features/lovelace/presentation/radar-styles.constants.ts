@@ -14,7 +14,7 @@ export const RADAR_CSS = `
 /* --rd-k: user units per screen px, so a label is never drawn smaller than 11 px on a narrow card */
 .rd-label { font-size: max(12px, calc(11px * var(--rd-k, 1))); font-weight: 600; fill: var(--dc-c, currentColor); }
 .rd-label tspan.v { font-weight: 750; opacity: .75; }
-.rd-ringlabel { font-size: max(9px, calc(11px * var(--rd-k, 1))); opacity: .55; fill: var(--dc-c, currentColor); font-variant-numeric: tabular-nums; }
+.rd-ringlabel { font-size: max(9px, calc(11px * var(--rd-k, 1))); opacity: .65; fill: var(--dc-c, currentColor); font-variant-numeric: tabular-nums; }
 .rd-axes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font-size: max(11px, .82em); }
 .rd-axes b { font-weight: 750; opacity: .75; margin-right: 2px; }
 .rd-axes .v { font-weight: 700; opacity: .75; }

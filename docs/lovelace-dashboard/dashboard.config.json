@@ -23,7 +23,10 @@
     "switch.bathroom_switch_left": "Bathroom fan",
     "switch.bathroom_switch_right": "Bathroom light"
   },
+  "hidePlatforms": ["ripple_presence"],
   "hide": [
+    "update.ripple",
+    "update.ripple_plug",
     "light.touchkio_dashboard_display",
     "switch.touchkio_dashboard_keyboard",
     "sensor.bathroom_washing_machine_switch_power",

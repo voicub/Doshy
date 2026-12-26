@@ -1,6 +1,6 @@
 # Doshy cards for Home Assistant dashboards (native)
 
-Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant. They are still Doshy in the way they look: the same [Look](mobile.md) system (13 presets such as Atelier, Aurora and Cyber Neon, palette, card styles glass, neon, solid, outline, neumorph, brutal, paper and holo) so a dashboard of cards can be as calm or as wild as you like.
+Doshy ships a family of **native Lovelace cards**: charts, gauges, energy flow, lights, climate, scenes, media, weather and more. They are ordinary Home Assistant custom cards (no iframe, no Doshy server): they read states and call services straight from Home Assistant's own `hass` object, so they work over https and Nabu Casa, on any Home Assistant install, even when Doshy itself is not running, and they feel like part of Home Assistant: **by default they are drawn from your Home Assistant theme** (its card surface, corners, font and colours, dark or light, any custom theme). They can still look like Doshy when you ask: the [Look](mobile.md) system has 13 presets such as Atelier, Aurora and Cyber Neon, a palette and card styles glass, neon, solid, outline, neumorph, brutal, paper and holo, so a dashboard of cards can be as calm or as wild as you like.
 
 A ready made dashboard that puts them to work (every room, climate and energy, security, a wall tablet view) is in [lovelace-dashboard.md](lovelace-dashboard.md), with a generator that builds it for your home.
 
@@ -32,7 +32,7 @@ entity: light.living_room
 
 A new card from the picker is filled with real entities of your Home Assistant (a light, a temperature sensor, ...), so it shows something at once.
 
-**One look for all cards.** Settings > Devices & services > Doshy > **Configure > Look of the native Lovelace cards** sets a default preset and a few overrides (card style, accent, glow, corner radius) that every card starts from; a card's own `look:` is laid over it. Without it every card is Atelier (warm ink, parchment and one brass accent, matte plates with a hairline; it adapts to your light or dark theme).
+**One look for all cards.** Settings > Devices & services > Doshy > **Configure > Look of the native Lovelace cards** sets a default preset and a few overrides (card style, accent, glow, corner radius) that every card starts from; a card's own `look:` is laid over it. Without it every card follows your Home Assistant theme (`look: ha`, see [Follow Home Assistant](#follow-home-assistant-the-ha-look)); choose Atelier there for the warm ink, parchment and brass look.
 
 ## The config model
 
@@ -44,7 +44,7 @@ Every Doshy card shares these keys (each card adds its own, see its section):
 | `entity` | | The card's main entity, for cards that have one |
 | `name` | the entity's name | A title that replaces the entity name. Templates work |
 | `icon` | the entity's icon | An `mdi:` icon for the card's own entity |
-| `look` | the global default, else Atelier | A [Look](#look-theme-performance): a preset id and sparse overrides |
+| `look` | the global default, else `ha` | A [Look](#look-theme-performance): `ha` (follow the Home Assistant theme), a preset id, or a preset id and sparse overrides |
 | `theme` | `auto` | `auto` follows Home Assistant's dark or light theme; `dark` or `light` forces one |
 | `performance` | `auto` | `auto`, `eco` or `full`, see [Look, theme, performance](#look-theme-performance) |
 | `templating` | `simple` | `simple`: `{{ ... }}` templates evaluated in the card. `jinja`: Home Assistant renders text templates (any Jinja) |
@@ -165,11 +165,11 @@ Wherever the editor says "templates work", a small, safe subset of Jinja is eval
 
 ## Look, theme, performance
 
-`look` is a preset and sparse overrides; only what you set changes:
+`look` is `ha` (the default), a preset id, or a preset and sparse overrides; only what you set changes. `look: ha` and `look: { preset: ha }` are the same:
 
 ```yaml
 look:
-  preset: cyber-neon          # atelier (the default), aurora, cyber-neon, synthwave, holo-glass, midnight-ink, paper-light, brutalist, terminal-green, sunset-mesh, mono-minimal, candy-pop, classic
+  preset: cyber-neon          # ha (the default, Follow Home Assistant), atelier, aurora, cyber-neon, synthwave, holo-glass, midnight-ink, paper-light, brutalist, terminal-green, sunset-mesh, mono-minimal, candy-pop, classic
   palette: { accent: "#ff7ad9", accent2: "#ffd166" }   # also bg1, bg2, bg3, text, ink (#rrggbb)
   card: { style: neon, blur: 18, border: 2, shadow: 50, tint: 40 }   # style: glass solid outline neon neumorph brutal paper holo
   shape: { radius: 22, corners: squircle }              # round squircle cut pill
@@ -179,10 +179,33 @@ look:
   background: { kind: aurora, angle: 160, intensity: 70, speed: 30 }   # solid gradient mesh aurora grid noise stars
 ```
 
-- **Classic** takes its colours from your Home Assistant theme instead of its own, so the card looks native.
+- **`ha` (Follow Home Assistant)** is the default of every card: the card is drawn from the CSS variables of the Home Assistant theme it is shown in, so it matches the built-in cards, in dark and in light, in the default themes and in any custom theme, and follows a theme switch at once. See [Follow Home Assistant](#follow-home-assistant-the-ha-look). **Atelier** (warm ink, parchment and one brass accent) and the other presets bring their own colours: set `look: { preset: atelier }` on a card, or pick it in the editor, or for every card in Settings > Devices & services > Doshy > Configure.
+- **Classic** takes its colours from your Home Assistant theme too but keeps the older mobile look's shape and type; `ha` is the one that also takes the theme's card surface, border, corner radius, shadow and font.
 - The presets that can (Atelier, Aurora, Holo Glass, Sunset Mesh, Mono Minimal, Candy Pop) re-derive their colours for a light theme; the others (Paper, Brutalist, Cyber Neon...) keep their own. Every preset is held to WCAG AA contrast on its own surface by the Look engine; colours you override are your choice.
 - `theme: light` or `dark` forces a scheme for one card.
 - **`performance`**: `eco` draws everything still (no animation, no backdrop blur, no grain), `full` runs the effects, `auto` (default) is `eco` when the device asks for reduced motion (and a lighter tier on weak devices). Chart draw-in, flowing particles, glows that pulse, count-up numbers and animated waves all follow it.
+
+### Follow Home Assistant (the `ha` look)
+
+The default look draws a card from Home Assistant's own CSS variables with sensible fallbacks, so it matches the built-in cards in whatever theme the dashboard is shown in (the default dark and light themes, a custom theme from `themes:`, a per user theme, `card_mod` on a view) and follows dark and light switching. Nothing of the Doshy theme is used: no brass accent, no display fonts, no gradients or glow. The structure of every card, its behaviour and its [elements](#elements-and-style-settings) are the same as in any other look.
+
+| What | Home Assistant variable (first one set wins) | Fallback |
+|---|---|---|
+| Surface | `--ha-card-background`, `--card-background-color` | `#1c1c1c` dark, `#fff` light |
+| Border | `--ha-card-border-width` + `--ha-card-border-color`, then `--divider-color` | 1 px |
+| Corner radius | `--ha-card-border-radius` | 12 px |
+| Shadow | `--ha-card-box-shadow` | none |
+| Font, size, weight | `--ha-font-family-body` then `--paper-font-body1_-_font-family`, `--ha-font-size-m`, `--ha-font-weight-normal` | the page font, 14 px, 400 |
+| Text | `--primary-text-color`, secondary text `--secondary-text-color` | `#e1e1e1` / `#9b9b9b` dark, `#212121` / `#727272` light |
+| Accent, second accent | `--primary-color`, `--accent-color` | `#03a9f4`, `#ff9800` |
+| Fills | `--secondary-background-color` | `#282828` dark, `#e5e5e5` light |
+| Status colours | `--success-color`, `--warning-color`, `--error-color`, `--state-climate-heat-color`, `--state-climate-cool-color` | `#43a047`, `#ffa600`, `#db4437`, `#ff8100`, `#2b9af9` |
+
+How it is built: a card asks the browser for the computed value of each variable (`getComputedStyle` of the card, a hidden probe turns `hsl()`, `color-mix()` or a variable chain into a colour), keeps the answer until a variable changes, and repaints when Home Assistant changes `hass.themes` or the user's selected theme. The surface, border, radius, shadow and font are written as `var(--ha-card-...)` references, so they follow the theme with no repaint at all. A translucent card surface is laid over the page colour before any contrast is computed. Home Assistant's `--rgb-*` variables are not used: they hold comma separated numbers, which the cards' `rgb(r g b / alpha)` mixing cannot read. The colours are kept as the theme gives them when they read on the card, and the few that do not are moved along their own lightness just far enough (WCAG 2.2 AA): text 4.5:1 (also secondary text at the opacity the cards draw it, and muted text at 60 %), the status colours 4.5:1 (one colour serves a dot, a bar and a word), the accent as text 4.5:1 and as an icon or line 3:1. Home Assistant's own default light primary `#03a9f4` is 2.8:1 on white, so in the light theme the accent is the same blue a little darker, and the warning orange is the same orange darker; the dark theme is untouched. Charts, pies, bars, radars and treemaps grow their series colours from the primary and accent colour (calmed, never a rainbow); the fixed status colours of the cards (open door amber, good green, bad red, heating orange, cooling blue) are `--warning-color`, `--success-color`, `--error-color`, `--state-climate-heat-color`, `--state-climate-cool-color`. The big glows, auras and posters of the other looks are toned down; lights keep the colour they really shine.
+
+What you can still set on the look: `palette.accent`, `palette.accent2` and `palette.text` replace the theme's (the contrast repair still applies), `shape.radius` or `shape.corners` replace the theme's radius, `type.family` and `type.weight` the font, `card.style` swaps the card skin (`ha` is the default skin), `fx.glow`. `theme: dark` or `theme: light` on a card fixes it to the default Home Assistant dark or light theme instead of the live variables.
+
+To keep the old brass look on a card write `look: { preset: atelier }`; for every card at once choose it in Settings > Devices & services > Doshy > Configure > Look of the native Lovelace cards (the integration's default is `ha`), or put `look: { preset: atelier }` on every card of a dashboard (the dashboard generator's `--look atelier` does that). A dashboard that already sets a look on its cards keeps it.
 
 ## Customizing from outside (card_mod, parts, CSS variables)
 
@@ -197,6 +220,8 @@ card_mod:
 ```
 
 CSS variables you can set on `ha-card` (or on a parent such as a view): `--doshy-accent`, `--doshy-accent2`, `--doshy-text`, `--doshy-radius`, `--doshy-gap`. Exposed parts for `::part()`: `card`, `icon`, `tooltip`. The Look's own variables (`--ml-accent`, `--ml-text`, `--ml-radius`, `--ml-glow`, ...) are set on the same element.
+
+In the default `ha` look the card is also moved by the variables Home Assistant's own cards read, so a theme or `card_mod` that sets `--ha-card-background`, `--ha-card-border-radius`, `--ha-card-border-width`, `--ha-card-border-color`, `--ha-card-box-shadow` or `--ha-font-family-body` on a view, a section or one card changes the Doshy cards beside the built-in ones.
 
 ## The visual editor
 
@@ -344,7 +369,7 @@ The cards are used on iPhones (the Home Assistant app is a WKWebView: the Safari
 
 ## Phone audit
 
-`node scripts/lovelace-fake/phone-audit.mjs` renders every scenario of every card (about 195) on the fake Lovelace page in a private headless Chrome with touch emulation (`pointer: coarse`, `hover: none`), at 320, 360, 390, 430 and 768 px, dark and light, Atelier and Classic, with the cards also forced to half width (`--cols 6`) and at a device scale of 2, and a probe (`scripts/lovelace-fake/phone-probe.js`, its measuring helpers in `phone-probe-kit.js`) measures each card:
+`node scripts/lovelace-fake/phone-audit.mjs` renders every scenario of every card (about 195) on the fake Lovelace page in a private headless Chrome with touch emulation (`pointer: coarse`, `hover: none`), at 320, 360, 390, 430 and 768 px, dark and light, in the default Follow Home Assistant look and then in Atelier and Classic, with the cards also forced to half width (`--cols 6`) and at a device scale of 2, and a probe (`scripts/lovelace-fake/phone-probe.js`, its measuring helpers in `phone-probe-kit.js`) measures each card:
 
 | Defect | What it means | Severity |
 |---|---|---|
@@ -360,13 +385,15 @@ The cards are used on iPhones (the Home Assistant app is a WKWebView: the Safari
 | `rows-too-small`, `rows-too-large`, `grid-options`, `card-size` | the card does not fit the rows `getGridOptions()` claims; the options are malformed | high, low, medium, medium |
 | `pill-wrap`, `dead-space`, `ellipsis`, `scroller`, `scroller-chain`, `tip-target` | polish and facts: a pill that wraps to two lines, empty space, a truncated label, horizontal scrollers and their chaining | medium, low, info |
 
-It writes a JSON report (`--out`, default `/tmp/doshy-phone-audit.json`: every finding with the scenarios, widths and looks) and prints a table; it exits 1 while a high finding is left. `--quick` (360 and 320 px dark) takes about three minutes, the full plan about fifteen; `--widths`, `--themes`, `--looks`, `--cols`, `--scale` and `--only <scenario names>` pick a slice. `--dashboard` audits the generated dashboard instead ([lovelace-dashboard.md](lovelace-dashboard.md)) view by view on its preview page. The browser sweep (`npm run test:cards-browser`, not part of `npm test`) runs the probe on every scenario at a phone width and fails on a high finding.
+It writes a JSON report (`--out`, default `/tmp/doshy-phone-audit.json`: every finding with the scenarios, widths and looks) and prints a table; it exits 1 while a high finding is left. `--quick` (360 and 320 px, dark and light, default look) takes about six minutes, the full plan about twenty; `--widths`, `--themes`, `--looks` (`ha`, `atelier`, `classic`), `--cols`, `--scale` and `--only <scenario names>` pick a slice. `--dashboard` audits the generated dashboard instead ([lovelace-dashboard.md](lovelace-dashboard.md)) view by view on its preview page. The browser sweep (`npm run test:cards-browser`, not part of `npm test`) runs the probe on every scenario at a phone width and fails on a high finding.
 
 It measures geometry, which is the same in Chrome and in Safari; it cannot judge taste, so look at screenshots too, and it cannot see what only a real iPhone shows (the WKWebView's own scrolling and rubber banding, the notch, real fonts, the real `ha-icon` and `ha-card`).
 
 ## Verifying without Home Assistant
 
 The repository has a **fake Lovelace page** (`scripts/lovelace-fake`): a page that loads the real bundle with a fake `hass` (a household of lights, climate, sensors, media, weather, covers, scenes; deterministic history and statistics; a service call spy; a fake `render_template`) and minimal, clearly labelled **stand-ins** for `ha-card`, `ha-icon`, `ha-state-icon` and `ha-form`. `node scripts/lovelace-fake/server.mjs 3201` serves it (`/?s=<scenario>&w=390&dark=1&editor=0`); `npm run test:cards-browser` loads every scenario (about 170) in a real Chrome (CHROME_BIN, or a usual install) in dark on a phone and in light on a wide screen and fails on any error or empty card; it takes a couple of minutes, so it is not part of `npm test`. Pure logic (rules, templates, actions, style, schema, series, chart and card maths, look resolution and contrast) is unit tested with Vitest under `test/features/lovelace`.
+
+**Home Assistant themes on the fake page.** `scripts/lovelace-fake/ha-themes.js` sets the variables a real theme sets on `<html>` (including the `--rgb-*` ones with commas, as Home Assistant publishes them): `?theme=ha-dark` (default), `ha-light` (the default when `dark=0`), `blue-dark` (blue primary, 16 px corners, no border, a shadow) and `green-light` (green primary, 6 px corners, a 2 px border, a serif font), and `window.__fake.setTheme(name)` switches live the way Home Assistant does (new variables, new `hass.themes`). `?compare=1` puts stand-ins of Home Assistant's own tile and entities cards (`stand-ins-builtin.js`, built from the same variables the frontend uses) in front of a scenario, so a Doshy card can be judged next to them; `?nolook=1` draws every card in the default look even where a scenario sets its own.
 
 What only a real Home Assistant can confirm: the real `ha-form` selectors and the entity, icon and action pickers in the editor, real `ha-icon` and `ha-state-icon` glyphs, the picker preview, real themes and `card_mod`, `hass.formatEntityState` wording, the recorder's history and statistics answers, live `render_template` subscriptions and the energy preferences.
 

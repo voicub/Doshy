@@ -26,6 +26,20 @@ test('view: a room name is read decoded; anything else is the whole plan', () =>
   assert.equal(parseEmbed(`?embed=1&view=room:${'x'.repeat(500)}`).room?.length, 80);
 });
 
+test('view: rack is the first rack, rack:<name> one by name; panel is for racks only', () => {
+  assert.equal(parseEmbed('?embed=1&view=rack').rack, '');
+  assert.equal(parseEmbed('?embed=1&view=RACK').rack, '');
+  assert.equal(parseEmbed('?embed=1&view=rack:Wall%20Rack').rack, 'Wall Rack');
+  assert.equal(parseEmbed('?embed=1&view=rack:').rack, '');
+  assert.equal(parseEmbed(`?embed=1&view=rack:${'x'.repeat(500)}`).rack?.length, 80);
+  assert.equal(parseEmbed('?embed=1&view=rackety').rack, null);
+  assert.equal(parseEmbed('?embed=1&view=room:Hall').rack, null);
+  assert.equal(parseEmbed('?embed=1').rack, null);
+  assert.equal(parseEmbed('?embed=1&view=rack&panel=1').panel, true);
+  assert.equal(parseEmbed('?embed=1&view=rack').panel, false);
+  assert.equal(parseEmbed('?embed=1&view=3d&panel=1').panel, false);
+});
+
 test('rooms are found by name, ignoring case and outer spaces', () => {
   const rooms = [
     { id: 'a', name: 'Kitchen' },

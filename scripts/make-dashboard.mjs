@@ -116,6 +116,7 @@ export function compose(input, config, args) {
     roles: config.roles,
     names: config.names,
     hide: config.hide,
+    hidePlatforms: config.hidePlatforms,
     assign: config.assign,
     skipAreas: config.areas?.skip,
     areaOrder: config.areas?.order,
@@ -135,6 +136,7 @@ export function compose(input, config, args) {
     title: args.title ?? config.title,
     look: args.look ?? config.look ?? null,
     cards3d: !args['no-3d'] && Boolean(config.cards3d),
+    rackName: config.homelab?.rackView ?? '',
     dashboardPath: config.dashboardPath,
   });
 }

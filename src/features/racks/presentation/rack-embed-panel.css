@@ -1,0 +1,31 @@
+/* The elevation beside an embedded rack view (rack-embed-panel.tsx). Tokens only; gone on a narrow frame, where the 3D view needs the whole width. */
+.rk-embed-panel {
+  position: absolute;
+  z-index: var(--z-panel);
+  left: var(--sp-3);
+  top: var(--sp-3);
+  max-height: calc(100% - 2 * var(--sp-3));
+  width: min(300px, 34%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  overflow-y: auto;
+  background: var(--elev-fill);
+  border-radius: var(--r-lg);
+  pointer-events: none;
+}
+.rk-embed-name {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text);
+}
+@media (max-width: 599px) {
+  .rk-embed-panel {
+    display: none;
+  }
+}

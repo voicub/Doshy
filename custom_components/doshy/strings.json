@@ -109,7 +109,7 @@
           "radius": "Corner radius"
         },
         "data_description": {
-          "preset": "Atelier (warm ink and brass, the default), Aurora, Cyber Neon and the others bring their own colours; Classic follows your Home Assistant theme.",
+          "preset": "Follow Home Assistant (the default) draws the cards from your theme's own colours, corners and font, dark or light. Atelier (warm ink and brass), Aurora, Cyber Neon and the others bring their own colours.",
           "card_style": "Leave empty to use the preset's own card style (glass, neon, solid, ...).",
           "accent": "A #rrggbb colour that replaces the preset's accent. Leave empty for the preset's accent.",
           "glow": "0 to 100. Leave empty for the preset's glow.",

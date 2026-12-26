@@ -6,6 +6,7 @@ import { viewOf } from './view-shell.mjs';
 
 const MAX_DATASETS = 10;
 const SERVICE_READINGS = ['cpu', 'memory', 'uptime'];
+const RACK_HEIGHT = '16/9'; // a wide card: the rack (tall and narrow) stands beside its front view
 
 /** Drops the keys that are null or false: an item has only the readings it found. */
 const clean = (o) =>
@@ -159,6 +160,25 @@ function header(lab, c) {
           : card,
       ),
   };
+}
+
+/**
+ * The rack in 3D: the iframe card on `rack:<name>` (`homelab.rackView` in the config: the rack's name in Doshy's Rack panel), or on `rack` (the first rack of the plan) when the registry shows
+ * rack readings (a rack light, a UPS) and no name is given. It stands beside its front view on a wide card. Only with `cards3d`; the Homelab view's one 3D card (the scene is the
+ * heaviest thing a dashboard can hold).
+ */
+function rack3d(home, { section, view3d, opts }) {
+  const name = String(opts.rackName ?? '').trim();
+  if (!opts.cards3d || !(name || home.lab.rack)) return null;
+  const view = name ? `rack:${name}` : 'rack';
+  return section(
+    'Rack in 3D',
+    'mdi:server-network',
+    [view3d(view, { height: RACK_HEIGHT, panel: true })],
+    {
+      span: 2,
+    },
+  );
 }
 
 const ringsOf = (n) =>
@@ -585,6 +605,7 @@ export function homelabView(home, c) {
   if (!lab) return null;
   return viewOf('Homelab', 'homelab', 'mdi:server-network', [
     header(lab, c),
+    rack3d(home, c),
     hosts(lab, c),
     services(lab, c),
     truenasApps(lab, c),

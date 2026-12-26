@@ -74,7 +74,7 @@ export function viewPath(areaId, reserved) {
 
 const squash = (s) => s.replaceAll('_', '');
 
-/** The area an entity without one probably belongs to: an area whose id starts the object id or is one of its words (`ripple_livingroom_motion` is in `living_room`). */
+/** The area an entity without one probably belongs to: an area whose id starts the object id or is one of its words (`kitchen_motion` is in `kitchen`). */
 function areaByName(entry, areas) {
   const words = `_${entry.object}_`;
   return (
@@ -86,20 +86,29 @@ function areaByName(entry, areas) {
   );
 }
 
+// an entry without a platform (no registry) is matched by id for the platforms known to be noisy: nothing is guessed for the others
+const PLATFORM_FALLBACK = { ripple_presence: /^(binary_sensor|sensor)\.ripple_/ };
+
+function onHiddenPlatform(entry, platforms) {
+  return platforms.some((p) =>
+    entry.platform ? entry.platform === p : PLATFORM_FALLBACK[p]?.test(entry.id),
+  );
+}
+
 /**
  * opts: `areas` `[{ id, name }]` and `entityArea` `{ id: areaId }` (Home Assistant's: an entity's own area, else its device's); `assign` `{ id: areaId }` to place an entity by hand (it wins over
- * everything); `roles` `{ id: 'fan' | 'light' | 'plug' | 'protected' }` for switches; `names` `{ id: name }`; `hide` ids to leave out; `energyDashboard` true when Home Assistant's Energy
+ * everything); `roles` `{ id: 'fan' | 'light' | 'plug' | 'protected' }` for switches; `names` `{ id: name }`; `hide` ids to leave out; `hidePlatforms` entity registry platforms (integration names) to leave out; `energyDashboard` true when Home Assistant's Energy
  * dashboard is set up; `devices` the device registry `[{ id, name, model, viaDeviceId }]` and `homelab` its settings (homelab-data.mjs); `cameras` true to include camera entities (off by default); `mergeAreas` `{ area: intoArea }`; `areaNames` `{ area: name }`; `planRooms` `{ area: name of the room in the Doshy plan }`.
  * Order: `assign` (the owner's word), the area Home Assistant gives the entity (its own, else its device's), then its name (`areaByName`).
  */
-export function buildHome(entries, opts = {}) {
+export function buildHome(allEntries, opts = {}) {
+  // `hidePlatforms` (entity registry platform names) and `hide` (ids) are dropped first, so nothing downstream sees them
+  const hidePlatforms = opts.hidePlatforms ?? [];
+  const entries = allEntries.filter((e) => !onHiddenPlatform(e, hidePlatforms));
+  const keep = (e) => !e.hidden && !(opts.hide ?? []).includes(e.id);
   // the homelab (Proxmox, TrueNAS, network gear...) is found from the device registry; the second copy of every Proxmox device (one per config entry) is left out everywhere
   const lab = opts.devices?.length
-    ? detectHomelab(
-        entries.filter((e) => !e.hidden && !(opts.hide ?? []).includes(e.id)),
-        opts.devices,
-        opts.homelab ?? {},
-      )
+    ? detectHomelab(entries.filter(keep), opts.devices, opts.homelab ?? {})
     : null;
   const hidden = new Set([...(opts.hide ?? []), ...(lab?.twins ?? [])]);
   const names = { ...(lab?.names ?? {}), ...(opts.names ?? {}) };

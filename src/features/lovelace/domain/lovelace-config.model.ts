@@ -112,10 +112,8 @@ export type DoshyBaseConfig = {
   /** the card's main entity, when it has one */ entity?: string;
   /** a name that replaces the entity's friendly name */ name?: string;
   icon?: string;
-  /** a Look: preset id and sparse overrides (palette, card, shape, type, fx, icons), the JSON the Look studio exports; unknown keys are dropped */ look?: Record<
-    string,
-    unknown
-  >;
+  /** a Look: `ha` (the default: follow the Home Assistant theme), a preset id, or an object with a preset id and sparse overrides (palette, card, shape, type, fx, icons), the JSON the Look studio exports; unknown keys are dropped */ look?:
+    string | Record<string, unknown>;
   performance?: PerformanceMode;
   theme?: ThemeMode;
   /** `simple` (default): `{{ state }}` templates evaluated here; `jinja`: Home Assistant renders text templates (any Jinja) */ templating?:

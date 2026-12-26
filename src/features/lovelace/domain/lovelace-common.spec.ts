@@ -7,6 +7,7 @@ import {
   NUMERALS,
   FONT_FAMILIES,
 } from '@/features/lovelace/domain/look.adapter';
+import { HA_LOOK, HA_LOOK_LABEL } from '@/features/lovelace/domain/lovelace-ha-look.utils';
 import {
   ACTION_KINDS,
   RULE_OPERATORS,
@@ -51,8 +52,12 @@ export const LOOK_FIELD_SPECS: readonly FieldSpec[] = [
     kind: 'select',
     label: 'Look',
     tab: 'look',
-    choices: LOOK_PRESETS.map((p) => ({ value: p.id, label: p.label })),
-    help: 'Classic follows your Home Assistant theme; the others bring their own colours.',
+    choices: [
+      { value: HA_LOOK, label: HA_LOOK_LABEL },
+      ...LOOK_PRESETS.map((p) => ({ value: p.id, label: p.label })),
+    ],
+    default: HA_LOOK,
+    help: "Follow Home Assistant draws the card from your theme's own colours, radius and font (the default). Atelier, Aurora and the others bring their own colours.",
   },
   {
     key: 'theme',

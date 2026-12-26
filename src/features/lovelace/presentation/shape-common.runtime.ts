@@ -1,8 +1,10 @@
+import { HA_LOOK } from '@/features/lovelace/domain/lovelace-ha-look.utils';
 import { planAction } from '@/features/lovelace/domain/lovelace-actions.utils';
 import type { CardContext } from '@/features/lovelace/domain/lovelace-context.utils';
 import type { Hass } from '@/features/lovelace/domain/lovelace-hass.model';
 import { cx, esc } from '@/features/lovelace/domain/lovelace-html.utils';
 import {
+  calmPalette,
   paletteColors,
   type PaletteMode,
 } from '@/features/lovelace/domain/lovelace-shape-palette.utils';
@@ -15,8 +17,11 @@ import type { CardConfig, View } from '@/features/lovelace/presentation/doshy-ba
 // tap action written on a row.
 
 /** The colours of the Look's accents, as the palette functions want them. */
-export const paletteOf = (view: View, n: number, mode: PaletteMode = 'look'): string[] =>
-  paletteColors(view.look.look.palette.accent, view.look.look.palette.accent2, n, mode);
+export const paletteOf = (view: View, n: number, mode: PaletteMode = 'look'): string[] => {
+  const p = view.look.look.palette;
+  const colors = paletteColors(p.accent, p.accent2, n, mode);
+  return view.look.preset === HA_LOOK ? calmPalette(colors, p.bg1) : colors;
+};
 
 /** Text for a `data-tip` attribute: lines joined, escaped. */
 export const tipOf = (...lines: (string | undefined)[]): string =>

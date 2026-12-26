@@ -415,11 +415,6 @@ views:
         show_name: false
         show_state: true
         show_icon: true
-      - type: entity
-        entity: binary_sensor.ripple_livingroom_motion
-        show_name: false
-        show_state: true
-        show_icon: true
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
       grid_options: { columns: full }
@@ -486,24 +481,6 @@ views:
       period: day
       show_legend: true
       grid_options: { columns: 12, rows: 5 }
-      visibility:
-      - { condition: screen, media_query: '(min-width: 600px)' }
-  - type: grid
-    cards:
-    - type: heading
-      heading: 'Doors, motion and leaks'
-      heading_style: title
-      icon: mdi:door-open
-    - type: glance
-      entities: [binary_sensor.ripple_livingroom_motion]
-      show_state: true
-      columns: 3
-      grid_options: { columns: 12 }
-    - type: custom:doshy-timeline
-      entities:
-      - { entity: binary_sensor.ripple_livingroom_motion }
-      period: day
-      grid_options: { columns: 12, rows: auto }
       visibility:
       - { condition: screen, media_query: '(min-width: 600px)' }
   - type: grid
@@ -708,7 +685,6 @@ views:
       entities:
       - binary_sensor.kitchen_occupancy_occupancy
       - binary_sensor.kitchen_csi_kitchen_kitchen_motion
-      - binary_sensor.ripple_kitchen_motion
       show_state: true
       columns: 3
       grid_options: { columns: 12 }
@@ -716,7 +692,6 @@ views:
       entities:
       - { entity: binary_sensor.kitchen_occupancy_occupancy }
       - { entity: binary_sensor.kitchen_csi_kitchen_kitchen_motion }
-      - { entity: binary_sensor.ripple_kitchen_motion }
       period: day
       grid_options: { columns: 12, rows: auto }
       visibility:
@@ -838,7 +813,6 @@ views:
       entities:
       - binary_sensor.entry_door_contact
       - binary_sensor.hall_occupancy_occupancy
-      - binary_sensor.ripple_hall_motion
       show_state: true
       columns: 3
       grid_options: { columns: 12 }
@@ -846,7 +820,6 @@ views:
       entities:
       - { entity: binary_sensor.entry_door_contact }
       - { entity: binary_sensor.hall_occupancy_occupancy }
-      - { entity: binary_sensor.ripple_hall_motion }
       period: day
       grid_options: { columns: 12, rows: auto }
       visibility:
@@ -1135,7 +1108,6 @@ views:
       - binary_sensor.office_fp2_presence
       - binary_sensor.office_occupancy_occupancy
       - binary_sensor.office_csi_office_office_motion
-      - binary_sensor.ripple_office_motion
       - binary_sensor.office_desk_vibration_vibration
       show_state: true
       columns: 3
@@ -1146,7 +1118,6 @@ views:
       - { entity: binary_sensor.office_fp2_presence }
       - { entity: binary_sensor.office_occupancy_occupancy }
       - { entity: binary_sensor.office_csi_office_office_motion }
-      - { entity: binary_sensor.ripple_office_motion }
       - { entity: binary_sensor.office_desk_vibration_vibration }
       period: day
       grid_options: { columns: 12, rows: auto }
@@ -1237,11 +1208,6 @@ views:
         show_icon: true
       - type: entity
         entity: sensor.bedroom_climate_humidity
-        show_name: false
-        show_state: true
-        show_icon: true
-      - type: entity
-        entity: binary_sensor.ripple_bedroom_motion_2
         show_name: false
         show_state: true
         show_icon: true
@@ -1408,7 +1374,6 @@ views:
       entities:
       - binary_sensor.bedroom_left_window_contact
       - binary_sensor.bedroom_right_window_contact
-      - binary_sensor.ripple_bedroom_motion_2
       show_state: true
       columns: 3
       grid_options: { columns: 12 }
@@ -1416,7 +1381,6 @@ views:
       entities:
       - { entity: binary_sensor.bedroom_left_window_contact }
       - { entity: binary_sensor.bedroom_right_window_contact }
-      - { entity: binary_sensor.ripple_bedroom_motion_2 }
       period: day
       grid_options: { columns: 12, rows: auto }
       visibility:
@@ -1489,11 +1453,6 @@ views:
         show_icon: true
       - type: entity
         entity: sensor.bathroom_climate_humidity
-        show_name: false
-        show_state: true
-        show_icon: true
-      - type: entity
-        entity: binary_sensor.ripple_bathroom_motion
         show_name: false
         show_state: true
         show_icon: true
@@ -1646,21 +1605,6 @@ views:
       heading: 'Doors, motion and leaks'
       heading_style: title
       icon: mdi:door-open
-    - type: glance
-      entities:
-      - binary_sensor.ripple_bathroom_motion
-      - binary_sensor.ripple_bathroom_motion_2
-      show_state: true
-      columns: 3
-      grid_options: { columns: 12 }
-    - type: custom:doshy-timeline
-      entities:
-      - { entity: binary_sensor.ripple_bathroom_motion }
-      - { entity: binary_sensor.ripple_bathroom_motion_2 }
-      period: day
-      grid_options: { columns: 12, rows: auto }
-      visibility:
-      - { condition: screen, media_query: '(min-width: 600px)' }
     - type: tile
       entity: binary_sensor.bathroom_flood_water_leak
       grid_options: { columns: 6 }
@@ -2010,6 +1954,21 @@ views:
         - entity: binary_sensor.zigbee2mqtt_bridge_connection_state
           name: Zigbee2MQTT
           kind: service
+      grid_options: { columns: full, rows: auto }
+  - type: grid
+    column_span: 2
+    cards:
+    - type: heading
+      heading: Rack in 3D
+      heading_style: title
+      icon: mdi:server-network
+      grid_options: { columns: full }
+    - type: custom:doshy-card
+      view: rack
+      height: '16/9'
+      interactive: true
+      lazy: phone
+      panel: true
       grid_options: { columns: full, rows: auto }
   - type: grid
     cards:
@@ -3058,8 +3017,6 @@ views:
       - entity: update.power_flow_card_update
         name: 'House: Power Flow Card'
       - { entity: update.rack_light, name: 'House: Rack light' }
-      - { entity: update.ripple, name: 'House: Ripple' }
-      - { entity: update.ripple_plug, name: 'House: ripple plug' }
       - entity: update.simple_weather_card_update
         name: 'House: Simple Weather Card'
       - entity: update.studio_code_server_update
@@ -3071,6 +3028,7 @@ views:
         name: 'House: TouchKio Dashboard App'
       - { entity: update.truenas_link, name: 'House: TrueNAS Link' }
       - { entity: update.washdata, name: 'House: WashData' }
+      - { entity: update.xiaomi_home, name: 'House: Xiaomi Home' }
       state_filter: ['on']
       card: { type: entities, title: Updates available }
       show_empty: true

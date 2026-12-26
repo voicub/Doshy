@@ -8,6 +8,7 @@ vi.mock(
 );
 
 afterEach(() => {
+  useRackUi.setState({ pinned: false });
   useRackUi.getState().closeRack();
   useStore.setState({ isolatedRoom: null });
 });
@@ -29,5 +30,21 @@ describe('opening a rack', () => {
 
     expect(useRackUi.getState().open).toBe('r2');
     expect(useRackUi.getState().frame).toEqual({ id: 'r2', n: n + 1 });
+  });
+});
+
+describe('an embedded rack view', () => {
+  it('opens the rack and keeps it open when a close is asked', () => {
+    useRackUi.getState().pinRack('r1');
+    useRackUi.getState().closeRack();
+
+    expect(useRackUi.getState()).toMatchObject({ open: 'r1', pinned: true });
+  });
+
+  it('an ordinary rack closes', () => {
+    useRackUi.getState().openRack('r1');
+    useRackUi.getState().closeRack();
+
+    expect(useRackUi.getState().open).toBeNull();
   });
 });

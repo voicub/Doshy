@@ -1,10 +1,12 @@
 // The fake Lovelace page: loads the card bundle, builds the cards of a scenario (?s=name) at a width (?w=390) in dark or light (?dark=0), and exposes window.__fake for tests.
 import './stand-ins.js';
+import { COMPARE_CARDS } from './stand-ins-builtin.js';
+import { applyTheme, themeName } from './ha-themes.js';
 import { makeHass } from './fake-hass.js';
 
 const q = new URLSearchParams(location.search);
-const dark = q.get('dark') !== '0';
-document.body.classList.toggle('light', !dark);
+const themed = applyTheme(themeName(q));
+const dark = themed.dark;
 const width = Number(q.get('w') || 390);
 document.getElementById('grid').style.width = `${width}px`;
 const forcedCols = Number(q.get('cols') || 0);
@@ -26,6 +28,7 @@ window.__fakeDefaults = q.get('defaults') ? JSON.parse(q.get('defaults')) : unde
 await import('/bundle.js');
 
 let hass = makeHass({ dark });
+hass = { ...hass, themes: { darkMode: dark, theme: themed.theme } };
 const cards = [];
 const frames = { count: 0 };
 (function loop() {
@@ -50,12 +53,15 @@ function build(name) {
   grid.innerHTML = '';
   cards.length = 0;
   document.getElementById('title').textContent =
-    `scenario ${name} at ${width}px, ${dark ? 'dark' : 'light'}`;
+    `scenario ${name} at ${width}px, theme ${themed.theme}${q.get('compare') ? ', built-in cards first' : ''}`;
   if (!sc) {
     grid.textContent = `unknown scenario ${name}; known: ${Object.keys(scenarios).join(', ')}`;
     return;
   }
-  for (const item of sc.cards) {
+  // ?compare=1 puts Home Assistant's own tile and entities cards (stand-ins) in front; ?nolook=1 draws every card in the default look (scenarios that set a look of their own lose it)
+  const items = [...(q.get('compare') ? COMPARE_CARDS : []), ...sc.cards];
+  for (const item of items) {
+    if (q.get('nolook') && (item.config ?? item).look) delete (item.config ?? item).look;
     const cell = document.createElement('div');
     cell.className = 'cell';
     let cols = item.cols ?? 12;
@@ -96,6 +102,12 @@ window.__fake = {
   frames,
   push,
   build,
+  /** switch the Home Assistant theme live: new variables on <html> and a new hass with the new theme, as Home Assistant does */
+  setTheme(name) {
+    const t = applyTheme(name);
+    hass = { ...hass, themes: { darkMode: t.dark, theme: t.theme } };
+    for (const c of cards) c.hass = hass;
+  },
   scenarios,
   setState(id, state, attrs = {}) {
     const cur = hass.states[id] ?? { entity_id: id, state: '', attributes: {} };

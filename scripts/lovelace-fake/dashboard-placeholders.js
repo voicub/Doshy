@@ -107,10 +107,17 @@ function heading(card, hass) {
  * does. A `lazy` card that would wait for a tap on this screen is drawn as the card draws it: its name and a "Show 3D" button.
  */
 export function iframeBox(card, ctx) {
-  const room = /^room:\s*(.+)$/i.exec(String(card.view ?? ''))?.[1];
+  const [, kind, name] = /^(room|rack)(?::\s*(.*))?$/i.exec(String(card.view ?? '').trim()) ?? [];
   const phone = window.matchMedia('(max-width: 599px)').matches;
   const waits = card.lazy === true || (card.lazy === 'phone' && phone);
-  const label = room ? `3D view of ${room}` : 'Your home in 3D';
+  const label =
+    kind?.toLowerCase() === 'rack'
+      ? name
+        ? `3D view of ${name}`
+        : 'Your rack in 3D'
+      : name
+        ? `3D view of ${name}`
+        : 'Your home in 3D';
   const css =
     'box-sizing:border-box;border:1.5px dashed var(--divider-color,#888);border-radius:12px;color:var(--secondary-text-color);font:11px/1.4 monospace;overflow:hidden';
   let node;

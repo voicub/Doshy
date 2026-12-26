@@ -8,6 +8,8 @@ const DEG = Math.PI / 180;
 /** Share of the free height the rack fills, and of the free width it may fill. */
 export const FILL_H = 0.7;
 export const FILL_W = 0.9;
+/** An embedded rack view (a wall rack is about half a metre across) may zoom much closer than the scene's own 220 px per metre, so the rack fills the card. */
+export const PINNED_RACK_MAX_ZOOM = 1500;
 
 type V3 = [number, number, number];
 export type RackBox = {

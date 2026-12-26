@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FILL_H, faceAzimuth, rackFraming } from '@/features/racks/domain/rack-rig-camera.utils';
+import {
+  FILL_H,
+  PINNED_RACK_MAX_ZOOM,
+  faceAzimuth,
+  rackFraming,
+} from '@/features/racks/domain/rack-rig-camera.utils';
 import { viewAxes } from '@/features/plans/domain/room-isolate.utils';
 
 const box = { x: 4, y: 2, rot: 0, w: 0.8, d: 1, h: 2.1 };
@@ -71,6 +76,20 @@ describe('rackFraming', () => {
   it('keeps the zoom inside the scene limits', () => {
     expect(rackFraming(box, { ...o, height: 20000, width: 20000 }).zoom).toBe(220);
     expect(rackFraming(box, { ...o, height: 20, width: 20 }).zoom).toBe(10);
+  });
+
+  it('lets a small wall rack fill an embedded card when the zoom ceiling is the pinned one', () => {
+    const wall = { x: 1, y: 1, rot: 0, w: 0.6, d: 0.45, h: 0.35 };
+    const scene = rackFraming(wall, { ...o, width: 1366, height: 768 });
+    const pinned = rackFraming(wall, {
+      ...o,
+      width: 1366,
+      height: 768,
+      maxZoom: PINNED_RACK_MAX_ZOOM,
+    });
+    expect(scene.zoom).toBe(220);
+    expect(pinned.zoom).toBeGreaterThan(800);
+    expect(pinned.zoom).toBeLessThanOrEqual(PINNED_RACK_MAX_ZOOM);
   });
 
   it('frames a turned rack by its real outline, not its bounding box', () => {

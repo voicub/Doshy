@@ -10,6 +10,7 @@ const LABELS = {
   theme: "Theme",
   kiosk: "Show only the 3D scene (no menus)",
   interactive: "Taps switch devices (the page no longer scrolls by touch over the card)",
+  panel: "Show the rack's front view beside the 3D rack (wide cards)",
 };
 
 /** What the picker offers for `dashboard`: the 3D home, plus the mobile dashboards Doshy has (asked through the integration; none when it cannot be asked). */
@@ -19,6 +20,7 @@ const dashboardField = (mobile) => ({
 });
 
 const MOBILE_HIDES = ["plan", "view"]; // settings of the 3D home that a mobile dashboard does not use
+const isRackView = (config) => typeof config?.view === "string" && /^rack(:|$)/i.test(config.view.trim());
 
 const SCHEMA = [
   { name: "title", selector: { text: {} } },
@@ -29,10 +31,11 @@ const SCHEMA = [
     selector: {
       select: {
         mode: "dropdown",
-        custom_value: true, // for room:<name>
+        custom_value: true, // for room:<name> and rack:<name>
         options: [
           { value: "3d", label: "Whole home in 3D" },
           { value: "overview", label: "Overview" },
+          { value: "rack", label: "A rack (the first one in the plan)" },
         ],
       },
     },
@@ -44,9 +47,10 @@ const SCHEMA = [
   },
   { name: "kiosk", selector: { boolean: {} } },
   { name: "interactive", selector: { boolean: {} } },
+  { name: "panel", selector: { boolean: {} } },
 ];
 
-const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto", dashboard: "3d" };
+const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto", dashboard: "3d", panel: false };
 
 const isMobile = (config) => typeof config?.dashboard === "string" && config.dashboard.startsWith("mobile:");
 
@@ -83,7 +87,8 @@ class DoshyCardEditor extends HTMLElement {
 
   _schema() {
     const mobile = isMobile(this._config);
-    return [SCHEMA[0], SCHEMA[1], dashboardField(this._mobile ?? []), ...SCHEMA.slice(2).filter((f) => !(mobile && MOBILE_HIDES.includes(f.name)))];
+    const shown = (f) => !(mobile && MOBILE_HIDES.includes(f.name)) && (f.name !== "panel" || isRackView(this._config));
+    return [SCHEMA[0], SCHEMA[1], dashboardField(this._mobile ?? []), ...SCHEMA.slice(2).filter(shown)];
   }
 
   _render() {

@@ -20,7 +20,7 @@ export const PIE_CSS = `
 .pie-cv { font-size: 1em; font-weight: 750; white-space: nowrap; letter-spacing: -.02em; }
 .pie-cu { font-size: max(11px, .5em); font-weight: 600; opacity: .7; margin-left: .25em; letter-spacing: 0; }
 .pie-cl { font-size: max(11px, .38em); opacity: .72; max-width: 100%; margin-top: 2px; }
-.pie-cd { font-size: max(10px, .32em); opacity: .55; margin-top: 1px; white-space: normal; }
+.pie-cd { font-size: max(10px, .32em); opacity: .65; margin-top: 1px; white-space: normal; }
 [data-dc-anim='1'] .pie-slice { transition: d .7s cubic-bezier(.2,.8,.2,1), transform .38s cubic-bezier(.3,1.4,.5,1), opacity .3s, filter .25s; filter: drop-shadow(0 0 calc(var(--ml-glow, 0) * 7px) color-mix(in srgb, var(--dc-c) 65%, transparent)); }
 [data-dc-anim='1'] .pie-slice:hover { filter: brightness(1.14) drop-shadow(0 0 calc(var(--ml-glow, 0) * 9px) var(--dc-c)); }
 [data-dc-anim='1'] .pie-sweep { animation: pie-sweep 1.05s cubic-bezier(.3,.7,.2,1) backwards; }

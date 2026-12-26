@@ -17,6 +17,7 @@ export type HassUnsub = () => void;
 export type Hass = {
   states: HassStates;
   themes?: { darkMode?: boolean; theme?: string };
+  /** the theme this user picked (a name, or a primary and accent colour of their own) */ selectedTheme?: unknown;
   user?: HassUser;
   language?: string;
   locale?: { language?: string; number_format?: string; time_format?: string };

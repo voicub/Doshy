@@ -72,7 +72,7 @@ function LightRing({ entity, state, rgb, label }: RingProps) {
  */
 export default function RackSceneChip({ rack, y }: { rack: Item; y: number }) {
   const live = useStore((s) => s.view === 'live');
-  const open = useRackUi((s) => s.open === rack.id);
+  const open = useRackUi((s) => s.open === rack.id && !s.pinned); // an embedded rack view has no Rack panel, so the chip stays
   const chip = useRackChip(rack);
   if (!live || open || !chip) return null;
   const { light } = chip;

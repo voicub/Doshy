@@ -10,7 +10,11 @@ import { findLevel } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { turnBetween } from '@/features/plans/domain/room-view.utils';
 import { isOrtho } from '@/features/scene3d/domain/camera.utils';
-import { faceAzimuth, rackFraming } from '@/features/racks/domain/rack-rig-camera.utils';
+import {
+  faceAzimuth,
+  PINNED_RACK_MAX_ZOOM,
+  rackFraming,
+} from '@/features/racks/domain/rack-rig-camera.utils';
 import { useRackUi } from './rack-ui.store';
 
 const { DEG2RAD } = MathUtils;
@@ -19,7 +23,7 @@ const MAX_ZOOM = 220;
 /** The Rack panel lays out after the scene has asked for the framing (it is a lazy chunk that slides in): look again every LATE_MS for LATE_TICKS ticks and frame again when what it covers changed. */
 const LATE_MS = 300;
 const LATE_TICKS = 16;
-const PANEL = '.rkp'; // the Rack panel (src/features/racks/presentation/rack-panel.tsx)
+const PANEL = '.rkp, .rk-embed-panel'; // the Rack panel (src/features/racks/presentation/rack-panel.tsx) or the embedded view's elevation (rack-embed-panel.tsx)
 const PANEL_COLUMN = 0.6; // a panel narrower than this share of the screen is a column at one side
 const SAME_PX = 8;
 
@@ -64,7 +68,7 @@ const differs = (a: Insets, b: Insets): boolean =>
 export function useRackCamera(
   ctl: RefObject<Controls | null>,
   goal: MutableRefObject<Goal | null>,
-) {
+): number {
   const get = useThree((s) => s.get);
   const size = useThree((s) => s.size);
   const { insets } = useFreeArea(size.width, size.height);
@@ -76,24 +80,34 @@ export function useRackCamera(
   const open = useRackUi((s) => s.open);
   const reduced = useReducedMotion();
   const before = useRef<View | null>(null);
+  // an embedded rack view fits the rack again whenever its frame changes size (the card's own width follows the dashboard, a phone turns); the app's panel layout never does
+  const pinned = useRackUi((s) => s.pinned);
+  const pinnedSize = pinned ? `${size.width}x${size.height}` : '';
 
   useEffect(() => {
     const ui = useRackUi.getState();
     if (!frame || ui.open !== frame.id) return undefined;
-    const c = ctl.current;
     let touched = false;
+    let listening: Controls | null = null;
     const mark = () => void (touched = true);
-    c?.addEventListener('start', mark);
     const cover = (w: number, h: number): Insets =>
       mergeInsets([covered.current, panelCover(w, h) ?? covered.current]);
     const solve = (): Insets | undefined => {
+      const c = ctl.current; // the controls of a scene that has only just mounted may not exist yet: asked again on the next tick
+      if (c && listening !== c) {
+        listening?.removeEventListener('start', mark);
+        c.addEventListener('start', mark);
+        listening = c;
+      }
       const { size: px, camera } = get();
       const plan = useStore.getState().plan;
       const item = plan.items.find((i) => i.id === frame.id);
       const def = item && CATALOG[item.kind];
       if (!c || !item || !def?.rack || !px.width || !isOrtho(camera)) return undefined;
-      const azimuth = c.getAzimuthalAngle() / DEG2RAD;
-      const elevation = 90 - c.getPolarAngle() / DEG2RAD;
+      // from where the camera stands, not from the controls' last update(): controls made a moment ago (an embedded rack view opens one as the scene mounts) have not worked out their angles yet
+      const off = camera.position.clone().sub(c.target);
+      const azimuth = Math.atan2(off.x, off.z) / DEG2RAD;
+      const elevation = Math.asin(off.y / (off.length() || 1)) / DEG2RAD;
       before.current ??= { target: c.target.clone(), zoom: camera.zoom, azimuth };
       const to = faceAzimuth(item.rot, useRackUi.getState().face);
       const inset = cover(px.width, px.height);
@@ -116,7 +130,7 @@ export function useRackCamera(
           // the compact layouts already move the picture by a view offset for what the scene reports (live-inset.tsx): only the rest shifts the target
           shiftBy: camera.view?.enabled ? diffInsets(inset, covered.current) : inset,
           minZoom: MIN_ZOOM,
-          maxZoom: MAX_ZOOM,
+          maxZoom: ui.pinned ? PINNED_RACK_MAX_ZOOM : MAX_ZOOM,
         },
       );
       goal.current = {
@@ -130,21 +144,21 @@ export function useRackCamera(
     };
     let last: Insets | undefined;
     const raf = requestAnimationFrame(() => void (last = solve()));
-    // the panel is a lazy chunk that slides in: look at what it covers for a few seconds and frame again whenever that changes (not once the owner has moved the view)
+    // the panel is a lazy chunk that slides in, and a scene that has just mounted may not have its controls yet: look again for a few seconds, and frame again whenever what the panel covers changed (not once the owner has moved the view)
     let ticks = 0;
     const watch = window.setInterval(() => {
       const { size: px } = get();
-      if (touched || !last || !px.width || ++ticks > LATE_TICKS) return window.clearInterval(watch);
-      const now = cover(px.width, px.height);
-      if (differs(last, now)) last = solve();
+      if (touched || ++ticks > LATE_TICKS) return window.clearInterval(watch);
+      if (!last) last = solve();
+      else if (px.width && differs(last, cover(px.width, px.height))) last = solve();
     }, LATE_MS);
     return () => {
       cancelAnimationFrame(raf);
       window.clearInterval(watch);
-      c?.removeEventListener('start', mark);
+      listening?.removeEventListener('start', mark);
     };
-    // the camera is asked once per `frame` request (open, switch face); everything else is read at that moment
-  }, [frame, ctl, goal, get, reduced]);
+    // the camera is asked once per `frame` request (open, switch face) and, in an embedded rack view, once per frame size; everything else is read at that moment
+  }, [frame, pinnedSize, ctl, goal, get, reduced]);
 
   // closing: ease back to the view from before the rack was opened
   useEffect(() => {
@@ -160,4 +174,5 @@ export function useRackCamera(
     };
     get().invalidate();
   }, [open, ctl, goal, get, reduced]);
+  return pinned ? PINNED_RACK_MAX_ZOOM : MAX_ZOOM; // the zoom ceiling the controls should hold
 }

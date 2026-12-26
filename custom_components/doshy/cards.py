@@ -22,8 +22,8 @@ from homeassistant.helpers.selector import (
 
 from .const import CARD_URL_BASE, CARDS_MODULE, CONF_CARD_LOOK
 
-# The Look presets and card styles of src/features/mobile/domain/mobile-look.model.ts (the Look engine the cards share): tests/test_cards.py keeps these lists equal to the TypeScript ones.
-LOOK_PRESETS = ["aurora", "cyber-neon", "synthwave", "holo-glass", "midnight-ink", "paper-light", "brutalist", "terminal-green", "sunset-mesh", "mono-minimal", "candy-pop", "classic", "atelier"]
+# The Look presets and card styles of src/features/mobile/domain/mobile-look.model.ts (the Look engine the cards share) after the cards' own `ha` (Follow Home Assistant, src/features/lovelace/domain/lovelace-ha-look.utils.ts): tests/test_cards.py keeps these lists equal to the TypeScript ones.
+LOOK_PRESETS = ["ha", "aurora", "cyber-neon", "synthwave", "holo-glass", "midnight-ink", "paper-light", "brutalist", "terminal-green", "sunset-mesh", "mono-minimal", "candy-pop", "classic", "atelier"]
 CARD_STYLES = ["glass", "solid", "outline", "neon", "neumorph", "brutal", "paper", "holo"]
 
 KEY_PRESET = "preset"
@@ -31,7 +31,7 @@ KEY_STYLE = "card_style"
 KEY_ACCENT = "accent"
 KEY_GLOW = "glow"
 KEY_RADIUS = "radius"
-DEFAULT_PRESET = "atelier"
+DEFAULT_PRESET = "ha"
 
 
 def cards_module_url(version: object) -> str:

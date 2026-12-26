@@ -28,7 +28,7 @@ export function rackPointerProps(rackId: string): RackPointerProps {
       e.stopPropagation();
       const ui = useRackUi.getState();
       if (ui.open !== rackId) {
-        ui.openRack(rackId);
+        if (!ui.pinned) ui.openRack(rackId); // an embedded rack view stays on its own rack
         return;
       }
       const { plan } = useStore.getState();

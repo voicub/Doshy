@@ -73,6 +73,61 @@ test('a room name cannot add parameters of its own', () => {
   assert.equal(new URL(r.url).hash, '');
 });
 
+test('view: rack is the first rack, rack:<name> one by name, with the same name rules as a room', () => {
+  assert.equal(params(buildEmbedUrl({ view: 'rack' }, base).url).view, 'rack');
+  assert.equal(params(buildEmbedUrl({ view: ' RACK ' }, base).url).view, 'rack');
+  assert.equal(params(buildEmbedUrl({ view: 'rack:' }, base).url).view, 'rack');
+  assert.equal(
+    params(buildEmbedUrl({ view: 'rack: Wall rack ' }, base).url).view,
+    'rack:Wall rack',
+  );
+  assert.equal(params(buildEmbedUrl({ view: 'Rack:Home rack' }, base).url).view, 'rack:Home rack');
+  for (const view of ['rack:' + 'x'.repeat(81), 'rack:a\nb', 'racks', 'rackety:x'])
+    assert.equal(buildEmbedUrl({ view }, base).ok, false, String(view));
+  const bad = buildEmbedUrl({ view: 'nope' }, base);
+  assert.match(bad.reason, /rack/);
+});
+
+test('a rack name cannot add parameters of its own', () => {
+  const r = buildEmbedUrl({ view: 'rack:A&interactive=1#x' }, base);
+  assert.equal(r.ok, true);
+  assert.equal(params(r.url).interactive, undefined);
+  assert.equal(params(r.url).view, 'rack:A&interactive=1#x');
+});
+
+test('panel: true asks for the rack elevation, only on a rack view, and must be a boolean', () => {
+  assert.equal(params(buildEmbedUrl({ view: 'rack', panel: true }, base).url).panel, '1');
+  assert.equal(
+    params(buildEmbedUrl({ view: 'rack:Wall', panel: false }, base).url).panel,
+    undefined,
+  );
+  assert.equal(
+    params(buildEmbedUrl({ view: 'room:Hall', panel: true }, base).url).panel,
+    undefined,
+  );
+  assert.equal(params(buildEmbedUrl({ panel: true }, base).url).panel, undefined);
+  const bad = buildEmbedUrl({ view: 'rack', panel: 'yes' }, base);
+  assert.equal(bad.ok, false);
+  assert.equal(bad.field, 'panel');
+});
+
+test('a rack view keeps interactive, lazy and the plan like any 3D view', () => {
+  const r = buildEmbedUrl(
+    { view: 'rack:Wall rack', interactive: true, lazy: 'phone', plan: 2 },
+    base,
+  );
+  assert.equal(r.ok, true);
+  assert.equal(r.interactive, true);
+  assert.deepEqual(params(r.url), {
+    embed: '1',
+    interactive: '1',
+    view: 'rack:Wall rack',
+    plan: '2',
+  });
+  assert.equal(waitsForTap({ lazy: 'phone', view: 'rack' }, true), true);
+  assert.equal(waitsForTap({ lazy: 'phone', view: 'rack' }, false), false);
+});
+
 test('taps are off unless interactive is true; without kiosk the whole app opens', () => {
   assert.equal(params(buildEmbedUrl({}, base).url).interactive, undefined);
   assert.equal(params(buildEmbedUrl({ interactive: 'yes' }, base).url).interactive, undefined);

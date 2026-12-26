@@ -90,7 +90,7 @@ export const GAUGE_CSS = `
 .lin.v .tk { left: 0; top: auto; bottom: calc(var(--f) * 100%); width: 5px; height: 1px; }
 .lin.v .tk.maj { width: 9px; height: 1.5px; }
 .lin.v .tk b { top: 50%; left: 13px; transform: translateY(-50%); }
-.lin-limits { display: flex; justify-content: space-between; font-size: max(.75em, 11px); opacity: .55; margin-top: 2px; }
+.lin-limits { display: flex; justify-content: space-between; font-size: max(.75em, 11px); opacity: .65; margin-top: 2px; }
 .lin.v .lin-limits { display: none; }
 /* rings */
 .rg { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 0; }

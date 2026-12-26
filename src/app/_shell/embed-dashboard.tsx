@@ -1,20 +1,30 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { parseEmbed, roomIdByName } from '@/core/utils/embed.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { levelIdOf } from '@/features/plans/domain/levels.utils';
+import { useRackUi } from '@/features/racks/application/rack-ui.store';
+import { rackIdByName } from '@/features/racks/domain/rack-embed.utils';
 import Atmosphere from '@/features/sky/presentation/atmosphere';
 import Scene3D from './scene-3d';
 import { useSiteSession } from '@/features/site/application/use-site-session';
 import { useHaAreas, useHaPolling } from './use-dashboard-effects';
 
+const RackEmbedPanel = dynamic(() => import('@/features/racks/presentation/rack-embed-panel'), {
+  ssr: false,
+}); // only a `panel=1` rack view downloads it
+
 /**
  * `?embed=1`: only the 3D scene, for a card on another page (docs/lovelace-card.md). Read-only: no panels, no automations, no picture upload, and the
  * database layer sends nothing (the plan sync service `frozen`, src/features/plans/application/plan-sync.service.ts). The plan is the one `?plan=` names, else the home plan; this view never changes the plan the owner's own devices show.
+ * `view=room:<name>` isolates a room; `view=rack[:<name>]` opens that rack as the app's "Open rack" does (doors open, camera on its front, the walls in the way lowered), pinned: it stays open.
  */
 export default function EmbedDashboard() {
   const ready = useActivePlan((s) => s.status === 'ready'); // before that the store still holds the starter plan: showing it would flash a wrong house
-  const room = parseEmbed(location.search).room;
+  const { room, rack, panel } = parseEmbed(location.search);
+  const rackId = useStore((s) => (ready && rack !== null ? rackIdByName(s.plan, rack) : null));
   useHaPolling(useStore((s) => s.refreshStates));
   useHaAreas();
   useSiteSession();
@@ -27,11 +37,19 @@ export default function EmbedDashboard() {
     if (id) s.setIsolatedRoom(id);
   }, [ready, room]);
 
+  useEffect(() => {
+    const item = rackId ? useStore.getState().plan.items.find((i) => i.id === rackId) : null;
+    if (!rackId || !item) return;
+    useStore.getState().setActiveLevel(levelIdOf(useStore.getState().plan, item));
+    useRackUi.getState().pinRack(rackId);
+  }, [rackId]);
+
   return (
     <div className="app view-live">
       <section className="stage">
         {ready ? <Scene3D /> : <p className="embed-wait">Waiting for Doshy...</p>}
       </section>
+      {panel && rackId && <RackEmbedPanel rackId={rackId} />}
       <Atmosphere view="live" />
     </div>
   );

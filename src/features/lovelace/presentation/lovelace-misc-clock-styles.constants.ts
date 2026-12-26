@@ -8,7 +8,7 @@ export const CLOCK_CSS = `
 .c-text { display: flex; flex-direction: column; align-items: inherit; gap: 6px; min-width: 0; }
 .side .c-text { align-items: flex-start; }
 .c-greeting { font-size: 1.15em; font-weight: 600; opacity: .88; }
-.c-greeting b { color: var(--dc-accent); font-weight: 750; }
+.c-greeting b { color: var(--dc-accent-text); font-weight: 750; }
 .c-time { display: flex; align-items: baseline; justify-content: center; gap: .08em; font-family: var(--ml-num-font, inherit); font-variant-numeric: var(--ml-num-variant, tabular-nums); font-weight: 700; letter-spacing: -.03em; line-height: 1; padding: .08em 0; white-space: nowrap; }
 .c-sec { font-size: .45em; opacity: .65; letter-spacing: 0; }
 .c-ampm { font-size: max(.3em, 11px); opacity: .75; letter-spacing: .04em; margin-left: .25em; }

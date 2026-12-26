@@ -169,6 +169,63 @@ test('an entity without an area is placed by its name; hidden ids and assignment
   assert.ok(!h.lights.includes('light.living_lamp'));
 });
 
+test('hidePlatforms leaves a platform out everywhere: by registry platform and, without one, by id', () => {
+  const motion = (entity_id) => ({
+    entity_id,
+    state: 'off',
+    attributes: { device_class: 'motion', friendly_name: entity_id },
+  });
+  const states = [
+    motion('binary_sensor.ripple_kitchen_motion'),
+    motion('binary_sensor.kitchen_zigbee_motion'),
+    motion('binary_sensor.ripple_study_motion'),
+    { entity_id: 'sensor.ripple_kitchen_signal', state: '1', attributes: {} },
+    { entity_id: 'light.kitchen_lamp', state: 'off', attributes: {} },
+    { entity_id: 'light.study_lamp', state: 'off', attributes: {} },
+  ];
+  const areas = [
+    { id: 'kitchen', name: 'Kitchen' },
+    { id: 'study', name: 'Study' },
+  ];
+  const entityArea = {
+    'binary_sensor.ripple_kitchen_motion': 'kitchen',
+    'binary_sensor.kitchen_zigbee_motion': 'kitchen',
+    'binary_sensor.ripple_study_motion': 'study',
+    'sensor.ripple_kitchen_signal': 'kitchen',
+    'light.kitchen_lamp': 'kitchen',
+    'light.study_lamp': 'study',
+  };
+  const registry = states.map((s) => ({
+    id: s.entity_id,
+    platform: s.entity_id.includes('ripple_') ? 'ripple_presence' : 'zha',
+  }));
+  const withRegistry = entriesFromStates(states, registry);
+  const byId = entriesFromIds(states.map((s) => s.entity_id));
+  const tellsPlatform = entriesFromIds(
+    states.map((s) => ({
+      id: s.entity_id,
+      platform: s.entity_id.includes('ripple_') ? 'ripple_presence' : 'zha',
+    })),
+  );
+  for (const input of [withRegistry, byId, tellsPlatform]) {
+    const opts = { areas, entityArea, hidePlatforms: ['ripple_presence'] };
+    const h = buildHome(input, opts);
+    const text = JSON.stringify(buildDashboard(h, { title: 'Flat' }));
+    assert.ok(!text.includes('ripple_'));
+    assert.ok(text.includes('binary_sensor.kitchen_zigbee_motion'));
+    assert.ok(!text.includes('""') && !text.includes('null'));
+    // without the option the ripple sensors are there
+    assert.ok(
+      JSON.stringify(buildDashboard(buildHome(input, { areas, entityArea }), {})).includes(
+        'ripple_',
+      ),
+    );
+  }
+  // another platform is never guessed from an id
+  const other = buildHome(byId, { areas, entityArea, hidePlatforms: ['zha'] });
+  assert.ok(JSON.stringify(buildDashboard(other, {})).includes('ripple_'));
+});
+
 test('no dashboard names an entity that is not in the input, and every one reads back from its YAML', () => {
   for (const energyDashboard of [false, true]) {
     const dashboard = buildDashboard(buildHome(entries, { ...OPTS, energyDashboard }), {

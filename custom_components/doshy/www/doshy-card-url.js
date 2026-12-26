@@ -40,15 +40,18 @@ export function normalizeHeight(value, mobile = false) {
   return w > 0 && h > 0 && w <= MAX_RATIO_PART && h <= MAX_RATIO_PART ? { kind: "ratio", ratio: `${w} / ${h}` } : null;
 }
 
-/** The view the card asks for: null for the whole 3D plan (`3d`, `overview`, nothing set), `{ room }` for one room, or undefined when the text is not a view. */
+/** The view the card asks for: null for the whole 3D plan (`3d`, `overview`, nothing set), `{ room }` for one room, `{ rack }` for a rack (its name, "" for the first rack of the plan), or undefined when the text is not a view. */
 function parseView(value) {
   if (value === undefined || value === null || value === "") return null;
   if (typeof value !== "string") return undefined;
   const text = value.trim();
   if (text === "3d" || text === "overview") return null;
-  if (!/^room:/i.test(text)) return undefined;
-  const room = text.slice(5).trim();
-  return room && room.length <= MAX_ROOM_NAME && !CONTROL_CHARS.test(room) ? { room } : undefined;
+  if (/^rack$/i.test(text)) return { rack: "" };
+  const kind = /^(room|rack):/i.exec(text)?.[1].toLowerCase();
+  if (!kind) return undefined;
+  const name = text.slice(kind.length + 1).trim();
+  if (name.length > MAX_ROOM_NAME || CONTROL_CHARS.test(name)) return undefined;
+  return kind === "rack" ? { rack: name } : name ? { room: name } : undefined;
 }
 
 /** What the card's `dashboard` asks for: `{ mobile: <id> }` for `mobile:<id>`, null for the 3D plan (`3d`, nothing set), undefined when the text is neither. */
@@ -142,7 +145,8 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
   if (plan !== null && !PLAN_ID.test(plan)) return fail("plan", "The plan is the number in the plan's link (?plan=2). Use letters, digits, - and _ only.");
 
   const view = parseView(c.view);
-  if (view === undefined) return fail("view", "The view must be 3d, overview or room:<room name>.");
+  if (view === undefined) return fail("view", "The view must be 3d, overview, room:<room name>, rack or rack:<rack name>.");
+  if (c.panel !== undefined && typeof c.panel !== "boolean") return fail("panel", "The panel setting must be true or false.");
 
   if (ingress) address.pathname = `${address.pathname.replace(/\/+$/, "")}/`; // Home Assistant answers 404 for /api/hassio_ingress/<token>?embed=1 and 200 with the slash
   const embed = c.kiosk !== false; // no chrome is the point of the card
@@ -150,7 +154,10 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
     address.searchParams.set("embed", "1");
     if (c.interactive === true) address.searchParams.set("interactive", "1");
     if (view?.room) address.searchParams.set("view", `room:${view.room}`);
-    else if (typeof c.view === "string" && c.view.trim() === "overview") address.searchParams.set("view", "overview");
+    else if (view?.rack !== undefined) {
+      address.searchParams.set("view", view.rack ? `rack:${view.rack}` : "rack");
+      if (c.panel === true) address.searchParams.set("panel", "1");
+    } else if (typeof c.view === "string" && c.view.trim() === "overview") address.searchParams.set("view", "overview");
   }
   if (plan !== null) address.searchParams.set("plan", plan);
   if (wanted !== null) address.searchParams.set("theme", wanted);

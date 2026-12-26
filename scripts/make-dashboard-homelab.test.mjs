@@ -147,6 +147,38 @@ test('an UPS shows only when entities with ups in the id exist; the TrueNAS UPS 
   assert.ok(JSON.stringify(lab).includes('UPS service'), 'the TrueNAS service stays a service');
 });
 
+test('the Rack in 3D section: one rack frame at the top of the Homelab view, by name when the config has one, only with the 3D cards', () => {
+  const frames = (opts, rackName) => {
+    const lab = view(buildDashboard(home(opts), { cards3d: true, rackName }), 'homelab');
+    return cardsOf(lab).filter((c) => c.type === 'custom:doshy-card');
+  };
+  const [first, ...more] = frames();
+  assert.equal(more.length, 0, 'one iframe in the view');
+  assert.equal(first.view, 'rack', 'no name: the first rack of the plan');
+  assert.deepEqual(
+    [first.interactive, first.lazy, first.panel, first.height],
+    [true, 'phone', true, '16/9'],
+  );
+  assert.equal(frames({}, ' Wall rack ')[0].view, 'rack:Wall rack');
+  const lab = view(buildDashboard(home(), { cards3d: true }), 'homelab');
+  assert.equal(lab.sections[1].cards[0].heading, 'Rack in 3D', 'right after the header section');
+  assert.equal(lab.sections[1].column_span, 2);
+  const off = view(buildDashboard(home(), { cards3d: false, rackName: 'Wall rack' }), 'homelab');
+  assert.equal(cardsOf(off).filter((c) => c.type === 'custom:doshy-card').length, 0);
+});
+
+test('without rack readings and without a name there is no rack frame; a name alone is enough', () => {
+  const noRack = (id) => /rack_light|smart_ups|rack_temperature/.test(id);
+  const h = home({}, noRack);
+  const cards = (name) =>
+    cardsOf(view(buildDashboard(h, { cards3d: true, rackName: name }), 'homelab')).filter(
+      (c) => c.type === 'custom:doshy-card',
+    );
+  assert.equal(h.lab.rack, null);
+  assert.equal(cards('').length, 0);
+  assert.equal(cards('Wall rack')[0].view, 'rack:Wall rack');
+});
+
 test('the Homelab room button of Home counts the running services and opens the Homelab view', () => {
   const buttons = cardsOf(view(dashboard(), 'home')).find(
     (c) => c.type === 'custom:doshy-quick' && c.items?.some((i) => i.name === 'Homelab'),
@@ -206,4 +238,24 @@ test('without devices the generator says so when the config requires a Homelab v
   );
   const quiet = compose(input, { homelab: {} }, {});
   assert.ok(!JSON.stringify(quiet).includes('custom:doshy-services'));
+});
+
+test('the config names the rack of the 3D card with homelab.rackView, and cards3d switches it on', () => {
+  const input = {
+    entries: entriesFromStates(fx.states, fx.registry.entities),
+    areas: AREAS,
+    entityArea: ENTITY_AREA,
+    devices: fx.registry.devices,
+    energyDashboard: false,
+  };
+  const frameOf = (config) =>
+    cardsOf(view(compose(input, config, {}), 'homelab')).find(
+      (c) => c.type === 'custom:doshy-card',
+    );
+  assert.equal(
+    frameOf({ cards3d: true, homelab: { ...CONFIG, rackView: 'Home rack' } }).view,
+    'rack:Home rack',
+  );
+  assert.equal(frameOf({ cards3d: true, homelab: CONFIG }).view, 'rack');
+  assert.equal(frameOf({ homelab: { ...CONFIG, rackView: 'Home rack' } }), undefined);
 });

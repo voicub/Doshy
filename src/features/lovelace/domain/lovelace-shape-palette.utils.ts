@@ -1,3 +1,6 @@
+import { hslToRgb, parseHex, toHex } from '@/core/lib/theme-color.utils';
+import { ensureContrast } from '@/features/lovelace/domain/look.adapter';
+
 // Colours for slices, bars and cells: a palette made from the Look's two accent hues (never a fixed rainbow), a blend of two colours, and the pick of one slice's colour. Pure.
 
 export type Hsl = { h: number; s: number; l: number };
@@ -70,3 +73,16 @@ export function shade(color: string, by: number): string {
 /** `a` and `b` blended, `t` 0..1 of `b` (CSS `color-mix`, so any CSS colour or variable works). */
 export const blend = (a: string, b: string, t: number): string =>
   `color-mix(in srgb, ${b} ${Math.round(clamp01(t) * 100)}%, ${a})`;
+
+const HSL_RE = /^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/;
+/** The look that follows Home Assistant has no rainbow: a hue walk from two saturated accents (Home Assistant's own are) is toned down to `maxSat` and moved along its lightness until it holds 3:1 on the card surface. The first colour (the accent itself) is kept as it is. */
+export function calmPalette(colors: readonly string[], surface: string, maxSat = 0.58): string[] {
+  const bg = parseHex(surface);
+  if (!bg) return [...colors];
+  return colors.map((c, i) => {
+    const m = HSL_RE.exec(c);
+    if (!m || i === 0) return c;
+    const rgb = hslToRgb(Number(m[1]), Math.min(Number(m[2]) / 100, maxSat), Number(m[3]) / 100);
+    return toHex(ensureContrast(rgb, [bg], 3));
+  });
+}

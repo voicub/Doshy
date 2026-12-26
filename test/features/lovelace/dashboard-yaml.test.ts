@@ -83,12 +83,16 @@ const IFRAME_KEYS: Record<string, true> = {
   kiosk: true,
   url: true,
   dashboard: true,
+  panel: true,
 };
 
-/** The iframe card must ask for the 3D house or one room, in a shape that follows its width, that takes taps and waits for a tap on a phone. */
+/** The iframe card must ask for the 3D house, one room or a rack, in a shape that follows its width, that takes taps and waits for a tap on a phone. */
 function iframeProblems(card: Rec): string[] {
   const out: string[] = [];
-  if (!/^(?:3d|room:\S.*)$/.test(String(card.view))) out.push('view must be 3d or room:<name>');
+  if (!/^(?:3d|room:\S.*|rack(?::\S.*)?)$/.test(String(card.view)))
+    out.push('view must be 3d, room:<name>, rack or rack:<name>');
+  if (card.panel !== undefined && !/^rack/.test(String(card.view)))
+    out.push('panel is for a rack view');
   if (!/^\d+\/\d+$/.test(String(card.height))) out.push('height must be a ratio such as 4/3');
   if (card.interactive !== true) out.push('the 3D card is interactive');
   if (card.lazy !== 'phone' && card.lazy !== false)
@@ -290,6 +294,7 @@ describe('the committed dashboard', () => {
   const config = readJson('docs/lovelace-dashboard/dashboard.config.json') as {
     planRooms: Record<string, string>;
     areas: { order: string[] };
+    homelab: { rackView?: string };
   };
   const framesOf = (view: Rec): Rec[] =>
     ((view.sections as Rec[]) ?? []).flatMap((s) =>
@@ -306,16 +311,18 @@ describe('the committed dashboard', () => {
     expect(rooms).toEqual(order.filter((p) => rooms.includes(p)));
   });
 
-  test('every room view has one 3D card of its plan room, and Home and the Kiosk one 3D card of the house', async () => {
+  test('every room view has one 3D card of its plan room, Home and the Kiosk one 3D card of the house, the Homelab one of the rack', async () => {
     const views = (await committed()).views as Rec[];
+    const rackView = config.homelab.rackView ? `rack:${config.homelab.rackView}` : 'rack';
     for (const v of views.slice(1, -4)) {
       const frames = framesOf(v);
       const area = String(v.path).replaceAll('-', '_');
       const plan = config.planRooms[area];
+      const expected = v.path === 'homelab' ? [rackView] : plan ? [`room:${plan}`] : [];
       expect(
         frames.map((f) => f.view),
         `${String(v.path)}`,
-      ).toEqual(plan ? [`room:${plan}`] : []);
+      ).toEqual(expected);
     }
     expect(framesOf(views[0] as Rec).map((f) => f.view)).toEqual(['3d']);
     expect(framesOf(views.at(-1) as Rec).map((f) => f.view)).toEqual(['3d']);
@@ -362,6 +369,13 @@ describe('the committed dashboard', () => {
     expect(text).not.toMatch(/picture-entity|doshy-camera|"camera\./);
     expect([...idsIn(dashboard)].filter((id) => id.startsWith('button.'))).toEqual([]);
     expect(navigationPaths(views[0])).toContain('/doshy-home/homelab');
+  });
+
+  test('no ripple entity is in the committed home.yaml or home.json (hidePlatforms)', () => {
+    for (const file of ['home.yaml', 'home.json'])
+      expect(readFileSync(join(root, 'docs/lovelace-dashboard', file), 'utf8')).not.toMatch(
+        /ripple/i,
+      );
   });
 
   test('the list of known ids holds ids only (no values, no tokens, no addresses)', () => {

@@ -10,20 +10,22 @@ export const BASE_CSS = `
 ha-card.dc {
   --dc-accent: var(--doshy-accent, var(--ml-accent));
   --dc-accent2: var(--doshy-accent2, var(--ml-accent2));
+  --dc-accent-text: var(--doshy-accent, var(--ml-accent-text, var(--ml-accent)));
   --dc-text: var(--doshy-text, var(--ml-text));
   --dc-radius: var(--doshy-radius, var(--ml-radius, 16px));
   --dc-gap: var(--doshy-gap, 12px);
   --dc-sh: var(--ml-card-shadow, 0.4);
   position: relative; display: block; overflow: hidden; isolation: isolate; height: 100%;
   color: var(--dc-text); font-family: var(--ml-font, inherit); font-weight: var(--ml-weight, 500);
-  font-size: calc(14px * var(--ml-type-scale, 1)); line-height: 1.35;
+  font-size: calc(var(--ml-font-size, 14px) * var(--ml-type-scale, 1)); line-height: 1.35;
   border-radius: var(--dc-radius); border: var(--ml-card-border, 1px) solid transparent;
   background:
     linear-gradient(rgb(var(--ml-veil-rgb, 255 255 255) / var(--ml-card-a, 0.1)), rgb(var(--ml-veil-rgb, 255 255 255) / var(--ml-card-a, 0.1))),
     linear-gradient(var(--ml-bg-angle, 160deg), var(--ml-bg1), var(--ml-bg2) 55%, var(--ml-bg3));
-  --ha-card-background: transparent; --ha-card-border-width: 0px; --ha-card-box-shadow: none;
   transition: box-shadow .3s, border-color .3s;
 }
+/* the card paints its own surface over Home Assistant's ha-card: that one is made invisible, except in the \`ha\` look, which reads Home Assistant's own variables */
+ha-card.dc:not([data-ml-card='ha']) { --ha-card-background: transparent; --ha-card-border-width: 0px; --ha-card-box-shadow: none; }
 ha-card.dc > .dc-body { position: relative; z-index: 1; padding: var(--dc-gap); height: 100%; display: flex; flex-direction: column; gap: var(--dc-gap); min-height: inherit; }
 /* a panel view shows one card over the whole screen: keep its last line clear of the iPhone home bar */
 ha-card.dc[data-panel] > .dc-body { padding-bottom: max(var(--dc-gap), env(safe-area-inset-bottom, 0px)); }
@@ -52,6 +54,27 @@ ha-card.dc[data-dc-anim='1'][data-ml-still='0'][data-ml-bg='aurora']::before, ha
 ha-card.dc::after { background: none; mix-blend-mode: overlay; opacity: calc(var(--ml-grain, 0) * 1.4); }
 ha-card.dc[data-ml-scanlines='1']::after { background: repeating-linear-gradient(0deg, rgb(0 0 0 / .18) 0 1px, transparent 1px 3px); opacity: .55; mix-blend-mode: normal; }
 /* card skins */
+/* \`ha\`: Follow Home Assistant. Surface, border, radius, shadow and font are the theme's own variables (see lovelace-ha-look.utils.ts); no gradient, no glow, no veil */
+ha-card.dc[data-ml-card='ha'] { background: var(--dc-surface); border: var(--dc-border-w) solid var(--dc-border-c); box-shadow: var(--dc-shadow); }
+ha-card.dc[data-ml-card='ha'] .dc-title { font-weight: 500; }
+ha-card.dc[data-ml-card='ha'] :is(.dc-sub, .dc-label) { color: var(--dc-text2); opacity: 1; }
+/* the auras, glows and posters of the other looks are quiet here */
+ha-card.dc[data-ml-card='ha'] :is(.mood, .h-bg) { opacity: .3; }
+ha-card.dc[data-ml-card='ha'] .li.on .orb-halo { opacity: .5; }
+ha-card.dc[data-ml-card='ha'] .p:not(.gone) { filter: saturate(.72); }
+/* text that sat at a low opacity or on a bright fill reads here (WCAG 4.5:1): units and captions a little stronger, filled treemap cells a little deeper under their white text */
+ha-card.dc[data-ml-card='ha'] :is(.st-unit, .c-greeting) { opacity: 1; }
+ha-card.dc[data-ml-card='ha'] :is(.st-delta, .es-chip.good, .es-chip.bad) { color: color-mix(in srgb, var(--tc, currentColor) 70%, var(--ml-text)); }
+ha-card.dc[data-ml-card='ha'] .es-chip.good { --tc: var(--dc-ok); }
+ha-card.dc[data-ml-card='ha'] .es-chip.bad { --tc: var(--dc-bad); }
+ha-card.dc[data-ml-card='ha'] :is(.d-status, .hm .d-status) { color: color-mix(in srgb, var(--tone) 55%, var(--ml-text)); }
+ha-card.dc[data-ml-card='ha'] .pn-num { color: color-mix(in srgb, var(--pn-c) 62%, var(--ml-text)); }
+ha-card.dc[data-ml-card='ha'] .wx-pr { opacity: 1; color: var(--pc, var(--dc-cool, #3d93e6)); }
+ha-card.dc[data-ml-card='ha'] .wx-cell.now .wx-dl { opacity: 1; }
+ha-card.dc[data-ml-card='ha'] .tm-cell { background: var(--tm-bg, color-mix(in srgb, var(--c) 60%, #000)); }
+ha-card.dc[data-ml-card='ha'][data-ml-scheme='light'] .tm-cell { background: var(--tm-bg, color-mix(in srgb, var(--c) 84%, #000)); }
+ha-card.dc[data-ml-card='ha'] .es-ax.future { opacity: .6; }
+ha-card.dc[data-ml-card='ha'] .fp-label { background: rgb(var(--ml-bg1-rgb) / .85); }
 ha-card.dc[data-ml-card='glass'] { border-color: rgb(255 255 255 / .16); box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), 0 22px 38px -24px rgb(0 0 0 / calc(.75 * var(--dc-sh))), 0 2px 6px -2px rgb(0 0 0 / calc(.3 * var(--dc-sh))); }
 ha-card.dc[data-ml-scheme='light'][data-ml-card='glass'] { border-color: rgb(255 255 255 / .7); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 18px 34px -22px rgb(24 33 43 / calc(.4 * var(--dc-sh))); }
 ha-card.dc[data-dc-anim='1'][data-ml-card='glass'], ha-card.dc[data-dc-anim='1'][data-ml-card='holo'] { -webkit-backdrop-filter: blur(var(--ml-card-blur)) saturate(165%); backdrop-filter: blur(var(--ml-card-blur)) saturate(165%); }

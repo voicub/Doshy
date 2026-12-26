@@ -263,7 +263,7 @@ export default function Rig() {
   if (isOrtho(defaultCam)) isoCam.current = defaultCam; // a walkthrough makes its own camera the default: the controls stay on this one, with its target, so leaving finds the view as it was
   const walking = useWalkActive();
   useFraming(ctl, goal);
-  useRackCamera(ctl, goal); // opening a rack in Live eases the camera to its front and back again on close (src/features/racks)
+  const maxZoom = useRackCamera(ctl, goal); // opening a rack in Live eases the camera to its front and back again on close (src/features/racks); an embedded rack view zooms closer than the whole home does
 
   useEffect(() => {
     drift.current = { t0: -1, yaw: 0, breathe: 1, stopped: false };
@@ -299,7 +299,7 @@ export default function Rig() {
         enabled={!walking} // the walker's own controls (src/features/walkthrough/presentation) take over until the flight back has landed
         enableDamping
         minZoom={MIN_ZOOM}
-        maxZoom={MAX_ZOOM}
+        maxZoom={maxZoom}
         minPolarAngle={0.25}
         maxPolarAngle={Math.PI / 2.15}
         onStart={() => {

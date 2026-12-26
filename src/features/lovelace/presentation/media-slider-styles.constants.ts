@@ -27,7 +27,7 @@ ha-icon.mi { --mdc-icon-size: var(--dc-size, 22px); }
 .rb:active { transform: scale(.9); }
 .rb:focus-visible { outline: 2px solid var(--dc-accent); outline-offset: 2px; }
 .rb[disabled] { opacity: .35; cursor: default; pointer-events: none; }
-.rb.on { color: var(--dc-accent); }
+.rb.on { color: var(--dc-accent-text); }
 /* touch: a round button or a slider under 44 px gets an invisible hit area that size (the base sheet skips .rb) */
 @media (pointer: coarse) {
   .rb { position: relative; }

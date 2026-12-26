@@ -3,10 +3,10 @@
 // measures what goes wrong on a phone: content wider than the card or the screen, clipped or overlapping text, text under 11 px, touch targets under 44 px (24 px is the hard floor),
 // text drawn over a graph line, cards that draw nothing, rows that do not fit the sections grid, touch-action traps, `:hover` styles that would stick after a tap, class members that
 // Home Assistant overwrites. It is geometry, so it is as true in Chrome as in Safari; it cannot judge taste, look at the screenshots too (docs/lovelace-cards.md, "Phone audit").
-//   node scripts/lovelace-fake/phone-audit.mjs                      the full plan (widths 320 360 390 430 768 dark Atelier, light, Classic, half width, 2x), about 15 minutes
-//   node scripts/lovelace-fake/phone-audit.mjs --quick              360 and 320 wide, dark Atelier, about 3 minutes
+//   node scripts/lovelace-fake/phone-audit.mjs                      the full plan (widths 320 360 390 430 768 dark and light in the default Follow Home Assistant look, then Atelier, Classic, half width, 2x), about 20 minutes
+//   node scripts/lovelace-fake/phone-audit.mjs --quick              360 and 320 wide, dark and light, default look, about 6 minutes
 //   node scripts/lovelace-fake/phone-audit.mjs --dashboard --widths 360,390,430    the generated dashboard (docs/lovelace-dashboard/home.yaml) on its preview page instead of the scenarios
-//   node scripts/lovelace-fake/phone-audit.mjs --widths 390 --themes dark,light --looks atelier,classic --cols 6 --scale 2 --only lights,room --out /tmp/audit.json --all
+//   node scripts/lovelace-fake/phone-audit.mjs --widths 390 --themes dark,light --looks ha,atelier,classic --cols 6 --scale 2 --only lights,room --out /tmp/audit.json --all
 // Writes the JSON (every defect, which scenarios and widths) to --out and prints a short table; exits 1 when a high severity defect is left (`--no-fail` to only report).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -37,16 +37,19 @@ const SETTLE = `window.__settled = async (ms) => {
 };`;
 const SEV = ['high', 'medium', 'low', 'info'];
 const LOOK_DEFAULTS = {
-  atelier: undefined,
+  ha: undefined,
+  atelier: { look: { preset: 'atelier' } },
   classic: { look: { preset: 'classic' } },
 };
 
 /** The runs of the full plan: [{ width, dark, look, cols, scale }]. */
 export function fullPlan() {
-  const base = { dark: true, look: 'atelier', cols: 0, scale: 1 };
+  const base = { dark: true, look: 'ha', cols: 0, scale: 1 };
   return [
     ...[320, 360, 390, 430, 768].map((width) => ({ ...base, width })),
-    { ...base, width: 390, dark: false },
+    ...[320, 360, 390, 430, 768].map((width) => ({ ...base, width, dark: false })),
+    { ...base, width: 390, look: 'atelier' },
+    { ...base, width: 390, look: 'atelier', dark: false },
     { ...base, width: 390, look: 'classic' },
     { ...base, width: 390, look: 'classic', dark: false },
     { ...base, width: 320, look: 'classic', dark: false },
@@ -57,7 +60,9 @@ export function fullPlan() {
 }
 
 export const quickPlan = () =>
-  [360, 320].map((width) => ({ width, dark: true, look: 'atelier', cols: 0, scale: 1 }));
+  [360, 320].flatMap((width) =>
+    [true, false].map((dark) => ({ width, dark, look: 'ha', cols: 0, scale: 1 })),
+  );
 
 /** One run: every scenario (or those whose name contains one of `only`) at one configuration. Returns the defects, each with where it was seen. */
 export async function auditRun(page, port, run, only = []) {
@@ -200,7 +205,7 @@ async function main() {
     plan = [];
     for (const width of arg('--widths', '390').split(',').map(Number))
       for (const theme of arg('--themes', 'dark').split(','))
-        for (const look of arg('--looks', 'atelier').split(','))
+        for (const look of arg('--looks', 'ha').split(','))
           plan.push({
             width,
             dark: theme === 'dark',

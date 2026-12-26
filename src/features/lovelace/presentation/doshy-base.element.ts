@@ -18,6 +18,8 @@ import { CardContext, type ContextEnv } from '@/features/lovelace/domain/lovelac
 import type { Hass, HassUnsub } from '@/features/lovelace/domain/lovelace-hass.model';
 import { entityRefs } from '@/features/lovelace/domain/lovelace-entity.utils';
 import { esc } from '@/features/lovelace/domain/lovelace-html.utils';
+import { HA_LOOK } from '@/features/lovelace/domain/lovelace-ha-look.utils';
+import { withStatusVars } from '@/features/lovelace/domain/lovelace-ha-status.utils';
 import { cardLook, type CardLook } from '@/features/lovelace/domain/lovelace-look.utils';
 import { stubConfig, validateConfig } from '@/features/lovelace/domain/lovelace-schema.utils';
 import type { CardSpec } from '@/features/lovelace/domain/lovelace-spec.model';
@@ -25,6 +27,10 @@ import { runAction, haptic } from '@/features/lovelace/presentation/actions.runt
 import { BASE_CSS } from '@/features/lovelace/presentation/base-styles.constants';
 import { patchHtml } from '@/features/lovelace/presentation/dom-patch.utils';
 import { gateHover } from '@/features/lovelace/presentation/css-hover.utils';
+import {
+  haThemeReader,
+  type HaThemeReader,
+} from '@/features/lovelace/presentation/ha-theme.runtime';
 import {
   defaultsLook,
   loadDefaults,
@@ -96,6 +102,7 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
   private io?: IntersectionObserver;
   private offDefaults?: () => void;
   private readonly tip: HTMLElement;
+  private readonly haTheme: HaThemeReader;
   private tipTimer?: number;
   private readonly counted = new WeakMap<Element, { shown: number; raf?: number }>();
   /** CSS for the tooltip (a card sets it from its `tooltip` element style while it renders) */ protected tipCss =
@@ -105,7 +112,7 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     super();
     const root = this.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = gateHover(BASE_CSS + this.extraCss());
+    style.textContent = withStatusVars(gateHover(BASE_CSS + this.extraCss()));
     this.shell = document.createElement('ha-card');
     this.shell.className = 'dc';
     this.shell.setAttribute('part', 'card');
@@ -115,7 +122,14 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     this.tip.className = 'dc-tip';
     this.tip.setAttribute('part', 'tooltip');
     this.tip.hidden = true;
-    this.shell.append(this.body, this.tip);
+    const probe = document.createElement('span');
+    probe.setAttribute(
+      'style',
+      'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none',
+    );
+    probe.setAttribute('aria-hidden', 'true');
+    this.shell.append(this.body, this.tip, probe);
+    this.haTheme = haThemeReader(this, probe);
     root.append(style, this.shell);
     this.shell.addEventListener('pointerdown', (e) => this.down(e as PointerEvent));
     this.shell.addEventListener('keydown', (e) => this.key(e as KeyboardEvent));
@@ -180,6 +194,8 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     if (
       !prev ||
       prev.themes?.darkMode !== h.themes?.darkMode ||
+      prev.themes?.theme !== h.themes?.theme ||
+      prev.selectedTheme !== h.selectedTheme ||
       prev.language !== h.language ||
       this.watched.some((id) => prev.states[id] !== h.states[id])
     )
@@ -297,7 +313,12 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
     const lowPower = (navigator.hardwareConcurrency ?? 8) <= 2;
     const look = cardLook(
       this.cfg,
-      { dark, reducedMotion: mq('(prefers-reduced-motion: reduce)'), lowPower },
+      {
+        dark,
+        reducedMotion: mq('(prefers-reduced-motion: reduce)'),
+        lowPower,
+        ha: () => this.haTheme(dark),
+      },
       defaultsLook(),
     );
     const env: ContextEnv = {
@@ -333,7 +354,7 @@ export abstract class DoshyBase<C extends CardConfig = CardConfig> extends HTMLE
       console.error(`doshy: ${this.spec.type} could not draw`, e);
       html = `<div class="dc-note">${esc(`${this.spec.name} could not draw: ${e instanceof Error ? e.message : String(e)}`)}</div>`;
     }
-    patchHtml(this.body, html);
+    patchHtml(this.body, look.preset === HA_LOOK ? withStatusVars(html) : html);
     this.body
       .querySelectorAll<HTMLElement & { hass?: Hass; stateObj?: unknown }>(
         'ha-state-icon[data-sti]',

@@ -31,6 +31,7 @@ export default function RackRig({ item, def }: { item: Item; def: Def }) {
   const gear = useMemo(() => rigGearOf(useStore.getState().plan.items, item.id), [sig, item.id]); // `sig` says when the list changed: the items are read at that moment
   const live = useRackLive(gear, sig, item.rack?.door, item.rack?.rearDoor);
   const selected = useRackUi((s) => (s.open === item.id ? s.selected : null));
+  const pinned = useRackUi((s) => s.pinned && s.open === item.id); // an embedded rack view: the camera fits the rack itself, so the chip rides on its top, not above it
   const poses = useMemo(() => (spec ? posesOf(spec, gear) : []), [spec, gear]);
   const strip = item.rack?.light;
   if (!spec) return null;
@@ -44,7 +45,7 @@ export default function RackRig({ item, def }: { item: Item; def: Def }) {
       {hasStrip(strip) && <RackLightMesh spec={spec} light={strip} />}
       {pose && <RackSelectOutline gear={gear[at]} pose={pose} />}
       <RackDoors rackId={item.id} def={def} spec={spec} meta={item.rack} live={live} />
-      <RackSceneChip rack={item} y={Math.min(def.h, 2.4) + 0.3} />
+      <RackSceneChip rack={item} y={pinned ? def.h : Math.min(def.h, 2.4) + 0.3} />
       {/* the tap target: one invisible box, so the pointer never raycasts the merged geometry */}
       <mesh visible={false} position={[0, def.h / 2, 0]}>
         <boxGeometry args={[def.w, def.h, def.d]} />

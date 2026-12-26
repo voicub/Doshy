@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.2
+
+- **Doshy cards follow your Home Assistant theme.** A new look, **Follow Home Assistant** (`look: ha`), is now the default of every native Doshy card: surface, border, radius, shadow, font and colours come from the Home Assistant theme in use (dark, light or a custom theme) and change with it, with contrast kept readable. The Atelier and Classic looks are still there per card, in the editor, and for all cards in Settings > Devices & services > Doshy > Configure. Cards or dashboards that already set a look keep it. **Update the HACS integration and restart Home Assistant.**
+- **A 3D rack card.** `doshy-card` accepts `view: rack` or `view: rack:<name>`: the rack opens as in the app, with its devices, LEDs and light strip, interactive or view-only, and an optional `panel: true` front elevation next to it on wide cards. The Homelab page of the generated dashboard has a **Rack in 3D** section.
+- **Generated dashboard:** Ripple (CSI) entities are left out everywhere (`hidePlatforms` in the dashboard config).
+
 ## 0.9.1
 
 - **Change the textures of a model.** A **Textures** section for each material of a placed model: Original, From the library (your Poly Haven and floor textures, uploaded pictures and 11 built-in looks: wood, planks, fabric, leather, metal, stone, concrete, brick, tile, carpet, plaster), or Upload a picture, with repeat, rotation, offset and box projection for models without UVs. Copies with different textures add no draw calls.

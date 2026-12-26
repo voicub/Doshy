@@ -64,7 +64,7 @@ export const WEATHER_CSS = `
 .wx-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgb(var(--ml-text-rgb) / .25) transparent; padding-bottom: 2px; }
 .wx-grid { display: grid; grid-auto-flow: column; }
 .wx-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .82em; min-width: 0; }
-.wx-cell.now .wx-dl { color: var(--dc-accent); font-weight: 800; }
+.wx-cell.now .wx-dl { color: var(--dc-accent-text); font-weight: 800; }
 .wx-dl { font-weight: 650; opacity: .88; white-space: nowrap; }
 .wx-ic { width: var(--dc-size, 28px); height: var(--dc-size, 28px); display: block; margin: 2px 0; }
 .wx-pr { opacity: .75; min-height: 1.2em; color: var(--pc, #3d93e6); font-variant-numeric: tabular-nums; }
