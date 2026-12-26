@@ -10,8 +10,8 @@ import {
   creditsOf as phCredits,
   sourceLink,
 } from '@/features/polyhaven/domain/polyhaven-piece.utils';
-import { sketchfabCreditsOf } from '@/features/catalog/domain/piece-credits.utils';
-import { SKETCHFAB_CREDIT } from '@/features/models/domain/model-credits.utils';
+import { modelCreditsOf } from '@/features/catalog/domain/piece-credits.utils';
+import { MODEL_SOURCES } from '@/features/models/domain/model-source-info.utils';
 import PieceDialog from '@/core/components/ui/piece-dialog';
 import './car-model-finder.css';
 
@@ -24,9 +24,10 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
   const list = useMemo(() => creditsOf(models), [models]);
   const pieces = useCustom((s) => s.pieces);
   const ph = useMemo(() => phCredits(pieces), [pieces]);
-  const sf = useMemo(() => sketchfabCreditsOf(pieces), [pieces]);
+  const credits = useMemo(() => modelCreditsOf(pieces), [pieces]);
+  const libraries = MODEL_SOURCES.filter((s) => credits.some((c) => c.source === s.id));
   // the car note and its empty state only when cars are in use, or when there is nothing else to credit
-  const showCars = list.length > 0 || (ph.length === 0 && sf.length === 0);
+  const showCars = list.length > 0 || (ph.length === 0 && credits.length === 0);
   return (
     <PieceDialog title="Credits for 3D models" onClose={onClose}>
       <div className="pd-scroll">
@@ -100,39 +101,51 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
             </ul>
           </>
         )}
-        {sf.length > 0 && (
-          <>
-            <h3 className="label">Furniture and architecture models (Sketchfab)</h3>
-            <p className="cmc-note">
-              {SKETCHFAB_CREDIT}. Keep this list with any picture or plan you share.
-            </p>
+        {libraries.map((s) => (
+          <section key={s.id}>
+            <h3 className="label">{s.label} models</h3>
+            {s.credit && (
+              <p className="cmc-note">
+                {s.credit.text}. Keep this list with any picture or plan you share.
+              </p>
+            )}
             <ul className="cmc-list">
-              {sf.map((c) => (
-                <li key={c.uid}>
-                  <strong>{c.name}</strong>
-                  <span>
-                    by{' '}
-                    {c.authorUrl ? (
-                      <a href={c.authorUrl} target="_blank" rel="noopener noreferrer">
-                        {c.author}
-                      </a>
-                    ) : (
-                      c.author
-                    )}
-                    {' · '}
-                    <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
-                      {c.licenseLabel}
-                    </a>
-                    {' · '}
-                    <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">
-                      Source on Sketchfab
-                    </a>
-                  </span>
-                </li>
-              ))}
+              {credits
+                .filter((c) => c.source === s.id)
+                .map((c) => (
+                  <li key={c.uid}>
+                    <strong>{c.name}</strong>
+                    <span>
+                      by{' '}
+                      {c.authorUrl ? (
+                        <a href={c.authorUrl} target="_blank" rel="noopener noreferrer">
+                          {c.author}
+                        </a>
+                      ) : (
+                        c.author
+                      )}
+                      {' · '}
+                      {c.licenseUrl ? (
+                        <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
+                          {c.licenseLabel}
+                        </a>
+                      ) : (
+                        c.licenseLabel
+                      )}
+                      {c.sourceUrl && (
+                        <>
+                          {' · '}
+                          <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            {s.id === 'url' ? 'Source' : `Source on ${s.label}`}
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
             </ul>
-          </>
-        )}
+          </section>
+        ))}
       </div>
       <footer className="pb-foot">
         <button type="button" className="btn" onClick={onClose}>

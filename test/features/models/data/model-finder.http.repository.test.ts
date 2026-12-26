@@ -15,13 +15,13 @@ const stubFetch = (reply: () => Response | Promise<Response>) => {
   return fetchMock;
 };
 
-const query = { q: 'oak', license: 'cc0' as const, maxTriangles: 10_000, pbr: false };
+const query = { source: 'all' as const, q: 'oak', license: 'cc0' as const, maxTriangles: 10_000, pbr: false };
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('ModelFinderHttpRepository.search', () => {
   it('asks the home scope with the words, the chip, the options and the cursor', async () => {
-    const page = { hits: [], next: 'c2', canDownload: true };
+    const page = { hits: [], next: 'c2', canDownload: true, sources: [] };
     const fetchMock = stubFetch(() => json(page));
     const repo = new ModelFinderHttpRepository();
 
@@ -31,6 +31,7 @@ describe('ModelFinderHttpRepository.search', () => {
     expect(url.pathname).toBe('/api/models/search');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       scope: 'home',
+      source: 'all',
       q: 'oak',
       filter: 'tables',
       lic: 'cc0',
@@ -85,17 +86,17 @@ describe('ModelFinderHttpRepository.download', () => {
         }),
     );
 
-    const out = await new ModelFinderHttpRepository().download('abc');
+    const out = await new ModelFinderHttpRepository().download({ source: 'polyhaven', uid: 'abc' });
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/models/import');
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ uid: 'abc' });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ source: 'polyhaven', uid: 'abc' });
     expect(new Uint8Array(out.buf)).toEqual(new Uint8Array([7, 8, 9]));
     expect(out).toMatchObject({ attribution, report });
   });
 
   it('refuses a download that came without its credits', async () => {
     stubFetch(() => new Response(new Uint8Array([1])));
-    await expect(new ModelFinderHttpRepository().download('abc')).rejects.toMatchObject({
+    await expect(new ModelFinderHttpRepository().download({ source: 'sketchfab', uid: 'abc' })).rejects.toMatchObject({
       code: 'upstream',
     });
   });
@@ -104,8 +105,27 @@ describe('ModelFinderHttpRepository.download', () => {
     stubFetch(() =>
       json({ error: { code: 'needs_token', message: 'Add a token.' } }, { status: 403 }),
     );
-    await expect(new ModelFinderHttpRepository().download('abc')).rejects.toMatchObject({
+    await expect(new ModelFinderHttpRepository().download({ source: 'sketchfab', uid: 'abc' })).rejects.toMatchObject({
       code: 'needs_token',
     });
+  });
+});
+
+describe('ModelFinderHttpRepository.status', () => {
+  it('returns the list of libraries and whether each can be used', async () => {
+    const sources = [
+      { id: 'sketchfab', ready: false },
+      { id: 'polyhaven', ready: true },
+    ];
+    const fetchMock = stubFetch(() => json({ tokenConfigured: false, sources }));
+    expect(await new ModelFinderHttpRepository().status()).toEqual(sources);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/models/status');
+  });
+
+  it('treats an older reply without the list as Sketchfab only', async () => {
+    stubFetch(() => json({ tokenConfigured: true }));
+    expect(await new ModelFinderHttpRepository().status()).toEqual([
+      { id: 'sketchfab', ready: true },
+    ]);
   });
 });

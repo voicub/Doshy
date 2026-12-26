@@ -31,7 +31,7 @@ Aliases: `@/` is `src/`, `@test/` is `test/`. There is no other way to import ac
 
 | What | Name |
 |---|---|
-| logic files | kebab-case with a dotted role: `mobile-dashboards.repository.interface.ts`, `.repository.ts`, `.sqlite.repository.ts`, `.http.repository.ts`, `.usecase.ts`, `.usecase.interface.ts`, `.service.ts`, `.gateway.ts`, `.datasource.ts`, `.model.ts`, `.types.ts`, `.module.ts`, `.store.ts`, `.utils.ts`, `.constants.ts`, `.errors.ts`, `.registry.ts`, `.adapter.ts`, `.runtime.ts`, `.selectors.ts`, `.guard.ts`, `.wire.ts` |
+| logic files | kebab-case with a dotted role: `mobile-dashboards.repository.interface.ts`, `.repository.ts`, `.sqlite.repository.ts`, `.http.repository.ts`, `.usecase.ts`, `.usecase.interface.ts`, `.service.ts`, `.gateway.ts`, `.datasource.ts`, `.model.ts`, `.types.ts`, `.module.ts`, `.store.ts`, `.utils.ts`, `.constants.ts`, `.errors.ts`, `.registry.ts`, `.registry.interface.ts`, `.source.ts` (one library of the model finder, `data/sources/<id>.source.ts`), `.source.interface.ts`, `.adapter.ts`, `.runtime.ts`, `.selectors.ts`, `.guard.ts`, `.wire.ts` |
 | components | kebab-case filename, PascalCase export: `mobile-card-list.tsx` exports `MobileCardList`; `*.screen.tsx`, `*.modal.tsx`, `*.form.tsx`, `*.sheet.tsx`, `*.context.tsx` |
 | hooks | `use-<name>.ts` |
 | css | same basename as its component: `mobile-card-list.css` |

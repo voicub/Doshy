@@ -25,6 +25,7 @@ export const LOGIC_ROLES = new Set([
   'guard',
   'wire',
   'spec', // a native Lovelace card described as data (fields, elements, stub, grid)
+  'source', // one library of the 3D model finder (src/features/models/data/sources/<id>.source.ts, docs/model-sources.md)
   'element', // a native Lovelace custom element (src/features/lovelace/presentation)
 ]);
 /** `x.<role>.interface.ts`: the contract of an implementation. */
@@ -35,6 +36,8 @@ export const INTERFACE_OF = new Set([
   'gateway',
   'datasource',
   'adapter',
+  'registry', // a registry port (model-source.registry.interface.ts)
+  'source', // a model library port (model.source.interface.ts)
   'guard', // a request guard port (polyhaven-request.guard.interface.ts)
 ]);
 /** Dotted suffixes of a React file: `issue-card.tsx`, `mobile-viewer.screen.tsx`. */

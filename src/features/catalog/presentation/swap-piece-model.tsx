@@ -18,7 +18,7 @@ const DONE_LIGHT =
   'Replaced. Press undo to get your light back. Its Light section sets where the light is and which material glows; the link and the on and off stay.';
 
 /**
- * "Use a real model for this piece": opens the Sketchfab finder (starting at the kind of piece this is) and, once a model is picked, swaps
+ * "Use a real model for this piece": opens the model finder (starting at the kind of piece this is) and, once a model is picked, swaps
  * the placed piece for it: same spot, turn, level and link, one undo step. Shown for plain standing pieces only (not cars, wall pieces, stairs ...).
  */
 export default function SwapPieceModel({ item }: { item: Item }) {

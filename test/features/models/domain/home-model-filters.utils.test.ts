@@ -162,6 +162,7 @@ describe('parseFinderQuery', () => {
 
   it('reads a filter alone with the defaults', () => {
     expect(p('filter=sofas')).toEqual({
+      source: 'sketchfab',
       q: '',
       filter: 'sofas',
       license: 'all',
@@ -173,6 +174,7 @@ describe('parseFinderQuery', () => {
 
   it('reads every field and cleans the text', () => {
     expect(p('q=%3Cb%3Eoak%20desk&lic=cc0-by&maxTris=90000&pbr=1&cursor=abc')).toEqual({
+      source: 'sketchfab',
       q: 'b oak desk',
       filter: undefined,
       license: 'cc0-by',
@@ -180,6 +182,13 @@ describe('parseFinderQuery', () => {
       pbr: true,
       cursor: 'abc',
     });
+  });
+
+  it('reads the library and refuses one that cannot be searched', () => {
+    expect(p('q=chair&source=polyhaven')).toMatchObject({ source: 'polyhaven' });
+    expect(p('q=chair&source=all')).toMatchObject({ source: 'all' });
+    expect(p('q=chair&source=url')).toEqual({ error: expect.stringContaining('library') });
+    expect(p('q=chair&source=nope')).toEqual({ error: expect.stringContaining('library') });
   });
 
   it('clamps and defaults the triangle limit', () => {

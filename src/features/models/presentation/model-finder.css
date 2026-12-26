@@ -41,6 +41,55 @@
   border-color: var(--accent);
   background: var(--accent-soft);
 }
+.mf-sources-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.mf-sources-wrap .field-note {
+  margin: 0;
+}
+.mf-sources {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 8px;
+  padding-bottom: 2px;
+}
+.mf-sources .mf-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.mf-keybadge {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--warn-text);
+}
+.mf-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mf-link > .field {
+  align-self: stretch;
+}
+.mf-notes {
+  margin: 0;
+  padding: 8px 12px 8px 28px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--warn);
+  border-radius: var(--r-md);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--warn-text);
+}
 .mf-opts {
   display: flex;
   flex-wrap: wrap;
@@ -76,16 +125,23 @@
   margin: 0;
 }
 
+/* the whole body (filters, notes, results) scrolls as one, so the results never shrink to nothing under a tall key note on a short screen */
+.pd-scroll.mf-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .mf-results {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 10px;
-  min-height: 0;
-  overflow-y: auto;
-  flex: 1;
+  flex: none;
   align-content: start;
   padding-right: 4px;
-  overscroll-behavior: contain;
 }
 .mf-wide {
   grid-column: 1 / -1;
@@ -107,6 +163,16 @@
   background: var(--bg);
   border-radius: var(--r-md);
   display: block;
+}
+.mf-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  background: var(--sunken);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xl);
+  color: var(--muted);
 }
 .mf-card h3 {
   margin: 0;
@@ -255,8 +321,20 @@
   margin: 0;
   padding-left: 20px;
 }
-.mf-token .field-note {
+.mf-token p {
   margin: 0;
+}
+.mf-token details > * + * {
+  margin-top: 8px;
+}
+.mf-token summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 500;
 }
 .mf-envline {
   display: block;
@@ -314,6 +392,7 @@
 
 /* compact screens: the dialog is a full-screen page; 44 px targets */
 html:not([data-vp='regular']) .mf-search .btn,
+html:not([data-vp='regular']) .mf-link .btn,
 html:not([data-vp='regular']) .mf-chip,
 html:not([data-vp='regular']) .mf-check,
 html:not([data-vp='regular']) .mf-card-act .btn,
@@ -324,7 +403,8 @@ html:not([data-vp='regular']) .mf-work .btn {
 html:not([data-vp='regular']) .mf-results {
   overflow: visible;
 }
-html:not([data-vp='regular']) :is(.mf-by, .mf-facts, .mf-check, .mf-token, .mf-err ol, .mf-work) {
+html:not([data-vp='regular'])
+  :is(.mf-by, .mf-facts, .mf-check, .mf-token, .mf-notes, .mf-err ol, .mf-work) {
   font-size: var(--fs-sm);
 }
 html:not([data-vp='regular']) .mf-search .btn {
@@ -332,6 +412,7 @@ html:not([data-vp='regular']) .mf-search .btn {
 }
 @media (pointer: coarse) {
   .mf-search .btn,
+  .mf-link .btn,
   .mf-chip,
   .mf-check,
   .mf-card-act .btn,

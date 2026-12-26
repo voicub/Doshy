@@ -23,7 +23,7 @@ import CatalogChips from './catalog-chips';
 import CatalogFilters from './catalog-filters';
 import CatalogOwn from './catalog-own';
 import CatalogSearch from './catalog-search';
-import ModelImport, { sketchfabImport, type ImportSource } from './model-import';
+import ModelImport, { pickedImport, type ImportSource } from './model-import';
 import { SplitPartsDialog } from './split-parts-lazy';
 import { PolyHavenModelPick } from '@/features/polyhaven/presentation/polyhaven-lazy';
 import {
@@ -281,7 +281,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           missing={missing.length}
           onImportModel={() => setModal({ t: 'model' })}
           onImportPolyHaven={() => setModal({ t: 'ph' })}
-          onFindSketchfab={() => setModal({ t: 'sf' })}
+          onFindModel={() => setModal({ t: 'sf' })}
           onBuild={() => setModal({ t: 'build', draft: { name: 'My piece', parts: [] } })}
           onCopy={() => {
             pickMode('all');
@@ -350,7 +350,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       )}
       {modal?.t === 'sf' && (
         <SketchfabModelPick
-          onPicked={(m) => setModal({ t: 'model', source: sketchfabImport(m) })}
+          onPicked={(m) => setModal({ t: 'model', source: pickedImport(m) })}
           onClose={() => setModal(null)}
         />
       )}

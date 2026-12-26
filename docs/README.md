@@ -34,6 +34,7 @@
 | [seasons.md](seasons.md) | The garden through the year: real-date season and growth (canopy, blossom, leaf drop, lawn), the "Preview a date" slider, hemisphere, and the cost per tier. |
 | [floor-photo.md](floor-photo.md) | Making a room floor from a photo of the real floor: crop, seamless tile, real-world scale, and how it is stored and exported. |
 | [polyhaven.md](polyhaven.md) | Poly Haven integration: real-sky HDRI lighting, PBR materials for floors, walls and ground, 3D models; what is sent where, the disk cache, offline behaviour, limits and the `DOSHY_EXTERNAL_DATA` opt-out. |
+| [model-sources.md](model-sources.md) | The free 3D model libraries behind the finder (Sketchfab, Poly Haven, Poly Pizza, Smithsonian, NASA, Khronos, From a link): licences, credits, keys and the download guard |
 | [models.md](models.md) | Imported 3D models and the file store: finding real models on Sketchfab (licences, token, limits), importing and keeping them in the browser and on the server, the `/api/db/resources` store. |
 | [cars.md](cars.md) | Cars: layers, the real-model import and its DI contracts, number plates, the stores and what other features may use. |
 | [cars-design.md](cars-design.md) | The per-model car design data in `src/features/cars/domain/cars-design-*.constants.ts` and how to add a car. |

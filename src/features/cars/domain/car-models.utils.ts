@@ -302,6 +302,8 @@ export const LICENSE_SHORT: Record<ModelAttribution['license'], string> = {
   cc0: 'CC0',
   by: 'CC BY',
   'by-sa': 'CC BY-SA',
+  pd: 'Public domain',
+  other: 'Other',
 };
 
 /** What to do to be able to download models (shown before the first try and whenever the server says no token is set). */

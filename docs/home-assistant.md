@@ -13,7 +13,7 @@ HACS cannot install add-ons, so the add-on comes from the add-on store and the H
 
 1. **Settings > Add-ons > Add-on store**, menu **⋮ > Repositories**, paste `https://github.com/voicub/Doshy`, **Add**.
 2. Open **Doshy** in the store, **Install**, **Start**. A **Doshy** entry (house icon) appears in the sidebar; **Open Web UI** opens the same. If the entry is not there: the add-on page has **Show in sidebar**. Direct access stays at `http://<home assistant host>:3000` (kiosk tablets, guest links behind a reverse proxy).
-3. Optional: **Configuration** tab (Sketchfab token, dawn curtain automation, your own satellite tiles). Restart the add-on after changing options.
+3. Optional: **Configuration** tab (Sketchfab token, Poly Pizza key, dawn curtain automation, your own satellite tiles). Restart the add-on after changing options.
 
 The add-on reaches Home Assistant through the Supervisor (`http://supervisor/core`, with the add-on's own token); `ha_url` and `ha_token` are only for a Home Assistant somewhere else. Data (database, backups, imported models) lives in the add-on's `/data`, which Home Assistant backups include.
 

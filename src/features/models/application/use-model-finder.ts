@@ -13,6 +13,15 @@ import type {
   ImportDetail,
   PickedModel,
 } from '@/features/models/domain/model-finder.model';
+import type {
+  DownloadRequest,
+  LinkCredit,
+  ModelHit,
+  ModelSourceId,
+  SourceChoice,
+  SourceReport,
+} from '@/features/models/domain/model-source.model';
+import { mergeReports, type StatusList } from '@/features/models/domain/model-finder-source.utils';
 import {
   chipFilters,
   DEFAULT_FINDER_FILTERS,
@@ -22,10 +31,9 @@ import {
   type FinderFilters,
 } from '@/features/models/domain/model-finder-query.utils';
 import { defaultDetail } from '@/features/models/domain/model-budget.utils';
-import { parseModelRef } from '@/features/models/domain/model-ref.utils';
-import type { SearchHit } from '@/features/models/domain/model-library.model';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
-import { importModel } from './model-finder-import.utils';
+import { downloadLabel, hitRequest, importModel, pastedRequest } from './model-finder-import.utils';
+import { useSourceStatus } from './use-source-status';
 
 const client = getInjection<IModelFinderClient>(MODELS_TYPES.FinderClient);
 
@@ -44,13 +52,20 @@ export type ModelFinder = {
   setFilters: (patch: Partial<FinderFilters>) => void;
   /** The chip or words are enough to search (the server refuses less). */
   searchable: boolean;
-  hits: SearchHit[];
+  hits: ModelHit[];
+  /** What happened to each library of the search (failed, needs a key, results left out). */
+  reports: SourceReport[];
+  /** Which libraries this server can use (null until known). */
+  status: StatusList;
+  /** "Check again": ask the server about the keys again and search again. */
+  checkAgain: () => void;
+  /** The "From a link" panel is open instead of the search. */
+  linkMode: boolean;
+  setLinkMode: (on: boolean) => void;
   /** Cursor of the next page, if there is one. */
   next: string | null;
   searching: boolean;
   searched: boolean;
-  /** Can this server download models (is the Sketchfab token set)? True until a search says otherwise. */
-  canDownload: boolean;
   error: ModelFinderError | null;
   showMore: () => void;
   detail: ImportDetail;
@@ -58,10 +73,16 @@ export type ModelFinder = {
   importing: boolean;
   progress: { f: number; label: string };
   importError: ModelFinderError | null;
-  /** The text is a Sketchfab link or model id, so Enter downloads it instead of searching. */
-  pastedUid: string | null;
-  /** Download, optimise and hand over a model (a link or id works too). */
-  use: (hit: Pick<SearchHit, 'uid'>) => Promise<void>;
+  /** The library whose key the last import lacked, when it said so. */
+  importKeyFor: ModelSourceId | null;
+  /** The text is a Sketchfab link or id, or a page of another library, so Enter downloads it instead of searching. */
+  pasted: DownloadRequest | null;
+  /** Download, optimise and hand over a model of a result (or a pasted reference). */
+  use: (hit: Pick<ModelHit, 'source' | 'uid'>) => Promise<void>;
+  /** The same for "From a link". */
+  importLink: (url: string, credit: LinkCredit) => Promise<void>;
+  /** Download a pasted reference: the one in the search box, or the `text` just pasted. */
+  importPasted: (text?: string) => Promise<void>;
   /** Stop the download in progress. */
   cancel: () => void;
   /** Search again (after an error or after the token was added). */
@@ -80,11 +101,14 @@ export function useModelFinder({
     ...chipFilters(initialFilter),
   });
   const [typed, setTyped] = useState(initialQuery.trim()); // the words once the typing paused
-  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [hits, setHits] = useState<ModelHit[]>([]);
+  const [reports, setReports] = useState<SourceReport[]>([]);
+  const [linkMode, setLinkMode] = useState(false);
+  const [importFrom, setImportFrom] = useState<ModelSourceId | null>(null);
+  const { status, refresh } = useSourceStatus(client);
   const [next, setNext] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
-  const [canDownload, setCanDownload] = useState(true);
   const [error, setError] = useState<ModelFinderError | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [detail, setDetail] = useState<ImportDetail>(() =>
@@ -94,6 +118,7 @@ export function useModelFinder({
   const [progress, setProgress] = useState({ f: 0, label: '' });
   const [importError, setImportError] = useState<ModelFinderError | null>(null);
   const searchCtl = useRef<AbortController | null>(null);
+  const shownFrom = useRef<SourceChoice>(DEFAULT_FINDER_FILTERS.source); // the library the hits on screen came from
   const importCtl = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -101,13 +126,13 @@ export function useModelFinder({
     return () => clearTimeout(t);
   }, [filters.q]);
 
-  const { filter, license, maxTriangles, pbr } = filters;
+  const { source, filter, license, maxTriangles, pbr } = filters;
   const asked = useMemo<FinderFilters>(
-    () => ({ q: typed, filter, license, maxTriangles, pbr }),
-    [typed, filter, license, maxTriangles, pbr],
+    () => ({ source, q: typed, filter, license, maxTriangles, pbr }),
+    [source, typed, filter, license, maxTriangles, pbr],
   );
-  const pastedUid = parseModelRef(filters.q);
-  const searchable = isSearchable(asked) && !parseModelRef(typed);
+  const pasted = pastedRequest(filters.q);
+  const searchable = !linkMode && isSearchable(asked) && !pastedRequest(typed);
 
   useEffect(() => {
     if (!searchable) return;
@@ -115,18 +140,28 @@ export function useModelFinder({
     searchCtl.current = ctl;
     setSearching(true);
     setError(null);
+    if (shownFrom.current !== asked.source) {
+      shownFrom.current = asked.source; // another library: its predecessor's hits and notes must not stay on screen
+      setHits([]);
+      setReports([]);
+      setNext(null);
+      setSearched(false);
+    }
     client
       .search(toFinderQuery(asked), ctl.signal)
       .then((page) => {
         if (ctl.signal.aborted) return;
         setHits(page.hits);
+        setReports(page.sources);
         setNext(page.next);
-        setCanDownload(page.canDownload);
         setSearched(true);
       })
       .catch((e: unknown) => {
-        if (!ctl.signal.aborted && !isAbort(e))
-          setError(finderProblem(e, 'The search did not work. Try again in a minute.'));
+        if (ctl.signal.aborted || isAbort(e)) return;
+        setHits([]);
+        setReports([]);
+        setNext(null);
+        setError(finderProblem(e, 'The search did not work. Try again in a minute.'));
       })
       .finally(() => {
         if (searchCtl.current === ctl) setSearching(false);
@@ -144,8 +179,8 @@ export function useModelFinder({
       .then((page) => {
         if (ctl.signal.aborted) return;
         setHits((shown) => mergeHits(shown, page.hits));
+        setReports((shown) => mergeReports(shown, page.sources));
         setNext(page.next);
-        setCanDownload(page.canDownload);
       })
       .catch((e: unknown) => {
         if (!ctl.signal.aborted && !isAbort(e))
@@ -157,7 +192,7 @@ export function useModelFinder({
   };
 
   const run = useRef(0); // bumped by Cancel and on close: an import that finishes after it is thrown away
-  const use: ModelFinder['use'] = async (hit) => {
+  const start = async (request: DownloadRequest) => {
     if (importing) return;
     const mine = ++run.current;
     const stale = () => mine !== run.current;
@@ -165,11 +200,12 @@ export function useModelFinder({
     importCtl.current = ctl;
     setImporting(true);
     setImportError(null);
-    setProgress({ f: 0.05, label: 'Downloading from Sketchfab' });
+    setImportFrom(request.source === 'url' ? null : request.source);
+    setProgress({ f: 0.05, label: downloadLabel(request) });
     try {
       const picked = await importModel(
         client,
-        hit.uid,
+        request,
         detail,
         (f, label) => !stale() && setProgress({ f, label }),
         ctl.signal,
@@ -181,6 +217,16 @@ export function useModelFinder({
     } finally {
       if (!stale()) setImporting(false);
     }
+  };
+  const use: ModelFinder['use'] = async (hit) => {
+    const request = hitRequest(hit);
+    if (request) await start(request);
+  };
+  const importLink: ModelFinder['importLink'] = (url, credit) =>
+    start({ source: 'url', url: url.trim(), credit });
+  const importPasted = async (text?: string) => {
+    const request = text === undefined ? pasted : pastedRequest(text);
+    if (request) await start(request);
   };
 
   const cancel = () => {
@@ -204,10 +250,17 @@ export function useModelFinder({
     setFilters: (patch) => setAll((f) => ({ ...f, ...patch })),
     searchable,
     hits: searchable ? hits : [],
+    reports: searchable ? reports : [],
+    status,
+    checkAgain: () => {
+      void refresh();
+      setAttempt((n) => n + 1);
+    },
+    linkMode,
+    setLinkMode,
     next,
     searching,
     searched,
-    canDownload,
     error,
     showMore,
     detail,
@@ -215,8 +268,16 @@ export function useModelFinder({
     importing,
     progress,
     importError,
-    pastedUid,
+    importKeyFor:
+      importError?.code === 'needs_token'
+        ? 'sketchfab'
+        : importError?.code === 'needs_key'
+          ? importFrom
+          : null,
+    pasted,
     use,
+    importLink,
+    importPasted,
     cancel,
     retry: () => setAttempt((n) => n + 1),
   };

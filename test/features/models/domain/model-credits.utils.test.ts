@@ -31,7 +31,7 @@ describe('model credits', () => {
   it('takes the credit fields of an attribution', () => {
     const c = creditOf(attribution('a', 'Sofa'));
     expect(c).not.toHaveProperty('line');
-    expect(c).not.toHaveProperty('source');
+    expect(c.source).toBe('sketchfab');
     expect(c.uid).toBe('a'.repeat(32));
   });
 
@@ -58,5 +58,36 @@ describe('model credits', () => {
     expect(lines[0]).toBe(SKETCHFAB_CREDIT);
     expect(lines[1]).toContain('"Armchair"');
     expect(lines.join('')).not.toMatch(/[\u2013\u2014]/);
+  });
+
+  it('writes each library sentence once, only for libraries present, and names the library in the line', () => {
+    const pizza = attribution('p', 'Stool', {
+      source: 'polypizza',
+      uid: 'aB3dE5gH7j',
+      sourceUrl: 'https://poly.pizza/m/aB3dE5gH7j',
+    });
+    const lines = creditsText([
+      creditOf(pizza),
+      creditOf({ ...pizza, name: 'Table', uid: 'zZ3dE5gH7j' }),
+    ]);
+    expect(lines[0]).toBe('Models provided by Poly Pizza');
+    expect(lines).toHaveLength(3);
+    expect(lines.join('\n')).not.toContain(SKETCHFAB_CREDIT);
+    expect(lines[1]).toMatch(/Provided by Poly Pizza\.$/);
+  });
+
+  it('keeps the same uid of two libraries as two credits', () => {
+    const a = attribution('a', 'Sofa');
+    expect(mergeCredits([creditOf(a), creditOf({ ...a, source: 'khronos' })])).toHaveLength(2);
+  });
+
+  it('names the host of the page for a link, never "From a link"', () => {
+    const a = attribution('a', 'Lamp', {
+      source: 'url',
+      uid: 'https://example.com/lamp.glb',
+      sourceUrl: 'https://example.com/lamp',
+    });
+    expect(creditLine(creditOf(a))).toMatch(/Provided by example\.com\.$/);
+    expect(creditsText([creditOf(a)])).toHaveLength(1);
   });
 });

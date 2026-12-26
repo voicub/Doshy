@@ -8,6 +8,9 @@ configuration:
   sketchfab_token:
     name: Sketchfab API token
     description: Optional. Lets Doshy download real 3D car models.
+  poly_pizza_key:
+    name: Poly Pizza API key
+    description: Optional. A free key from poly.pizza/settings/api. Lets the model finder search and download Poly Pizza models.
   automation:
     name: Dawn curtain automation
     description: Closes the sun-blocking curtains by itself at dawn. Switch off to stop it; the dashboard still shows the cards.

@@ -1,5 +1,6 @@
 import type { ModelStats } from '@/features/models/domain/model-finder.model';
 import type { ModelAttribution, SearchHit } from '@/features/models/domain/model-library.model';
+import type { ModelHit } from '@/features/models/domain/model-source.model';
 
 export const UID = 'a'.repeat(32);
 
@@ -18,6 +19,30 @@ export function makeHit(over: Partial<SearchHit> = {}): SearchHit {
     likes: 10,
     views: 100,
     published: '2024-01-01T00:00:00Z',
+    textures: 3,
+    textureMax: 1024,
+    ...over,
+  };
+}
+
+/** A hit of any library (`source` and `uid` say which), scored by the use case. */
+export function makeModelHit(over: Partial<ModelHit> = {}): ModelHit {
+  const { source = 'polyhaven', uid = 'chair_01' } = over;
+  return {
+    source,
+    uid,
+    name: 'Chair',
+    author: 'Ann',
+    authorUrl: '',
+    license: { slug: 'cc0', label: 'CC0 1.0' },
+    faces: 8000,
+    glbBytes: 4_000_000,
+    thumb: '',
+    url: `https://example.com/${source}/${uid}`,
+    tags: [],
+    likes: 10,
+    views: 100,
+    published: '2024-01-01',
     textures: 3,
     textureMax: 1024,
     ...over,

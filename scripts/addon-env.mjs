@@ -9,6 +9,7 @@ export const OPTION_ENV = {
   ha_url: 'HA_URL',
   ha_token: 'HA_TOKEN',
   sketchfab_token: 'SKETCHFAB_TOKEN',
+  poly_pizza_key: 'POLY_PIZZA_KEY',
   site_tile_url: 'SITE_TILE_URL',
   site_tile_max_zoom: 'SITE_TILE_MAX_ZOOM',
   site_tile_credit: 'SITE_TILE_CREDIT',

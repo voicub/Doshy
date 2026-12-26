@@ -1,9 +1,10 @@
-import { DEFAULT_TRIANGLES, quickFilter } from './home-model-filters.utils';
+import { DEFAULT_TRIANGLES, MAX_TRIANGLES, quickFilter } from './home-model-filters.utils';
 import type { FinderQuery, HomeFilterId, LicenseChoice } from './model-finder.model';
-import type { SearchHit } from './model-library.model';
+import type { ModelHit, SourceChoice } from './model-source.model';
 
 /** What the finder's controls hold: the words as typed (the search waits for a pause), the chip, the options. */
 export type FinderFilters = {
+  source: SourceChoice;
   q: string;
   filter?: HomeFilterId;
   license: LicenseChoice;
@@ -12,6 +13,7 @@ export type FinderFilters = {
 };
 
 export const DEFAULT_FINDER_FILTERS: FinderFilters = {
+  source: 'all',
   q: '',
   license: 'all',
   maxTriangles: DEFAULT_TRIANGLES,
@@ -37,6 +39,7 @@ export const TRIANGLE_OPTIONS: readonly { value: number; label: string }[] = [
   { value: 10_000, label: 'Up to 10k triangles' },
   { value: DEFAULT_TRIANGLES, label: 'Up to 30k triangles' },
   { value: 100_000, label: 'Up to 100k triangles' },
+  { value: MAX_TRIANGLES, label: 'Up to 200k triangles' },
 ];
 
 /** Same rule as the server (`parseFinderQuery`): a chip, or at least two letters. Anything less would only come back as a refusal. */
@@ -46,6 +49,7 @@ export const isSearchable = (f: Pick<FinderFilters, 'q' | 'filter'>): boolean =>
 /** The request of the current controls (and of the next page when `cursor` is set). */
 export function toFinderQuery(f: FinderFilters, cursor?: string): FinderQuery {
   const q: FinderQuery = {
+    source: f.source,
     q: f.q.trim(),
     license: f.license,
     maxTriangles: f.maxTriangles,
@@ -58,7 +62,7 @@ export function toFinderQuery(f: FinderFilters, cursor?: string): FinderQuery {
 
 /** The query string of `GET /api/models/search`: `scope=home` always, the rest only when it says something. */
 export function finderSearchParams(query: FinderQuery): URLSearchParams {
-  const p = new URLSearchParams({ scope: 'home' });
+  const p = new URLSearchParams({ scope: 'home', source: query.source });
   if (query.q) p.set('q', query.q);
   if (query.filter) p.set('filter', query.filter);
   p.set('lic', query.license);
@@ -68,8 +72,11 @@ export function finderSearchParams(query: FinderQuery): URLSearchParams {
   return p;
 }
 
+/** Two libraries can use the same id: a model is told apart by its library and its id. */
+export const hitKey = (h: Pick<ModelHit, 'source' | 'uid'>): string => `${h.source}:${h.uid}`;
+
 /** The next page after the ones shown: a model that moved between pages is listed once. */
-export function mergeHits(shown: readonly SearchHit[], page: readonly SearchHit[]): SearchHit[] {
-  const seen = new Set(shown.map((h) => h.uid));
-  return [...shown, ...page.filter((h) => !seen.has(h.uid))];
+export function mergeHits(shown: readonly ModelHit[], page: readonly ModelHit[]): ModelHit[] {
+  const seen = new Set(shown.map(hitKey));
+  return [...shown, ...page.filter((h) => !seen.has(hitKey(h)))];
 }

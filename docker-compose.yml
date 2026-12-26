@@ -12,6 +12,8 @@ services:
       HA_TOKEN: ${HA_TOKEN:?Set HA_TOKEN to a long-lived access token}
       TZ: ${TZ:-UTC}
       SKETCHFAB_TOKEN: ${SKETCHFAB_TOKEN:-}
+      POLY_PIZZA_KEY: ${POLY_PIZZA_KEY:-}
+      DOSHY_MODEL_LINKS: ${DOSHY_MODEL_LINKS:-} # optional: off turns "From a link" off
       NEXTZEN_API_KEY: ${NEXTZEN_API_KEY:-} # optional: Surroundings city model (docs/site.md)
       HOUSEY_AUTOMATION: ${HOUSEY_AUTOMATION:-}
     volumes:

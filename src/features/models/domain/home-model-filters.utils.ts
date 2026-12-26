@@ -1,5 +1,7 @@
 import type { FinderQuery, HomeFilterId, LicenseChoice } from './model-finder.model';
-import type { SearchHit } from './model-library.model';
+import type { LicenseSlug } from './model-library.model';
+import { isSearchChoice } from './model-source-info.utils';
+import type { ModelHit } from './model-source.model';
 import { clean } from './untrusted-json.utils';
 
 /** One quick filter of the finder: the label on the button, the Sketchfab category (public slugs of /v3/categories) and the default search words. */
@@ -82,7 +84,13 @@ const LIGHT_FILE = 10 * 1024 * 1024;
 const WORST_FILE = 60 * 1024 * 1024;
 const FULL_LIKES = 1000;
 const YEAR_MS = 365 * 24 * 3600 * 1000;
-const LICENSE_POINTS = { cc0: 15, by: 10, 'by-sa': 6 } as const;
+const LICENSE_POINTS: Record<LicenseSlug, number> = {
+  cc0: 15,
+  pd: 15,
+  by: 10,
+  'by-sa': 6,
+  other: 3,
+};
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 function trianglePoints(faces: number): number {
@@ -111,12 +119,21 @@ function recentPoints(published: string, now: number): number {
   return age <= 2 * YEAR_MS ? 5 : age <= 5 * YEAR_MS ? 2.5 : 0;
 }
 
+/** The facts of a hit the score reads: a Sketchfab `SearchHit` or any library's `ModelHit` (a null count gets half its weight). */
+export type ScoreInput = Pick<
+  ModelHit,
+  'faces' | 'likes' | 'license' | 'glbBytes' | 'textures' | 'textureMax' | 'published'
+>;
+
 /** 0 to 100, higher is better (see the weights above). `now` is only a parameter so tests stay deterministic. */
-export function qualityScore(hit: SearchHit, now = Date.now()): number {
-  const likes = 25 * clamp01(Math.log10(1 + Math.max(0, hit.likes)) / Math.log10(1 + FULL_LIKES));
+export function qualityScore(hit: ScoreInput, now = Date.now()): number {
+  const likes =
+    hit.likes === null
+      ? 12.5
+      : 25 * clamp01(Math.log10(1 + Math.max(0, hit.likes)) / Math.log10(1 + FULL_LIKES));
   const total =
     likes +
-    trianglePoints(hit.faces) +
+    (hit.faces === null ? 12.5 : trianglePoints(hit.faces)) +
     LICENSE_POINTS[hit.license.slug] +
     picturePoints(hit.textures, hit.textureMax) +
     filePoints(hit.glbBytes) +
@@ -125,7 +142,10 @@ export function qualityScore(hit: SearchHit, now = Date.now()): number {
 }
 
 /** The hits with `score` set, best first; equal scores keep their incoming order. */
-export function rankByQuality(hits: readonly SearchHit[], now = Date.now()): SearchHit[] {
+export function rankByQuality<T extends ScoreInput>(
+  hits: readonly T[],
+  now = Date.now(),
+): (T & { score: number })[] {
   return hits
     .map((h, i) => ({ h: { ...h, score: qualityScore(h, now) }, i }))
     .sort((a, b) => b.h.score - a.h.score || a.i - b.i)
@@ -137,6 +157,13 @@ export const MAX_TRIANGLES = 200_000;
 export const DEFAULT_TRIANGLES = 30_000;
 const MAX_QUERY = 100;
 const LICENSES: readonly LicenseChoice[] = ['all', 'cc0', 'cc0-by'];
+
+/** Whether the licence choice of the finder lets a licence through (public domain counts as CC0; "other" only under "any"). */
+export function licenseAllowed(choice: LicenseChoice, slug: LicenseSlug): boolean {
+  if (choice === 'all') return true;
+  if (slug === 'cc0' || slug === 'pd') return true;
+  return choice === 'cc0-by' && slug === 'by';
+}
 
 /** The finder query of a request, validated; `{ error }` (a sentence for the owner) when it asks for nothing or something wrong. */
 export function parseFinderQuery(sp: URLSearchParams): FinderQuery | { error: string } {
@@ -157,7 +184,11 @@ export function parseFinderQuery(sp: URLSearchParams): FinderQuery | { error: st
     ? Math.min(MAX_TRIANGLES, Math.max(MIN_TRIANGLES, Math.round(tris)))
     : DEFAULT_TRIANGLES;
   const cursor = sp.get('cursor') ?? undefined;
+  const rawSource = sp.get('source') ?? 'sketchfab'; // older callers send no source: they meant Sketchfab
+  if (!isSearchChoice(rawSource))
+    return { error: 'That library is not one the finder can search.' };
   return {
+    source: rawSource,
     q,
     filter,
     license,

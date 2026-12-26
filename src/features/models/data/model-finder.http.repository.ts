@@ -15,8 +15,12 @@ import type {
   ApiError,
   ImportReport,
   ModelAttribution,
-  SearchPage,
 } from '@/features/models/domain/model-library.model';
+import type {
+  DownloadRequest,
+  ModelSearchPage,
+  SourceStatus,
+} from '@/features/models/domain/model-source.model';
 
 /** Plain-language failure for a response that is not our JSON error (server down, offline). */
 const OFFLINE = new ModelFinderError(
@@ -54,23 +58,32 @@ async function call(url: string, init: RequestInit): Promise<Response> {
   return res;
 }
 
-/** The home model finder's calls to the model library routes of our own server (/api/models/*), which hold the Sketchfab token. */
+type StatusReply = { tokenConfigured?: boolean; sources?: SourceStatus[] };
+
+/** The home model finder's calls to the model library routes of our own server (/api/models/*), which hold the keys of the libraries. */
 @injectable()
 export class ModelFinderHttpRepository implements IModelFinderClient {
-  async search(query: FinderQuery, signal?: AbortSignal): Promise<SearchPage> {
+  async search(query: FinderQuery, signal?: AbortSignal): Promise<ModelSearchPage> {
     const res = await call(`/api/models/search?${finderSearchParams(query)}`, {
       signal: within(REQUEST_TIMEOUT_MS, signal),
     });
-    return (await res.json()) as SearchPage;
+    return (await res.json()) as ModelSearchPage;
   }
 
-  async download(uid: string, signal?: AbortSignal): Promise<FinderDownload> {
+  async download(request: DownloadRequest, signal?: AbortSignal): Promise<FinderDownload> {
     const res = await call('/api/models/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid }),
+      body: JSON.stringify(request),
       signal: within(TRANSFER_TIMEOUT_MS, signal),
     });
     return { buf: await res.arrayBuffer(), ...decodeMeta(res.headers.get('x-housey-model')) };
+  }
+
+  async status(signal?: AbortSignal): Promise<SourceStatus[]> {
+    const res = await call('/api/models/status', { signal: within(REQUEST_TIMEOUT_MS, signal) });
+    const body = (await res.json()) as StatusReply;
+    // an older server answers only the token: that is Sketchfab, nothing else is known to work
+    return body.sources ?? [{ id: 'sketchfab', ready: body.tokenConfigured === true }];
   }
 }

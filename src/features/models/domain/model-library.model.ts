@@ -1,6 +1,8 @@
 import type { HomeFilterId, LicenseChoice } from './model-finder.model';
+import type { ModelSourceId } from './model-source.model';
 
-export type LicenseSlug = 'cc0' | 'by' | 'by-sa';
+/** `pd` is public domain (NASA), `other` is a licence the owner typed for a file from a link. Sketchfab only ever gives the first three (`SLUGS`). */
+export type LicenseSlug = 'cc0' | 'by' | 'by-sa' | 'pd' | 'other';
 
 export type SearchHit = {
   uid: string;
@@ -25,7 +27,7 @@ export type SearchHit = {
 export type SearchPage = { hits: SearchHit[]; next: string | null; canDownload: boolean };
 
 export type ModelAttribution = {
-  source: 'sketchfab';
+  source: ModelSourceId;
   uid: string;
   name: string;
   author: string;
@@ -46,6 +48,7 @@ export type ImportReport = {
 
 export type ErrorCode =
   | 'needs_token'
+  | 'needs_key'
   | 'bad_request'
   | 'rate_limited'
   | 'not_allowed'

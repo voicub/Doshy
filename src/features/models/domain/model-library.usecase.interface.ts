@@ -1,4 +1,6 @@
 import type { Ranked } from './model-rank.utils';
+import type { ModelSearchPage, SourceStatus } from './model-source.model';
+import type { FinderQuery } from './model-finder.model';
 import type {
   AutoOk,
   AutoOptions,
@@ -13,11 +15,19 @@ import type {
  * `Failure`) and checks what the request carries, so a route only reads the request and shapes the reply.
  */
 export interface IModelLibraryUseCase {
-  /** Whether real models can be downloaded (never the token itself). */
-  status(): { tokenConfigured: boolean };
+  /** Whether real models can be downloaded (never the token itself), and which libraries are ready (`sources`: a library that needs a key is not ready until it is set). */
+  status(): { tokenConfigured: boolean; sources: SourceStatus[] };
+  /**
+   * The finder's search over one library or all of them (`query.source`). Every source gets its own timeout; one that fails or has no key is reported
+   * in `sources` and the others' hits still come back. A single source that fails is a `Failure`. Hits are filtered by licence choice and triangle
+   * ceiling, scored (`qualityScore`) and sorted best first; thumbnails of every library but Sketchfab are rewritten to `/api/models/thumb`.
+   */
+  find(query: FinderQuery): Promise<ModelSearchPage | Failure>;
+  /** A preview picture of a hit of `source` at `url` (the source checks the address); only for libraries whose pictures are proxied. */
+  thumb(source: string, url: string): Promise<{ bytes: Uint8Array; mime: string } | Failure>;
   /** `?q=&cursor=&heavy=1` for cars; with `scope: 'home'` the finder fields (filter, licence, triangle limit, pbr) apply and hits carry a `score`. */
   search(query: SearchParams): Promise<SearchPage | Failure>;
-  /** `{ uid }` of a Sketchfab model; a body that is not that is a `bad_request`. */
+  /** `{ uid }` (Sketchfab, as before), `{ source, uid }` of a library's model, or `{ source: 'url', url, credit }` for "From a link"; a body that is not one of those is a `bad_request`. Rate limited per kind. */
   download(body: unknown): Promise<ImportOk | Failure>;
   /** `{ carId, skip?: uid[], heavy? }`: the best matching model for a catalogue car. */
   auto(body: unknown): Promise<AutoOk | Failure>;

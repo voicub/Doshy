@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { addonEnv, shellExports, SUPERVISOR_CORE_URL } from './addon-env.mjs';
 
@@ -10,6 +11,8 @@ test('maps filled options to environment variables and skips empty ones', () => 
   const vars = addonEnv(
     {
       sketchfab_token: ' abc ',
+      poly_pizza_key: ' pp ',
+      smithsonian_key: ' ignored ',
       nextzen_api_key: ' key_1 ',
       site_tile_url: '',
       site_tile_max_zoom: 19,
@@ -19,6 +22,7 @@ test('maps filled options to environment variables and skips empty ones', () => 
   );
   assert.deepEqual(vars, {
     SKETCHFAB_TOKEN: 'abc',
+    POLY_PIZZA_KEY: 'pp',
     NEXTZEN_API_KEY: 'key_1',
     SITE_TILE_MAX_ZOOM: '19',
   });
@@ -47,6 +51,19 @@ test('keeps an explicit Home Assistant (option or container variable) over the S
   );
 });
 
+test('an empty Poly Pizza option leaves a container variable alone', () => {
+  assert.equal(
+    'POLY_PIZZA_KEY' in addonEnv({ poly_pizza_key: '  ' }, { POLY_PIZZA_KEY: 'c' }),
+    false,
+  );
+});
+
+test('the add-on schema has the Poly Pizza key as a password and no Smithsonian key', () => {
+  const config = readFileSync(join(import.meta.dirname, '..', 'doshy', 'config.yaml'), 'utf8');
+  assert.match(config, /^ {2}poly_pizza_key: password\?$/m);
+  assert.doesNotMatch(config, /smithsonian_key/);
+});
+
 test('sets nothing outside the add-on', () => {
   assert.deepEqual(addonEnv({}, {}), {});
 });
@@ -58,7 +75,10 @@ test('shell exports survive single quotes and spaces', () => {
 test('the script prints exports that a shell evaluates back to the same values', () => {
   const dir = mkdtempSync(join(tmpdir(), 'doshy-'));
   const file = join(dir, 'options.json');
-  writeFileSync(file, JSON.stringify({ sketchfab_token: "it's $HOME `x`", automation: false }));
+  writeFileSync(
+    file,
+    JSON.stringify({ sketchfab_token: "it's $HOME `x`", poly_pizza_key: 'pp', automation: false }),
+  );
   const env = { PATH: process.env.PATH, DOSHY_OPTIONS: file };
   const exports = execFileSync('node', [join(import.meta.dirname, 'addon-env.mjs')], {
     env,
@@ -74,5 +94,5 @@ test('the script prints exports that a shell evaluates back to the same values',
     env,
     encoding: 'utf8',
   });
-  assert.equal(names.trim(), 'would set: SKETCHFAB_TOKEN HOUSEY_AUTOMATION');
+  assert.equal(names.trim(), 'would set: SKETCHFAB_TOKEN POLY_PIZZA_KEY HOUSEY_AUTOMATION');
 });

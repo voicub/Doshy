@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, expect, it, test } from 'vitest';
 import { ModelLibraryUseCase } from '@/features/models/data/model-library.usecase';
+import { ModelSourceRegistry } from '@/features/models/data/model-source.registry';
+import { SketchfabSource } from '@/features/models/data/sources/sketchfab.source';
 import { fail } from '@/features/models/domain/model-library.errors';
 import type { SearchPage } from '@/features/models/domain/model-library.model';
 import { FakeSketchfabGateway } from '@test/features/models/domain/sketchfab.gateway.fake';
@@ -182,7 +184,8 @@ test('auto: a scan is skipped for a clean big model of the same name', async () 
 describe('ModelLibraryUseCase on a fake Sketchfab', () => {
   const setup = () => {
     const sketchfab = new FakeSketchfabGateway();
-    return { sketchfab, library: new ModelLibraryUseCase(sketchfab) };
+    const registry = new ModelSourceRegistry([new SketchfabSource(sketchfab)]);
+    return { sketchfab, library: new ModelLibraryUseCase(sketchfab, registry) };
   };
   // the hits as Sketchfab's own reply shapes them, so they rank like real ones
   const asxPage = (n = 8): SearchPage => ({
@@ -193,9 +196,9 @@ describe('ModelLibraryUseCase on a fake Sketchfab', () => {
 
   it('says whether a token is configured, never the token', () => {
     const { sketchfab, library } = setup();
-    expect(library.status()).toEqual({ tokenConfigured: true });
+    expect(library.status()).toEqual({ tokenConfigured: true, sources: [{ id: 'sketchfab', ready: true }] });
     sketchfab.token = undefined;
-    expect(library.status()).toEqual({ tokenConfigured: false });
+    expect(library.status()).toEqual({ tokenConfigured: false, sources: [{ id: 'sketchfab', ready: false }] });
   });
 
   it('lets 60 searches through a minute and refuses the next without calling Sketchfab', async () => {
@@ -208,17 +211,15 @@ describe('ModelLibraryUseCase on a fake Sketchfab', () => {
     expect(sketchfab.callsTo('search')).toHaveLength(60);
   });
 
-  it('lets 6 downloads through a minute and passes the uid, or the empty text for a body that has none', async () => {
+  it('lets 6 downloads through a minute and passes the uid; a body that asks for nothing is refused without counting', async () => {
     const { sketchfab, library } = setup();
     await library.download({ uid: uid(1) });
-    await library.download(null);
-    await library.download({ uid: 5 });
-    await library.download([uid(1)]);
-    await library.download('x');
-    await library.download({ uid: uid(2) });
+    for (const body of [null, { uid: 5 }, [uid(1)], 'x', { uid: '../etc' }])
+      expect(await library.download(body)).toMatchObject({ status: 400, error: { code: 'bad_request' } });
+    for (let i = 2; i <= 6; i++) await library.download({ uid: uid(i) });
 
-    expect(sketchfab.callsTo('download').map((c) => c.args[0])).toEqual([uid(1), '', '', '', '', uid(2)]);
-    expect(await library.download({ uid: uid(3) })).toMatchObject({ error: { code: 'rate_limited' } });
+    expect(sketchfab.callsTo('download').map((c) => c.args[0])).toEqual([1, 2, 3, 4, 5, 6].map(uid));
+    expect(await library.download({ uid: uid(7) })).toMatchObject({ error: { code: 'rate_limited' } });
     expect(sketchfab.callsTo('download')).toHaveLength(6);
   });
 

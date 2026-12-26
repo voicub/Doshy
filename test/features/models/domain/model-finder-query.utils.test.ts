@@ -7,8 +7,9 @@ import {
   isSearchable,
   mergeHits,
   toFinderQuery,
+  TRIANGLE_OPTIONS,
 } from '@/features/models/domain/model-finder-query.utils';
-import { makeHit } from '@test/features/models/domain/finder-hit.fixture';
+import { makeModelHit } from '@test/features/models/domain/finder-hit.fixture';
 
 describe('isSearchable', () => {
   it('needs a chip or two letters, like the server', () => {
@@ -23,6 +24,7 @@ describe('isSearchable', () => {
 describe('toFinderQuery', () => {
   it('trims the words and leaves out the chip and cursor when unset', () => {
     expect(toFinderQuery({ ...DEFAULT_FINDER_FILTERS, q: '  oak  ' })).toEqual({
+      source: 'all',
       q: 'oak',
       license: 'all',
       maxTriangles: 30_000,
@@ -32,10 +34,18 @@ describe('toFinderQuery', () => {
 
   it('carries the chip, the options and the cursor', () => {
     const q = toFinderQuery(
-      { q: 'x', filter: 'beds', license: 'cc0', maxTriangles: 5000, pbr: true },
+      {
+        source: 'polyhaven',
+        q: 'x',
+        filter: 'beds',
+        license: 'cc0',
+        maxTriangles: 5000,
+        pbr: true,
+      },
       'next-1',
     );
     expect(q).toEqual({
+      source: 'polyhaven',
       q: 'x',
       filter: 'beds',
       license: 'cc0',
@@ -50,6 +60,7 @@ describe('finderSearchParams', () => {
   it('always asks the home scope with the licence and the triangle limit', () => {
     const p = finderSearchParams(toFinderQuery({ ...DEFAULT_FINDER_FILTERS, filter: 'lamps' }));
     expect(p.get('scope')).toBe('home');
+    expect(p.get('source')).toBe('all');
     expect(p.get('filter')).toBe('lamps');
     expect(p.get('lic')).toBe('all');
     expect(p.get('maxTris')).toBe('30000');
@@ -69,19 +80,42 @@ describe('finderSearchParams', () => {
 
   it('round trips through the server parser', () => {
     const query = toFinderQuery(
-      { q: 'oak', filter: 'tables', license: 'cc0-by', maxTriangles: 10_000, pbr: true },
+      {
+        source: 'polypizza',
+        q: 'oak',
+        filter: 'tables',
+        license: 'cc0-by',
+        maxTriangles: 10_000,
+        pbr: true,
+      },
       'c3',
     );
     expect(parseFinderQuery(finderSearchParams(query))).toEqual(query);
   });
 });
 
+describe('TRIANGLE_OPTIONS', () => {
+  it('offers up to 200k triangles, which the server accepts', () => {
+    expect(TRIANGLE_OPTIONS.at(-1)).toEqual({ value: 200_000, label: 'Up to 200k triangles' });
+    const p = finderSearchParams(
+      toFinderQuery({ ...DEFAULT_FINDER_FILTERS, filter: 'sofas', maxTriangles: 200_000 }),
+    );
+    expect(parseFinderQuery(p)).toMatchObject({ maxTriangles: 200_000 });
+  });
+});
+
 describe('mergeHits', () => {
   it('appends a page and lists a model that moved between pages once', () => {
-    const a = makeHit({ uid: '1'.repeat(32) });
-    const b = makeHit({ uid: '2'.repeat(32) });
-    const c = makeHit({ uid: '3'.repeat(32) });
+    const a = makeModelHit({ uid: '1'.repeat(32) });
+    const b = makeModelHit({ uid: '2'.repeat(32) });
+    const c = makeModelHit({ uid: '3'.repeat(32) });
     expect(mergeHits([a, b], [b, c]).map((h) => h.uid)).toEqual([a.uid, b.uid, c.uid]);
+  });
+
+  it('keys a model by library and id, so the same id in two libraries is two models', () => {
+    const a = makeModelHit({ uid: 'chair', source: 'polyhaven' });
+    const b = makeModelHit({ uid: 'chair', source: 'polypizza' });
+    expect(mergeHits([a], [b, a])).toEqual([a, b]);
   });
 });
 

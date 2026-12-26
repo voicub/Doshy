@@ -41,7 +41,7 @@ Every file lives in `src/features/<feature>/{domain,data,application,presentatio
 
 - `data/`, `.env*`, `housey-plan.json` and `ref-img/` are the maintainer's local files and are git-ignored: never edit, commit or delete them.
 - Saved plans keep loading: do not edit `src/features/catalog/domain/catalog-bounds-golden.json`, `STARTER_VERSION` semantics (`src/features/plans/domain/starter-plan.utils.ts`), existing catalog kind ids or `Def` sizes (golden test: `test/features/catalog/domain/catalog-bounds.utils.test.ts`).
-- Graphics detail comes from the quality tiers (`knobs()` in `src/core/lib/quality.store.ts`); HUD colours come from theme tokens (`src/app/theme-tokens.css`, [docs/themes.md](docs/themes.md)); secrets (`HA_TOKEN`, `SKETCHFAB_TOKEN`) stay on the server.
+- Graphics detail comes from the quality tiers (`knobs()` in `src/core/lib/quality.store.ts`); HUD colours come from theme tokens (`src/app/theme-tokens.css`, [docs/themes.md](docs/themes.md)); secrets (`HA_TOKEN`, `SKETCHFAB_TOKEN`, `POLY_PIZZA_KEY`) stay on the server.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

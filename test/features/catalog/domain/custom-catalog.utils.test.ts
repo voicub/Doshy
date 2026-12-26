@@ -322,6 +322,143 @@ test('a plan file with a credits note loads like one without', () => {
   assert.deepEqual(parseBundle({ pieces: [p], models: [] }), { pieces: [p], models: [] });
 });
 
+/** The stored fields of a source after cleaning (fails when the source was dropped). */
+const fields = (raw: unknown): Record<string, unknown> => {
+  const s = modelPiece(raw)?.source;
+  assert.ok(s, 'the source was dropped');
+  return { ...s };
+};
+const SMITH = '3d_package:12345678-1234-1234-1234-123456789abc';
+const NASA = '3D Models/Apollo/Lunar Module.glb';
+const valid = {
+  polypizza: {
+    type: 'polypizza',
+    id: 'aB3dE5gH7j',
+    name: 'Chair',
+    authors: 'Kenney',
+    authorUrl: 'https://poly.pizza/u/Kenney',
+    license: 'by',
+    licenseLabel: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    url: 'https://poly.pizza/m/aB3dE5gH7j',
+  },
+  smithsonian: {
+    type: 'smithsonian',
+    id: SMITH,
+    name: 'Vase',
+    license: 'cc0',
+    licenseUrl: 'https://www.si.edu/openaccess',
+    url: 'https://3d.si.edu/object/3d/vase',
+  },
+  nasa: {
+    type: 'nasa',
+    id: NASA,
+    name: 'Lander',
+    license: 'pd',
+    url: 'https://github.com/nasa/NASA-3D-Resources',
+  },
+  khronos: { type: 'khronos', id: 'SheenChair', name: 'Sheen chair', license: 'cc0' },
+  url: {
+    type: 'url',
+    id: 'https://example.com/a/lamp.glb',
+    name: 'Lamp',
+    authors: 'Sam',
+    authorUrl: 'https://example.com/sam',
+    license: 'other',
+    licenseLabel: 'Studio licence',
+    licenseUrl: 'https://example.com/licence',
+    url: 'https://example.com/lamp',
+  },
+} as const;
+
+test('each new source type round trips with its credit fields', () => {
+  for (const s of Object.values(valid)) {
+    const first = modelPiece(s)!.source;
+    assert.deepEqual(first, s, s.type);
+    assert.deepEqual(cleanPiece(JSON.parse(JSON.stringify(modelPiece(s))))!.source, s);
+  }
+});
+
+test('a new source with a bad id, licence or type is dropped, the piece stays', () => {
+  const bad = [
+    { ...valid.polypizza, id: 'short' },
+    { ...valid.polypizza, id: 'x'.repeat(17) },
+    { ...valid.polypizza, id: 'a/b/c/d/e/f' },
+    { ...valid.smithsonian, id: '3d_package:nope' },
+    { ...valid.nasa, id: '3D Models/../secret.glb' },
+    { ...valid.nasa, id: 'Other/x.glb' },
+    { ...valid.nasa, id: '3D Models/x.obj' },
+    { ...valid.nasa, id: '3D Models/a\nb.glb' },
+    { ...valid.khronos, id: 'has space' },
+    { ...valid.url, id: 'http://example.com/a.glb' },
+    { ...valid.url, id: 'https://user:pw@example.com/a.glb' },
+    { ...valid.url, id: `https://example.com/${'a'.repeat(500)}` },
+    { ...valid.url, id: 'javascript:alert(1)' },
+    { ...valid.khronos, license: 'nc' },
+    { ...valid.khronos, license: undefined },
+  ];
+  for (const b of bad) {
+    const p = modelPiece(b);
+    assert.ok(p);
+    assert.equal(p.source, undefined, JSON.stringify(b).slice(0, 80));
+  }
+});
+
+test('links in a source are https and on the right host, else only that link is dropped', () => {
+  const without = (s: typeof valid.polypizza, over: Record<string, unknown>) =>
+    fields({ ...s, ...over });
+  for (const authorUrl of [
+    'http://poly.pizza/u/x',
+    'https://evil.com/u/x',
+    'https://poly.pizza.evil.com/u/x',
+    'https://user:pw@poly.pizza/u/x',
+    'javascript:alert(1)',
+  ])
+    assert.equal('authorUrl' in without(valid.polypizza, { authorUrl }), false, authorUrl);
+  assert.equal('url' in without(valid.polypizza, { url: 'https://evil.com/m/x' }), false);
+  assert.equal('url' in without(valid.polypizza, { url: 'javascript:alert(1)' }), false);
+  assert.equal(
+    'licenseUrl' in without(valid.polypizza, { licenseUrl: 'https://evil.com/by' }),
+    false,
+  );
+  assert.equal(without(valid.polypizza, { licenseUrl: 'https://evil.com/by' }).name, 'Chair');
+  // an "other" licence or a link may point anywhere on https, never elsewhere
+  const link = { ...valid.url, licenseUrl: 'http://example.com/licence' };
+  assert.equal('licenseUrl' in fields(link), false);
+  assert.equal(
+    fields({ ...valid.khronos, license: 'other', licenseUrl: 'https://any.example/t' }).licenseUrl,
+    'https://any.example/t',
+  );
+});
+
+test('source text is cleaned and bounded, unknown fields are dropped', () => {
+  const f = fields({
+    ...valid.polypizza,
+    name: `<b>Chair</b>\n${'x'.repeat(300)}`,
+    authors: '<script>x</script>'.repeat(20),
+    licenseLabel: `CC BY ${'9'.repeat(200)}`,
+    extra: 'nope',
+    nested: { a: 1 },
+  });
+  assert.ok(String(f.name).length <= 120);
+  assert.ok(String(f.authors).length <= 120);
+  assert.ok(String(f.licenseLabel).length <= 60);
+  assert.doesNotMatch(`${f.name} ${f.authors}`, /[<>\n]/);
+  assert.equal('extra' in f, false);
+  assert.equal('nested' in f, false);
+});
+
+test('pieces without a source, and old Sketchfab and Poly Haven sources, load unchanged', () => {
+  assert.equal(modelPiece(undefined)!.source, undefined);
+  const sf = { type: 'sketchfab', id: UID, name: 'Cosy sofa', authors: 'Jane', license: 'by' };
+  assert.deepEqual(modelPiece(sf)!.source, sf);
+  const ph = { type: 'polyhaven', id: 'ArmChair_01', name: 'Arm Chair', authors: 'Jane' };
+  assert.deepEqual(modelPiece(ph)!.source, ph);
+  // a Sketchfab source never takes the new licences or the new fields
+  assert.equal(modelPiece({ ...sf, license: 'pd' })!.source, undefined);
+  assert.equal('licenseLabel' in fields({ ...sf, licenseLabel: 'x' }), false);
+});
+
 test('a model piece keeps its cloth spec, repaired; a built piece never has one', () => {
   const raw = {
     kind: 'my_drape_abcd',

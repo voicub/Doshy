@@ -41,6 +41,7 @@ schema:
   ha_url: url?
   ha_token: password?
   sketchfab_token: password?
+  poly_pizza_key: password?
   automation: bool
   site_tile_url: str?
   site_tile_max_zoom: int(1,22)?

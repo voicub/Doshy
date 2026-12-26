@@ -2,7 +2,7 @@ import { cleanName, cleanPiece } from '@/features/catalog/domain/custom-catalog.
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import { planSwap, swapProblem } from '@/features/catalog/domain/swap-piece-model.utils';
 import { lightRoleOf } from '@/features/catalog/domain/light-model-role.utils';
-import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
+import { pieceSourceOf } from '@/features/catalog/domain/piece-credits.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import {
   keepProblem,
@@ -46,8 +46,8 @@ export async function swapToModel(itemId: string, picked: PickedModel): Promise<
     def,
     native: tpl.size,
     model: { id, ext: 'glb', bytes: picked.glb.byteLength },
-    name: cleanName(picked.attribution.name, 'Sketchfab model'),
-    source: sketchfabSourceOf(picked.attribution),
+    name: cleanName(picked.attribution.name, 'Model'),
+    source: pieceSourceOf(picked.attribution),
     glow: lightRoleOf(def, item.kind)
       ? defaultGlowKeys(listGlowCandidates(tpl.root)) // a lamp: the shade and bulb materials glow from the start
       : undefined,

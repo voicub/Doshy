@@ -4,15 +4,22 @@ import EmptyState from '@/core/components/ui/empty-state';
 import ErrorState from '@/core/components/ui/error-state';
 import Skeleton from '@/core/components/ui/skeleton';
 import { useModelFinder } from '@/features/models/application/use-model-finder';
-import { SKETCHFAB_CREDIT } from '@/features/models/domain/model-credits.utils';
 import type { HomeFilterId, PickedModel } from '@/features/models/domain/model-finder.model';
 import type { ModelFinderError } from '@/features/models/domain/model-finder.errors';
 import ModelFinderCard from './model-finder-card';
 import ModelFinderFilters from './model-finder-filters';
-import ModelFinderToken from './model-finder-token';
+import {
+  cardBlock,
+  creditsInView,
+  keyHelpSources,
+  sourceNotes,
+} from '@/features/models/domain/model-finder-source.utils';
+import { hitKey } from '@/features/models/domain/model-finder-query.utils';
+import ModelFinderKeyHelp from './model-finder-key-help';
 import './model-finder.css';
 
-const NO_TOKEN = 'Needs a Sketchfab token (see the steps above)';
+/** The key panel already says what to do, so a refusal for a missing key or token gets no second error box. */
+const isKeyCode = (code: string) => code === 'needs_token' || code === 'needs_key';
 const BUSY = 'Another model is being prepared';
 
 function Problem({
@@ -83,8 +90,9 @@ type Props = {
 };
 
 /**
- * Find a furniture or architecture model on Sketchfab (only ones that may be reused: CC0, CC BY, CC BY-SA), download it with the owner's own token,
- * optimise it at the chosen detail and hand it over with its credit. Search and downloads go through this app's own server.
+ * Find a furniture or architecture model in the free libraries (Sketchfab, Poly Haven, Poly Pizza, Smithsonian, Khronos samples, NASA, or a link; only ones
+ * that may be reused), download it, optimise it at the chosen detail and hand it over with its credit. Search and downloads go through this app's own server,
+ * which holds the keys.
  */
 export default function ModelFinder({
   initialFilter,
@@ -94,66 +102,90 @@ export default function ModelFinder({
   onClose,
 }: Props) {
   const finder = useModelFinder({ initialFilter, initialQuery, onPicked });
-  const { hits, searching, searched, searchable, error, importError, canDownload, importing } =
-    finder;
-  const needsToken = !canDownload || importError?.code === 'needs_token';
-  const blocked = importing ? BUSY : canDownload ? null : NO_TOKEN;
+  const { hits, searching, searched, searchable, error, importError, importing, status } = finder;
+  const helpFor = [...keyHelpSources(finder.filters.source, hits, status)];
+  if (finder.importKeyFor && !helpFor.includes(finder.importKeyFor))
+    helpFor.push(finder.importKeyFor);
+  const notes = sourceNotes(finder.reports, status);
+  const credits = creditsInView(finder.filters.source, hits);
+  const keyError = !!importError && isKeyCode(importError.code);
   return (
     <PieceDialog title={title} onClose={onClose}>
-      <div className="pd-scroll">
+      <div className="pd-scroll mf-body">
         <ModelFinderFilters finder={finder} />
         {importing && <Working progress={finder.progress} onCancel={finder.cancel} />}
-        {needsToken && <ModelFinderToken checking={searching} onCheck={finder.retry} />}
-        {importError && importError.code !== 'needs_token' && (
-          <Problem title="Could not use that model" err={importError} />
+        {helpFor.map((id) => (
+          <ModelFinderKeyHelp
+            key={id}
+            source={id}
+            checking={searching}
+            onCheck={finder.checkAgain}
+            open={finder.filters.source !== 'all' || id === finder.importKeyFor}
+          />
+        ))}
+        {importError && !keyError && <Problem title="Could not use that model" err={importError} />}
+        {error && !isKeyCode(error.code) && (
+          <Problem title="Could not search for models" err={error} onRetry={finder.retry} />
         )}
-        {error && <Problem title="Could not search Sketchfab" err={error} onRetry={finder.retry} />}
-        <div className="mf-results" aria-busy={searching}>
-          {hits.map((h) => (
-            <ModelFinderCard
-              key={h.uid}
-              hit={h}
-              detail={finder.detail}
-              blocked={blocked}
-              onUse={(x) => void finder.use(x)}
-            />
-          ))}
-          {searching && (
-            <Skeleton
-              label="Searching for models"
-              lines={hits.length ? 1 : 3}
-              className="mf-wide"
-            />
-          )}
-          {!searchable && !searching && (
-            <EmptyState
-              className="mf-wide"
-              title="What are you looking for?"
-              text="Pick a kind of model above, or type at least two letters."
-            />
-          )}
-          {searchable && !searching && searched && hits.length === 0 && !error && (
-            <EmptyState
-              className="mf-wide"
-              title="No reusable models found"
-              text="Try a shorter search, another size, or Any free licence."
-            />
-          )}
-          {!searching && searchable && finder.next && (
-            <button type="button" className="btn mf-wide" onClick={finder.showMore}>
-              Show more
-            </button>
-          )}
-        </div>
+        {!finder.linkMode && (
+          <div className="mf-results" aria-busy={searching}>
+            {notes.length > 0 && (
+              <ul className="mf-notes mf-wide" aria-label="Notes about the libraries">
+                {notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            )}
+            {hits.map((h) => (
+              <ModelFinderCard
+                key={hitKey(h)}
+                hit={h}
+                detail={finder.detail}
+                blocked={importing ? BUSY : cardBlock(h, status)}
+                onUse={(x) => void finder.use(x)}
+              />
+            ))}
+            {searching && (
+              <Skeleton
+                label="Searching for models"
+                lines={hits.length ? 1 : 3}
+                className="mf-wide"
+              />
+            )}
+            {!searchable && !searching && (
+              <EmptyState
+                className="mf-wide"
+                title="What are you looking for?"
+                text="Pick a kind of model above, or type at least two letters."
+              />
+            )}
+            {searchable && !searching && searched && hits.length === 0 && !error && (
+              <EmptyState
+                className="mf-wide"
+                title="No reusable models found"
+                text="Try a shorter search, another library, another size, or Any free licence."
+              />
+            )}
+            {!searching && searchable && finder.next && (
+              <button type="button" className="btn mf-wide" onClick={finder.showMore}>
+                Show more
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <footer className="pb-foot mf-foot">
         <span className="field-note">
-          {SKETCHFAB_CREDIT}:{' '}
-          <a href="https://sketchfab.com" target="_blank" rel="noopener noreferrer">
-            sketchfab.com
-          </a>
-          . Each model keeps its author and licence; they are saved with it and listed under
-          Credits.
+          {credits.map((c) => (
+            <span key={c.id}>
+              {c.text}:{' '}
+              <a href={c.url} target="_blank" rel="noopener noreferrer">
+                {c.linkText}
+              </a>
+              .{' '}
+            </span>
+          ))}
+          Each model keeps its author and licence; they are saved with it and listed under Credits.
         </span>
         <button type="button" className="btn" onClick={onClose}>
           Close

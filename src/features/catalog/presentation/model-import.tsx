@@ -2,7 +2,11 @@
 import { keepProblem } from '@/features/catalog/application/model-problem.utils';
 import { LockSimpleIcon, LockSimpleOpenIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { creditLine, PH_CREDIT, type PhItem } from '@/features/polyhaven/domain/polyhaven.utils';
+import {
+  creditLine as phCreditLine,
+  PH_CREDIT,
+  type PhItem,
+} from '@/features/polyhaven/domain/polyhaven.utils';
 import {
   isHeavy,
   modelDetail,
@@ -28,12 +32,9 @@ import ModelImportCloth from './model-import-cloth';
 import SplitPartsOffer from './split-parts-offer';
 import ModelImportLight from './model-import-light';
 import { useLightForm } from '@/features/catalog/application/use-light-form';
-import { sketchfabSourceOf } from '@/features/catalog/domain/piece-credits.utils';
-import {
-  creditLine as sketchfabLine,
-  creditOf as sketchfabCreditOf,
-  SKETCHFAB_CREDIT,
-} from '@/features/models/domain/model-credits.utils';
+import { pieceSourceOf } from '@/features/catalog/domain/piece-credits.utils';
+import { creditLine, creditOf } from '@/features/models/domain/model-credits.utils';
+import { sourceInfo } from '@/features/models/domain/model-source-info.utils';
 import type { ModelStats, PickedModel } from '@/features/models/domain/model-finder.model';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { getInjection } from '@/core/di/container';
@@ -157,35 +158,42 @@ function ModelForm({ m, lock, onLock }: FormProps) {
   );
 }
 
-/** What the import form was opened with: a model downloaded from Poly Haven, or one the Sketchfab finder picked (already optimised; `stats` says what that did). */
+/** What the import form was opened with: a model downloaded from Poly Haven, or one the finder picked from any other library (already optimised; `stats` says what that did). */
 export type ImportSource =
   | { kind: 'polyhaven'; item: PhItem; file: File }
   | {
-      kind: 'sketchfab';
+      kind: 'picked';
       file: File;
       name: string;
       source: PieceSource;
+      /** The library's own credit sentence (nothing for a link). */
+      libraryCredit: string;
       credit: string;
       stats?: { before: ModelStats; after: ModelStats };
     };
 
 /** The import form's input for a model the finder picked: the file is named after the model's uid, the credit sentence is rebuilt from its attribution. */
-export const sketchfabImport = (m: PickedModel): ImportSource => ({
-  kind: 'sketchfab',
-  file: new File([m.glb], `${m.attribution.uid}.glb`, { type: 'model/gltf-binary' }),
-  name: cleanName(m.attribution.name, 'Sketchfab model'),
-  source: sketchfabSourceOf(m.attribution),
-  credit: sketchfabLine(sketchfabCreditOf(m.attribution)),
+export const pickedImport = (m: PickedModel): ImportSource => ({
+  kind: 'picked',
+  file: new File(
+    [m.glb],
+    `${m.attribution.source}-${m.attribution.uid.slice(-40).replace(/[^A-Za-z0-9_-]/g, '')}.glb`,
+    {
+      type: 'model/gltf-binary',
+    },
+  ),
+  name: cleanName(m.attribution.name, 'Model'),
+  source: pieceSourceOf(m.attribution),
+  libraryCredit: sourceInfo(m.attribution.source).credit?.text ?? '',
+  credit: m.attribution.source === 'url' ? m.attribution.line : creditLine(creditOf(m.attribution)),
   stats: { before: m.before, after: m.after },
 });
 
-/** The credit that stays with a Sketchfab model, what Sketchfab's terms ask the app to say, and what the optimiser did to it. */
-function SketchfabNote({ s }: { s: Extract<ImportSource, { kind: 'sketchfab' }> }) {
+/** The credit that stays with a picked model, the picked library's own credit sentence (only that library's), and what the optimiser did to it. */
+function PickedNote({ s }: { s: Extract<ImportSource, { kind: 'picked' }> }) {
   return (
     <>
-      <p className="field-note">
-        {s.credit} {SKETCHFAB_CREDIT}.
-      </p>
+      <p className="field-note">{s.libraryCredit ? `${s.credit} ${s.libraryCredit}.` : s.credit}</p>
       {s.stats && <p className="field-note">{optimiseSummary(s.stats.before, s.stats.after)}</p>}
     </>
   );
@@ -214,7 +222,7 @@ export default function ModelImport({
   const [cloth, setCloth] = useState<ClothSpec | null>(piece?.cloth ?? null);
   const lf = useLightForm(piece, src?.tpl ?? null, makeLight);
   const { read, setName } = m;
-  // a model from Poly Haven or Sketchfab goes through the same reading as a picked file; only the name is the source's own
+  // a model from Poly Haven or the finder goes through the same reading as a picked file; only the name is the source's own
   useEffect(() => {
     if (!source) return;
     const own = source.kind === 'polyhaven' ? phPieceName(source.item) : source.name;
@@ -288,7 +296,7 @@ export default function ModelImport({
           : source?.kind === 'polyhaven'
             ? 'Import from Poly Haven'
             : source
-              ? 'Import from Sketchfab'
+              ? `Import from ${sourceInfo(source.source.type).label}`
               : 'Import a 3D model'
       }
       onClose={() => onClose()}
@@ -350,11 +358,11 @@ export default function ModelImport({
         )}
         {source?.kind === 'polyhaven' && src && (
           <p className="field-note">
-            {creditLine(source.item)}. {PH_CREDIT}.
+            {phCreditLine(source.item)}. {PH_CREDIT}.
             {isHeavy(source.item) && ` ${modelDetail(source.item)?.text ?? ''}`}
           </p>
         )}
-        {source?.kind === 'sketchfab' && src && <SketchfabNote s={source} />}
+        {source?.kind === 'picked' && src && <PickedNote s={source} />}
       </div>
       <footer className="pb-foot">
         <span className="field-note">{src ? `File ${fileSize(src.bytes)}` : ''}</span>

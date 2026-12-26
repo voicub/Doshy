@@ -2,7 +2,26 @@ import { inject, injectable } from 'inversify';
 import { isRecord } from '@/core/utils/guards.utils';
 import { tokenBucket } from '@/core/utils/token-bucket.utils';
 import { CARS } from '@/features/catalog/domain/catalog-cars.utils';
+import type { FinderQuery } from '@/features/models/domain/model-finder.model';
+import { parseDownloadBody } from '@/features/models/domain/model-download-body.utils';
 import { fail, needsToken } from '@/features/models/domain/model-library.errors';
+import { resolveModelPage } from '@/features/models/domain/model-link.utils';
+import type { ILinkSource, IModelSource } from '@/features/models/domain/model.source.interface';
+import type { IModelSourceRegistry } from '@/features/models/domain/model-source.registry.interface';
+import { isModelSourceId } from '@/features/models/domain/model-source-info.utils';
+import { packCursors, unpackCursors } from '@/features/models/domain/model-source-cursor.utils';
+import {
+  askSource,
+  mergeAnswers,
+  sourceQueryOf,
+  type SourceAnswer,
+} from '@/features/models/domain/model-source-find.utils';
+import type {
+  LinkCredit,
+  ModelSearchPage,
+  ModelSourceId,
+  SourceStatus,
+} from '@/features/models/domain/model-source.model';
 import type {
   AutoMeta,
   AutoOk,
@@ -31,12 +50,20 @@ import type { ISketchfabGateway } from '@/features/models/domain/sketchfab.gatew
 // Sketchfab asks politely: how many calls of each kind one server lets through per minute.
 const SEARCHES_PER_MINUTE = 60;
 const DOWNLOADS_PER_MINUTE = 6;
+const LINKS_PER_MINUTE = 6;
+const THUMBS_PER_MINUTE = 600;
 const AUTO_PER_MINUTE = 12;
+const DOWNLOAD_TIMEOUT_MS = 90_000;
+const THUMB_TIMEOUT_MS = 10_000;
+const MIN_THUMB_URL = 12;
+const MAX_THUMB_URL = 2000;
 const AUTO_TRIES = 3;
 const ENOUGH_GOOD_HITS = 6;
 const MAX_SKIP = 20;
 /** The `x-housey-model` header must stay small: past this many base64 characters the thumbnails go first. */
 const MAX_META_HEADER = 6000;
+
+const isLinkSource = (s: IModelSource): s is ILinkSource => 'downloadLink' in s;
 
 /** A model that cannot be used is replaced by the next best one; anything else ends the attempt. */
 const RETRY = new Set<ErrorCode>(['invalid_model', 'not_allowed', 'too_big', 'upstream']);
@@ -46,14 +73,73 @@ const noMatch = () => fail('no_match', 'No good match found for this car. Try th
 export class ModelLibraryUseCase implements IModelLibraryUseCase {
   private readonly takeSearch = tokenBucket(SEARCHES_PER_MINUTE);
   private readonly takeDownload = tokenBucket(DOWNLOADS_PER_MINUTE);
+  private readonly takeLink = tokenBucket(LINKS_PER_MINUTE);
+  private readonly takeThumb = tokenBucket(THUMBS_PER_MINUTE);
   private readonly takeAuto = tokenBucket(AUTO_PER_MINUTE);
 
   constructor(
     @inject(MODELS_TYPES.SketchfabGateway) private readonly sketchfab: ISketchfabGateway,
+    @inject(MODELS_TYPES.SourceRegistry) private readonly registry: IModelSourceRegistry,
   ) {}
 
-  status(): { tokenConfigured: boolean } {
-    return { tokenConfigured: this.sketchfab.hasToken() };
+  status(): { tokenConfigured: boolean; sources: SourceStatus[] } {
+    return {
+      tokenConfigured: this.registry.get('sketchfab')?.isReady() ?? false,
+      sources: this.registry.all().map((s) => ({ id: s.id, ready: s.isReady() })),
+    };
+  }
+
+  async find(query: FinderQuery): Promise<ModelSearchPage | Failure> {
+    if (!this.takeSearch()) return fail('rate_limited', 'Too many searches. Try again in a minute.');
+    const sources = this.registry.searchable(query.source);
+    if (query.source !== 'all') {
+      const [source] = sources;
+      return source ? this.findOne(source, query) : fail('bad_request', 'That library is not available.');
+    }
+    return this.findAll(sources, query);
+  }
+
+  /** One library: its own page link passes through and its failure is the reply. */
+  private async findOne(source: IModelSource, query: FinderQuery): Promise<ModelSearchPage | Failure> {
+    const result = await askSource(source, sourceQueryOf(query, query.cursor));
+    if ('error' in result) return result;
+    const { hits, reports } = mergeAnswers([{ source, result }], query);
+    return { hits, next: result.next, canDownload: source.isReady(), sources: reports };
+  }
+
+  /** Every library at once: a slow or failing one is reported next to the others' hits, never instead of them. */
+  private async findAll(sources: IModelSource[], query: FinderQuery): Promise<ModelSearchPage | Failure> {
+    const cursors = query.cursor ? unpackCursors(query.cursor) : undefined;
+    if (cursors === null) return fail('bad_request', 'That page link is no longer valid. Search again.');
+    const asked = cursors ? sources.filter((s) => s.id in cursors) : sources;
+    if (!asked.length) return fail('bad_request', 'That page link is no longer valid. Search again.');
+    const answers: SourceAnswer[] = await Promise.all(
+      asked.map(async (source) => ({
+        source,
+        result: await askSource(source, sourceQueryOf(query, cursors?.[source.id])),
+      })),
+    );
+    const failures = answers.flatMap((a) => ('error' in a.result ? [a.result] : []));
+    if (failures.length === answers.length) {
+      return failures.every((f) => f.error.code === 'needs_key')
+        ? failures[0]
+        : fail('upstream', 'None of the libraries answered. Try again in a minute.');
+    }
+    const { hits, reports, cursors: next } = mergeAnswers(answers, query);
+    return {
+      hits,
+      next: packCursors(next) || null,
+      canDownload: asked.some((s) => s.isReady()),
+      sources: reports,
+    };
+  }
+
+  async thumb(source: string, url: string): Promise<{ bytes: Uint8Array; mime: string } | Failure> {
+    const found = isModelSourceId(source) ? this.registry.get(source) : undefined;
+    if (!found?.thumb || url.length < MIN_THUMB_URL || url.length > MAX_THUMB_URL)
+      return fail('bad_request', 'There is no preview picture for that.');
+    if (!this.takeThumb()) return fail('rate_limited', 'Too many pictures. Try again in a minute.');
+    return found.thumb(url, AbortSignal.timeout(THUMB_TIMEOUT_MS));
   }
 
   async search(query: SearchParams): Promise<SearchPage | Failure> {
@@ -62,9 +148,29 @@ export class ModelLibraryUseCase implements IModelLibraryUseCase {
   }
 
   async download(body: unknown): Promise<ImportOk | Failure> {
+    const req = parseDownloadBody(body);
+    if ('error' in req) return fail('bad_request', req.error);
+    if (req.kind === 'library') return this.downloadFrom(req.source, req.uid);
+    // a page of Poly Haven, Poly Pizza or the Smithsonian is that library's own model: its own credit, nothing typed by the owner
+    const page = resolveModelPage(req.url);
+    return page ? this.downloadFrom(page.source, page.uid) : this.downloadLink(req.url, req.credit);
+  }
+
+  private async downloadFrom(id: Exclude<ModelSourceId, 'url'>, uid: string): Promise<ImportOk | Failure> {
     if (!this.takeDownload()) return fail('rate_limited', 'Too many downloads. Try again in a minute.');
-    const uid = isRecord(body) ? body.uid : undefined;
-    return this.sketchfab.download(typeof uid === 'string' ? uid : '');
+    if (id === 'sketchfab') return this.sketchfab.download(uid);
+    const source = this.registry.get(id);
+    if (!source) return fail('bad_request', 'That library is not available.');
+    return source.download(uid, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS));
+  }
+
+  private async downloadLink(url: string, credit: LinkCredit | string): Promise<ImportOk | Failure> {
+    const source = this.registry.get('url');
+    if (!source || !isLinkSource(source) || !source.isReady())
+      return fail('not_allowed', 'Importing from a link is switched off on this server.');
+    if (typeof credit === 'string') return fail('bad_request', credit);
+    if (!this.takeLink()) return fail('rate_limited', 'Too many links. Try again in a minute.');
+    return source.downloadLink(url, credit, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS));
   }
 
   async auto(body: unknown): Promise<AutoOk | Failure> {

@@ -1,10 +1,12 @@
 import type { Tier } from '@/core/lib/quality.store';
+import type { ImportReport, LicenseSlug, ModelAttribution } from './model-library.model';
 import type {
-  ImportReport,
-  LicenseSlug,
-  ModelAttribution,
-  SearchPage,
-} from './model-library.model';
+  DownloadRequest,
+  ModelSearchPage,
+  ModelSourceId,
+  SourceChoice,
+  SourceStatus,
+} from './model-source.model';
 
 /**
  * Shared types of the furniture and architecture model finder (search by quick filter, import, budgets). Pure data: the pieces that
@@ -30,6 +32,8 @@ export type LicenseChoice = 'all' | 'cc0' | 'cc0-by';
 
 /** What one finder search asks the server (`GET /api/models/search?scope=home&...`). */
 export type FinderQuery = {
+  /** Which library: one chip, or `all` (the finder dialog starts on `all`; a request without `source` is Sketchfab, as before the finder had chips). */
+  source: SourceChoice;
   q: string;
   filter?: HomeFilterId;
   license: LicenseChoice;
@@ -49,8 +53,10 @@ export type FinderDownload = {
 
 /** The browser's view of the model library routes for the finder (the cars have their own: `ICarImportClient`). */
 export interface IModelFinderClient {
-  search(query: FinderQuery, signal?: AbortSignal): Promise<SearchPage>;
-  download(uid: string, signal?: AbortSignal): Promise<FinderDownload>;
+  search(query: FinderQuery, signal?: AbortSignal): Promise<ModelSearchPage>;
+  download(request: DownloadRequest, signal?: AbortSignal): Promise<FinderDownload>;
+  /** Which libraries this server can use right now (keys set or not; never the keys). */
+  status(signal?: AbortSignal): Promise<SourceStatus[]>;
 }
 
 /** What a stored .glb costs the renderer, read from its own header (no three.js, see `glb-stats.utils.ts`). Texture bytes are GPU memory: width x height x 4 x 4/3 (mipmaps) per picture. */
@@ -102,6 +108,7 @@ export type PlanBudget = {
 
 /** One credit of the plan: who made a model, the licence and where it came from. Built from `ModelAttribution` fields kept on the piece. */
 export type ModelCredit = {
+  source: ModelSourceId;
   uid: string;
   name: string;
   author: string;

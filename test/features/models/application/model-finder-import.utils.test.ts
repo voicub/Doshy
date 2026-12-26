@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { importModel } from '@/features/models/application/model-finder-import.utils';
+import {
+  downloadLabel,
+  hitRequest,
+  importModel,
+  pastedRequest,
+} from '@/features/models/application/model-finder-import.utils';
 import { ModelFinderError, finderProblem } from '@/features/models/domain/model-finder.errors';
+import type { DownloadRequest } from '@/features/models/domain/model-source.model';
 import type { IModelFinderClient } from '@/features/models/domain/model-finder.model';
 import { optimiseModelFile } from '@/features/models/domain/model-optimise.utils';
 import { UID, makeAttribution, makeStats } from '@test/features/models/domain/finder-hit.fixture';
@@ -11,15 +17,17 @@ const raw = new Uint8Array([1, 2, 3]).buffer;
 const optimised = new Uint8Array([9]).buffer;
 const before = makeStats({ triangles: 9000 });
 const after = makeStats({ triangles: 4000 });
+const sketchfab: DownloadRequest = { source: 'sketchfab', uid: UID };
 
 /** A fake client: records what it was asked and answers a three byte model. */
-function fakeClient(): IModelFinderClient & { downloads: string[] } {
-  const downloads: string[] = [];
+function fakeClient(): IModelFinderClient & { downloads: DownloadRequest[] } {
+  const downloads: DownloadRequest[] = [];
   return {
     downloads,
-    search: async () => ({ hits: [], next: null, canDownload: true }),
-    download: async (uid) => {
-      downloads.push(uid);
+    search: async () => ({ hits: [], next: null, canDownload: true, sources: [] }),
+    status: async () => [],
+    download: async (request) => {
+      downloads.push(request);
       return {
         buf: raw,
         attribution: makeAttribution(),
@@ -42,9 +50,10 @@ describe('importModel', () => {
     const client = fakeClient();
     const steps: [number, string][] = [];
 
-    const picked = await importModel(client, UID, 'light', (f, l) => steps.push([f, l]));
+    const request: DownloadRequest = { source: 'sketchfab', uid: UID };
+    const picked = await importModel(client, request, 'light', (f, l) => steps.push([f, l]));
 
-    expect(client.downloads).toEqual([UID]);
+    expect(client.downloads).toEqual([request]);
     expect(optimiseModelFile).toHaveBeenCalledWith(raw, 'light', expect.any(Function));
     expect(picked).toEqual({ glb: optimised, attribution: makeAttribution(), before, after });
     expect(steps[0]).toEqual([0.05, 'Downloading from Sketchfab']);
@@ -56,13 +65,13 @@ describe('importModel', () => {
     const ctl = new AbortController();
     const client = fakeClient();
     const download = client.download;
-    client.download = async (uid, s) => {
-      const out = await download(uid, s);
+    client.download = async (request, s) => {
+      const out = await download(request, s);
       ctl.abort();
       return out;
     };
 
-    const err = await importModel(client, UID, 'standard', () => undefined, ctl.signal).catch(
+    const err = await importModel(client, sketchfab, 'standard', () => undefined, ctl.signal).catch(
       (e) => e,
     );
 
@@ -75,10 +84,38 @@ describe('importModel', () => {
     client.download = async () => {
       throw new ModelFinderError('needs_token', 'Add a token.', ['one']);
     };
-    await expect(importModel(client, UID, 'high', () => undefined)).rejects.toMatchObject({
+    await expect(importModel(client, sketchfab, 'high', () => undefined)).rejects.toMatchObject({
       code: 'needs_token',
       steps: ['one'],
     });
+  });
+});
+
+describe('download requests', () => {
+  it('names the library in the progress label', () => {
+    expect(downloadLabel({ source: 'polyhaven', uid: 'chair' })).toBe(
+      'Downloading from Poly Haven',
+    );
+    expect(downloadLabel({ source: 'url', url: 'https://x.test/a.glb', credit: {} as never })).toBe(
+      'Downloading from the link',
+    );
+  });
+
+  it('asks for a result by library and id', () => {
+    expect(hitRequest({ source: 'polypizza', uid: 'abc' })).toEqual({
+      source: 'polypizza',
+      uid: 'abc',
+    });
+    expect(hitRequest({ source: 'url', uid: 'x' })).toBeNull();
+  });
+
+  it('reads a pasted Sketchfab link, a page of another library, and nothing else', () => {
+    expect(pastedRequest(`https://sketchfab.com/3d-models/sofa-${UID}`)).toEqual(sketchfab);
+    expect(pastedRequest('https://polyhaven.com/a/wooden_stool')).toEqual({
+      source: 'polyhaven',
+      uid: 'wooden_stool',
+    });
+    expect(pastedRequest('oak table')).toBeNull();
   });
 });
 

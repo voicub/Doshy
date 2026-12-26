@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { ModelLibraryUseCase } from '@/features/models/data/model-library.usecase';
+import { ModelSourceRegistry } from '@/features/models/data/model-source.registry';
 import { SketchfabGateway } from '@/features/models/data/sketchfab.gateway';
+import { SketchfabSource } from '@/features/models/data/sources/sketchfab.source';
 import type {
   AutoMeta,
   AutoOk,
@@ -13,7 +15,10 @@ import { glb, hit, LABEL, uid, type Hit } from '@test/features/models/domain/mod
 export type Deps = { fetch: typeof fetch; token: string | undefined };
 
 export const gatewayOn = (deps: Deps) => new SketchfabGateway(deps);
-export const libraryOn = (deps: Deps) => new ModelLibraryUseCase(gatewayOn(deps));
+export const libraryOn = (deps: Deps) => {
+  const gateway = gatewayOn(deps);
+  return new ModelLibraryUseCase(gateway, new ModelSourceRegistry([new SketchfabSource(gateway)]));
+};
 
 export const searchModels = (p: Parameters<SketchfabGateway['search']>[0], deps: Deps) =>
   gatewayOn(deps).search(p);

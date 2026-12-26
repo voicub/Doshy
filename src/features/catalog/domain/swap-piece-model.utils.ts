@@ -5,7 +5,7 @@ import {
   MAX_PACK_TEXT,
   newKind,
   type CustomPiece,
-  type SketchfabSource,
+  type PieceSource,
 } from './custom-catalog.utils';
 import { isCarKind } from '@/features/cars/domain/cars.utils';
 import type { ModelStats } from '@/features/models/domain/model-finder.model';
@@ -61,7 +61,7 @@ export type SwapInput = {
   native: Native;
   model: NonNullable<CustomPiece['model']>;
   name: string;
-  source: SketchfabSource;
+  source: PieceSource;
   thumb?: string;
   kind?: string;
   now?: number;

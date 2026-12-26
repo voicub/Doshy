@@ -1,6 +1,10 @@
 export const MODELS_TYPES = {
   SketchfabEnv: Symbol.for('ModelsSketchfabEnv'), // server
   SketchfabGateway: Symbol.for('ModelsSketchfabGateway'), // server
+  SourceEnv: Symbol.for('ModelsSourceEnv'), // server
+  SafeFetch: Symbol.for('ModelsSafeFetch'), // server
+  SourceRegistry: Symbol.for('ModelsSourceRegistry'), // server
+  Source: Symbol.for('ModelsSource'), // server, multi: one per library
   LibraryUseCase: Symbol.for('ModelsLibraryUseCase'), // server
   ResourcesRepository: Symbol.for('ModelsResourcesRepository'), // server
   ResourcesUseCase: Symbol.for('ModelsResourcesUseCase'), // server

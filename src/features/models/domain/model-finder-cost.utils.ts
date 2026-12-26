@@ -1,6 +1,6 @@
 import { formatBytes, formatCount, importTargets } from './model-budget.utils';
 import type { ImportDetail } from './model-finder.model';
-import type { SearchHit } from './model-library.model';
+import type { ModelHit } from './model-source.model';
 
 /** A piece is "Light" when, once imported at the chosen detail, it stays under both of these (one sofa of a plan of many models: see `TIER_MODEL_BUDGET`). */
 const LIGHT_TRIANGLES = 12_000;
@@ -18,9 +18,12 @@ export type ImportCost = {
 };
 
 /** What the model costs the dashboard after it is imported at `detail`: triangles are capped by the preset, pictures are shrunk to its side (never enlarged). */
-export function importCost(hit: SearchHit, detail: ImportDetail): ImportCost {
-  const target = importTargets(hit.faces, detail);
-  const triangles = Math.min(hit.faces, target.near);
+export function importCost(
+  hit: Pick<ModelHit, 'faces' | 'textures' | 'textureMax'>,
+  detail: ImportDetail,
+): ImportCost {
+  const target = importTargets(hit.faces ?? Infinity, detail); // unknown triangles: assume the preset's cap
+  const triangles = Math.min(hit.faces ?? Infinity, target.near);
   const measured = hit.textures !== null && hit.textureMax !== null;
   const side = measured ? Math.min(hit.textureMax ?? 0, target.maxTexture) : 0;
   const bytes = measured ? (hit.textures ?? 0) * pictureBytes(side) : 0;
@@ -33,8 +36,8 @@ export function importCost(hit: SearchHit, detail: ImportDetail): ImportCost {
   };
 }
 
-/** "3 pictures up to 2048 px", "No pictures (plain colours)", null when Sketchfab did not say. */
-export function pictureNote(hit: Pick<SearchHit, 'textures' | 'textureMax'>): string | null {
+/** "3 pictures up to 2048 px", "No pictures (plain colours)", null when the library did not say. */
+export function pictureNote(hit: Pick<ModelHit, 'textures' | 'textureMax'>): string | null {
   if (hit.textures === null) return null;
   if (hit.textures === 0) return 'No pictures (plain colours)';
   const n = `${hit.textures} ${hit.textures === 1 ? 'picture' : 'pictures'}`;

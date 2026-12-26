@@ -4,6 +4,10 @@ Everything about 3D model files and the other files Doshy keeps next to the plan
 
 ## What is where
 
+The finder is multi-source: Sketchfab is one library of several (Poly Haven, Poly Pizza, Smithsonian, NASA, Khronos samples and "From a link"), all behind one port and all importing through the same pipeline (server download, `glb.utils.ts` check and clean, browser optimiser with tier caps, budget meter, My pieces, credits). See [model-sources.md](model-sources.md).
+
+Source files: in `domain/` `model-source.model.ts`, `model.source.interface.ts`, `model-source.registry.interface.ts`, `model-source-info.utils.ts`, `model-source-filters.utils.ts`, `model-import-build.utils.ts`, `safe-fetch.service.interface.ts`, `model-source-env.service.interface.ts`, `model-source-cursor.utils.ts`, `safe-url.utils.ts`; in `data/` the sources `sources/*.source.ts`, `safe-fetch.service.ts`, `model-source-env.service.ts`; in `presentation/` the source picker.
+
 | Layer | Files |
 |---|---|
 | `domain/` | Types and refusals (`model-library.model.ts`, `model-library.errors.ts`, `model-finder.model.ts`, `model-finder.errors.ts`), pure logic (`model-license.utils.ts`, `sketchfab-search.utils.ts`, `glb.utils.ts`, `glb-stats.utils.ts`, `model-rank.utils.ts`, `model-load.utils.ts`, `resources.utils.ts`, finder: `home-model-filters.utils.ts`, `model-finder-query.utils.ts`, `model-finder-cost.utils.ts`, `model-ref.utils.ts`; budgets and credits: `model-budget.utils.ts`, `model-credits.utils.ts`), the browser optimiser (`model-optimise.utils.ts`), interfaces and DI symbols (`models.types.ts`, `model-stats.service.interface.ts`), modules (`models.module.ts` for the browser, `models.server.module.ts` for the server) |
@@ -13,13 +17,28 @@ Everything about 3D model files and the other files Doshy keeps next to the plan
 
 Routes are thin shells: `src/app/api/models/{search,import,auto,status}` call `IModelLibraryUseCase`, `src/app/api/db/resources` and `[id]` call `IResourcesUseCase`. URLs and replies did not change.
 
-## Sketchfab (server only)
+## Sketchfab (one source of several, server only)
 
 - Only models under CC0, CC BY and CC BY-SA are ever shown or imported; everything else (NC, ND, Standard, Editorial, unknown) is dropped in `shapeSearch` and again in `ISketchfabGateway.download`. Every import carries its attribution line (`attributionLine`), kept with the model.
 - Downloads need the owner's own `SKETCHFAB_TOKEN` (`.env.local`); search does not. The token is read on every use (`SketchfabEnv`), is sent only to `api.sketchfab.com`, and is never in a reply. The signed download link is fetched without it, over https, only from Sketchfab or Amazon/CloudFront hosts, never following a redirect, and capped at 60 MB.
 - The downloaded file is validated and cleaned on the server (`glb.utils.ts`): a zip is read with limits (entries, total size), a `.gltf` is packed into a `.glb` that points at nothing outside itself, compression this app cannot read is refused, and cameras, lights, animations and extras are removed.
 - Rate limits live in `ModelLibraryUseCase`: 60 searches, 6 downloads and 12 automatic picks per minute for the whole server. A refusal is a `Failure` (`{ status, error: { code, message, steps? } }`), replied as `{ error }`.
 - `auto` picks the best model for a catalogue car (`model-rank.utils.ts`): it searches under the full name, the plain name and regional names, ranks the hits, downloads the best and, when that one cannot be used, the next best (three tries). The result header `x-housey-model` stays under about 6000 characters (thumbnails go first).
+
+## Other sources
+
+Poly Haven, Poly Pizza, Smithsonian Open Access 3D, NASA 3D Resources, Khronos glTF Sample Assets and "From a link" are described in [model-sources.md](model-sources.md): what each offers, its licence and credit wording, and its key. Only Poly Pizza needs a key (`POLY_PIZZA_KEY`, add-on option `poly_pizza_key`, free at poly.pizza/settings/api). Smithsonian's 3D API (3d-api.si.edu) needs no key, so there is no Smithsonian option; Poly Haven, Khronos and NASA are keyless too. `DOSHY_MODEL_LINKS=off` (or `0`, `false`) turns "From a link" off, and `DOSHY_GUEST_ONLY=1` (the public copy) turns it off as well.
+
+### Routes
+
+- `GET /api/models/search?scope=home&source=all|sketchfab|polyhaven|polypizza|smithsonian|khronos|nasa&q=&filter=&lic=&maxTris=&pbr=1&cursor=` replies `{ hits, next, canDownload, sources }`. Without `source` it means Sketchfab (old callers).
+- `POST /api/models/import` takes `{ uid }` (Sketchfab, old), `{ source, uid }` or `{ source: 'url', url, credit }`. A page address of Poly Haven, Poly Pizza or Smithsonian is turned into that library's model by the server. The reply is the cleaned GLB, with the attribution and report in the `x-housey-model` header.
+- `GET /api/models/thumb?source=<id>&u=<encoded url>` replies the picture bytes (only from hosts the source allows).
+- `GET /api/models/status` replies `{ tokenConfigured, sources: [{ id, ready }] }`. A key is never in a reply.
+
+### What the download guard checks
+
+Every download of every source goes through one guarded fetch (`safe-fetch.service.ts`, `safe-url.utils.ts`): https only, a host allow list per source, only public addresses (the address is looked up once and pinned for the connection), every redirect checked again, a 100 MB cap, timeouts, and magic byte checks (a real GLB, glTF or zip, not whatever the server says it is). A link with a private or unknown host is refused.
 
 ## The file store (`/api/db/resources`)
 
@@ -51,7 +70,8 @@ The loading splash stays until the models the loaded plan draws are in place, so
 - **At load time** a tier only ever shrinks: `TIER_MODEL_BUDGET[tier].texturePx` caps picture sides (Eco 512, Light 1024, Balanced and Detailed 2048, Ultra 4096; `shrinkTemplateTextures`, `createImageBitmap`, off the main thread) and Eco and Light draw the "far" group of a file that has one (`instanceOf(template, 'far')`, chosen once when the copy is made: no per-frame work). Balanced and up leave every existing import as it was. A template keeps its cap until its last piece leaves the scene (1.5 s) or the page reloads.
 - **Budget meter** (`ModelBudgetMeter`, My pieces): "Models: 12 MB textures, 180k triangles of a 400k budget" for the current tier. Triangles count every placed copy, texture memory counts each different model once (copies share their pictures). Limits per tier (`TIER_MODEL_BUDGET`): Eco 100k triangles and 32 MiB, Light 200k and 64 MiB, Balanced 400k and 128 MiB, Detailed 800k and 256 MiB, Ultra 1.5M and 512 MiB. Under 70 percent is fine, 70 to 100 is close, above is over with plain advice (use Light, fewer copies, smaller pictures). A stored file is measured from its own header (`glbStats`, no three.js), so every existing model counts too; the stats are cached per model (`IModelStats`).
 - **Use for this piece** (`SwapPieceModel`, `swapToModel`): stores the model as a new custom piece fitted inside the placed piece's own box (`fitToFootprint`, uniform scale, never stretched) and patches the item's kind, size and nothing else: position, turn, level, entity, elevation and lock stay. One undo step. Cars, wall pieces, stairs, pillars, desks, animals and rack gear are refused with a sentence. The original catalogue kind is never touched, so saved plans keep loading.
-- **Credits and Sketchfab's terms** (https://sketchfab.com/developers/terms 4.5 to 4.7 and the Download API guidelines): the finder and the import form always say "Downloadable models are provided by Sketchfab" with a link; every card and the import form show the licence and the author; the piece keeps a `source` (`{ type: 'sketchfab', id, name, authors, authorUrl, license }`, validated by `cleanSource`: a 32 hex uid, one of three licences, an https sketchfab.com author link) so the credit survives packs and plan files; the credits dialog lists author, licence link and model link; an exported plan file carries the readable lines in `custom.credits`. Downloads use the owner's own token on the owner's own server; the app is a personal tool, so the "log in with your Sketchfab account inside the app" requirement of the third-party rule is met by the owner's token, not by a login screen: if Doshy were ever offered to other people it would need OAuth. No model file is committed or bundled.
+- **Credits for every source**: a piece keeps a `source` of type `sketchfab`, `polyhaven`, `polypizza`, `smithsonian`, `nasa`, `khronos` or `url` (the `PieceSource` types), so the credits dialog and an exported plan list the author, licence and library.
+- **Credits and Sketchfab's terms** (https://sketchfab.com/developers/terms 4.5 to 4.7 and the Download API guidelines): the finder and the import form say "Downloadable models are provided by Sketchfab" with a link whenever Sketchfab is the chosen library or has a hit in view (and for a Sketchfab model in the import form); every card and the import form show the licence and the author; the piece keeps a `source` (`{ type: 'sketchfab', id, name, authors, authorUrl, license }`, validated by `cleanSource`: a 32 hex uid, one of three licences, an https sketchfab.com author link) so the credit survives packs and plan files; the credits dialog lists author, licence link and model link; an exported plan file carries the readable lines in `custom.credits`. Downloads use the owner's own token on the owner's own server; the app is a personal tool, so the "log in with your Sketchfab account inside the app" requirement of the third-party rule is met by the owner's token, not by a login screen: if Doshy were ever offered to other people it would need OAuth. No model file is committed or bundled.
 
 ### What a Sketchfab model costs (measured)
 

@@ -67,11 +67,25 @@ export type SketchfabSource = {
   authorUrl?: string;
   license: LicenseSlug;
 };
-export type PieceSource = PolyHavenSource | SketchfabSource;
+/** Which model of another free library (Poly Pizza, Smithsonian, NASA, Khronos samples, or a link) a piece was made from; the licence and credit stay with the piece wherever it goes. `id` is the library's own id (the address for a link). */
+export type ModelPieceSource = {
+  type: 'polypizza' | 'smithsonian' | 'nasa' | 'khronos' | 'url';
+  id: string;
+  name: string;
+  authors?: string;
+  authorUrl?: string;
+  license: LicenseSlug;
+  /** The licence as the library wrote it ("CC BY 3.0"). */
+  licenseLabel?: string;
+  licenseUrl?: string;
+  /** The model's own page. */
+  url?: string;
+};
+export type PieceSource = PolyHavenSource | SketchfabSource | ModelPieceSource;
 
 /** One imported 3D model as it travels inside an exported plan. */
 export type BundleModel = { id: string; ext: 'glb' | 'gltf'; b64: string };
-/** `credits`: the readable attribution lines of the Sketchfab models in the plan (for people reading the file; the pieces' `source` is what the app uses). */
+/** `credits`: the readable attribution lines of the downloaded models in the plan (for people reading the file; the pieces' `source` is what the app uses). */
 export type Bundle = { pieces: CustomPiece[]; models: BundleModel[]; credits?: string[] };
 
 const isCustomKind = (kind: string) => kind.startsWith(PREFIX);
@@ -236,7 +250,82 @@ function sketchfabUrl(raw: unknown): string | undefined {
   }
 }
 
-/** Checks the source of a stored piece (Poly Haven or Sketchfab); undefined when missing or unusable. The id ends up in a link, so it must be a real asset id or uid. */
+const MODEL_TYPES = ['polypizza', 'smithsonian', 'nasa', 'khronos', 'url'] as const;
+const LICENSE_SLUGS: readonly LicenseSlug[] = ['cc0', 'by', 'by-sa', 'pd', 'other'];
+const MODEL_ID: Record<ModelPieceSource['type'], (id: string) => boolean> = {
+  polypizza: (id) => /^[A-Za-z0-9_-]{6,16}$/.test(id),
+  smithsonian: (id) => /^3d_package:[0-9a-f-]{36}$/.test(id),
+  // eslint-disable-next-line no-control-regex -- file names with control characters are refused on purpose
+  nasa: (id) =>
+    /^3D Models\/[^\u0000-\u001f]{1,190}\.glb$/.test(id) && !id.split('/').includes('..'),
+  khronos: (id) => /^[A-Za-z0-9_-]{1,60}$/.test(id),
+  url: (id) => !/\s/.test(id) && httpsUrl(id, 500) !== undefined,
+};
+/** Hosts a library's own pages live on (a link may point anywhere on https). */
+const LIBRARY_HOSTS: Record<Exclude<ModelPieceSource['type'], 'url'>, readonly string[]> = {
+  polypizza: ['poly.pizza'],
+  smithsonian: ['si.edu'],
+  nasa: ['nasa.gov', 'github.com'],
+  khronos: ['github.com', 'githubusercontent.com'],
+};
+const AUTHOR_HOSTS: Record<
+  Exclude<ModelPieceSource['type'], 'url' | 'khronos'>,
+  readonly string[]
+> = {
+  polypizza: ['poly.pizza'],
+  smithsonian: ['si.edu'],
+  nasa: ['nasa.gov'],
+};
+
+/** A plain https link (no login part), at most `max` characters, on one of `hosts` when given; undefined otherwise. Returns the address as written when it was already normal. */
+function httpsUrl(raw: unknown, max: number, hosts?: readonly string[]): string | undefined {
+  if (typeof raw !== 'string' || raw.length > max) return undefined;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' || u.username || u.password) return undefined;
+    const host = u.hostname.toLowerCase();
+    if (hosts && !hosts.some((h) => host === h || host.endsWith(`.${h}`))) return undefined;
+    return u.href.length <= max ? u.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Checks a piece source from another free library; undefined on any doubt. */
+function cleanModelSource(raw: Record<string, unknown>): ModelPieceSource | undefined {
+  const type = MODEL_TYPES.find((t) => t === raw.type);
+  if (!type || typeof raw.id !== 'string' || !MODEL_ID[type](raw.id)) return undefined;
+  const license = LICENSE_SLUGS.find((l) => l === raw.license);
+  if (!license) return undefined;
+  const authors = cleanText(raw.authors, MAX_PACK_TEXT);
+  const licenseLabel = cleanText(raw.licenseLabel, 60);
+  const own = type === 'url' ? undefined : LIBRARY_HOSTS[type];
+  const open = type === 'url' || license === 'other';
+  const authorUrl = httpsUrl(
+    raw.authorUrl,
+    300,
+    type === 'url' || type === 'khronos' ? undefined : AUTHOR_HOSTS[type],
+  );
+  const licenseUrl = httpsUrl(
+    raw.licenseUrl,
+    300,
+    open ? undefined : ['creativecommons.org', 'nasa.gov', 'si.edu'],
+  );
+  const url = httpsUrl(raw.url, 500, own);
+  return {
+    type,
+    id: raw.id,
+    name: cleanText(raw.name, MAX_PACK_TEXT, 'Model'),
+    ...(authors ? { authors } : {}),
+    ...(authorUrl ? { authorUrl } : {}),
+    license,
+    ...(licenseLabel ? { licenseLabel } : {}),
+    ...(licenseUrl ? { licenseUrl } : {}),
+    ...(url ? { url } : {}),
+  };
+}
+
+/** Checks the source of a stored piece (Poly Haven, Sketchfab or another free library); undefined when missing or unusable. The id ends up in a link, so it must be a real asset id or uid. */
 function cleanSource(raw: unknown): PieceSource | undefined {
   if (!isRecord(raw)) return undefined;
   const authors = cleanText(raw.authors, MAX_PACK_TEXT);
@@ -247,8 +336,8 @@ function cleanSource(raw: unknown): PieceSource | undefined {
       name: cleanText(raw.name, MAX_PACK_TEXT, raw.id),
       ...(authors ? { authors } : {}),
     };
-  if (raw.type !== 'sketchfab' || !isUid(raw.id) || !(SLUGS as unknown[]).includes(raw.license))
-    return undefined;
+  if (raw.type !== 'sketchfab') return cleanModelSource(raw);
+  if (!isUid(raw.id) || !(SLUGS as unknown[]).includes(raw.license)) return undefined;
   const authorUrl = sketchfabUrl(raw.authorUrl);
   return {
     type: 'sketchfab',
