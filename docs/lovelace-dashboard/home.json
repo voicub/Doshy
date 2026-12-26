@@ -1238,8 +1238,7 @@
             {
               "type": "glance",
               "entities": [
-                "binary_sensor.kitchen_occupancy_occupancy",
-                "binary_sensor.kitchen_csi_kitchen_kitchen_motion"
+                "binary_sensor.kitchen_occupancy_occupancy"
               ],
               "show_state": true,
               "columns": 3,
@@ -1252,9 +1251,6 @@
               "entities": [
                 {
                   "entity": "binary_sensor.kitchen_occupancy_occupancy"
-                },
-                {
-                  "entity": "binary_sensor.kitchen_csi_kitchen_kitchen_motion"
                 }
               ],
               "period": "day",
@@ -2078,7 +2074,6 @@
                 "binary_sensor.office_window_contact",
                 "binary_sensor.office_fp2_presence",
                 "binary_sensor.office_occupancy_occupancy",
-                "binary_sensor.office_csi_office_office_motion",
                 "binary_sensor.office_desk_vibration_vibration"
               ],
               "show_state": true,
@@ -2098,9 +2093,6 @@
                 },
                 {
                   "entity": "binary_sensor.office_occupancy_occupancy"
-                },
-                {
-                  "entity": "binary_sensor.office_csi_office_office_motion"
                 },
                 {
                   "entity": "binary_sensor.office_desk_vibration_vibration"

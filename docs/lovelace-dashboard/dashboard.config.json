@@ -23,7 +23,9 @@
     "switch.bathroom_switch_left": "Bathroom fan",
     "switch.bathroom_switch_right": "Bathroom light"
   },
-  "hidePlatforms": ["ripple_presence"],
+  "hidePlatforms": [
+    "ripple_presence"
+  ],
   "hide": [
     "update.ripple",
     "update.ripple_plug",
@@ -37,7 +39,9 @@
     "script.start_follow_up_listening",
     "script.read_calendar_event",
     "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_level",
-    "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_state"
+    "sensor.airnovax_smart_ups_1500_fw_653_18_i_usb_fw_7_3_state",
+    "binary_sensor.kitchen_csi_kitchen_kitchen_motion",
+    "binary_sensor.office_csi_office_office_motion"
   ],
   "areas": {
     "order": [
