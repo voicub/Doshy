@@ -9,6 +9,15 @@
   justify-content: center;
   gap: var(--sp-4);
   background: var(--bg);
+  z-index: var(
+    --z-modal
+  ); /* the same markup is kept over the dashboard until the models are in place (splash-hold.tsx) */
+}
+/* the dashboard under it is ready: fade away (the duration tokens are 0 under reduced motion and on Eco, so there it just goes) */
+.boot[data-leaving] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-soft);
 }
 html[data-embed] .boot {
   display: none;

@@ -180,3 +180,54 @@ Production build of the whole tree (`next build`, Turbopack, Apple M1 Max): firs
 ## After the texture skins and Split parts
 
 Production builds of HEAD and of the tree with this work (same machine, `DOSHY_SOURCEMAPS=1`): first load JS 2,310,281 to 2,312,554 bytes (gzip 743,157 to 743,906: the plan sanitiser `model-skin.utils.ts` that every plan load runs; the skin library, its upload code and the looks table are lazy, `skin-library.module.ts` and `model-skin-looks.utils.ts`), all static JS 10,137,077 to 10,309,687 (gzip 3,364,684 to 3,430,717) in 228 to 233 chunks, CSS 689,263 to 694,988, largest chunk 992,197 to 994,369. The growth is lazy code: the Textures section and its registry, and the Split dialog, preview and engine (the detector, the exporter path), several of whose modules Turbopack repeats across sibling dynamic imports as elsewhere. Budgets raised only by this feature's share: first load gzip 743,624 to 744,400, static JS 10,184,563 to 10,360,000 (gzip 3,376,215 to 3,445,000), CSS 693,850 to 700,000, chunks 229 to 234. First load raw (2,320,867) and the largest chunk (995,000) are unchanged.
+
+## The splash waits for the models
+
+The owner's request: when the home appears, show the real imported models, not grey stand-ins popping in. Code: `src/features/models/application/scene-ready.store.ts` (the gate), `scene-ready.runtime.ts` (jobs, 4 at a time), `src/features/models/domain/scene-ready.utils.ts` (pure: which models, how long), and in the shell `splash-hold.tsx`, `use-scene-hold.ts`, `scene-gate.runtime.ts`, `scene-warm.tsx`, `scene-warm.runtime.ts`.
+
+**Before.** The splash (`boot-splash.tsx`, class `.boot`) was only the `dynamic()` loading fallback of `page.tsx` and `app-root.tsx`: it went away the moment the dashboard's code rendered (0.6 s on a fast local server), long before the plan's models had been fetched, parsed and uploaded. For the next 1 to 40 seconds the scene showed grey stand-in boxes (and a blocky stand-in car) and the models popped in one by one. In `?embed=1` the splash is hidden and the "Waiting for Doshy..." line was shown only until the plan was ready.
+
+**Now.**
+
+- `SplashHold` (mounted last in `dashboard.tsx`) keeps the same `BootSplash` markup over the dashboard until `useSceneHold` says the home looks finished: the plan is loaded (`useActivePlan` status `ready`), the user's own pieces and the car models are read (`useCustom` and `useCarModels` hydrated, so `CATALOG[kind].model` and the car mappings are known), every imported model the pieces in view use is loaded, parsed and warmed, every skin picture they wear is decoded, and the scene has drawn 2 frames with them in place (or 0.7 s passed). Then the splash fades (`--dur-2`, none under reduced motion or on Eco) and is removed.
+- What counts (`itemsInView`, `gateKeysOf`, `modelIdOfKind`): the pieces on the storeys that are shown (the level switcher's rule, `levelVisibility`), or only the room's pieces in a room view; their kinds resolved to stored model ids (imported pieces, curtains and lights from models, catalogue cars with a fitted real model), each id once, plus each distinct skin reference. A plan with 10 pieces of 5 different models waits for 5. A stand-in for a model this device lacks (`def.model.missing`) and a car without a real model count for nothing. The 2D plan editor draws no models, so nothing is waited for there. Models used only on storeys that are not shown load when their pieces are drawn, after the splash, as before. The other 16 models of the owner's library are never fetched.
+- The gate (`useSceneReady`): `idle`, `waiting`, `ready`; `begin(keys, maxMs)`, `settle(key, loaded | failed)`, `shorten`, `skipIfIdle`. `ready` when every key settled; a failed key (404, unreadable, server out of reach) counts as settled and its piece keeps the stand-in or the "not found on this device" note. One pass per page start: a plan switch later never brings the splash back.
+
+| Safeguard | Value |
+|---|---|
+| Max wait for the models, models from the server | 12 s from the start of the gate (`FIRST_LOAD_MAX_MS`) |
+| ... every model already in this browser's IndexedDB (`IModelStore.has`, a key lookup beside the loads) | 5 s (`CACHED_MAX_MS`), counted from the start |
+| ... embedded card (`?embed=1`) | 8 s (`EMBED_MAX_MS`); 5 s when cached |
+| The plan (and the piece and car stores) never arrives | 6 s from mount (`START_WAIT_MS`), at once when the sync engine says offline or error: the dashboard shows its own connecting state, as before |
+| No canvas to warm on (no WebGL) | models wait 3 s in all for it (`CANVAS_WAIT_MS`), then settle unwarmed |
+| Shader compile never answers | 4 s per model |
+| After the max wait | the splash goes, the models that are still loading pop in as they always did |
+
+**Prefetch and warm-up.** The gate starts the moment the plan is loaded (the item list is only known then; the models of the plan are fetched in parallel with the rest of the dashboard's first render, not after the pieces mount). `startSceneGate` runs the jobs 4 at a time (`PREFETCH_CAP`): `IModelTemplates.acquire` (IndexedDB or the server, GLB parse, picture shrink to the tier's cap, all off the main thread where the loader already does that). The slot is free as soon as a model is parsed; the warm-up of parsed models runs one at a time: `SceneWarm` (inside the canvas) compiles the model's shaders with `renderer.compileAsync` on a copy that shares the placed pieces' geometry and materials, against the real scene's lights, then uploads each picture with `renderer.initTexture`, yielding to the main thread between pictures. The gate holds each template with `acquire` until the splash has left, so it is parsed once and the placed pieces reuse it (`release` after, the usual 1.5 s grace). Skin pictures go through the shared registry (`acquireSkin`, which now takes an `onFail`), decoded but not uploaded early.
+
+**Embed.** `EmbedDashboard` uses the same hook (after the effects that choose the room and the rack): the "Waiting for Doshy..." line now covers the canvas (opaque `--bg`) until the models of the framed view are drawn, 8 s at most. The Lovelace card's own grey shimmer and poster are unchanged (it shows until the frame's `load` event; what the frame shows after that is this page's own wait). Mobile dashboards (`/m/<id>`) draw no 3D (no three.js there), so they are untouched; guest pages draw the scene through `Scene3D` but have no splash gate (guests keep stand-ins, as before).
+
+**Measured** (production builds of HEAD `2d12643` and of this tree, `next start`, a COPY of the owner's database (171 items, 12 imported pieces + 1 car with a real model = 13 files, 7.9 MB), headless Chrome 150, software GL, 1366x768 cold profile, one run each, page milliseconds, a shared and noisy machine; harness: raw CDP, screenshots at 0.3, 1, 2, 3, 4 s and every second):
+
+| | BEFORE | AFTER |
+|---|---|---|
+| Eco, splash off | 632 ms (stand-ins from 0.6 s, real models in the 2 s frame) | 2.3 to 2.6 s (4 runs), the first visible frame has the real models |
+| Eco, last model file fetched | 1727 ms | 1794 ms (same: prefetch is parallel, cap 4, no serial wait) |
+| Eco 390x844, splash off | 626 ms | 2615 ms |
+| Balanced, splash off | 630 ms (stand-ins still at 3 s, real at 5 s) | 4730 ms (real models at the first visible frame) |
+| Eco, cached models (warm reload), splash off | 306 ms | 1899 ms (parse and warm only, no network) |
+| Eco, one model file 404 | 651 ms | 2494 ms (settles on the failure, note "not found on this device" on that piece) |
+| Eco, server takes 20 s per model | 635 ms, stand-ins for 40 s | 12.7 s (max wait from the plan load), the rest pops in |
+| Eco, fast 3G + CPU 4x | 11.8 s, stand-ins until 52 s | 23.9 s (plan at 11.7 s + 12 s max wait), models still need 50 s on that link, so stand-ins follow |
+| Embed `view=room:Office`, wait line gone | never shown, stand-ins at 0.6 s | 1.85 s (real models) |
+| Embed `view=rack` / whole house | never shown | 2.3 s / 2.6 s |
+| long tasks, Eco (count / total / max) | 8 / 1422 / 373 ms | 7 / 1415 / 414 ms |
+| long tasks, Balanced | 14 / 8782 / 3255 ms | 12 / 2761 / 533 ms (the BEFORE run had one 3.3 s task at the start; treat as noise) |
+| JS heap at the end, Eco / Balanced | 105 / 195 MB | 106 / 210 MB (the same models are held; Balanced +15 MB is within the garbage collector's spread, not investigated) |
+| first contentful paint | 52 to 136 ms | 44 to 148 ms (the server-rendered splash, unchanged) |
+
+The extra wait is the model load itself, not a serial wait on top: models were fetched in the same 1.7 s as before, and the remaining 0.6 to 0.9 s of the splash is parse, shader compile and picture upload of the last models in software GL, work that BEFORE did after the splash as hitches while the stand-ins were still on screen. Real GPUs compile faster; this was not measured on one. Timeline of one Eco run (marks at the gate): gate start 672 ms, first model settled at 1.6 s, last settled at about 2.3 s, gate open, 2 frames drawn, splash gone at 2.4 s. A first version fetched the "which models are cached" answer before starting the loads (780 ms of IndexedDB opening in one run) and held a loading slot while a model warmed; both are now beside the loads, which is why the gate starts within a millisecond of the plan.
+
+Bundle (`node scripts/arch/check-bundle.mjs`, production builds of HEAD and of this tree): first load JS 2,312,415 to 2,312,609 bytes (+194; gzip 742,449 to 742,505; budgets 2,320,867 and 744,400), CSS 690,352 to 690,636, static JS 10,440,597 to 10,409,885, 237 to 236 chunks. The static JS, its gzip and the chunk count were already over their budgets at HEAD (other work in the tree); this change does not move them up. Budgets unchanged. The gate store and the pure helpers are small and sit in the dashboard chunk with the plan stores.
+
+Not verified: a real Raspberry Pi, a real GPU (software GL only: compile and upload times there are a ceiling, not a measurement), the Home Assistant ingress path, a real Lovelace card (only the page the card frames), the Light, Detailed and Ultra tiers (the gate does not look at the tier), reduced motion in a browser (the fade uses the duration tokens, which are 0 there), a plan with a skin or several storeys in a browser (covered by unit tests only; the owner's copy has no skins), and a plan that starts in the 2D editor.

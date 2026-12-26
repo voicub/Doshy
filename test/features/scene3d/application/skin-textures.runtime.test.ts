@@ -169,4 +169,40 @@ describe('skin texture registry', () => {
     await tick();
     expect(got).toEqual([2]);
   });
+
+  it('tells a hold that asked to know when the picture cannot be loaded, and not one that got it', async () => {
+    const f = fakeLoader();
+    const acquire = createSkinRegistry(
+      f.load,
+      (free) => free(),
+      () => {},
+    );
+    const failed: string[] = [];
+    acquire(
+      IMG,
+      PLAN,
+      () => {},
+      () => failed.push('a'),
+    );
+    acquire(
+      IMG,
+      PLAN,
+      () => {},
+      () => failed.push('b'),
+    )();
+    f.calls[0].done(null);
+    await tick();
+    expect(failed).toEqual(['a']); // the one that released first is not told
+
+    const ok: string[] = [];
+    acquire(
+      LOOK,
+      PLAN,
+      () => {},
+      () => ok.push('failed'),
+    );
+    f.calls[1].done(f.loaded(1));
+    await tick();
+    expect(ok).toEqual([]);
+  });
 });

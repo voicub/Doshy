@@ -61,6 +61,7 @@ import { useThemeColors } from '@/core/hooks/use-theme-colors';
 import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
 import { useWalkActive, useWalking } from '@/features/walkthrough/application/walk.store';
 import { switchPlan } from '@/features/plans/application/active-plan.store';
+import SceneWarm from './scene-warm';
 
 const WalkLayer = lazy(() => import('@/features/walkthrough/presentation/walk-layer')); // the first-person camera and the lift ride: downloaded the first time somebody walks
 
@@ -276,6 +277,7 @@ function SceneContents({
       <GroundAreas />
       <FootprintHalo />
       <Levels ItemMesh={ItemMesh} />
+      <SceneWarm />
       <AnnotationPins />
       {!walking && <MaintenanceMarkers />}
       <group position-y={baseElevation(plan)}>

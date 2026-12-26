@@ -118,6 +118,7 @@ import AdvisorDriver from '@/features/advisor/presentation/advisor-driver';
 import { TwinDriver } from '@/features/twin-sync/presentation/twin-driver';
 import { openSettings } from '@/core/lib/settings-ui.utils';
 import SettingsHost from './settings-host';
+import SplashHold from './splash-hold';
 
 const entityCount = selectStates((states) => Object.keys(states).length);
 const tvPick = selectStates(pickTv);
@@ -442,6 +443,7 @@ export default function Dashboard() {
       {rackDeleting && <RackDeleteDialog />}
       <AdvisorDriver />
       {help && <ShortcutsOverlay onClose={() => setHelp(false)} />}
+      <SplashHold />
     </div>
   );
 }

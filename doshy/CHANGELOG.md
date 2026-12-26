@@ -2,6 +2,7 @@
 
 ## 0.9.2
 
+- **The loading screen waits for your models.** The splash stays until the imported models the plan uses are loaded, warmed on the graphics card and drawn, so the home appears with its real models and no grey placeholders. It waits at most 12 seconds (5 when this browser already has the models, 8 in a Home Assistant 3D card) and never hangs: a missing model keeps its placeholder with a note. 3D cards in Home Assistant hold their loading state the same way.
 - **Doshy cards follow your Home Assistant theme.** A new look, **Follow Home Assistant** (`look: ha`), is now the default of every native Doshy card: surface, border, radius, shadow, font and colours come from the Home Assistant theme in use (dark, light or a custom theme) and change with it, with contrast kept readable. The Atelier and Classic looks are still there per card, in the editor, and for all cards in Settings > Devices & services > Doshy > Configure. Cards or dashboards that already set a look keep it. **Update the HACS integration and restart Home Assistant.**
 - **A 3D rack card.** `doshy-card` accepts `view: rack` or `view: rack:<name>`: the rack opens as in the app, with its devices, LEDs and light strip, interactive or view-only, and an optional `panel: true` front elevation next to it on wide cards. The Homelab page of the generated dashboard has a **Rack in 3D** section.
 - **Generated dashboard:** Ripple (CSI) entities are left out everywhere (`hidePlatforms` in the dashboard config).

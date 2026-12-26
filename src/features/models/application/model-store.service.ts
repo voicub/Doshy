@@ -58,6 +58,10 @@ export class ModelStoreService implements IModelStore, IPendingUploads {
     }
   }
 
+  async has(id: string): Promise<boolean> {
+    return !this.server.onGuestPage() && (await this.cache.has(id));
+  }
+
   async delete(id: string): Promise<void> {
     await this.cache.delete(id);
     try {

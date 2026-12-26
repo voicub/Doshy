@@ -46,6 +46,13 @@ export class ModelCacheIndexedDbRepository implements IModelCache {
     return this.run<StoredModel | undefined>('readonly', (s) => s.get(id)).catch(() => undefined);
   }
 
+  has(id: string): Promise<boolean> {
+    return this.run('readonly', (s) => s.count(id)).then(
+      (n) => n > 0,
+      () => false,
+    );
+  }
+
   delete(id: string): Promise<void> {
     return this.run('readwrite', (s) => s.delete(id)).then(
       () => undefined,

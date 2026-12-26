@@ -71,12 +71,15 @@ type Entry = {
   free: (() => void) | null;
   listeners: Set<(t: SkinTextures) => void>;
   ctl: AbortController;
+  fails: Set<() => void>;
 };
 
 export type AcquireSkin = (
   ref: SkinRef,
   plan: SkinPlan,
   onReady: (t: SkinTextures) => void,
+  /** Called once when the pictures cannot be loaded (missing, undecodable). Never after `onReady`. */
+  onFail?: () => void,
 ) => () => void;
 
 /**
@@ -89,7 +92,7 @@ export function createSkinRegistry(
   warn: (message: string) => void = (m) => console.warn(m),
 ): AcquireSkin {
   const cache = new Map<string, Entry>();
-  return (ref, plan, onReady) => {
+  return (ref, plan, onReady, onFail) => {
     const key = skinKey(ref, plan);
     let entry = cache.get(key);
     if (!entry) {
@@ -99,18 +102,19 @@ export function createSkinRegistry(
         free: null,
         listeners: new Set(),
         ctl: new AbortController(),
+        fails: new Set(),
       };
       entry = fresh;
       cache.set(key, fresh);
-      const forget = () => {
+      const fail = () => {
+        warn(`Skin picture ${key} could not be loaded: the model keeps its own.`);
         if (cache.get(key) === fresh) cache.delete(key); // a failure is not remembered: the next copy to ask tries again
+        for (const f of fresh.fails) f();
+        fresh.fails.clear();
       };
       load(ref, plan, fresh.ctl.signal)
         .then((loaded) => {
-          if (!loaded) {
-            warn(`Skin picture ${key} could not be loaded: the model keeps its own.`);
-            return forget();
-          }
+          if (!loaded) return fail();
           if (fresh.ctl.signal.aborted) return loaded.free(); // everyone left while it was being made
           const { free, ...set } = loaded;
           fresh.set = set;
@@ -118,20 +122,19 @@ export function createSkinRegistry(
           for (const l of fresh.listeners) l(set);
           fresh.listeners.clear();
         })
-        .catch(() => {
-          warn(`Skin picture ${key} could not be loaded: the model keeps its own.`);
-          forget();
-        });
+        .catch(fail);
     }
     entry.refs++;
     if (entry.set) onReady(entry.set);
     else entry.listeners.add(onReady);
+    if (onFail && !entry.set) entry.fails.add(onFail);
     const held = entry;
     let given = false;
     return () => {
       if (given) return;
       given = true;
       held.listeners.delete(onReady);
+      if (onFail) held.fails.delete(onFail);
       if (--held.refs > 0) return;
       held.ctl.abort();
       if (cache.get(key) === held) cache.delete(key);
@@ -270,13 +273,16 @@ const browserRegistry = createSkinRegistry(browserLoader);
 /**
  * Asks for the pictures of skin reference `tex` (`img:...`, `mat:...`, `photo:...`, `look:...`) at the size `plan` (`skinPlan(tier)`) draws. `onReady` is called with them when they are
  * there (at once when they already are), at most once. The returned function gives them back: the last one to do so frees them. A reference that is not valid, or whose picture cannot be
- * loaded, never calls `onReady`.
+ * loaded, never calls `onReady`; it calls `onFail` (once, when given) instead.
  */
 export function acquireSkin(
   tex: string,
   plan: SkinPlan,
   onReady: (t: SkinTextures) => void,
+  onFail?: () => void,
 ): () => void {
   const ref = parseSkinRef(tex);
-  return ref ? browserRegistry(ref, plan, onReady) : () => {};
+  if (ref) return browserRegistry(ref, plan, onReady, onFail);
+  onFail?.();
+  return () => {};
 }

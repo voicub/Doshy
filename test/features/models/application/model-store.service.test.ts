@@ -126,6 +126,25 @@ describe('ModelStoreService', () => {
     });
   });
 
+  describe('has', () => {
+    it('is true for a model this browser keeps, without reading the server or the file', async () => {
+      const { cache, server, store } = setup();
+      cache.files.set('m_1', makeStoredModel());
+
+      expect(await store.has('m_1')).toBe(true);
+      expect(await store.has('m_2')).toBe(false);
+      expect(server.callsTo('get')).toHaveLength(0);
+    });
+
+    it('is false on a guest page: a guest never keeps models', async () => {
+      const { cache, server, store } = setup();
+      cache.files.set('m_1', makeStoredModel());
+      server.guest = true;
+
+      expect(await store.has('m_1')).toBe(false);
+    });
+  });
+
   describe('delete', () => {
     it('removes the model here and on the server', async () => {
       const { cache, server, pending, store } = setup();

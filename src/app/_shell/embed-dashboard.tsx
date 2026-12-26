@@ -8,8 +8,9 @@ import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useRackUi } from '@/features/racks/application/rack-ui.store';
 import { rackIdByName } from '@/features/racks/domain/rack-embed.utils';
 import Atmosphere from '@/features/sky/presentation/atmosphere';
-import Scene3D from './scene-3d';
 import { useSiteSession } from '@/features/site/application/use-site-session';
+import Scene3D from './scene-3d';
+import { useSceneHold } from './use-scene-hold';
 import { useHaAreas, useHaPolling } from './use-dashboard-effects';
 
 const RackEmbedPanel = dynamic(() => import('@/features/racks/presentation/rack-embed-panel'), {
@@ -43,11 +44,17 @@ export default function EmbedDashboard() {
     useStore.getState().setActiveLevel(levelIdOf(useStore.getState().plan, item));
     useRackUi.getState().pinRack(rackId);
   }, [rackId]);
+  const hold = useSceneHold(true); // after the effects above: the start reads the room and the rack they chose. The wait ends when the models of this view are drawn, so the card shows real models when it appears
 
   return (
     <div className="app view-live">
       <section className="stage">
-        {ready ? <Scene3D /> : <p className="embed-wait">Waiting for Doshy...</p>}
+        {ready && <Scene3D />}
+        {hold !== 'gone' && (
+          <p className="embed-wait" role="status" data-leaving={hold === 'leaving' || undefined}>
+            Waiting for Doshy...
+          </p>
+        )}
       </section>
       {panel && rackId && <RackEmbedPanel rackId={rackId} />}
       <Atmosphere view="live" />

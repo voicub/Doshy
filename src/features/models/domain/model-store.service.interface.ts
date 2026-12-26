@@ -9,6 +9,8 @@ export interface IModelStore {
   put(id: string, m: StoredModel, name?: string): Promise<void>;
   /** A stored model, from this browser's copy or else from the server (and then copied here); a guest reads it from the link's own route. undefined when nobody has it. */
   get(id: string): Promise<StoredModel | undefined>;
+  /** True when this browser already keeps the model, so `get` will not need the network (always false on a guest page). Never rejects. */
+  has(id: string): Promise<boolean>;
   delete(id: string): Promise<void>;
   /** Sends what was saved or deleted while the server was out of reach. Stops quietly at the first sign it still is. */
   retryPending(): Promise<void>;

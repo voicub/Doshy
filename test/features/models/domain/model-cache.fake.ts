@@ -16,6 +16,11 @@ export class FakeModelCache extends FakeBase<keyof IModelCache> implements IMode
     return this.files.get(id);
   }
 
+  async has(id: string): Promise<boolean> {
+    await this.enter('has', [id]);
+    return this.files.has(id);
+  }
+
   async delete(id: string): Promise<void> {
     await this.enter('delete', [id]);
     this.files.delete(id);
