@@ -20,9 +20,11 @@ function isReady(id: ModelSourceId, status: StatusList): boolean {
   return status.find((s) => s.id === id)?.ready === true;
 }
 
-/** The state of one chip: "All" and "From a link" are always ready (a keyed library inside "All" simply says so in a note). */
-export const chipState = (source: SourceChoice | 'url', status: StatusList): ChipState =>
-  source === 'all' || source === 'url' || isReady(source, status) ? 'ready' : 'needs-key';
+/** The state of one chip: "All", "From a link" and "From my computer" are always ready (a keyed library inside "All" simply says so in a note). */
+export const chipState = (source: SourceChoice | 'url' | 'file', status: StatusList): ChipState =>
+  source === 'all' || source === 'url' || source === 'file' || isReady(source, status)
+    ? 'ready'
+    : 'needs-key';
 
 /** The standard PBR filter is enforced by Sketchfab only, so it is shown only while Sketchfab can be in view. */
 export const pbrApplies = (source: SourceChoice): boolean =>

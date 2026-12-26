@@ -11,6 +11,8 @@ import {
 import type { ImportDetail, LicenseChoice } from '@/features/models/domain/model-finder.model';
 import { pbrApplies } from '@/features/models/domain/model-finder-source.utils';
 import { pastedRequest } from '@/features/models/application/model-finder-import.utils';
+import type { PickedFile } from '@/core/utils/picked-files.utils';
+import ModelFinderFile from './model-finder-file';
 import ModelFinderLink from './model-finder-link';
 import ModelFinderSources, { type SourceView } from './model-finder-sources';
 
@@ -35,20 +37,27 @@ const DETAILS: readonly { id: ImportDetail; label: string; help: string }[] = [
 const presetNote = (d: ImportDetail) =>
   `Pictures up to ${IMPORT_PRESETS[d].maxTexture} px, up to ${formatCount(IMPORT_PRESETS[d].near)} triangles`;
 
-/** The finder's controls: the library chips, search box (a pasted link downloads at once), quick filter chips, the options and the detail group. Under "From a link" the link form replaces the search. */
-export default function ModelFinderFilters({ finder }: { finder: ModelFinder }) {
-  const { filters, setFilters, detail, setDetail, pasted, importing, importPasted, linkMode } =
-    finder;
-  const view: SourceView = linkMode ? 'url' : filters.source;
+/** The finder's controls: the library chips, search box (a pasted link downloads at once), quick filter chips, the options and the detail group. Under "From a link" and "From my computer" their form replaces the search. */
+export default function ModelFinderFilters({
+  finder,
+  initialFiles,
+}: {
+  finder: ModelFinder;
+  initialFiles?: readonly PickedFile[];
+}) {
+  const { filters, setFilters, detail, setDetail, pasted, importing, importPasted, panel } = finder;
+  const view: SourceView = panel === 'search' ? filters.source : panel;
   const pickSource = (v: SourceView) => {
-    finder.setLinkMode(v === 'url');
-    if (v !== 'url') setFilters({ source: v });
+    finder.setPanel(v === 'url' || v === 'file' ? v : 'search');
+    if (v !== 'url' && v !== 'file') setFilters({ source: v });
   };
   return (
     <>
       <ModelFinderSources value={view} status={finder.status} onChange={pickSource} />
-      {linkMode ? (
+      {panel === 'url' ? (
         <ModelFinderLink finder={finder} />
+      ) : panel === 'file' ? (
+        <ModelFinderFile finder={finder} initialFiles={initialFiles} />
       ) : (
         <>
           <form

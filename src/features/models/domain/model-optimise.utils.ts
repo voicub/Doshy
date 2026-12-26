@@ -24,6 +24,18 @@ const OPTIMISE_END = 0.85;
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
+/** From this many triangles the page pauses for seconds while the model is read and simplified (measured: 4.5 million triangles, 12 s), so the bar says so first. */
+const LARGE_TRIANGLES = 1_000_000;
+const LARGE_LABEL = 'Reading a very large model: the page may pause for a few seconds';
+
+/** Lets the browser draw the bar before a step that will hold the page: after the next frame, not just after a timer (React draws on its own task, which a timer can beat). */
+const painted = () =>
+  new Promise<void>((r) =>
+    typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame(() => setTimeout(r, 0))
+      : setTimeout(r, 0),
+  );
+
 /** A re-encode must never make a model worse: bigger file and no gain in triangles or draw calls means the input stays. */
 const worse = (after: ModelStats, before: ModelStats) =>
   after.fileBytes > before.fileBytes &&
@@ -99,7 +111,9 @@ export async function optimiseModelFile(
   if (!before) throw new Error(NOT_A_MODEL);
   if (before.triangles === 0) throw new Error(NOTHING);
 
-  onStep?.(0, 'Reading the model');
+  const large = before.triangles > LARGE_TRIANGLES;
+  onStep?.(0, large ? LARGE_LABEL : 'Reading the model');
+  if (large) await painted();
   const source = await parseModel(buf, 'glb');
   try {
     onStep?.(PARSE_END, 'Reading the model');

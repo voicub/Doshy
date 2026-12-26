@@ -1,0 +1,32 @@
+/* The drop overlay and the note of the model drop host (src/app/_shell/model-drop-host.tsx). Colours and layers from the tokens. */
+.mdh-over {
+  position: fixed;
+  inset: 12px;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  pointer-events: none;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--accent-soft);
+  backdrop-filter: blur(2px);
+}
+.mdh-title {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--fs-lg);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.mdh-sub {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}

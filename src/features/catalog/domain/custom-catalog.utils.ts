@@ -67,9 +67,9 @@ export type SketchfabSource = {
   authorUrl?: string;
   license: LicenseSlug;
 };
-/** Which model of another free library (Poly Pizza, Smithsonian, NASA, Khronos samples, or a link) a piece was made from; the licence and credit stay with the piece wherever it goes. `id` is the library's own id (the address for a link). */
+/** Which model of another free library (Poly Pizza, Smithsonian, NASA, Khronos samples, a link, or a file from the owner's computer) a piece was made from; the licence and credit stay with the piece wherever it goes. `id` is the library's own id (the address for a link, the content hash for a file). */
 export type ModelPieceSource = {
-  type: 'polypizza' | 'smithsonian' | 'nasa' | 'khronos' | 'url';
+  type: 'polypizza' | 'smithsonian' | 'nasa' | 'khronos' | 'url' | 'file';
   id: string;
   name: string;
   authors?: string;
@@ -250,7 +250,7 @@ function sketchfabUrl(raw: unknown): string | undefined {
   }
 }
 
-const MODEL_TYPES = ['polypizza', 'smithsonian', 'nasa', 'khronos', 'url'] as const;
+const MODEL_TYPES = ['polypizza', 'smithsonian', 'nasa', 'khronos', 'url', 'file'] as const;
 const LICENSE_SLUGS: readonly LicenseSlug[] = ['cc0', 'by', 'by-sa', 'pd', 'other'];
 const MODEL_ID: Record<ModelPieceSource['type'], (id: string) => boolean> = {
   polypizza: (id) => /^[A-Za-z0-9_-]{6,16}$/.test(id),
@@ -260,16 +260,20 @@ const MODEL_ID: Record<ModelPieceSource['type'], (id: string) => boolean> = {
     /^3D Models\/[^\u0000-\u001f]{1,190}\.glb$/.test(id) && !id.split('/').includes('..'),
   khronos: (id) => /^[A-Za-z0-9_-]{1,60}$/.test(id),
   url: (id) => !/\s/.test(id) && httpsUrl(id, 500) !== undefined,
+  file: (id) => /^[a-f0-9]{16}$/.test(id),
 };
 /** Hosts a library's own pages live on (a link may point anywhere on https). */
-const LIBRARY_HOSTS: Record<Exclude<ModelPieceSource['type'], 'url'>, readonly string[]> = {
+const LIBRARY_HOSTS: Record<
+  Exclude<ModelPieceSource['type'], 'url' | 'file'>,
+  readonly string[]
+> = {
   polypizza: ['poly.pizza'],
   smithsonian: ['si.edu'],
   nasa: ['nasa.gov', 'github.com'],
   khronos: ['github.com', 'githubusercontent.com'],
 };
 const AUTHOR_HOSTS: Record<
-  Exclude<ModelPieceSource['type'], 'url' | 'khronos'>,
+  Exclude<ModelPieceSource['type'], 'url' | 'file' | 'khronos'>,
   readonly string[]
 > = {
   polypizza: ['poly.pizza'],
@@ -299,12 +303,13 @@ function cleanModelSource(raw: Record<string, unknown>): ModelPieceSource | unde
   if (!license) return undefined;
   const authors = cleanText(raw.authors, MAX_PACK_TEXT);
   const licenseLabel = cleanText(raw.licenseLabel, 60);
-  const own = type === 'url' ? undefined : LIBRARY_HOSTS[type];
-  const open = type === 'url' || license === 'other';
+  const free = type === 'url' || type === 'file'; // a link or a file may come from anywhere
+  const own = free ? undefined : LIBRARY_HOSTS[type];
+  const open = free || license === 'other';
   const authorUrl = httpsUrl(
     raw.authorUrl,
     300,
-    type === 'url' || type === 'khronos' ? undefined : AUTHOR_HOSTS[type],
+    free || type === 'khronos' ? undefined : AUTHOR_HOSTS[type],
   );
   const licenseUrl = httpsUrl(
     raw.licenseUrl,

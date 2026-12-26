@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModelFinderHttpRepository } from '@/features/models/data/model-finder.http.repository';
 import { ModelFinderError } from '@/features/models/domain/model-finder.errors';
+import { emptyFileCredit } from '@/features/models/domain/model-file-credit.utils';
 import { makeAttribution } from '@test/features/models/domain/finder-hit.fixture';
 
 const json = (body: unknown, init: ResponseInit = {}) =>
@@ -107,6 +108,86 @@ describe('ModelFinderHttpRepository.download', () => {
     );
     await expect(new ModelFinderHttpRepository().download({ source: 'sketchfab', uid: 'abc' })).rejects.toMatchObject({
       code: 'needs_token',
+    });
+  });
+});
+
+describe('ModelFinderHttpRepository.upload', () => {
+  const credit = { ...emptyFileCredit('Oak table'), author: 'Ana', confirmed: true };
+  const blob = () => new Blob([new Uint8Array([1, 2, 3])]);
+
+  it('posts the file as octet-stream with the credit in the query and returns the file with its credits', async () => {
+    const attribution = makeAttribution({ source: 'file' });
+    const report = { triangles: 5, materials: 1, textures: 0, bytes: 3 };
+    const fetchMock = stubFetch(
+      () =>
+        new Response(new Uint8Array([7, 8, 9]), {
+          headers: { 'x-housey-model': metaHeader({ attribution, report }) },
+        }),
+    );
+    const file = blob();
+
+    const out = await new ModelFinderHttpRepository().upload(file, credit);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    const parsed = new URL(String(url), 'http://x');
+    expect(parsed.pathname).toBe('/api/models/file');
+    expect(Object.fromEntries(parsed.searchParams)).toMatchObject({
+      name: 'Oak table',
+      author: 'Ana',
+      license: 'other',
+      licenseLabel: 'My own file',
+      confirmed: '1',
+    });
+    expect(init?.method).toBe('POST');
+    expect(init?.headers).toEqual({ 'Content-Type': 'application/octet-stream' });
+    expect(init?.body).toBe(file);
+    expect(new Uint8Array(out.buf)).toEqual(new Uint8Array([7, 8, 9]));
+    expect(out).toMatchObject({ attribution, report });
+  });
+
+  it('turns a refusal of the use case into a ModelFinderError with its code and message', async () => {
+    stubFetch(() =>
+      json({ error: { code: 'invalid_model', message: 'Not a model.' } }, { status: 422 }),
+    );
+
+    const err = await new ModelFinderHttpRepository().upload(blob(), credit).catch((e) => e);
+
+    expect(err).toBeInstanceOf(ModelFinderError);
+    expect(err).toMatchObject({ code: 'invalid_model', message: 'Not a model.' });
+  });
+
+  it('reads the plain sentence of the shared guard for a too large file as too_big', async () => {
+    const sentence = 'That is too large to send (100 MB at most).';
+    stubFetch(() => json({ error: sentence, code: 'too_big' }, { status: 413 }));
+
+    const err = await new ModelFinderHttpRepository().upload(blob(), credit).catch((e) => e);
+
+    expect(err).toMatchObject({ code: 'too_big', message: sentence });
+  });
+
+  it('reads the plain sentence of the shared guard for too many requests as rate_limited', async () => {
+    stubFetch(() => json({ error: 'Slow down.', code: 'rate_limited' }, { status: 429 }));
+
+    await expect(new ModelFinderHttpRepository().upload(blob(), credit)).rejects.toMatchObject({
+      code: 'rate_limited',
+      message: 'Slow down.',
+    });
+  });
+
+  it('says the server cannot be reached when the request fails', async () => {
+    stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
+
+    await expect(new ModelFinderHttpRepository().upload(blob(), credit)).rejects.toMatchObject({
+      code: 'offline',
+    });
+  });
+
+  it('refuses a reply that came without its credits', async () => {
+    stubFetch(() => new Response(new Uint8Array([1])));
+
+    await expect(new ModelFinderHttpRepository().upload(blob(), credit)).rejects.toMatchObject({
+      code: 'upstream',
     });
   });
 });

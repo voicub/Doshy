@@ -41,7 +41,7 @@ function creditOfSource(s: Exclude<PieceSource, { type: 'polyhaven' }>): ModelCr
     source: s.type,
     uid: s.id,
     name: s.name,
-    author: s.authors || 'Unknown',
+    author: s.authors || (s.type === 'file' ? 'Me' : 'Unknown'),
     authorUrl: s.authorUrl ?? '',
     license: s.license,
     licenseLabel: (!own && s.licenseLabel) || LICENSE_LABELS[s.license],

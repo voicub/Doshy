@@ -1,5 +1,5 @@
 import type { Ranked } from './model-rank.utils';
-import type { ModelSearchPage, SourceStatus } from './model-source.model';
+import type { FileCredit, ModelSearchPage, SourceStatus } from './model-source.model';
 import type { FinderQuery } from './model-finder.model';
 import type {
   AutoOk,
@@ -29,6 +29,8 @@ export interface IModelLibraryUseCase {
   search(query: SearchParams): Promise<SearchPage | Failure>;
   /** `{ uid }` (Sketchfab, as before), `{ source, uid }` of a library's model, or `{ source: 'url', url, credit }` for "From a link"; a body that is not one of those is a `bad_request`. Rate limited per kind. */
   download(body: unknown): Promise<ImportOk | Failure>;
+  /** The bytes of a file from the owner's computer (a .glb, .gltf or zip, read from its magic bytes) with its credit: validated and cleaned like any download, uid = the file's hash. Rate limited (12 a minute). */
+  upload(bytes: Uint8Array, credit: FileCredit): Promise<ImportOk | Failure>;
   /** `{ carId, skip?: uid[], heavy? }`: the best matching model for a catalogue car. */
   auto(body: unknown): Promise<AutoOk | Failure>;
   /** Search results for one catalogue car, best first (the first step of `auto`). */

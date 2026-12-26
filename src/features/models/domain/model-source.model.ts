@@ -7,12 +7,18 @@ import type { ErrorCode, LicenseSlug } from './model-library.model';
  * Which libraries exist and why: docs/model-sources.md.
  */
 
-/** `url` is "From a link" (a direct file or a page of one of the other libraries); it is never part of a merged search. */
+/**
+ * `url` is "From a link" (a direct file or a page of one of the other libraries) and `file` is "From my computer" (a file the owner picks or drops); neither is
+ * ever part of a merged search.
+ */
 export type ModelSourceId =
-  'sketchfab' | 'polyhaven' | 'polypizza' | 'smithsonian' | 'nasa' | 'khronos' | 'url';
+  'sketchfab' | 'polyhaven' | 'polypizza' | 'smithsonian' | 'nasa' | 'khronos' | 'url' | 'file';
+
+/** A library the finder can search (every source but "From a link" and "From my computer"). */
+export type SearchSourceId = Exclude<ModelSourceId, 'url' | 'file'>;
 
 /** What the finder's source chip says: every searchable library at once, or one. */
-export type SourceChoice = 'all' | Exclude<ModelSourceId, 'url'>;
+export type SourceChoice = 'all' | SearchSourceId;
 
 /** One model in a result list, whichever library it came from. `uid` is unique within its `source` (the Sketchfab uid, the Poly Haven slug, ...). */
 export type ModelHit = {
@@ -100,10 +106,12 @@ export type LinkCredit = {
   confirmed: boolean;
 };
 
+/** The credit fields of a "From my computer" import: the link fields plus the page the file came from (optional). The licence defaults to "My own file" (`other` with that label). */
+export type FileCredit = LinkCredit & { sourceUrl: string };
+
 /** What the finder asks the server to download: a hit of a library, or a link with its credit. */
 export type DownloadRequest =
-  | { source: Exclude<ModelSourceId, 'url'>; uid: string }
-  | { source: 'url'; url: string; credit: LinkCredit };
+  { source: SearchSourceId; uid: string } | { source: 'url'; url: string; credit: LinkCredit };
 
 /** The static facts about a source, for the chips, the badges, the key how-to and the credit wording. Same table on the server and in the browser (`model-source-info.utils.ts`). */
 export type SourceInfo = {

@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto';
 import { inject, injectable } from 'inversify';
 import { isRecord } from '@/core/utils/guards.utils';
 import { tokenBucket } from '@/core/utils/token-bucket.utils';
 import { CARS } from '@/features/catalog/domain/catalog-cars.utils';
 import type { FinderQuery } from '@/features/models/domain/model-finder.model';
 import { parseDownloadBody } from '@/features/models/domain/model-download-body.utils';
-import { fail, needsToken } from '@/features/models/domain/model-library.errors';
+import { buildImport } from '@/features/models/domain/model-import-build.utils';
+import { fileMeta } from '@/features/models/domain/model-file-credit.utils';
+import { MAX_LOCAL_BYTES } from '@/features/models/domain/model-file.utils';
+import { fail, ModelError, needsToken } from '@/features/models/domain/model-library.errors';
 import { resolveModelPage } from '@/features/models/domain/model-link.utils';
 import type { ILinkSource, IModelSource } from '@/features/models/domain/model.source.interface';
 import type { IModelSourceRegistry } from '@/features/models/domain/model-source.registry.interface';
@@ -17,9 +21,10 @@ import {
   type SourceAnswer,
 } from '@/features/models/domain/model-source-find.utils';
 import type {
+  FileCredit,
   LinkCredit,
   ModelSearchPage,
-  ModelSourceId,
+  SearchSourceId,
   SourceStatus,
 } from '@/features/models/domain/model-source.model';
 import type {
@@ -51,6 +56,7 @@ import type { ISketchfabGateway } from '@/features/models/domain/sketchfab.gatew
 const SEARCHES_PER_MINUTE = 60;
 const DOWNLOADS_PER_MINUTE = 6;
 const LINKS_PER_MINUTE = 6;
+const FILES_PER_MINUTE = 12;
 const THUMBS_PER_MINUTE = 600;
 const AUTO_PER_MINUTE = 12;
 const DOWNLOAD_TIMEOUT_MS = 90_000;
@@ -74,6 +80,7 @@ export class ModelLibraryUseCase implements IModelLibraryUseCase {
   private readonly takeSearch = tokenBucket(SEARCHES_PER_MINUTE);
   private readonly takeDownload = tokenBucket(DOWNLOADS_PER_MINUTE);
   private readonly takeLink = tokenBucket(LINKS_PER_MINUTE);
+  private readonly takeFile = tokenBucket(FILES_PER_MINUTE);
   private readonly takeThumb = tokenBucket(THUMBS_PER_MINUTE);
   private readonly takeAuto = tokenBucket(AUTO_PER_MINUTE);
 
@@ -156,7 +163,7 @@ export class ModelLibraryUseCase implements IModelLibraryUseCase {
     return page ? this.downloadFrom(page.source, page.uid) : this.downloadLink(req.url, req.credit);
   }
 
-  private async downloadFrom(id: Exclude<ModelSourceId, 'url'>, uid: string): Promise<ImportOk | Failure> {
+  private async downloadFrom(id: SearchSourceId, uid: string): Promise<ImportOk | Failure> {
     if (!this.takeDownload()) return fail('rate_limited', 'Too many downloads. Try again in a minute.');
     if (id === 'sketchfab') return this.sketchfab.download(uid);
     const source = this.registry.get(id);
@@ -171,6 +178,20 @@ export class ModelLibraryUseCase implements IModelLibraryUseCase {
     if (typeof credit === 'string') return fail('bad_request', credit);
     if (!this.takeLink()) return fail('rate_limited', 'Too many links. Try again in a minute.');
     return source.downloadLink(url, credit, AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS));
+  }
+
+  async upload(bytes: Uint8Array, credit: FileCredit): Promise<ImportOk | Failure> {
+    // the uid is the file's own hash, so the same file added twice is one credit
+    const meta = fileMeta(credit, createHash('sha256').update(bytes).digest('hex').slice(0, 16));
+    if ('error' in meta) return fail('bad_request', meta.error);
+    if (bytes.byteLength > MAX_LOCAL_BYTES) return fail('too_big', 'That file is too big to read here.');
+    if (!this.takeFile()) return fail('rate_limited', 'Too many files. Try again in a minute.');
+    try {
+      return buildImport(bytes, meta);
+    } catch (e) {
+      if (e instanceof ModelError) return fail(e.code, e.message, e.steps);
+      return fail('invalid_model', 'This file could not be read as a 3D model.');
+    }
   }
 
   async auto(body: unknown): Promise<AutoOk | Failure> {

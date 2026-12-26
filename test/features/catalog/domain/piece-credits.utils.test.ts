@@ -209,3 +209,57 @@ test('a shared piece keeps its Sketchfab source and gets no pack tag or file pat
   assert.deepEqual(Object.keys(wire.pieces[0].model).sort(), ['bytes', 'ext', 'id']);
   assert.doesNotMatch(built.text, /"(path|file|uri|url)"/);
 });
+
+const ownFile: ModelAttribution = {
+  source: 'file',
+  uid: 'abcdef0123456789',
+  name: 'Oak table',
+  author: '',
+  authorUrl: '',
+  license: 'other',
+  licenseLabel: 'My own file',
+  licenseUrl: '',
+  line: '',
+  sourceUrl: '',
+};
+
+test('pieceSourceOf keeps the fields of a file and cleanPiece keeps the source', () => {
+  const withAuthor: ModelAttribution = {
+    ...ownFile,
+    author: 'Ana',
+    authorUrl: 'https://ana.example/me',
+    sourceUrl: 'https://shop.example/oak',
+  };
+
+  assert.deepEqual(pieceSourceOf(withAuthor), {
+    type: 'file',
+    id: 'abcdef0123456789',
+    name: 'Oak table',
+    authors: 'Ana',
+    authorUrl: 'https://ana.example/me',
+    license: 'other',
+    licenseLabel: 'My own file',
+    url: 'https://shop.example/oak',
+  });
+  for (const a of [ownFile, withAuthor]) {
+    const s = pieceSourceOf(a);
+    assert.deepEqual(piece('my_f_ffff', s).source, s);
+  }
+});
+
+test('modelCreditsOf shows the author Me for a file without one and no source link', () => {
+  const list = modelCreditsOf([piece('my_f_ffff', pieceSourceOf(ownFile), 'm_f')]);
+
+  assert.equal(list.length, 1);
+  assert.equal(list[0].author, 'Me');
+  assert.equal(list[0].sourceUrl, '');
+  assert.equal(list[0].licenseLabel, 'My own file');
+});
+
+test('modelCreditsOf keeps the author a file was given', () => {
+  const list = modelCreditsOf([
+    piece('my_f_ffff', pieceSourceOf({ ...ownFile, author: 'Ana' }), 'm_f'),
+  ]);
+
+  assert.equal(list[0].author, 'Ana');
+});

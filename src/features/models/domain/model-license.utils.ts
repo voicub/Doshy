@@ -1,5 +1,8 @@
 import type { LicenseSlug } from './model-library.model';
 
+/** The licence text of a file the owner made or owns, from "From my computer" (`other` with this label: no licence link, no credit duty). */
+export const OWN_FILE_LABEL = 'My own file';
+
 export const SLUGS: LicenseSlug[] = ['by', 'by-sa', 'cc0'];
 
 export const LICENSE_LABELS: Record<LicenseSlug, string> = {
@@ -49,11 +52,16 @@ export function attributionLine(a: {
   const label = a.licenseLabel || LICENSE_LABELS[a.license];
   const url = a.licenseUrl ?? LICENSE_URLS[a.license];
   const link = url ? ` (${url})` : '';
-  const terms =
-    a.license === 'cc0'
+  const own = a.license === 'other' && label === OWN_FILE_LABEL;
+  const terms = own
+    ? "is the owner's own file"
+    : a.license === 'cc0'
       ? `is dedicated to the public domain (${label})`
       : a.license === 'pd'
         ? `is in the public domain${link}`
         : `is licensed under ${label}${link}`;
-  return `"${a.name}" by ${who} ${terms}. Source: ${a.sourceUrl}. Provided by ${a.via ?? 'Sketchfab'}.`;
+  const by = a.author ? ` by ${who}` : '';
+  const source = a.sourceUrl ? ` Source: ${a.sourceUrl}.` : '';
+  const via = a.via ?? 'Sketchfab';
+  return `"${a.name}"${by} ${terms}.${source}${via ? ` Provided by ${via}.` : ''}`;
 }

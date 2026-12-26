@@ -31,6 +31,7 @@ export function mergeCredits(list: ModelCredit[]): ModelCredit[] {
 
 /** The library named in the line; for a link it is the host of the page the file came from. */
 const viaOf = (c: ModelCredit): string => {
+  if (c.source === 'file') return ''; // a file from the owner's own computer has no library to thank
   if (c.source !== 'url') return sourceInfo(c.source).label;
   try {
     return new URL(c.sourceUrl).hostname;

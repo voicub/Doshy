@@ -10,6 +10,7 @@ import type {
   FinderQuery,
   IModelFinderClient,
 } from '@/features/models/domain/model-finder.model';
+import { fileCreditParams } from '@/features/models/domain/model-file-credit.utils';
 import { finderSearchParams } from '@/features/models/domain/model-finder-query.utils';
 import type {
   ApiError,
@@ -18,6 +19,7 @@ import type {
 } from '@/features/models/domain/model-library.model';
 import type {
   DownloadRequest,
+  FileCredit,
   ModelSearchPage,
   SourceStatus,
 } from '@/features/models/domain/model-source.model';
@@ -29,8 +31,10 @@ const OFFLINE = new ModelFinderError(
 );
 
 async function asError(res: Response): Promise<ModelFinderError> {
-  const body = (await res.json().catch(() => null)) as ApiError | null;
+  const body = (await res.json().catch(() => null)) as ApiError | { error?: string; code?: string } | null;
   const e = body?.error;
+  if (typeof e === 'string') // the shared request guard (too big, wrong type, too many) replies a plain sentence
+    return new ModelFinderError(res.status === 413 ? 'too_big' : res.status === 429 ? 'rate_limited' : 'bad_request', e);
   return e
     ? new ModelFinderError(e.code, e.message, e.steps)
     : new ModelFinderError('upstream', 'The model library did not answer. Try again in a minute.');
@@ -75,6 +79,16 @@ export class ModelFinderHttpRepository implements IModelFinderClient {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
+      signal: within(TRANSFER_TIMEOUT_MS, signal),
+    });
+    return { buf: await res.arrayBuffer(), ...decodeMeta(res.headers.get('x-housey-model')) };
+  }
+
+  async upload(file: Blob, credit: FileCredit, signal?: AbortSignal): Promise<FinderDownload> {
+    const res = await call(`/api/models/file?${fileCreditParams(credit)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: file,
       signal: within(TRANSFER_TIMEOUT_MS, signal),
     });
     return { buf: await res.arrayBuffer(), ...decodeMeta(res.headers.get('x-housey-model')) };

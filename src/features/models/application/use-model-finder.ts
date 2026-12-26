@@ -15,6 +15,7 @@ import type {
 } from '@/features/models/domain/model-finder.model';
 import type {
   DownloadRequest,
+  FileCredit,
   LinkCredit,
   ModelHit,
   ModelSourceId,
@@ -33,6 +34,8 @@ import {
 import { defaultDetail } from '@/features/models/domain/model-budget.utils';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { downloadLabel, hitRequest, importModel, pastedRequest } from './model-finder-import.utils';
+import type { PickedFile } from '@/core/utils/picked-files.utils';
+import { importPickedFiles } from './model-local-import.utils';
 import { useSourceStatus } from './use-source-status';
 
 const client = getInjection<IModelFinderClient>(MODELS_TYPES.FinderClient);
@@ -40,9 +43,14 @@ const client = getInjection<IModelFinderClient>(MODELS_TYPES.FinderClient);
 /** A typed search waits for a pause this long; a chip or an option searches at once. */
 export const SEARCH_DELAY_MS = 350;
 
+/** What the dialog shows under the library chips: the search, the "From a link" form or the "From my computer" form. */
+export type FinderPanel = 'search' | 'url' | 'file';
+
 export type ModelFinderOptions = {
   initialFilter?: HomeFilterId;
   initialQuery?: string;
+  /** Start on "From my computer" (a file was dropped on the app). */
+  initialPanel?: FinderPanel;
   onPicked: (m: PickedModel) => void;
 };
 
@@ -59,9 +67,9 @@ export type ModelFinder = {
   status: StatusList;
   /** "Check again": ask the server about the keys again and search again. */
   checkAgain: () => void;
-  /** The "From a link" panel is open instead of the search. */
-  linkMode: boolean;
-  setLinkMode: (on: boolean) => void;
+  /** Which panel is open under the chips. */
+  panel: FinderPanel;
+  setPanel: (panel: FinderPanel) => void;
   /** Cursor of the next page, if there is one. */
   next: string | null;
   searching: boolean;
@@ -81,6 +89,8 @@ export type ModelFinder = {
   use: (hit: Pick<ModelHit, 'source' | 'uid'>) => Promise<void>;
   /** The same for "From a link". */
   importLink: (url: string, credit: LinkCredit) => Promise<void>;
+  /** The same for files chosen or dropped from this computer. */
+  importFiles: (files: readonly PickedFile[], credit: FileCredit) => Promise<void>;
   /** Download a pasted reference: the one in the search box, or the `text` just pasted. */
   importPasted: (text?: string) => Promise<void>;
   /** Stop the download in progress. */
@@ -93,6 +103,7 @@ export type ModelFinder = {
 export function useModelFinder({
   initialFilter,
   initialQuery = '',
+  initialPanel = 'search',
   onPicked,
 }: ModelFinderOptions): ModelFinder {
   const [filters, setAll] = useState<FinderFilters>({
@@ -103,7 +114,7 @@ export function useModelFinder({
   const [typed, setTyped] = useState(initialQuery.trim()); // the words once the typing paused
   const [hits, setHits] = useState<ModelHit[]>([]);
   const [reports, setReports] = useState<SourceReport[]>([]);
-  const [linkMode, setLinkMode] = useState(false);
+  const [panel, setPanel] = useState<FinderPanel>(initialPanel);
   const [importFrom, setImportFrom] = useState<ModelSourceId | null>(null);
   const { status, refresh } = useSourceStatus(client);
   const [next, setNext] = useState<string | null>(null);
@@ -132,7 +143,7 @@ export function useModelFinder({
     [source, typed, filter, license, maxTriangles, pbr],
   );
   const pasted = pastedRequest(filters.q);
-  const searchable = !linkMode && isSearchable(asked) && !pastedRequest(typed);
+  const searchable = panel === 'search' && isSearchable(asked) && !pastedRequest(typed);
 
   useEffect(() => {
     if (!searchable) return;
@@ -192,7 +203,11 @@ export function useModelFinder({
   };
 
   const run = useRef(0); // bumped by Cancel and on close: an import that finishes after it is thrown away
-  const start = async (request: DownloadRequest) => {
+  const start = async (
+    from: ModelSourceId | null,
+    first: { f: number; label: string },
+    job: (onStep: (f: number, label: string) => void, signal: AbortSignal) => Promise<PickedModel>,
+  ) => {
     if (importing) return;
     const mine = ++run.current;
     const stale = () => mine !== run.current;
@@ -200,16 +215,10 @@ export function useModelFinder({
     importCtl.current = ctl;
     setImporting(true);
     setImportError(null);
-    setImportFrom(request.source === 'url' ? null : request.source);
-    setProgress({ f: 0.05, label: downloadLabel(request) });
+    setImportFrom(from);
+    setProgress(first);
     try {
-      const picked = await importModel(
-        client,
-        request,
-        detail,
-        (f, label) => !stale() && setProgress({ f, label }),
-        ctl.signal,
-      );
+      const picked = await job((f, label) => !stale() && setProgress({ f, label }), ctl.signal);
       if (!stale()) onPicked(picked);
     } catch (e) {
       if (!stale() && !isAbort(e))
@@ -218,15 +227,25 @@ export function useModelFinder({
       if (!stale()) setImporting(false);
     }
   };
+  const download = (request: DownloadRequest) =>
+    start(
+      request.source === 'url' ? null : request.source,
+      { f: 0.05, label: downloadLabel(request) },
+      (onStep, signal) => importModel(client, request, detail, onStep, signal),
+    );
   const use: ModelFinder['use'] = async (hit) => {
     const request = hitRequest(hit);
-    if (request) await start(request);
+    if (request) await download(request);
   };
   const importLink: ModelFinder['importLink'] = (url, credit) =>
-    start({ source: 'url', url: url.trim(), credit });
+    download({ source: 'url', url: url.trim(), credit });
+  const importFiles: ModelFinder['importFiles'] = (files, credit) =>
+    start(null, { f: 0.02, label: 'Reading the files' }, (onStep, signal) =>
+      importPickedFiles(client, files, credit, detail, onStep, signal),
+    );
   const importPasted = async (text?: string) => {
     const request = text === undefined ? pasted : pastedRequest(text);
-    if (request) await start(request);
+    if (request) await download(request);
   };
 
   const cancel = () => {
@@ -256,8 +275,8 @@ export function useModelFinder({
       void refresh();
       setAttempt((n) => n + 1);
     },
-    linkMode,
-    setLinkMode,
+    panel,
+    setPanel,
     next,
     searching,
     searched,
@@ -277,6 +296,7 @@ export function useModelFinder({
     pasted,
     use,
     importLink,
+    importFiles,
     importPasted,
     cancel,
     retry: () => setAttempt((n) => n + 1),

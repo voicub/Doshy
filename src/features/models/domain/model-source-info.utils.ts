@@ -1,5 +1,5 @@
 import type { LicenseSlug } from './model-library.model';
-import type { ModelSourceId, SourceChoice, SourceInfo } from './model-source.model';
+import type { ModelSourceId, SearchSourceId, SourceChoice, SourceInfo } from './model-source.model';
 
 const FREE: readonly LicenseSlug[] = ['cc0', 'by', 'by-sa'];
 
@@ -121,6 +121,16 @@ export const MODEL_SOURCES: readonly SourceInfo[] = [
     credit: null,
     terms: '',
   },
+  {
+    id: 'file',
+    label: 'From my computer',
+    blurb:
+      'Choose or drop a .glb, .gltf (with its .bin and pictures, or the whole folder) or .zip. It is checked, shrunk to the detail below and kept on your Doshy server.',
+    needsKey: false,
+    licenses: ['cc0', 'by', 'by-sa', 'pd', 'other'],
+    credit: null,
+    terms: '',
+  },
 ];
 
 export const sourceInfo = (id: ModelSourceId): SourceInfo =>
@@ -134,7 +144,7 @@ export const isSearchChoice = (v: unknown): v is SourceChoice =>
   v === 'all' || SEARCH_SOURCE_IDS.some((id) => id === v);
 
 /** The chips of a search: "All" and every library that can be searched (not "From a link"). */
-export const SEARCH_SOURCE_IDS: readonly Exclude<ModelSourceId, 'url'>[] = [
+export const SEARCH_SOURCE_IDS: readonly SearchSourceId[] = [
   'sketchfab',
   'polyhaven',
   'polypizza',

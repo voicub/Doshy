@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1
+
+- **Upload your own 3D models anywhere a model is chosen.** A **From my computer** source in the model finder takes a .glb, a .gltf with its .bin and pictures (selected together or as a folder) or a .zip, so swapping a piece, a light or a curtain works with your own files too. **Drag and drop** a model onto the 3D view, the catalog or My pieces to open the import form with the file ready (nothing is imported until you confirm). Files up to 100 MB are accepted and checked and cleaned like any download; problems are explained in plain words (compressed meshes, .obj/.fbx, damaged files). Very large models still freeze the page for a few seconds while they are shrunk.
+
+## Unreleased
+
+- **Add a 3D model from your computer.** The model finder has a **From my computer** chip: choose or drop a `.glb`, a `.gltf` with its `.bin` and pictures (or the whole folder) or a `.zip`, up to 100 MB. The file is checked and cleaned on your Doshy server like any download, shrunk to the detail you pick, and then works everywhere a found model does (replace a piece, a light or a curtain, My pieces, credits, Backup and move). It is credited as "My own file" unless you say otherwise, and you confirm you may use it. Errors are said in plain words (not a model, too big, compressed with Draco or meshopt, files missing). **Drag and drop:** drop a model on the 3D scene, the catalog or the My pieces list to start the same import; nothing is added until you press Import. The import dialog now says where the model is kept: on your Doshy server, and in Backup and move.
+
 ## 0.10.0
 
 - **More libraries for free 3D models.** The model finder now searches several libraries with source chips (All, Sketchfab, Poly Haven, Poly Pizza, Smithsonian, NASA, Khronos samples) and **From a link** (paste a direct glb, gltf or zip address; it is checked for safety and you confirm the licence). Every model goes through the same import (safety check, optimiser, budget meter, My pieces, Use a real model for a piece, light or curtain) and keeps its author and licence in the credits, also in exports and backups. Poly Haven, Smithsonian, NASA and Khronos need no key; **Poly Pizza** needs a free key (add-on option *Poly Pizza API key*, or POLY_PIZZA_KEY in .env.local). Results are ordered by how well they match what you typed. See docs/model-sources.md.

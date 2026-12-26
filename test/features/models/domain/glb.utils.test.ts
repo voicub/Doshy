@@ -163,3 +163,18 @@ test('stripGlb removes cameras, lights, animations and extras and still validate
   assert.equal(j.materials[0].name, 'paint');
   assert.deepEqual([...validateGlb(out).bin!.subarray(0, 36)], [...TRIANGLE]);
 });
+
+test('validateGlb names the compression of a model it cannot read and how to export it again', () => {
+  const cases: [string, RegExp][] = [
+    ['KHR_draco_mesh_compression', /Draco mesh compression/],
+    ['EXT_meshopt_compression', /meshopt compression/],
+    ['KHR_texture_basisu', /KTX2 texture compression/],
+  ];
+  for (const [ext, name] of cases) {
+    assert.throws(
+      () => validateGlb(glb({ extensionsRequired: [ext] })),
+      (e: Error) => name.test(e.message) && /Export it again without compression/.test(e.message),
+      ext,
+    );
+  }
+});

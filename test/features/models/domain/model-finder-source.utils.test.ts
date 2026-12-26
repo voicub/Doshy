@@ -31,10 +31,13 @@ describe('chipState', () => {
     expect(chipState('polyhaven', [])).toBe('ready');
     expect(chipState('all', status)).toBe('ready');
     expect(chipState('url', status)).toBe('ready');
+    expect(chipState('file', status)).toBe('ready');
+    expect(chipState('file', [])).toBe('ready');
   });
 
   it('blocks nothing before the server has answered', () => {
     expect(chipState('sketchfab', null)).toBe('ready');
+    expect(chipState('file', null)).toBe('ready');
   });
 });
 

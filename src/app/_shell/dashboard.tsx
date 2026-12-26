@@ -95,6 +95,7 @@ import SkyChartHost from '@/features/sky/presentation/sky-chart-host';
 import MapHost from '@/features/map/presentation/map-host';
 import ShareHost from './share-host';
 import BackupHost from './backup-host';
+import ModelDropHost from './model-drop-host';
 import MobileConfigHost from '@/features/mobile/presentation/mobile-config-host';
 import MaintenanceDriver from '@/features/maintenance/presentation/maintenance-driver';
 import WalkHud from '@/features/walkthrough/presentation/walk-hud';
@@ -105,6 +106,7 @@ import {
   useDashboardKeys,
   useHaAreas,
   useHaPolling,
+  useOpenCatalogOnDrop,
   useResetOnView,
 } from './use-dashboard-effects';
 import { usePanelStack } from './use-panel-stack';
@@ -178,6 +180,7 @@ export default function Dashboard() {
     closeCards: cards.closeAll,
     setLeftBrowser: (open) => setLeft(open ? { kind: 'browser', q: '', n: Date.now() } : null),
   });
+  useOpenCatalogOnDrop(view, setCatalog);
   useCalendarLeavesRoom(cal);
   useHotkeys({
     palette: () => setPalette((p) => !p),
@@ -436,6 +439,7 @@ export default function Dashboard() {
       <MapHost />
       <ShareHost />
       <BackupHost />
+      <ModelDropHost />
       <MobileConfigHost />
       <MaintenanceDriver />
       <HomeHealthDriver />

@@ -369,6 +369,16 @@ const valid = {
     licenseUrl: 'https://example.com/licence',
     url: 'https://example.com/lamp',
   },
+  file: {
+    type: 'file',
+    id: 'abcdef0123456789',
+    name: 'Oak table',
+    authors: 'Ana',
+    authorUrl: 'https://ana.example/me',
+    license: 'other',
+    licenseLabel: 'My own file',
+    url: 'https://shop.example/oak-table',
+  },
 } as const;
 
 test('each new source type round trips with its credit fields', () => {
@@ -548,4 +558,43 @@ test('a model light keeps its role, emitter, shimmer and glowing materials, repa
   })!;
   assert.deepEqual(builtLamp.light, { y: 0.5, color: '#ffffff' });
   assert.equal(builtLamp.glow, undefined);
+});
+
+test('a file source drops an id that is not 16 lowercase hex, the piece stays', () => {
+  for (const id of [
+    'ABCDEF0123456789',
+    'abcdef012345678',
+    'abcdef01234567890',
+    'abcdef012345678g',
+    '../abcdef012345',
+    '',
+  ]) {
+    const p = modelPiece({ ...valid.file, id });
+    assert.ok(p, id);
+    assert.equal(p.source, undefined, id);
+  }
+});
+
+test('a file source keeps an author link and a page link on any https host, drops the others', () => {
+  const kept = fields({
+    ...valid.file,
+    authorUrl: 'https://anywhere.example/a',
+    url: 'https://other.example/b',
+  });
+  assert.equal(kept.authorUrl, 'https://anywhere.example/a');
+  assert.equal(kept.url, 'https://other.example/b');
+  const dropped = fields({
+    ...valid.file,
+    authorUrl: 'http://a.example',
+    url: 'javascript:alert(1)',
+  });
+  assert.equal('authorUrl' in dropped, false);
+  assert.equal('url' in dropped, false);
+  assert.equal(dropped.name, 'Oak table');
+});
+
+test('a file source with no licence is dropped and one with only the required fields loads', () => {
+  assert.equal(modelPiece({ ...valid.file, license: undefined })!.source, undefined);
+  const bare = { type: 'file', id: 'abcdef0123456789', name: 'Oak table', license: 'other' };
+  assert.deepEqual(modelPiece(bare)!.source, bare);
 });

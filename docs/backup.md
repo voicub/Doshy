@@ -35,7 +35,7 @@ The dialog has one checkbox per part and shows the size of each first (`GET /api
 | `mobile` | mobile dashboards |
 | `preferences` | the whitelisted settings rows |
 
-Credits and sources of imported models (`sketchfab`, `polyhaven`, `polypizza`, `smithsonian`, `nasa`, `khronos`, `url`) travel with the pieces, so they survive export and import.
+Credits and sources of imported models (`sketchfab`, `polyhaven`, `polypizza`, `smithsonian`, `nasa`, `khronos`, `url`, `file`) travel with the pieces, so they survive export and import. A model added from your own computer (the finder's From my computer, or a file dropped on the app) is a normal `model` resource and goes with the others.
 
 ### What is never included
 

@@ -77,3 +77,9 @@ test("the request gate: guest pages and the guest API get the privacy headers, g
   assert.equal(gateFor('/api/db/guest-links', true), 'block');
   assert.equal(gateFor('/view/%2e%2e/api/db/info', true), 'block');
 });
+
+test("the file upload route is blocked in guest-only mode and open in the owner's Doshy", () => {
+  assert.equal(guestOnlyAllows('/api/models/file'), false);
+  assert.equal(gateFor('/api/models/file', true), 'block');
+  assert.equal(gateFor('/api/models/file', false), 'pass');
+});

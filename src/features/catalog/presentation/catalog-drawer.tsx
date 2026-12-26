@@ -1,5 +1,5 @@
 'use client';
-import { useDeferredValue, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { CATALOG, CATEGORIES, KINDS } from '@/features/catalog/domain/catalog.utils';
 import {
   groupCategories,
@@ -13,6 +13,8 @@ import {
   type CustomPiece,
 } from '@/features/catalog/domain/custom-catalog.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
+import { useModelDrop } from '@/features/catalog/application/model-drop.store';
+import type { PickedFile } from '@/core/utils/picked-files.utils';
 import { clamp } from '@/core/utils/math-util.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useVp } from '@/core/hooks/use-vp';
@@ -50,7 +52,7 @@ type Modal =
   | { t: 'model'; piece?: CustomPiece; source?: ImportSource; light?: true }
   | { t: 'split'; piece: CustomPiece }
   | { t: 'ph' }
-  | { t: 'sf' }
+  | { t: 'sf'; files?: PickedFile[] }
   | null;
 type Note = { text: string; bad?: boolean };
 const MODES: { id: CatalogMode; label: string }[] = [
@@ -113,6 +115,14 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const needle = useDeferredValue(q.trim());
+  // files dropped on the app (docs/models.md): the finder opens on "From my computer" with them chosen
+  const dropped = useModelDrop((s) => s.files);
+  useEffect(() => {
+    if (!dropped) return;
+    useModelDrop.getState().take();
+    setMode('mine');
+    setModal({ t: 'sf', files: dropped });
+  }, [dropped]);
   const active = tool.startsWith('add:') ? tool.slice(4) : null;
 
   const groups = useMemo(() => groupCategories(CATEGORIES), []);
@@ -336,6 +346,7 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
           piece={modal.piece}
           source={modal.source}
           makeLight={modal.light}
+          onFiles={(files) => setModal({ t: 'sf', files })}
           onClose={done}
         />
       )}
@@ -350,6 +361,8 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       )}
       {modal?.t === 'sf' && (
         <SketchfabModelPick
+          title={modal.files ? 'Add a 3D model' : undefined}
+          initialFiles={modal.files}
           onPicked={(m) => setModal({ t: 'model', source: pickedImport(m) })}
           onClose={() => setModal(null)}
         />

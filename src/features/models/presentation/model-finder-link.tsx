@@ -9,7 +9,7 @@ import {
 import type { LicenseSlug } from '@/features/models/domain/model-library.model';
 import type { LinkCredit } from '@/features/models/domain/model-source.model';
 
-const LICENCES: readonly { id: LicenseSlug; label: string }[] = [
+export const LICENCES: readonly { id: LicenseSlug; label: string }[] = [
   { id: 'cc0', label: 'CC0' },
   { id: 'by', label: 'CC BY' },
   { id: 'by-sa', label: 'CC BY-SA' },

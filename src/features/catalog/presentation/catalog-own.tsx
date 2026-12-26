@@ -38,7 +38,7 @@ export default function CatalogOwn({
         <button className="cat-own-btn" onClick={onImportModel}>
           <CubeIcon size={20} />
           <strong>Import a 3D model</strong>
-          <span>.glb or .gltf file</span>
+          <span>.glb, .gltf or .zip file</span>
         </button>
         <button className="cat-own-btn" onClick={onBuild}>
           <ShapesIcon size={20} />

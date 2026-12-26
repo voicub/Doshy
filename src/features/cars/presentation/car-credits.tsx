@@ -103,7 +103,9 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
         )}
         {libraries.map((s) => (
           <section key={s.id}>
-            <h3 className="label">{s.label} models</h3>
+            <h3 className="label">
+              {s.id === 'file' ? 'Models from my computer' : `${s.label} models`}
+            </h3>
             {s.credit && (
               <p className="cmc-note">
                 {s.credit.text}. Keep this list with any picture or plan you share.
@@ -136,7 +138,7 @@ export default function CarCredits({ onClose }: { onClose: () => void }) {
                         <>
                           {' · '}
                           <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">
-                            {s.id === 'url' ? 'Source' : `Source on ${s.label}`}
+                            {s.id === 'url' || s.id === 'file' ? 'Source' : `Source on ${s.label}`}
                           </a>
                         </>
                       )}

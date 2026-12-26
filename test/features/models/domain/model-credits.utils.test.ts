@@ -90,4 +90,19 @@ describe('model credits', () => {
     expect(creditLine(creditOf(a))).toMatch(/Provided by example\.com\.$/);
     expect(creditsText([creditOf(a)])).toHaveLength(1);
   });
+
+  it('has no "Provided by" in the line of a file from the owner computer', () => {
+    const a = attribution('f', 'Oak table', {
+      source: 'file',
+      uid: 'abcdef0123456789',
+      author: '',
+      authorUrl: '',
+      license: 'other',
+      licenseLabel: 'My own file',
+      licenseUrl: undefined,
+      sourceUrl: '',
+    });
+
+    expect(creditLine(creditOf(a))).toBe('"Oak table" is the owner\'s own file.');
+  });
 });

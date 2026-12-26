@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   downloadLabel,
+  finishImport,
   hitRequest,
   importModel,
   pastedRequest,
@@ -8,6 +9,7 @@ import {
 import { ModelFinderError, finderProblem } from '@/features/models/domain/model-finder.errors';
 import type { DownloadRequest } from '@/features/models/domain/model-source.model';
 import type { IModelFinderClient } from '@/features/models/domain/model-finder.model';
+import { MAX_RESOURCE_BYTES } from '@/features/models/domain/resources.constants';
 import { optimiseModelFile } from '@/features/models/domain/model-optimise.utils';
 import { UID, makeAttribution, makeStats } from '@test/features/models/domain/finder-hit.fixture';
 
@@ -22,18 +24,20 @@ const sketchfab: DownloadRequest = { source: 'sketchfab', uid: UID };
 /** A fake client: records what it was asked and answers a three byte model. */
 function fakeClient(): IModelFinderClient & { downloads: DownloadRequest[] } {
   const downloads: DownloadRequest[] = [];
+  const answer = async () => ({
+    buf: raw,
+    attribution: makeAttribution(),
+    report: { triangles: 1, materials: 1, textures: 0, bytes: 3 },
+  });
   return {
     downloads,
     search: async () => ({ hits: [], next: null, canDownload: true, sources: [] }),
     status: async () => [],
     download: async (request) => {
       downloads.push(request);
-      return {
-        buf: raw,
-        attribution: makeAttribution(),
-        report: { triangles: 1, materials: 1, textures: 0, bytes: 3 },
-      };
+      return answer();
     },
+    upload: answer,
   };
 }
 
@@ -91,6 +95,79 @@ describe('importModel', () => {
   });
 });
 
+describe('finishImport', () => {
+  const got = {
+    buf: raw,
+    attribution: makeAttribution(),
+    report: { triangles: 1, materials: 1, textures: 0, bytes: 3 },
+  };
+  const bytes = (n: number) => ({ byteLength: n }) as ArrayBuffer;
+
+  it('returns the optimised model with the credit of the download', async () => {
+    const picked = await finishImport(got, 'standard', () => undefined);
+
+    expect(picked).toEqual({ glb: optimised, attribution: got.attribution, before, after });
+  });
+
+  it('refuses a result over the size a model may keep and names the size', async () => {
+    vi.mocked(optimiseModelFile).mockResolvedValue({
+      glb: bytes(MAX_RESOURCE_BYTES + 3 * 1024 * 1024),
+      before,
+      after,
+    });
+
+    const err = await finishImport(got, 'standard', () => undefined).catch((e) => e);
+
+    expect(err).toBeInstanceOf(ModelFinderError);
+    expect(err.code).toBe('too_big');
+    expect(err.message).toContain('this model is 28 MB');
+  });
+
+  it('keeps a result of exactly the largest size', async () => {
+    vi.mocked(optimiseModelFile).mockResolvedValue({
+      glb: bytes(MAX_RESOURCE_BYTES),
+      before,
+      after,
+    });
+
+    await expect(finishImport(got, 'standard', () => undefined)).resolves.toMatchObject({ before });
+  });
+
+  it('says a memory failure of the optimiser is too big, not damaged', async () => {
+    vi.mocked(optimiseModelFile).mockRejectedValue(new Error('Array buffer allocation failed'));
+
+    const err = await finishImport(got, 'high', () => undefined).catch((e) => e);
+
+    expect(err).toMatchObject({ code: 'too_big' });
+    expect(err.message).toContain('needs more memory');
+  });
+
+  it('says any other optimiser failure is an invalid model with the raw text as detail', async () => {
+    vi.mocked(optimiseModelFile).mockRejectedValue(new Error('bad accessor 7'));
+
+    const err = await finishImport(got, 'high', () => undefined).catch((e) => e);
+
+    expect(err).toMatchObject({ code: 'invalid_model', detail: 'bad accessor 7' });
+  });
+
+  it('passes an abort of the optimiser through untouched', async () => {
+    const abort = new DOMException('stopped', 'AbortError');
+    vi.mocked(optimiseModelFile).mockRejectedValue(abort);
+
+    await expect(finishImport(got, 'high', () => undefined)).rejects.toBe(abort);
+  });
+
+  it('rejects at once with the abort when the signal is already aborted', async () => {
+    const ctl = new AbortController();
+    ctl.abort();
+
+    const err = await finishImport(got, 'high', () => undefined, ctl.signal).catch((e) => e);
+
+    expect(err.name).toBe('AbortError');
+    expect(optimiseModelFile).not.toHaveBeenCalled();
+  });
+});
+
 describe('download requests', () => {
   it('names the library in the progress label', () => {
     expect(downloadLabel({ source: 'polyhaven', uid: 'chair' })).toBe(
@@ -107,6 +184,7 @@ describe('download requests', () => {
       uid: 'abc',
     });
     expect(hitRequest({ source: 'url', uid: 'x' })).toBeNull();
+    expect(hitRequest({ source: 'file', uid: 'abcdef0123456789' })).toBeNull();
   });
 
   it('reads a pasted Sketchfab link, a page of another library, and nothing else', () => {

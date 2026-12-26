@@ -2,6 +2,7 @@ import type { Tier } from '@/core/lib/quality.store';
 import type { ImportReport, LicenseSlug, ModelAttribution } from './model-library.model';
 import type {
   DownloadRequest,
+  FileCredit,
   ModelSearchPage,
   ModelSourceId,
   SourceChoice,
@@ -55,6 +56,8 @@ export type FinderDownload = {
 export interface IModelFinderClient {
   search(query: FinderQuery, signal?: AbortSignal): Promise<ModelSearchPage>;
   download(request: DownloadRequest, signal?: AbortSignal): Promise<FinderDownload>;
+  /** Sends a file from this computer (a .glb, a .gltf, or a zip, as one blob) with its credit to be checked and cleaned like any download (`POST /api/models/file`). */
+  upload(file: Blob, credit: FileCredit, signal?: AbortSignal): Promise<FinderDownload>;
   /** Which libraries this server can use right now (keys set or not; never the keys). */
   status(signal?: AbortSignal): Promise<SourceStatus[]>;
 }

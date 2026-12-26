@@ -13,8 +13,9 @@
 | Khronos samples | none | CC0, CC BY 4.0 (per model) | the glTF sample models that make sense as home objects: a small clean set | a curated index of files on `raw.githubusercontent.com` |
 | NASA | none | public domain (US government work) | spacecraft and rovers from NASA 3D Resources | the repository's file listing on `api.github.com`, files on `raw.githubusercontent.com` |
 | From a link | none | the licence you confirm | one direct `.glb`, `.gltf` or `.zip` link, or a page of Poly Haven, Poly Pizza or Smithsonian | any public https host (owner only) |
+| From my computer | none | the licence you confirm (default: "My own file") | your own models and files you downloaded elsewhere: a `.glb`, a `.gltf` with its `.bin` and pictures (selected together, or a whole folder) or a `.zip` | `POST /api/models/file` on this server, owner only, no network call out |
 
-"All" searches every library above except From a link, in parallel, each under its own 8 second limit. A library that fails, times out or has no key yet shows a note next to the results of the others; it never empties the list.
+"All" searches every library above except From a link and From my computer, in parallel, each under its own 8 second limit. A library that fails, times out or has no key yet shows a note next to the results of the others; it never empties the list.
 
 ## The candidates and the decisions
 
@@ -43,6 +44,7 @@
 | Khronos samples | same | the Khronos credit line while in view; each model keeps the author named in its README and its licence | no search request at all (a built in index); one file download per import |
 | NASA | same | "Models from NASA 3D Resources; NASA does not endorse this app" while in view | listing cached for 24 hours in memory |
 | From a link | same | what you typed: name, author, licence; you must tick "I may use this file" | owner only |
+| From my computer | none (no request leaves this server) | what you typed, or for the default licence "My own file" the sentence `"Name" is the owner's own file.`; you must tick "I may use this file" | owner only, 100 MB a file, 12 files a minute for the server |
 
 ## Keys
 
@@ -55,7 +57,7 @@ Only two things need a key from you, both optional:
 
 Keys are read on the server on every use (so a key added later works after pressing "Check again", the add-on needs a restart to pass a changed option to the server), are sent only to their own library's hosts, and are never written to a reply, a log, an error message or the browser. A source that needs a key and has none shows an "Add a key" badge on its chip and the steps above in the dialog.
 
-"From a link" is off on a public copy (`DOSHY_GUEST_ONLY=1`) and can be turned off anywhere with `DOSHY_MODEL_LINKS=off`.
+"From a link" is off on a public copy (`DOSHY_GUEST_ONLY=1`) and can be turned off anywhere with `DOSHY_MODEL_LINKS=off`. "From my computer" needs no key and no outside host; on a public copy the request gate answers 404 to `/api/models/file` like every other owner route.
 
 ## Quick filters at each library
 
@@ -92,11 +94,20 @@ Every network call of a source goes through one guarded fetch (`src/features/mod
 - A byte cap while reading (100 MB, 60 MB for the larger archives of a library), a time limit, and the type is decided from the bytes (the GLB, zip or glTF magic), never from the name or content type the server claimed. The bytes then go through the same `glb.utils.ts` validation and cleaning as every other import.
 - The routes refuse cross site requests (403), a non JSON import body (415), an oversize body (413) and too many downloads (429); links have their own smaller rate limit.
 
+## From my computer
+
+A fourth kind of source that is not a library: files the owner already has. The finder's **From my computer** chip (and a file dropped on the app, [models.md](models.md)) takes a `.glb`, a `.gltf` (with its `.bin` and pictures selected together, or the whole folder) or a `.zip` (a glTF zip as Sketchfab hands out). Nothing leaves this Doshy: the browser sends the file to `POST /api/models/file` and the route runs the same `buildImport` as every download (magic bytes decide the type, zip limits, one `.glb` that points at nothing outside itself, compressed meshes and pictures refused with the compression named and "export it again without compression", cameras, lights, animations and extras removed), then the same browser optimiser, budget meter, My pieces, swap flows and credits.
+
+- **Credit**: name (from the file name), made by (optional for your own file, required for CC BY and CC BY-SA), licence (My own file, CC0, CC BY, CC BY-SA, Public domain, Other with its words), author and source links (https, optional) and the box "I may use this file", which is required. The piece keeps `source: { type: 'file', id: <first 16 hex of the file's SHA-256>, ... }`, so the same file added twice is one entry in the credits. The credits dialog lists it under "Models from my computer".
+- **Limits**: 100 MB for the file (or the files of one glTF together), the same cap as every download (`MAX_LOCAL_BYTES` in `model-file.utils.ts`), refused in the browser with the size in the sentence and by the route with 413 whatever the browser says (an announced length over the cap, and a streamed body without one, both measured). What is stored is the optimiser's result, at most 25 MB (`MAX_RESOURCE_BYTES`): a model that is still bigger after shrinking is refused with "choose Light detail or export it with smaller textures".
+- **Several files**: the browser reads the `.gltf`, finds every `.bin` and picture it names (the same path first, else the same file name, any letter case) among the chosen files, and packs them into one stored zip (`storedZip`, CRC-32 computed in slices) that the server already knows how to read. A file that was not chosen is named in the error. Hidden files, `__MACOSX` and the pictures or documents a folder holds that the `.gltf` does not use are ignored.
+- **Safety**: the route is a normal owner route: cross-site 403, not `application/octet-stream` 415, over the cap 413, an incomplete credit 400 (answered before the body is read), a file that is not a model 422, more than 12 a minute 429. A guest-only copy answers 404.
+
 ## Adding a library
 
 1. Read its terms and write the decision in the table above.
 2. One file `src/features/models/data/sources/<id>.source.ts` implementing `IModelSource` (`src/features/models/domain/model.source.interface.ts`): search maps the library's answer to `ModelHit`, drops what is not reusable, counts what is not importable as `hidden`; download fetches with `ISafeFetch` and finishes with `buildImport` (`model-import-build.utils.ts`).
-3. Add its facts to `MODEL_SOURCES` (`model-source-info.utils.ts`), its chips to `model-source-filters.utils.ts`, its id to `ModelSourceId`, bind it in `models.server.module.ts`, and (when its credit needs a new `PieceSource` type) extend `cleanSource` in `custom-catalog.utils.ts`.
+3. Add its facts to `MODEL_SOURCES` (`model-source-info.utils.ts`; "From a link" and "From my computer" are the two entries that are not searchable libraries, `SearchSourceId` leaves them out), its chips to `model-source-filters.utils.ts`, its id to `ModelSourceId`, bind it in `models.server.module.ts`, and (when its credit needs a new `PieceSource` type) extend `cleanSource` in `custom-catalog.utils.ts`.
 4. A test with a stubbed `ISafeFetch` (`test/features/models/data/safe-fetch.fake.ts`): search, licence, pagination, key handling, download, failures.
 
 ## Order of results and the Smithsonian size

@@ -34,6 +34,6 @@ describe('models server module', () => {
 
   it('registers one source per library, in chip order, and the library use case sees them', () => {
     const registry = getInjection<IModelSourceRegistry>(MODELS_TYPES.SourceRegistry);
-    expect(registry.all().map((s) => s.id)).toEqual(MODEL_SOURCES.map((s) => s.id));
+    expect(registry.all().map((s) => s.id)).toEqual(MODEL_SOURCES.filter((s) => s.id !== 'file').map((s) => s.id));
   });
 });

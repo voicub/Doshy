@@ -1,3 +1,4 @@
+import { useModelDrop } from '@/features/catalog/application/model-drop.store';
 import { useEffect } from 'react';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
 import { cycleLayer } from '@/features/live/application/use-layer-choice';
@@ -141,4 +142,12 @@ export function useDashboardKeys({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [palette, help]);
+}
+
+/** Files dropped on the app (`model-drop-host.tsx`) open the furniture drawer, which takes them into the finder's "From my computer". Only the furniture view has the drawer: the host switches to it. */
+export function useOpenCatalogOnDrop(view: string, setCatalog: (open: boolean) => void) {
+  const dropped = useModelDrop((s) => s.files !== null);
+  useEffect(() => {
+    if (dropped && view === 'furniture') setCatalog(true);
+  }, [dropped, view, setCatalog]);
 }

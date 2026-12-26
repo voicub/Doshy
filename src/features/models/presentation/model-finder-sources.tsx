@@ -5,7 +5,7 @@ import { chipState, type StatusList } from '@/features/models/domain/model-finde
 import { MODEL_SOURCES, sourceInfo } from '@/features/models/domain/model-source-info.utils';
 import type { SourceChoice } from '@/features/models/domain/model-source.model';
 
-export type SourceView = SourceChoice | 'url';
+export type SourceView = SourceChoice | 'url' | 'file';
 
 const CHIPS: readonly { id: SourceView; label: string }[] = [
   { id: 'all', label: 'All' },

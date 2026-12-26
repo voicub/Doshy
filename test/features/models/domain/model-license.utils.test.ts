@@ -68,3 +68,43 @@ test('attribution lines name author, licence, source and Sketchfab', () => {
     /is dedicated to the public domain \(CC0 1\.0\)\. Source: .* Provided by Sketchfab\.$/,
   );
 });
+
+test('an own file says it is the owner own file, with the author when one is given', () => {
+  const own = {
+    name: 'Oak table',
+    author: '',
+    authorUrl: '',
+    license: 'other' as const,
+    licenseLabel: 'My own file',
+    sourceUrl: '',
+    via: '',
+  };
+  assert.equal(attributionLine(own), `"Oak table" is the owner's own file.`);
+  assert.equal(
+    attributionLine({ ...own, author: 'Ana' }),
+    `"Oak table" by Ana is the owner's own file.`,
+  );
+});
+
+test('an empty source link leaves out the Source part and an empty via leaves out Provided by', () => {
+  const line = attributionLine({
+    name: 'Lamp',
+    author: 'Ana',
+    authorUrl: '',
+    license: 'cc0',
+    sourceUrl: '',
+    via: '',
+  });
+  assert.equal(line, '"Lamp" by Ana is dedicated to the public domain (CC0 1.0).');
+});
+
+test('a missing via stays Sketchfab', () => {
+  const line = attributionLine({
+    name: 'Lamp',
+    author: 'Ana',
+    authorUrl: '',
+    license: 'cc0',
+    sourceUrl: '',
+  });
+  assert.match(line, / Provided by Sketchfab\.$/);
+});

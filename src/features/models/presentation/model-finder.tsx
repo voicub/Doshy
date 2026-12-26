@@ -3,6 +3,7 @@ import PieceDialog from '@/core/components/ui/piece-dialog';
 import EmptyState from '@/core/components/ui/empty-state';
 import ErrorState from '@/core/components/ui/error-state';
 import Skeleton from '@/core/components/ui/skeleton';
+import type { PickedFile } from '@/core/utils/picked-files.utils';
 import { useModelFinder } from '@/features/models/application/use-model-finder';
 import type { HomeFilterId, PickedModel } from '@/features/models/domain/model-finder.model';
 import type { ModelFinderError } from '@/features/models/domain/model-finder.errors';
@@ -83,6 +84,8 @@ function Working({
 type Props = {
   initialFilter?: HomeFilterId;
   initialQuery?: string;
+  /** Files dropped on the app: the finder opens on "From my computer" with them chosen, waiting for the credit and Import. */
+  initialFiles?: readonly PickedFile[];
   title?: string;
   /** Called with the downloaded and optimised model. The caller closes the dialog (or keeps it open to pick more). */
   onPicked: (m: PickedModel) => void;
@@ -91,17 +94,23 @@ type Props = {
 
 /**
  * Find a furniture or architecture model in the free libraries (Sketchfab, Poly Haven, Poly Pizza, Smithsonian, Khronos samples, NASA, or a link; only ones
- * that may be reused), download it, optimise it at the chosen detail and hand it over with its credit. Search and downloads go through this app's own server,
+ * that may be reused) or take one from this computer, download it, optimise it at the chosen detail and hand it over with its credit. Search and downloads go through this app's own server,
  * which holds the keys.
  */
 export default function ModelFinder({
   initialFilter,
   initialQuery,
+  initialFiles,
   title = 'Find a 3D model',
   onPicked,
   onClose,
 }: Props) {
-  const finder = useModelFinder({ initialFilter, initialQuery, onPicked });
+  const finder = useModelFinder({
+    initialFilter,
+    initialQuery,
+    initialPanel: initialFiles?.length ? 'file' : 'search',
+    onPicked,
+  });
   const { hits, searching, searched, searchable, error, importError, importing, status } = finder;
   const helpFor = [...keyHelpSources(finder.filters.source, hits, status)];
   if (finder.importKeyFor && !helpFor.includes(finder.importKeyFor))
@@ -112,7 +121,7 @@ export default function ModelFinder({
   return (
     <PieceDialog title={title} onClose={onClose}>
       <div className="pd-scroll mf-body">
-        <ModelFinderFilters finder={finder} />
+        <ModelFinderFilters finder={finder} initialFiles={initialFiles} />
         {importing && <Working progress={finder.progress} onCancel={finder.cancel} />}
         {helpFor.map((id) => (
           <ModelFinderKeyHelp
@@ -127,7 +136,7 @@ export default function ModelFinder({
         {error && !isKeyCode(error.code) && (
           <Problem title="Could not search for models" err={error} onRetry={finder.retry} />
         )}
-        {!finder.linkMode && (
+        {finder.panel === 'search' && (
           <div className="mf-results" aria-busy={searching}>
             {notes.length > 0 && (
               <ul className="mf-notes mf-wide" aria-label="Notes about the libraries">

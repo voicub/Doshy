@@ -2,6 +2,7 @@
 import { keepProblem } from '@/features/catalog/application/model-problem.utils';
 import { LockSimpleIcon, LockSimpleOpenIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { filesOfDrop, pickedFilesOf, type PickedFile } from '@/core/utils/picked-files.utils';
 import {
   creditLine as phCreditLine,
   PH_CREDIT,
@@ -55,12 +56,17 @@ const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
 const fileSize = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${mb(n)} MB`;
 
-/** The box to drop a model file on, or click to browse. */
-function DropZone({ busy, onFile }: { busy: boolean; onFile: (f: File) => void }) {
+/** A .glb this small is read right here as it is; anything else (a .gltf, a zip, several files, a folder, a bigger file) goes through the checked import of the finder. */
+const isQuickFile = (files: readonly PickedFile[]): boolean =>
+  files.length === 1 && /\.glb$/i.test(files[0].file.name) && files[0].file.size <= MAX_MODEL_BYTES;
+
+/** The box to drop model files on, or click to browse. */
+function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (f: PickedFile[]) => void }) {
   const [over, setOver] = useState(false);
   return (
     <label
       className={`pi-drop${over ? ' over' : ''}`}
+      data-model-drop="own"
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -69,24 +75,26 @@ function DropZone({ busy, onFile }: { busy: boolean; onFile: (f: File) => void }
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        const f = e.dataTransfer.files[0];
-        if (f) onFile(f);
+        void filesOfDrop(e.dataTransfer).then((files) => files.length && onFiles(files));
       }}
     >
       <UploadSimpleIcon size={26} />
       <strong>{busy ? 'Reading the model...' : 'Choose a 3D model file'}</strong>
       <span>
-        A .glb or .gltf file from your computer. Drop it here or click to browse. It is saved with
-        your plan on your own Doshy server.
+        A .glb file from your computer, up to {mb(MAX_MODEL_BYTES)} MB. Drop it here or click to
+        browse. A .gltf with its files, a .zip or a bigger file is checked and shrunk first. The
+        model is stored on your own Doshy server (in its database) and is included in Backup and
+        move.
       </span>
       <input
         type="file"
-        accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+        multiple
+        accept=".glb,.gltf,.zip,.bin,.png,.jpg,.jpeg,.webp,model/gltf-binary,model/gltf+json,application/zip"
         disabled={busy}
         onChange={(e) => {
-          const f = e.target.files?.[0];
+          const files = e.target.files ? pickedFilesOf(e.target.files) : [];
           e.target.value = '';
-          if (f) onFile(f);
+          if (files.length) onFiles(files);
         }}
       />
     </label>
@@ -189,6 +197,14 @@ export const pickedImport = (m: PickedModel): ImportSource => ({
   stats: { before: m.before, after: m.after },
 });
 
+/** "Import from Poly Haven", "Import from a link", "Import from my computer". */
+const importTitle = (type: PieceSource['type']): string =>
+  type === 'url'
+    ? 'Import from a link'
+    : type === 'file'
+      ? 'Import from my computer'
+      : `Import from ${sourceInfo(type).label}`;
+
 /** The credit that stays with a picked model, the picked library's own credit sentence (only that library's), and what the optimiser did to it. */
 function PickedNote({ s }: { s: Extract<ImportSource, { kind: 'picked' }> }) {
   return (
@@ -200,20 +216,24 @@ function PickedNote({ s }: { s: Extract<ImportSource, { kind: 'picked' }> }) {
 }
 
 /**
- * "Import a 3D model": pick a .glb / .gltf from this computer, say how big it should be, name it, done.
- * The file is read right here in the browser and kept in this browser's storage; nothing is uploaded.
+ * "Import a 3D model": pick a .glb from this computer, say how big it should be, name it, done. A small .glb is read right here in the browser, as it is;
+ * a .gltf with its files, a zip or a bigger file is handed to the finder's "From my computer" (`onFiles`), which checks and shrinks it. The model is
+ * stored on your own Doshy server (its database, part of Backup and move), and also cached in this browser for speed.
  * With `piece` it edits the name and size of a model piece imported earlier.
  */
 export default function ModelImport({
   piece,
   source,
   makeLight,
+  onFiles,
   onClose,
 }: {
   piece?: CustomPiece;
   source?: ImportSource;
   /** Open the editor with "This model is a light" already ticked (the My pieces card's "Make this a light"). */
   makeLight?: boolean;
+  /** Files this dialog cannot read as they are: the finder's "From my computer" takes them (absent: only a single file is read here). */
+  onFiles?: (files: PickedFile[]) => void;
   onClose: (placeKind?: string) => void;
 }) {
   const m = useModelSource(piece);
@@ -296,14 +316,19 @@ export default function ModelImport({
           : source?.kind === 'polyhaven'
             ? 'Import from Poly Haven'
             : source
-              ? `Import from ${sourceInfo(source.source.type).label}`
+              ? importTitle(source.source.type)
               : 'Import a 3D model'
       }
       onClose={() => onClose()}
     >
       <div className="pi-body">
         {!src && !piece && !(source && !err && !big) && (
-          <DropZone busy={busy} onFile={(f) => void m.read(f)} />
+          <DropZone
+            busy={busy}
+            onFiles={(files) =>
+              onFiles && !isQuickFile(files) ? onFiles(files) : void m.read(files[0].file)
+            }
+          />
         )}
         {big && (
           <div className="pi-warn" role="alert">

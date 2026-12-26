@@ -1,7 +1,7 @@
 import { isRecord } from '@/core/utils/guards.utils';
 import type { LicenseSlug } from './model-library.model';
 import { LICENSE_LABELS, isUid } from './model-license.utils';
-import type { LinkCredit, ModelSourceId } from './model-source.model';
+import type { LinkCredit, SearchSourceId } from './model-source.model';
 import { isSearchChoice } from './model-source-info.utils';
 
 export const MAX_UID = 200;
@@ -11,7 +11,7 @@ const MAX_AUTHOR_URL = 500;
 
 /** What a download request asks for, as the body says it. A link that carries no valid credit has `credit` as the sentence of what is wrong (a link to a library's page needs none). */
 export type ParsedDownload =
-  | { kind: 'library'; source: Exclude<ModelSourceId, 'url'>; uid: string }
+  | { kind: 'library'; source: SearchSourceId; uid: string }
   | { kind: 'link'; url: string; credit: LinkCredit | string };
 
 const text = (v: unknown, max: number): string | null =>
