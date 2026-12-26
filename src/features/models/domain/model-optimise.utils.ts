@@ -6,6 +6,7 @@ import {
   type OptimiseResult,
 } from '@/features/cars/domain/car-optimise.utils';
 import { glbStats } from './glb-stats.utils';
+import { compressionOfGlb, needsDecoder } from './model-compression.utils';
 import { disposeTemplate, parseModel } from './model-load.utils';
 import { importTargets } from './model-budget.utils';
 import type { ImportDetail, ModelStats } from './model-finder.model';
@@ -89,7 +90,7 @@ export async function optimiseModelRoot(
   try {
     result = await optimiseModel(
       root,
-      { ...importTargets(triangles, detail), jpeg: true },
+      { ...importTargets(triangles, detail), jpeg: true, uvAware: true },
       (f, label) => onStep?.(f * OPTIMISE_END, label),
     );
     onStep?.(OPTIMISE_END, 'Packing the file');
@@ -126,7 +127,10 @@ export async function optimiseModelFile(
     const after = glbStats(glb);
     if (!after) throw new Error('The optimised model could not be packed into a file.');
     onStep?.(1, 'Done');
-    return worse(after, before) ? { glb: buf, before, after: before } : { glb, before, after };
+    // a compressed input never stays: every later reader (the scene, a guest page, the thumbnails) would need the decoder
+    return worse(after, before) && !needsDecoder(compressionOfGlb(buf))
+      ? { glb: buf, before, after: before }
+      : { glb, before, after };
   } finally {
     disposeTemplate(source);
   }

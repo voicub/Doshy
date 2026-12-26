@@ -5,6 +5,7 @@ import type {
   ImportDetail,
   PickedModel,
 } from '@/features/models/domain/model-finder.model';
+import { isLoaderSentence } from '@/features/models/domain/model-loader.utils';
 import { MAX_RESOURCE_BYTES } from '@/features/models/domain/resources.constants';
 import { optimiseModelFile } from '@/features/models/domain/model-optimise.utils';
 import { resolveModelPage } from '@/features/models/domain/model-link.utils';
@@ -52,6 +53,7 @@ export async function finishImport(
   } catch (e) {
     if (e instanceof ModelFinderError || isAbort(e)) throw e;
     const text = e instanceof Error ? e.message : '';
+    if (isLoaderSentence(text)) throw new ModelFinderError('invalid_model', text);
     throw OUT_OF_MEMORY.test(text)
       ? new ModelFinderError(
           'too_big',

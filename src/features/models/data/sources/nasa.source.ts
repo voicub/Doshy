@@ -14,7 +14,6 @@ const RAW = `https://raw.githubusercontent.com/${REPO}/master`;
 const PAGE_URL = `https://github.com/${REPO}/tree/master`;
 const USAGE_URL = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
 const HOSTS = ['api.github.com', 'raw.githubusercontent.com'];
-const MAX_COMPRESSED = 300;
 const PAGE = 24;
 const MAX_FILE = 60 * 1024 * 1024;
 const MAX_PICTURE = 1024 * 1024;
@@ -100,7 +99,6 @@ export class NasaSource implements IModelSource {
 
   private cached: { at: number; entries: Entry[] } | null = null;
   private loading: Promise<Entry[] | Failure> | null = null;
-  private readonly compressed = new Set<string>();
 
   constructor(@inject(MODELS_TYPES.SafeFetch) private readonly safe: ISafeFetch) {}
 
@@ -148,21 +146,14 @@ export class NasaSource implements IModelSource {
     const all = await this.index(signal);
     if ('status' in all) return all;
     const found = all.filter((e) => words.every((w) => e.haystack.includes(w)));
-    const matches = found.filter((e) => !this.compressed.has(e.path));
     const offset = /^\d{1,5}$/.test(query.cursor ?? '') ? Number(query.cursor) : 0;
     const end = offset + PAGE;
+    // Draco compressed files (about half of the list) are decoded in the browser like any other model, so nothing is left out
     return {
-      hits: matches.slice(offset, end).map(toHit),
-      next: end < matches.length ? String(end) : null,
-      // Counted on the first page only, so paging does not count them twice.
-      hidden: offset === 0 ? found.length - matches.length : 0,
+      hits: found.slice(offset, end).map(toHit),
+      next: end < found.length ? String(end) : null,
+      hidden: 0,
     };
-  }
-
-  /** A file that turned out to need mesh compression is left out of later searches (oldest forgotten past 300). */
-  private remember(path: string): void {
-    this.compressed.add(path);
-    if (this.compressed.size > MAX_COMPRESSED) this.compressed.delete(this.compressed.values().next().value as string);
   }
 
   async download(uid: string, signal: AbortSignal): Promise<ImportOk | Failure> {
@@ -192,10 +183,7 @@ export class NasaSource implements IModelSource {
         via: 'NASA 3D Resources',
       });
     } catch (e) {
-      if (e instanceof ModelError) {
-        if (e.code === 'invalid_model' && /compression/i.test(e.message)) this.remember(uid);
-        return fail(e.code, e.message, e.steps);
-      }
+      if (e instanceof ModelError) return fail(e.code, e.message, e.steps);
       throw e;
     }
   }

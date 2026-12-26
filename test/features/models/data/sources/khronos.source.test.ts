@@ -145,10 +145,10 @@ describe('KhronosSource', () => {
       expect(safe.calls).toHaveLength(0);
     });
 
-    it('refuses a Draco file and a page of HTML', async () => {
+    it('takes a Draco file and refuses a page of HTML', async () => {
       const draco = glb({ extensionsUsed: ['KHR_draco_mesh_compression'], extensionsRequired: ['KHR_draco_mesh_compression'] });
       let safe = new FakeSafeFetch().bytes(url, draco);
-      expect(failure(await source(safe).download('WaterBottle', signal)).error.code).toBe('invalid_model');
+      expect('glb' in (await source(safe).download('WaterBottle', signal))).toBe(true);
       safe = new FakeSafeFetch().bytes(url, new TextEncoder().encode('<html>404</html>'));
       expect(failure(await source(safe).download('WaterBottle', signal)).error.code).toBe('invalid_model');
     });

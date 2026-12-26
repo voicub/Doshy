@@ -45,6 +45,20 @@ describe('optimiseModelFile', () => {
     expect(out.after).toEqual(out.before);
   });
 
+  it('never keeps a compressed input, even when the result is bigger with nothing gained: a stored model must not need the decoder', async () => {
+    const compressed = triangleFile({
+      extensionsUsed: ['EXT_meshopt_compression'],
+      extensionsRequired: ['EXT_meshopt_compression'],
+    });
+    const bigger = padded(200);
+    vi.mocked(exportGlb).mockResolvedValue(bigger);
+
+    const out = await optimiseModelFile(compressed, 'light');
+
+    expect(out.glb).toBe(bigger);
+    expect(out.glb).not.toBe(compressed);
+  });
+
   it('takes a bigger file when it draws less', async () => {
     const bigger = padded(2000);
     vi.mocked(exportGlb).mockResolvedValue(bigger);

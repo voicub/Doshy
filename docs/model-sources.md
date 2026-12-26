@@ -23,7 +23,7 @@
 |---|---|---|
 | Poly Haven models | use | CC0 assets; the API is free, no key, commercial use allowed. Terms ask for a User-Agent that names the app and a visible mention that the content comes from Poly Haven ([API terms](https://github.com/Poly-Haven/Public-API/blob/master/ToS.md), [llms.txt](https://polyhaven.com/llms.txt), [about the API](https://polyhaven.com/our-api)); the site's own terms forbid scraping, so only the API is used |
 | Poly Pizza | use, key needed | official API v1.1 with a free key from [poly.pizza/settings/api](https://poly.pizza/settings/api) ([OpenAPI spec](https://poly.pizza/apispec/v1.1.yaml), [docs](https://poly.pizza/docs/api/v1.1)); CC0 and CC BY models; the spec says CC BY needs the attribution text with its links, that the key must also be sent to `static.poly.pizza` (so thumbnails and files go through this server) and that keys belong on a server. Hosts Kenney and Quaternius models, which is how those two are covered |
-| Smithsonian Open Access 3D | use, keyless | the 3D API answers without a key and every file is released under Open Access ([3d-api docs](https://3d-api.si.edu/api-docs), [Open Access](https://www.si.edu/openaccess)). The usual metadata API (`api.si.edu` through an api.data.gov key, [docs](https://edan.si.edu/openaccess/apidocs)) is NOT needed, so there is no `smithsonian_key` option. The files named `Download3D` as an uncompressed GLB or a glTF zip are used; the Draco compressed ones and the USDZ and OBJ ones are not readable here and are counted as "hidden: format not supported" |
+| Smithsonian Open Access 3D | use, keyless | the 3D API answers without a key and every file is released under Open Access ([3d-api docs](https://3d-api.si.edu/api-docs), [Open Access](https://www.si.edu/openaccess)). The usual metadata API (`api.si.edu` through an api.data.gov key, [docs](https://edan.si.edu/openaccess/apidocs)) is NOT needed, so there is no `smithsonian_key` option. The files named `Download3D` as a GLB or a glTF zip are used (a plain GLB first, a Draco compressed one when it is all there is: the browser decodes it); the USDZ and OBJ ones are not readable here and are counted as "hidden: format not supported" |
 | NASA 3D Resources | use, keyless | [nasa/NASA-3D-Resources](https://github.com/nasa/NASA-3D-Resources) lists 257 `.glb` files (and STL, OBJ, ...). NASA content is generally not subject to copyright in the United States; NASA should be acknowledged and must not be implied to endorse anything ([usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), [3D Resources](https://science.nasa.gov/3d-resources)). The listing is read from the GitHub API (60 requests an hour without a login: cached for a day). Space themed, so mostly decoration |
 | Khronos glTF-Sample-Assets | use, keyless | [KhronosGroup/glTF-Sample-Assets](https://github.com/KhronosGroup/glTF-Sample-Assets) has per model licences in each README; only models that are purely CC0 or CC BY 4.0 are in the curated index (the rest, such as other CC variants or licence references, are left out and listed in `khronos-index.constants.ts`) |
 | Kenney | skip as its own chip | CC0 game assets, but only distributed as zip packs of OBJ, FBX and glTF files on [kenney.nl](https://kenney.nl/support) (no machine readable index, no API, the site refuses automated page reads). Kenney models are on Poly Pizza, so they are searchable there |
@@ -81,7 +81,20 @@ NASA has no home categories: typed words only.
 
 ## Formats and what is hidden
 
-The import pipeline reads binary glTF (`.glb`), a `.gltf` with everything embedded and a zip of a `.gltf` with its files, and refuses compression it cannot decode (Draco, meshopt, KTX2). FBX, OBJ, STL and USDZ are not converted (no converter ships in the repo and none is added). A library result whose only formats are those is left out and counted: the finder says "12 results hidden: format not supported". Today that is mostly Smithsonian models with only a Draco file.
+The import pipeline reads binary glTF (`.glb`), a `.gltf` with everything embedded and a zip of a `.gltf` with its files, and reads the compression exporters use for small files: **Draco** geometry and **meshopt** geometry are decoded in the browser (see "Compression" below), WebP pictures are read by the browser itself; only **KTX2** pictures are refused, with a plain sentence. FBX, OBJ, STL and USDZ are not converted (no converter ships in the repo and none is added). A library result whose only formats are those is left out and counted: the finder says "12 results hidden: format not supported". Today that is mostly Smithsonian models with only a Draco file.
+
+## Compression: what the import reads
+
+Exporters shrink files with compression and list it in the file's `extensionsRequired`. IKEA's product models (glTF-Transform 4), many Sketchfab downloads and about half of NASA's files declare Draco and WebP. The server never decodes anything: `validateGlb` checks the structure, the browser decodes (`model-loader.utils.ts`, the one place a glTF becomes a three.js scene).
+
+| In the file | Read? | How |
+|---|---|---|
+| `KHR_draco_mesh_compression` (Draco geometry) | yes | the decoder of the `three` package (WebAssembly in two web workers), its two files served by this app from `public/draco/` (with Draco's Apache-2.0 licence next to them), loaded only for a file that declares it |
+| `EXT_meshopt_compression` / `KHR_meshopt_compression` | yes | three's meshopt decoder (a 29 KB module with the WebAssembly inline), loaded only for such a file |
+| `EXT_texture_webp` (WebP pictures) | yes | the browser decodes WebP (Chrome, Firefox, Edge, Safari 16 and later); the optimiser stores opaque pictures as JPEG and pictures with transparency as PNG, so a stored model is readable everywhere |
+| `KHR_texture_basisu` (KTX2 pictures) | no | they are transcoded to graphics card formats, which the optimiser can neither shrink nor re-encode; the refusal says "export it again with PNG, JPEG or WebP pictures" |
+
+A compressed model is never stored as it came: the finder's import always re-saves the optimiser's plain output, so the scene, a guest page and the thumbnails never need a decoder. A model whose decoder cannot load or decode says "This model's compressed geometry could not be decoded: ..." with what failed. The decoder files are copies of `three/examples/jsm/libs/draco/gltf`; a test fails when they differ after a three upgrade (copy them again).
 
 ## The download guard (SSRF)
 
@@ -116,7 +129,7 @@ A merged search orders hits by text relevance first (typed words in the title: e
 
 ## NASA: a known limit
 
-About half of the `.glb` files in NASA 3D Resources use Draco compression, which this app cannot read. The index cannot tell which ones without downloading them, so such a model is refused at import with a plain sentence; the server then remembers it (until it restarts) and leaves it out of later searches, counted as "hidden: format not supported".
+About half of the `.glb` files in NASA 3D Resources use Draco compression. They are decoded in the browser like any other model (before the Draco decoder existed they were refused and remembered as "hidden"; that memory is gone), so nothing in the NASA list is left out for its compression.
 
 ## What was verified (2026-12-26, in a throwaway copy of the tree on its own port and database)
 

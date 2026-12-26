@@ -1,8 +1,9 @@
 import { Box3, Group, LoadingManager, Mesh, Texture, Vector3, type Object3D } from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneWithSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { errorMessage, isRecord } from '@/core/utils/guards.utils';
 import { textureTarget } from './model-budget.utils';
+import { compressionOf, compressionOfGlb, type Compression } from './model-compression.utils';
+import { DRACO_PATH, isLoaderSentence, parseGltf } from './model-loader.utils';
 import type { ModelExt, Template } from './model-template.model';
 
 /**
@@ -18,6 +19,7 @@ const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 /** Parse a file into a template: upright, standing on y = 0, centred on x/z, in the file's own units (metres). */
 export async function parseModel(buf: ArrayBuffer, ext: ModelExt): Promise<Template> {
   let data: ArrayBuffer | string = buf;
+  let compression: Compression = compressionOfGlb(buf);
   if (ext === 'gltf' || new Uint8Array(buf, 0, 4).join() !== '103,108,84,70') {
     data = new TextDecoder().decode(buf);
     let json: { buffers?: { uri?: string }[]; images?: { uri?: string }[] };
@@ -26,6 +28,7 @@ export async function parseModel(buf: ArrayBuffer, ext: ModelExt): Promise<Templ
     } catch {
       throw new Error('That does not look like a 3D model file.');
     }
+    compression = compressionOf(json);
     if (
       [...(json.buffers ?? []), ...(json.images ?? [])].some(
         (x) => x.uri && !x.uri.startsWith('data:'),
@@ -35,18 +38,18 @@ export async function parseModel(buf: ArrayBuffer, ext: ModelExt): Promise<Templ
   }
   await tick(); // let the "reading" message paint before the parser takes the main thread
   const manager = new LoadingManager();
+  // the decoder files of a compressed model are this app's own (public/draco): they pass the filter below, everything else a file points at is refused
   manager.setURLModifier((url) =>
-    url.startsWith('data:') || url.startsWith('blob:') ? url : PIXEL,
+    url.startsWith('data:') || url.startsWith('blob:') || url.includes(DRACO_PATH) ? url : PIXEL,
   );
   let gltf;
   try {
-    gltf = await new GLTFLoader(manager).parseAsync(data, '');
+    gltf = await parseGltf(data, manager, compression);
   } catch (e) {
     const msg = errorMessage(e);
+    // the sentences of the loader are already plain (KTX2, a compressed model that could not be decoded); anything else is a file that is not a model
     throw new Error(
-      /draco|meshopt|ktx|basis/i.test(msg)
-        ? 'This model uses compression this app cannot read yet. Re-export it without compression.'
-        : 'Could not read this 3D model. Is it a valid .glb or .gltf?',
+      isLoaderSentence(msg) ? msg : 'Could not read this 3D model. Is it a valid .glb or .gltf?',
     );
   }
   const scene = gltf.scene;

@@ -189,19 +189,16 @@ describe('NasaSource', () => {
       expect(safe.calls).toHaveLength(0);
     });
 
-    it('leaves a compressed model out of later searches and counts it as hidden', async () => {
+    it('takes a Draco compressed model and keeps it in later searches: the browser decodes it', async () => {
       const draco = glb({ extensionsUsed: ['KHR_draco_mesh_compression'], extensionsRequired: ['KHR_draco_mesh_compression'] });
       const s = source(new FakeSafeFetch().json(TREE, REAL).bytes(url, draco));
-      expect(page(await s.search(query({ text: 'rover' }), signal)).hits).toHaveLength(1);
-      expect(failure(await s.download(CURIOSITY, signal)).error.code).toBe('invalid_model');
-      expect(page(await s.search(query({ text: 'rover' }), signal))).toEqual({ hits: [], next: null, hidden: 1 });
+      expect('glb' in (await s.download(CURIOSITY, signal))).toBe(true);
+      const again = page(await s.search(query({ text: 'rover' }), signal));
+      expect([again.hits.length, again.hidden]).toEqual([1, 0]);
     });
 
-    it('refuses a Draco file and an FBX', async () => {
-      const draco = glb({ extensionsUsed: ['KHR_draco_mesh_compression'], extensionsRequired: ['KHR_draco_mesh_compression'] });
-      let safe = new FakeSafeFetch().json(TREE, REAL).bytes(url, draco);
-      expect(failure(await source(safe).download(CURIOSITY, signal)).error.code).toBe('invalid_model');
-      safe = new FakeSafeFetch().json(TREE, REAL).bytes(url, new TextEncoder().encode('Kaydara FBX Binary  \0'));
+    it('refuses an FBX', async () => {
+      const safe = new FakeSafeFetch().json(TREE, REAL).bytes(url, new TextEncoder().encode('Kaydara FBX Binary  \0'));
       expect(failure(await source(safe).download(CURIOSITY, signal)).error.code).toBe('invalid_model');
     });
 

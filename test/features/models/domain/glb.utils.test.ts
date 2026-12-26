@@ -119,12 +119,7 @@ test('validateGlb rejects broken, external-uri and compressed files', () => {
   ];
   for (const [label, buf] of cases)
     assert.throws(() => validateGlb(buf), { code: 'invalid_model' }, label);
-  for (const ext of [
-    'KHR_draco_mesh_compression',
-    'EXT_meshopt_compression',
-    'KHR_texture_basisu',
-    'KHR_texture_ktx2',
-  ]) {
+  for (const ext of ['KHR_texture_basisu', 'KHR_texture_ktx2']) {
     assert.throws(
       () => validateGlb(glb({ extensionsRequired: [ext] })),
       { code: 'invalid_model' },
@@ -164,17 +159,34 @@ test('stripGlb removes cameras, lights, animations and extras and still validate
   assert.deepEqual([...validateGlb(out).bin!.subarray(0, 36)], [...TRIANGLE]);
 });
 
-test('validateGlb names the compression of a model it cannot read and how to export it again', () => {
-  const cases: [string, RegExp][] = [
-    ['KHR_draco_mesh_compression', /Draco mesh compression/],
-    ['EXT_meshopt_compression', /meshopt compression/],
-    ['KHR_texture_basisu', /KTX2 texture compression/],
-  ];
-  for (const [ext, name] of cases) {
+test('validateGlb refuses KTX2 pictures and says how to export them again', () => {
+  for (const ext of ['KHR_texture_basisu', 'KHR_texture_ktx2']) {
     assert.throws(
       () => validateGlb(glb({ extensionsRequired: [ext] })),
-      (e: Error) => name.test(e.message) && /Export it again without compression/.test(e.message),
+      (e: Error) =>
+        /KTX2 texture compression/.test(e.message) && /PNG, JPEG or WebP/.test(e.message),
       ext,
     );
   }
+});
+
+test('validateGlb passes Draco, meshopt and WebP models on: the browser decodes them, the server never does', () => {
+  for (const ext of [
+    'KHR_draco_mesh_compression',
+    'EXT_meshopt_compression',
+    'KHR_meshopt_compression',
+    'EXT_texture_webp',
+  ]) {
+    const { json } = validateGlb(glb({ extensionsUsed: [ext], extensionsRequired: [ext] }));
+    assert.deepEqual(json.extensionsRequired, [ext], ext);
+  }
+  const both = glb({
+    extensionsUsed: ['EXT_texture_webp', 'KHR_draco_mesh_compression'],
+    extensionsRequired: ['EXT_texture_webp', 'KHR_draco_mesh_compression'],
+  });
+  const out = stripGlb(both);
+  assert.deepEqual(validateGlb(out).json.extensionsRequired, [
+    'EXT_texture_webp',
+    'KHR_draco_mesh_compression',
+  ]);
 });

@@ -382,7 +382,7 @@ test('import: size caps by content-length, declared size and streamed bytes', as
   assert.ok(pulled < 100, 'the stream is cancelled soon after the cap');
 });
 
-test('import: broken or compressed models are invalid_model', async () => {
+test('import: broken or KTX2 compressed models are invalid_model', async () => {
   const junk = failOf(
     await importModel(uid(9), {
       fetch: importFake({ files: { [SIGNED.split('?')[0]]: () => bytes(new Uint8Array(64)) } }).f,
@@ -390,18 +390,18 @@ test('import: broken or compressed models are invalid_model', async () => {
     }),
   );
   assert.deepEqual([junk.error.code, junk.status], ['invalid_model', 422]);
-  const draco = failOf(
+  const ktx2 = failOf(
     await importModel(uid(9), {
       fetch: importFake({
         files: {
           [SIGNED.split('?')[0]]: () =>
-            bytes(glb({ extensionsRequired: ['KHR_draco_mesh_compression'] })),
+            bytes(glb({ extensionsRequired: ['KHR_texture_basisu'] })),
         },
       }).f,
       token: 't',
     }),
   );
-  assert.equal(draco.error.code, 'invalid_model');
+  assert.equal(ktx2.error.code, 'invalid_model');
   const evilZip = failOf(
     await importModel(uid(9), {
       fetch: importFake({

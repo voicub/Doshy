@@ -112,9 +112,11 @@ const slug = (name: string) =>
   cleanName(name, 'piece')
     .toLowerCase()
     .normalize('NFKD')
+    .replace(/\p{M}/gu, '') // the accents split off by NFKD go, so "uși" stays "usi" and not "us-i"
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 24) || 'piece';
+    .slice(0, 24)
+    .replace(/-+$/, '') || 'piece';
 
 const rand4 = () => Math.random().toString(36).slice(2, 6).padEnd(4, '0');
 

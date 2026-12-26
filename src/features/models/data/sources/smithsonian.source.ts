@@ -66,16 +66,17 @@ function toGroups(rows: unknown[]): Group[] {
   return groups;
 }
 
-/** The one file an import takes: the smallest plain (not Draco) `Download3D` glb, else the smallest glTF zip. Undefined when there is none. */
+/** The one file an import takes: the smallest plain `Download3D` glb, else the smallest glTF zip, else the smallest Draco compressed glb (the browser decodes it). Undefined when there is none. */
 function chooseFile(g: Group): SiFile | undefined {
   const usable = g.files.filter(
-    (f) =>
-      f.usage === 'Download3D' && !f.draco && !/draco/i.test(f.name) && (f.size === null || f.size <= MAX_FILE),
+    (f) => f.usage === 'Download3D' && (f.size === null || f.size <= MAX_FILE),
   );
   const bySize = (a: SiFile, b: SiFile) => (a.size ?? MAX_FILE) - (b.size ?? MAX_FILE);
-  const glbs = usable.filter((f) => f.fileType === 'glb').sort(bySize);
+  const isDraco = (f: SiFile) => f.draco || /draco/i.test(f.name);
+  const glbs = usable.filter((f) => f.fileType === 'glb');
+  const plain = glbs.filter((f) => !isDraco(f)).sort(bySize);
   const zips = usable.filter((f) => f.fileType === 'zip' && f.modelType === 'gltf').sort(bySize);
-  return glbs[0] ?? zips[0];
+  return plain[0] ?? zips[0] ?? glbs.filter(isDraco).sort(bySize)[0];
 }
 
 /** Triangles from a file name such as `chair-150k-4096.glb` (the API's "150k" is the model's face budget), else null. */

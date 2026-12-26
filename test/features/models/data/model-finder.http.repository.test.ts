@@ -146,6 +146,25 @@ describe('ModelFinderHttpRepository.upload', () => {
     expect(out).toMatchObject({ attribution, report });
   });
 
+  it('sends a name with Romanian letters and brackets encoded in the query and reads it back from the base64 header', async () => {
+    const name = 'HEKTAR Lampadar 3 spoturi - gri închis (20393600)';
+    const attribution = makeAttribution({ source: 'file', name });
+    const report = { triangles: 5, materials: 1, textures: 0, bytes: 3 };
+    const fetchMock = stubFetch(
+      () =>
+        new Response(new Uint8Array([7]), {
+          headers: { 'x-housey-model': metaHeader({ attribution, report }) },
+        }),
+    );
+
+    const out = await new ModelFinderHttpRepository().upload(blob(), { ...credit, name });
+
+    const parsed = new URL(String(fetchMock.mock.calls[0][0]), 'http://x');
+    expect(parsed.searchParams.get('name')).toBe(name);
+    expect(parsed.search).toMatch(/^[\x20-\x7e]*$/); // the address itself is plain ASCII
+    expect(out.attribution.name).toBe(name);
+  });
+
   it('turns a refusal of the use case into a ModelFinderError with its code and message', async () => {
     stubFetch(() =>
       json({ error: { code: 'invalid_model', message: 'Not a model.' } }, { status: 422 }),

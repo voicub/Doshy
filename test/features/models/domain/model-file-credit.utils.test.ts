@@ -42,6 +42,25 @@ describe('nameFromFile', () => {
     expect(nameFromFile('pack.zip')).toBe('pack');
   });
 
+  it('keeps a spaced dash, so a shop name reads as it was written', () => {
+    expect(nameFromFile('ALEX comodă 9 sertare - alb (90486139).glb')).toBe(
+      'ALEX comodă 9 sertare - alb (90486139)',
+    );
+  });
+
+  it('drops the article number in brackets only when the name would otherwise be cut inside it (over 40 characters)', () => {
+    expect(nameFromFile('EKET Corp cu 2 uși şi 1 poliță - alb (20333951).glb')).toBe(
+      'EKET Corp cu 2 uși şi 1 poliță - alb',
+    );
+    expect(nameFromFile('EKET corp - alb (80334603).glb')).toBe('EKET corp - alb (80334603)');
+  });
+
+  it('keeps Romanian letters and brackets in a name', () => {
+    expect(nameFromFile('HEKTAR Lampadar 3 spoturi - gri închis (20393600).glb')).toContain(
+      'închis',
+    );
+  });
+
   it('keeps the name within 80 characters', () => {
     expect(nameFromFile(`${'a'.repeat(120)}.glb`)).toHaveLength(80);
   });

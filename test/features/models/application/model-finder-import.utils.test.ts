@@ -1,3 +1,4 @@
+import { decodeProblem } from '@/features/models/domain/model-loader.utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   downloadLabel,
@@ -148,6 +149,25 @@ describe('finishImport', () => {
     const err = await finishImport(got, 'high', () => undefined).catch((e) => e);
 
     expect(err).toMatchObject({ code: 'invalid_model', detail: 'bad accessor 7' });
+  });
+
+  it('shows the loader own sentence as it is when a compressed model could not be decoded, and for KTX2', async () => {
+    const sentence = decodeProblem('Failed to fetch /draco/draco_decoder.wasm');
+    vi.mocked(optimiseModelFile).mockRejectedValue(new Error(sentence));
+
+    const err = await finishImport(got, 'high', () => undefined).catch((e) => e);
+
+    expect(err).toMatchObject({ code: 'invalid_model', message: sentence });
+    expect(err.message).toContain(
+      'could not be decoded: Failed to fetch /draco/draco_decoder.wasm',
+    );
+    vi.mocked(optimiseModelFile).mockRejectedValue(
+      new Error(
+        'This model uses KTX2 texture compression, which this app cannot read. Export it again.',
+      ),
+    );
+    const ktx2 = await finishImport(got, 'high', () => undefined).catch((e) => e);
+    expect(ktx2.message).toContain('KTX2 texture compression');
   });
 
   it('passes an abort of the optimiser through untouched', async () => {

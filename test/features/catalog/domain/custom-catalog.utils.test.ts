@@ -55,6 +55,21 @@ test('kinds are unique-looking and their name survives as a label', () => {
   assert.equal(kindLabel(k), 'Sofa nook');
 });
 
+test('a kind id from a name with Romanian letters and brackets is plain ASCII and keeps the words', () => {
+  assert.equal(
+    newKind('EKET Corp cu 2 uși şi 1 poliță - alb', () => 'a1b2'),
+    'my_eket-corp-cu-2-usi-si-1_a1b2',
+  );
+  assert.equal(
+    newKind('ALEX comodă 9 sertare - alb (90486139)', () => 'a1b2'),
+    'my_alex-comoda-9-sertare-al_a1b2',
+  );
+  assert.match(
+    newKind('FRIHETEN colţar închis', () => 'zz99'),
+    /^my_[a-z0-9_-]+$/,
+  );
+});
+
 test('fitParts moves shapes to the footprint centre, onto the floor, and measures them', () => {
   const f = fitParts([box(5, 3, -2, 1, 0.5, 2), box(7, 4, -2, 1, 1, 2)])!;
   assert.deepEqual([f.w, f.d, f.h], [3, 2, 1.75]);

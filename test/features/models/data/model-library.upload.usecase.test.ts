@@ -124,13 +124,23 @@ describe('ModelLibraryUseCase.upload', () => {
     expect([r.error.code, r.status]).toEqual(['invalid_model', 422]);
   });
 
-  it('says which compression a model uses', async () => {
+  it('takes a Draco and WebP model: the browser decodes it, the server only checks and passes it on', async () => {
+    const ext = ['EXT_texture_webp', 'KHR_draco_mesh_compression'];
+    const r = okOf(
+      await library().upload(glb({ extensionsUsed: ext, extensionsRequired: ext }), credit()),
+    );
+
+    expect(r.attribution.source).toBe('file');
+    expect(r.glb.byteLength).toBeGreaterThan(0);
+  });
+
+  it('refuses KTX2 pictures and says what to export instead', async () => {
     const r = failOf(
-      await library().upload(glb({ extensionsRequired: ['KHR_draco_mesh_compression'] }), credit()),
+      await library().upload(glb({ extensionsRequired: ['KHR_texture_basisu'] }), credit()),
     );
 
     expect(r.error.code).toBe('invalid_model');
-    expect(r.error.message).toContain('Draco mesh compression');
+    expect(r.error.message).toContain('KTX2 texture compression');
   });
 
   it('refuses the 13th upload in a minute as rate_limited 429', async () => {

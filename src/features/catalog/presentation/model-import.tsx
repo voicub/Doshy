@@ -2,6 +2,7 @@
 import { keepProblem } from '@/features/catalog/application/model-problem.utils';
 import { LockSimpleIcon, LockSimpleOpenIcon, UploadSimpleIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { blobNeedsDecoding } from '@/features/models/domain/model-compression.utils';
 import { filesOfDrop, pickedFilesOf, type PickedFile } from '@/core/utils/picked-files.utils';
 import {
   creditLine as phCreditLine,
@@ -56,9 +57,15 @@ const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
 const fileSize = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${mb(n)} MB`;
 
-/** A .glb this small is read right here as it is; anything else (a .gltf, a zip, several files, a folder, a bigger file) goes through the checked import of the finder. */
-const isQuickFile = (files: readonly PickedFile[]): boolean =>
-  files.length === 1 && /\.glb$/i.test(files[0].file.name) && files[0].file.size <= MAX_MODEL_BYTES;
+/**
+ * A .glb this small is read right here as it is; anything else (a .gltf, a zip, several files, a folder, a bigger file, a model with Draco or meshopt
+ * compression, which the finder shrinks and saves uncompressed) goes through the checked import of the finder.
+ */
+const isQuickFile = async (files: readonly PickedFile[]): Promise<boolean> =>
+  files.length === 1 &&
+  /\.glb$/i.test(files[0].file.name) &&
+  files[0].file.size <= MAX_MODEL_BYTES &&
+  !(await blobNeedsDecoding(files[0].file));
 
 /** The box to drop model files on, or click to browse. */
 function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (f: PickedFile[]) => void }) {
@@ -326,7 +333,9 @@ export default function ModelImport({
           <DropZone
             busy={busy}
             onFiles={(files) =>
-              onFiles && !isQuickFile(files) ? onFiles(files) : void m.read(files[0].file)
+              void isQuickFile(files).then((quick) =>
+                onFiles && !quick ? onFiles(files) : void m.read(files[0].file),
+              )
             }
           />
         )}

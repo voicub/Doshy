@@ -7,15 +7,9 @@ import { list, num, obj, type Json } from './untrusted-json.utils';
 
 // Reading a model archive and a .glb file. Pure: bytes in, bytes or a refusal (`ModelError`) out; nothing here touches the network or the disk.
 
-/** The sentence for a model that needs a decoder this app does not have: it names the compression and says how to get a readable file. */
-const compressedWith = (extension: string): string => {
-  const name = /draco/i.test(extension)
-    ? 'Draco mesh compression'
-    : /meshopt/i.test(extension)
-      ? 'meshopt compression'
-      : 'KTX2 texture compression';
-  return `This model uses ${name}, which this app cannot read. Export it again without compression (in Blender, untick Compression in the glTF export) and try again.`;
-};
+/** KTX2 pictures are the one compression this app cannot read (docs/models.md). Draco and meshopt geometry is passed on: the browser decodes it (`model-loader.utils.ts`), the server never does. */
+const KTX2 =
+  'This model uses KTX2 texture compression, which this app cannot read. Export it again with PNG, JPEG or WebP pictures and try again.';
 
 export function readZip(
   buf: Uint8Array,
@@ -139,6 +133,10 @@ const OK_REQUIRED: Record<string, true> = {
   KHR_texture_transform: true,
   KHR_mesh_quantization: true,
   EXT_texture_webp: true,
+  // compressed geometry is only passed on here: the browser decodes it (`model-loader.utils.ts`)
+  KHR_draco_mesh_compression: true,
+  EXT_meshopt_compression: true,
+  KHR_meshopt_compression: true,
 };
 
 /** A GLB whose JSON has at least one mesh (checked by `validateGlb`), with its binary chunk. */
@@ -147,7 +145,7 @@ type ValidGlb = { json: Json & { meshes: unknown[] }; bin: Uint8Array | null };
 export function validateGlb(buf: Uint8Array): ValidGlb {
   const { json, bin } = parseGlb(buf);
   for (const e of list(json.extensionsRequired)) {
-    if (/draco|meshopt|basisu|ktx2/i.test(String(e))) throw bad(compressedWith(String(e)));
+    if (/basisu|ktx2/i.test(String(e))) throw bad(KTX2);
     if (
       typeof e !== 'string' ||
       (!Object.hasOwn(OK_REQUIRED, e) && !e.startsWith('KHR_materials_'))

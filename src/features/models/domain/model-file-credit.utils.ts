@@ -9,6 +9,7 @@ import { clean, httpsUrl } from './untrusted-json.utils';
 
 const LICENSE_SLUGS = Object.keys(LICENSE_LABELS) as LicenseSlug[];
 const MAX_TEXT = 80;
+const MAX_PIECE_NAME = 40;
 const MAX_LABEL = 60;
 const MAX_URL = 500;
 
@@ -23,9 +24,17 @@ export const emptyFileCredit = (name = ''): FileCredit => ({
   confirmed: false,
 });
 
-/** A model name from a file name: no extension, dashes and underscores as spaces ("oak-table_v2.glb" gives "oak table v2"). */
-export const nameFromFile = (fileName: string): string =>
-  clean(fileName.replace(/\.(glb|gltf|zip)$/i, '').replace(/[-_]+/g, ' ')).slice(0, MAX_TEXT);
+/** A model name from a file name: no extension, dashes and underscores as spaces ("oak-table_v2.glb" gives "oak table v2"; a spaced dash as in "EKET corp - alb" stays). */
+export const nameFromFile = (fileName: string): string => {
+  const name = clean(
+    fileName.replace(/\.(glb|gltf|zip)$/i, '').replace(/(?<=\S)[-_]+(?=\S)/g, ' '),
+  );
+  // a piece name is at most 40 characters: when the shop's article number "(20333951)" would be cut in half, it goes
+  return (name.length > MAX_PIECE_NAME ? name.replace(/\s*\(\d{4,}\)$/, '') : name).slice(
+    0,
+    MAX_TEXT,
+  );
+};
 
 /** Whether the credit says the file is the owner's own (so no author or source is needed and no licence link exists). */
 export const isOwnFile = (c: Pick<FileCredit, 'license' | 'licenseLabel'>): boolean =>

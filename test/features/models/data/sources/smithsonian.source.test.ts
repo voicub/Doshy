@@ -92,7 +92,7 @@ describe('SmithsonianSource', () => {
     expect(safe.calls[0].options.hosts).toEqual(['3d-api.si.edu']);
   });
 
-  it('never picks a Draco file, even one without the draco flag, and counts Draco-only models as hidden', async () => {
+  it('takes a Draco file when it is the only glb, and still counts models with only an OBJ zip as hidden', async () => {
     const dracoOnly = [
       row(pk(2), 'Vase', { usage: 'Web3D', quality: 'Low', file: 'vase-150k.glb', draco: true }),
       row(pk(2), 'Vase', { usage: 'Download3D', quality: 'Low_resolution', file: 'vase_std_draco.glb', size: 1_000_000 }),
@@ -100,9 +100,10 @@ describe('SmithsonianSource', () => {
     ];
     const safe = new FakeSafeFetch().json(at('vase'), reply([...modelRows(pk(1), 'Vase A'), ...dracoOnly]));
     const r = page(await source(safe).search(query({ text: 'vase' }), signal));
-    expect(r.hits.map((h) => h.uid)).toEqual([pk(1)]);
-    expect(r.hits[0].glbBytes).toBe(8_395_172);
-    expect(r.hidden).toBe(1);
+    expect(r.hits.map((h) => h.uid)).toEqual([pk(1), pk(2)]);
+    expect(r.hits[0].glbBytes).toBe(8_395_172); // a model with a plain glb still takes the plain one over its smaller Draco file
+    expect(r.hits[1].glbBytes).toBe(1_000_000);
+    expect(r.hidden).toBe(0);
   });
 
   it('falls back to a glTF zip when there is no usable glb, and skips files over 60 MB', async () => {
@@ -247,10 +248,9 @@ describe('SmithsonianSource', () => {
       expect('glb' in r).toBe(true);
     });
 
-    it('refuses a Draco file and an FBX', async () => {
+    it('takes a Draco file and refuses an FBX', async () => {
       const draco = glb({ extensionsUsed: ['KHR_draco_mesh_compression'], extensionsRequired: ['KHR_draco_mesh_compression'] });
-      const a = failure(await source(found().bytes(glbUri, draco)).download(pk(1), signal));
-      expect(a.error.code).toBe('invalid_model');
+      expect('glb' in (await source(found().bytes(glbUri, draco)).download(pk(1), signal))).toBe(true);
       const fbx = new TextEncoder().encode('Kaydara FBX Binary  \0');
       const b = failure(await source(found().bytes(glbUri, fbx)).download(pk(1), signal));
       expect(b.error.code).toBe('invalid_model');

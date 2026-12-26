@@ -4,6 +4,7 @@ import { validateGlb } from '@/features/models/domain/glb.utils';
 import { MAX_LOCAL_BYTES } from '@/features/models/domain/model-file.utils';
 import { FakeModelSource } from '@test/features/models/data/model-source.fake';
 import { glb } from '@test/features/models/domain/model-files.fixture';
+import { dracoWebpGlb, IKEA_EXTENSIONS } from '@test/features/models/domain/model-draco.fixture';
 import { CROSS_SITE, routeRequest, useRouteDatabase } from '@test/app/api/route.harness';
 import { bindLibrary } from './models-route.harness';
 
@@ -38,6 +39,37 @@ describe('POST /api/models/file', () => {
       attribution: { source: 'file', name: 'Oak table', author: 'Ana', license: 'other' },
       report: { triangles: 1 },
     });
+  });
+
+  it('takes an IKEA style model (Draco geometry, WebP picture, both required) and replies it with the extensions kept for the browser to decode', async () => {
+    const res = await upload(dracoWebpGlb() as Uint8Array<ArrayBuffer>);
+
+    expect(res.status).toBe(200);
+    const { json } = validateGlb(new Uint8Array(await res.arrayBuffer()));
+    expect(json.extensionsRequired).toEqual(IKEA_EXTENSIONS);
+  });
+
+  it('refuses KTX2 pictures with 422 and the sentence that says what to export instead', async () => {
+    const res = await upload(
+      glb({ extensionsRequired: ['KHR_texture_basisu'] }) as Uint8Array<ArrayBuffer>,
+    );
+
+    expect(res.status).toBe(422);
+    expect((await res.json()).error.message).toContain('KTX2 texture compression');
+  });
+
+  it('keeps Romanian letters and brackets of a file name, in the query and in the base64 header', async () => {
+    const name = 'EKET Corp cu 2 uși şi 1 poliță - alb (20333951)';
+    const query = `name=${encodeURIComponent(name)}&license=other&licenseLabel=My%20own%20file&confirmed=1`;
+
+    const res = await upload(glb() as Uint8Array<ArrayBuffer>, query);
+
+    expect(res.status).toBe(200);
+    const meta = JSON.parse(
+      Buffer.from(res.headers.get('x-housey-model') ?? '', 'base64').toString('utf8'),
+    );
+    expect(meta.attribution.name).toBe(name);
+    expect(res.headers.get('x-housey-model')).toMatch(/^[A-Za-z0-9+/=]+$/); // a header value must be plain ASCII
   });
 
   it.each(['application/json', 'text/plain'])('refuses %s with 415', async (type) => {
