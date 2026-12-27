@@ -22,10 +22,15 @@ vi.mock(
 const UID = '0123456789abcdef0123456789abcdef';
 
 /** Exports `plan` and returns the JSON of the file the browser would download. */
-async function exported(pieces: CustomPiece[], kinds: string[]) {
+async function exported(
+  pieces: CustomPiece[],
+  kinds: string[],
+  files: [string, ArrayBuffer][] = [],
+) {
   vi.resetModules();
   bindFake(CATALOG_TYPES.CustomCatalogRepository, new FakeCustomCatalogRepository());
-  bindFake(MODELS_TYPES.ModelStore, new FakeModelStore());
+  const store = bindFake(MODELS_TYPES.ModelStore, new FakeModelStore());
+  for (const [id, buf] of files) store.files.set(id, { ext: 'glb', buf });
   bindFake(TRACE_TYPES.PlanFileUseCase, { imageFor: async () => null });
   bindFake(FLOOR_PHOTO_TYPES.PlanFileUseCase, { blocksFor: async () => null });
   let blob: Blob | undefined;
@@ -127,5 +132,27 @@ describe('exportPlan credits note', () => {
     vi.unstubAllGlobals(); // the export stubbed URL; the link checks of parseBundle need the real one
     const back = parseBundle(JSON.parse(JSON.stringify(file.custom)));
     expect(back.pieces.map((p) => p.source)).toEqual(sources);
+  });
+
+  it('puts the original model file of an optimised piece in the file, and keeps the note', async () => {
+    const piece: CustomPiece = {
+      ...makeModelPiece('my_alex_aaaa', 'm_new'),
+      optimise: { preset: 'light', from: 'm_orig' },
+    };
+    const file = await exported(
+      [piece],
+      ['my_alex_aaaa'],
+      [
+        ['m_new', new Uint8Array([1, 2, 3]).buffer],
+        ['m_orig', new Uint8Array([4, 5, 6, 7]).buffer],
+        ['m_other', new Uint8Array([9]).buffer],
+      ],
+    );
+    expect(file.custom.models.map((m: { id: string }) => m.id).sort()).toEqual(['m_new', 'm_orig']);
+    expect(file.custom.pieces[0].optimise).toEqual({ preset: 'light', from: 'm_orig' });
+    vi.unstubAllGlobals();
+    const back = parseBundle(JSON.parse(JSON.stringify(file.custom)));
+    expect(back.pieces[0].optimise).toEqual({ preset: 'light', from: 'm_orig' });
+    expect(back.models.map((m) => m.id).sort()).toEqual(['m_new', 'm_orig']);
   });
 });

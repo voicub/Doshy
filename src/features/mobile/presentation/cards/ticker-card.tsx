@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { CheckCircleIcon, NotePencilIcon, SirenIcon, WarningIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useInbox } from '@/features/alerts/application/inbox.store';
@@ -142,9 +143,7 @@ export default function TickerCard({ card }: CardProps) {
   const prefs = useAnomaly((s) => s.prefs);
   useEffect(() => {
     if (preview || !want.notes) return;
-    void useInbox.getState().refresh();
-    const t = setInterval(() => void useInbox.getState().refresh(), POLL_MS);
-    return () => clearInterval(t);
+    return startPolling(() => useInbox.getState().refresh(), POLL_MS);
   }, [preview, want.notes]);
   const alerts = useMemo(
     () => (want.alerts ? homeAlerts(home.plan, home.states, now) : []),

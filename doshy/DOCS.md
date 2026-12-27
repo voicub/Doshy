@@ -17,6 +17,7 @@ Home Assistant's time zone is passed to the add-on by the Supervisor.
 | `sketchfab_token` | Optional. Lets Doshy download real 3D car models. |
 | `poly_pizza_key` | Optional. A free key from poly.pizza/settings/api: turns on the Poly Pizza library in the model finder. The other libraries (Poly Haven, Smithsonian, Khronos, NASA) need no key. |
 | `automation` | Dawn curtain automation (default on). Off: the sun-blocking curtains are never closed by themselves. |
+| `shared_websocket` | One shared WebSocket to Home Assistant, with the entity list kept up to date by its events (default on, far fewer requests to Home Assistant). Off: one connection per request and a read of every entity once a second while a page is open, as before 0.10.3. Restart the add-on after changing it. |
 | `site_tile_url`, `site_tile_max_zoom`, `site_tile_credit` | Optional. Your own satellite tile provider for the Surroundings photo (default: Esri World Imagery). |
 | `nextzen_api_key` | Optional. A free key from developers.nextzen.org: lets Surroundings draw buildings and roads from the 3D city model (the Vectiler tool is already in the image). Tile positions around your home, rounded, are sent to Nextzen. |
 

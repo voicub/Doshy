@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHome, parseNewHome } from '@/core/services/home-assistant/ha-connections.utils';
+import * as mirror from '@/core/services/home-assistant/ha-state-mirror.utils';
 import { CurtainHomeGateway } from '@/features/appliances/data/curtain-home.gateway';
 import { FakeDatabaseService } from '@test/core/services/db/database.service.fake';
 import { tempDb } from '@test/core/services/db/test-db.harness';
@@ -62,6 +63,21 @@ describe('CurtainHomeGateway', () => {
     expect([...seen.keys()].sort()).toEqual(['cover.blind', 'sun.sun']);
     expect(seen.get('cover.blind')).toEqual({ state: 'open', attributes: { current_position: 100 } });
     expect(h.calls.map((c) => c.path).sort()).toEqual(['states/cover.blind', 'states/cover.nothing', 'states/sun.sun']);
+  });
+
+  it('reads the live copy a page keeps and asks Home Assistant nothing, while there is one', async () => {
+    const { gateway, h } = open({ 'cover.blind': 'open' });
+    withMainHome();
+    const live = [
+      { entity_id: 'sun.sun', state: 'above_horizon', attributes: { elevation: 31 } },
+      { entity_id: 'cover.blind', state: 'closed', attributes: { current_position: 0 } },
+      { entity_id: 'light.other', state: 'on', attributes: {} },
+    ];
+    vi.spyOn(mirror, 'peekLiveStates').mockReturnValue({ list: live, version: 1, syncedAt: 1 });
+    const seen = await gateway.connect(1)!.read(['sun.sun', 'cover.blind', 'cover.nothing']);
+    expect([...seen.keys()].sort()).toEqual(['cover.blind', 'sun.sun']);
+    expect(seen.get('cover.blind')).toEqual({ state: 'closed', attributes: { current_position: 0 } });
+    expect(h.calls).toEqual([]);
   });
 
   it('takes the whole list once when many entities are wanted', async () => {

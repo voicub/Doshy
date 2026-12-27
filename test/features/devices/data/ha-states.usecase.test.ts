@@ -25,6 +25,12 @@ describe('list', () => {
     await expect(useCase.list(req, h)).resolves.toEqual({ notModified: true, etag: '"v1"' });
   });
 
+  it('passes staleAt on, with the body or as a notModified', async () => {
+    gateway.snapshotOfHome = () => ({ body: '[1]', etag: '"v1"', staleAt: 7 });
+    await expect(useCase.list(req, null)).resolves.toEqual({ notModified: false, etag: '"v1"', body: '[1]', staleAt: 7 });
+    await expect(useCase.list(req, '"v1"')).resolves.toEqual({ notModified: true, etag: '"v1"', staleAt: 7 });
+  });
+
   it('asks the gateway about the home of the request', async () => {
     ha.home = { ...ha.home, id: 'abc123def4' };
     await useCase.list(req, null);

@@ -4,6 +4,7 @@ import type { IModelTemplates } from '@/features/models/domain/model-templates.s
 import type { Template, ThumbSize } from '@/features/models/domain/model-template.model';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
+import { settleGlass } from '@/features/models/domain/model-glass.utils';
 
 const FREE_AFTER_MS = 1500; // a model nobody shows is freed this long after its last piece leaves the scene
 const DEFAULT_THUMB: ThumbSize = { w: 192, h: 144 };
@@ -37,8 +38,11 @@ export class ModelTemplatesService implements IModelTemplates {
           if (!m) return null;
           const load = await parser();
           const tpl = await load.parseModel(m.buf, m.ext);
-          const { tier } = (await import('@/core/lib/quality.store')).useQuality.getState(); // read late: the store needs a browser
+          const { useQuality, knobsOf } = await import('@/core/lib/quality.store'); // read late: the store needs a browser
+          const { tier } = useQuality.getState();
           await load.shrinkTemplateTextures(tpl, TIER_MODEL_BUDGET[tier].texturePx);
+          load.setTemplateAnisotropy(tpl, knobsOf(tier).anisotropy);
+          settleGlass(tpl.root, knobsOf(tier).glassTransmission); // a refracting pane doubles every frame's draw calls: only the tiers that can pay keep it
           return tpl;
         })
         .catch((err) => {

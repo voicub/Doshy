@@ -37,12 +37,14 @@ backup_exclude:
   - site-cache/*
 options:
   automation: true
+  shared_websocket: true
 schema:
   ha_url: url?
   ha_token: password?
   sketchfab_token: password?
   poly_pizza_key: password?
   automation: bool
+  shared_websocket: bool
   site_tile_url: str?
   site_tile_max_zoom: int(1,22)?
   site_tile_credit: str?

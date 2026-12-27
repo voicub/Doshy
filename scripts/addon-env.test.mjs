@@ -33,6 +33,12 @@ test('automation false switches the curtain automation off', () => {
   assert.equal('HOUSEY_AUTOMATION' in addonEnv({ automation: true }, {}), false);
 });
 
+test('shared_websocket false switches the shared Home Assistant WebSocket and live states off', () => {
+  assert.equal(addonEnv({ shared_websocket: false }, {}).DOSHY_HA_SHARED_WS, 'off');
+  assert.equal('DOSHY_HA_SHARED_WS' in addonEnv({ shared_websocket: true }, {}), false);
+  assert.equal('DOSHY_HA_SHARED_WS' in addonEnv({}, {}), false);
+});
+
 test('uses the Supervisor proxy when no Home Assistant address or token is given', () => {
   assert.deepEqual(addonEnv({}, { SUPERVISOR_TOKEN: 'sup' }), {
     HA_URL: SUPERVISOR_CORE_URL,

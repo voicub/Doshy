@@ -416,9 +416,7 @@ describe('PlanSyncService', { timeout: 30_000 }, () => {
 
     it('does not ask the server while the page is hidden', async () => {
       const t = await bootEngine();
-      vi.stubGlobal('document', { visibilityState: 'hidden', addEventListener: () => undefined });
-
-      t.browser.polls[0]();
+      t.browser.fire('visibilitychange'); // the page is hidden in this harness: the poll stays still
       await t.settle(0);
 
       expect(t.client.callsTo('fetchDashboardsIfChanged')).toHaveLength(0);

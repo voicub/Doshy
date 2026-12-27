@@ -1,12 +1,14 @@
 import { createHash } from 'node:crypto';
 import { inject, injectable } from 'inversify';
 import { MAIN_HOME, MAX_HOMES } from '@/core/services/home-assistant/ha-connections.utils';
+import { guardedCache, type GuardedCache } from '@/core/services/home-assistant/ha-guarded-cache.utils';
+import { liveStates, type MirrorSnapshot } from '@/core/services/home-assistant/ha-state-mirror.utils';
+import { HttpError } from '@/core/services/http/http.errors';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type {
   HaHome,
   IHomeAssistantService,
 } from '@/core/services/home-assistant/home-assistant.service.interface';
-import { ttlCache, type TtlCache } from '@/core/utils/ttl-cache.utils';
 import type {
   IHaStatesGateway,
   StatesSnapshot,
@@ -14,6 +16,11 @@ import type {
 import { shapeStates } from '@/features/devices/domain/ha-states.utils';
 
 const STATES_TTL_MS = 1000;
+const STATES_STALE_MAX_MS = 5 * 60_000;
+/** A list kept up to date by events changes all the time: it is shaped (and stringified: 250 KB) at most this often per home. */
+const SHAPE_EVERY_MS = 1000;
+/** After something was changed the next reads go to REST for this long: the mirror may not have heard the change yet. */
+const AFTER_CHANGE_MS = 1500;
 
 /** The ETag also covers the home's id: two homes that happen to report the same list still never validate each other's copy. */
 export function snapshotOf(all: unknown, homeId: string = MAIN_HOME): StatesSnapshot {
@@ -24,19 +31,47 @@ export function snapshotOf(all: unknown, homeId: string = MAIN_HOME): StatesSnap
   };
 }
 
-const g = globalThis as typeof globalThis & { __doshyStates?: TtlCache<StatesSnapshot> };
+/** The last shaped live copy of a home: `live` is the mirror's own snapshot object (a restarted mirror counts versions from the start again, so only identity says it is the same data), `at` when it was shaped, `seenAt` when the mirror last confirmed it. */
+type Shaped = { live: MirrorSnapshot; at: number; seenAt: number; snap: StatesSnapshot };
+type Shared = {
+  rest: GuardedCache<StatesSnapshot>;
+  shaped: Map<string, Shaped>;
+  changedAt: number;
+};
+// Not `__doshyStates`: version 0.10.2 kept a different object under that name, and a hot reload must not meet it.
+const g = globalThis as typeof globalThis & { __doshyStatesGuarded?: Shared };
 
 @injectable()
 export class HaStatesGateway implements IHaStatesGateway {
   // On globalThis so the routes that change things (service, toggle) and the one that reads share it, also across Next dev's hot reloads. One entry per home.
-  private readonly cache = (g.__doshyStates ??= ttlCache<StatesSnapshot>(
-    STATES_TTL_MS,
-    MAX_HOMES + 1,
-  ));
+  private readonly state = (g.__doshyStatesGuarded ??= {
+    rest: guardedCache<StatesSnapshot>({
+      name: 'states',
+      ttlMs: STATES_TTL_MS,
+      staleMaxMs: STATES_STALE_MAX_MS,
+      maxEntries: MAX_HOMES + 1,
+      breaker: { maxMs: 15_000 }, // a dashboard polls every 3 s: probe again soon after Home Assistant is back
+    }),
+    shaped: new Map(),
+    changedAt: 0,
+  });
 
   constructor(@inject(HA_TYPES.HomeAssistantService) private readonly ha: IHomeAssistantService) {}
 
   snapshot(home: HaHome, req: Request): Promise<StatesSnapshot> {
+    const live = Date.now() - this.state.changedAt < AFTER_CHANGE_MS ? null : liveStates(home);
+    if (live) {
+      this.ha.note(req, home, null); // the mirror is connected: this home answers
+      const now = Date.now();
+      const hit = this.state.shaped.get(home.id);
+      if (hit && (hit.live === live || now - hit.at < SHAPE_EVERY_MS)) {
+        hit.seenAt = now;
+        return Promise.resolve(hit.snap);
+      }
+      const snap = snapshotOf(live.list, home.id);
+      this.state.shaped.set(home.id, { live, at: now, seenAt: now, snap });
+      return Promise.resolve(snap);
+    }
     const fetchHa = this.ha.fetchOf(home);
     const load = async (): Promise<unknown> => {
       try {
@@ -53,11 +88,27 @@ export class HaStatesGateway implements IHaStatesGateway {
     return this.shared(home.id, load);
   }
 
-  shared(homeId: string, load: () => Promise<unknown>): Promise<StatesSnapshot> {
-    return this.cache.get(homeId, async () => snapshotOf(await load(), homeId));
+  async shared(homeId: string, load: () => Promise<unknown>): Promise<StatesSnapshot> {
+    try {
+      const { value, staleAt } = await this.state.rest.get(homeId, async () => snapshotOf(await load(), homeId));
+      if (staleAt === null) return value;
+      const live = this.lastLive(homeId);
+      return live && live.staleAt !== undefined && live.staleAt > staleAt ? live : { ...value, staleAt };
+    } catch (e) {
+      const live = this.lastLive(homeId);
+      if (live && !(e instanceof HttpError)) return live; // Home Assistant did not answer: the list the live copy gave last still beats an error
+      throw e;
+    }
+  }
+
+  /** The last list the live copy gave, as a stale answer, while it is young enough. */
+  private lastLive(homeId: string): StatesSnapshot | null {
+    const kept = this.state.shaped.get(homeId);
+    return kept && Date.now() - kept.seenAt <= STATES_STALE_MAX_MS ? { ...kept.snap, staleAt: kept.seenAt } : null;
   }
 
   forget(): void {
-    this.cache.clear();
+    this.state.rest.clear();
+    this.state.changedAt = Date.now(); // the live copy is skipped for a moment; what it held stays as the fallback for an outage
   }
 }

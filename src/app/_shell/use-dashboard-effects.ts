@@ -8,25 +8,15 @@ import { useCalendar } from '@/features/calendar/application/calendar.store';
 import { useChromeUi } from '@/core/components/ui/chrome-ui.store';
 import { useEnergyUi } from '@/features/energy/application/energy-ui.store';
 import { useInbox } from '@/features/alerts/application/inbox.store';
+import { startPolling } from '@/core/utils/poll.utils';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import { useMediaUi } from '@/features/devices/application/media-ui.store';
 
-const POLL_MS = 3000;
+export const STATES_POLL_MS = 3000;
 
 /** Home Assistant states every few seconds. A hidden tab (screen off, another window in front) polls nothing; it catches up the moment it is shown again. */
 export function useHaPolling(refreshStates: () => Promise<void>) {
-  useEffect(() => {
-    const tick = () => {
-      if (!document.hidden) void refreshStates();
-    };
-    tick();
-    const t = setInterval(tick, POLL_MS);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [refreshStates]);
+  useEffect(() => startPolling(refreshStates, STATES_POLL_MS), [refreshStates]);
 }
 
 /** The Home Assistant areas, loaded once. */

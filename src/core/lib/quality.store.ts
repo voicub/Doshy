@@ -84,6 +84,12 @@ export type Knobs = {
   nightSky: 0 | 1 | 2 | 3;
   /** The sky behind the Live view (src/features/sky/presentation/sky-backdrop.tsx, docs/live-sky.md): 0 a plain two-colour gradient that follows the sun and the weather (Eco), 1 also the horizon band, the sun and moon glows and a few dozen static stars (Light), 2 also drifting clouds (Balanced and up; their stars are the real night sky above). */
   skyBackdrop: 0 | 1 | 2;
+  /** Still pieces of the plan (catalog parts, imported models nobody picks) are drawn as members of `BatchedMesh`es, one multi draw call per material instead of one draw call per mesh per pass (src/features/scene3d/domain/batch-registry.runtime.ts, docs/performance-runtime.md). */
+  batching: boolean;
+  /** Glass that refracts (a washing machine porthole, a fridge door) refracts for real: a second pass that draws the whole scene again. Off: such glass is plain see-through glass (src/features/models/domain/model-glass.utils.ts). */
+  glassTransmission: boolean;
+  /** Anisotropic filtering of imported models' pictures (the GPU clamps it to its own limit): oblique surfaces such as a worktop or a cabinet front seen from the isometric camera stay sharp. */
+  anisotropy: 1 | 2 | 4 | 8 | 16;
   /**
    * Cloth physics of model curtains (src/features/models/domain/cloth-sim.utils.ts, docs/performance-runtime.md): at most `awake` curtains simulate at once (0 = none: the model keeps
    * its gather but never sways), on a grid of `nx` (odd) by `ny` particles, `substeps` per fixed step, `iterations` constraint passes per substep, `hz` steps a second.
@@ -131,6 +137,9 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 24,
     nightSky: 0,
     skyBackdrop: 0,
+    batching: false,
+    glassTransmission: false,
+    anisotropy: 1,
     cloth: { awake: 0, nx: 9, ny: 17, substeps: 1, iterations: 2, hz: 30 },
   },
   low: {
@@ -164,6 +173,9 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 32,
     nightSky: 0,
     skyBackdrop: 1,
+    batching: false,
+    glassTransmission: false,
+    anisotropy: 2,
     cloth: { awake: 0, nx: 9, ny: 17, substeps: 1, iterations: 2, hz: 30 },
   },
   medium: {
@@ -197,6 +209,9 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 48,
     nightSky: 1,
     skyBackdrop: 2,
+    batching: false,
+    glassTransmission: false,
+    anisotropy: 4,
     cloth: { awake: 2, nx: 13, ny: 24, substeps: 2, iterations: 2, hz: 30 },
   },
   high: {
@@ -230,6 +245,9 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 64,
     nightSky: 2,
     skyBackdrop: 2,
+    batching: false,
+    glassTransmission: true,
+    anisotropy: 8,
     cloth: { awake: 4, nx: 15, ny: 28, substeps: 2, iterations: 2, hz: 45 },
   },
   ultra: {
@@ -263,6 +281,9 @@ export const TIERS: Record<Tier, Knobs> = {
     sunGrid: 80,
     nightSky: 3,
     skyBackdrop: 2,
+    batching: false,
+    glassTransmission: true,
+    anisotropy: 16,
     cloth: { awake: 8, nx: 17, ny: 32, substeps: 3, iterations: 2, hz: 60 },
   },
 };

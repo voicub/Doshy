@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
@@ -40,11 +41,10 @@ export function useForecast(entity: string | undefined, type: ForecastType | nul
             setState({ rows: [], unit: '°C', note: errorMessage(e), loading: false }),
         );
     };
-    load();
-    const t = setInterval(load, REFRESH_MS);
+    const stop = startPolling(load, REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(t);
+      stop();
     };
   }, [entity, type]);
   return state;

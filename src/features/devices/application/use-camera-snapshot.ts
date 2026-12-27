@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useRef, useState } from 'react';
 import type { CameraSnapshot } from '@/features/devices/domain/camera-snapshot.model';
 import type { ICameraRepository } from '@/features/devices/domain/camera.repository.interface';
@@ -19,13 +20,9 @@ export function useCameraSnapshot(
   const url = useRef<string | null>(null);
   useEffect(() => {
     let etag: string | null = null;
-    let timer: number | undefined;
     let ctl: AbortController | undefined;
-    const stop = () => {
-      clearTimeout(timer);
-      ctl?.abort();
-    };
     const tick = async () => {
+      ctl?.abort(); // a slow answer of the last tick must not land after this one
       const mine = new AbortController();
       ctl = mine;
       try {
@@ -46,18 +43,11 @@ export function useCameraSnapshot(
       } catch {
         if (!mine.signal.aborted) setStatus('error');
       }
-      if (!document.hidden && !mine.signal.aborted)
-        timer = window.setTimeout(() => void tick(), every);
     };
-    const onVisibility = () => {
-      stop();
-      if (!document.hidden) void tick();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    if (!document.hidden) void tick();
+    const end = startPolling(tick, every);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      stop();
+      end();
+      ctl?.abort();
     };
   }, [repository, entity, every, attempt]);
   useEffect(

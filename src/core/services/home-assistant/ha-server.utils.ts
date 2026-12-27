@@ -8,8 +8,8 @@ import type { HaFetch } from './ha-call.utils';
 import { homeProblem } from './ha-probe.utils';
 import { assertHostAllowed } from './ha-url.utils';
 
-// A call that has not answered by then is given up: without a limit a stuck Home Assistant would pile up every browser's polls behind it.
-const DEFAULT_TIMEOUT_MS = 10_000;
+// A call that has not answered by then is given up: without a limit a stuck Home Assistant would pile up every browser's polls behind it. Under the browser's own 15 s.
+const DEFAULT_TIMEOUT_MS = 8000;
 
 /** The request header the dashboard sets from the plan on screen (src/core/services/home-assistant/ha-home.utils.ts): the id of the extra home to ask. Absent or `main` = the built-in home. */
 export const HOME_HEADER = 'x-doshy-home';

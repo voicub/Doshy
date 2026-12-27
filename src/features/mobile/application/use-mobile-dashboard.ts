@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/core/services/db/db-http.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
@@ -28,7 +29,6 @@ export function useMobileDashboard(id: number): { loaded: Loaded; reload: () => 
 
   useEffect(() => {
     let live = true;
-    let timer: number | undefined;
     const client = getInjection<IMobileDashboardsClient>(MOBILE_TYPES.DashboardsClient);
     const read = async () => {
       try {
@@ -57,18 +57,11 @@ export function useMobileDashboard(id: number): { loaded: Loaded; reload: () => 
                   : null,
           }));
       }
-      if (live && !document.hidden) timer = window.setTimeout(() => void read(), REFETCH_MS);
     };
-    const onVisible = () => {
-      clearTimeout(timer);
-      if (!document.hidden) void read();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    void read();
+    const stop = startPolling(read, REFETCH_MS);
     return () => {
       live = false;
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisible);
+      stop();
     };
   }, [id, n]);
 

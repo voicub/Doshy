@@ -132,3 +132,50 @@ describe('packGroups and packTag', () => {
     });
   });
 });
+
+describe('planImport with an optimised piece', () => {
+  const optimised = {
+    ...makeModelPiece('my_alex_ab12', 'm_new'),
+    optimise: { preset: 'light' as const, from: 'm_orig' },
+  };
+  const files = [
+    { id: 'm_new', ext: 'glb' as const, b64: 'Z2xUR' },
+    { id: 'm_orig', ext: 'glb' as const, b64: 'Z2xUR' },
+  ];
+
+  it('stores both files and keeps the note when both ids are free', () => {
+    const plan = planImport([], [optimised], 'both', { tag, models: files, rand: seq() });
+    expect(plan.add[0].optimise).toEqual({ preset: 'light', from: 'm_orig' });
+    expect(plan.models.map((m) => m.id).sort()).toEqual(['m_new', 'm_orig']);
+  });
+
+  it('gives the original a fresh id when this device has another file under it, and the piece follows', () => {
+    const mine = [makeModelPiece('my_other_cccc', 'm_orig')];
+    const plan = planImport(mine, [optimised], 'both', { tag, models: files, rand: seq() });
+    const from = plan.add[0].optimise?.from;
+    expect(from).toMatch(/^m_r\d+$/);
+    expect(plan.models.map((m) => m.id)).toContain(from);
+    expect(plan.models.map((m) => m.id)).toContain('m_new');
+  });
+
+  it('drops the note when the original file is not in the pack', () => {
+    const plan = planImport([], [optimised], 'both', {
+      tag,
+      models: files.slice(0, 1),
+      rand: seq(),
+    });
+    expect(plan.add[0].optimise).toBeUndefined();
+    expect(plan.add[0].model?.id).toBe('m_new');
+  });
+
+  it('does not store an original this device already has (the same file)', () => {
+    const plan = planImport([], [optimised], 'both', {
+      tag,
+      models: files,
+      stored: new Map([['m_orig', 'same' as const]]),
+      rand: seq(),
+    });
+    expect(plan.models.map((m) => m.id)).toEqual(['m_new']);
+    expect(plan.add[0].optimise?.from).toBe('m_orig');
+  });
+});

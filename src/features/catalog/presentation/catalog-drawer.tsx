@@ -33,6 +33,10 @@ import {
   ModelBudgetMeter,
 } from '@/features/models/presentation/sketchfab-lazy';
 import { budgetLinesOf } from '@/features/catalog/domain/swap-piece-model.utils';
+import { getInjection } from '@/core/di/container';
+import '@/features/models/domain/models.module';
+import type { IModelReoptimise } from '@/features/models/domain/model-reoptimise.service.interface';
+import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { CreditsLink } from '@/features/cars/presentation/car-credits';
 import { CarTools } from '@/features/cars/presentation/car-auto';
 import PieceBuilder, { type Draft } from './piece-builder';
@@ -184,6 +188,16 @@ export default function CatalogDrawer({ onClose }: { onClose: () => void }) {
       },
       light: (p) => setModal({ t: 'model', piece: p, light: true }),
       split: (p) => setModal({ t: 'split', piece: p }),
+      restore: (p) =>
+        void getInjection<IModelReoptimise>(MODELS_TYPES.Reoptimise)
+          .restore(p.kind)
+          .then(() => setNote({ text: `${p.name} uses its original model again.` }))
+          .catch((e: unknown) =>
+            setNote({
+              text: e instanceof Error ? e.message : 'Could not restore the original model.',
+              bad: true,
+            }),
+          ),
       focus: setRove,
     }),
     [setRove],

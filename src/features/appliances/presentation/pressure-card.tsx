@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import {
@@ -51,11 +52,10 @@ export default function PressureCard({ st }: { st: HAState }) {
       }
       if (!ctl.signal.aborted) setLoading(false);
     };
-    void load();
-    const timer = setInterval(() => void load(), 300_000);
+    const stop = startPolling(load, 300_000);
     return () => {
       ctl.abort();
-      clearInterval(timer);
+      stop();
     };
   }, [st.entity_id, native, attempt]);
   const altitude = homeAltitude(p, terrain);

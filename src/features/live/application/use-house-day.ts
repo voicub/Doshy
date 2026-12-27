@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/live/domain/live.module';
@@ -38,11 +39,10 @@ export function useHouseDay(): { todayKwh?: number; maxW?: number } {
         /* optional: the bar simply omits today's kWh and the peak */
       }
     };
-    void load();
-    const t = setInterval(load, DAY_REFRESH_MS);
+    const stop = startPolling(load, DAY_REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(t);
+      stop();
     };
   }, [home]);
   const todayKwh =

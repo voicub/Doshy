@@ -4,6 +4,7 @@ import {
   NetError,
   type ServerPlan,
 } from '@/core/services/db/db-http.utils';
+import { startPolling } from '@/core/utils/poll.utils';
 import type { DbStorage, DocKind } from '@/core/services/db/document-sync.service.interface';
 import type { IPendingUploads } from '@/core/services/db/pending-uploads.service.interface';
 import { setPhase, useSync, type StashEntry } from '@/core/services/sync-status.store';
@@ -365,7 +366,7 @@ export class PlanSyncService implements IPlanSync {
     const { s, client, helpers: h } = this.ctx;
     const doc = h.planDoc();
     const id = s.planId;
-    if (!doc?.synced || id === null || s.frozen || document.visibilityState !== 'visible') return;
+    if (!doc?.synced || id === null || s.frozen) return;
     const startedAt = Date.now();
     try {
       const answer = await client.fetchDashboardsIfChanged(s.listEtag); // one small conditional request per poll: a 304 when nothing changed anywhere
@@ -410,7 +411,7 @@ export class PlanSyncService implements IPlanSync {
     const { s } = this.ctx;
     if (s.polling) return;
     s.polling = true;
-    setInterval(() => void this.poll(), POLL_MS);
+    startPolling(() => this.poll(), POLL_MS, { immediate: false });
   }
 
   private start(): void {
@@ -419,9 +420,9 @@ export class PlanSyncService implements IPlanSync {
     s.started = true;
     window.addEventListener('pagehide', this.flushOnHide);
     window.addEventListener('online', () => void this.retryAll());
-    document.addEventListener('visibilitychange', () =>
-      document.visibilityState === 'visible' ? void this.poll() : this.flushOnHide(),
-    );
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') this.flushOnHide(); // the poll (startPolling) resumes by itself when shown
+    });
     const st = store();
     const earlier = st ? mirrorLegacy(st) : null; // the older single stash slot is copied (not moved) into the rotating stash
     if (typeof earlier?.slot === 'number') {

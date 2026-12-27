@@ -95,6 +95,37 @@ Final pacer table (Balanced 33 ms under the owner's hand), rebuilt and re-run fo
 
 A downloaded model is not cheaper than a procedural piece in triangles or texture memory (1k to 5k triangles and 16 to 50 MB of pictures each against about 130 triangles and no pictures), but a single-material model needs 2 to 6 draw calls per copy where the procedural sofa needs 22, and an unmerged one (32 primitives) 96. The import optimiser merges per material, shrinks pictures and keeps a far level of detail that Eco and Light draw; the plan's model budget per tier and the numbers are in [models.md](models.md). Instancing across copies was measured and not built (1.4 ms of JS at 30 merged copies).
 
+## Many models: what the budget counted, what is drawn, what was changed
+
+Measured on an Apple M1 Max (ANGLE Metal, headless Chrome 150, 1366x768, a copy of the owner's plan: 173 items, 12 imported models and a car; the machine was shared and heavily loaded, so compare rows of one table, not absolute milliseconds). Bench: `scripts/perf/runtime-bench.mjs --flags --use-angle=metal --viewport 1366x768 --busy --view live --shots <dir>` (new options: `--flags`, `--busy`, `--view`, `--ls`, `--shots`; per pass triangles, GPU time from `EXT_disjoint_timer_query_webgl2`, triangle attribution by owner), stress plans from `scripts/perf/model-stress-plan.mjs` (`copies`: 10 rooms with one copy of each of the 12 models, 132 imported copies; `rooms`: 50 rooms, 411 items), pixel comparison `scripts/perf/pixel-diff.mjs`.
+
+**What 400k counted**: every placed copy at the tier's level (near, or far on Eco and Light), ignoring what the camera sees. What the owner's plan really draws per frame at Balanced before any change: 5,229 draw calls, 1.20 M triangles, 46.6 ms of JS and 67.9 ms of GPU per frame; the imported models were 135k of the 410k triangles of one scene pass.
+
+**Finding 1, one refracting glass material doubled every frame.** A single transmissive material (the washing machine porthole, `KHR_materials_transmission`) makes three.js draw all opaque objects a second time into a picture the glass samples: 1,916 draw calls and 310k triangles per frame on Eco with it, 975 and 156k without, and its shader needed more texture units than a lit material may have (a compile error in the console). `model-glass.utils.ts` now draws such glass as plain see-through glass on Eco, Light and Balanced (`knobs().glassTransmission`; Detailed and Ultra keep real refraction). Balanced, owner plan: 5,229 to 3,358 draw calls, 1.20 M to 0.67 M triangles, 46.6 to 28.3 ms JS, 67.9 to 45.8 ms GPU.
+
+**Finding 2, level of detail by size on the screen** (`screen-lod.utils.ts`, `model-lod.runtime.ts`, `model-lod-driver.tsx`): a model draws its near level while it is big, its far level (about a sixth of the triangles) below `TIER_LOD[tier].farPx` pixels across (Balanced 90, Detailed 60, Ultra 40, hysteresis 20 percent), nothing under 3 pixels; Eco and Light always draw far as before. Imported triangles in the Live view at Balanced: 134,663 to 81,973.
+
+**Finding 3, batching** (`batch-registry.runtime.ts`, `batch-scope.tsx`, `batched-parts.tsx`, `batched-model.tsx`, `knobs().batching`, OFF by default; `localStorage['doshy.batching'] = 'on'` turns it on, `'off'` forces it off): still catalog parts and imported model copies nobody picks are instances of `BatchedMesh`es (one multi draw call per material look, shadow passes included), their matrices read once per frame from the scene graph. Two things measured the hard way: (1) the batch adds 2 texture units to a material's shader (3 with an instance colour), and a lit shader has the sun's shadow, the environment and up to 9 point light shadow maps on top, so a material with 3 pictures does not fit in 16 units; a first version that counted too little made three.js warn "Trying to use 17 texture units" on every draw and froze the page, and its early "wins" were wrong. The guard now counts 3 scene units and 2 or 3 batch units; materials that do not fit, and instance colours where the third unit does not fit (each colour is then its own batch), stay or split. (2) At Detailed and Ultra the parts carry a normal map as well (3 pictures), so almost nothing is batchable there: batching does nothing at those tiers. Owner plan, Live view, no HA churn, batching off to on (both with the glass and level of detail changes; machine loaded, so JS milliseconds are noisy): Eco 1,176 to 847 draw calls, JS 8.9 to 8.8, GPU 2.2 to 2.5; Light 1,183 to 848, JS 11.3 to 8.5; Balanced 2,858 to 1,949, JS 31.6 to 31.9, GPU 38.8 to 31.9; Detailed 6,361 to 6,286; Ultra 6,368 to 6,375. Triangles are unchanged by batching. Pixels: screenshots of the Live view with batching off and on differ by film grain, edge pixels and the swaying bedroom curtain (0.4 to 1.3 percent of pixels over a threshold of 24 of 255). Checked in a browser at Balanced with the flag on: the pointer targets are the same 15 (furniture view) and 46 (Live view) as with it off, moving a piece moves exactly its 9 instances, undo restores them exactly, tilting (rz) moves them, deleting removes its 9 and undo brings them back, the cut-away toggle changes nothing, no console errors. Not checked: walkthrough, embed and guest pages, desks and riders, racks, cloth curtains, model lights, tinted and skinned copies and the phone tier, so the flag stays off.
+
+**Not built, measured to be small or out of reach**: GPU instancing of tinted copies (one placed copy of the couch is painted; whole-model tint through instance colour is possible and not done), a billboard impostor level (far level plus the 3 pixel cull covers the cases seen), occlusion culling of rooms behind cut-away walls (the cut-away walls are low, nothing is hidden by them), static shadow maps (the sun's map is already redrawn only when a caster moves), and sub-pixel shadow casters.
+
+**Stress plans (draw calls / triangles per frame / JS ms / GPU ms), before and after** (after = glass fix, level of detail and batching ON; Chrome on Metal, 1366x768, Live view, shared loaded machine):
+
+| plan, tier | before | after |
+|---|---|---|
+| copies (132 imported copies, 291 items), Eco | 3,538 / 1.37M / 19.4 / 4.4 | 1,222 / 0.49M / 13.8 / 3.1 |
+| copies, Light | 3,487 / 1.41M / 23.1 / 7.6 | 1,246 / 0.53M / 13.1 / 4.3 |
+| copies, Balanced | 7,248 / 4.87M / 53.9 / 67.9 | 2,854 / 1.23M / 46.7 / 41.3 |
+| copies, Detailed | 9,255 / 6.82M / 74.4 / 132.6 | 7,733 / 3.46M / 74.1 / 80.3 |
+| copies, Ultra | 9,262 / 8.11M / 72.9 / 109.2 | 7,766 / 4.59M / 81.9 / 82.3 |
+| rooms (50 rooms, 411 items), Eco | 6,794 / 1.21M / 39.1 / 4.6 | 2,667 / 0.45M / 18.8 / 3.1 |
+| rooms, Light | 7,146 / 1.34M / 43.6 / 7.9 | 2,870 / 0.52M / 25.7 / 5.2 |
+| rooms, Balanced | 14,694 / 4.39M / 83.7 / 80.2 | 5,863 / 1.19M / 58.1 / 37.4 |
+| rooms, Detailed | 18,749 / 6.41M / 89.5 / 85.9 | 16,988 / 3.54M / 116 / 89.8 |
+| rooms, Ultra | 18,755 / 7.94M / 113 / 109.5 | 17,007 / 4.97M / 120 / 111 |
+
+Whole-frame triangles include the sun and lamp shadow passes, the foliage and the second scene pass the post stack draws; they are not the models' share. The meter's "drawn" figure for the models alone is what the 400k budget is about; the stress plans were not read through the meter, so whether the models alone stay under 400k at Balanced on them was not measured (with 132 copies at near level the placed worst case is about 1.5M, so it is over until the level of detail and Fit to budget act). Detailed and Ultra gain from the glass-free passes and level of detail only where the first number fell; their JS did not improve (the measuring machine was loaded, 20 to 40 percent noise on JS). Owner plan after (batching ON, Live view): Eco 847 / 143k / 8.8 ms, Light 848 / 164k / 8.5, Balanced 1,949 / 522k / 31.9, Detailed 6,286 / 1.88M / 63.2, Ultra 6,375 / 2.74M / 65.1; against the baseline of Eco 2,205, Light 2,072, Balanced 5,229, Detailed 6,977, Ultra 7,022 draw calls.
+
 ## Rack Manager
 
 Idle scenario, 800x500, software GL, two alternating runs each, the owner's plan with and without 3 racks holding 35 devices (details in [rack-manager.md](rack-manager.md)):
@@ -126,3 +157,100 @@ A model light takes its place in the same `lampRank` line: the real light counts
 ## Model texture skins and Split parts
 
 Headless Chrome 150 (Apple M1 Max, ANGLE Metal), production build, a copy of the owner's plan on Eco, synthetic GLBs, GL calls counted by wrapping the context (relative numbers only). Ten copies of a 3 primitive cabinet: plain 155 draw calls in the last pass, with ten different skins (two uploads, eight looks, four box projected) 155; triangles, geometries (727) and shader programs (67) unchanged; the skins created 8 GL textures once (the distinct pictures), nothing per frame. A 4096 px upload is stored at 2048 px and drawn at 512 px (Eco) or 2048 px (Balanced). Splitting: part detection of a 100k triangle merged mesh took 16 to 24 ms in Node and the import form showed "This model has 50 parts" 522 ms after choosing the 3 MB file (no long task over 50 ms). Details and limits: [models.md](models.md), "Changing textures" and "Splitting a model into parts".
+
+## Talking to Home Assistant
+
+What Doshy asks of Home Assistant (HA) and of its own server, measured on 0.10.2, what 0.10.3 changed, and the numbers before and after. The behaviour (shared WebSocket, live states, stale answers, log lines, the switch to turn it off) is described in [home-assistant.md](home-assistant.md), "How Doshy talks to Home Assistant".
+
+### Method
+
+- **A counting fake HA** (`scripts/perf/fake-ha.mjs`, new parts in `scripts/perf/fake-ha-faults.mjs`): REST calls per path, WebSocket connections opened and closed, commands per type, `state_changed` events pushed; faults: `--latency <ms>`, `--fail-rate <0..1>`, `--ws-stall <ms>` (every WebSocket command except `ping` is held that long: a busy core that is still connected), `--churn <n>` (n sensors change every second), `POST /__restart { downMs }` (every socket destroyed, the port closed for `downMs`). 1200 entities, 5 ms latency unless stated, plus the owner's lab and homelab fixtures so racks have something to show.
+- **Doshy**: a production build run as the standalone `server.js` the add-on runs (`HOUSEY_AUTOMATION=off`), on a copy of the owner's database. Never the owner's data or Home Assistant. BEFORE is the 0.10.2 tree, AFTER the 0.10.3 tree.
+- **Real browser** (`scripts/perf/ha-browser-audit.mjs`): headless Chrome 150, one cold context per page kind, every request through the DevTools protocol (per route per minute, the first 15 s apart), a second tab put in front for "hidden" (`document.visibilityState` checked, the page's own `visibilitychange` events recorded), and a cross-origin parent page for the scrolled-out card (`scripts/perf/ha-browser-scroll-proof.mjs`).
+- **Virtual pages** (`scripts/perf/ha-traffic-bench.mjs`, patterns copied from that audit in `scripts/perf/ha-patterns.mjs`): N polling loops against the real server, so 1, 4 and 8 pages, a stalled or restarted HA and a 30 minute soak are affordable. They are not browsers; the browser rows are.
+- **Machine load**: 10 cores at a load average of 140 to 420 for most runs (other audits ran at the same time), 22 to 27 for the runs marked solo. Request, connection and command counts are exact; latencies, CPU and memory of the loaded runs are only good for a back to back comparison. Per hour figures are linear extrapolations of 300 to 900 s runs.
+
+### What 0.10.2 asked (audit, 120 s steady after the page settled)
+
+| page | `/api` per min | HA REST per min | HA WebSockets opened per min | HA WebSocket commands per min |
+|---|---|---|---|---|
+| main tab `/` | 31.0 | states 18, template 0.5, calendar 1 | 4 | notifications 2.5 (one NEW socket each), the 4 registry lists once |
+| embed `view=room:Office` | 22.5 | states 19 | 0 | none |
+| embed `view=3d` | 21.0 | states 20 | 0 | none |
+| embed `view=rack` (the plan has no rack: whole plan) | 23.4 | states 19.4 | 0 | none |
+| embed `view=rack&panel=1` | 21.5 | states 20 | 0 | none |
+| wall display | 28.0 | states 18.5, calendars 1.5, history 0.5 | 2 | notifications 2 |
+| mobile dashboard `/m/1` | 26.0 | states 17, template 0.5 | 0 | none |
+| mobile kiosk | 24.0 | states 20 | 0 | none |
+
+Findings:
+
+1. **An embedded card asks for nothing but `/api/ha/states` every 3 s** after its one-time load (settings, dashboards, plan, pieces, areas, a car model). No notifications, no registry, no history. The suspicion that cards poll notifications did not reproduce at 0.10.2. Notifications come from the main page (the bell, every 30 s), the wall display (the same page) and the mobile ticker card (every 60 s).
+2. **Only notifications used a WebSocket**, a new one for every read: connect, handshake, one command, close, 2 a minute per open main page, plus 4 registry commands each time the main page loads.
+3. **HA REST `/api/states`**: 20 a minute with one open page, 40 with several (the 1 s server cache is the cap).
+4. **Hidden tabs were already quiet** for the states poll, the bell and the calendar (0 requests of any kind in 60 s for every page kind), but about 20 other pollers (history, energy, series, forecast, presence, pressure card, camera, curtain status, homes, guest pages, plan sync...) kept going or used their own timers.
+5. **The log bursts reproduce.** With the HA WebSocket held for 30 s, every notifications poll waited its 5 s timeout, answered `200 { notifications: [], error: true }` (the last good list was lost) and logged its own line. 8 main tabs in step: 239 lines in 900 s (about 960 an hour) with up to 8 identical lines in the same second, which is the owner's burst of 4 to 5; 1 main tab and 7 cards: 30 lines (120 an hour). The cause is the log call in the route: every request that joined one failed call logged it, and the failed call came back as an empty list.
+6. **HA restart** (closed for 40 s): `/api/ha/states` answered 502 for the whole 40 s, one log line, then one new WebSocket per notifications poll.
+7. **Soak** (8 pages, 30 minutes): RSS 165 to 195 MB (peak 229), heap 38 to 68 MB, no trend. No leak at 0.10.2.
+
+### What changed
+
+- **One shared WebSocket** per HA: `src/core/services/home-assistant/ha-ws-session.utils.ts` (multiplexed commands, one handshake, reconnect with pauses of 1 s to 15 s, ping after 30 s of silence, closes itself after 5 minutes idle, no retry storm after a refused token), `ha-ws-pool.utils.ts` (one per HA and token, on `globalThis`), `ha-ws-command.utils.ts` (`wsCommand` keeps its signature and callers).
+- **Live states**: `ha-state-mirror.utils.ts` keeps the entity list up to date from `state_changed` events (a full `get_states` every 5 minutes and after every reconnect); `src/features/devices/data/ha-states.gateway.ts` serves `/api/ha/states` from it (shaped and hashed at most once a second), with REST as the fallback. The curtain automation reads it when a page keeps it alive.
+- **Answers that survive a slow HA**: `ha-guarded-cache.utils.ts` (single flight, TTL, last good answer served after a failure, instantly while a probe runs in the background), `ha-breaker.utils.ts` (3 failures open it, pauses of 2 s doubling to 15 s for states, 30 s for notifications, 60 s elsewhere, one probe at a time), timeouts under the browser's 15 s (WebSocket 12 s, REST 8 s). Used by notifications, states, areas, the registry and the calendar.
+- **One log line per incident**: `ha-log-throttle.utils.ts`.
+- **Browser**: `src/core/utils/poll.utils.ts` (`startPolling`: no tick while the page is hidden, one at once when shown, chained timers with +/- 20 percent jitter) replaced the hand written timers of 25 pollers; `src/core/utils/in-view.utils.ts` keeps an embedded card from asking while the dashboard around it has scrolled it out of view; the connection chip says **Home Assistant is slow** when the states are stale.
+- **Integration** (`custom_components/doshy/panels.py`): retries at start, see [home-assistant.md](home-assistant.md), "Staying in step".
+
+### Before and after
+
+HA side per minute, virtual pages (1 main tab and N-1 cards), 180 s, exact counts:
+
+| pages | REST `/api/states` before | after | HA WebSockets opened before | after | WebSocket commands after |
+|---|---|---|---|---|---|
+| 1 | 20 | 0 | 2 | 0 | notifications 2 |
+| 4 | 40 | 0 | 2 | 0 | notifications 2 |
+| 8 | 40 | 0 | 2 | 0 | notifications 2 |
+
+The same with the patterns of the old and the new pages and with `--churn 5` (about 296 events a minute pushed over the one WebSocket, 0 REST, about 1 KB a minute of HA bytes out against about 1.4 MB a minute of REST before). Browser facing `/api` per minute is the same for the same pattern (26, 86, 166); the new pages ask slightly less (24.6, 80.5, 155.9) because a tick now waits for the one before.
+
+Real Chrome, 120 s steady (the first number is 0.10.2):
+
+| page | `/api` per min | HA REST per min | HA WebSockets opened per min |
+|---|---|---|---|
+| main tab | 31.0 to 21.5 | states 18 to 0 | 4 to 0 |
+| embed room | 22.5 to 15.5 | states 19 to 0 | 0 |
+| embed 3d | 21.0 to 17.0 | states 20 to 0 | 0 |
+
+With the machine at a load of 20 to 30 and 8 pages (120 s): REST 40 to 0, WebSockets opened 2 to 0, `/api/ha/states` p50 / p95 7.9 / 35 ms to 9 / 25 ms, server CPU 4.7 to 4.0 percent of a core, RSS 243 to 229 MB (end of the run). With HA at 300 ms (4 pages) the REST reads went from 20 to 0 a minute; the latencies of that run (p95 453 ms to 813 ms) were taken at a load of 270 and are not a verdict.
+
+A stalled HA (every WebSocket command held 30 s from the 60th second; REST healthy):
+
+| run | log lines | most identical lines in one second | notifications answered | notification wait p50 / p95 / max |
+|---|---|---|---|---|
+| 0.10.2, 1 main tab + 7 cards, 900 s | 30 (120 an hour) | 1 | empty list + error | 5.07 / 5.5 / 5.9 s |
+| 0.10.2, 8 main tabs in step, 900 s | 239 (960 an hour) | 8 | empty list + error | 4.95 / 5.8 / 6.3 s |
+| 0.10.3, 1 main tab + 7 cards, 900 s (loaded) | 2 (8 an hour) | 1 | last good list, `stale: true` | 0.27 / 3.8 / 4.4 s |
+| 0.10.3, 8 main tabs in step, 900 s (loaded) | 2 (8 an hour) | 1 | last good list, `stale: true` | 0.63 / 9.8 / 13.4 s |
+| 0.10.2, 8 main tabs in step, 300 s, solo | 80 (960 an hour) | 8 | empty list + error | 4.87 / 5.1 / 5.2 s |
+| 0.10.3, 8 main tabs in step, 300 s, solo | 1 (12 an hour) | 1 | last good list, `stale: true` | 0.006 / 1.1 / 3.2 s |
+| 0.10.3, 8 main tabs in step, 900 s, solo | 2 (8 an hour) | 1 | last good list, `stale: true` (240 of 247) | 0.012 / 0.8 / 12.0 s |
+
+The two log lines of the 0.10.3 runs are the first failure and one `(x13 in the last 10 minutes)` summary. The first poll after the stall begins still waits for the first failed call (up to 12 s on a loaded machine, 3.2 s solo); every later one is answered at once from the last good list while a probe runs in the background. The states polls of the loaded runs waited more than 1 s in 23 to 36 percent of the polls and 20 of them hit the browser's 15 s limit; the solo runs (load 25 to 45) had 39 of 796 and 70 of 2214 above 1 s (0.10.2: 26 of 799) and none at the limit, so that was load (the probe saw its own process stopped for up to 34 s), not the code. During the stall HA is still asked: its REST `/api/states` about 21 a minute (the live copy cannot resync while the WebSocket commands hang, and after 6 minutes without a full list the states fall back to REST, which still works), and a `persistent_notification/get` and a `get_states` roughly every minute as the probes.
+
+HA closed for 40 s and then back (4 pages, loaded):
+
+| | `/api/ha/states` during the 40 s | first fresh answer after HA is back | log lines |
+|---|---|---|---|
+| 0.10.2 | 502 for 40 s | 0.2 s (the next poll) | 1, then a new WebSocket per notifications poll |
+| 0.10.3 | 200 with `x-doshy-ha-stale-at` for 40 s (39 answers, no error) | 10 s | 6: `websocket: Could not reach Home Assistant`, `states: ...`, `notifications: ...`, and one `answers again` for each |
+
+Soak, 8 pages, 30 minutes, churn 3 (`--churn`): 0.10.2 RSS 165 to 195 MB (peak 229), heap 38 to 68 MB, CPU 4.5 percent of a core on a loaded machine, 6 log lines (the boot banner). 0.10.3 (solo, load 28 to 45): RSS 141 to 173 MB after the first minute (310 MB in the first sample, while the 8 pages loaded their plans), heap 39 to 44 MB (peak 61), CPU 4.1 percent of a core, 5 REST reads of HA in total (all at the start, flat for 30 minutes) and 1 WebSocket that was never reconnected, 6 log lines (the boot banner). No trend in memory.
+
+Embedded card, real Chrome, second tab in front (`--proof`): no `/api/ha/notifications` in the whole run; 0 requests of any kind in 60 s hidden and none between the page's own `hidden` and `visible` events; the first states request 1 ms after the `visible` event (0.10.2 gave two, at 1 ms and 967 ms); with the card in a cross-origin frame scrolled below the fold of a parent page: 0 states requests in 30 s, one within 1.5 s of scrolling it in (twice), 3 in 10 s while in view. One of 6 hide cycles in a first run at a load of 400 showed a request started while hidden; it did not repeat and is not explained. Screenshots of the room and whole house cards and of the main page were looked at: they render as before.
+
+Bundle (`npm run check:bundle`, production build): static JS 10,536,730 to 10,535,414 bytes (budget 10,540,000), first load JS 2,317,263 to 2,317,767 (budget 2,320,867), largest chunk 994,449 to 994,978 (budget 995,000: 22 bytes left), gzip 3,498,703 to 3,498,568. Converting 25 pollers to `startPolling` removed more boilerplate than the helper added; the few hundred bytes that landed in the largest chunk are the helper itself.
+
+### Not verified
+
+The owner's real add-on and a real busy HA core (everything above is a fake HA with injected faults); the Supervisor's WebSocket proxy under a chatty home (a home that changes hundreds of entities a second sends more events than REST reads at 1 a second would have carried: the typical home is far below that, the switch is `DOSHY_HA_SHARED_WS=off`); the wall display in real wall mode (the `.wall` element was absent in the audit run, so that row is a plain main page); a rack view on a plan that has a real rack; the offline worker's own requests; anything longer than 30 minutes; the per hour log figures (extrapolated).

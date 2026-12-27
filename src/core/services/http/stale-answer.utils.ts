@@ -5,6 +5,9 @@
 export const STALE_HEADER = 'x-doshy-cache';
 export const CACHED_AT_HEADER = 'x-doshy-cached-at';
 
+/** Added by the server to a states answer it served from its last good copy because Home Assistant did not answer: when that copy was read (epoch ms). */
+export const HA_STALE_AT_HEADER = 'x-doshy-ha-stale-at';
+
 type HeaderReader = { get(name: string): string | null };
 
 /** The worker served this answer from its cache: it may be old and must not be treated as what the server says now. */
@@ -14,5 +17,11 @@ export const isStaleAnswer = (h: HeaderReader): boolean => h.get(STALE_HEADER) =
 export function cachedAtOf(h: HeaderReader): number | null {
   if (!isStaleAnswer(h)) return null;
   const at = Number(h.get(CACHED_AT_HEADER));
+  return Number.isFinite(at) && at > 0 ? at : null;
+}
+
+/** When the server last read the states from Home Assistant, only while it serves that copy instead of a fresh one; null for a fresh answer or an odd value. */
+export function haStaleAtOf(h: HeaderReader): number | null {
+  const at = Number(h.get(HA_STALE_AT_HEADER));
   return Number.isFinite(at) && at > 0 ? at : null;
 }

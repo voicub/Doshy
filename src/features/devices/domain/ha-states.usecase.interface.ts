@@ -1,6 +1,7 @@
-/** `notModified`: the caller's `If-None-Match` names the current list, so no body is sent. */
+/** `notModified`: the caller's `If-None-Match` names the current list, so no body is sent. `staleAt` (epoch ms of the last good read): Home Assistant did not answer, this is the last list it gave. */
 export type StatesAnswer =
-  { notModified: true; etag: string } | { notModified: false; etag: string; body: string };
+  | { notModified: true; etag: string; staleAt?: number }
+  | { notModified: false; etag: string; body: string; staleAt?: number };
 
 /** A change that was refused (`status`, plain `error`) or done. */
 export type ActionAnswer = { ok: true } | { ok: false; status: number; error: string };

@@ -7,7 +7,8 @@ import type { Notification } from '@/features/alerts/domain/notification.model';
 import { shapeNotifications } from '@/features/alerts/domain/notification.model';
 import type { INotificationsGateway } from '@/features/alerts/domain/notifications.gateway.interface';
 
-const COMMAND_TIMEOUT_MS = 5000;
+// Home Assistant is given 12 s: a busy core still answers, and the browser itself gives up at 15 s.
+const COMMAND_TIMEOUT_MS = 12_000;
 
 @injectable()
 export class NotificationsGateway implements INotificationsGateway {

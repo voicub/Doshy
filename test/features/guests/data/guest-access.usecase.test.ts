@@ -350,3 +350,20 @@ test("a guest link shows the home of its own plan: a request header cannot pick 
   assert.deepEqual(asked, [null, mine.id]);
   t.cleanup();
 });
+
+test("an optimised piece reaches a guest as the optimised model alone: the way back to the original and the original file stay with the owner", async () => {
+  const t = setup();
+  const piece = { kind: "my_chair_ab12", name: "Chair", w: 1, d: 1, h: 1, parts: [{ p: [0, 0.5, 0], s: [1, 1, 1], c: "#aaaaaa" }], model: { id: "m_chair", ext: "glb", bytes: 8 }, optimise: { preset: "light", from: "m_orig" }, at: 1 };
+  putResource(t.db, { id: "p_chair", kind: "piece", name: "Chair", mime: "application/json", data: new TextEncoder().encode(JSON.stringify(piece)) }, NOW + 1);
+  putResource(t.db, { id: "m_orig", kind: "model", name: "Chair original", mime: "model/gltf-binary", meta: { ext: "glb" }, data: MODEL }, NOW + 1);
+  const { token } = await createLink(t.db, base, NOW);
+  const e = env(t.db);
+  const body = await asJson(await guestPlanReply(get(token, "plan"), token, e));
+  const pieces = body.pieces as Record<string, unknown>[];
+  assert.equal(pieces.length, 1);
+  assert.deepEqual(pieces[0].model, { id: "m_chair", ext: "glb", bytes: 8 });
+  assert.equal("optimise" in pieces[0], false);
+  assert.deepEqual(body.models, [{ id: "m_chair", ext: "glb" }]);
+  assert.equal((await guestResourceReply(get(token, "resource/m_orig"), token, "m_orig", e)).status, 404);
+  t.cleanup();
+});

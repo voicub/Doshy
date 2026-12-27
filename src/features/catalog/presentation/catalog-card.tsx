@@ -10,6 +10,7 @@ import {
 import { memo, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
+import { optimisedText } from '@/features/models/domain/piece-optimise.utils';
 import RealModelBadge from '@/features/cars/presentation/real-model-badge';
 import { KIND_MIME } from '@/features/plan-editor/domain/edit-drag.constants';
 import { useEditUi } from '@/features/plan-editor/application/edit.store';
@@ -82,6 +83,8 @@ export type CardActions = {
   light: (p: CustomPiece) => void;
   /** A model piece is split into parts: the Split parts dialog opens. */
   split: (p: CustomPiece) => void;
+  /** An optimised model piece goes back to its original model file. */
+  restore: (p: CustomPiece) => void;
   focus: (i: number) => void;
 };
 
@@ -104,7 +107,7 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
   if (!d) return null;
   const t = tab ? 0 : -1;
   return (
-    <div className="cat-card" role="listitem">
+    <div className={`cat-card${piece?.optimise ? ' fast' : ''}`} role="listitem">
       <button
         className={`card cat-main${active ? ' active' : ''}`}
         aria-pressed={active}
@@ -195,6 +198,20 @@ export const Card = memo(function Card({ k, i, active, fav, tab, coarse, piece, 
           </button>
         )}
       </div>
+      {piece?.optimise && (
+        <div className="cat-fast">
+          <span>{optimisedText(piece.optimise)}</span>
+          <button
+            type="button"
+            className="btn"
+            tabIndex={t}
+            aria-label={`Restore the original model of ${d.label}`}
+            onClick={() => act.restore(piece)}
+          >
+            Restore original
+          </button>
+        </div>
+      )}
     </div>
   );
 });

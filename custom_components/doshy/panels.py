@@ -30,6 +30,9 @@ from .const import (
     DIAGNOSE_URL_PATH,
     DOMAIN,
     PANEL_URL_PATH,
+    REFRESH_MINUTES,
+    RETRY_DELAYS,
+    TRANSIENT_STATUSES,
 )
 from .dashboards import (
     BRIDGE_PATH,
@@ -55,9 +58,6 @@ INDEX_TIMEOUT = 5  # seconds, a short wait: this runs while Home Assistant start
 ASK_TIMEOUT = 6  # a card or the bridge page is waiting: a little more than the Supervisor's own 3 seconds inside Doshy
 INDEX_MAX_BYTES = 256 * 1024  # a list of names and icons; more than this is not Doshy's answer
 STORE_VERSION = 1
-# Doshy is asked again soon after an answer that may get better by itself (Home Assistant started before the add-on, the Supervisor was slow), after these pauses in seconds;
-# then it is the ten-minute check alone again.
-RETRY_SECONDS = (5, 15, 45, 120, 300)
 ASK_MIN_AGE = 10  # a card asks for the address on every page load: Doshy is not asked again within this many seconds ...
 FORCE_MIN_AGE = 2  # ... or, when the card says "try again" (a reload, a reconnect, the button), within this many
 
@@ -70,7 +70,11 @@ async def async_fetch_index(hass: HomeAssistant, base_url: str, timeout: float =
         async with session.get(f"{base_url}/api/index", timeout=aiohttp.ClientTimeout(total=timeout)) as response:
             if response.status == 404:
                 raise DoshyIndexError("no_index")
-            response.raise_for_status()
+            if response.status in TRANSIENT_STATUSES:
+                _LOGGER.debug("Doshy answered the dashboard list at %s with status %s: not ready", base_url, response.status)
+                raise DoshyIndexError("cannot_connect")
+            if response.status >= 400:
+                raise DoshyIndexError("invalid_index")
             body = await response.content.read(INDEX_MAX_BYTES + 1)
     except (aiohttp.ClientError, TimeoutError) as err:
         _LOGGER.debug("Doshy did not answer the dashboard list at %s: %r", base_url, err)
@@ -100,7 +104,10 @@ class PanelSync:
         self._retry_step = 0
         self._cancel_retry: Callable[[], None] | None = None
         self._closed = False  # unloaded: an answer that arrives late must not bring panels back
-        self._warned = False
+        self._warned = False  # a settled error (not Doshy, not its list) was logged for this outage
+        self._outage = False  # Doshy did not answer and that was said: the next answer says it answers again
+        self._exhausted = False  # the retries for no answer are used up and said so: from here the ten-minute check asks quietly
+        self._kind: str | None = None  # what the retries are for: "down" (no answer) or "ingress" (Doshy answers, the Supervisor is slow); a change starts the schedule again
 
     @property
     def use_ingress(self) -> bool:
@@ -165,11 +172,13 @@ class PanelSync:
         try:
             index = await async_fetch_index(self._hass, self._entry.data[CONF_URL], timeout)
         except DoshyIndexError as err:
-            # said once per outage, not every ten minutes; without chosen dashboards it matters less (the main entry and the card do not depend on the answer)
-            level = logging.DEBUG if self._warned or not self._entry.options.get(CONF_DASHBOARDS) else logging.WARNING
-            _LOGGER.log(level, "Doshy not refreshed (%s); the sidebar entries stay as they are", err.code)
-            self._warned = True
             self._probe = probe_failed(err.code, self._probe)
+            if err.code != "cannot_connect":
+                # an answer that will not get better by itself (not Doshy, an old Doshy): said once, no retries. Without chosen dashboards it matters less (the main entry and the card do not depend on it)
+                level = logging.DEBUG if self._warned or not self._entry.options.get(CONF_DASHBOARDS) else logging.WARNING
+                _LOGGER.log(level, "Doshy not refreshed (%s); the sidebar entries stay as they are", err.code)
+                self._warned = True
+                self._outage = False
         else:
             self._warned = False
             if self._closed:
@@ -177,24 +186,58 @@ class PanelSync:
             self._probe = probe_answered(index)
             await self._async_note_ingress(index.ingress)
             self._apply(self._wanted(index))
+            if self._outage:
+                _LOGGER.info("Doshy answers again; sidebar entries refreshed")
+                self._outage = False
         self._asked_at = self._clock()
         self._plan_retry()
 
+    async def _async_retry(self, _now: object = None) -> None:
+        """The timer of ``_plan_retry``: one question, which plans the next one (or ends the loop)."""
+        self._cancel_retry = None
+        await self.async_refresh()
+
     def _plan_retry(self) -> None:
-        """Ask again soon when the answer may get better by itself (Doshy not up yet, the Supervisor slow); else leave it to the ten-minute check."""
+        """Ask again soon when the answer may get better by itself (Doshy not up yet, the Supervisor slow), after ``RETRY_DELAYS``; when those are used up, leave it to the ten-minute check.
+        One timer at a time: a question from anywhere else (the service, the interval, the card) while it is pending changes neither the timer nor the count, and a good answer ends the loop."""
+        if self._closed:
+            return
         reason = ingress_reason(self.use_ingress, self._seen is not None, self._probe)
-        wanted = self._probe.index == "cannot_connect" or (self.use_ingress and self._seen is None and is_transient(reason))
-        if self._cancel_retry:
-            self._cancel_retry()
-            self._cancel_retry = None
-        if not wanted or self._closed:
+        down = self._probe.index == "cannot_connect"
+        wanted = down or (self.use_ingress and self._seen is None and is_transient(reason))
+        if not wanted:
+            if self._cancel_retry:
+                self._cancel_retry()
+                self._cancel_retry = None
             self._retry_step = 0
+            self._exhausted = False
+            self._kind = None
             return
-        if self._retry_step >= len(RETRY_SECONDS):
+        kind = "down" if down else "ingress"
+        if kind != self._kind:
+            if self._cancel_retry:
+                self._cancel_retry()
+                self._cancel_retry = None
+            self._retry_step = 0
+            self._exhausted = False
+            self._kind = kind
+        what = self._probe.index if down else reason
+        self._outage = self._outage or down
+        if self._cancel_retry:
             return
-        delay = RETRY_SECONDS[self._retry_step]
+        if self._retry_step >= len(RETRY_DELAYS):
+            if not down:
+                _LOGGER.debug("Doshy still has no ingress address (%s); trying again at the next %d-minute check", what, REFRESH_MINUTES)
+            elif self._exhausted:
+                _LOGGER.debug("Doshy still does not answer (%s); trying again at the next %d-minute check", what, REFRESH_MINUTES)
+            else:
+                _LOGGER.warning("Doshy did not answer after %d tries (%s); the sidebar entries stay as they are. Trying again every %d minutes", len(RETRY_DELAYS), what, REFRESH_MINUTES)
+                self._exhausted = True
+            return
+        delay = RETRY_DELAYS[self._retry_step]
         self._retry_step += 1
-        self._cancel_retry = async_call_later(self._hass, delay, self.async_refresh)
+        _LOGGER.log(logging.INFO if down else logging.DEBUG, "Doshy is not ready yet (%s); trying again in %d s (attempt %d of %d)", what, delay, self._retry_step, len(RETRY_DELAYS))
+        self._cancel_retry = async_call_later(self._hass, delay, self._async_retry)
 
     async def _async_note_ingress(self, seen: IngressInfo | None) -> None:
         """Keep what the index said about ingress (see ``next_ingress``); a change is written to the store."""

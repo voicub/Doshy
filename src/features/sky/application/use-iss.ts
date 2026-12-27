@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/sky/domain/sky.module';
@@ -25,7 +26,7 @@ export function useIss(
     let latest = client.latest() ?? OFF;
     let inFlight = false;
     const tick = async () => {
-      if (document.hidden || inFlight || stopped || latest.status === 'disabled') return;
+      if (inFlight || stopped || latest.status === 'disabled') return;
       if (latest.fix) {
         const current = { ...latest.fix, ...issAt(latest.fix, latest.prevFix, new Date()) };
         if (!issCouldBeUp(current, lat, lon, 1)) return;
@@ -39,15 +40,10 @@ export function useIss(
       }
     };
     setReading(latest.status === 'off' ? { ...OFF, status: 'loading' } : latest);
-    void tick();
-    const timer = window.setInterval(() => {
-      void tick();
-    }, POLL_MS);
-    document.addEventListener('visibilitychange', tick);
+    const stop = startPolling(tick, POLL_MS);
     return () => {
       stopped = true;
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
+      stop();
     };
   }, [enabled, lat, lon, attempt]);
   return enabled ? reading : OFF;

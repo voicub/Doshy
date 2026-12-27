@@ -10,6 +10,7 @@ import {
   kindLabel,
   lockedSize,
   missingKinds,
+  modelIdsOf,
   newKind,
   parseBundle,
   piecesUsedBy,
@@ -612,4 +613,47 @@ test('a file source with no licence is dropped and one with only the required fi
   assert.equal(modelPiece({ ...valid.file, license: undefined })!.source, undefined);
   const bare = { type: 'file', id: 'abcdef0123456789', name: 'Oak table', license: 'other' };
   assert.deepEqual(modelPiece(bare)!.source, bare);
+});
+
+test('an optimised model piece keeps its preset and original id; anything else drops the field and the piece still loads', () => {
+  const raw = {
+    kind: 'my_alex_ab12',
+    name: 'ALEX',
+    w: 0.4,
+    d: 0.6,
+    h: 1.2,
+    model: { id: 'm_new', ext: 'glb', bytes: 10 },
+    at: 1,
+  };
+  const kept = cleanPiece({ ...raw, optimise: { preset: 'light', from: 'm_orig', junk: 1 } })!;
+  assert.deepEqual(kept.optimise, { preset: 'light', from: 'm_orig' });
+  assert.deepEqual(modelIdsOf(kept), ['m_new', 'm_orig']);
+  // survives a stored round trip, a bundle and a stored list
+  assert.deepEqual(cleanPiece(JSON.parse(JSON.stringify(kept))), kept);
+  assert.deepEqual(parseBundle({ pieces: [kept] }).pieces[0].optimise, kept.optimise);
+  assert.deepEqual(cleanCustomState({ pieces: [kept] }).pieces[0].optimise, kept.optimise);
+  for (const optimise of [
+    { preset: 'ultra', from: 'm_orig' },
+    { preset: 'light', from: '../etc' },
+    { preset: 'light', from: 7 },
+    { preset: 'light', from: 'm_new' }, // the original is another file
+    { preset: 'toString', from: 'm_orig' },
+    'light',
+    null,
+  ]) {
+    const piece = cleanPiece({ ...raw, optimise })!;
+    assert.equal(piece.optimise, undefined);
+    assert.deepEqual(piece.model, kept.model);
+  }
+  // only a model piece has it; an old piece without it loads as before
+  const built = cleanPiece({
+    kind: 'my_b_ab12',
+    name: 'x',
+    parts: [box(0, 0, 0, 1, 1, 1)],
+    optimise: { preset: 'light', from: 'm_orig' },
+  })!;
+  assert.equal(built.optimise, undefined);
+  assert.equal(cleanPiece(raw)!.optimise, undefined);
+  assert.deepEqual(modelIdsOf(cleanPiece(raw)!), ['m_new']);
+  assert.deepEqual(modelIdsOf(built), []);
 });

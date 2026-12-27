@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import {
   cleanCustomState,
+  modelIdsOf,
   resizeItems,
   syncCatalog,
   touchItems,
@@ -79,11 +80,12 @@ export const useCustom = create<CustomState>()(
           favs: s.favs.filter((k) => k !== kind),
         }));
         redraw([kind]);
-        const id = gone?.model?.id;
-        if (id && !get().pieces.some((p) => p.model?.id === id))
-          void getInjection<IModelStore>(MODELS_TYPES.ModelStore)
-            .delete(id)
-            .catch(() => undefined);
+        // the file it draws and the original of an optimised piece, each only when no other piece keeps it
+        for (const id of gone ? modelIdsOf(gone) : [])
+          if (!get().pieces.some((p) => modelIdsOf(p).includes(id)))
+            void getInjection<IModelStore>(MODELS_TYPES.ModelStore)
+              .delete(id)
+              .catch(() => undefined);
       },
       toggleFav: (kind) =>
         set((s) => ({

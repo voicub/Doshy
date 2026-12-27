@@ -21,6 +21,11 @@
 //   --profile             add a CPU profile (top self time functions) to every measurement
 //   --test-header <token>  send `X-Housey-Test: <token>` on every request: REQUIRED when --url is a `next dev` server running on your real data (it then works on a throwaway database
 //                         in the temp folder, empty: use it only to see the app run; a production server ignores the header)
+//   --flags <list>        extra Chrome flags (comma separated) for the Chrome --chrome starts, e.g. --flags --use-angle=metal for a real GPU on a Mac (the default flags are software GL)
+//   --shots <dir>         idle: write one PNG per tier (named <label>-<tier>.png) after the window
+//   --ls <k=v,k=v>        localStorage keys set before the app starts (a developer override such as doshy.batching=on)
+//   --view <name>         switch the app to this view (live, furniture, plan, ha) after it loaded, then settle again (default: whatever the app opens in)
+//   --busy                settle by frame count (40 frames and 4 s) instead of waiting for a quiet main thread: for plans whose every frame is a long task
 //   --label <text>        free text stored in the report; --out <file> writes the JSON report
 import { writeFileSync } from 'node:fs';
 import { launchChrome, openTab, sleep } from './runtime-cdp.mjs';
@@ -71,6 +76,11 @@ const opts = {
   tiers: String(args.tiers ?? TIERS.join(',')).split(','),
   sceneTier: String(args.tier ?? 'medium'),
   scenarios: String(args.scenarios ?? Object.keys(SCENARIOS).join(',')).split(','),
+  shots: args.shots ? String(args.shots) : null,
+  label: String(args.label ?? ''),
+  busy: Boolean(args.busy),
+  view: args.view ? String(args.view) : null,
+  ls: args.ls ? String(args.ls).split(',') : [],
 };
 
 const TEST_HEADER = 'X-Housey-Test'; // a `next dev` server works on a throwaway database for a request that carries it (docs/database.md)
@@ -95,6 +105,7 @@ async function main() {
         port: Number(args.port ?? 9444),
         width: opts.viewport[0],
         height: opts.viewport[1],
+        flags: args.flags ? String(args.flags).split(',') : [],
       })).cdpUrl;
   const list = await api('/api/db/dashboards');
   const planId = opts.plan ?? list.defaultId;
@@ -115,7 +126,13 @@ async function main() {
   ctx.load = async ({ tier = 'medium', plan = planId } = {}) => {
     if (state.scriptId)
       await tab.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: state.scriptId });
-    const seed = `try { localStorage.clear(); localStorage.setItem('housey-quality', JSON.stringify({ state: { tier: ${JSON.stringify(tier)}, manual: true, godrays: 'auto' }, version: 1 })); } catch (e) {}`;
+    const extra = opts.ls
+      .map(
+        (kv) =>
+          `localStorage.setItem(${JSON.stringify(kv.split('=')[0])}, ${JSON.stringify(kv.split('=').slice(1).join('='))});`,
+      )
+      .join(' ');
+    const seed = `try { localStorage.clear(); ${extra} localStorage.setItem('housey-quality', JSON.stringify({ state: { tier: ${JSON.stringify(tier)}, manual: true, godrays: 'auto' }, version: 1 })); } catch (e) {}`;
     const clock = `(() => { const off = ${Date.parse(opts.now)} - Date.now(); const D = Date; class F extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + off); } static now() { return D.now() + off; } } window.Date = F; })();`;
     state.scriptId = (
       await tab.send('Page.addScriptToEvaluateOnNewDocument', {
@@ -125,7 +142,11 @@ async function main() {
     for (let attempt = 1; ; attempt++) {
       await tab.send('Page.navigate', { url: `${opts.url}/?plan=${plan}` });
       try {
-        await meter.settle();
+        await meter.settle({ busy: opts.busy });
+        if (opts.view) {
+          await meter.ev(`window.__scene.store.getState().setView(${JSON.stringify(opts.view)})`);
+          await meter.settle({ busy: true });
+        }
         return;
       } catch (e) {
         if (attempt === 2) throw e; // a server that has just started can be slow once
@@ -205,6 +226,11 @@ async function main() {
     scenarios: {},
   };
   report.userAgent = await meter.ev('navigator.userAgent');
+  report.gpu = await meter
+    .ev(
+      `(() => { const gl = document.createElement('canvas').getContext('webgl2'); const e = gl && gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : null; })()`,
+    )
+    .catch(() => null);
   try {
     for (const name of opts.scenarios) {
       const run = SCENARIOS[name];

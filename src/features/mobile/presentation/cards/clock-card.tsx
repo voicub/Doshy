@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { CalendarBlankIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
@@ -87,16 +88,7 @@ function useNextEvent(on: boolean, now: number): string {
   const upcoming = useCalendar((s) => s.upcoming);
   useEffect(() => {
     if (!on || preview) return;
-    const load = () => {
-      if (document.visibilityState === 'visible') void useCalendar.getState().loadUpcoming();
-    };
-    load();
-    const t = setInterval(load, CALENDAR_REFRESH_MS);
-    document.addEventListener('visibilitychange', load);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', load);
-    };
+    return startPolling(() => useCalendar.getState().loadUpcoming(), CALENDAR_REFRESH_MS);
   }, [on, preview]);
   const next = useMemo(() => (on ? nextUp(upcoming, now) : null), [on, upcoming, now]);
   return next ? chipText(next, now) : '';

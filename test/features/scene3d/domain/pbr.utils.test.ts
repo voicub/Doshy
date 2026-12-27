@@ -58,7 +58,7 @@ describe('applyWorldUV', () => {
   const compile = (m: MeshStandardMaterial) => {
     const shader = {
       uniforms: {},
-      vertexShader: '#include <common>\n#include <uv_vertex>',
+      vertexShader: '#include <common>\n#include <uv_vertex>\n#include <batching_vertex>',
     } as unknown as Shader;
     m.onBeforeCompile(shader, null as never);
     return shader;
@@ -73,6 +73,11 @@ describe('applyWorldUV', () => {
     expect(shader.uniforms.pbrWorld.value).toBe(1);
     expect(shader.vertexShader).toContain('attribute vec4 pbrP');
     expect(shader.vertexShader).toContain('vMapUv = pbrUv');
+    // mapped after the batch's own matrix is known, and from that matrix when a BatchedMesh draws the part
+    expect(shader.vertexShader.indexOf('#include <batching_vertex>')).toBeLessThan(
+      shader.vertexShader.indexOf('vMapUv = pbrUv'),
+    );
+    expect(shader.vertexShader).toContain('modelMatrix * batchingMatrix');
   });
 
   it('maps from the part own axes by default and shares one program for every such material', async () => {

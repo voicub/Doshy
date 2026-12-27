@@ -566,3 +566,34 @@ test('a model light keeps its light, emitter, glowing materials and wall mount t
   assert.deepEqual(read.pack.pieces[0].glow, ['Shade', 'Bulb']);
   assert.equal(read.pack.pieces[0].wall, true);
 });
+
+test('an optimised piece travels with its original model file; a pack that lacks the original keeps only the optimised piece', () => {
+  const piece = cleanPiece({
+    ...modelPiece('ALEX', 'my_alex_ab12', 'm_new'),
+    optimise: { preset: 'light', from: 'm_orig' },
+  })!;
+  assert.deepEqual(piece.optimise, { preset: 'light', from: 'm_orig' });
+
+  const made = buildPack({ name: 'Shelves' }, [piece], [glb('m_new'), glb('m_orig')], 1);
+  assert.ok(made.ok);
+  const read = parsePack(made.ok ? made.text : '');
+  assert.ok(read.ok);
+  if (!read.ok) return;
+  assert.deepEqual(read.warnings, []);
+  assert.deepEqual(read.pack.pieces[0].optimise, { preset: 'light', from: 'm_orig' });
+  assert.deepEqual(read.pack.models.map((m) => m.id).sort(), ['m_new', 'm_orig']);
+
+  // exporting without the original file leaves the optimise note out instead of pointing at a file nobody has
+  const lone = buildPack({ name: 'Shelves' }, [piece], [glb('m_new')], 1);
+  assert.ok(lone.ok);
+  const loneRead = parsePack(lone.ok ? lone.text : '');
+  assert.ok(loneRead.ok);
+  if (loneRead.ok) assert.equal(loneRead.pack.pieces[0].optimise, undefined);
+
+  // a hand edited pack that names an original it does not hold loses the note too
+  const forged = JSON.parse(made.ok ? made.text : '{}') as { models: BundleModel[] };
+  forged.models = forged.models.filter((m) => m.id === 'm_new');
+  const forgedRead = parsePack(JSON.stringify(forged));
+  assert.ok(forgedRead.ok);
+  if (forgedRead.ok) assert.equal(forgedRead.pack.pieces[0].optimise, undefined);
+});

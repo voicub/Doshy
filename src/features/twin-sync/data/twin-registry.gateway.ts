@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { MAX_HOMES } from '@/core/services/home-assistant/ha-connections.utils';
+import { guardedCache } from '@/core/services/home-assistant/ha-guarded-cache.utils';
 import { HaWebSocket, allowHome } from '@/core/services/home-assistant/ha-server.utils';
 import { wsCommand, type SocketFactory } from '@/core/services/home-assistant/ha-ws-command.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
@@ -7,7 +8,6 @@ import type {
   HaHome,
   IHomeAssistantService,
 } from '@/core/services/home-assistant/home-assistant.service.interface';
-import { ttlCache } from '@/core/utils/ttl-cache.utils';
 import type { ITwinRegistryGateway } from '@/features/twin-sync/domain/twin-registry.gateway.interface';
 import {
   registryFromTemplate,
@@ -16,7 +16,8 @@ import {
 } from '@/features/twin-sync/domain/twin-registry.model';
 
 const FAILURE = 'Home Assistant did not accept a registry command';
-const TIMEOUT_MS = 8000;
+// Under the browser's 15 s together with the template fallback below (REST gives up after 8 s).
+const TIMEOUT_MS = 6000;
 /** Each uncached read opens four websockets; the registries change when someone edits a device, so a minute is plenty. One entry per home. */
 const CACHE_MS = 60_000;
 
@@ -54,12 +55,18 @@ export async function readRegistryWs(base: string, token: string, WS: SocketFact
 
 @injectable()
 export class TwinRegistryGateway implements ITwinRegistryGateway {
-  private readonly cache = ttlCache<HaRegistry>(CACHE_MS, MAX_HOMES + 1);
+  // While Home Assistant is busy the last registry is served (up to 30 minutes old), without a marker: it hardly ever changes.
+  private readonly cache = guardedCache<HaRegistry>({
+    name: 'registry',
+    ttlMs: CACHE_MS,
+    staleMaxMs: 30 * 60_000,
+    maxEntries: MAX_HOMES + 1,
+  });
 
   constructor(@inject(HA_TYPES.HomeAssistantService) private readonly ha: IHomeAssistantService) {}
 
-  read(home: HaHome): Promise<HaRegistry> {
-    return this.cache.get(home.id, () => this.load(home));
+  async read(home: HaHome): Promise<HaRegistry> {
+    return (await this.cache.get(home.id, () => this.load(home))).value;
   }
 
   private async load(home: HaHome): Promise<HaRegistry> {

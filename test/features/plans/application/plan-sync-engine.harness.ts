@@ -60,9 +60,20 @@ function installBrowser(local: Record<string, string>) {
     },
     addEventListener: on,
   });
-  vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: on });
+  vi.stubGlobal('document', {
+    visibilityState: 'visible',
+    hidden: true, // so the poll's own timer never runs under fake timers: it is run by hand (below)
+    addEventListener: on,
+    removeEventListener: () => undefined,
+  });
   vi.stubGlobal('location', { search: '', pathname: '/', hash: '', reload });
-  vi.stubGlobal('setInterval', (fn: Listener) => polls.push(fn)); // the poll is run by hand, so nothing keeps ticking
+  polls.push(() => {
+    const page = document as { hidden: boolean };
+    const was = page.hidden;
+    page.hidden = false;
+    listeners.get('visibilitychange')?.forEach((fn) => fn()); // the poll runs when the page is shown: showing it by hand is polling by hand
+    page.hidden = was;
+  });
   return {
     ls,
     polls,

@@ -30,5 +30,6 @@ import '@/features/plans/application/plans-tool.registry';
 import '@/features/mobile/application/mobile-tool.registry';
 import '@/features/sharing/application/share-tool.registry';
 import '@/features/backup/application/backup-tool.registry';
+import '@/features/models/application/model-fit-tool.registry';
 import './shell-tools.registry';
 export {};

@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 
 type Reply = (command: Record<string, unknown>) => unknown;
@@ -7,6 +8,7 @@ export class FakeSocket implements Socket {
   static reply: Reply = () => [];
   static opened: FakeSocket[] = [];
   static reset(): void {
+    vi.stubEnv('DOSHY_HA_SHARED_WS', 'off'); // these tests count the sockets and read the ids: one socket per command, as before the shared session
     FakeSocket.opened = [];
     FakeSocket.reply = () => [];
   }

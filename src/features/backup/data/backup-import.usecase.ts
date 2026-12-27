@@ -34,6 +34,8 @@ function checkResources(file: StagedFile, open: OpenBundle): Checked {
       const piece: unknown = JSON.parse(Buffer.from(readZipEntry(file, entry)).toString('utf8'));
       if (!isRecord(piece) || piece.kind !== r.id) throw new Error('not a piece');
       if (isRecord(piece.model) && typeof piece.model.id === 'string') referencedModels.push(piece.model.id);
+      // an optimised piece also points at the original it can be restored from
+      if (isRecord(piece.optimise) && typeof piece.optimise.from === 'string') referencedModels.push(piece.optimise.from);
     } catch (e) {
       if (e instanceof HttpError) throw e;
       skip.set(r.id, `${r.name}: not a piece Doshy can read`);

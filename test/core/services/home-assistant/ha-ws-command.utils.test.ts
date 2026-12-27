@@ -1,10 +1,13 @@
-import { test } from 'vitest';
+import { afterEach, test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   socketUrl,
   wsCommand,
+  wsCommandOnce,
   type Socket,
 } from '@/core/services/home-assistant/ha-ws-command.utils';
+import { closeAllSessions } from '@/core/services/home-assistant/ha-ws-pool.utils';
+import { advance, fakeSockets, flush, ok } from './ha-ws.harness';
 import { deleteBody, validateDelete } from '@/features/calendar/domain/calendar-input.utils';
 import type { CalEvent } from '@/features/calendar/domain/calendar.utils';
 
@@ -53,7 +56,7 @@ const ev = (over: Partial<CalEvent>): CalEvent => ({
   ...over,
 });
 
-test('a calendar delete goes out as the exact WebSocket frame, once authenticated, and the result is returned', async () => {
+test('one-shot: a calendar delete goes out as the exact WebSocket frame, once authenticated, and the result is returned', async () => {
   FakeSocket.script = (s, m) => {
     if (m.type === 'auth') s.say({ type: 'auth_ok' });
     else s.say({ id: 1, type: 'result', success: true, result: null });
@@ -61,7 +64,7 @@ test('a calendar delete goes out as the exact WebSocket frame, once authenticate
   const body = deleteBody(ev({ recurrenceId: '20261121T100000Z' }), 'future');
   const v = validateDelete(body);
   assert.ok(v.ok);
-  await wsCommand('http://ha:8123', 'SECRET', FakeSocket, v.value, 'could not delete');
+  await wsCommandOnce('http://ha:8123', 'SECRET', FakeSocket, v.value, 'could not delete');
   assert.deepEqual(FakeSocket.last.sent, [
     { type: 'auth', access_token: 'SECRET' },
     {
@@ -76,7 +79,7 @@ test('a calendar delete goes out as the exact WebSocket frame, once authenticate
   assert.equal(FakeSocket.last.closed, true);
 });
 
-test("a refused calendar delete rejects with the caller's sentence, not HA's", async () => {
+test("one-shot: a refused calendar delete rejects with the caller's sentence, not HA's", async () => {
   FakeSocket.script = (s, m) => {
     if (m.type === 'auth') s.say({ type: 'auth_ok' });
     else
@@ -88,7 +91,7 @@ test("a refused calendar delete rejects with the caller's sentence, not HA's", a
       });
   };
   await assert.rejects(
-    wsCommand(
+    wsCommandOnce(
       'http://ha',
       'x',
       FakeSocket,
@@ -97,4 +100,61 @@ test("a refused calendar delete rejects with the caller's sentence, not HA's", a
     ),
     (e: Error) => e.message === 'Home Assistant could not delete the event',
   );
+});
+
+afterEach(() => {
+  closeAllSessions();
+  vi.useRealTimers();
+});
+
+test('with the shared sessions on, commands of one home ride one open socket with increasing ids', async () => {
+  const { WS, made } = fakeSockets({ script: (s, m) => ok(s, m, m.type) });
+  assert.equal(await wsCommand('http://ha:8123', 'T', WS, { type: 'a' }, 'f'), 'a');
+  assert.equal(await wsCommand('http://ha:8123', 'T', WS, { type: 'b' }, 'f'), 'b');
+  assert.equal(made.length, 1);
+  assert.equal(made[0].closed, false);
+  assert.deepEqual(made[0].sent, [
+    { type: 'auth', access_token: 'T' },
+    { type: 'a', id: 1 },
+    { type: 'b', id: 2 },
+  ]);
+});
+
+test('DOSHY_HA_SHARED_WS=off opens one socket per command and closes it, as before', async () => {
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off');
+  const { WS, made } = fakeSockets({
+    script: (s, m) => s.say({ id: 1, type: 'result', success: true, result: m.type }),
+  });
+  assert.equal(await wsCommand('http://ha:8123', 'T', WS, { type: 'a' }, 'f'), 'a');
+  assert.equal(await wsCommand('http://ha:8123', 'T', WS, { type: 'b' }, 'f'), 'b');
+  assert.equal(made.length, 2);
+  assert.deepEqual(
+    made.map((m) => m.closed),
+    [true, true],
+  );
+  assert.deepEqual(made[1].sent.at(-1), { id: 1, type: 'b' });
+});
+
+test('the shared path waits 12 seconds unless the caller says otherwise; the one-shot path 5', async () => {
+  vi.useFakeTimers();
+  const { WS } = fakeSockets({ script: () => {} });
+  const fate = (p: Promise<unknown>) => {
+    const box = { v: 'pending' };
+    p.catch((e: Error) => (box.v = e.message));
+    return box;
+  };
+  const dflt = fate(wsCommand('http://ha:8123', 'T', WS, { type: 'a' }, 'f'));
+  const short = fate(wsCommand('http://ha:8123', 'T', WS, { type: 'b' }, 'f', 5000));
+  await flush();
+  await advance(5000);
+  assert.equal(short.v, 'Home Assistant did not answer in time');
+  assert.equal(dflt.v, 'pending');
+  await advance(7000);
+  assert.equal(dflt.v, 'Home Assistant did not answer in time');
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off');
+  const once = fate(wsCommand('http://ha2:8123', 'T', WS, { type: 'a' }, 'f'));
+  await advance(4999);
+  assert.equal(once.v, 'pending');
+  await advance(1);
+  assert.equal(once.v, 'Home Assistant did not answer in time');
 });

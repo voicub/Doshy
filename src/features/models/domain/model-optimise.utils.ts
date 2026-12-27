@@ -6,6 +6,8 @@ import {
   type OptimiseResult,
 } from '@/features/cars/domain/car-optimise.utils';
 import { glbStats } from './glb-stats.utils';
+import { stripInterior } from './model-interior-scene.utils';
+import { quantiseRoot } from './model-quantise.utils';
 import { compressionOfGlb, needsDecoder } from './model-compression.utils';
 import { disposeTemplate, parseModel } from './model-load.utils';
 import { importTargets } from './model-budget.utils';
@@ -77,6 +79,26 @@ function freeResult(out: Object3D, source: Object3D) {
 }
 
 /**
+ * The simplifier settings of an import, measured against `LEGACY_TUNING` at equal triangle counts on five stored models (docs/models.md, "Decimation quality"):
+ * collapses put the vertex where the error is smallest (`update`), and a change of normal counts less than before against moving a corner.
+ * The far level stays on the position only path.
+ */
+const IMPORT_TUNING = {
+  near: { update: true, normalWeight: 0.25, uvWeight: 2 },
+  far: { update: true },
+};
+
+/** What an import may ask besides its detail. Everything is off unless asked: Split parts and the cars never pass any. */
+export type ModelOptimiseOptions = {
+  /** Drop the parts nobody can see from outside (drawer boxes, screws inside a closed carcass) before simplifying, so no triangle is spent on them. */
+  interior?: boolean;
+  /** Simplify with the settings every import had before `IMPORT_TUNING` (to compare the two). */
+  legacySimplify?: boolean;
+  /** Write 16 bit positions and uv and 8 bit normals (`model-quantise.utils.ts`). On unless `false`. */
+  quantise?: boolean;
+};
+
+/**
  * The optimiser pipeline for a scene that is already parsed: merge per material, near and far levels, picture caps of `detail`, JPEG,
  * then the packed GLB. The scene is only read. `triangles` defaults to the scene's own count (files pass the count of their header).
  */
@@ -85,16 +107,31 @@ export async function optimiseModelRoot(
   detail: ImportDetail,
   onStep?: (fraction: number, label: string) => void,
   triangles = countTriangles(root),
+  options: ModelOptimiseOptions = {},
 ): Promise<ArrayBuffer> {
   let result: OptimiseResult | null = null;
   try {
+    let scene = root;
+    let goal = triangles;
+    if (options.interior) {
+      onStep?.(0, 'Looking for parts you cannot see');
+      const stripped = await stripInterior(root);
+      scene = stripped.root;
+      goal = Math.max(1, triangles - stripped.removed);
+    }
     result = await optimiseModel(
-      root,
-      { ...importTargets(triangles, detail), jpeg: true, uvAware: true },
+      scene,
+      {
+        ...importTargets(goal, detail),
+        jpeg: true,
+        uvAware: true,
+        ...(options.legacySimplify ? {} : { tuning: IMPORT_TUNING }),
+      },
       (f, label) => onStep?.(f * OPTIMISE_END, label),
     );
     onStep?.(OPTIMISE_END, 'Packing the file');
     await tick();
+    if (options.quantise !== false) quantiseRoot(result.root);
     const glb = await exportGlb(result.root);
     await tick();
     return glb;
@@ -107,6 +144,7 @@ export async function optimiseModelFile(
   buf: ArrayBuffer,
   detail: ImportDetail,
   onStep?: (fraction: number, label: string) => void,
+  options: ModelOptimiseOptions = {},
 ): Promise<OptimisedModel> {
   const before = glbStats(buf);
   if (!before) throw new Error(NOT_A_MODEL);
@@ -123,6 +161,7 @@ export async function optimiseModelFile(
       detail,
       (f, label) => onStep?.(PARSE_END + f * (1 - PARSE_END), label),
       before.triangles,
+      options,
     );
     const after = glbStats(glb);
     if (!after) throw new Error('The optimised model could not be packed into a file.');

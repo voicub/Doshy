@@ -14,6 +14,9 @@ configuration:
   automation:
     name: Dawn curtain automation
     description: Closes the sun-blocking curtains by itself at dawn. Switch off to stop it; the dashboard still shows the cards.
+  shared_websocket:
+    name: Shared connection to Home Assistant
+    description: One WebSocket for everything, with the entity list kept up to date by Home Assistant's own events (far fewer requests to Home Assistant). Switch off to go back to one connection per request and polling.
   site_tile_url:
     name: Satellite tile URL
     description: Optional. Tile template with {z} {y} {x} for the Surroundings photo. Empty uses Esri World Imagery.

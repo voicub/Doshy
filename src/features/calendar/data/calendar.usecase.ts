@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 import type { DbScope } from '@/core/services/db/database.service.interface';
 import { badRequest } from '@/core/services/db/validate.utils';
+import { haProblem } from '@/core/services/home-assistant/ha-log-throttle.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { HaHome, IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
 import { HttpError } from '@/core/services/http/http.errors';
-import { errorMessage } from '@/core/utils/guards.utils';
 import { isCalendarEntity, validateDelete } from '@/features/calendar/domain/calendar-input.utils';
 import type { ICalendarEventsRepository } from '@/features/calendar/domain/calendar-events.repository.interface';
 import type { ICalendarGateway } from '@/features/calendar/domain/calendar.gateway.interface';
@@ -34,7 +34,7 @@ export class CalendarUseCase implements ICalendarUseCase {
       return { calendars: await this.gateway.calendars(this.ha.resolve(req)) };
     } catch (e) {
       if (e instanceof HttpError) throw e;
-      console.error('calendar list:', errorMessage(e));
+      haProblem('calendar list', e);
       return { calendars: [], error: true };
     }
   }
@@ -51,7 +51,7 @@ export class CalendarUseCase implements ICalendarUseCase {
       home = this.ha.resolve(req);
     } catch (e) {
       if (e instanceof HttpError) throw e;
-      entities.forEach(() => console.error('calendar events:', errorMessage(e))); // not set up: every calendar fails, as it would one by one
+      haProblem('calendar events', e); // not set up: every calendar fails, one line says so
       return { ok: true, calendars: {}, failed: entities };
     }
     return { ok: true, ...(await this.gateway.events(home, entities, start, end, query.fresh)) };
@@ -65,7 +65,7 @@ export class CalendarUseCase implements ICalendarUseCase {
       return { ok: true };
     } catch (e) {
       if (e instanceof HttpError) throw e;
-      console.error('calendar delete:', errorMessage(e));
+      haProblem('calendar delete', e);
       return { ok: false, status: 502, error: 'Home Assistant could not delete that event.' };
     }
   }

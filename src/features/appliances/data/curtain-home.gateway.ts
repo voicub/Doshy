@@ -2,7 +2,8 @@ import { inject, injectable } from 'inversify';
 import type { IDatabaseService } from '@/core/services/db/database.service.interface';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { homeOfPlan, homesExist } from '@/core/services/home-assistant/ha-connections.utils';
-import { mainConfigured, resolveHaIn } from '@/core/services/home-assistant/ha-server.utils';
+import { mainConfigured, resolveHaIn, type HaHome } from '@/core/services/home-assistant/ha-server.utils';
+import { peekLiveStates } from '@/core/services/home-assistant/ha-state-mirror.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type {
   HaFetch,
@@ -28,9 +29,21 @@ const reading = (s: unknown): [string, EntityReading] | null =>
     : null;
 
 /** The current state of each entity (a missing one is just absent from the result). */
-async function readEntities(fetchHa: HaFetch, ids: string[]): Promise<Map<string, EntityReading>> {
+async function readEntities(
+  fetchHa: HaFetch,
+  ids: string[],
+  home: HaHome,
+): Promise<Map<string, EntityReading>> {
   const want = new Set(ids);
   const seen = new Map<string, EntityReading>();
+  const live = peekLiveStates(home); // a page keeps a live copy of the states while it is open: then the rule asks Home Assistant nothing
+  if (live) {
+    for (const s of live.list) {
+      const r = reading(s);
+      if (r && want.has(r[0])) seen.set(...r);
+    }
+    return seen;
+  }
   if (want.size <= MAX_SINGLE_READS) {
     await Promise.all(
       [...want].map(async (id) => {
@@ -75,9 +88,10 @@ export class CurtainHomeGateway implements ICurtainHomeGateway {
     const db = this.database.open();
     const connectionId = homeOfPlan(db, dashboardId);
     if (connectionId === null && !mainConfigured()) return null;
-    const fetchHa = this.ha.fetchOf(resolveHaIn(db, connectionId));
+    const home = resolveHaIn(db, connectionId);
+    const fetchHa = this.ha.fetchOf(home);
     return {
-      read: (ids) => readEntities(fetchHa, ids),
+      read: (ids) => readEntities(fetchHa, ids, home),
       command: (action, entity) =>
         this.ha.callService(
           {

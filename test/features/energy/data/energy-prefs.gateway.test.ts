@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HaHome } from '@/core/services/home-assistant/home-assistant.service.interface';
 import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
 
@@ -33,6 +33,10 @@ class FakeSocket implements Socket {
   }
   close() {}
 }
+
+beforeEach(() => {
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off'); // these tests count the sockets: one per read
+});
 
 afterEach(() => {
   FakeSocket.opened = [];

@@ -1,7 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { exportGlb } from '@/features/cars/domain/car-optimise.utils';
-import { optimiseModelFile } from '@/features/models/domain/model-optimise.utils';
+import { countTriangles, exportGlb } from '@/features/cars/domain/car-optimise.utils';
+import {
+  BoxGeometry,
+  BufferAttribute,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  SphereGeometry,
+  type Object3D,
+} from 'three';
+import {
+  optimiseModelFile,
+  optimiseModelRoot,
+} from '@/features/models/domain/model-optimise.utils';
 import { glb } from './model-files.fixture';
+import { cabinet, carcass, drawer, handle, screw, shelf } from './interior-cabinet.fixture';
 
 // the exporter needs a browser (canvas, FileReader); the pipeline around it is what is tested here
 vi.mock('@/features/cars/domain/car-optimise.utils', async (importActual) => ({
@@ -91,4 +104,99 @@ describe('optimiseModelFile', () => {
     await expect(optimiseModelFile(empty, 'light')).rejects.toThrow('nothing to draw');
     expect(exportGlb).not.toHaveBeenCalled();
   });
+});
+
+describe('optimiseModelRoot options', () => {
+  beforeEach(() => vi.mocked(exportGlb).mockReset().mockResolvedValue(new ArrayBuffer(8)));
+
+  /** What the exporter was handed: the packed scene. */
+  const packed = (): Object3D => vi.mocked(exportGlb).mock.calls[0][0];
+  const nearTriangles = () => countTriangles(packed().getObjectByName('near') as Object3D);
+  const closed = () => cabinet([...carcass(), ...drawer(), screw(), shelf(), handle()]);
+
+  it('keeps every triangle of a closed cabinet by default and drops the hidden inside parts with interior', async () => {
+    await optimiseModelRoot(closed(), 'high');
+    const all = nearTriangles();
+    vi.mocked(exportGlb).mockClear();
+
+    await optimiseModelRoot(closed(), 'high', undefined, undefined, { interior: true });
+
+    expect(all).toBe(countTriangles(closed()));
+    expect(nearTriangles()).toBeLessThan(all);
+    expect(nearTriangles()).toBeGreaterThan(0);
+  });
+
+  it('leaves a cabinet with an open front whole even with interior', async () => {
+    const open = cabinet([...carcass(false), ...drawer(), screw(), shelf(), handle()]);
+
+    await optimiseModelRoot(open, 'high', undefined, undefined, { interior: true });
+
+    expect(nearTriangles()).toBe(countTriangles(open));
+  });
+
+  it('writes quantised vertex data unless quantise is false', async () => {
+    const arrayOf = () => {
+      let found: Mesh | undefined;
+      packed().traverse((o) => {
+        if (!found && o instanceof Mesh) found = o;
+      });
+      return found?.geometry.getAttribute('position').array;
+    };
+
+    await optimiseModelRoot(closed(), 'high');
+    const quantised = arrayOf();
+    vi.mocked(exportGlb).mockClear();
+    await optimiseModelRoot(closed(), 'high', undefined, undefined, { quantise: false });
+
+    expect(quantised).toBeInstanceOf(Uint16Array);
+    expect(arrayOf()).toBeInstanceOf(Float32Array);
+  });
+
+  it('simplifies a curved mesh with the tuned settings to the same triangle count as the legacy ones, with other vertices', async () => {
+    const make = () => {
+      const g = new Group();
+      g.add(new Mesh(new SphereGeometry(1, 128, 96), new MeshStandardMaterial()));
+      return g;
+    };
+    await optimiseModelRoot(make(), 'light', undefined, undefined, { quantise: false });
+    const [tunedTriangles, tuned] = [nearTriangles(), Array.from(firstPosition())];
+    vi.mocked(exportGlb).mockClear();
+    await optimiseModelRoot(make(), 'light', undefined, undefined, {
+      quantise: false,
+      legacySimplify: true,
+    });
+
+    expect(Math.abs(nearTriangles() - tunedTriangles)).toBeLessThan(0.02 * tunedTriangles);
+    expect(tunedTriangles).toBeLessThan(4400);
+    expect(Array.from(firstPosition())).not.toEqual(tuned);
+  });
+
+  it('writes only position, normal and uv, indexed and welded: tangent, second uv and colour are stripped and a split box shrinks to its 24 corners', async () => {
+    const box = new BoxGeometry(1, 1, 1).toNonIndexed();
+    const n = box.getAttribute('position').count;
+    box.setAttribute('tangent', new BufferAttribute(new Float32Array(n * 4), 4));
+    box.setAttribute('uv1', new BufferAttribute(new Float32Array(n * 2), 2));
+    box.setAttribute('color', new BufferAttribute(new Float32Array(n * 3), 3));
+    const root = new Group();
+    root.add(new Mesh(box, new MeshStandardMaterial({ vertexColors: true })));
+
+    await optimiseModelRoot(root, 'high');
+
+    const meshes: Mesh[] = [];
+    packed().traverse((o) => o instanceof Mesh && meshes.push(o));
+    expect(meshes.length).toBeGreaterThan(0);
+    for (const m of meshes) {
+      expect(Object.keys(m.geometry.attributes).sort()).toEqual(['normal', 'position', 'uv']);
+      expect(m.geometry.index).not.toBeNull();
+      expect(m.geometry.getAttribute('position').count).toBe(24);
+    }
+  });
+
+  function firstPosition() {
+    let out: ArrayLike<number> = [];
+    packed().traverse((o) => {
+      if (o instanceof Mesh && !out.length) out = o.geometry.getAttribute('position').array;
+    });
+    return out;
+  }
 });

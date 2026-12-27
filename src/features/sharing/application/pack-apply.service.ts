@@ -1,4 +1,8 @@
-import type { BundleModel, CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
+import {
+  modelIdsOf,
+  type BundleModel,
+  type CustomPiece,
+} from '@/features/catalog/domain/custom-catalog.utils';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { fromBase64, toBase64 } from '@/core/utils/base64.utils';
 import { getInjection } from '@/core/di/container';
@@ -54,7 +58,8 @@ export async function modelStates(
 /** What an import did: how many pieces went in, and the two ways to end it (see `applyImport`). */
 export type Added = { count: number; undo: () => void; commit: () => void };
 
-const stillUsed = (id: string) => useCustom.getState().pieces.some((p) => p.model?.id === id);
+const stillUsed = (id: string) =>
+  useCustom.getState().pieces.some((p) => modelIdsOf(p).includes(id));
 const dropIfUnused = (id: string | undefined) => {
   if (id && !stillUsed(id))
     void modelStore()
@@ -71,7 +76,7 @@ export async function applyImport(plan: ImportPlan): Promise<Added> {
   const written: string[] = [];
   try {
     for (const m of plan.models) {
-      const name = [...plan.add, ...plan.replace].find((p) => p.model?.id === m.id)?.name;
+      const name = [...plan.add, ...plan.replace].find((p) => modelIdsOf(p).includes(m.id))?.name;
       await modelStore().put(m.id, { ext: m.ext, buf: fromBase64(m.b64) }, name);
       written.push(m.id);
     }
@@ -89,8 +94,9 @@ export async function applyImport(plan: ImportPlan): Promise<Added> {
 
   let open = true;
   const oldModels = plan.replace.flatMap((p) => {
-    const was = before.get(p.kind)?.model?.id;
-    return was && was !== p.model?.id ? [was] : [];
+    const was = before.get(p.kind);
+    const keeps = modelIdsOf(p);
+    return was ? modelIdsOf(was).filter((id) => !keeps.includes(id)) : [];
   });
   return {
     count: plan.add.length + plan.replace.length,
@@ -102,7 +108,8 @@ export async function applyImport(plan: ImportPlan): Promise<Added> {
       for (const p of plan.replace) {
         const old = before.get(p.kind);
         if (old) s.update(old);
-        if (p.model && p.model.id !== old?.model?.id) dropIfUnused(p.model.id);
+        const had = old ? modelIdsOf(old) : [];
+        for (const id of modelIdsOf(p)) if (!had.includes(id)) dropIfUnused(id);
       }
     },
     commit: () => {
@@ -128,9 +135,8 @@ export function removePack(group: PackGroup) {
 /** Makes the pack text for these pieces, reading their model files from storage. */
 export async function makePack(meta: PackMeta, pieces: readonly CustomPiece[]): Promise<BuiltPack> {
   const models: BundleModel[] = [];
-  for (const p of pieces) {
-    const id = p.model?.id;
-    if (!id || models.some((m) => m.id === id)) continue;
+  for (const id of pieces.flatMap(modelIdsOf)) {
+    if (models.some((m) => m.id === id)) continue;
     const stored = await modelStore().get(id);
     if (stored) models.push({ id, ext: stored.ext, b64: toBase64(stored.buf) });
   }

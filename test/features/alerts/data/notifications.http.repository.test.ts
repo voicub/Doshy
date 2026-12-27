@@ -29,6 +29,12 @@ describe('NotificationsHttpRepository.list', () => {
     expect(urls).toEqual(['/api/ha/notifications']);
   });
 
+  it('treats a stale list (stale, staleAt) as a normal list', async () => {
+    const list = [makeNotification()];
+    stubFetch(() => Response.json({ notifications: list, stale: true, staleAt: 1_700_000_000_000 }));
+    await expect(new NotificationsHttpRepository().list(false)).resolves.toEqual(list);
+  });
+
   it('asks for a fresh answer with ?fresh=1', async () => {
     const urls = stubFetch(() => Response.json({ notifications: [] }));
     await new NotificationsHttpRepository().list(true);

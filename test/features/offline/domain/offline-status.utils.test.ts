@@ -7,6 +7,7 @@ import { PlansHttpRepository } from '@/features/plans/data/plans.http.repository
 import { HaStatesHttpRepository } from '@/features/devices/data/ha-states.http.repository';
 import {
   currentStaleAt,
+  currentStaleSlow,
   noteStaleAnswer,
   offlineNote,
   subscribeStale,
@@ -55,6 +56,53 @@ test('the chip is absent while everything is live and says how old the data is o
   );
   const never = offlineNote({ online: false, haError: 'x', staleAt: null, lastLiveAt: 0 }, NOW);
   assert.ok(never && !never.includes('ago'), 'no data yet: no made-up age');
+});
+
+test('a slow Home Assistant is told apart from being offline', () => {
+  const slow = { online: true, haError: null, staleAt: NOW - 3 * MIN, slow: true, lastLiveAt: 0 };
+  assert.equal(
+    offlineNote(slow, NOW),
+    'Home Assistant is slow: showing the last known state (3 min ago)',
+  );
+  assert.ok(offlineNote({ ...slow, online: false }, NOW)?.startsWith('Offline: '), 'no network');
+  assert.ok(
+    offlineNote({ ...slow, slow: false }, NOW)?.startsWith('Offline: '),
+    "the worker's copy keeps its wording",
+  );
+  assert.equal(
+    offlineNote({ ...slow, online: false, staleAt: null }, NOW),
+    'Offline: no live data yet',
+  );
+});
+
+test('the stale header of the server reaches the chip, and a fresh answer clears it', async () => {
+  const list = [{ entity_id: 'light.a', state: 'on', attributes: {} }];
+  const slow: typeof fetch = async () =>
+    Response.json(list, { headers: { 'x-doshy-ha-stale-at': '1700000000000', etag: '"h1"' } });
+  await new HaStatesHttpRepository().fetchStates(slow);
+  assert.equal(currentStaleAt(), 1_700_000_000_000);
+  assert.equal(currentStaleSlow(), true);
+  const fresh: typeof fetch = async () => Response.json(list, { headers: { etag: '"h2"' } });
+  await new HaStatesHttpRepository().fetchStates(fresh);
+  assert.equal(currentStaleAt(), null);
+  assert.equal(currentStaleSlow(), false);
+});
+
+test("the worker's replay of a stale-at header is 'offline', not 'slow'", async () => {
+  const list = [{ entity_id: 'light.a', state: 'on', attributes: {} }];
+  const replay: typeof fetch = async () =>
+    Response.json(list, {
+      headers: {
+        [STALE_HEADER]: 'stale',
+        [CACHED_AT_HEADER]: '1700000000000',
+        'x-doshy-ha-stale-at': '1699999999000',
+        etag: '"w1"',
+      },
+    });
+  await new HaStatesHttpRepository().fetchStates(replay);
+  assert.equal(currentStaleAt(), 1_700_000_000_000);
+  assert.equal(currentStaleSlow(), false);
+  noteStaleAnswer(null);
 });
 
 test("a states answer from the worker's cache is shown, flagged; the next live answer clears the flag", async () => {

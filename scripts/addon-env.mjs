@@ -30,6 +30,7 @@ export function addonEnv(options, env) {
     if (value) out[name] = value;
   }
   if (options.automation === false) out.HOUSEY_AUTOMATION = 'off';
+  if (options.shared_websocket === false) out.DOSHY_HA_SHARED_WS = 'off'; // the escape hatch of src/core/services/home-assistant/ha-ws-pool.utils.ts
   const haGiven = out.HA_URL || out.HA_TOKEN || env.HA_URL || env.HA_TOKEN;
   if (env.SUPERVISOR_TOKEN && !haGiven) {
     out.HA_URL = SUPERVISOR_CORE_URL;

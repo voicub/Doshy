@@ -3,15 +3,18 @@ what the panels open, the diagnostics block, the file view, the options step. Ru
 
 import asyncio
 import json
+import logging
 import pathlib
 import tempfile
+import types
 import unittest
+from datetime import timedelta
 from urllib.parse import parse_qs, urlsplit
 
-from ha_stubs import ClientError, FakeConnection, FakeEntry, FakeHass, FileResponse, HTTPNotFound, install
+from ha_stubs import ClientError, ConfigEntryState, FakeConnection, FakeEntry, FakeHass, FileResponse, HTTPNotFound, install
 
 pkg = install()
-from custom_components.doshy import _ws_config, _ws_diagnostics, async_setup, async_setup_entry, async_unload_entry  # noqa: E402
+from custom_components.doshy import _refresh_dashboards, _ws_config, _ws_diagnostics, async_setup, async_setup_entry, async_unload_entry  # noqa: E402
 from custom_components.doshy import assets, const, dashboards, panels  # noqa: E402
 
 BASE = "http://homeassistant.local:3000"
@@ -186,18 +189,19 @@ class AskingNow(unittest.IsolatedAsyncioTestCase):
 
 
 class Retrying(unittest.IsolatedAsyncioTestCase):
-    async def test_doshy_not_up_yet_is_asked_again_after_5_15_45_120_300_seconds_then_left_to_the_ten_minute_check(self):
+    async def test_doshy_not_up_yet_is_asked_again_after_5_10_20_35_50_seconds_then_left_to_the_ten_minute_check(self):
         hass, entry, sync, box, clock = make(doshy=ClientError("starting"))
-        await sync.async_refresh()
         delays = []
-        for _ in range(8):
-            pending = [item for item in hass.later if not item["cancelled"]]
-            if not pending:
-                break
-            delays.append(pending[-1]["delay"])
-            hass.later.remove(pending[-1])
-            await pending[-1]["action"](None)
-        self.assertEqual(delays, [5, 15, 45, 120, 300])
+        with self.assertLogs(LOGGER, level="INFO"):
+            await sync.async_refresh()
+            for _ in range(8):
+                pending = [item for item in hass.later if not item["cancelled"]]
+                if not pending:
+                    break
+                delays.append(pending[-1]["delay"])
+                hass.later.remove(pending[-1])
+                await pending[-1]["action"](None)
+        self.assertEqual(delays, [5, 10, 20, 35, 50])
         self.assertEqual(len(hass.fetches), 6)
 
     async def test_the_retry_finds_the_add_on_once_it_is_up_and_stops_retrying(self):
@@ -207,6 +211,7 @@ class Retrying(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(sync.answer()["transient"])
         box["outcome"] = answer(**WITH_INGRESS)
         (item,) = [i for i in hass.later if not i["cancelled"]]
+        hass.later.remove(item)  # it has gone off
         await item["action"](None)
         self.assertEqual(sync.answer()["url"], INGRESS)
         self.assertEqual([i for i in hass.later if not i["cancelled"]], [])
@@ -247,6 +252,193 @@ class Retrying(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(hass.panels, {})
 
 
+LOGGER = "custom_components.doshy.panels"
+DASHBOARDS = {"dashboards": {"m3": {"name": "Kids", "doshy_icon": "", "show_in_sidebar": True, "require_admin": False}}}
+
+
+def pending(hass):
+    return [i for i in hass.later if not i["cancelled"]]
+
+
+async def fire(hass):
+    """Let the one pending timer go off (what Home Assistant does after its delay)."""
+    (item,) = pending(hass)
+    hass.later.remove(item)
+    await item["action"](None)
+    return item["delay"]
+
+
+def said(logs, minimum=logging.INFO):
+    """(level, text) of what was logged at ``minimum`` or above."""
+    return [(r.levelname, r.getMessage()) for r in logs.records if r.levelno >= minimum]
+
+
+class Outage(unittest.IsolatedAsyncioTestCase):
+    """Doshy (the add-on) is not ready when Home Assistant starts: asked again with backoff, said once at the right level, quiet afterwards."""
+
+    def test_the_delays_are_5_10_20_35_50_seconds_about_two_minutes_then_every_ten_minutes(self):
+        self.assertEqual(const.RETRY_DELAYS, (5, 10, 20, 35, 50))
+        self.assertEqual(sum(const.RETRY_DELAYS), 120)
+        self.assertEqual(const.REFRESH_MINUTES, 10)
+
+    async def test_not_ready_then_ready_on_the_third_retry_says_so_at_info_registers_the_panels_and_resets_the_schedule(self):
+        hass, entry, sync, box, clock = make(options=DASHBOARDS, doshy=ClientError("refused"))
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            self.assertEqual([await fire(hass) for _ in range(2)], [5, 10])
+            self.assertEqual(hass.panels, {})
+            self.assertEqual([i["delay"] for i in pending(hass)], [20])
+            box["outcome"] = answer(**WITH_INGRESS)
+            await fire(hass)
+        self.assertEqual(
+            said(logs),
+            [
+                ("INFO", "Doshy is not ready yet (cannot_connect); trying again in 5 s (attempt 1 of 5)"),
+                ("INFO", "Doshy is not ready yet (cannot_connect); trying again in 10 s (attempt 2 of 5)"),
+                ("INFO", "Doshy is not ready yet (cannot_connect); trying again in 20 s (attempt 3 of 5)"),
+                ("INFO", "Doshy answers again; sidebar entries refreshed"),
+            ],
+        )
+        self.assertEqual(set(hass.panels), {"doshy", "doshy-m3", "doshy-diagnostics"})
+        self.assertEqual(sync.answer()["url"], INGRESS)
+        self.assertEqual(pending(hass), [])
+        # the schedule starts again from the beginning at the next outage
+        box["outcome"] = ClientError("gone")
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+        self.assertEqual(said(logs), [("INFO", "Doshy is not ready yet (cannot_connect); trying again in 5 s (attempt 1 of 5)")])
+
+    async def test_five_failures_give_one_warning_then_the_ten_minute_check_asks_quietly_and_an_answer_says_so_once(self):
+        hass, entry, sync, box, clock = make(options=DASHBOARDS, doshy=ClientError("refused"))
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            delays = []
+            while pending(hass):
+                delays.append(await fire(hass))
+            self.assertEqual(delays, [5, 10, 20, 35, 50])
+            for _ in range(3):  # the interval: every ten minutes
+                clock.advance(600)
+                await sync.async_refresh()
+        loud = said(logs)
+        self.assertEqual(len(loud), 6)  # five "not ready yet" and the warning, nothing more
+        self.assertEqual(loud[-1], ("WARNING", "Doshy did not answer after 5 tries (cannot_connect); the sidebar entries stay as they are. Trying again every 10 minutes"))
+        self.assertEqual([lvl for lvl, _ in loud].count("WARNING"), 1)
+        quiet = [text for lvl, text in said(logs, logging.DEBUG) if lvl == "DEBUG" and text.startswith("Doshy still")]
+        self.assertEqual(quiet, ["Doshy still does not answer (cannot_connect); trying again at the next 10-minute check"] * 3)
+        self.assertEqual(pending(hass), [])  # no timer after the retries: the interval is the cadence
+        box["outcome"] = answer(**WITH_INGRESS)
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+        self.assertEqual(said(logs), [("INFO", "Doshy answers again; sidebar entries refreshed")])
+        with self.assertNoLogs(LOGGER, level="INFO"):  # one recovery line only
+            await sync.async_refresh()
+        box["outcome"] = ClientError("gone again")  # a later outage starts over: 5 s, and its own warning after five tries
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+        self.assertEqual([i["delay"] for i in pending(hass)], [5])
+
+    async def test_an_answer_that_will_not_get_better_is_not_retried_and_keeps_todays_message(self):
+        for outcome, code in ((404, "no_index"), (401, "invalid_index"), (403, "invalid_index"), (b"<html>not doshy</html>", "invalid_index")):
+            with self.subTest(code=code, outcome=outcome):
+                hass, entry, sync, box, clock = make(options=DASHBOARDS, doshy=outcome)
+                with self.assertLogs(LOGGER, level="DEBUG") as logs:
+                    await sync.async_refresh()
+                    await sync.async_refresh()
+                self.assertEqual(pending(hass), [])
+                self.assertEqual(
+                    said(logs, logging.WARNING),
+                    [("WARNING", f"Doshy not refreshed ({code}); the sidebar entries stay as they are")],  # once, the second time is DEBUG
+                )
+                self.assertEqual(sync.probe.index, code)
+
+    async def test_a_proxy_or_a_busy_doshy_answering_not_ready_is_retried_like_no_answer(self):
+        for status in (408, 429, 500, 502, 503, 504):
+            with self.subTest(status=status):
+                hass, entry, sync, box, clock = make(doshy=status)
+                with self.assertLogs(LOGGER, level="DEBUG"):
+                    await sync.async_refresh()
+                self.assertEqual([i["delay"] for i in pending(hass)], [5])
+                self.assertEqual(sync.probe.index, "cannot_connect")
+
+    async def test_unloading_cancels_the_pending_timer_and_nothing_is_planned_after_it(self):
+        hass, entry, sync, box, clock = make(doshy=ClientError("refused"))
+        with self.assertLogs(LOGGER, level="DEBUG"):
+            await sync.async_refresh()
+            await fire(hass)
+            self.assertEqual(len(pending(hass)), 1)
+            sync.remove_all()
+            self.assertEqual(pending(hass), [])
+            await sync.async_refresh()  # a question that was on its way when the entry was unloaded
+        self.assertEqual(pending(hass), [])
+
+    async def test_a_second_request_while_a_retry_is_pending_does_not_start_a_second_loop_or_hurry_the_first(self):
+        hass, entry, sync, box, clock = make(doshy=ClientError("refused"))
+        entry.state = ConfigEntryState.LOADED  # the service only asks entries that are loaded
+        call = types.SimpleNamespace(hass=hass)
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            (first,) = pending(hass)
+            await sync.async_refresh()  # the ten-minute interval
+            await _refresh_dashboards(call)  # the doshy.refresh_dashboards service
+            await sync.async_answer(force=True)  # the card's button
+            await asyncio.gather(sync.async_refresh(), sync.async_refresh())  # two at once
+        self.assertEqual(pending(hass), [first])
+        self.assertFalse(first["cancelled"])
+        self.assertEqual(first["delay"], 5)
+        self.assertEqual(len(said(logs)), 1)  # one "trying again", not one per request
+        self.assertEqual(await fire(hass), 5)
+        self.assertEqual([i["delay"] for i in pending(hass)], [10])  # the schedule went on from where it was
+
+    async def test_a_good_answer_from_the_service_while_a_retry_is_pending_ends_the_loop_and_says_so(self):
+        hass, entry, sync, box, clock = make(doshy=ClientError("refused"))
+        call = types.SimpleNamespace(hass=hass)
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            await fire(hass)
+            box["outcome"] = answer(**WITH_INGRESS)
+            await _refresh_dashboards(call)
+        self.assertEqual(pending(hass), [])
+        self.assertEqual(said(logs)[-1], ("INFO", "Doshy answers again; sidebar entries refreshed"))
+        box["outcome"] = ClientError("gone")
+        with self.assertLogs(LOGGER, level="DEBUG"):
+            await sync.async_refresh()
+        self.assertEqual([i["delay"] for i in pending(hass)], [5])
+
+    async def test_a_slow_supervisor_is_retried_at_debug_and_never_warns(self):
+        hass, entry, sync, box, clock = make(options=DASHBOARDS, doshy=answer(ingressError="supervisor_timeout"))
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            while pending(hass):
+                await fire(hass)
+            await sync.async_refresh()
+        self.assertEqual(said(logs), [])
+        self.assertEqual(len(hass.fetches), 7)  # the first question, five retries, the ten-minute check
+
+    async def test_a_slow_supervisor_that_used_up_its_retries_does_not_spoil_the_schedule_of_a_later_real_outage(self):
+        hass, entry, sync, box, clock = make(options=DASHBOARDS, doshy=answer(ingressError="supervisor_timeout"))
+        with self.assertLogs(LOGGER, level="DEBUG") as logs:
+            await sync.async_refresh()
+            while pending(hass):
+                await fire(hass)
+            self.assertEqual(said(logs), [])
+            box["outcome"] = ClientError("refused")  # Doshy itself goes down before the ingress problem cleared
+            clock.advance(600)
+            await sync.async_refresh()
+            self.assertEqual([i["delay"] for i in pending(hass)], [5])  # the quick retries start from the beginning
+            delays = [await fire(hass)]
+            while pending(hass):
+                delays.append(await fire(hass))
+            self.assertEqual(delays, [5, 10, 20, 35, 50])
+            box["outcome"] = answer(**WITH_INGRESS)
+            await sync.async_refresh()
+        loud = said(logs)
+        self.assertEqual([lvl for lvl, _ in loud].count("WARNING"), 1)
+        self.assertEqual(loud[-2], ("WARNING", "Doshy did not answer after 5 tries (cannot_connect); the sidebar entries stay as they are. Trying again every 10 minutes"))
+        self.assertEqual(loud[-1], ("INFO", "Doshy answers again; sidebar entries refreshed"))
+        self.assertEqual(len([1 for _, text in loud if text == "Doshy answers again; sidebar entries refreshed"]), 1)
+        self.assertEqual(pending(hass), [])
+
+
 class Wiring(unittest.IsolatedAsyncioTestCase):
     async def test_setup_serves_the_files_registers_the_questions_and_the_module_with_the_version(self):
         hass = FakeHass()
@@ -262,6 +454,7 @@ class Wiring(unittest.IsolatedAsyncioTestCase):
         await asyncio.gather(*entry.background)  # the refresh right after setup
         self.assertEqual(entry.runtime_data.answer()["url"], INGRESS)
         self.assertEqual(len(hass.intervals), 1)
+        self.assertEqual(hass.intervals[0][1], timedelta(minutes=const.REFRESH_MINUTES))  # the slow cadence after the retries
         self.assertTrue(await async_unload_entry(hass, entry))
         self.assertEqual((hass.panels, hass.extra_js), ({}, set()))
 

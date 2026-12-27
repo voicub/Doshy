@@ -46,3 +46,7 @@ export function roomIdByName(
   const want = name.trim().toLowerCase();
   return want ? (rooms.find((r) => r.name.trim().toLowerCase() === want)?.id ?? null) : null;
 }
+
+/** Is this page an embedded card? A card draws the plan and the states of its devices and nothing else, so the readers of history, forecasts and the like (the ISS, pressure and power history) stay off in it. Browser only: false on the server. */
+export const inEmbed = (): boolean =>
+  typeof location !== 'undefined' && parseEmbed(location.search).embed;

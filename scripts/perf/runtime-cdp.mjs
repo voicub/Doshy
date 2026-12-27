@@ -29,14 +29,15 @@ export async function connect(wsUrl) {
       else p.resolve(msg.result);
       return;
     }
-    for (const fn of listeners.get(msg.method) ?? []) fn(msg.params);
+    for (const fn of listeners.get(msg.method) ?? []) fn(msg.params, msg.sessionId);
   });
   return {
-    send: (method, params = {}) =>
+    // `sessionId`: a flat session of the browser connection (Target.attachToTarget with flatten), e.g. a cross-origin iframe
+    send: (method, params = {}, sessionId) =>
       new Promise((resolve, reject) => {
         const id = ++nextId;
         pending.set(id, { resolve, reject, method });
-        ws.send(JSON.stringify({ id, method, params }));
+        ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
       }),
     on(method, fn) {
       listeners.set(method, [...(listeners.get(method) ?? []), fn]);
@@ -85,7 +86,14 @@ export async function launchChrome({ chrome, port, width = 800, height = 500, fl
     cdpUrl,
     stop() {
       child.kill('SIGTERM');
-      setTimeout(() => rmSync(profile, { recursive: true, force: true }), 1500);
+      // Chrome is still writing for a moment after SIGTERM: retry, and never let a leftover profile crash the run
+      setTimeout(() => {
+        try {
+          rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+        } catch {
+          /* /tmp is cleaned by the system */
+        }
+      }, 3000);
     },
   };
 }

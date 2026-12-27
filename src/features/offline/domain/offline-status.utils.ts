@@ -24,6 +24,8 @@ export type OfflineFacts = {
   haError: string | null;
   /** When the offline worker stored the copy it last served as the states answer, null for a live answer. */
   staleAt: number | null;
+  /** `staleAt` is the server's last good list because Home Assistant is slow (not a copy of the offline worker). */
+  slow?: boolean;
   /** When the states poll last succeeded in this page (store usePoll.at), 0 if it never has. */
   lastLiveAt: number;
 };
@@ -32,21 +34,26 @@ export type OfflineFacts = {
 export function offlineNote(f: OfflineFacts, now: number): string | null {
   if (f.online && f.haError === null && f.staleAt === null) return null;
   const since = f.staleAt ?? (f.lastLiveAt > 0 ? f.lastLiveAt : null);
+  if (f.slow && f.online && f.staleAt !== null)
+    return `Home Assistant is slow: showing the last known state (${timeAgo(f.staleAt, now)})`;
   return since === null
     ? 'Offline: no live data yet'
     : `Offline: showing the last known state (${timeAgo(since, now)})`;
 }
 
 let staleAt: number | null = null;
+let slowNow = false;
 const listeners = new Set<() => void>();
 
-/** Called with every states answer: the stored-at time of a copy the worker served, or null for a live answer. */
-export function noteStaleAnswer(at: number | null): void {
-  if (at === staleAt) return;
+/** Called with every states answer: the stored-at time of a copy the worker served (or, `slow`, the time of the server's last good list), or null for a live answer. */
+export function noteStaleAnswer(at: number | null, slow = false): void {
+  if (at === staleAt && slow === slowNow) return;
   staleAt = at;
+  slowNow = slow;
   for (const l of listeners) l();
 }
 export const currentStaleAt = (): number | null => staleAt;
+export const currentStaleSlow = (): boolean => slowNow;
 export function subscribeStale(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

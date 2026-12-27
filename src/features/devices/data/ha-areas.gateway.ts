@@ -1,12 +1,12 @@
 import { inject, injectable } from 'inversify';
 import { MAX_HOMES } from '@/core/services/home-assistant/ha-connections.utils';
+import { guardedCache } from '@/core/services/home-assistant/ha-guarded-cache.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type {
   HaHome,
   IHomeAssistantService,
 } from '@/core/services/home-assistant/home-assistant.service.interface';
 import { isRecord } from '@/core/utils/guards.utils';
-import { ttlCache } from '@/core/utils/ttl-cache.utils';
 import type {
   AreasPayload,
   IHaAreasGateway,
@@ -35,13 +35,18 @@ export function areasFromRows(rows: unknown): AreasPayload {
 
 @injectable()
 export class HaAreasGateway implements IHaAreasGateway {
-  // Rendering the template walks every area and entity inside Home Assistant: browsers asking together share one render. One entry per home.
-  private readonly cache = ttlCache<AreasPayload>(60_000, MAX_HOMES + 1);
+  // Rendering the template walks every area and entity inside Home Assistant: browsers asking together share one render, and while Home Assistant is busy the last list (areas hardly ever change) is served. One entry per home.
+  private readonly cache = guardedCache<AreasPayload>({
+    name: 'areas',
+    ttlMs: 60_000,
+    staleMaxMs: 30 * 60_000,
+    maxEntries: MAX_HOMES + 1,
+  });
 
   constructor(@inject(HA_TYPES.HomeAssistantService) private readonly ha: IHomeAssistantService) {}
 
-  read(home: HaHome): Promise<AreasPayload> {
-    return this.cache.get(home.id, () => this.load(home));
+  async read(home: HaHome): Promise<AreasPayload> {
+    return (await this.cache.get(home.id, () => this.load(home))).value;
   }
 
   private async load(home: HaHome): Promise<AreasPayload> {

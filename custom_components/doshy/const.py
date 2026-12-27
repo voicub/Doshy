@@ -39,3 +39,9 @@ CONF_CARD_LOOK = "card_look"
 DEFAULT_URL = "http://homeassistant.local:3000"
 DEFAULT_TITLE = "Doshy"
 DEFAULT_ICON = "mdi:floor-plan"
+
+# Doshy not ready when Home Assistant starts (the add-on starts after it, the Supervisor is slow): the first failed question is retried after these pauses in seconds (attempt 1 to 5, 120 s in all),
+# then only by the REFRESH_MINUTES check above for as long as the entry is loaded.
+RETRY_DELAYS = (5, 10, 20, 35, 50)
+# Statuses of an answer that say "not ready yet" (a proxy in front of a starting Doshy, an overloaded one): treated like no answer. Any other error status is not Doshy's list.
+TRANSIENT_STATUSES = frozenset({408, 425, 429, 500, 502, 503, 504})

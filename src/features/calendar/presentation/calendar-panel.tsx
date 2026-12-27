@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -32,13 +33,8 @@ const nameOf = (id: string, calendars: HaCalendar[]) =>
 /** While the panel is open: load now, refresh every minute (not while the tab is hidden). Esc is the dashboard's panel stack (src/app/_shell/use-panel-stack.ts). */
 function useCalendarOpen() {
   useEffect(() => {
-    const st = useCalendar.getState();
-    void st.refresh();
-    void st.loadUpcoming();
-    const t = setInterval(() => {
-      if (!document.hidden) void useCalendar.getState().refresh();
-    }, REFRESH_MS);
-    return () => clearInterval(t);
+    void useCalendar.getState().loadUpcoming();
+    return startPolling(() => useCalendar.getState().refresh(), REFRESH_MS);
   }, []);
 }
 

@@ -146,7 +146,7 @@ function purgePbr(keep: number) {
  * Make `material` map its textures in metres instead of through the geometry's UVs: one tile = `metresPerTile` whatever the size of the box, nothing stretched.
  * Default `space: "part"`: from the mesh's own axes at its real (scaled) size, so a pattern follows the part when it is moved or turned, grain runs along the part's
  * long axis, and geometries tagged with `pbrP` (partGeometry.ts) unwrap turned shapes and cylinders around their axis. `space: "world"`: from the world position, so
- * neighbouring static meshes (wall segments, floor boards) continue one pattern; not for pieces that move. Not for instanced meshes.
+ * neighbouring static meshes (wall segments, floor boards) continue one pattern; not for pieces that move. Works on a `BatchedMesh` (the instance matrix counts), not on an `InstancedMesh`.
  */
 export function applyWorldUV(
   material: Material,
@@ -154,12 +154,13 @@ export function applyWorldUV(
   opts: { space?: 'part' | 'world' } = {},
 ) {
   const world = opts.space === 'world' ? 1 : 0;
+  Object.assign(material.userData, { pbrTile: metresPerTile, pbrWorld: world }); // what two materials with the same pictures must also share to be one batch (src/features/scene3d/domain/batch-eligible.utils.ts)
   material.onBeforeCompile = (shader) => {
     shader.uniforms.pbrTile = { value: metresPerTile };
     shader.uniforms.pbrWorld = { value: world };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${DECL}`)
-      .replace('#include <uv_vertex>', `#include <uv_vertex>\n${MAPPING}`);
+      .replace('#include <batching_vertex>', `#include <batching_vertex>\n${MAPPING}`); // after the batch's own matrix is known: a batched piece maps from its instance matrix
   };
   material.customProgramCacheKey = () => 'pbrWorldUv';
   material.needsUpdate = true;
@@ -175,17 +176,22 @@ uniform float pbrWorld;
 // and v around it (a whole number of tiles, so the seam matches); a cylinder's flat ends are mapped flat. Then divide by the tile size and shift by the seed.
 const MAPPING = /* glsl */ `
 {
+  #ifdef USE_BATCHING
+  mat4 pbrModel = modelMatrix * batchingMatrix;
+  #else
+  mat4 pbrModel = modelMatrix;
+  #endif
   vec2 q;
   float seed = floor(pbrP.w / 4.0);
   float mode = pbrP.w - seed * 4.0;
   if (pbrWorld > 0.5) {
-    vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
-    vec3 wn = abs(mat3(modelMatrix) * normal);
+    vec3 wp = (pbrModel * vec4(position, 1.0)).xyz;
+    vec3 wn = abs(mat3(pbrModel) * normal);
     if (wn.x >= wn.y && wn.x >= wn.z) q = wp.zy;
     else if (wn.y >= wn.z) q = wp.xz;
     else q = wp.xy;
   } else {
-    vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
+    vec3 sc = vec3(length(pbrModel[0].xyz), length(pbrModel[1].xyz), length(pbrModel[2].xyz));
     if (mode < 1.5) {
       vec3 an = abs(normal);
       vec3 pm = position * sc;

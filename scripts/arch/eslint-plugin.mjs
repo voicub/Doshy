@@ -107,6 +107,8 @@ const SHARED_KERNEL = new Set([
   'src/features/scene3d/presentation/scene-html',
   'src/features/scene3d/presentation/studio-env',
   'src/features/scene3d/presentation/box-instances',
+  'src/features/scene3d/presentation/batch-scope',
+  'src/features/scene3d/presentation/batched-parts',
   'src/features/scene3d/application/use-level',
   'src/features/scene3d/application/facing-state.store',
   'src/features/scene3d/application/iso-state.store',
@@ -194,6 +196,8 @@ const SHARED_KERNEL = new Set([
   'src/features/polyhaven/presentation/polyhaven-lazy',
   // models: the lazily loaded Sketchfab model finder and plan budget meter the catalog drawer, the inspector and the plan settings open
   'src/features/models/presentation/sketchfab-lazy',
+  // models: what the scene draws of the plan's imported models right now (the level of detail driver reports it, the budget meter reads it)
+  'src/features/models/application/model-drawn.store',
   // catalog: the "Use a real model for this piece" section the furniture inspector embeds
   'src/features/catalog/presentation/swap-piece-model',
   // catalog: the "Light" section (make a placed model a light, its emitter and glowing materials) the furniture inspector embeds

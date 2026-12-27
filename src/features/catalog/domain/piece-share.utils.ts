@@ -1,5 +1,6 @@
 import {
   cleanPiece,
+  modelIdsOf,
   cleanText,
   isModelId,
   MAX_MODEL_BYTES,
@@ -58,6 +59,7 @@ const PIECE_KEYS = new Set([
   'light',
   'wall',
   'cloth',
+  'optimise',
   'glow',
   'at',
   'pack',
@@ -252,6 +254,10 @@ function readPieces(raw: unknown[], models: Models): Pieces {
       }
       piece.model = { id: have.model.id, ext: have.model.ext, bytes: have.bytes };
       out.used.add(have.model.id);
+      if (piece.optimise) {
+        if (models.byId.has(piece.optimise.from)) out.used.add(piece.optimise.from);
+        else delete piece.optimise; // no original in the pack: nothing to restore, the piece keeps its optimised file
+      }
     }
     kinds.add(piece.kind);
     out.list.push(piece);
@@ -372,7 +378,9 @@ export type PackMeta = { name: string; author?: string; licence?: string };
 /** Distinct model ids of these pieces with the size the pack will hold them at. */
 function modelsOf(pieces: readonly CustomPiece[]): Map<string, number> {
   const out = new Map<string, number>();
-  for (const p of pieces) if (p.model) out.set(p.model.id, p.model.bytes);
+  // ponytail: the original of an optimised piece is counted at the optimised file's size (the piece does not know its size); `buildPack` checks the real total
+  for (const p of pieces)
+    if (p.model) for (const id of modelIdsOf(p)) out.set(id, out.get(id) ?? p.model.bytes);
   return out;
 }
 
@@ -426,9 +434,17 @@ export function buildPack(
       return fail(
         `The 3D model of "${c.name}" could not be found on this device, so it cannot go into a pack.`,
       );
+    // a pack without the original cannot restore it: the piece then simply travels as the optimised file it is
+    if (c.optimise && !models.some((m) => m.id === c.optimise?.from)) delete c.optimise;
     clean.push(c);
   }
-  const wanted = new Set(clean.flatMap((p) => (p.model ? [p.model.id] : [])));
+  const wanted = new Set(clean.flatMap(modelIdsOf));
+  const files = models.filter((m) => wanted.has(m.id));
+  const modelBytes = files.reduce((n, m) => n + (base64Bytes(m.b64) ?? 0), 0);
+  if (modelBytes > PACK_LIMITS.modelBytes)
+    return fail(
+      `The 3D models of these pieces add up to ${sizeLabel(modelBytes)}; a pack holds at most ${sizeLabel(PACK_LIMITS.modelBytes)} of models. Choose fewer.`,
+    );
   const file = {
     format: PACK_FORMAT,
     version: PACK_VERSION,
@@ -438,7 +454,7 @@ export function buildPack(
     created: new Date(now).toISOString(),
     app: 'Doshy',
     pieces: clean,
-    models: models.filter((m) => wanted.has(m.id)),
+    models: files,
   };
   const text = JSON.stringify(file);
   if (text.length > PACK_LIMITS.fileBytes)

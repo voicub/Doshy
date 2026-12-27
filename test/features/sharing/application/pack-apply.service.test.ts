@@ -214,4 +214,29 @@ describe('makePack', () => {
     const built = await service.makePack({ name: 'Mine' }, [makeModelPiece('my_a_ab12', 'gone')]);
     expect(built).toMatchObject({ ok: false });
   });
+
+  it('puts the original file of an optimised piece in the pack, and applying the import keeps both files while a piece uses them', async () => {
+    const { models, service, useCustom } = await load();
+    models.files.set('m_new', { ext: 'glb', buf: bytes(1, 2) });
+    models.files.set('m_orig', { ext: 'glb', buf: bytes(3, 4, 5) });
+    const piece = {
+      ...makeModelPiece('my_alex_ab12', 'm_new'),
+      optimise: { preset: 'light' as const, from: 'm_orig' },
+    };
+    const built = await service.makePack({ name: 'Mine' }, [piece]);
+    expect(built.ok).toBe(true);
+    if (!built.ok) return;
+    const file = JSON.parse(built.text) as {
+      models: { id: string }[];
+      pieces: { optimise: unknown }[];
+    };
+    expect(file.models.map((m) => m.id).sort()).toEqual(['m_new', 'm_orig']);
+    expect(file.pieces[0].optimise).toEqual({ preset: 'light', from: 'm_orig' });
+
+    // removing the piece later drops both files; one that is still used by another piece stays
+    useCustom.getState().add([piece, makeModelPiece('my_other_cd34', 'm_orig')]);
+    useCustom.getState().remove(piece.kind);
+    await vi.waitFor(() => expect(models.files.has('m_new')).toBe(false));
+    expect(models.files.has('m_orig')).toBe(true);
+  });
 });

@@ -2,6 +2,7 @@ import {
   MAX_PACK_TEXT,
   cleanText,
   newKind,
+  modelIdsOf,
   type BundleModel,
   type CustomPiece,
   type PiecePack,
@@ -89,11 +90,8 @@ export function planImport(
   const rand = opts.rand ?? rand8;
   const kinds = new Set(mine.map((p) => p.kind));
   const names = new Set(mine.map((p) => p.name.toLowerCase()));
-  const modelIds = new Set([
-    ...mine.flatMap((p) => (p.model ? [p.model.id] : [])),
-    ...(opts.stored?.keys() ?? []),
-  ]);
-  const mineModels = new Set(mine.flatMap((p) => (p.model ? [p.model.id] : [])));
+  const modelIds = new Set([...mine.flatMap(modelIdsOf), ...(opts.stored?.keys() ?? [])]);
+  const mineModels = new Set(mine.flatMap(modelIdsOf));
   const files = new Map(opts.models.map((m) => [m.id, m]));
   const finalId = new Map<string, string>();
   const write = new Map<string, BundleModel>();
@@ -135,7 +133,19 @@ export function planImport(
       continue;
     }
     const model = p.model ? { ...p.model, id: place(p.model.id) } : undefined;
-    const common = { ...p, ...(model ? { model } : {}), pack: opts.tag, at: opts.tag.at };
+    // the original of an optimised piece follows its own id; without its file in the pack the piece keeps only the optimised one
+    const optimise =
+      p.optimise && files.has(p.optimise.from)
+        ? { ...p.optimise, from: place(p.optimise.from) }
+        : undefined;
+    const { optimise: _own, ...bare } = p;
+    const common = {
+      ...bare,
+      ...(model ? { model } : {}),
+      ...(optimise ? { optimise } : {}),
+      pack: opts.tag,
+      at: opts.tag.at,
+    };
     if (pick === 'replace' && hit) {
       replaced.add(hit.mine.kind);
       plan.replace.push({ ...common, kind: hit.mine.kind });

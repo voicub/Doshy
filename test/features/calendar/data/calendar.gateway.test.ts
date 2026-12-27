@@ -118,6 +118,14 @@ describe('CalendarGateway.events', () => {
     expect(out.failed).toEqual(['calendar.b']);
   });
 
+  it('logs one line when several calendars fail the same way', async () => {
+    const down = () => new Response('', { status: 504 });
+    const { gateway } = setup({ events: { 'calendar.a': down, 'calendar.b': down, 'calendar.c': down } });
+    const out = await gateway.events(MAIN_HA_HOME, ['calendar.a', 'calendar.b', 'calendar.c'], START, END, false);
+    expect(out.failed).toEqual(['calendar.a', 'calendar.b', 'calendar.c']);
+    expect(vi.mocked(console.error).mock.calls).toEqual([['calendar events: Home Assistant HTTP 504']]);
+  });
+
   it('reuses an answer for 20 seconds per home, calendar and range, and retries a failed one at once', async () => {
     let bStatus = 500;
     const { gateway, paths } = setup({ events: { 'calendar.a': () => Response.json([]), 'calendar.b': () => (bStatus === 200 ? Response.json([]) : new Response('', { status: bStatus })) } });

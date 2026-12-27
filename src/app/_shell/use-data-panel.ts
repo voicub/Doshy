@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useCustom } from '@/features/catalog/application/custom.store';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
@@ -72,10 +73,9 @@ function useServerData() {
   }, []);
 
   useEffect(() => {
-    void load();
-    const t = setInterval(() => void load(), REFRESH_MS);
+    const stop = startPolling(load, REFRESH_MS);
     return () => {
-      clearInterval(t);
+      stop();
       seq.current++;
     };
   }, [load]);

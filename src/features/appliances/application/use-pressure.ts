@@ -2,6 +2,7 @@
 // The barometer as the Live views see it: the reading, its tendency over the last three hours and the Zambretti indication. One store for the whole page, kept up to date by
 // subscriptions (Home Assistant states, the owner's pressure choices, the ground height) so every chip, card and the 3D scene share one scan of the entities and one history
 // request. The rules are src/features/appliances/domain/pressure.utils.ts (tested); this file is the wiring. Nothing is fetched while the home has no barometer.
+import { inEmbed } from '@/core/utils/embed.utils';
 import { create } from 'zustand';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
 import { readInputs } from '@/features/sky/domain/live-sky.utils';
@@ -111,7 +112,10 @@ function refresh() {
       ...live.filter((s) => s.t > now - HISTORY_HOURS * 3_600_000),
       { t: now, hpa: reading.rawHpa },
     ];
-  if ((!loadedAt || useQuality.getState().tier !== 'eco') && now - loadedAt >= RELOAD_MS)
+  if (
+    (!loadedAt || (useQuality.getState().tier !== 'eco' && !inEmbed())) && // a card reads the history once (the trend feeds the sky) and never reloads it
+    now - loadedAt >= RELOAD_MS
+  )
     void loadHistory(reading.entity);
   // history and live readings are as the entity reports them; the correction is applied to every sample alike, so the change over three hours is the sea-level change
   const fix =

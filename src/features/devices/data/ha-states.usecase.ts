@@ -26,10 +26,11 @@ export class HaStatesUseCase implements IHaStatesUseCase {
    */
   async list(req: Request, ifNoneMatch: string | null): Promise<StatesAnswer> {
     const home = this.ha.resolve(req);
-    const { body, etag } = await this.gateway.snapshot(home, req);
+    const { body, etag, staleAt } = await this.gateway.snapshot(home, req);
+    const stale = staleAt === undefined ? {} : { staleAt };
     return etagMatches(ifNoneMatch, etag)
-      ? { notModified: true, etag }
-      : { notModified: false, etag, body };
+      ? { notModified: true, etag, ...stale }
+      : { notModified: false, etag, body, ...stale };
   }
 
   async toggle(req: Request, body: unknown): Promise<ActionAnswer> {

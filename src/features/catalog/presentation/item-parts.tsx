@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from 'react';
-import type { BufferGeometry, Material } from 'three';
-import type { Def } from '@/features/catalog/domain/catalog.utils';
+import { Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Material } from 'three';
+import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
 import { placementOf } from '@/features/catalog/domain/part-bake.utils';
 import type { Knobs } from '@/core/lib/quality.store';
 import type { Item } from '@/features/plans/domain/plan.model';
@@ -14,6 +14,10 @@ import {
 } from '@/features/catalog/domain/part-materials.utils';
 import { canBake, planBake, type BakePlan } from '@/features/catalog/domain/part-merge.utils';
 import { NO_SHADOW } from '@/features/scene3d/domain/point-shadow.utils';
+import { batchable, fitsInstanceColour } from '@/features/scene3d/domain/batch-eligible.utils';
+import type { BatchSpec } from '@/features/scene3d/domain/batch-registry.runtime';
+import BatchedParts from '@/features/scene3d/presentation/batched-parts';
+import { useBatch } from '@/features/scene3d/presentation/batch-scope';
 
 const NO_BAKE: BakePlan = { baked: [], covered: [] };
 
@@ -83,27 +87,94 @@ type PartsProps = {
   fx: Fx[];
   frame: ItemFrame;
   draw: PartDraw;
+  /** The item may be drawn as members of the scene's batches: nobody picks it with the pointer and it rides nothing (src/features/scene3d/domain/batch-registry.runtime.ts). */
+  batch?: boolean;
 };
 
+const NONE: ReadonlySet<number> = new Set();
+const partMatrix = (p: Part): Matrix4 =>
+  new Matrix4().compose(
+    new Vector3(...p.p),
+    new Quaternion().setFromEuler(new Euler(...(p.r ?? [0, 0, 0]))),
+    p.shape === 'sph' ? new Vector3(1, p.s[1] / p.s[0], p.s[2] / p.s[0]) : new Vector3(1, 1, 1),
+  );
+
+type Batched = { specs: BatchSpec[]; baked: ReadonlySet<number>; parts: ReadonlySet<number> };
+const NO_BATCH: Batched = { specs: [], baked: NONE, parts: NONE };
+
 /** Every part of an item as meshes: the baked merges first, then each remaining part (plants, glow parts with their own material, animated parts hung from a pivot group). */
-export function ItemParts({ item, def, knobs, away, emits, fx, frame, draw }: PartsProps) {
+export function ItemParts({ item, def, knobs, away, emits, fx, frame, draw, batch }: PartsProps) {
   const { baked, covered, geos, mats } = draw;
   const distanceMaterial = emits ? NO_SHADOW : undefined;
+  const scope = useBatch();
+  // still, opaque, plain parts of a piece nobody picks join the scene's batches: one draw call per material for the whole plan, not one per part (docs/performance-runtime.md)
+  const batched = useMemo<Batched>(() => {
+    if (!batch || !scope || away || emits) return NO_BATCH;
+    const { limits } = scope;
+    const specs: BatchSpec[] = [];
+    const bakedIn = new Set<number>();
+    const partsIn = new Set<number>();
+    baked.forEach((b, i) => {
+      if (!batchable(b.material, b.geometry, limits)) return;
+      specs.push({
+        geometry: b.geometry,
+        material: b.material,
+        local: null,
+        castShadow: true,
+        receiveShadow: true,
+        colour: fitsInstanceColour(b.material, limits),
+      });
+      bakedIn.add(i);
+    });
+    if (draw.drawsParts)
+      def.parts.forEach((p, i) => {
+        const g = geos[i];
+        if (covered[i] || p.veg || (p.detail && p.detail > knobs.detail) || fx[i] || !g) return;
+        const m = mats[i];
+        if (!batchable(m ?? undefined, g, limits)) return;
+        specs.push({
+          geometry: g,
+          material: m as Material,
+          local: partMatrix(p),
+          castShadow: !p.glass,
+          receiveShadow: true,
+          colour: fitsInstanceColour(m as Material, limits),
+        });
+        partsIn.add(i);
+      });
+    return { specs, baked: bakedIn, parts: partsIn };
+  }, [
+    batch,
+    scope,
+    away,
+    emits,
+    baked,
+    covered,
+    geos,
+    mats,
+    fx,
+    def,
+    knobs.detail,
+    draw.drawsParts,
+  ]);
   return (
     <>
-      {baked.map((b, i) => (
-        <mesh
-          key={`baked${i}`}
-          geometry={b.geometry}
-          material={b.material}
-          castShadow
-          receiveShadow
-          customDistanceMaterial={distanceMaterial}
-        />
-      ))}
+      {batched.specs.length > 0 && <BatchedParts specs={batched.specs} />}
+      {baked.map((b, i) =>
+        batched.baked.has(i) ? null : (
+          <mesh
+            key={`baked${i}`}
+            geometry={b.geometry}
+            material={b.material}
+            castShadow
+            receiveShadow
+            customDistanceMaterial={distanceMaterial}
+          />
+        ),
+      )}
       {draw.drawsParts &&
         def.parts.map((p, i) => {
-          if (covered[i]) return null;
+          if (covered[i] || batched.parts.has(i)) return null;
           if (p.veg)
             return (
               <FoliagePart

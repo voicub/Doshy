@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { startPolling } from '@/core/utils/poll.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/guests/domain/guests.module';
 import { GUEST_TOKEN, putGuestDoc } from '@/core/lib/guest-mode.utils';
@@ -71,22 +72,24 @@ export function useGuestView(token: string): {
   // a changed plan: look every 30 s while the page is visible
   useEffect(() => {
     if (!ready) return undefined;
-    const t = setInterval(async () => {
-      if (document.hidden) return;
-      const r = await api.fetchPlan(token);
-      if (!r.ok) {
-        const next = screenAfter(r);
-        if (next.kind !== 'problem') setScreen(next); // revoked or expired meanwhile / the session ended: a hiccup of the network is not worth interrupting the view for
-        return;
-      }
-      if (r.value.rev === rev.current) return;
-      show(r.value);
-      rev.current = r.value.rev;
-      setScreen((s) =>
-        s.kind === 'ready' ? { kind: 'ready', name: r.value.name, live: r.value.live } : s,
-      );
-    }, PLAN_POLL_MS);
-    return () => clearInterval(t);
+    return startPolling(
+      async () => {
+        const r = await api.fetchPlan(token);
+        if (!r.ok) {
+          const next = screenAfter(r);
+          if (next.kind !== 'problem') setScreen(next); // revoked or expired meanwhile / the session ended: a hiccup of the network is not worth interrupting the view for
+          return;
+        }
+        if (r.value.rev === rev.current) return;
+        show(r.value);
+        rev.current = r.value.rev;
+        setScreen((s) =>
+          s.kind === 'ready' ? { kind: 'ready', name: r.value.name, live: r.value.live } : s,
+        );
+      },
+      PLAN_POLL_MS,
+      { immediate: false },
+    );
   }, [ready, token]);
 
   // live states (read-only), only for a link made with them
@@ -94,17 +97,15 @@ export function useGuestView(token: string): {
     if (!live) return undefined;
     let stop = false;
     const tick = async () => {
-      if (document.hidden) return;
       const r = await api.fetchStates(token);
       if (stop) return;
       if (r.ok) useStore.setState({ states: r.value });
       else if (r.status === 404) setScreen({ kind: 'gone' });
     };
-    void tick();
-    const t = setInterval(tick, STATES_POLL_MS);
+    const end = startPolling(tick, STATES_POLL_MS);
     return () => {
       stop = true;
-      clearInterval(t);
+      end();
     };
   }, [live, token]);
 

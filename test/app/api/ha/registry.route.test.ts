@@ -21,6 +21,7 @@ async function route() {
 beforeEach(() => {
   vi.stubEnv('HA_URL', 'http://ha.local:8123');
   vi.stubEnv('HA_TOKEN', 'secret-token');
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off'); // one socket per command: the fake answers each one by itself
   FakeSocket.reset();
   FakeSocket.reply = (m) => REGISTRIES[String(m.type)] ?? { error: true };
 });

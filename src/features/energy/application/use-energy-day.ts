@@ -1,5 +1,6 @@
 // Today's energy totals (solar made, grid imported / exported, cost with a fixed price) from the kWh counters of the energy sources.
 // Fetched from Home Assistant's history only while `enabled` (the Energy panel is open), then every 5 minutes.
+import { startPolling } from '@/core/utils/poll.utils';
 import { useCallback, useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/live/domain/live.module';
@@ -76,11 +77,10 @@ export function useEnergyDayState(enabled: boolean, override?: EnergySources): E
         first = false;
       }
     };
-    void load();
-    const t = setInterval(load, REFRESH_MS);
+    const stop = startPolling(load, REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(t);
+      stop();
     };
   }, [enabled, solarKwh, importKwh, exportKwh, fixedPrice, nonce]);
   const retry = useCallback(() => setNonce((n) => n + 1), []);

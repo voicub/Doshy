@@ -11,6 +11,7 @@ export const MODELS_TYPES = {
   ModelStore: Symbol.for('ModelsModelStore'), // browser
   ModelTemplates: Symbol.for('ModelsModelTemplates'), // browser
   Stats: Symbol.for('ModelsStats'), // browser
+  Reoptimise: Symbol.for('ModelsReoptimise'), // browser
   ModelCache: Symbol.for('ModelsModelCache'), // browser
   PendingQueue: Symbol.for('ModelsPendingQueue'), // browser
   ServerClient: Symbol.for('ModelsServerClient'), // browser

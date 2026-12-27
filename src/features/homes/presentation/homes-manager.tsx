@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { PlusIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { loadHomes, useHomes } from '@/features/homes/application/homes.store';
@@ -21,9 +22,7 @@ export default function HomesManager() {
   const [open, setOpen] = useState<{ id: string; job: HomeJob } | 'new' | null>(null);
 
   useEffect(() => {
-    void loadHomes();
-    const t = setInterval(() => void loadHomes(), REFRESH_MS);
-    return () => clearInterval(t);
+    return startPolling(loadHomes, REFRESH_MS);
   }, []);
 
   return (

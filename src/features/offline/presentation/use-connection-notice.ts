@@ -7,6 +7,7 @@ import { anyState } from '@/features/devices/domain/states-merge.utils';
 import { useHomeLabel } from '@/features/homes/application/homes.store';
 import {
   currentStaleAt,
+  currentStaleSlow,
   offlineNote,
   subscribeStale,
 } from '@/features/offline/domain/offline-status.utils';
@@ -37,9 +38,12 @@ export function useConnectionNotice(): TrayNotice | null {
     () => true,
   );
   const staleAt = useSyncExternalStore(subscribeStale, currentStaleAt, () => null);
+  const slow = useSyncExternalStore(subscribeStale, currentStaleSlow, () => false);
   const lastLiveAt = usePoll((s) => s.at);
   const [now, setNow] = useState(Date.now);
-  const note = haError ? null : offlineNote({ online, haError: null, staleAt, lastLiveAt }, now);
+  const note = haError
+    ? null
+    : offlineNote({ online, haError: null, staleAt, slow, lastLiveAt }, now);
   const shown = note !== null;
 
   useEffect(() => {

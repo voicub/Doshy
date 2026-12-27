@@ -14,13 +14,16 @@ const tier = vi.hoisted(() => ({ now: 'medium' }));
 // the quality store persists to localStorage, which a Node test does not have
 vi.mock('@/core/lib/quality.store', () => ({
   useQuality: { getState: () => ({ tier: tier.now }) },
+  knobsOf: () => ({ glassTransmission: true, anisotropy: 4 }),
 }));
 // three.js parsing needs a browser; the cache around it is what is tested here
 vi.mock('@/features/models/domain/model-load.utils', () => ({
   parseModel: vi.fn(),
   disposeTemplate: vi.fn(),
   shrinkTemplateTextures: vi.fn(async () => undefined),
+  setTemplateAnisotropy: vi.fn(() => 0),
 }));
+vi.mock('@/features/models/domain/model-glass.utils', () => ({ settleGlass: vi.fn(() => 0) }));
 
 const FREE_AFTER_MS = 1500;
 

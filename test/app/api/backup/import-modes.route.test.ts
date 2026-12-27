@@ -252,6 +252,29 @@ describe('importing into a database that already has things', () => {
     expect(body.preview.missingModels).toEqual(['m_missing']);
   });
 
+  it('also reports the original model an optimised piece can be restored from when the bundle lacks it', async () => {
+    useDb('b');
+    const optimised = resource(
+      'my_alex',
+      'piece',
+      'ALEX',
+      Buffer.from(
+        JSON.stringify({
+          kind: 'my_alex',
+          name: 'ALEX',
+          model: { id: 'm_new', ext: 'glb', bytes: 44 },
+          optimise: { preset: 'light', from: 'm_orig' },
+        }),
+      ),
+      'application/json',
+    );
+    const zip = await bundleZip({
+      resources: [optimised, resource('m_new', 'model', 'ALEX', glb(), 'model/gltf-binary')],
+    });
+    const { body } = await previewOf(zip);
+    expect(body.preview.missingModels).toEqual(['m_orig']);
+  });
+
   it('blocks Apply with 409 when there is no room for the plans', async () => {
     useDb('b');
     const dashboards = Array.from({ length: 24 }, (_, i) => dash(i + 1, `Plan ${i + 1}`));

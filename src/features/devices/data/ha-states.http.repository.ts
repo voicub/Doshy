@@ -3,7 +3,7 @@ import { injectable } from 'inversify';
 import { currentHome, haFetch, homeHeaders, homeKnown } from '@/core/services/home-assistant/ha-home.utils';
 import { REQUEST_TIMEOUT_MS, timedOut, within } from '@/core/utils/request-timeout.utils';
 import { noteStaleAnswer } from '@/features/offline/domain/offline-status.utils';
-import { cachedAtOf } from '@/core/services/http/stale-answer.utils';
+import { cachedAtOf, haStaleAtOf, isStaleAnswer } from '@/core/services/http/stale-answer.utils';
 import type { HAState, ServiceCall } from '@/features/devices/domain/ha-state.model';
 import type { IHaStatesRepository } from '@/features/devices/domain/ha-states.repository.interface';
 import { assertLive } from '@/features/replay/domain/replay-gate.utils';
@@ -30,7 +30,9 @@ export class HaStatesHttpRepository implements IHaStatesRepository {
         headers: { ...homeHeaders(), ...(mine ? { 'If-None-Match': mine.etag } : {}) },
         signal: within(timeoutMs),
       });
-      noteStaleAnswer(cachedAtOf(res.headers)); // a copy the offline worker kept: the chip says how old (src/features/offline/domain/offline-status.utils.ts)
+      const slowAt = isStaleAnswer(res.headers) ? null : haStaleAtOf(res.headers); // the offline worker replays every stored header: its copy is 'offline', not 'slow'
+      // the chip (src/features/offline/domain/offline-status.utils.ts) says which, and how old
+      noteStaleAnswer(slowAt ?? cachedAtOf(res.headers), slowAt !== null);
       if (res.status === 304 && mine) return mine.list;
       if (!res.ok) throw await failure(res);
       const list: HAState[] = await res.json();

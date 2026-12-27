@@ -43,6 +43,7 @@ describe('HaAreasGateway', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     ha = new FakeHomeAssistantService();
     seen = [];
     ha.fetch = async (path, init) => (
@@ -51,7 +52,10 @@ describe('HaAreasGateway', () => {
     );
     gateway = new HaAreasGateway(ha);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('posts the template and returns the areas', async () => {
     const out = await gateway.read(MAIN_HA_HOME);
@@ -78,5 +82,16 @@ describe('HaAreasGateway', () => {
     await expect(gateway.read(MAIN_HA_HOME)).rejects.toThrow('Home Assistant HTTP 500');
     ha.fetch = async () => new Response('[]');
     await expect(gateway.read(MAIN_HA_HOME)).resolves.toEqual({ areas: [], entityArea: {} });
+  });
+
+  it('serves the last list while Home Assistant fails, logs once, and gives up after 30 minutes', async () => {
+    await gateway.read(MAIN_HA_HOME);
+    vi.advanceTimersByTime(61_000);
+    ha.fetch = async () => new Response('', { status: 503 });
+    const both = await Promise.all([gateway.read(MAIN_HA_HOME), gateway.read(MAIN_HA_HOME)]);
+    expect(both[0].areas).toEqual([{ id: 'k', name: 'Kitchen' }]);
+    expect(vi.mocked(console.error)).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(30 * 60_000);
+    await expect(gateway.read(MAIN_HA_HOME)).rejects.toThrow('Home Assistant HTTP 503');
   });
 });

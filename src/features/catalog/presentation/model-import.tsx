@@ -32,6 +32,7 @@ import { optimiseSummary } from '@/features/catalog/domain/swap-piece-model.util
 import type { ClothSpec } from '@/features/models/domain/cloth.model';
 import ModelImportCloth from './model-import-cloth';
 import SplitPartsOffer from './split-parts-offer';
+import HiddenInsideOffer from './hidden-inside-offer';
 import ModelImportLight from './model-import-light';
 import { useLightForm } from '@/features/catalog/application/use-light-form';
 import { pieceSourceOf } from '@/features/catalog/domain/piece-credits.utils';
@@ -257,6 +258,13 @@ export default function ModelImport({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the file the dialog was opened with
   }, [source]);
 
+  // a changed model file (chosen parts, hidden parts removed) is read like a picked file; the name the owner may already have typed stays
+  const keepFile = (glb: ArrayBuffer) => {
+    const keepName = name;
+    void read(new File([glb], `${keepName || 'model'}.glb`, { type: 'model/gltf-binary' })).then(
+      () => setName(keepName),
+    );
+  };
   const save = async () => {
     m.setErr(null);
     const store = useCustom.getState();
@@ -360,18 +368,8 @@ export default function ModelImport({
           </p>
         )}
         {(src || piece) && <ModelForm m={m} lock={lock} onLock={() => setLock((l) => !l)} />}
-        {!piece && src && (
-          <SplitPartsOffer
-            tpl={src.tpl}
-            onKeep={(glb) => {
-              // the chosen parts are read like a picked file; the name the owner may already have typed stays
-              const keepName = name;
-              void read(
-                new File([glb], `${keepName || 'model'}.glb`, { type: 'model/gltf-binary' }),
-              ).then(() => setName(keepName));
-            }}
-          />
-        )}
+        {!piece && src && <SplitPartsOffer tpl={src.tpl} onKeep={keepFile} />}
+        {!piece && src && <HiddenInsideOffer tpl={src.tpl} onKeep={keepFile} />}
         {(src || piece) && (
           <ModelImportCloth
             value={cloth}

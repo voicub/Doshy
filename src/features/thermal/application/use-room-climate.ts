@@ -1,6 +1,7 @@
 'use client';
 // The numbers behind the Rooms layer: the sensors of every room (found once per plan and area list), and one value per room for the chosen metric, either from the live states
 // (which the history replay swaps for the past) or aggregated over 24 hours, 7 days or 30 days from the history layer. One request for all the sensors of the metric.
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useMemo, useState } from 'react';
 import { useAreas } from '@/features/devices/application/ha-areas.store';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
@@ -86,8 +87,10 @@ export function useRoomClimate(): RoomClimate {
   const [slot, setSlot] = useState(() => Math.floor(Date.now() / REFRESH_MS));
   useEffect(() => {
     if (range === 'now' || at !== null) return;
-    const id = setInterval(() => setSlot(Math.floor(Date.now() / REFRESH_MS)), REFRESH_MS);
-    return () => clearInterval(id);
+    return startPolling(() => setSlot(Math.floor(Date.now() / REFRESH_MS)), REFRESH_MS, {
+      immediate: false,
+      jitter: 0, // the slot is a wall-clock bucket
+    });
   }, [range, at]);
   const entities = useMemo(() => entitiesOfMetric(picks, metric), [picks, metric]);
   const window = useMemo(() => {

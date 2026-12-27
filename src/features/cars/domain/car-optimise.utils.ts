@@ -15,40 +15,9 @@ import {
   type Texture,
 } from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-// @ts-expect-error @types/three has no declaration for this module
-import { MeshoptSimplifier as MeshoptModule } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { isRecord } from '@/core/utils/guards.utils';
-
-/** The parts of three's bundled meshoptimizer simplifier used here. */
-const MeshoptSimplifier: {
-  ready: Promise<void>;
-  generatePositionRemap(positions: Float32Array, stride: number): Uint32Array;
-  simplify(
-    indices: Uint32Array,
-    positions: Float32Array,
-    stride: number,
-    targetIndexCount: number,
-    targetError: number,
-    flags?: string[],
-  ): [Uint32Array, number];
-  simplifyWithAttributes(
-    indices: Uint32Array,
-    positions: Float32Array,
-    stride: number,
-    attributes: Float32Array,
-    attributesStride: number,
-    weights: number[],
-    lock: Uint8Array | null,
-    targetIndexCount: number,
-    targetError: number,
-    flags?: string[],
-  ): [Uint32Array, number];
-} = MeshoptModule;
-
-/** How much a change of normal and of uv counts against moving a corner when `uvAware` simplifies (position differences count 1; uv is in 0 to 1). */
-const NORMAL_WEIGHT = 0.5;
-const UV_WEIGHT = 1.5;
+import { LEGACY_TUNING, simplifyGeometry, type SimplifyTuning } from './car-simplify.utils';
 
 export const DEFAULT_BUDGET = { near: 60000, far: 8000, maxTexture: 2048 };
 export type Progress = (fraction: number, step: string) => void;
@@ -240,137 +209,6 @@ function allocate(tris: number[], floors: number[], budget: number): number[] {
   return tris.map((t, i) => Math.min(t, Math.max(floors[i], Math.round(lo * t))));
 }
 
-/**
- * A new geometry with about `targetTriangles` triangles, or the (welded) input itself when it is already that small.
- * Scanned cars come with split vertices (hard edges, uv seams, pieces cut at 65 535 vertices) and meshoptimizer then stalls at
- * 60-70 % of the triangles, so the simplifier works on a position-welded index. Every surviving corner then gets back the
- * normal/uv of the original vertex at that spot that best matches its triangle, so hard edges and uv seams survive.
- * With `uvAware` (a model whose look is a baked picture, such as a product model with its own texture atlas) the simplifier sees the uv and the normal too and
- * works on the original vertices: edges that cross a uv island are collapsed last, so the picture does not smear over the simplified surface.
- */
-export async function simplifyGeometry(
-  g: BufferGeometry,
-  targetTriangles: number,
-  uvAware = false,
-): Promise<BufferGeometry> {
-  const welded = g.getIndex() ? g : mergeVertices(g);
-  const index = welded.getIndex();
-  if (!index) return welded; // mergeVertices always indexes; this only narrows the type
-  const target = Math.max(1, Math.round(targetTriangles));
-  if (target >= index.count / 3) return welded;
-  await MeshoptSimplifier.ready;
-  const pos = welded.getAttribute('position');
-  const nor = welded.getAttribute('normal');
-  const uv = welded.getAttribute('uv');
-  const n = pos.count;
-  const positions = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++)
-    [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]] = [
-      pos.getX(i),
-      pos.getY(i),
-      pos.getZ(i),
-    ];
-  if (uvAware && uv) {
-    const attributes = new Float32Array(n * 5);
-    for (let i = 0; i < n; i++)
-      [attributes[i * 5], attributes[i * 5 + 1], attributes[i * 5 + 2]] = nor
-        ? [nor.getX(i), nor.getY(i), nor.getZ(i)]
-        : [0, 0, 0];
-    for (let i = 0; i < n; i++)
-      [attributes[i * 5 + 3], attributes[i * 5 + 4]] = [uv.getX(i), uv.getY(i)];
-    const whole = Uint32Array.from(index.array as ArrayLike<number>);
-    const [kept] = MeshoptSimplifier.simplifyWithAttributes(
-      whole,
-      positions,
-      3,
-      attributes,
-      5,
-      [NORMAL_WEIGHT, NORMAL_WEIGHT, NORMAL_WEIGHT, UV_WEIGHT, UV_WEIGHT],
-      null,
-      target * 3,
-      1,
-      ['Sparse'],
-    );
-    return compact(welded, Array.from(kept));
-  }
-  const same = MeshoptSimplifier.generatePositionRemap(positions, 3); // same[i] = first vertex at the position of vertex i
-  const input = Uint32Array.from(index.array as ArrayLike<number>, (v) => same[v]);
-  const [kept] = MeshoptSimplifier.simplify(input, positions, 3, target * 3, 1, ['Sparse']);
-
-  const start = new Uint32Array(n + 1); // vertices sharing a position, as a list per first vertex
-  for (let i = 0; i < n; i++) start[same[i] + 1]++;
-  for (let i = 0; i < n; i++) start[i + 1] += start[i];
-  const fill = start.slice(0, n);
-  const members = new Uint32Array(n);
-  for (let i = 0; i < n; i++) members[fill[same[i]]++] = i;
-
-  const slot = new Int32Array(n).fill(-1);
-  const chosen: number[] = [];
-  const outIndex = new Uint32Array(kept.length);
-  const [a, b, c, fn, e1, e2] = [
-    new Vector3(),
-    new Vector3(),
-    new Vector3(),
-    new Vector3(),
-    new Vector3(),
-    new Vector3(),
-  ];
-  for (let t = 0; t < kept.length; t += 3) {
-    a.fromArray(positions, kept[t] * 3);
-    b.fromArray(positions, kept[t + 1] * 3);
-    c.fromArray(positions, kept[t + 2] * 3);
-    fn.copy(e1.subVectors(b, a)).cross(e2.subVectors(c, a)).normalize();
-    let first = -1;
-    for (let k = 0; k < 3; k++) {
-      const w = kept[t + k];
-      let best = members[start[w]];
-      let bestScore = -Infinity;
-      for (let m = start[w]; m < start[w + 1]; m++) {
-        const v = members[m];
-        let score = nor ? nor.getX(v) * fn.x + nor.getY(v) * fn.y + nor.getZ(v) * fn.z : 0;
-        if (uv && first >= 0)
-          score -= 2 * Math.hypot(uv.getX(v) - uv.getX(first), uv.getY(v) - uv.getY(first));
-        if (score > bestScore) [best, bestScore] = [v, score];
-      }
-      if (k === 0) first = best;
-      if (slot[best] < 0) slot[best] = chosen.push(best) - 1;
-      outIndex[t + k] = slot[best];
-    }
-  }
-  return build(welded, chosen, outIndex);
-}
-
-/** A geometry of only the vertices of `kept` (indices into `g`, three per triangle), renumbered, with position, normal and uv. */
-function compact(g: BufferGeometry, kept: number[]): BufferGeometry {
-  const slot = new Map<number, number>();
-  const chosen: number[] = [];
-  const outIndex = new Uint32Array(kept.length);
-  kept.forEach((v, i) => {
-    let s = slot.get(v);
-    if (s === undefined) {
-      s = chosen.push(v) - 1;
-      slot.set(v, s);
-    }
-    outIndex[i] = s;
-  });
-  return build(g, chosen, outIndex);
-}
-
-function build(welded: BufferGeometry, chosen: number[], outIndex: Uint32Array): BufferGeometry {
-  const out = new BufferGeometry();
-  for (const name of ['position', 'normal', 'uv']) {
-    const src = welded.getAttribute(name);
-    if (!src) continue;
-    const data = new Float32Array(chosen.length * src.itemSize);
-    chosen.forEach((v, i) => {
-      for (let k = 0; k < src.itemSize; k++) data[i * src.itemSize + k] = src.getComponent(v, k);
-    });
-    out.setAttribute(name, new Float32BufferAttribute(data, src.itemSize));
-  }
-  out.setIndex(new BufferAttribute(outIndex, 1));
-  return out;
-}
-
 const lowerPow2 = (v: number, max: number) =>
   Math.min(max, 2 ** Math.round(Math.log2(Math.max(1, v))));
 
@@ -433,7 +271,7 @@ const translucent = (px: Uint8ClampedArray) => {
   return false;
 };
 /** Browser only: whether any pixel of the picture is not fully opaque. A picture that cannot be read counts as having alpha. */
-function hasAlpha(tex: Texture, known: Map<Texture, boolean>): boolean {
+export function hasAlpha(tex: Texture, known: Map<Texture, boolean>): boolean {
   const hit = known.get(tex);
   if (hit !== undefined) return hit;
   const [w, h] = pictureSize(tex);
@@ -472,6 +310,8 @@ export type OptimiseOptions = Partial<typeof DEFAULT_BUDGET> & {
   jpeg?: boolean;
   /** Simplify with the uv and normal in view (`simplifyGeometry`): for models whose look is a baked picture. */
   uvAware?: boolean;
+  /** Knobs of the simplifier for the near and far levels, on top of `LEGACY_TUNING` (what a car always got). */
+  tuning?: { near?: Partial<SimplifyTuning>; far?: Partial<SimplifyTuning> };
 };
 type Filter = (parts: Part[], trianglesBefore: number) => Part[];
 type Say = (fraction: number, step: string) => Promise<void>;
@@ -498,6 +338,7 @@ async function levelsOfDetail(
   budget: typeof DEFAULT_BUDGET,
   say: Say,
   uvAware: boolean,
+  tuning: { near: SimplifyTuning; far: SimplifyTuning },
 ) {
   const trisOf = (gs: BufferGeometry[]) => gs.map(triangles);
   const simplifyAll = async (
@@ -506,10 +347,11 @@ async function levelsOfDetail(
     from: number,
     to: number,
     keepUv: boolean,
+    knobs: SimplifyTuning,
   ) => {
     const out: BufferGeometry[] = [];
     for (let i = 0; i < gs.length; i++) {
-      out.push(await simplifyGeometry(gs[i], goals[i], keepUv));
+      out.push(await simplifyGeometry(gs[i], goals[i], keepUv, knobs));
       await say(from + ((to - from) * (i + 1)) / gs.length, 'Simplifying');
     }
     return out;
@@ -526,6 +368,7 @@ async function levelsOfDetail(
     0.4,
     0.65,
     uvAware, // the near level keeps its picture clean, even when that stops short of the goal (a model with many uv islands cannot go lower)
+    tuning.near,
   );
   const farTris = trisOf(near);
   const farGoals = allocate(
@@ -533,7 +376,7 @@ async function levelsOfDetail(
     farTris.map((t) => Math.min(MIN_TRIS, t)),
     budget.far,
   );
-  return { near, far: await simplifyAll(near, farGoals, 0.65, 0.8, false) }; // far is seen from a distance: position only, it must reach its goal
+  return { near, far: await simplifyAll(near, farGoals, 0.65, 0.8, false, tuning.far) }; // far is seen from a distance: position only, it must reach its goal
 }
 
 /** Material copies whose pictures are shrunk to `maxTexture` (and tagged JPEG where `jpeg` allows it). */
@@ -603,7 +446,7 @@ async function run(
   onProgress: Progress | undefined,
   filter: Filter | null,
 ): Promise<OptimiseResult> {
-  const { jpeg = false, uvAware = false, ...rest } = opts;
+  const { jpeg = false, uvAware = false, tuning, ...rest } = opts;
   const budget = { ...DEFAULT_BUDGET, ...rest };
   const say: Say = async (f, step) => {
     onProgress?.(f, step);
@@ -623,7 +466,11 @@ async function run(
   const items = mergeByMaterial(parts, modelDiag);
 
   await say(0.4, 'Simplifying');
-  const lods = await levelsOfDetail(items, budget, say, uvAware);
+  const knobs = {
+    near: { ...LEGACY_TUNING, ...tuning?.near },
+    far: { ...LEGACY_TUNING, ...tuning?.far },
+  };
+  const lods = await levelsOfDetail(items, budget, say, uvAware, knobs);
 
   await say(0.8, 'Resizing pictures');
   const { materials, resized } = cloneMaterials(items, budget.maxTexture, jpeg);

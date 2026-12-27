@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A fake Home Assistant for load tests: the REST and WebSocket surface the Doshy server uses, deterministic data, latency and fault injection, request statistics.
-//   node scripts/perf/fake-ha.mjs [--port 3290] [--entities 1200] [--latency-ms 0] [--jitter-ms 0] [--token fake-token] [--down] [--seed 1] [--health]
+//   node scripts/perf/fake-ha.mjs [--port 3290] [--entities 1200] [--latency <ms>] [--jitter-ms 0] [--fail-rate 0..1] [--ws-stall <ms>] [--churn <changes per second>] [--token fake-token] [--down] [--seed 1] [--health]
+// Fault injection (scripts/perf/fake-ha-faults.mjs): --ws-stall holds every WebSocket command except ping before it answers (a huge value never answers); subscribe_events and subscribe_entities push the changes made by drift mode, /__state and service calls; POST /__restart {downMs} kills every socket and refuses connections for downMs.
 // `--unifi-lab` adds a SYNTHETIC UniFi home lab as the integrations register it (scripts/perf/fake-ha-unifi-lab.mjs): the import wizard's real-home case.
 // `--owner-lab` adds a SYNTHETIC Proxmox and TrueNAS homelab (scripts/perf/fake-ha-owner-lab.mjs): two nodes, their guests with parents, TrueNAS apps; for the Rack Manager services.
 // `--homelab` adds a SYNTHETIC homelab in an area Homelab (scripts/perf/fake-ha-homelab.mjs): gateway, PoE switch, NAS, servers, UPS, PDU, a rack door contact; for the Rack Manager.
@@ -12,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { acceptWebSocket } from './fake-ha-ws.mjs';
+import { createRestarter, createWsHub, stall } from './fake-ha-faults.mjs';
 import {
   buildHome,
   calendarEvents,
@@ -40,6 +42,8 @@ const MODE_KEYS = {
   errorRate: 'number',
   hang: 'boolean',
   drift: 'boolean',
+  churnPerSecond: 'number',
+  wsStallMs: 'number',
 };
 const NORMALISE = [
   [/^\/api\/states\/.+/, '/api/states/:id'],
@@ -117,6 +121,8 @@ export async function startFakeHa(options = {}) {
     errorRate: options.errorRate ?? 0,
     hang: !!options.hang,
     drift: !!options.drift,
+    churnPerSecond: options.churnPerSecond ?? 0,
+    wsStallMs: options.wsStallMs ?? 0,
   };
   const home = buildHome({ entities, seed });
   options.extend?.(home);
@@ -148,6 +154,8 @@ export async function startFakeHa(options = {}) {
   let statesCache = null;
   let driftCalls = 0;
   let stats;
+  const hub = createWsHub();
+  let restarter;
   let open = 0;
   const sockets = new Set();
 
@@ -161,6 +169,7 @@ export async function startFakeHa(options = {}) {
       serviceCalls: {},
       maxConcurrent: open,
     };
+    hub.reset();
   };
   resetStats();
   const record = (key, ms, bytes) => {
@@ -189,17 +198,21 @@ export async function startFakeHa(options = {}) {
     serviceCalls: { ...stats.serviceCalls },
     openSockets: open,
     maxConcurrent: stats.maxConcurrent,
+    ws: hub.snapshot(),
+    restarts: restarter.restarts,
   });
   const delay = () =>
     mode.latencyMs || mode.jitterMs ? sleep(mode.latencyMs + jitter() * mode.jitterMs) : undefined;
 
   const touch = (st, state) => {
+    const before = hub.watching ? structuredClone(st) : null;
     const now = new Date().toISOString();
     if (state !== undefined && state !== st.state) {
       st.state = state;
       st.last_changed = now;
     }
     st.last_updated = now;
+    if (before) hub.publish(before, st);
     version++;
   };
   const driftStates = () => {
@@ -219,6 +232,20 @@ export async function startFakeHa(options = {}) {
       statesCache = { version, body: JSON.stringify([...home.states.values()]) };
     return statesCache.body;
   };
+  // A live home: `churnPerSecond` random sensors change every second (a real Home Assistant is never quiet), whatever the clients do.
+  let churnTimer;
+  const startChurn = () => {
+    clearInterval(churnTimer);
+    if (!(mode.churnPerSecond > 0)) return;
+    churnTimer = setInterval(() => {
+      for (let i = 0; i < mode.churnPerSecond; i++) {
+        const st = home.states.get(sensors[Math.floor(jitter() * sensors.length)].id);
+        touch(st, String(+(Number(st.state) * (0.99 + jitter() * 0.02)).toFixed(2)));
+      }
+    }, 1000);
+    churnTimer.unref();
+  };
+  startChurn();
 
   function applyService(domain, service, data) {
     const key = `${domain}.${service}`;
@@ -648,7 +675,11 @@ export async function startFakeHa(options = {}) {
     if (req.method === 'POST' && url.pathname === '/__state') {
       const body = await readBody(req);
       const id = body && typeof body === 'object' ? body.entity_id : undefined;
-      if (typeof id !== 'string' || !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) || body.state === undefined)
+      if (
+        typeof id !== 'string' ||
+        !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ||
+        body.state === undefined
+      )
         return reply(400, { error: 'entity_id and state expected' });
       const now = new Date().toISOString();
       const st = home.states.get(id) ?? {
@@ -674,6 +705,15 @@ export async function startFakeHa(options = {}) {
         return reply(400, { error: e.message });
       }
       return reply(200, mode);
+    }
+    // POST /__restart { downMs }: every socket is destroyed and connections are refused for downMs, then Home Assistant "comes back" (stats are kept).
+    if (req.method === 'POST' && url.pathname === '/__restart') {
+      const body = await readBody(req);
+      const downMs = body && typeof body === 'object' ? Number(body.downMs ?? 0) : NaN;
+      if (!Number.isFinite(downMs) || downMs < 0) return reply(400, { error: 'downMs expected' });
+      return restarter.restart(api.port, downMs)
+        ? reply(200, { ok: true, downMs })
+        : reply(409, { error: 'a restart is already running' });
     }
     reply(404, { error: 'unknown control path' });
   }
@@ -732,6 +772,7 @@ export async function startFakeHa(options = {}) {
           if (msg.access_token === token)
             return void (
               (authed = true),
+              hub.authenticated(conn),
               ws.send(JSON.stringify({ type: 'auth_ok', ha_version: VERSION }))
             );
           stats.totals.authFailures++;
@@ -745,12 +786,21 @@ export async function startFakeHa(options = {}) {
         stats.totals.ws++;
         stats.wsCommands[msg.type] = (stats.wsCommands[msg.type] ?? 0) + 1;
         if (mode.hang) return;
+        await stall(mode.wsStallMs);
         await delay();
         let reply;
+        let after;
         try {
           if (mode.errorRate > 0 && jitter() < mode.errorRate)
             throw httpError('unknown_error', 'Injected failure');
-          reply = { id: msg.id, type: 'result', success: true, result: wsResult(msg) };
+          const sub = hub.command(conn, msg, () => [...home.states.values()]);
+          after = sub?.after;
+          reply = {
+            id: msg.id,
+            type: 'result',
+            success: true,
+            result: sub ? sub.result : wsResult(msg),
+          };
         } catch (e) {
           reply = {
             id: msg.id,
@@ -761,10 +811,12 @@ export async function startFakeHa(options = {}) {
         }
         const out = JSON.stringify(reply);
         ws.send(out);
+        after?.();
         record(`WS ${msg.type}`, performance.now() - t0, Buffer.byteLength(out));
       },
-      () => {},
+      () => hub.closed(conn),
     );
+    const conn = hub.opened(ws);
     if (!mode.hang) ws.send(JSON.stringify({ type: 'auth_required', ha_version: VERSION }));
   }
 
@@ -773,6 +825,7 @@ export async function startFakeHa(options = {}) {
   });
   server.keepAliveTimeout = 5000;
   server.on('upgrade', onUpgrade);
+  restarter = createRestarter(server, sockets, host);
   server.on('connection', (socket) => {
     sockets.add(socket);
     open++;
@@ -801,8 +854,11 @@ export async function startFakeHa(options = {}) {
         next[k] = k === 'errorRate' ? Math.min(1, Math.max(0, v)) : v;
       }
       Object.assign(mode, next);
+      startChurn();
     },
     async close() {
+      clearInterval(churnTimer);
+      restarter.stop();
       for (const s of sockets) s.destroy();
       await new Promise((resolve) => server.close(resolve));
     },
@@ -824,6 +880,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       homelab: { type: 'boolean', default: false },
       'unifi-lab': { type: 'boolean', default: false },
       'owner-lab': { type: 'boolean', default: false },
+      latency: { type: 'string' },
+      'fail-rate': { type: 'string', default: '0' },
+      'ws-stall': { type: 'string', default: '0' },
+      churn: { type: 'string', default: '0' },
     },
   });
   const adders = [
@@ -836,8 +896,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const fake = await startFakeHa({
     port: Number(v.port),
     entities: Number(v.entities),
-    latencyMs: Number(v['latency-ms']),
+    latencyMs: Number(v.latency ?? v['latency-ms']),
     jitterMs: Number(v['jitter-ms']),
+    errorRate: Number(v['fail-rate']),
+    wsStallMs: Number(v['ws-stall']),
+    churnPerSecond: Number(v.churn),
     token: v.token,
     down: v.down,
     seed: Number(v.seed),

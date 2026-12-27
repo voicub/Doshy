@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FakeHomeAssistantService, MAIN_HA_HOME } from '@test/core/services/home-assistant/home-assistant.service.fake';
 import { HA_ANSWER } from '@test/features/assist/domain/assist.fixture';
 import { AssistGateway } from '@/features/assist/data/assist.gateway';
@@ -27,6 +27,7 @@ function socketOf(sent: Command[], result: unknown): new (url: string) => Socket
 }
 
 const setup = (result: unknown = { agents: [] }) => {
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off'); // this file is about the gateway, not the shared session
   const sent: Command[] = [];
   const ha = new FakeHomeAssistantService();
   return { sent, ha, gateway: new AssistGateway(ha, socketOf(sent, result)) };

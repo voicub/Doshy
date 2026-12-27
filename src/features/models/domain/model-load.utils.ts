@@ -161,3 +161,20 @@ export async function shrinkTemplateTextures(t: Template, px: number): Promise<v
     }
   }
 }
+
+/** Sets the anisotropic filtering level of every picture a template's materials use (the quality tier's `anisotropy`; the GPU clamps it to what it supports). Returns how many pictures changed. */
+export function setTemplateAnisotropy(t: Template, level: number): number {
+  const seen = new Set<Texture>();
+  t.root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material])
+      for (const v of Object.values<unknown>(m)) if (v instanceof Texture) seen.add(v);
+  });
+  let changed = 0;
+  for (const tex of seen)
+    if (tex.anisotropy !== level) {
+      tex.anisotropy = level;
+      changed++;
+    }
+  return changed;
+}

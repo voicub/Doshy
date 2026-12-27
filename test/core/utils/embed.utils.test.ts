@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
-import { parseEmbed, roomIdByName } from '@/core/utils/embed.utils';
+import { afterEach, test, vi } from 'vitest';
+import { inEmbed, parseEmbed, roomIdByName } from '@/core/utils/embed.utils';
 
 test('embed mode needs an explicit embed=1', () => {
   assert.equal(parseEmbed('').embed, false);
@@ -50,4 +50,14 @@ test('rooms are found by name, ignoring case and outer spaces', () => {
   assert.equal(roomIdByName(rooms, 'living room'), 'b');
   assert.equal(roomIdByName(rooms, 'Bath'), null);
   assert.equal(roomIdByName(rooms, '  '), null);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('inEmbed follows the address of the page, and is false without a browser', () => {
+  assert.equal(inEmbed(), false);
+  vi.stubGlobal('location', { search: '?embed=1&view=room:Hall' });
+  assert.equal(inEmbed(), true);
+  vi.stubGlobal('location', { search: '?plan=2' });
+  assert.equal(inEmbed(), false);
 });

@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { CalendarBlankIcon } from '@phosphor-icons/react';
 import { useEffect, useMemo } from 'react';
 import { calendarStateKey, chipText, nextUp } from '@/features/calendar/domain/calendar.utils';
@@ -19,16 +20,8 @@ export default function CalendarChip() {
   const key = useStore(calendarKey);
 
   useEffect(() => {
-    const load = () => {
-      if (!document.hidden) void useCalendar.getState().loadUpcoming(true);
-    };
-    load(); // the "key" below also re-runs this when HA reports another current or next event
-    const t = setInterval(load, POLL_MS);
-    document.addEventListener('visibilitychange', load);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', load);
-    };
+    // the "key" below also re-runs this when HA reports another current or next event
+    return startPolling(() => useCalendar.getState().loadUpcoming(true), POLL_MS);
   }, [key]);
 
   const next = useMemo(() => nextUp(upcoming, now), [upcoming, now]);

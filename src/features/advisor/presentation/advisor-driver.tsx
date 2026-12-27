@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect } from 'react';
 import { useAdvisor } from '@/features/advisor/application/advisor.store';
 import { dueReminders } from '@/features/advisor/domain/advisor-reminders.utils';
@@ -18,11 +19,7 @@ export default function AdvisorDriver() {
   }, []);
   useEffect(() => {
     if (!loaded || !todayCard || eco) return;
-    void useAdvisor.getState().refresh();
-    const id = setInterval(() => {
-      if (!document.hidden) void useAdvisor.getState().refresh();
-    }, 30 * 60_000);
-    return () => clearInterval(id);
+    return startPolling(() => useAdvisor.getState().refresh(), 30 * 60_000);
   }, [loaded, todayCard, eco]);
   useEffect(() => {
     const home = currentHome();

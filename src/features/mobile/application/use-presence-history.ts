@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import type { Change } from '@/features/mobile/domain/mobile-presence.utils';
 import { getInjection } from '@/core/di/container';
@@ -50,8 +51,7 @@ export function usePresenceHistory(ids: readonly string[], enabled: boolean): Pr
   useEffect(() => {
     if (!enabled || !key) return;
     const ctl = new AbortController();
-    const run = () => {
-      if (document.visibilityState !== 'visible') return;
+    const run = () =>
       load(key.split(',')).then(
         (changes) => {
           if (ctl.signal.aborted) return;
@@ -62,14 +62,10 @@ export function usePresenceHistory(ids: readonly string[], enabled: boolean): Pr
           if (!ctl.signal.aborted) setFailed(key);
         },
       );
-    };
-    run();
-    const timer = setInterval(run, REFRESH_MS);
-    document.addEventListener('visibilitychange', run);
+    const stop = startPolling(run, REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', run);
+      stop();
     };
   }, [key, enabled]);
   const mine = got?.key === key ? got.changes : undefined;

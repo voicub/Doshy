@@ -76,6 +76,7 @@ import { useRackClutter } from '@/features/racks/application/use-rack-clutter';
 import { rackPointerProps } from '@/features/racks/presentation/rack-pointer.utils';
 import WashFx from '@/features/appliances/presentation/wash-fx';
 import { canTilt, hasTilt, tiltPose } from '@/features/plans/domain/item-tilt.utils';
+import { canBatchItem } from '@/features/scene3d/domain/batch-eligible.utils';
 
 const RackRig = lazy(() => import('@/features/racks/presentation/rack-rig')); // what is inside a rack (equipment, LEDs, doors): downloaded with the first rack
 
@@ -147,9 +148,11 @@ function ItemInner({
   const tint = useMemo(() => new Color(lv.sensor?.color ?? '#ffffff'), [lv.sensor?.color]);
   const motion = useItemMotion(item, def, st);
   const gesture = useDeviceGesture(item.entity);
-  const model = useModelNode(def, item.kind, item.tint, emits, item.skin);
-  const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
   const cloth = clothOf(def.cloth, item.params); // a curtain made from a model: it opens, gathers and sways (docs/curtains.md)
+  const interactive = !!item.entity || motion.curtainCard || !!cloth; // only an item that does something on a tap carries handlers (below): it is a raycast target, so it is no batch member
+  const batch = canBatchItem({ edit, interactive, desk, rides: !!carrier, rack: !!def.rack });
+  const model = useModelNode(def, item.kind, item.tint, emits, item.skin, batch);
+  const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
   const clothEnv = useClothEnv(item, !!cloth && !!model.copy);
   const frame = useItemFrame({
     item,
@@ -186,7 +189,6 @@ function ItemInner({
     toggle,
   });
   // Only an item that does something on a tap carries handlers: every handler makes the item a raycast target for each pointer move, and a lamp or a rug with no entity has nothing to answer.
-  const interactive = !!item.entity || motion.curtainCard || !!cloth;
   const tapped = cloth
     ? {
         ...plain,
@@ -242,6 +244,7 @@ function ItemInner({
           fx={motion.fx}
           frame={frame}
           draw={draw}
+          batch={batch}
         />
         {desk && (
           <DeskRig

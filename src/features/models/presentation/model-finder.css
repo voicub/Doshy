@@ -389,6 +389,20 @@
   margin: 0;
   padding-left: 16px;
 }
+.mbm-drawn {
+  color: var(--text);
+}
+.mbm-models summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+.mbm-models ul {
+  max-height: 168px;
+  overflow-y: auto;
+}
+.mbm-heavy {
+  color: var(--warn-text);
+}
 
 /* compact screens: the dialog is a full-screen page; 44 px targets */
 html:not([data-vp='regular']) .mf-search .btn,
@@ -409,6 +423,11 @@ html:not([data-vp='regular'])
 }
 html:not([data-vp='regular']) .mf-search .btn {
   flex: 1 1 100%;
+}
+html:not([data-vp='regular']) .mbm-models summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 @media (pointer: coarse) {
   .mf-search .btn,

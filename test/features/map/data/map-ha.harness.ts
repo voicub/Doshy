@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { FakeHomeAssistantService, MAIN_HA_HOME } from '@test/core/services/home-assistant/home-assistant.service.fake';
 import { makeHaState } from '@test/features/map/domain/map-zones.fixture';
 import { MapGateway } from '@/features/map/data/map.gateway';
@@ -28,6 +29,7 @@ export function fakeHa(
   handler: (command: Record<string, unknown>) => Reply,
   opts: { authInvalid?: boolean; states?: HaState[]; statesStatus?: number } = {},
 ): FakeHa {
+  vi.stubEnv('DOSHY_HA_SHARED_WS', 'off'); // one socket per command: the fake answers every command with the id it was sent
   const sent: Record<string, unknown>[] = [];
   class FakeSocket implements Socket {
     onmessage: Socket['onmessage'] = null;

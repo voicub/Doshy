@@ -94,6 +94,7 @@ export function makeMeter(tab, { profile = false } = {}) {
     await gc();
     const after = await metrics();
     const d = delta(a.page, b.page);
+    const sizes = await ev('window.__bench.targetSize');
     const frames = d.gl.frames;
     const out = {
       seconds: round(wall, 1),
@@ -106,8 +107,21 @@ export function makeMeter(tab, { profile = false } = {}) {
       drawnFrames: frames,
       fps: round(frames / wall, 1),
       drawCallsPerFrame: frames ? Math.round(d.gl.calls / frames) : 0,
-      trianglesPerFrame: frames ? Math.round(d.gl.tris / frames) : 0,
+      trianglesPerFrame: frames ? Math.round((d.gl.itris || d.gl.tris) / frames) : 0,
+      trianglesPerFrameGl: frames ? Math.round(d.gl.tris / frames) : 0,
+      drawCallsPerFrameInfo: frames ? Math.round(d.gl.icalls / frames) : 0,
       frameCallbackMsPerFrame: frames ? round(d.gl.rafMs / frames, 2) : 0,
+      gpuMsPerFrame: d.gl.gpuFrames ? round(d.gl.gpuMs / d.gl.gpuFrames, 2) : null,
+      passes: Object.entries(d.targets)
+        .filter(([, n]) => n > 0)
+        .map(([id, n]) => ({
+          target: id === '0' ? 'screen' : `t${id}`,
+          size: sizes[id] ?? null,
+          calls: frames ? Math.round(n / frames) : 0,
+          tris: frames ? Math.round((d.targetTris[id] ?? 0) / frames) : 0,
+        }))
+        .sort((x, y) => y.tris - x.tris)
+        .slice(0, 8),
       drawCallsPerFrameByTarget: Object.fromEntries(
         Object.entries(d.targets)
           .filter(([, n]) => n > 0)
@@ -148,8 +162,31 @@ export function makeMeter(tab, { profile = false } = {}) {
   }
 
   /** Wait until the scene has drawn and the main thread has been free of long tasks for `quietMs`. */
-  async function settle({ quietMs = 2500, maxMs = 120_000, needFrames = 3 } = {}) {
+  async function settle({ quietMs = 2500, maxMs = 120_000, needFrames = 3, busy = false } = {}) {
     const until = Date.now() + maxMs;
+    if (busy) {
+      // a scene that never goes quiet (every frame is a long task: a big plan, a loaded machine): wait for frames and the first shader builds, then a fixed pause
+      while (Date.now() < until && (await ev('window.__bench.gl.frames').catch(() => 0)) < 40)
+        await sleep(500);
+      // imported models stream in after the first frames (read, parsed, pictures shrunk): wait until the number of drawn meshes has not changed for 5 s
+      let last = -1;
+      let since = Date.now();
+      while (Date.now() < until && Date.now() - since < 5000) {
+        await sleep(1000);
+        // a stand-in label ("Missing: ... Import it in My pieces") is up until the pieces and their models have loaded
+        const waiting = await ev(
+          `/import it in my pieces/i.test(document.body.innerText) ? 1 : 0`,
+        ).catch(() => 0);
+        const n = waiting
+          ? Math.random()
+          : await ev('window.__bench.scene() && window.__bench.scene().meshes').catch(() => null);
+        if (n !== last) {
+          last = n;
+          since = Date.now();
+        }
+      }
+      return;
+    }
     let last = -1;
     let lastChange = Date.now();
     while (Date.now() < until) {

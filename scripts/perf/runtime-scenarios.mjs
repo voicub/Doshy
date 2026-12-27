@@ -75,7 +75,17 @@ export const SCENARIOS = {
       out[tier] = {
         ...(await ctx.meter.measure(() => sleep(ctx.opts.seconds * 1000))),
         scene: await scene(ctx),
+        attribution: await ctx.meter.ev('window.__bench.attribute()'),
       };
+      if (ctx.opts.shots) {
+        const { data } = await ctx.tab.send('Page.captureScreenshot', { format: 'png' });
+        const { writeFileSync, mkdirSync } = await import('node:fs');
+        mkdirSync(ctx.opts.shots, { recursive: true });
+        writeFileSync(
+          `${ctx.opts.shots}/${ctx.opts.label || 'shot'}-${tier}.png`,
+          Buffer.from(data, 'base64'),
+        );
+      }
     }
     return out;
   },

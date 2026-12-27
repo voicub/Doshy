@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect, useState } from 'react';
 import { getInjection } from '@/core/di/container';
 import '@/features/live/domain/live.module';
@@ -31,11 +32,10 @@ export function useSeries(entities: string[], hours: number): Record<string, Lin
         /* history is optional: the panel simply shows no trend */
       }
     };
-    void load();
-    const timer = setInterval(load, REFRESH_MS);
+    const stop = startPolling(load, REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(timer);
+      stop();
     };
   }, [key, hours]);
   return out;

@@ -1,5 +1,6 @@
 import { activeDashboard } from './active-plan.store';
 import {
+  modelIdsOf,
   parseBundle,
   piecesUsedBy,
   type Bundle,
@@ -51,11 +52,11 @@ async function bundleFor(plan: Plan): Promise<Bundle | null> {
   const pieces = piecesUsedBy(useCustom.getState().pieces, plan.items);
   if (!pieces.length) return null;
   const models: BundleModel[] = [];
-  for (const p of pieces) {
-    const model = p.model;
-    if (!model || models.some((m) => m.id === model.id)) continue;
-    const stored = await modelStore().get(model.id);
-    if (stored) models.push({ id: model.id, ext: stored.ext, b64: toBase64(stored.buf) });
+  // the file a piece draws and, for an optimised piece, the original it can be restored from
+  for (const id of pieces.flatMap(modelIdsOf)) {
+    if (models.some((m) => m.id === id)) continue;
+    const stored = await modelStore().get(id);
+    if (stored) models.push({ id, ext: stored.ext, b64: toBase64(stored.buf) });
   }
   const credits = planCreditLines(pieces); // the readable attribution travels with the file
   return { pieces, models, ...(credits.length ? { credits } : {}) };
@@ -92,7 +93,7 @@ async function restore(custom: unknown): Promise<number> {
       await modelStore().put(
         m.id,
         { ext: m.ext, buf: fromBase64(m.b64) },
-        pieces.find((p) => p.model?.id === m.id)?.name,
+        pieces.find((p) => modelIdsOf(p).includes(m.id))?.name,
       );
   }
   const before = useCustom.getState().pieces.length;

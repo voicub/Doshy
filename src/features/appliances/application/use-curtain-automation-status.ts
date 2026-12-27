@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { startPolling } from '@/core/utils/poll.utils';
 import { getInjection } from '@/core/di/container';
 import '@/features/appliances/domain/appliances.module';
 import { APPLIANCES_TYPES } from '@/features/appliances/domain/appliances.types';
@@ -16,16 +17,16 @@ export function useCurtainAutomationStatus(on = true): CurtainAutomationStatus |
     if (!on) return;
     const client = getInjection<ICurtainAutomationClient>(APPLIANCES_TYPES.CurtainAutomationClient);
     let live = true;
-    const load = () => {
-      void client.status().then((s) => {
-        if (live && s) setStatus(s);
-      });
-    };
-    load();
-    const t = setInterval(load, STATUS_POLL_MS);
+    const stop = startPolling(
+      () =>
+        client.status().then((s) => {
+          if (live && s) setStatus(s);
+        }),
+      STATUS_POLL_MS,
+    );
     return () => {
       live = false;
-      clearInterval(t);
+      stop();
     };
   }, [on]);
   return status;

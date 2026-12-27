@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { parseEmbed, roomIdByName } from '@/core/utils/embed.utils';
+import { gateInView } from '@/core/utils/in-view.utils';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import { useRackUi } from '@/features/racks/application/rack-ui.store';
@@ -11,7 +13,7 @@ import Atmosphere from '@/features/sky/presentation/atmosphere';
 import { useSiteSession } from '@/features/site/application/use-site-session';
 import Scene3D from './scene-3d';
 import { useSceneHold } from './use-scene-hold';
-import { useHaAreas, useHaPolling } from './use-dashboard-effects';
+import { STATES_POLL_MS, useHaAreas } from './use-dashboard-effects';
 
 const RackEmbedPanel = dynamic(() => import('@/features/racks/presentation/rack-embed-panel'), {
   ssr: false,
@@ -26,7 +28,15 @@ export default function EmbedDashboard() {
   const ready = useActivePlan((s) => s.status === 'ready'); // before that the store still holds the starter plan: showing it would flash a wrong house
   const { room, rack, panel } = parseEmbed(location.search);
   const rackId = useStore((s) => (ready && rack !== null ? rackIdByName(s.plan, rack) : null));
-  useHaPolling(useStore((s) => s.refreshStates));
+  const refreshStates = useStore((s) => s.refreshStates);
+  useEffect(() => {
+    const gate = gateInView(document.documentElement, refreshStates, STATES_POLL_MS / 2); // a card the dashboard around it scrolled away asks for nothing
+    const stop = startPolling(gate.tick, STATES_POLL_MS);
+    return () => {
+      stop();
+      gate.stop();
+    };
+  }, [refreshStates]);
   useHaAreas();
   useSiteSession();
 

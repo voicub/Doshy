@@ -138,6 +138,13 @@ export function installBrowser(
   const requests: string[] = [];
   const offline = { value: false };
   const polls: (() => void)[] = [];
+  const visibility: (() => void)[] = []; // the poll (startPolling) runs when the page is shown: showing it by hand is polling by hand
+  polls.push(() => {
+    const page = (globalThis as { document: { hidden: boolean } }).document;
+    page.hidden = false;
+    visibility.forEach((fn) => fn());
+    page.hidden = true;
+  });
   const localStorage = {
     getItem: (k: string) => ls.get(k) ?? null,
     setItem: (k: string, v: string) => void ls.set(k, v),
@@ -151,12 +158,13 @@ export function installBrowser(
   };
   Object.assign(globalThis, {
     window: { localStorage, sessionStorage, addEventListener: noop },
-    document: { visibilityState: 'visible', addEventListener: noop },
-    location: { search: opts.search ?? '', pathname: '/', hash: '', reload: noop },
-    setInterval: (fn: () => void) => {
-      polls.push(fn);
-      return 0;
+    document: {
+      visibilityState: 'visible',
+      hidden: true, // the poll's own timer never runs: it is run by hand (polls)
+      addEventListener: (_: string, fn: () => void) => visibility.push(fn),
+      removeEventListener: noop,
     },
+    location: { search: opts.search ?? '', pathname: '/', hash: '', reload: noop },
     fetch: async (input: string, init: RequestInit = {}) => {
       const method = init.method ?? 'GET';
       const url = new URL(input, 'http://localhost');

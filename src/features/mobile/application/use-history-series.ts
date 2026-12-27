@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   HISTORY_POINTS,
@@ -78,18 +79,10 @@ export function useHistorySeries(
         }));
       }
     };
-    void load();
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, RANGES[range].refreshMs);
-    const wake = () => {
-      if (document.visibilityState === 'visible') void load();
-    };
-    document.addEventListener('visibilitychange', wake);
+    const stop = startPolling(load, RANGES[range].refreshMs);
     return () => {
       ctl.abort();
-      clearInterval(timer);
-      document.removeEventListener('visibilitychange', wake);
+      stop();
     };
   }, [key, range, enabled, nonce]);
 

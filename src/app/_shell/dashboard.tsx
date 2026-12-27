@@ -95,6 +95,7 @@ import SkyChartHost from '@/features/sky/presentation/sky-chart-host';
 import MapHost from '@/features/map/presentation/map-host';
 import ShareHost from './share-host';
 import BackupHost from './backup-host';
+import ModelFitHost from './model-fit-host';
 import ModelDropHost from './model-drop-host';
 import MobileConfigHost from '@/features/mobile/presentation/mobile-config-host';
 import MaintenanceDriver from '@/features/maintenance/presentation/maintenance-driver';
@@ -439,6 +440,7 @@ export default function Dashboard() {
       <MapHost />
       <ShareHost />
       <BackupHost />
+      <ModelFitHost />
       <ModelDropHost />
       <MobileConfigHost />
       <MaintenanceDriver />

@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '@/core/utils/guards.utils';
 import { getInjection } from '@/core/di/container';
@@ -79,11 +80,10 @@ export function useStatsData(spec: StatsSpec | null, hours: number) {
         failed,
       });
     };
-    void run();
-    const t = setInterval(() => void run(), REFRESH_MS);
+    const stop = startPolling(run, REFRESH_MS);
     return () => {
       ctl.abort();
-      clearInterval(t);
+      stop();
     };
   }, [key, hours, nonce]);
 

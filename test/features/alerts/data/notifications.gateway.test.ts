@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAIN_HA_HOME } from '@test/core/services/home-assistant/home-assistant.service.fake';
 import { NotificationsGateway } from '@/features/alerts/data/notifications.gateway';
 import type { Socket } from '@/core/services/home-assistant/ha-ws-command.utils';
@@ -44,6 +44,14 @@ const answers =
   };
 
 describe('NotificationsGateway.read', () => {
+  // These scripts speak the one-shot protocol (command id 1, socket closed after the answer); the shared connection has its own tests.
+  beforeEach(() => {
+    vi.stubEnv('DOSHY_HA_SHARED_WS', 'off');
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('authenticates, asks for the notifications and returns them shaped, newest first', async () => {
     const { FakeSocket, made } = socketClass(
       answers([raw('old', '2026-01-01T00:00:00Z'), raw('new', '2026-02-01T00:00:00Z'), raw('bad id!', 'x')]),

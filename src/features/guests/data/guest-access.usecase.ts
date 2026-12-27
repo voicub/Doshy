@@ -53,7 +53,8 @@ type Snapshot = {
 const MY_PREFIX = 'my_';
 const MAT_ID = /^mat-/;
 const withoutThumb = (p: CustomPiece): CustomPiece => {
-  const { thumb: _thumb, ...rest } = p; // a picture of a model piece for the owner's catalog: not needed to draw it, and it can be 200 KB
+  // a picture of a model piece for the owner's catalog (it can be 200 KB) and the way back to its original model: a guest draws the piece, never restores it
+  const { thumb: _thumb, optimise: _optimise, ...rest } = p;
   return rest;
 };
 

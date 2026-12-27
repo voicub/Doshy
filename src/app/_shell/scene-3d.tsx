@@ -10,6 +10,8 @@ import { probe } from '@/features/scene3d/presentation/dev-probe.utils';
 import { planBounds } from '@/features/plans/domain/geometry.utils';
 import type { Environment } from '@/features/plans/domain/plan-view-state.model';
 import { useStore } from '@/features/plans/application/plans.store';
+import ModelLodDriver from '@/features/scene3d/presentation/model-lod-driver';
+import BatchScope from '@/features/scene3d/presentation/batch-scope';
 import Levels from '@/features/scene3d/presentation/levels';
 import ItemMesh from './item-mesh';
 import { baseElevation } from '@/features/plans/domain/stairs.utils';
@@ -246,6 +248,7 @@ function SceneContents({
       {k.nightSky !== 0 && <NightSky level={k.nightSky} />}
       <QualityGovernor />
       <FrameDriver {...pace} />
+      <ModelLodDriver />
       <Rig />
       <FacingDriver />
       <SnapshotBridge />
@@ -276,7 +279,9 @@ function SceneContents({
       )}
       <GroundAreas />
       <FootprintHalo />
-      <Levels ItemMesh={ItemMesh} />
+      <BatchScope>
+        <Levels ItemMesh={ItemMesh} />
+      </BatchScope>
       <SceneWarm />
       <AnnotationPins />
       {!walking && <MaintenanceMarkers />}

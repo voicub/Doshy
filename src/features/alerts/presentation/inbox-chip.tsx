@@ -1,4 +1,5 @@
 'use client';
+import { startPolling } from '@/core/utils/poll.utils';
 import { ArrowCircleUpIcon, BellIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { updatesAvailable } from '@/features/alerts/domain/updates.utils';
@@ -16,18 +17,7 @@ export default function InboxChip() {
   const fresh = useInbox(freshCount);
   const updates = useStore(updatesAvailable);
 
-  useEffect(() => {
-    const tick = () => {
-      if (!document.hidden) void refresh();
-    };
-    tick();
-    const t = setInterval(tick, POLL_MS);
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [refresh]);
+  useEffect(() => startPolling(refresh, POLL_MS), [refresh]);
 
   const label = `${count} notification${count === 1 ? '' : 's'}${fresh ? ` (${fresh} new)` : ''}, ${updates} update${updates === 1 ? '' : 's'} available. Open inbox`;
   return (

@@ -5,6 +5,7 @@ import type { LicenseSlug } from '@/features/models/domain/model-library.model';
 import { isRecord } from '@/core/utils/guards.utils';
 import { cleanGlowKeys } from '@/features/models/domain/light-glow.utils';
 import { isLightRole } from './light-model-role.utils';
+import { isPreset, type PieceOptimise } from '@/features/models/domain/piece-optimise.utils';
 import { cleanCloth, type ClothSpec } from '@/features/models/domain/cloth.model';
 import type { Item } from '@/features/plans/domain/plan.model';
 
@@ -37,6 +38,8 @@ export type CustomPiece = {
   model?: ModelRef;
   /** A real-model curtain: its role, where it gathers and where it hangs from (src/features/models/domain/cloth.model.ts). Only a model piece has it. */
   cloth?: ClothSpec;
+  /** Set when "Fit to budget" re-optimised this model: the preset and the id of the original file (kept, so Restore original works). Only a model piece has it (src/features/models/domain/piece-optimise.utils.ts). */
+  optimise?: PieceOptimise;
   /** Small data: image of a model piece, shown in the catalog. */
   thumb?: string;
   light?: Def['light'];
@@ -107,6 +110,10 @@ export const cleanName = (raw: unknown, fallback = 'My piece'): string =>
 
 /** Whether `v` is usable as a model file id (also the id regex of kinds). */
 export const isModelId = (v: unknown): v is string => typeof v === 'string' && ID.test(v);
+
+/** Every model file a piece keeps on this device: the one it draws and, when it was re-optimised, the original it can be restored from. */
+export const modelIdsOf = (p: Pick<CustomPiece, 'model' | 'optimise'>): string[] =>
+  p.model ? [p.model.id, ...(p.optimise ? [p.optimise.from] : [])] : [];
 
 const slug = (name: string) =>
   cleanName(name, 'piece')
@@ -397,6 +404,10 @@ export function cleanPiece(raw: unknown): CustomPiece | null {
       piece.thumb = o.thumb;
     const cloth = cleanCloth(o.cloth);
     if (cloth) piece.cloth = cloth;
+    const opt = isRecord(o.optimise) ? o.optimise : undefined;
+    // the original must be a different, well formed model id; anything else drops the field (the piece keeps drawing its own file)
+    if (opt && isPreset(opt.preset) && isModelId(opt.from) && opt.from !== model.id)
+      piece.optimise = { preset: opt.preset, from: opt.from };
   }
   const lt = isRecord(o.light) ? o.light : undefined;
   if (lt && typeof lt.color === 'string' && HEX.test(lt.color)) {

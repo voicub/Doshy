@@ -2,11 +2,12 @@
 import { inject, injectable } from 'inversify';
 import { MAX_HOMES } from '@/core/services/home-assistant/ha-connections.utils';
 import type { HaFetch } from '@/core/services/home-assistant/ha-call.utils';
+import { haProblem } from '@/core/services/home-assistant/ha-log-throttle.utils';
 import { HaWebSocket, allowHome } from '@/core/services/home-assistant/ha-server.utils';
 import { wsCommand } from '@/core/services/home-assistant/ha-ws-command.utils';
 import { HA_TYPES } from '@/core/services/home-assistant/ha.types';
 import type { HaHome, IHomeAssistantService } from '@/core/services/home-assistant/home-assistant.service.interface';
-import { errorMessage, isRecord } from '@/core/utils/guards.utils';
+import { isRecord } from '@/core/utils/guards.utils';
 import { ttlCache } from '@/core/utils/ttl-cache.utils';
 import { isCalendarEntity, type DeleteCommand } from '@/features/calendar/domain/calendar-input.utils';
 import type { CalendarEvents, HaCalendar } from '@/features/calendar/domain/calendar.model';
@@ -56,7 +57,7 @@ export class CalendarGateway implements ICalendarGateway {
     results.forEach((r, i) => {
       if (r.status === 'fulfilled') body.calendars[entities[i]] = r.value;
       else {
-        console.error('calendar events:', errorMessage(r.reason));
+        haProblem('calendar events', r.reason); // one line for the calendars that fail together; `failed` says which
         body.failed.push(entities[i]);
       }
     });
@@ -87,7 +88,7 @@ async function loadEvents(fetchHa: HaFetch, entity: string, start: string, end: 
   const res = await fetchHa(`calendars/${entity}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`, {
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Home Assistant HTTP ${res.status} for ${entity}`);
+  if (!res.ok) throw new Error(`Home Assistant HTTP ${res.status}`); // no entity name: the same failure of several calendars is one log line
   const raw: unknown = await res.json();
   return (Array.isArray(raw) ? raw : []).flatMap((e) => pick(e) ?? []).slice(0, MAX_EVENTS);
 }
