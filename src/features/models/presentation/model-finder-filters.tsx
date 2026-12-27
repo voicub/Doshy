@@ -18,6 +18,11 @@ import ModelFinderSources, { type SourceView } from './model-finder-sources';
 
 const DETAILS: readonly { id: ImportDetail; label: string; help: string }[] = [
   {
+    id: 'tiny',
+    label: 'Tiny',
+    help: 'Tiny: the smallest pictures and fewest triangles: for small pieces and pieces seen from afar.',
+  },
+  {
     id: 'light',
     label: 'Light',
     help: 'Light: smaller pictures, fewer triangles: best for a phone or Pi.',

@@ -8,9 +8,10 @@ import type { ImportDetail } from './model-finder.model';
 export type PieceOptimise = { preset: ImportDetail; from: string };
 
 /** The presets from the lightest touch to the lightest result: the order a re-optimise steps down. */
-export const PRESET_ORDER: readonly ImportDetail[] = ['high', 'standard', 'light'];
+export const PRESET_ORDER: readonly ImportDetail[] = ['high', 'standard', 'light', 'tiny'];
 
 export const PRESET_LABEL: Record<ImportDetail, string> = {
+  tiny: 'Tiny',
   light: 'Light',
   standard: 'Standard',
   high: 'High',

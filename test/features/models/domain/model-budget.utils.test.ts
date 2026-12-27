@@ -37,6 +37,7 @@ describe('tier table and presets', () => {
     });
     expect(TIER_MODEL_BUDGET.medium.far).toBe(false);
     expect(TIER_MODEL_BUDGET.ultra.texturePx).toBe(4096);
+    expect(IMPORT_PRESETS.tiny).toEqual({ near: 3000, far: 600, maxTexture: 256 });
     expect(IMPORT_PRESETS.standard).toEqual({ near: 12_000, far: 2000, maxTexture: 1024 });
   });
 
@@ -49,6 +50,7 @@ describe('tier table and presets', () => {
 
 describe('importTargets', () => {
   it('never asks for more triangles than the source has', () => {
+    expect(importTargets(5000, 'tiny')).toEqual({ near: 3000, far: 500, maxTexture: 256 });
     expect(importTargets(2500, 'light')).toEqual({ near: 2500, far: 417, maxTexture: 512 });
     expect(importTargets(50_000, 'standard')).toEqual({
       near: 12_000,

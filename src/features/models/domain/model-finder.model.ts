@@ -122,8 +122,8 @@ export type ModelCredit = {
   sourceUrl: string;
 };
 
-/** How much detail an import keeps: Light (512 px pictures, about 4k triangles), Standard (1024 px, 12k) or High (2048 px, 30k). The numbers are `IMPORT_PRESETS` in `model-budget.utils.ts`. */
-export type ImportDetail = 'light' | 'standard' | 'high';
+/** How much detail an import keeps: Tiny (256 px pictures, about 3k triangles), Light (512 px, about 4k), Standard (1024 px, 12k) or High (2048 px, 30k). The numbers are `IMPORT_PRESETS` in `model-budget.utils.ts`. */
+export type ImportDetail = 'tiny' | 'light' | 'standard' | 'high';
 
 /** What the finder hands over once a model is downloaded and optimised: an optimised single .glb ready for the import form, its credit and what the optimiser did. */
 export type PickedModel = {

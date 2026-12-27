@@ -53,10 +53,10 @@ describe('planFit: what is proposed', () => {
     expect(p.drawCalls).toEqual({ before: 16, after: 8 }); // one per material
   });
 
-  it('proposes nothing for a model at or under about 4000 triangles, at the lowest preset, or whose file is not on this device', () => {
+  it('proposes nothing for a model at or under 3000 triangles with pictures of 256 px, at the lowest preset (Tiny), or whose file is not on this device', () => {
     const lines = [
-      line('small', { stats: stats({ triangles: 3_800, textureMax: 512, textureBytes: MIB }) }),
-      line('done', { optimise: { preset: 'light', from: 'm_o' } }),
+      line('small', { stats: stats({ triangles: 2_800, textureMax: 256, textureBytes: MIB }) }),
+      line('done', { optimise: { preset: 'tiny', from: 'm_o' } }),
       line('missing', { stats: null }),
     ];
     expect(plan(lines).proposals).toEqual([]);
@@ -99,9 +99,12 @@ describe('planFit: what is proposed', () => {
     expect(proposalText(p)).toContain('smaller pictures only');
     // the same model drawn big keeps its pictures, and a 1024 px picture is already small enough
     expect(plan([{ ...small, size: { w: 1.6, d: 0.5, h: 0.8 } }]).proposals).toEqual([]);
+    // Tiny is the only step left for a small model with a 1024 px picture
     expect(
-      plan([{ ...small, stats: stats({ triangles: 2_500, textureMax: 1024 }) }]).proposals,
-    ).toEqual([]);
+      plan([{ ...small, stats: stats({ triangles: 2_500, textureMax: 1024 }) }]).proposals.map(
+        (p) => p.preset,
+      ),
+    ).toEqual(['tiny']);
   });
 
   it('scales what the view draws of a model by what the placed copies would lose', () => {
@@ -184,10 +187,10 @@ describe('planFit: fit to budget', () => {
     const lines = [
       line('chair', {
         copies: 40,
-        stats: stats({ triangles: 3_500, textureMax: 512, textureBytes: MIB }),
+        stats: stats({ triangles: 2_800, textureMax: 256, textureBytes: MIB }),
       }),
     ];
-    const result = plan(lines, 'eco'); // 140k of 100k, and a chair under 4000 triangles has nothing to give
+    const result = plan(lines, 'eco'); // 112k of 100k, and a chair under 3000 triangles with 256 px pictures has nothing to give
     expect(result.over).toBe(true);
     expect(result.proposals).toEqual([]);
     expect(result.met).toBe(false);
@@ -235,5 +238,29 @@ describe('totals and wording', () => {
       'ALEX 5 drawers to Standard: 60k to 24k triangles placed, pictures 16 MB to 4 MB, 8 draw calls to 4',
     );
     expect(text).not.toMatch(/[\u2013\u2014]/);
+  });
+});
+
+describe('planFit: the Tiny rung', () => {
+  it('is the last step of the ladder: a small model with 512 px pictures goes to 256 px, pictures only', () => {
+    const chair = line('chair', {
+      stats: stats({ triangles: 2_800, textureMax: 512, textureBytes: 4 * MIB }),
+      size: { w: 0.5, d: 0.5, h: 0.9 },
+      optimise: { preset: 'light', from: 'm_o' },
+    });
+    const [p] = plan([chair]).proposals;
+    expect(p).toMatchObject({ preset: 'tiny', reason: 'pictures' });
+    expect(IMPORT_PRESETS[p.preset].maxTexture).toBe(256);
+    expect(p.textures.after).toBe(MIB); // a quarter of the memory
+    expect(proposalText(p)).toContain('to Tiny');
+  });
+
+  it('is not offered for a model drawn big (a sofa shows its pictures)', () => {
+    const sofa = line('sofa', {
+      stats: stats({ triangles: 2_800, textureMax: 512, textureBytes: 4 * MIB }),
+      size: { w: 2.3, d: 1.5, h: 0.9 },
+      optimise: { preset: 'light', from: 'm_o' },
+    });
+    expect(plan([sofa]).proposals).toEqual([]);
   });
 });

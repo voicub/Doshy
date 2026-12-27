@@ -28,6 +28,7 @@ export const IMPORT_PRESETS: Record<
   ImportDetail,
   { near: number; far: number; maxTexture: number }
 > = {
+  tiny: { near: 3000, far: 600, maxTexture: 256 },
   light: { near: 4000, far: 800, maxTexture: 512 },
   standard: { near: 12_000, far: 2000, maxTexture: 1024 },
   high: { near: 30_000, far: 3000, maxTexture: 2048 },

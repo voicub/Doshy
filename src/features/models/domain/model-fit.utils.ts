@@ -111,12 +111,14 @@ function reasonFor(
   const stalled = !!l.optimise && l.stats.triangles > IMPORT_PRESETS[l.optimise.preset].near;
   if (
     !stalled &&
-    l.stats.triangles > LOW_TRIANGLES &&
+    l.stats.triangles > (preset === 'tiny' ? IMPORT_PRESETS.tiny.near : LOW_TRIANGLES) &&
     after.perCopy < modelTriangles(l.stats, tier)
   )
     return 'detail';
   const picture = IMPORT_PRESETS[preset].maxTexture;
   const small = Math.max(l.size.w, l.size.d, l.size.h) < SMALL_METRES;
+  // Tiny: a small model gives up pictures over 256 px (it is rarely close enough to show them), whatever its triangles
+  if (preset === 'tiny') return small && l.stats.textureMax > picture ? 'pictures' : null;
   // a picture over 1024 px on a model under a metre: the lower preset's picture size, never the Light one, and no triangle is given up
   return small &&
     l.stats.textureMax > BIG_PICTURE &&

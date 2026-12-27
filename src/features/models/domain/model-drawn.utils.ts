@@ -47,12 +47,12 @@ export type DrawnBudget = {
 /** The most the "heaviest" list shows. */
 export const HEAVIEST = 3;
 
-/** Triangles an optimise to `preset` would take off a model's copies. */
+/** Triangles an optimise to `preset` (by default the lowest, Tiny) would take off a model's copies. */
 export function savingAt(
   stats: NonNullable<BudgetLine['stats']>,
   copies: number,
   tier: Tier,
-  preset: ImportDetail = 'light',
+  preset: ImportDetail = 'tiny',
 ): number {
   const now = modelTriangles(stats, tier);
   const limit = IMPORT_PRESETS[preset].near;

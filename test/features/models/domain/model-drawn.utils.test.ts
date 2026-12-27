@@ -87,13 +87,14 @@ describe('drawnBudget', () => {
       'medium',
     );
     expect(b.heaviest.map((l) => l.id)).toEqual(['alex']);
-    expect(b.heaviest[0].saving).toBe(6 * (18_000 - 4000));
+    expect(b.heaviest[0].saving).toBe(6 * (18_000 - 3000));
   });
 });
 
 describe('savingAt', () => {
   it('is the placed triangles over the preset, for every copy', () => {
-    expect(savingAt(stats(), 2, 'medium')).toBe(2 * 14_000);
+    expect(savingAt(stats(), 2, 'medium')).toBe(2 * 15_000); // the lowest preset, Tiny, keeps 3000
+    expect(savingAt(stats(), 2, 'medium', 'light')).toBe(2 * 14_000);
     expect(savingAt(stats(), 2, 'medium', 'standard')).toBe(2 * 6000);
   });
   it('is nothing where the tier draws the far level anyway', () => {
