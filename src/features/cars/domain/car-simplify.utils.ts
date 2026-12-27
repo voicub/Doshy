@@ -69,6 +69,14 @@ export const LEGACY_TUNING: SimplifyTuning = {
   update: false,
 };
 
+/**
+ * The error limit (the simplifier's, as a share of the extent of the mesh) the uv aware path uses when its tuning sets none (`error` still at the legacy 1, as the near level of an import). A tuning with its own limit keeps it: the far level of an import (0.06) is allowed to cut across seams. On a flat board a collapse along
+ * the border of a uv island costs nothing in position or in uv, only the displacement of the border counts: with no limit the simplifier cuts across the corner of an island
+ * to get nearer to a goal it cannot reach (10 percent of the extent on the KALLSO storage bench), and the neighbouring island is then drawn with this island's picture
+ * (the pine top with grey triangles). A model that cannot go on within the limit stops short of its goal, as every uv aware model may.
+ */
+const UV_AWARE_ERROR = 0.01;
+
 /** Vertex data the simplifier moved: `positions` (read through the position remap `same` when given), and in the uv aware path `attributes` (normal then uv, stride 5). */
 type Moved = {
   positions: Float32Array;
@@ -120,6 +128,7 @@ export async function simplifyGeometry(
       [attributes[i * 5 + 3], attributes[i * 5 + 4]] = [uv.getX(i), uv.getY(i)];
     const box = boxOf(positions, attributes); // before the simplifier moves anything
     const whole = Uint32Array.from(index.array as ArrayLike<number>);
+    const error = tuning.error >= LEGACY_TUNING.error ? UV_AWARE_ERROR : tuning.error;
     const weights = [
       tuning.normalWeight,
       tuning.normalWeight,
@@ -137,7 +146,7 @@ export async function simplifyGeometry(
         weights,
         null,
         target * 3,
-        tuning.error,
+        error,
         tuning.attrFlags,
       );
       return compact(welded, Array.from(whole.subarray(0, count)), {
@@ -155,7 +164,7 @@ export async function simplifyGeometry(
       weights,
       null,
       target * 3,
-      tuning.error,
+      error,
       tuning.attrFlags,
     );
     return compact(welded, Array.from(kept));

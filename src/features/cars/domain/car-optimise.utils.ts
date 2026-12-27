@@ -43,6 +43,8 @@ const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emis
 const isTexture = (v: unknown): v is Texture => isRecord(v) && v.isTexture === true;
 const triangles = (g: BufferGeometry) => (g.getIndex()?.count ?? 0) / 3; // every geometry here is indexed (bake / mergeVertices)
 const MIN_TRIS = 12;
+/** A far level of a baked picture model must be at most this share of its near level, or it is not worth a second set of meshes and the model has none. */
+const MAX_FAR_SHARE = 0.75;
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 const diagonal = (b: Box3) => b.min.distanceTo(b.max);
 const unionBox = (parts: Part[]) => parts.reduce((b, p) => b.union(p.box), new Box3());
@@ -376,8 +378,17 @@ async function levelsOfDetail(
     farTris.map((t) => Math.min(MIN_TRIS, t)),
     budget.far,
   );
-  return { near, far: await simplifyAll(near, farGoals, 0.65, 0.8, false, tuning.far) }; // far is seen from a distance: position only, it must reach its goal
+  // far is seen from a distance: a car takes it by position only (it must reach its goal), a baked picture model keeps the uv in view, or its far level is a soup of atlas islands
+  return { near, far: await simplifyAll(near, farGoals, 0.65, 0.8, uvAware, tuning.far) };
 }
+
+/**
+ * Most pictures a lit material may sample: 16 texture units, minus the sun's shadow map, the environment and a spare (`SCENE_SAMPLERS` of batch-eligible.utils.ts) and the 9 point
+ * light shadow maps of Balanced and up. A fifth picture (ambient occlusion beside normal, roughness, metalness and colour) fails to compile there: the piece is not drawn.
+ */
+const MAX_PICTURES = 4;
+/** What goes first when a material has more pictures than `MAX_PICTURES`: baked occlusion (the least visible), then the normal map. */
+const DROP_ORDER = ['aoMap', 'normalMap'];
 
 /** Material copies whose pictures are shrunk to `maxTexture` (and tagged JPEG where `jpeg` allows it). */
 function cloneMaterials(items: Item[], maxTexture: number, jpeg: boolean) {
@@ -390,6 +401,9 @@ function cloneMaterials(items: Item[], maxTexture: number, jpeg: boolean) {
       if ('vertexColors' in m) m.vertexColors = false; // colour attributes are not kept
       if (jpeg) opaqueIfEmptyBlend(m, alpha);
       const mapAsJpeg = jpeg && drawsOpaque(m);
+      const surplus = TEXTURE_SLOTS.filter((s) => isTexture(m[s])).length - MAX_PICTURES;
+      for (const slot of DROP_ORDER.filter((s) => isTexture(m[s])).slice(0, Math.max(0, surplus)))
+        m[slot] = null;
       for (const slot of TEXTURE_SLOTS) {
         const t = m[slot];
         if (!isTexture(t)) continue;
@@ -407,14 +421,14 @@ function pack(
   items: Item[],
   lods: { near: BufferGeometry[]; far: BufferGeometry[] },
   mats: Material[],
-  limits: { farBudget: number; modelDiag: number },
+  limits: { farBudget: number; modelDiag: number; uvAware: boolean },
 ) {
-  const { farBudget, modelDiag } = limits;
+  const { farBudget, modelDiag, uvAware } = limits;
   const root = new Group();
   const [near, far] = [new Group(), new Group()];
   near.name = 'near';
   far.name = 'far';
-  root.add(near, far);
+  root.add(near);
   items.forEach(({ mat }, i) => {
     const name = mat.name || `part_${i}`;
     const nearMesh = new Mesh(lods.near[i], mats[i]);
@@ -428,14 +442,17 @@ function pack(
     farMesh.name = name;
     far.add(farMesh);
   });
-  // simplification can stall on odd topology: the far LOD is the performance net, so sacrifice its smallest meshes before it grows heavy
+  // simplification can stall on odd topology: a car's far LOD is the performance net, so sacrifice its smallest meshes before it grows heavy
   let farTotal = countTriangles(far);
-  while (farTotal > farBudget * 1.15 && far.children.length > 1) {
+  while (!uvAware && farTotal > farBudget * 1.15 && far.children.length > 1) {
     const size = (m: Object3D) => diagonal((m as Mesh).geometry.boundingBox as Box3);
     const smallest = far.children.reduce((a, b) => (size(b) < size(a) ? b : a));
     far.remove(smallest);
     farTotal = countTriangles(far);
   }
+  // a baked picture model keeps every mesh (a hole is worse than a heavy far level) and its far level can stall on uv islands: one not clearly lighter than near is not shipped
+  if (!uvAware || farTotal <= MAX_FAR_SHARE * countTriangles(near)) root.add(far);
+  else far.clear();
   return { root, near, far };
 }
 
@@ -476,7 +493,11 @@ async function run(
   const { materials, resized } = cloneMaterials(items, budget.maxTexture, jpeg);
 
   await say(0.95, 'Packing');
-  const { root, near, far } = pack(items, lods, materials, { farBudget: budget.far, modelDiag });
+  const { root, near, far } = pack(items, lods, materials, {
+    farBudget: budget.far,
+    modelDiag,
+    uvAware,
+  });
   await say(1, 'Packing');
   return {
     root,
@@ -493,7 +514,7 @@ async function run(
 
 /**
  * Any model (furniture, architecture): the car pipeline without the car heuristics, so nothing is dropped. Returns a Group with two
- * child Groups, "near" and "far", one Mesh per material each, in the source orientation and units. The input scene is not changed.
+ * child Groups, "near" and "far", one Mesh per material each, in the source orientation and units (with `uvAware` the "far" group is left out when it would not be much lighter than "near"). The input scene is not changed.
  */
 export const optimiseModel = (scene: Object3D, opts: OptimiseOptions = {}, onProgress?: Progress) =>
   run(scene, opts, onProgress, null);

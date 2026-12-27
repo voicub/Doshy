@@ -160,6 +160,14 @@ test('decimation lands near the targets and far is lighter than near', async () 
   assert.equal(countTriangles(far(root)), report.far);
 });
 
+test('a model that is not uv aware keeps its far level even when it is as heavy as the near level (only baked picture models drop it)', async () => {
+  const scene = new Group();
+  scene.add(new Mesh(new SphereGeometry(1, 16, 12), mat('Small')));
+  const { root, report } = await optimiseModel(scene);
+  assert.ok(far(root));
+  assert.equal(report.far, report.near);
+});
+
 test('ground planes and shadow blobs are dropped, a plate on the car stays', async () => {
   const scene = carScene();
   const ground = named(new Mesh(new BoxGeometry(60, 0.001, 60), mat('Ground')), 'Ground');
@@ -303,4 +311,42 @@ test('optimiseCar never tags JPEG', async () => {
   const { root } = await optimiseCar(scene);
   const bodyMesh = meshesOf(near(root)).find((m) => m.name === 'CarPaint');
   assert.equal((bodyMesh?.material as MeshStandardMaterial).map?.userData.mimeType, undefined);
+});
+
+test('optimiseModel gives a material at most four pictures: baked occlusion goes first, then the normal map (a fifth fails to compile at Balanced and up)', async () => {
+  const picture = () => new Texture({ width: 8, height: 8 });
+  const scene = new Group();
+  const make = (name: string, over: Partial<MeshStandardMaterial>) =>
+    scene.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ name, ...over })));
+  make('Five', {
+    map: picture(),
+    aoMap: picture(),
+    normalMap: picture(),
+    roughnessMap: picture(),
+    metalnessMap: picture(),
+  });
+  make('Six', {
+    map: picture(),
+    aoMap: picture(),
+    normalMap: picture(),
+    roughnessMap: picture(),
+    metalnessMap: picture(),
+    emissiveMap: picture(),
+  });
+  make('Four', {
+    map: picture(),
+    normalMap: picture(),
+    roughnessMap: picture(),
+    metalnessMap: picture(),
+  });
+  const out = await optimiseModel(scene);
+  const byName = (n: string) =>
+    meshesOf(near(out.root)).find((m) => m.name === n)?.material as MeshStandardMaterial;
+
+  assert.equal(byName('Five').aoMap, null);
+  assert.ok(byName('Five').normalMap && byName('Five').map && byName('Five').roughnessMap);
+  assert.equal(byName('Six').aoMap, null);
+  assert.equal(byName('Six').normalMap, null);
+  assert.ok(byName('Six').emissiveMap);
+  assert.ok(byName('Four').normalMap, 'four pictures are left alone');
 });

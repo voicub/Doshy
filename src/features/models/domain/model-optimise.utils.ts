@@ -81,11 +81,19 @@ function freeResult(out: Object3D, source: Object3D) {
 /**
  * The simplifier settings of an import, measured against `LEGACY_TUNING` at equal triangle counts on five stored models (docs/models.md, "Decimation quality"):
  * collapses put the vertex where the error is smallest (`update`), and a change of normal counts less than before against moving a corner.
- * The far level stays on the position only path.
+ * The far level also sees uv and normal (`uvAware`), with heavier weights and `Permissive` (docs/models.md, "The far level of a baked model"): it may collapse across uv seams,
+ * which is the only way it gets much lighter than the near level on an atlas, and the weights make it pick the seams where picture and shading hardly change. `error` stops it
+ * when the next collapse would cost more than that (6 percent of the model), so a model that cannot go down to the preset keeps a far level that still looks like it.
  */
 const IMPORT_TUNING = {
   near: { update: true, normalWeight: 0.25, uvWeight: 2 },
-  far: { update: true },
+  far: {
+    update: true,
+    normalWeight: 1,
+    uvWeight: 8,
+    attrFlags: ['Sparse', 'Permissive'],
+    error: 0.06,
+  },
 };
 
 /** What an import may ask besides its detail. Everything is off unless asked: Split parts and the cars never pass any. */

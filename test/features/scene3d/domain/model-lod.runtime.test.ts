@@ -91,6 +91,30 @@ describe('model level of detail', () => {
     expect(c.near.visible).toBe(false);
   });
 
+  it('draws a copy that has only a far group (Eco and Low take the near one out) and hides it for a speck', () => {
+    const root = new Group();
+    const far = new Group();
+    root.add(far);
+    root.updateMatrixWorld(true);
+    offs.push(
+      registerLod({
+        modelId: 'alex',
+        root,
+        near: null,
+        far,
+        center: new Vector3(0, 0.5, 0),
+        radius: 0.5,
+      }),
+    );
+    expect(far.visible).toBe(true);
+    updateLod(viewOf(500), TIER_LOD.eco);
+    expect(far.visible).toBe(true);
+    updateLod(viewOf(100), TIER_LOD.medium);
+    expect(far.visible).toBe(true);
+    updateLod(viewOf(2), TIER_LOD.eco);
+    expect(far.visible).toBe(false);
+  });
+
   it('draws the far level always on Eco', () => {
     const c = copy();
     offs.push(c.off);

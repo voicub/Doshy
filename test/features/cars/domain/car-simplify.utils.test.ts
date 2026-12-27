@@ -73,6 +73,89 @@ test('simplifyGeometry with uvAware is the same as before when there is no uv or
   assert.ok(flagged.getIndex()!.count / 3 <= 330);
 });
 
+/**
+ * A flat board of n x n quads in two uv islands with their own vertices along the border: an L shape (u 0 to 0.5) and the square it leaves out (u 0.5 to 1), so the
+ * border has a corner that is a notch for the L and a corner for the square. On a flat board every collapse along that border costs nothing in position or in uv,
+ * so only the border's own error stops the simplifier from cutting across the corner (KALLSO storage: the pine top took the picture of a grey panel).
+ */
+function lShapedIsland(n: number) {
+  const half = n / 2;
+  const [pos, uv, index]: number[][] = [[], [], []];
+  const inSquare = (cx: number, cz: number) => cx >= half && cz >= half;
+  for (const square of [false, true]) {
+    const base = pos.length / 3;
+    const own = new Map<number, number>();
+    const vertex = (x: number, z: number) => {
+      const key = z * (n + 1) + x;
+      let v = own.get(key);
+      if (v === undefined) {
+        v = base + own.size;
+        own.set(key, v);
+        pos.push(x / n, 0, z / n);
+        uv.push((square ? 0.5 : 0) + (x / n) * 0.5, z / n);
+      }
+      return v;
+    };
+    for (let z = 0; z < n; z++)
+      for (let x = 0; x < n; x++) {
+        if (inSquare(x, z) !== square) continue;
+        const [a, b, c, d] = [
+          vertex(x, z),
+          vertex(x + 1, z),
+          vertex(x, z + 1),
+          vertex(x + 1, z + 1),
+        ];
+        index.push(a, c, b, b, c, d);
+      }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** The share of a 50 x 50 grid of points of the board that sit in a triangle whose picture (u above or below 0.5) is not the one the input had at that point. */
+function smeared(input: BufferGeometry, out: BufferGeometry): number {
+  const islandAt = (g: BufferGeometry, x: number, z: number) => {
+    const [p, u, index] = [g.getAttribute('position'), g.getAttribute('uv'), g.getIndex()!];
+    for (let t = 0; t < index.count; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => index.getX(t + k));
+      const d =
+        (p.getX(b) - p.getX(a)) * (p.getZ(c) - p.getZ(a)) -
+        (p.getX(c) - p.getX(a)) * (p.getZ(b) - p.getZ(a));
+      const w1 =
+        ((x - p.getX(a)) * (p.getZ(c) - p.getZ(a)) - (p.getX(c) - p.getX(a)) * (z - p.getZ(a))) / d;
+      const w2 =
+        ((p.getX(b) - p.getX(a)) * (z - p.getZ(a)) - (x - p.getX(a)) * (p.getZ(b) - p.getZ(a))) / d;
+      if (w1 < 0 || w2 < 0 || w1 + w2 > 1) continue;
+      return (1 - w1 - w2) * u.getX(a) + w1 * u.getX(b) + w2 * u.getX(c) > 0.5;
+    }
+    return null;
+  };
+  let wrong = 0;
+  for (let i = 0; i < 50; i++)
+    for (let j = 0; j < 50; j++) {
+      const [x, z] = [(i + 0.5) / 50, (j + 0.5) / 50];
+      if (islandAt(input, x, z) !== islandAt(out, x, z)) wrong++;
+    }
+  return wrong / 2500;
+}
+
+test('simplifyGeometry with uvAware does not cut across the corner of a uv island: the border keeps its place and the neighbour keeps its picture', async () => {
+  for (const tuning of [LEGACY_TUNING, { ...LEGACY_TUNING, update: true }]) {
+    const input = lShapedIsland(8); // 128 triangles
+    const out = await simplifyGeometry(input, 4, true, tuning); // 6 is as few as the two islands allow
+
+    assert.ok(out.getIndex()!.count / 3 < 128, 'it simplified');
+    assert.ok(
+      smeared(input, out) < 0.01,
+      `${smeared(input, out)} of the board shows the wrong picture`,
+    );
+  }
+});
+
 const UPDATE = { ...LEGACY_TUNING, update: true };
 
 /** Volume of a closed, outward facing triangle mesh. */

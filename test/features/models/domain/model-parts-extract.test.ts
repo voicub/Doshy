@@ -155,7 +155,7 @@ describe('extractParts', () => {
     expect(out.size.y).toBeCloseTo(0.3);
     expect(out.triangles).toBe(1); // read from the (mock) packed file
     expect(new Set(exported?.materials)).toEqual(new Set(['carcass', 'door']));
-    expect(exported?.names).toEqual(['near', 'far']);
+    expect(exported?.names).toEqual(['near']); // a part this small has no far level that is lighter
     expect(seen.at(-1)).toBe(1);
   });
 

@@ -66,10 +66,13 @@ function shownIn(o: Object3D): boolean {
 const sphere = new Sphere();
 const scale = new Vector3();
 
-/** Shows the group of the level (the one group a file without levels has is its "near"); a speck hides both. */
+/**
+ * Shows the group of the level (the one group a file without levels has is its "near"); a speck hides both. Eco and Low keep only the far group (`instanceOf`
+ * takes the near one out of the copy): a copy with only a far group draws it whenever it is not a speck.
+ */
 function apply(c: LodCopy, level: LodLevel) {
   if (c.near) c.near.visible = level === 'near' || (level === 'far' && !c.far);
-  if (c.far) c.far.visible = level === 'far';
+  if (c.far) c.far.visible = level === 'far' || (level === 'near' && !c.near);
 }
 
 /**

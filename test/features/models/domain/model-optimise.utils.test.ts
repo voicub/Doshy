@@ -14,6 +14,7 @@ import {
   optimiseModelRoot,
 } from '@/features/models/domain/model-optimise.utils';
 import { glb } from './model-files.fixture';
+import { atlasSheet, atlasSphere, uvMismatch } from './model-atlas.fixture';
 import { cabinet, carcass, drawer, handle, screw, shelf } from './interior-cabinet.fixture';
 
 // the exporter needs a browser (canvas, FileReader); the pipeline around it is what is tested here
@@ -199,4 +200,37 @@ describe('optimiseModelRoot options', () => {
     });
     return out;
   }
+});
+
+describe('the far level of a baked picture model', () => {
+  beforeEach(() => vi.mocked(exportGlb).mockReset().mockResolvedValue(new ArrayBuffer(8)));
+
+  const packed = () => vi.mocked(exportGlb).mock.calls[0][0];
+  const level = (name: 'near' | 'far') => packed().getObjectByName(name);
+  const geometryOf = (o: Object3D | undefined) => (o?.children[0] as Mesh).geometry;
+
+  it('shows the picture where the near level shows it: the far level is not a position only guess of corners across the islands', async () => {
+    await optimiseModelRoot(atlasSheet(40), 'light', undefined, undefined, { quantise: false });
+
+    expect(countTriangles(level('far') as Object3D)).toBeLessThan(0.25 * 3200);
+    expect(uvMismatch(geometryOf(level('far')), geometryOf(level('near')))).toBeLessThan(0.02);
+  });
+
+  it('leaves the far level out when it would not be clearly lighter than the near level: every tier then draws near', async () => {
+    await optimiseModelRoot(atlasSphere(16), 'light', undefined, undefined, { quantise: false });
+
+    expect(level('near')).toBeDefined();
+    expect(level('far')).toBeUndefined();
+  });
+
+  it('keeps a far level that is much lighter than the near level', async () => {
+    await optimiseModelRoot(atlasSphere(64), 'light', undefined, undefined, { quantise: false });
+
+    const [near, far] = [
+      countTriangles(level('near') as Object3D),
+      countTriangles(level('far') as Object3D),
+    ];
+    expect(far).toBeLessThan(0.3 * near);
+    expect(far).toBeGreaterThan(0);
+  });
 });
