@@ -19,10 +19,10 @@ export function useGuestPin(token: string, onUnlocked: () => void) {
   const waiting = waitUntil > now;
 
   useEffect(() => {
-    if (!waitUntil) return undefined;
+    if (!waiting) return undefined; // the second counter stops with the wait
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [waitUntil]);
+  }, [waiting]);
 
   const submit = async (pin: string): Promise<'unlocked' | 'refused' | 'ignored'> => {
     if (busy || waiting) return 'ignored';

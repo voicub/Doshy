@@ -8,6 +8,7 @@ import {
 } from '@/features/vegetation/domain/vegetation.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
+import { swayEveryMs } from '@/features/vegetation/domain/sway-pace.utils';
 import { windBend } from '@/features/weather/domain/wind.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { useSky } from '@/features/sky/application/use-sky';
@@ -41,10 +42,12 @@ export default function FoliageDriver() {
 
   useFrame((state) => {
     FOLIAGE.uTime.value = state.clock.elapsedTime;
-    FOLIAGE.uWindBend.value = sway
+    const bend = sway
       ? Math.max(CALM_STIR, windBend(live.wind, live.gust)) * (reduced ? 0.7 : 1)
       : 0;
-    if (sway && garden) keepAlive(); // crowns move all the time: no idling while plants stand in a garden
+    FOLIAGE.uWindBend.value = bend;
+    const every = sway && garden ? swayEveryMs(bend) : null;
+    if (every !== null) keepAlive(true, every); // crowns move while the wind blows: no idling while plants stand in a breezy garden
     FOLIAGE.uWindDir.value.set(live.windX, live.windZ);
     FOLIAGE.uWindPhase.value = live.windPhase;
     FOLIAGE.uSnow.value = garden ? Math.max(look.snow, live.snowCover * 0.9) : 0;

@@ -28,18 +28,15 @@ import CloudShadows from '@/features/weather/presentation/cloud-shadows';
 import SkyDriver from '@/features/sky/presentation/sky-driver';
 import NightSky from '@/features/sky/presentation/night-sky';
 import SkyBackdrop from '@/features/sky/presentation/sky-backdrop';
-import SkyEnv from '@/features/sky/presentation/sky-env';
 import Weather from '@/features/weather/presentation/weather';
 import AmbientLife from '@/features/ambient/presentation/ambient-life';
 import { live } from '@/features/sky/domain/sky-live.runtime';
 import GardenGround from '@/features/garden/presentation/garden-ground';
-import { Studio } from '@/features/scene3d/presentation/studio-env';
 import QualityGovernor from '@/features/scene3d/presentation/quality-governor';
 import FrameDriver from '@/features/scene3d/presentation/frame-driver';
 import { GlGuard, GlNotice } from '@/features/scene3d/presentation/gl-status';
 import { useFramePaused } from '@/features/scene3d/application/use-frame-paused';
 import { useFrameWatchdog } from '@/features/scene3d/application/use-frame-watchdog';
-import HdriEnv from '@/features/polyhaven/presentation/hdri-env';
 import Rig from '@/features/scene3d/presentation/rig';
 import SnapshotBridge from '@/features/snapshots/presentation/snapshot-bridge';
 import StudioFloor from '@/features/scene3d/presentation/studio-floor';
@@ -64,6 +61,7 @@ import { useThemeColors } from '@/core/hooks/use-theme-colors';
 import { STUDIO_BACKDROP } from '@/features/garden/domain/studio-look.utils';
 import { useWalkActive, useWalking } from '@/features/walkthrough/application/walk.store';
 import { switchPlan } from '@/features/plans/application/active-plan.store';
+import { useSceneReady } from '@/features/models/application/scene-ready.store';
 import SceneWarm from './scene-warm';
 
 const WalkLayer = lazy(() => import('@/features/walkthrough/presentation/walk-layer')); // the first-person camera and the lift ride: downloaded the first time somebody walks
@@ -73,6 +71,14 @@ const loadPostFx = () => import('@/features/scene3d/presentation/post-fx');
 if (typeof window !== 'undefined' && knobsFor(useQuality.getState()).fx !== 'none')
   void loadPostFx();
 const PostFx = lazy(loadPostFx);
+
+// Image based lighting (drei Environment, HDR and EXR loaders): Eco has none and never downloads it; the other tiers start it at once, in parallel with the rest of the scene.
+const loadSceneEnv = () => import('./scene-env');
+if (typeof window !== 'undefined') {
+  const k = knobsFor(useQuality.getState());
+  if (k.ibl || k.studioEnv) void loadSceneEnv();
+}
+const SceneEnv = lazy(loadSceneEnv);
 
 const GARDEN_SHADOW_EXTENT = 32; // items on the lawn and drive cast and receive sun shadows this far (m) around the building centre
 const STUDIO_SHADOW_MARGIN = 14; // metres of sun shadow beyond the building's corners on the studio ground
@@ -262,10 +268,10 @@ function SceneContents({
         <DeclutterLayer />
       )}
       <Lighting cx={frame.cx} cz={frame.cz} extent={extent} garden={garden} onSun={setSun} />
-      {k.ibl ? (
-        <HdriEnv garden={garden} fallback={<SkyEnv garden={garden} />} />
-      ) : (
-        k.studioEnv && <Studio />
+      {(k.ibl || k.studioEnv) && (
+        <Suspense fallback={null}>
+          <SceneEnv garden={garden} ibl={k.ibl} />
+        </Suspense>
       )}
       <FoliageDriver />
       {garden ? (
@@ -322,7 +328,8 @@ const Scene3D = memo(function Scene3D() {
   const tier = useQuality((s) => s.tier);
   const { vp, kiosk } = useVp();
   const policy = useMemo(() => framePolicy(tier, vp, kiosk), [tier, vp, kiosk]);
-  const paused = useFramePaused();
+  const holding = useSceneReady((s) => s.phase === 'waiting'); // the loading splash covers the scene until the models are in: frames drawn behind it only compete with parsing and warming them
+  const paused = useFramePaused() || holding;
   const plan = useStore((s) => s.plan);
   const environment = useStore((s) => s.environment);
   const view = useStore((s) => s.view);

@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { test } from 'vitest';
 import {
   HEADER_BYTES,
+  MAX_CACHED_LEAVES,
   PmtilesError,
   findEntry,
   locateTile,
@@ -191,4 +192,30 @@ test('a corrupt or oversized compressed block is refused', async () => {
     'inflates past the cap',
   );
   assert.ok(bomb.length < 100_000, 'the bomb really is small on the wire');
+});
+
+test('the leaf directory cache of one archive never holds more than MAX_CACHED_LEAVES, and what it drops is read again', async () => {
+  const tiles = Array.from({ length: MAX_CACHED_LEAVES * 3 }, (_, i) => ({
+    z: 14,
+    x: 8000 + i,
+    y: 5450,
+    bytes: bytes(`tile ${i}`),
+  }));
+  const { range, calls } = memoryRange(pmtilesArchive(tiles, { leafSize: 1 }));
+  const h = parseHeader(await range(0, HEADER_BYTES));
+  const root = await readRootDirectory(range, h);
+  const cache = new Map();
+  for (const t of tiles) {
+    const got = await readTile(range, h, root, 14, t.x, t.y, { directoryCache: cache });
+    assert.equal(new TextDecoder().decode(got), new TextDecoder().decode(t.bytes));
+    assert.ok(cache.size <= MAX_CACHED_LEAVES, `after ${t.x}: ${cache.size}`);
+  }
+  assert.equal(cache.size, MAX_CACHED_LEAVES);
+  const before = calls.length;
+  await readTile(range, h, root, 14, tiles[0].x, tiles[0].y, { directoryCache: cache });
+  assert.equal(
+    calls.length - before,
+    2,
+    'the first tile left the cache: its leaf and its bytes are read again',
+  );
 });

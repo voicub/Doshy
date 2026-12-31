@@ -166,3 +166,11 @@ test('top view: a closed outline inside the footprint, a glasshouse and four whe
     assert.ok(v.cabin.length >= 4, s.id);
   }
 });
+
+test('the build cache is capped: a slider drag builds many specs, the oldest are built again', () => {
+  const base = specs[0];
+  const first = buildCar(base, 1);
+  assert.equal(buildCar(base, 1), first);
+  for (let i = 0; i < 64; i++) buildCar({ ...base, color: `#00${(i + 16).toString(16)}000` }, 1);
+  assert.notEqual(buildCar(base, 1), first);
+});

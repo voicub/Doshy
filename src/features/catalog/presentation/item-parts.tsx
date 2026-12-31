@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { Euler, Matrix4, Quaternion, Vector3, type BufferGeometry, type Material } from 'three';
 import type { Def, Part } from '@/features/catalog/domain/catalog.utils';
-import { placementOf } from '@/features/catalog/domain/part-bake.utils';
+import { isTurned, placementOf } from '@/features/catalog/domain/part-bake.utils';
 import type { Knobs } from '@/core/lib/quality.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import FoliagePart from '@/features/vegetation/presentation/foliage-part';
@@ -21,6 +21,15 @@ import BatchedParts from '@/features/scene3d/presentation/batched-parts';
 import { useBatch } from '@/features/scene3d/presentation/batch-scope';
 
 const NO_BAKE: BakePlan = { baked: [], covered: [] };
+
+/** A developer override: `localStorage['doshy.partBake'] = 'off'` keeps textured parts as their own meshes again (they are baked per material by default, src/features/catalog/domain/part-merge.utils.ts). Read once. */
+const BAKE_TEXTURED = (() => {
+  try {
+    return typeof localStorage === 'undefined' || localStorage.getItem('doshy.partBake') !== 'off';
+  } catch {
+    return true; // storage blocked
+  }
+})();
 
 type PartDraw = {
   geos: (BufferGeometry | null)[];
@@ -76,7 +85,7 @@ export function usePartDraw(
             def.parts.map((p, i) =>
               p.detail && p.detail > knobs.detail
                 ? null
-                : canBake(mats[i], !fx[i])
+                : canBake(mats[i], !fx[i], !BAKE_TEXTURED || isTurned(p))
                   ? mats[i]
                   : null,
             ),

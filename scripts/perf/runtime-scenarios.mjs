@@ -66,6 +66,57 @@ async function openRow(ctx, text) {
   await sleep(350);
 }
 
+/** Installed in the page by the `ablate` scenario: `names()` lists what can be taken away, `apply(name)` takes it away, `undo()` puts it back. */
+const ABLATE_PAGE = `(() => {
+  const s = window.__scene;
+  const kinds = new Map(s.store.getState().plan.items.map((i) => [i.id, i.kind]));
+  const itemGroups = [];
+  s.scene.traverse((o) => { if (typeof o.name === 'string' && o.name.startsWith('item:')) itemGroups.push(o); });
+  const meshesIn = (root) => { let n = 0; root.traverse((o) => { if (o.isMesh) n++; }); return n; };
+  const tops = s.scene.children.filter((c) => !c.isLight && meshesIn(c) > 8).map((c, i) => ({ c, label: 'top' + i + ':' + (c.name || c.type) + '(' + meshesIn(c) + ')' }));
+  const imported = (g) => (kinds.get(g.name.slice(5)) || '').startsWith('my_');
+  const car = (g) => (kinds.get(g.name.slice(5)) || '').startsWith('car_');
+  const hideSets = {
+    'items:imported': () => itemGroups.filter(imported),
+    'items:catalog': () => itemGroups.filter((g) => !imported(g) && !car(g)),
+    'items:all': () => itemGroups,
+    ...Object.fromEntries(tops.map((t) => [t.label, () => [t.c]])),
+  };
+  let undo = () => {};
+  const passes = () => (s.composer && s.composer.passes) || [];
+  window.__abl = {
+    names: () => [
+      ...Object.keys(hideSets),
+      'shadow:sun',
+      'shadow:points',
+      'shadow:all',
+      ...passes().map((p, i) => 'pass' + i + ':' + p.constructor.name),
+    ],
+    apply(name) {
+      if (hideSets[name]) {
+        const list = hideSets[name]();
+        list.forEach((o) => (o.visible = false));
+        undo = () => list.forEach((o) => (o.visible = true));
+      } else if (name.startsWith('shadow:')) {
+        const lights = [];
+        s.scene.traverse((o) => {
+          const sun = o.isDirectionalLight && o.castShadow;
+          const pt = o.isPointLight && o.castShadow;
+          if ((name !== 'shadow:points' && sun) || (name !== 'shadow:sun' && pt)) lights.push(o);
+        });
+        lights.forEach((l) => (l.castShadow = false));
+        undo = () => lights.forEach((l) => (l.castShadow = true));
+      } else if (name.startsWith('pass')) {
+        const p = passes()[Number(name.slice(4, name.indexOf(':')))];
+        p.enabled = false;
+        undo = () => (p.enabled = true);
+      }
+      s.get().invalidate();
+    },
+    undo() { undo(); undo = () => {}; s.get().invalidate(); },
+  };
+})()`;
+
 export const SCENARIOS = {
   /** Nothing touched: the cost of just leaving the Live view open, per graphics tier. */
   async idle(ctx) {
@@ -87,6 +138,33 @@ export const SCENARIOS = {
         );
       }
     }
+    return out;
+  },
+
+  /** Where the frame goes: the same scene with one part taken away at a time (the owner's items by kind, each top level group of the scene, the sun's and the lamps' shadows, each pass of the post stack), measured back to back. The difference to the first row is that part's draw calls, triangles and GPU time. */
+  async ablate(ctx) {
+    const tier = tierOf(ctx);
+    await ctx.load({ tier });
+    await ctx.meter.ev(ABLATE_PAGE);
+    const names = await ctx.meter.ev('window.__abl.names()');
+    const out = {};
+    const run = async (name) => {
+      await ctx.meter.ev(`window.__abl.apply(${JSON.stringify(name)})`);
+      await sleep(1500);
+      const m = await ctx.meter.measure(() => sleep(ctx.opts.seconds * 1000));
+      await ctx.meter.ev('window.__abl.undo()');
+      await sleep(500);
+      out[name] = {
+        calls: m.drawCallsPerFrame,
+        tris: m.trianglesPerFrame,
+        jsMs: m.frameCallbackMsPerFrame,
+        gpuMs: m.gpuMsPerFrame,
+        fps: m.fps,
+      };
+    };
+    await run('none');
+    for (const n of names) await run(n);
+    await run('none');
     return out;
   },
 

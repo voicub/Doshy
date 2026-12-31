@@ -19,9 +19,9 @@ import { THEME_BOOT_SCRIPT } from '@/core/lib/theme.utils';
 import EmbedClass from '@/features/wall-display/presentation/embed-class';
 import KioskTouch from '@/features/wall-display/presentation/kiosk-touch';
 import LiteClass from '@/core/components/ui/lite-class';
-import Screensaver from '@/features/wall-display/presentation/screensaver';
 import ViewportClass from './_shell/viewport-class';
-import WallDisplay from './_shell/wall-display';
+import WallDisplay from './_shell/wall-display-lazy';
+import Screensaver from './_shell/screensaver-lazy';
 import ThemeClass from './_shell/theme-class';
 
 // The display serif (titles, big numerals, the wordmark): one subset variable file, 400 to 600 (public/fonts/LICENSES.md). Geist stays the UI and data face.

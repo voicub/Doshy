@@ -20,6 +20,17 @@ const isRefracting = (m: Material): m is Glassy =>
 /** True when the material is a pane this module turned into plain glass (and can turn back). */
 const converted = (m: Material): m is Glassy => typeof m.userData[REAL] === 'number';
 
+/** True when a mesh under `root` has refracting glass, or glass this module turned plain: a model whose refraction a screen size decides (src/features/scene3d/domain/model-lod.runtime.ts). */
+export function hasGlass(root: Object3D): boolean {
+  let found = false;
+  root.traverse((o) => {
+    if (found || !(o instanceof Mesh)) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material])
+      if (isRefracting(m) || converted(m)) found = true;
+  });
+  return found;
+}
+
 /**
  * Makes every transmissive material under `root` plain see-through glass (`keep` false) or gives it its transmission back (`keep` true). Idempotent, reversible
  * (the original strength is kept on the material), shared by all copies of a template (they share their materials). Returns how many materials changed.

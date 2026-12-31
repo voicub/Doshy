@@ -33,6 +33,7 @@ function load(ids: string[]): Promise<Record<string, Change[]>> {
       }
       return out;
     });
+  for (const [k, e] of cache) if (Date.now() - e.at >= FRESH_MS) cache.delete(k); // an answer older than a minute is never used again: the cache holds the live ones only
   cache.set(key, { at: Date.now(), pending });
   pending.catch(() => cache.delete(key));
   return pending;

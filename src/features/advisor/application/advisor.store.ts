@@ -157,3 +157,11 @@ onHomeChange(() => {
   useAdvisor.setState({ loaded: false, result: null, updatedAt: null, busy: false, error: null });
   void useAdvisor.getState().loadSettings();
 });
+
+/** The Live view goes away: a refresh in flight is cancelled (the sun trace included) and its advice is released. The settings stay: they are a few fields. */
+export function destroyAdvisor(): void {
+  epoch++;
+  running?.abort();
+  running = null;
+  useAdvisor.setState({ result: null, updatedAt: null, busy: false, error: null });
+}

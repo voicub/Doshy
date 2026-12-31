@@ -6,7 +6,7 @@ import { LICENSE_SHORT } from '@/features/cars/domain/car-models.utils';
 import { guessPaint, listMaterials } from '@/features/cars/domain/car-paint-map.utils';
 import type { CarSpec } from '@/features/cars/domain/cars.utils';
 import CarCredits from './car-credits';
-import CarModelFinder from './car-model-finder';
+import { CarModelFinder } from './car-model-finder-lazy';
 import { useRealTemplate } from './car-model-mesh';
 import { Group } from '@/features/plan-editor/presentation/inspector-shared';
 import './car-model.css';

@@ -68,10 +68,13 @@ export function useMatPreview(id: string | null, active: boolean): MatPreview | 
       });
     return () => {
       live = false;
-      if (url) URL.revokeObjectURL(url);
+      if (url) {
+        URL.revokeObjectURL(url);
+        setPreview(null); // a later activation must not meet this revoked address while the next read is under way
+      }
     };
   }, [id, active]);
-  return preview && preview.id === id ? preview : null;
+  return active && preview && preview.id === id ? preview : null; // inactive: its address was revoked by the cleanup
 }
 
 /** One texture reference (`SkinMaterial.tex`) as a name and a picture. A missing stored picture is reported, never thrown. */

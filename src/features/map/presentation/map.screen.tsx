@@ -36,9 +36,8 @@ const HOME_ZOOM = 15;
 /** The Map: Home Assistant's zones as circles of their true size and the people at their latest positions, on streets or satellite pictures, with the editing panel beside it. */
 export default function MapScreen() {
   const layer = useMapUi((s) => s.layer);
-  const { cancelAddZone, cancelZone, init, placeZone, probeLayer, select, setLayer } = useMapUi(
-    (s) => s.actions,
-  );
+  const { cancelAddZone, cancelZone, destroy, init, placeZone, probeLayer, select, setLayer } =
+    useMapUi((s) => s.actions);
   const adding = useMapUi((s) => s.adding);
   const flyTo = useMapUi((s) => s.flyTo);
   const zones = useMapUi((s) => s.zones);
@@ -62,11 +61,15 @@ export default function MapScreen() {
   }, []);
   useEffect(() => {
     void init();
-    return onHomeChange(() => {
+    const offHome = onHomeChange(() => {
       select(null);
       void init();
     });
-  }, [init, select]);
+    return () => {
+      offHome();
+      destroy();
+    };
+  }, [destroy, init, select]);
   useEffect(() => {
     let live = true;
     setInfo(null);

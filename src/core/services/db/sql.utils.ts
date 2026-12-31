@@ -1,13 +1,18 @@
 import type { DatabaseSync, SQLInputValue, StatementSync } from 'node:sqlite';
 
-// One prepared statement per distinct SQL text and connection: the statements here are tiny and hot, so they are compiled once.
+// One prepared statement per distinct SQL text and connection: the statements here are tiny and hot, so they are compiled once. The texts are fixed in the code
+// (ids go in as parameters), so the cap is never reached; it only keeps a future query built from data from growing the map for ever (the oldest statement goes first).
+const MAX_STATEMENTS = 256;
 const cache = new WeakMap<DatabaseSync, Map<string, StatementSync>>();
 
 function stmt(db: DatabaseSync, sql: string): StatementSync {
   let m = cache.get(db);
   if (!m) cache.set(db, (m = new Map()));
   let s = m.get(sql);
-  if (!s) m.set(sql, (s = db.prepare(sql)));
+  if (!s) {
+    if (m.size >= MAX_STATEMENTS) m.delete(m.keys().next().value as string);
+    m.set(sql, (s = db.prepare(sql)));
+  }
   return s;
 }
 

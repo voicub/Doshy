@@ -11,6 +11,9 @@ import type {
 import { GuestError } from '@/features/guests/domain/guest.errors';
 import type { IGuestHttpService } from '@/features/guests/domain/guest-http.service.interface';
 import { clientAddress } from '@/features/guests/domain/guest-limits.utils';
+import { repeatGate } from '@/core/services/logger/repeat-gate.utils';
+
+const unexpected = repeatGate();
 
 const HEADERS = {
   'cache-control': 'no-store',
@@ -47,7 +50,8 @@ export class GuestHttpService implements IGuestHttpService {
           e.retryAfter ? { 'retry-after': String(e.retryAfter) } : {},
         );
       if (e instanceof HttpError) return this.json({ error: e.message, code: e.code }, e.status);
-      console.error('doshy guest: unexpected error'); // no detail on purpose: it could hold the address
+      const note = unexpected('guest'); // a public route: a stranger repeating a request that fails must not write a line per request
+      if (note !== null) console.error(`doshy guest: unexpected error${note}`); // no detail on purpose: it could hold the address
       return this.json(
         { error: 'Something went wrong. Try again in a moment.', code: 'server_error' },
         500,

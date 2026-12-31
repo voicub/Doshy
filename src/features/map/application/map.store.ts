@@ -86,7 +86,15 @@ type MapUi = {
 
 const NEW = 'new';
 /** What the screen holds while it is open: gone when it closes. */
-const SCREEN_RESET = { ready: false, sel: null, adding: false, work: null, notice: null } as const;
+const SCREEN_RESET = {
+  busy: false,
+  loading: false,
+  ready: false,
+  sel: null,
+  adding: false,
+  work: null,
+  notice: null,
+} as const;
 
 /** Does the editor hold changes that are not saved? A new zone always does. */
 export function isDirty(work: ZoneWork | null, zones: readonly ZoneRow[]): boolean {
@@ -103,6 +111,7 @@ const createStore = (repository: () => IMapRepository) =>
   create<MapUi>()((set, get) => {
     const known = () => new Set(get().trackers.map((t) => t.entityId));
     const layerInfo = new Map<TileLayer, Promise<LayerInfo>>();
+    let generation = 0; // close and destroy move it on: a read that answers after them writes nothing
 
     /** The states and both lists are read again after a write, in the background. */
     const refreshAfterWrite = () => {
@@ -118,15 +127,18 @@ const createStore = (repository: () => IMapRepository) =>
       send: () => Promise<void>,
       rollback: () => void,
     ): Promise<boolean> {
+      const mine = generation;
       set({ busy: true, notice: null });
       apply();
       try {
         await send();
+        if (mine !== generation) return true; // the screen closed meanwhile: it has no notice to show and the next open reads again
         set({ busy: false, notice: { text: `${what} ${verb}.`, bad: false } });
         refreshAfterWrite();
         return true;
       } catch (e) {
         rollback();
+        if (mine !== generation) return false;
         set({
           busy: false,
           notice: {
@@ -139,9 +151,11 @@ const createStore = (repository: () => IMapRepository) =>
     }
 
     async function saveNewZone(work: ZoneWork): Promise<void> {
+      const mine = generation;
       set({ busy: true, notice: null });
       try {
         const row = await repository().createZone(work.fields);
+        if (mine !== generation) return;
         set({
           busy: false,
           work: null,
@@ -151,6 +165,7 @@ const createStore = (repository: () => IMapRepository) =>
         });
         refreshAfterWrite();
       } catch (e) {
+        if (mine !== generation) return;
         set({
           busy: false,
           notice: { text: `The zone was not added: ${clientMessage(e)}`, bad: true },
@@ -159,9 +174,11 @@ const createStore = (repository: () => IMapRepository) =>
     }
 
     const load = async (quiet = false): Promise<void> => {
+      const mine = generation;
       if (!quiet) set({ loading: true, loadError: null });
       try {
         const [z, p] = await Promise.all([repository().readZones(), repository().readPersons()]);
+        if (mine !== generation) return;
         set({
           zones: z.zones,
           persons: p.persons,
@@ -172,6 +189,7 @@ const createStore = (repository: () => IMapRepository) =>
           loadError: null,
         });
       } catch (e) {
+        if (mine !== generation) return;
         if (!quiet)
           set({
             loading: false,
@@ -198,10 +216,16 @@ const createStore = (repository: () => IMapRepository) =>
       notice: null,
       flyTo: null,
       show: () => set({ open: !onGuestPage() }), // a guest link is read-only and never talks to Home Assistant
-      close: () => set({ open: false, ...SCREEN_RESET }),
+      close: () => {
+        generation++;
+        set({ open: false, ...SCREEN_RESET });
+      },
       actions: {
         init: () => load(),
-        destroy: () => set(SCREEN_RESET),
+        destroy: () => {
+          generation++;
+          set(SCREEN_RESET);
+        },
         load,
         setLayer: (layer) => set({ layer }),
         notify: (text, bad = false) => set({ notice: { text, bad } }),
@@ -301,9 +325,11 @@ const createStore = (repository: () => IMapRepository) =>
         },
         addPerson: async (name, deviceTrackers) => {
           if (get().busy) return false;
+          const mine = generation;
           set({ busy: true, notice: null });
           try {
             const row = await repository().createPerson({ name, deviceTrackers }, known());
+            if (mine !== generation) return true;
             set({
               busy: false,
               persons: [...get().persons, row],
@@ -313,6 +339,7 @@ const createStore = (repository: () => IMapRepository) =>
             refreshAfterWrite();
             return true;
           } catch (e) {
+            if (mine !== generation) return false;
             set({
               busy: false,
               notice: { text: `The person was not added: ${clientMessage(e)}`, bad: true },

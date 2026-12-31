@@ -8,6 +8,7 @@ import { glasshouse, mirrorsAndWipers, openBody, roofFittings, sideTrim } from '
 import { archLiner, spokeCount, wheel } from './car-wheels.utils';
 import type { CarSpec } from './cars.utils';
 import type { PlateEnd } from './plate.utils';
+import { lruCache } from '@/core/utils/lru-cache.utils';
 
 // A car as merged procedural geometry: one mesh per material (paint, glass, chrome, black plastic and rubber, lamps, tail lamps).
 // The body is a loft of cross-sections along the length (src/features/cars/domain/car-frame.utils.ts), with the wheel arches cut into it; glass, lights and trim
@@ -80,7 +81,8 @@ function loft(f: Frame, q: 0 | 1, paint: Mesh): { surf: Surf; body: Box } {
   return { surf: new Surf(zs, rows, N, Hn), body: { min, max } };
 }
 
-const cache = new Map<string, CarGeo>();
+// The car designer makes a new spec on every slider step: the newest 64 builds stay (a home has a handful of cars, each in two levels of detail), a mounted car keeps its own data.
+const cache = lruCache<string, CarGeo>(64);
 
 export type Holders = Record<PlateEnd, boolean>;
 const ALL_HOLDERS: Holders = { front: true, rear: true };
@@ -148,7 +150,7 @@ type TopView = {
   cabin: [number, number][];
   wheels: [number, number, number, number][];
 };
-const topCache = new Map<string, TopView>();
+const topCache = lruCache<string, TopView>(256);
 
 /** The car seen from above (x, z in metres, front = +z): body outline, glasshouse and the four wheels. For the plan and the catalog thumbnails. */
 export function carTopView(spec: CarSpec): TopView {

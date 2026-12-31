@@ -6,6 +6,7 @@ import { clearTimeout, setInterval, setTimeout } from 'node:timers';
 import { backupBeforeImport, backupBeforeMigrate, dailyBackup } from './backup.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { MIGRATIONS, migrate, userVersion } from './migrations.registry';
+import { serverProblem } from '@/core/services/logger/server-problem.utils';
 
 const SQLITE_CORRUPT = 11;
 const SQLITE_NOTADB = 26;
@@ -128,7 +129,7 @@ function startBackups(slot: Slot) {
       runDailyTasks(slot.db); // after the backup above, which still holds what they purge
       doneDay = day;
     } catch (e) {
-      console.error('housey: daily backup failed', e);
+      serverProblem('housey: daily backup failed', e);
     } finally {
       running = false;
     }
@@ -183,7 +184,7 @@ export function openScope(scope: DbScope): DatabaseSync {
     return scope.test !== null ? getTestDb(scope.test) : getDb();
   } catch (e) {
     if (e instanceof HttpError) throw e;
-    console.error('housey db: cannot open the database', e);
+    serverProblem('housey db: cannot open the database', e);
     throw new HttpError(503, 'unavailable', 'The database is not available right now.');
   }
 }

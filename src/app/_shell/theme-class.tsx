@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import './shared-modules.registry';
 import { applyTheme } from '@/core/lib/theme-apply.utils';
 import { loadTheme, useTheme } from '@/core/lib/theme.store';
 import { THEME_STORAGE_KEY } from '@/core/lib/theme.utils';

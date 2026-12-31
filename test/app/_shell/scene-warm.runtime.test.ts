@@ -3,6 +3,7 @@ import {
   CANVAS_WAIT_MS,
   resetWarmer,
   setWarmer,
+  warmScene,
   warmTemplate,
 } from '@/app/_shell/scene-warm.runtime';
 import { makeTemplate } from '@test/features/models/domain/template.fixture';
@@ -66,5 +67,18 @@ describe('warming models on the canvas', () => {
 
     expect(warm).not.toHaveBeenCalled();
     expect(done).toHaveBeenCalled();
+  });
+
+  it('compiles the whole scene through the canvas, and does nothing without one', async () => {
+    await expect(warmScene()).resolves.toBeUndefined();
+    const scene = vi.fn(async () => undefined);
+    setWarmer(async () => undefined, scene);
+
+    await warmScene();
+
+    expect(scene).toHaveBeenCalledTimes(1);
+    setWarmer(null);
+    await warmScene();
+    expect(scene).toHaveBeenCalledTimes(1);
   });
 });

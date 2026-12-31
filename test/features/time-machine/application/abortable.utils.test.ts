@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { abortable } from '@/features/time-machine/application/abortable.utils';
 
 describe('abortable', () => {
@@ -29,5 +29,12 @@ describe('abortable', () => {
     await expect(abortable(new Promise<number>(() => undefined), ctl.signal)).rejects.toMatchObject(
       { name: 'AbortError' },
     );
+  });
+
+  it('leaves no listener on a signal that outlives the answered request', async () => {
+    const ctl = new AbortController();
+    const remove = vi.spyOn(ctl.signal, 'removeEventListener');
+    await abortable(Promise.resolve(1), ctl.signal);
+    expect(remove).toHaveBeenCalledWith('abort', expect.any(Function));
   });
 });

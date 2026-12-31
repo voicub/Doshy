@@ -29,6 +29,8 @@ export type DirEntry = { tileId: number; offset: number; length: number; runLeng
 export const HEADER_BYTES = 127;
 /** A directory (decompressed) is at most this big: a real leaf is ~100 KB, a hostile answer must not be inflated into memory. */
 const MAX_DIR_BYTES = 8 * 1024 * 1024;
+/** Leaf directories one archive keeps decoded (a map of the world has thousands; a person looks at one neighbourhood at a time). */
+export const MAX_CACHED_LEAVES = 32;
 const MAX_ENTRIES = 600_000;
 const MAX_LEAF_DEPTH = 3;
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
@@ -203,10 +205,14 @@ export async function locateTile(
     if (e.length <= 0 || e.offset + e.length > h.leafLength)
       throw new PmtilesError('leaf directory outside the archive');
     const at = h.leafOffset + e.offset;
-    let leaf = opts.directoryCache?.get(at);
+    const cache = opts.directoryCache;
+    let leaf = cache?.get(at);
     if (!leaf) {
       leaf = parseDirectory(inflate(await range(at, e.length), h.internal, MAX_DIR_BYTES));
-      opts.directoryCache?.set(at, leaf);
+      if (cache) {
+        if (cache.size >= MAX_CACHED_LEAVES) cache.delete(cache.keys().next().value as number); // oldest first
+        cache.set(at, leaf);
+      }
     }
     entries = leaf;
   }

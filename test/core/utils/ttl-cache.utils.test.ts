@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'vitest';
+import { test, vi } from 'vitest';
 import { ttlCache } from '@/core/utils/ttl-cache.utils';
 
 const clock = (start = 1000) => {
@@ -68,4 +68,43 @@ test('clear forgets stored answers and does not store a fetch that was already r
   release('old');
   assert.equal(await running, 'old');
   assert.equal(await c.get('a', async () => 'new'), 'new');
+});
+
+test('an answer nobody asks for again is dropped by a sweep, and an idle cache holds no timer', async () => {
+  vi.useFakeTimers();
+  try {
+    const c = ttlCache<string>(5000, 4);
+    assert.equal(vi.getTimerCount(), 0);
+    await c.get('a', async () => 'big');
+    assert.equal(vi.getTimerCount(), 1, 'one sweep timer, however many keys');
+    await c.get('b', async () => 'big');
+    assert.equal(vi.getTimerCount(), 1);
+    vi.advanceTimersByTime(4999);
+    assert.equal(vi.getTimerCount(), 1, 'nothing expired yet: the sweep is still waiting');
+    vi.advanceTimersByTime(5001);
+    assert.equal(
+      vi.getTimerCount(),
+      0,
+      'both answers expired and were dropped: nothing left to sweep',
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('the sweep keeps a fetch that is still running', async () => {
+  vi.useFakeTimers();
+  try {
+    const c = ttlCache<string>(1000, 4);
+    let release!: (v: string) => void;
+    const running = c.get('a', () => new Promise<string>((r) => (release = r)));
+    vi.advanceTimersByTime(5000);
+    assert.equal(vi.getTimerCount(), 1, 'still armed: an unsettled entry is not swept');
+    release('late');
+    assert.equal(await running, 'late');
+    vi.advanceTimersByTime(5000);
+    assert.equal(vi.getTimerCount(), 0);
+  } finally {
+    vi.useRealTimers();
+  }
 });

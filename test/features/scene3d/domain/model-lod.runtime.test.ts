@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Frustum, Group, Matrix4, OrthographicCamera, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  Frustum,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshPhysicalMaterial,
+  OrthographicCamera,
+  Vector3,
+} from 'three';
 import {
   lodReport,
   lodVersion,
@@ -145,5 +154,65 @@ describe('model level of detail', () => {
     c.off();
     expect(lodVersion()).toBe(v + 2);
     expect(lodReport()).toHaveLength(0);
+  });
+
+  describe('glass that refracts', () => {
+    const glassCopy = (id: string, pane: MeshPhysicalMaterial, x = 0) => {
+      const root = new Group();
+      root.position.set(x, 0, 0);
+      const near = new Group();
+      near.add(new Mesh(new BoxGeometry(), pane));
+      root.add(near);
+      root.updateMatrixWorld(true);
+      const off = registerLod({
+        modelId: id,
+        root,
+        near,
+        far: null,
+        center: new Vector3(0, 0.5, 0),
+        radius: 0.5,
+      });
+      offs.push(off);
+      return root;
+    };
+
+    it('is plain see-through glass until the model is big on the screen, and back when it shrinks', () => {
+      const pane = new MeshPhysicalMaterial({ transmission: 1 });
+      glassCopy('washer', pane);
+      expect(updateLod(viewOf(100), TIER_LOD.high)).toBe(true); // 100 px: plain
+      expect(pane.transmission).toBe(0);
+      expect(pane.transparent).toBe(true);
+      updateLod(viewOf(250), TIER_LOD.high); // over the size, inside the margin: still plain
+      expect(pane.transmission).toBe(0);
+      updateLod(viewOf(300), TIER_LOD.high); // 300 px across: refracts
+      expect(pane.transmission).toBe(1);
+      expect(pane.transparent).toBe(false);
+      updateLod(viewOf(150), TIER_LOD.high);
+      expect(pane.transmission).toBe(0);
+    });
+
+    it('is decided by the biggest copy, which shares its material with the others', () => {
+      const pane = new MeshPhysicalMaterial({ transmission: 1 });
+      glassCopy('washer', pane, 0);
+      glassCopy('washer', pane, 50); // outside the view: does not count
+      updateLod(viewOf(100), TIER_LOD.ultra);
+      expect(pane.transmission).toBe(0);
+      updateLod(viewOf(250), TIER_LOD.ultra);
+      expect(pane.transmission).toBe(1);
+    });
+
+    it('stays plain on the tiers without refraction, however close', () => {
+      const pane = new MeshPhysicalMaterial({ transmission: 1 });
+      glassCopy('washer', pane);
+      updateLod(viewOf(900), TIER_LOD.medium);
+      expect(pane.transmission).toBe(0);
+    });
+
+    it('leaves a model without glass alone', () => {
+      const plain = new MeshPhysicalMaterial({ transmission: 0 });
+      glassCopy('shelf', plain);
+      expect(updateLod(viewOf(200), TIER_LOD.high)).toBe(false);
+      expect(plain.transparent).toBe(false);
+    });
   });
 });

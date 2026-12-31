@@ -29,6 +29,12 @@ class FakeRegistration {
   addEventListener(type: string, fn: Listener) {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
   }
+  removeEventListener(type: string, fn: Listener) {
+    this.listeners.set(
+      type,
+      (this.listeners.get(type) ?? []).filter((l) => l !== fn),
+    );
+  }
   emit(type: string) {
     for (const fn of this.listeners.get(type) ?? []) fn();
   }

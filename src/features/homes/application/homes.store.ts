@@ -50,6 +50,7 @@ const createStore = (client: IHomesClient) =>
   create<HomesState>((set, get) => {
     let loading: Promise<void> | null = null;
     let unwatch: (() => void) | undefined;
+    let generation = 0; // destroy bumps it: a list that was on its way writes nothing
 
     const actions: HomesActions = {
       init: () => {
@@ -61,19 +62,23 @@ const createStore = (client: IHomesClient) =>
       destroy: () => {
         unwatch?.();
         unwatch = undefined;
+        generation++;
         loading = null;
         set(IDLE);
       },
 
       load: () => {
+        const mine = generation;
         loading ??= client
           .list()
-          .then((a) => set({ ...a, loaded: true, error: null }))
-          .catch((e: unknown) =>
-            set({ error: e instanceof HomesError ? e.message : 'The homes could not be read.' }),
+          .then((a) => mine === generation && set({ ...a, loaded: true, error: null }))
+          .catch(
+            (e: unknown) =>
+              mine === generation &&
+              set({ error: e instanceof HomesError ? e.message : 'The homes could not be read.' }),
           )
-          .finally(() => {
-            loading = null;
+          .then(() => {
+            if (mine === generation) loading = null;
           });
         return loading;
       },
@@ -90,6 +95,7 @@ const createStore = (client: IHomesClient) =>
   });
 
 export const useHomes = createStore(getInjection<IHomesClient>(HOMES_TYPES.HomesClient));
+// Allowed global (docs/lifecycle-memory.md): one store subscription and a short list of homes, started once for the session.
 useHomes.getState().actions.init(); // the names are wanted as soon as a plan shows an extra home, with no screen asking for them
 
 /** Read the list now. */

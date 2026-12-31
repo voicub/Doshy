@@ -1,6 +1,6 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { keepAlive } from '@/core/lib/frame-pacer.utils';
+import { SLOW_MOTION_MS, keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferGeometry, Float32BufferAttribute, type MeshStandardMaterial } from 'three';
@@ -156,7 +156,7 @@ function GroundShape({
     const [x, y] = [t * 0.012, Math.sin(t * 0.35) * 0.03];
     tex?.offset.set(x, y);
     for (const m of maps ? [maps.map, maps.roughnessMap, maps.normalMap] : []) m?.offset.set(x, y); // the textures of a surface kind are shared: every pond drifts together
-    keepAlive(false);
+    keepAlive(false, SLOW_MOTION_MS);
   });
 
   const bias = -Math.min(rank + 1, MAX_BIAS);

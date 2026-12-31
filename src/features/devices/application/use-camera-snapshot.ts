@@ -27,6 +27,7 @@ export function useCameraSnapshot(
       ctl = mine;
       try {
         const still = await repository.still(entity, etag, mine.signal);
+        if (mine.signal.aborted) return; // closed or replaced while the answer was on its way: no object URL for nobody
         if (still.kind === 'image') {
           const next = URL.createObjectURL(still.blob);
           etag = still.etag;

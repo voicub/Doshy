@@ -3,6 +3,8 @@
 // while it is open nobody calls Home Assistant (the stale answer, or the last error, is served at once). A failure is logged once per incident (ha-log-throttle.utils.ts).
 // After a failure, while a copy within `staleMaxMs` exists, no caller waits for Home Assistant any more: the copy is served at once and the next call (the probe) runs in the background.
 // Never held: an HttpError (a home that is not set up, a token to enter again): that is not Home Assistant being busy, it goes to the caller as it is.
+// A key nobody asked about for `staleMaxMs` is forgotten with its answer (a sweep that costs no timer while the cache is empty): past that age the copy is never served anyway.
+import { sweepTimer } from '@/core/utils/sweep-timer.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { circuitBreaker, type Breaker, type BreakerOptions } from './ha-breaker.utils';
 import { haProblem, haRecovered } from './ha-log-throttle.utils';
@@ -33,6 +35,7 @@ type Entry<T> = {
   breaker: Breaker;
   value?: T;
   at: number;
+  used: number; // the last time anybody asked for this key
   expired?: boolean;
   lastError?: unknown;
   running?: Promise<Guarded<T>>;
@@ -42,16 +45,28 @@ export function guardedCache<T>(opts: GuardedCacheOptions): GuardedCache<T> {
   const { name, ttlMs, staleMaxMs, maxEntries, now = Date.now } = opts;
   const { report = haProblem, recovered = haRecovered } = opts;
   const entries = new Map<string, Entry<T>>();
+  const arm = sweepTimer(() => {
+    for (const [k, e] of entries) if (!e.running && now() - e.used >= staleMaxMs) entries.delete(k);
+    return entries.size > 0;
+  }, staleMaxMs);
 
   const entryOf = (key: string): Entry<T> => {
     const hit = entries.get(key);
-    if (hit) return hit;
+    if (hit) {
+      hit.used = now();
+      return hit;
+    }
     if (entries.size >= maxEntries) {
       for (const [k, e] of entries) if (!e.running && now() - e.at >= staleMaxMs) entries.delete(k);
       if (entries.size >= maxEntries) entries.delete(entries.keys().next().value as string); // oldest first
     }
-    const made: Entry<T> = { breaker: circuitBreaker({ ...opts.breaker, now }), at: 0 };
+    const made: Entry<T> = {
+      breaker: circuitBreaker({ ...opts.breaker, now }),
+      at: 0,
+      used: now(),
+    };
     entries.set(key, made);
+    arm();
     return made;
   };
 

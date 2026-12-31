@@ -129,14 +129,24 @@ describe('useTwin', () => {
     expect(plans.useStore.getState().plan.twin).toBeUndefined();
   });
 
-  it('drops the registry of the previous home and loads the new home', async () => {
-    const { client, useTwin } = await load();
+  it('drops the registry of the previous home and loads the new home while a watch runs', async () => {
+    const { client, useTwin, startTwinWatch } = await load();
+    const stop = startTwinWatch(true);
     await useTwin.getState().load();
     client.set({ ...flat.registry, areas: [{ id: 'attic', name: 'Attic', floorId: null }] });
     scope.switchTo('other');
     await vi.waitFor(() =>
       expect(useTwin.getState().registry?.areas.map((a) => a.id)).toEqual(['attic']),
     );
+    stop();
+  });
+
+  it('drops the registry of the previous home and reads nothing while no screen watches the twin', async () => {
+    const { client, useTwin } = await load();
+    await useTwin.getState().load();
+    scope.switchTo('other');
+    expect(useTwin.getState()).toMatchObject({ registry: null, status: 'idle', report: null });
+    expect(client.callsTo('fetch')).toHaveLength(1);
   });
 });
 

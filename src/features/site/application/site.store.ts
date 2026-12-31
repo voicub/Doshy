@@ -26,7 +26,12 @@ import {
 } from '@/features/site/domain/site-state.utils';
 import { siteOf, type SiteData, type SiteTree } from '@/features/site/domain/site.model';
 import { SITE_TYPES } from '@/features/site/domain/site.types';
-import { cancelExternal, externalOutcomes, startExternal } from './site-external.store';
+import {
+  cancelExternal,
+  externalOutcomes,
+  resetExternal,
+  startExternal,
+} from './site-external.store';
 
 type SiteStatus = 'off' | 'loading' | 'ready' | 'error';
 
@@ -76,6 +81,7 @@ let timer: Timer | undefined;
 let published: unknown[] = [];
 let finding = false;
 let unsubscribes: (() => void)[] = [];
+let generation = 0; // init takes a number, destroy moves it on: a tree search that answers after destroy writes nothing
 
 export const useSiteState = create<SiteState>()(() => ({
   status: 'off',
@@ -95,6 +101,7 @@ function patch(p: Partial<Omit<SiteState, 'refresh' | 'actions'>>) {
 
 function init() {
   if (unsubscribes.length) return;
+  generation++;
   let lastSite = useStore.getState().plan.site;
   let lastStates = useStore.getState().states;
   const offPlan = useStore.subscribe((s) => {
@@ -114,11 +121,28 @@ function init() {
   void run();
 }
 
+/** Closing the surroundings' owner (the shell going away) drops the OpenStreetMap data and the satellite canvas: the next init loads them again from the server's cache. */
 function destroy() {
+  generation++;
   unsubscribes.forEach((off) => off());
   unsubscribes = [];
   cancelAll();
+  resetExternal();
   wantedKey = undefined;
+  raw = photo = undefined;
+  have.dataKey = have.dataFailedKey = have.photoKey = have.photoFailedKey = undefined;
+  published = [];
+  finding = false;
+  if (useSiteState.getState().status !== 'off')
+    useSiteState.setState({
+      status: 'off',
+      data: undefined,
+      photo: undefined,
+      center: undefined,
+      terrainInfo: undefined,
+      buildingInfo: undefined,
+      error: undefined,
+    });
 }
 
 function cancelAll() {
@@ -239,15 +263,16 @@ async function findTrees() {
   const site = siteOf(useStore.getState().plan.site);
   const p = photo;
   if (!p || p.trees || finding || !site.layers.satellite || !site.layers.trees) return;
+  const mine = generation;
   finding = true;
   try {
     p.trees = await photoClient.detectTrees(p.photo);
   } catch {
     p.trees = [];
   } finally {
-    finding = false;
+    if (mine === generation) finding = false;
   }
-  publish();
+  if (mine === generation) publish();
 }
 
 /** Look at the plan and Home Assistant and start whatever is missing. Resolves when the fetches it started are done. */
@@ -306,7 +331,9 @@ async function run(force = false): Promise<void> {
       timer = setTimeout(
         () =>
           wantedKey === key &&
-          void fetchData(key, lat, lon, target.radius, false).then(() => run()),
+          void fetchData(key, lat, lon, target.radius, false).then(() => {
+            if (wantedKey === key) void run(); // not after destroy (it clears wantedKey)
+          }),
         DEBOUNCE_MS,
       );
   }

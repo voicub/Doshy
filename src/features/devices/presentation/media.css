@@ -428,6 +428,7 @@
   background: var(--accent);
   opacity: 0.8;
   pointer-events: none;
+  transition: width 2s linear; /* MiniPlayer renders every 2 s with the width the track will have by the next tick */
 }
 
 /* equaliser glyph: still unless something plays */

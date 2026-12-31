@@ -22,6 +22,8 @@ async function removeWorker(): Promise<void> {
 export class OfflineWorkerService implements IOfflineWorker {
   private started = false;
   private updateTimer: NodeJS.Timeout | undefined;
+  private unwatch: (() => void) | undefined;
+  private generation = 0; // `stop` bumps it: a registration that finishes after a stop opens nothing
 
   supported(): boolean {
     // Not inside Home Assistant's ingress: the worker's rules name root paths (`/`, `/_next/static/`), which are different there, and Home Assistant's own page owns the origin's worker.
@@ -31,19 +33,23 @@ export class OfflineWorkerService implements IOfflineWorker {
   async start(onWaiting: (worker: ServiceWorker) => void): Promise<void> {
     if (this.started || !this.supported()) return;
     this.started = true;
+    const mine = this.generation;
     try {
       if (process.env.NODE_ENV !== 'production') return await removeWorker();
       const version = process.env.NEXT_PUBLIC_DOSHY_VERSION ?? 'dev';
       const reg = await navigator.serviceWorker.register(workerUrl(version), { scope: '/' });
-      this.watch(reg, onWaiting);
+      if (mine === this.generation) this.watch(reg, onWaiting, mine);
     } catch {
       /* no worker (private window, blocked storage): the app works as it always did */
     }
   }
 
   stop(): void {
+    this.generation++;
     clearInterval(this.updateTimer);
     this.updateTimer = undefined;
+    this.unwatch?.();
+    this.unwatch = undefined;
     this.started = false;
   }
 
@@ -64,18 +70,24 @@ export class OfflineWorkerService implements IOfflineWorker {
     waiting.postMessage({ type: 'SKIP_WAITING' });
   }
 
-  private watch(reg: ServiceWorkerRegistration, onWaiting: (worker: ServiceWorker) => void): void {
+  private watch(
+    reg: ServiceWorkerRegistration,
+    onWaiting: (worker: ServiceWorker) => void,
+    mine: number,
+  ): void {
     // Offer an update only when a worker already controls this page: on the very first install there is nothing to replace.
     const offer = () => {
       if (reg.waiting && navigator.serviceWorker.controller) onWaiting(reg.waiting);
     };
     offer();
-    reg.addEventListener('updatefound', () => {
+    const found = () => {
       const next = reg.installing;
       next?.addEventListener('statechange', () => {
-        if (next.state === 'installed') offer();
+        if (next.state === 'installed' && mine === this.generation) offer(); // a worker that finishes after `stop` offers nothing
       });
-    });
+    };
+    reg.addEventListener('updatefound', found);
+    this.unwatch = () => reg.removeEventListener('updatefound', found);
     this.updateTimer = setInterval(() => void reg.update().catch(() => undefined), UPDATE_CHECK_MS);
   }
 }

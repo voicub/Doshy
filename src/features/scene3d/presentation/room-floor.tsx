@@ -4,7 +4,7 @@ import { ListBulletsIcon } from '@phosphor-icons/react';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { keepAlive } from '@/core/lib/frame-pacer.utils';
+import { SLOW_MOTION_MS, keepAlive } from '@/core/lib/frame-pacer.utils';
 import type { MeshPhysicalMaterial } from 'three';
 import { isOn } from '@/features/devices/domain/light.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
@@ -140,7 +140,7 @@ export default function RoomFloor({ room }: { room: Room }) {
     const [x, y] = [t * 0.012, Math.sin(t * 0.35) * 0.03];
     tex?.offset.set(room.x / def.tileM + x, room.y / def.tileM + y);
     for (const m of maps ? [maps.map, maps.roughnessMap, maps.normalMap] : []) m?.offset.set(x, y); // the textures of a surface kind are shared: every pool drifts together
-    keepAlive(false);
+    keepAlive(false, SLOW_MOTION_MS);
   });
 
   // Tap the chip: if anything is lit turn it all off, otherwise turn it all on.

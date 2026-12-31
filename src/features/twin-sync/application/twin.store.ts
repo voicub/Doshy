@@ -104,13 +104,22 @@ export const useTwin = create<TwinState>((set, get) => ({
   },
 }));
 
-// Another home on screen: its registries are not this home's.
-onHomeChange(() => {
-  epoch++;
+let watching = 0; // watches running: a home change reloads the registries only for a screen that shows the twin
+
+const reset = () => {
+  epoch++; // an answer still on its way is dropped
   inflight = null;
   useTwin.setState({ registry: null, status: 'idle', error: null, report: null, computedAt: 0 });
-  void useTwin.getState().load();
+};
+
+// Another home on screen: its registries are not this home's.
+onHomeChange(() => {
+  reset();
+  if (watching) void useTwin.getState().load();
 });
+
+/** The Live view goes away: the registries (every entity Home Assistant knows) and the report are released; the next watch reads them again. */
+export const destroyTwin = reset;
 
 const PLAN_DEBOUNCE_MS = 400;
 const STATES_THROTTLE_MS = 15_000;
@@ -120,6 +129,7 @@ const STATES_THROTTLE_MS = 15_000;
  * asks, with no timer running in between. Returns what stops it.
  */
 export function startTwinWatch(eco: boolean): () => void {
+  watching++;
   void useTwin.getState().load();
   let planTimer: number | undefined;
   let lastStates = 0;
@@ -140,6 +150,7 @@ export function startTwinWatch(eco: boolean): () => void {
     prev = s;
   });
   return () => {
+    watching--;
     unsub();
     clearTimeout(planTimer);
     clearTimeout(statesTimer);

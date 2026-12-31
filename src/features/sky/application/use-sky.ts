@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
 import { readInputs, type SkyInputs } from '@/features/sky/domain/live-sky.utils';
@@ -8,6 +8,9 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { dateOfDay } from '@/features/vegetation/domain/season-year.utils';
 import { useSeasonPreview } from '@/features/vegetation/application/season-preview.store';
 import { usePressure } from '@/features/appliances/application/use-pressure';
+import { useNow } from '@/core/hooks/use-now';
+
+const SKY_TICK_MS = 30_000;
 
 // Many components call useSky for the same states object: read it once, not once per component.
 let last: { states: Record<string, HAState>; choice: string; inputs: SkyInputs } | null = null;
@@ -38,11 +41,8 @@ export function useSky(): SkyState {
       windFrom: s.windFrom,
     })),
   );
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(t);
-  }, []);
+  const nowMs = useNow(SKY_TICK_MS);
+  const now = useMemo(() => new Date(nowMs), [nowMs]);
   const previewDay = useSeasonPreview((s) => s.day);
   const preview = previewDay !== null;
   // a previewed day keeps today's clock: the sun, the holiday window and the season all follow that date, the weather stays today's

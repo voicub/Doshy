@@ -4,8 +4,6 @@ import type { IModelTemplates } from '@/features/models/domain/model-templates.s
 import type { Template, ThumbSize } from '@/features/models/domain/model-template.model';
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
-import { settleGlass } from '@/features/models/domain/model-glass.utils';
-import { settleMetal } from '@/features/models/domain/model-metal.utils';
 
 const FREE_AFTER_MS = 1500; // a model nobody shows is freed this long after its last piece leaves the scene
 const DEFAULT_THUMB: ThumbSize = { w: 192, h: 144 };
@@ -18,6 +16,12 @@ type Entry = {
 
 // three.js is loaded on first use (a dynamic import), so pages that only resolve the container (the phone dashboards) never download it.
 const parser = () => import('@/features/models/domain/model-load.utils');
+// the glass and metal rules import three too: loaded with the parser, never at the top of this file (which the phone dashboards and the guest shell reach through the container)
+const settlers = () =>
+  Promise.all([
+    import('@/features/models/domain/model-glass.utils'),
+    import('@/features/models/domain/model-metal.utils'),
+  ]);
 
 /**
  * One parsed template per stored model, shared by every placed copy: copies are clones that reuse its geometry and materials.
@@ -37,7 +41,10 @@ export class ModelTemplatesService implements IModelTemplates {
         .get(id)
         .then(async (m) => {
           if (!m) return null;
-          const load = await parser();
+          const [load, [{ settleGlass }, { settleMetal }]] = await Promise.all([
+            parser(),
+            settlers(),
+          ]);
           const tpl = await load.parseModel(m.buf, m.ext);
           const { useQuality, knobsOf } = await import('@/core/lib/quality.store'); // read late: the store needs a browser
           const { tier } = useQuality.getState();

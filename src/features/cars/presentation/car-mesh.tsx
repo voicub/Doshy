@@ -13,7 +13,7 @@ import {
 } from '@/features/cars/domain/plate-fit.utils';
 import { usePlateFits } from '@/features/cars/application/plate-fit.store';
 import type { PlateEnd, PlateStyle } from '@/features/cars/domain/plate.utils';
-import { geometryOf, makeMaterials } from './car-materials.utils';
+import { geometryOf, makeMaterials, retainGeometries } from './car-materials.utils';
 import CarPlate from './car-plate';
 import CarModelMesh, { type RealState } from './car-model-mesh';
 import { useCarModels } from '@/features/cars/application/car-model.store';
@@ -50,6 +50,7 @@ function ProceduralCar({ spec, color, finish, level, ghost, plate, fits, editing
   const rear = holderStays(fits.rear);
   const geo = useMemo(() => buildCar(spec, low ? 1 : 0, { front, rear }), [spec, low, front, rear]);
   const geos = useMemo(() => LAYERS.map((l) => geometryOf(geo.layers[l])), [geo]); // parallel to LAYERS
+  useEffect(() => retainGeometries(geos), [geos]);
   const paint = color ?? spec.color;
   const mats = useMemo(() => makeMaterials(paint, finish, ghost), [paint, finish, ghost]);
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);

@@ -34,7 +34,11 @@ const nameOf = (id: string, calendars: HaCalendar[]) =>
 function useCalendarOpen() {
   useEffect(() => {
     void useCalendar.getState().loadUpcoming();
-    return startPolling(() => useCalendar.getState().refresh(), REFRESH_MS);
+    const stop = startPolling(() => useCalendar.getState().refresh(), REFRESH_MS);
+    return () => {
+      stop();
+      useCalendar.getState().release(); // the month's events go with the panel
+    };
   }, []);
 }
 

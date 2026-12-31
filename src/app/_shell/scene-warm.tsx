@@ -41,6 +41,11 @@ async function warm(gl: WebGLRenderer, camera: Camera, scene: Scene, tpl: Templa
   }
 }
 
+/** The scene as it stands (every placed piece, with its model in place): one compile for all of it, so the first frame the splash lets through does not stop to build shaders. */
+async function warmWholeScene(gl: WebGLRenderer, camera: Camera, scene: Scene): Promise<void> {
+  await Promise.race([gl.compileAsync(scene, camera), sleep(COMPILE_GIVE_UP_MS)]);
+}
+
 /** Counts the frames drawn once the splash may go: the real models on screen for a couple of them, then it leaves. Mounted only while it counts, so a running scene has no extra per frame work. */
 function FrameCount() {
   const invalidate = useThree((s) => s.invalidate);
@@ -56,7 +61,10 @@ export default function SceneWarm() {
   const scene = useThree((s) => s.scene);
   const far = useQuality((s) => TIER_MODEL_BUDGET[s.tier].far);
   useEffect(() => {
-    setWarmer((tpl) => warm(gl, camera, scene, tpl, far));
+    setWarmer(
+      (tpl) => warm(gl, camera, scene, tpl, far),
+      () => warmWholeScene(gl, camera, scene),
+    );
     return () => setWarmer(null);
   }, [gl, camera, scene, far]);
   const counting = useSceneReady((s) => s.phase === 'ready' && s.frames < SHOWN_FRAMES);

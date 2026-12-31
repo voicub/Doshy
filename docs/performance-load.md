@@ -253,3 +253,75 @@ Measured on production builds (clean `next build`, same machine, `scripts/arch/c
 ## After PBR finishes, volumetric light and the exploded view
 
 Measured on a production build of `361285f`: first load JS 2,350,663 bytes (gzip 751,171; +1,563 over the previous budget, which is the finish library, the volumetric knob and the exploded store), all static JS 10,780,670 bytes (gzip 3,589,039; +84 KB, +3 chunks) and the largest chunk 791,300 bytes (down from 1,019,285, since the chunks were re-split). The growth is lazy code: sun shafts and lamp volumes load on demand, the exploded view and its bar are lazy, and the Surface sliders sit in the inspector chunk. Budgets were raised to the measured numbers plus about 0.5 percent: first load 2,352,000 (gzip 752,000), static JS 10,800,000 (gzip 3,600,000), chunks 253; the largest-chunk and CSS budgets are unchanged.
+
+## 0.12.1 audit: time to a drawn home, phones, ingress
+
+Method: production builds in `/tmp` git worktrees (HEAD as BEFORE, HEAD plus this work as AFTER; AFTER rebuilt from a clean `.next`), `next start`, a COPY of the owner's database (190 items, 32 imported models, 57 MB of blobs), no Home Assistant, private headless Chrome with `--use-angle=metal` at 1366x768, `scripts/perf/load-bench.mjs --gl metal --tier <t>`: a cold visit (empty profile) and a warm reload (HTTP cache, service worker, IndexedDB). BEFORE and AFTER servers alternate run by run, medians of 3, the spread is in brackets. The machine was shared (load 5 to 35), so wall times vary a lot; counts and bytes are exact. New numbers: **splash off** = the loading splash gone with a canvas on screen, **gate open** = every model warmed (the `performance.mark('gate:*')` marks of `scene-ready.store.ts`).
+
+### Where the time went (BEFORE, Balanced, owner plan)
+
+| Measure | Cold | Warm |
+|---|---|---|
+| JS on the wire / decoded | 1.84 MB / 5.5 MB | 0 (cache) / 5.5 MB |
+| requests (API / model files) | 254 (50 / 33) | 222 (18 / 1) |
+| model bytes on the wire (gzip by Next) | 11.5 MB | 0 |
+| first model file asked / last done | 1.7 s / 2.1 s (fresh IndexedDB, busy main thread) | 0 |
+| gate open | 8.6 s [6.1 / 12.0] | 6.5 s, **by the 5 s cap, about half the models warmed** |
+| splash off | 9.0 s | 7.0 s |
+
+Findings: (1) the network is not the cost, parse, shader compile and texture upload are. A warm reload compiled 153 new shader programs for its first 17 models (41 for the first alone, about 9 per model), `getProgramInfoLog` alone was 1.2 s of the main thread in a CPU profile; (2) the scene kept drawing frames behind the splash (each model arrival re-renders the stand-ins, up to 10 frames of 30 ms JS), starving the warm-up queue; at Balanced and up the cached gate hit `CACHED_MAX_MS` with half the models still cold, so they popped in after the splash.
+
+### Changes and results
+
+| Change | Result | Decision |
+|---|---|---|
+| Canvas paused (`frameloop never`) while the gate is `waiting` (`scene-3d.tsx`) | Balanced warm: gate open 6.5 s to 2.9 s, splash 7.0 s to 4.6 s; cold 9.0 s to 6.4 s | adopted |
+| Gate finale: one `compileAsync` of the whole scene once the last model is warmed (`SCENE_KEY`, `scene-warm.tsx`) | on top of the above: Balanced warm 4.6 s to 3.1 s, cold 6.4 s to 5.5 s | adopted |
+| `/m/<id>` and guest pages: root layout loads the wall display and screensaver lazily; `model-templates.service.ts` loads the glass and metal rules (they import three) with the parser | `/m/2` JS wire 955 KB to 760 KB (-20 %), decoded 3.0 MB to 2.4 MB, scripts 35 to 28, requests 69 to 55; first load JS of `/` per Next 2,351,054 to 2,065,920 with the shared registry (1,664,264 before it, see Bundle) | adopted |
+| Plan tool bars in one lazy chunk, Energy, Inbox, Media panels and shortcuts overlay lazy, `scene-env.tsx` (drei Environment, HDR and EXR loaders) lazy so Eco never loads it | Eco cold: scripts 50 to 48, JS wire 1.63 MB to 1.56 MB (-4.6 %), requests 245 to 235, CSS wire -13 KB | adopted |
+| `Cache-Control: no-transform` on model files (no gzip by Next) | server time for 33 models in 4 parallel requests 1152 ms to 147 ms (localhost), but wire bytes +41 % (11.5 MB to 16.2 MB) and the browser's time to the last model unchanged within noise (3.3 s vs 2.9 s) | **dropped**: wins only above about 27 Mbit/s, loses on slow links, ingress already forces identity |
+| SQLite `mmap_size` for blob reads | 52 MB of models read in 34 to 48 ms instead of 61 to 111 ms | dropped: 0.5 ms per MB is not the cost, and mmap adds a SIGBUS risk |
+
+Per tier, medians of 3, splash off (gate open), seconds; one Detailed dev cold run (12.2 s) was disturbed by my own server start and is inside the spread:
+
+| Tier | Cold BEFORE | Cold AFTER | Warm BEFORE | Warm AFTER |
+|---|---|---|---|---|
+| Eco | 2.9 (2.6) | 2.7 (2.3) | 2.3 (2.0) | 2.1 (1.6) |
+| Light | 4.8 (4.5) | 4.2 (3.1) | 4.2 (3.9) | 2.9 (2.1) |
+| Balanced | 9.0 (8.6) | 5.5 (3.7) | 7.0 (6.5) | 3.1 (2.0) |
+| Detailed | 10.4 (9.9) | 4.8 (3.3) | 6.3 (5.7, timeout 3 of 3) | 4.9 (3.2) |
+| Ultra | 11.1 (10.6) | 4.3 (2.9) | 6.2 (5.7, timeout 3 of 3) | 4.3 (2.8) |
+
+Total blocking time during the load fell 15 to 55 percent, main thread script time 30 to 50 percent. Screenshots of Eco, Light, Detailed and Ultra before and after were looked at and pixel diffed (`scripts/perf/pixel-diff.mjs`): the differences are the falling snow and confetti, twinkling fairy lights and AO noise, the same size as two BEFORE runs against each other (Detailed 4.9 % vs 4.1 %). After the splash the first frame still costs about 650 ms (the shadow and post stack programs that `compileAsync` does not cover).
+
+### Slow link, offline, ingress
+
+- Fast 3G / Slow 4G preset (4x CPU, 1.6 Mbit, 150 ms, `--throttle`, Eco, 800x480): canvas ready 12.3 s to 11.7 s, splash off 24.4 s to 24.0 s (within the spread). The wire is the limit: 1.55 MB of JS takes 8 s, the critical chain is HTML scripts (0 to 3.9 s), then plan and settings (4.5 s), then the dashboard's 24 lazy scripts (4.8 to 10.8 s), then `/api/db/resources?kind=piece&inline=1` (235 KB raw, asked at 10.9 s because the store is created when the scene code runs), then the model files (14.7 s), then the 12 s gate cap. Starting the piece list in parallel with the scripts would remove about 3 s of that chain; not done (it needs a boot-time fetch that `request()` consumes).
+- Offline: `load-bench --offline` on AFTER: cold, warm (102 of 234 requests answered by the worker), offline reload boots in 312 ms, the 17 failures are `/api/*`.
+- Ingress: the real front server and simulator (`scripts/ingress-server.mjs`, `scripts/ingress-simulator.mjs` on a `next start`) serve the page and boot it: 60 requests, 48 API calls, no failures. The front server forces `accept-encoding: identity` towards Doshy, so through ingress the 3.4 MB of JS travels uncompressed on the add-on leg; whether Home Assistant compresses on its own edge was not verifiable here. One pre-existing leak: `/landing/poster-dark.webp` is a CSS `url()` without the ingress prefix (404 in the simulator, 6 times per load). Request count is what matters on that path (each request crosses Home Assistant's auth and the Supervisor).
+- SQLite and the server: `PRAGMA quick_check(1)` at open takes 0.27 s on 60 MB (startup only), the plan is 32 KB (8 KB gzip), `/api/db/settings` 7.7 KB, blob reads cost about 1 ms per MB on the event loop. Nothing to fix.
+
+### Bundle (clean `next build`, `check-bundle.mjs`)
+
+| | BEFORE | Lazy loading only | AFTER (with the shared registry) |
+|---|---|---|---|
+| first load JS of `/` (raw / gzip) | 2,351,054 / 751,998 | 1,664,264 / 524,930 | 2,065,920 / 641,985 |
+| all static JS (raw / gzip) | 10,790,714 / 3,598,435 | 13,089,999 / 4,394,691 | 10,923,249 / 3,733,618 |
+| largest chunk | 791,343 | 791,300 | 778,098 |
+| chunks | 251 | 309 | 270 |
+| repeated source bytes (`bundle-report`) | 3.2 MB | 5.5 MB | not re-measured |
+
+**Why the static total grew by 2.3 MB with the first lazy changes.** Turbopack gives a lazy chunk group only the modules its parent group does not already hold, and a module needed by several sibling lazy groups is copied into each. The root layout used to import the wall display, which imports the sky chart, advisor, plan store and the Sheet and HUD panel shells, so those sat in the first scripts and every lazy panel found them there. Taking the wall display out of the layout (the real gain for phones and guests) took them out of the common parent: `sheet.tsx`, `hud-panel.tsx`, `error-state.tsx`, `view-inset` and the most used Phosphor icons were then repeated in 36 to 48 chunks each (Phosphor alone 0.9 to 1.5 MB). `experimental.turbopackChunking` (`requestCost 60000`, `priorityRoutes`) was tried on the same tree and changed nothing (13.14 to 13.09 MB).
+
+**The fix**: `src/app/_shell/shared-modules.registry.ts` (imported by `theme-class.tsx`, a client component of the root layout) names the 157 small, pure modules and 109 icons that were repeated in 4 or more chunks, so they travel once with the first scripts again. The list was made from `bundle-report.mjs --dups` and filtered by import graph: a module that reaches three.js, the plan store, the catalog or the container, or more than 12 files, stays out (a first unfiltered list pulled 1 MB of those into the first load). Result: static JS 13.09 to 10.92 MB (-17 %), chunks 309 to 270, first load 1.66 to 2.07 MB (still 12 % under BEFORE). The cost is a little more at first visit, because some hoisted modules are needed by panels the first visit does not open: Eco cold JS on the wire 1.56 MB (lazy only) to 1.61 MB (BEFORE 1.63 MB), 48 to 54 scripts, `/m/2` 760 KB to 834 KB (BEFORE 955 KB), 28 to 30 scripts. Chunks stay 10 above the 260 aimed at and static JS 20 KB above 10.9 MB: the rest is the inherent repetition of Turbopack's sibling groups (rack, device, model code and Phosphor icons used by one or two panels each).
+
+**Budgets** (`scripts/arch/bundle-budget.json`, measured plus 0.5 %, all seven): first load 2,352,000 to 2,076,300 (gzip 752,000 to 645,300), static JS 10,800,000 to 10,978,000 (gzip 3,600,000 to 3,752,400), largest chunk 1,021,000 to 782,000, CSS 700,000 to 699,900 (HEAD measured 701,624, over its budget; the build of this tree is 696,375), chunks 253 to 272. The static JS and chunk budgets are a little above BEFORE on purpose: the lazy groups this work added (tool bars, panels, scene environment) cost 20 to 40 chunks of repeated code for a first load that is 12 percent smaller and a phone page that loads 13 percent fewer bytes. `test/app/_shell/static-imports.test.ts` keeps the root layout, the phone dashboard and the guest shell free of three.js (and the layout free of the plan store); when the budget check grows again, regenerate the list with `node scripts/perf/bundle-report.mjs --dir <worktree> --dups 40 --json-dups out.json` on a `DOSHY_SOURCEMAPS=1` build.
+
+### Not done, and why
+
+- Catalog by category (655 KB raw, 28 % of the first scripts): `CATALOG[kind]` is read synchronously everywhere and the plan store imports it, so `/m` still loads it; needs the design in "Not done (plan)" above and the lead's approval.
+- Early fetch of the settings, plan and piece list from the HTML (about 3 s on Slow 4G, 0.1 to 0.3 s on a LAN).
+- The splash gate can open before the custom pieces have reached a new device (`useCustom` is hydrated from an empty localStorage, the server copy arrives later): on the Slow 4G runs the gate began 0 to 0.1 s before the piece list in 4 of 6 runs. Fix idea: expose the sync engine's per document `synced` flag and wait for it. Pre-existing, not touched.
+- Parsed template cache in IndexedDB, KTX2, brotli, font preload changes, `/landing` leak under ingress.
+- Not verified: a real Raspberry Pi, a phone, real 3G/4G, a real Home Assistant ingress (compression at its edge), HTTP/2, the wall display with the lazy chunk on a device that was offline at start (the screensaver chunk is fetched at start when it is enabled), Light and Eco gate behaviour with a plan that has no models.
+

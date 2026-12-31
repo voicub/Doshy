@@ -1,6 +1,9 @@
 // A small in-memory cache of async results for the Home Assistant routes: answers are reused for `ttlMs`, and callers that ask while the same
 // answer is still being fetched share that one fetch (so several browsers polling together cost Home Assistant one request, not one each).
-// A failed fetch is never kept. At most `maxEntries` keys are held, so a client cycling through parameters cannot grow it.
+// A failed fetch is never kept. At most `maxEntries` keys are held, so a client cycling through parameters cannot grow it, and an answer older than `ttlMs` is dropped by a
+// sweep (no timer while the cache is empty), so a quiet server does not sit on the last big answers.
+import { sweepTimer } from '@/core/utils/sweep-timer.utils';
+
 export type TtlCache<T> = {
   /** The cached answer for `key`, or the result of `load()` (stored for next time). `fresh` skips a stored answer but still joins a fetch already running. */
   get(key: string, load: () => Promise<T>, opts?: { fresh?: boolean }): Promise<T>;
@@ -16,6 +19,10 @@ export function ttlCache<T>(
   now: () => number = Date.now,
 ): TtlCache<T> {
   const entries = new Map<string, Entry<T>>();
+  const arm = sweepTimer(() => {
+    for (const [k, e] of entries) if (e.settled && now() - e.at >= ttlMs) entries.delete(k);
+    return entries.size > 0;
+  }, ttlMs);
   return {
     get(key, load, opts) {
       const hit = entries.get(key);
@@ -38,6 +45,7 @@ export function ttlCache<T>(
       const entry: Entry<T> = { at: now(), settled: false, value };
       entries.delete(key); // re-inserting moves a refreshed key to the back of the eviction order
       entries.set(key, entry);
+      arm();
       return value;
     },
     clear: () => entries.clear(),

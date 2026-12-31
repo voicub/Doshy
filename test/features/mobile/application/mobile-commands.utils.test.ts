@@ -6,14 +6,15 @@ import { mobileCommandProvider } from '@/features/mobile/application/mobile-comm
 import { useMobile } from '@/features/mobile/application/mobile-dashboards.store';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
 
-const mocks = vi.hoisted(() => ({ init: vi.fn() }));
+const mocks = vi.hoisted(() => ({ init: vi.fn(), release: vi.fn() }));
 vi.mock('@/features/mobile/application/mobile-dashboards.store', async () => {
   const { create } = await import('zustand');
   return {
-    useMobile: create<{ list: MobileSummary[] | null; actions: { init: () => void } }>(() => ({
-      list: null,
-      actions: { init: mocks.init },
-    })),
+    useMobile: create<{ list: MobileSummary[] | null }>(() => ({ list: null })),
+    retainMobileDashboards: () => {
+      mocks.init();
+      return mocks.release;
+    },
   };
 });
 
@@ -22,6 +23,7 @@ const summary = (id: number, name: string, cards: number) => ({ id, name, cards 
 describe('mobileCommandProvider', () => {
   beforeEach(() => {
     mocks.init.mockClear();
+    mocks.release.mockClear();
     useMobile.setState({ list: null });
   });
 
@@ -64,6 +66,7 @@ describe('mobileCommandProvider', () => {
     useMobile.setState({ list: [] });
 
     expect(mocks.init).toHaveBeenCalledTimes(1);
+    expect(mocks.release).toHaveBeenCalledTimes(1);
     expect(notify).toHaveBeenCalledTimes(1);
   });
 

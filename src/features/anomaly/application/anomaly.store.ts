@@ -189,3 +189,18 @@ export function startAnomalyWatch(): () => void {
     window.clearInterval(tick);
   };
 }
+
+/** The Live view goes away: a scan in flight is cancelled and the findings (and the weeks of learned history behind them) are released. The owner's choices (prefs) stay. */
+export function destroyAnomaly(): void {
+  running?.abort();
+  running = null; // the scan's continuation compares this and writes nothing
+  failed = null;
+  useAnomaly.setState({
+    raw: [],
+    status: 'idle',
+    scannedAt: null,
+    scannedFor: '',
+    wire: null,
+    error: null,
+  });
+}

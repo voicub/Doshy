@@ -5,13 +5,18 @@ import { inject, injectable } from 'inversify';
 import type { DbScope, IDatabaseService } from '@/core/services/db/database.service.interface';
 import { DB_TYPES } from '@/core/services/db/db.types';
 import { haFor, resolveHaIn } from '@/core/services/home-assistant/ha-server.utils';
+import { MAX_HOMES } from '@/core/services/home-assistant/ha-connections.utils';
 import { DEVICES_TYPES } from '@/features/devices/domain/devices.types';
 import type { IHaStatesGateway } from '@/features/devices/domain/ha-states.gateway.interface';
+import { expiringMap } from '@/core/utils/expiring-map.utils';
 import type { IGuestStatesGateway } from '@/features/guests/domain/guest-states.gateway.interface';
+
+const PARSED_KEEP_MS = 5 * 60_000;
 
 @injectable()
 export class GuestStatesGateway implements IGuestStatesGateway {
-  private readonly parsed = new Map<string, { etag: string; list: readonly unknown[] }>();
+  // The parsed list of a home is the size of its entity list (megabytes): kept while guests keep asking, forgotten 5 minutes after the last one.
+  private readonly parsed = expiringMap<{ etag: string; list: readonly unknown[] }>(MAX_HOMES + 1, PARSED_KEEP_MS);
 
   constructor(
     @inject(DB_TYPES.DatabaseService) private readonly database: IDatabaseService,
@@ -25,10 +30,11 @@ export class GuestStatesGateway implements IGuestStatesGateway {
       if (!res.ok) throw new Error(`Home Assistant HTTP ${res.status}`);
       return res.json();
     });
-    if (this.parsed.get(home.id)?.etag !== etag) {
+    let kept = this.parsed.get(home.id);
+    if (kept?.etag !== etag) {
       const list: unknown = JSON.parse(body);
-      this.parsed.set(home.id, { etag, list: Array.isArray(list) ? list : [] });
+      this.parsed.set(home.id, (kept = { etag, list: Array.isArray(list) ? list : [] }));
     }
-    return this.parsed.get(home.id)?.list ?? [];
+    return kept.list;
   }
 }

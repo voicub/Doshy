@@ -1,6 +1,6 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { keepAlive } from '@/core/lib/frame-pacer.utils';
+import { SLOW_MOTION_MS, keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, type Group, type MeshBasicMaterial } from 'three';
@@ -56,8 +56,8 @@ export default function CloudShadows({ cx, cz }: { cx: number; cz: number }) {
     fade.current = live.daylight * (BASE + CLOUDY * live.cloud) * SEASON_GAIN[season.current];
     mats.current.forEach((m) => m && (m.opacity = fade.current));
     g.visible = fade.current > 0.002;
-    if (reduced) return;
-    keepAlive();
+    if (reduced || !g.visible) return; // no sun, no cloud shadows: nothing moves, nothing asks for frames
+    keepAlive(false, SLOW_MOTION_MS); // a creeping blob casts no shadow of its own
     const speed = 1 + WIND_BOOST * live.wind;
     g.children.forEach((m, i) => {
       m.position.x += live.windX * BLOBS[i][3] * speed * dt;

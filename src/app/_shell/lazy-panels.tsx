@@ -129,3 +129,26 @@ export const RackPanel = lazyPanel(
 export const RackDeleteDialog = lazyOverlay(
   () => import('@/features/racks/presentation/rack-delete-dialog'),
 );
+
+// The plan tool bars (one chunk for all of them) and the panels that only exist while open: nothing of them downloads until the first time they show (they were static imports of the dashboard).
+export const PlanToolBars = lazyOverlay(() => import('./plan-tool-bars'));
+export const EnergyPanel = lazyPanel(
+  () => import('@/features/energy/presentation/energy-panel'),
+  'Energy',
+  'right',
+);
+export const InboxPanel = lazyPanel(
+  () => import('@/features/alerts/presentation/inbox-panel'),
+  'Inbox',
+  'right',
+);
+export const MediaPanel = lazyPanel(
+  () => import('@/features/devices/presentation/media-panel'),
+  'Media',
+  'right',
+);
+export const ShortcutsOverlay = lazyOverlay(() => import('@/core/components/ui/shortcuts-overlay'));
+/** The exploded view's control: it only draws while the house is lifted apart, so nothing of it downloads before that. */
+export const ExplodedBar = lazyOverlay(
+  () => import('@/features/scene3d/presentation/exploded-bar'),
+);

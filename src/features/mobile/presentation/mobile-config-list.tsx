@@ -171,7 +171,6 @@ export default function MobileConfigList({
   const [undo, setUndo] = useState<{ id: number; name: string } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => {
-    void useMobile.getState().actions.init();
     return () => clearTimeout(timer.current);
   }, []);
 

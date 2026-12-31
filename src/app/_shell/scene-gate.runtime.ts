@@ -25,7 +25,7 @@ import {
   skinPlan,
   type SkinPlan,
 } from '@/features/scene3d/application/skin-textures.runtime';
-import { warmTemplate } from './scene-warm.runtime';
+import { warmScene, warmTemplate } from './scene-warm.runtime';
 
 /** A skin picture the plan lays over a model: loaded (decoded and shrunk to the tier's size) by the shared skin registry, held until the splash has left. */
 function skinJob(tex: string, plan: SkinPlan): GateJob {
@@ -75,6 +75,7 @@ export function startPlanGate(embed: boolean): void {
       ...keys.skins.map((tex) => skinJob(tex, skins)),
     ],
     maxWaitMs(embed, false),
+    warmScene,
   );
   if (!keys.models.length) return;
   const store = getInjection<IModelStore>(MODELS_TYPES.ModelStore);

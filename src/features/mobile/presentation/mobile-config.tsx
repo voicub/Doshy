@@ -1,11 +1,12 @@
 'use client';
 import { XIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import MobileConfigEditor from './mobile-config-editor';
 import MobileConfigList from './mobile-config-list';
 import MobileNewForm from './mobile-new.form';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import useRestoreFocus from '@/core/hooks/use-restore-focus';
+import { retainMobileDashboards } from '@/features/mobile/application/mobile-dashboards.store';
 import type { MobileConfigIntent } from '@/features/mobile/application/mobile-config-ui.store';
 import MonoLabel from '@/core/components/ui/mono-label';
 import '@/core/components/ui/plan-cards.css';
@@ -34,6 +35,7 @@ export default function MobileConfig({
 }) {
   const [view, setView] = useState<View>(() => startView(intent));
   useRestoreFocus();
+  useEffect(() => retainMobileDashboards(), []); // the store lives while the configurator is open: the list, the draft and the save timer go with it
   // the editor reached from the viewer has no list to go back to until the user asks for it: Back always shows the list
   if (view.v === 'edit')
     return (

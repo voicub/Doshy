@@ -40,8 +40,10 @@ html[data-lite] :is(.compass .cn, .compass .cs.up, .dial.heating .d-fill) {
 }
 
 /* Endless decorative pulses keep the browser producing a new picture 60 times a second for ever, even when nothing else moves (a still wall display should idle).
-   Loading spinners and blinking "waiting" dots are information, not decoration: they stay. */
-html[data-lite]
+   Loading spinners and blinking "waiting" dots are information, not decoration: they stay.
+   Every tier loses them once nobody has touched the page for five minutes (`data-unattended`, lite-class.tsx): on Light and up two 5 px presence dots under the blurred HUD kept the GPU process at 40 percent of a core
+   (docs/performance-runtime.md, "Idle and long sessions"). Eco loses them always. */
+html:is([data-lite], [data-unattended])
   :is(
     .chip-occ,
     .occ.on,
@@ -57,11 +59,11 @@ html[data-lite]
   animation: none !important;
 }
 /* pseudo-elements cannot sit inside :is() (the browser drops them from the list, so these two loops used to keep running on Eco) */
-html[data-lite] .reactor::before,
-html[data-lite] .lc.attention::after {
+html:is([data-lite], [data-unattended]) .reactor::before,
+html:is([data-lite], [data-unattended]) .lc.attention::after {
   animation: none !important;
 }
-html[data-lite] .t-open::after {
+html:is([data-lite], [data-unattended]) .t-open::after {
   animation: none !important;
   opacity: 0.5;
 }

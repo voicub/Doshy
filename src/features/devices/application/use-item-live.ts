@@ -4,6 +4,7 @@ import { Color } from 'three';
 import type { ItemLive, WashLive } from '@/features/devices/domain/item-live.model';
 import { create } from 'zustand';
 import { onHomeChange } from '@/core/services/home-assistant/ha-home.utils';
+import { createRetainer } from '@/core/utils/retainer.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import {
   runStatus,
@@ -29,15 +30,13 @@ const KEEP_MS = 3 * 3_600_000; // how much power history the run detector keeps 
 const HISTORY_POINTS = 400;
 
 /** Recent watts of every plug power sensor in use: live readings pushed at each poll, earlier ones from /api/ha/history. */
-const useWatts = create<{ buf: Record<string, Sample[]> }>(() => ({ buf: {} }));
+export const useWatts = create<{ buf: Record<string, Sample[]> }>(() => ({ buf: {} }));
 const tracked = new Set<string>();
 let epoch = 0; // counts the homes shown so far: history that arrives from an older one is dropped
-let wired = false;
+let unsubscribe: (() => void) | undefined;
 
 function wire() {
-  if (wired) return;
-  wired = true;
-  usePoll.subscribe(() => {
+  unsubscribe = usePoll.subscribe(() => {
     // every poll, even an unchanged one: a steady reading still has to build up a run
     const { states } = useStore.getState();
     const now = Date.now();
@@ -53,8 +52,18 @@ function wire() {
   });
 }
 
-function track(entity: string) {
-  wire();
+function unwire() {
+  unsubscribe?.();
+  unsubscribe = undefined;
+  epoch++; // a history still on its way is dropped
+  tracked.clear();
+  useWatts.setState({ buf: {} });
+}
+
+/** The poll subscription and the buffers live while an item that reads a plug's power is mounted. */
+export const retainWatts = createRetainer(wire, unwire);
+
+export function trackPlug(entity: string) {
   if (tracked.has(entity)) return;
   tracked.add(entity);
   const mine = epoch;
@@ -72,7 +81,8 @@ function track(entity: string) {
         return { buf: { ...buf, [entity]: [...old.filter((p) => p.t < first), ...live] } };
       });
     })
-    .catch(() => tracked.delete(entity)); // retried the next time an item with this plug mounts
+    // retried the next time an item with this plug mounts; a failure of an older owner must not untrack the new one
+    .catch(() => mine === epoch && tracked.delete(entity));
 }
 
 // Another home on screen: the watts of its plugs are not this home's. Items mount again with the new plan and fetch their own history.
@@ -100,7 +110,10 @@ const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
 export function useRecentWatts(entity?: string): Sample[] | undefined {
   const buf = useWatts((s) => (entity ? s.buf[entity] : undefined));
   useEffect(() => {
-    if (entity) track(entity);
+    if (!entity) return;
+    const release = retainWatts();
+    trackPlug(entity);
+    return release; // the last reader to go stops the poll subscription and drops the buffers
   }, [entity]);
   return buf;
 }

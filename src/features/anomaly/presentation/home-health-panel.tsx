@@ -1,6 +1,5 @@
 'use client';
 import { plainError } from '@/core/utils/plain-error.utils';
-import { useEffect, useState } from 'react';
 import { useAnomaly } from '@/features/anomaly/application/anomaly.store';
 import {
   ALERT_MODES,
@@ -8,6 +7,7 @@ import {
   visible,
 } from '@/features/anomaly/domain/anomaly-prefs.utils';
 import { useQuality } from '@/core/lib/quality.store';
+import { useNow } from '@/core/hooks/use-now';
 import { useStore } from '@/features/plans/application/plans.store';
 import { levelIdOf } from '@/features/plans/domain/levels.utils';
 import type { Anomaly, SparkLine } from '@/features/anomaly/domain/anomaly.model';
@@ -91,11 +91,7 @@ export default function HomeHealthPanel({ onClose }: { onClose: () => void }) {
   const { raw, prefs, status, scannedAt, wire, error, scan, later, normal, restore, setMode } =
     useAnomaly();
   const eco = useQuality((s) => s.tier === 'eco');
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
+  const now = useNow(60_000);
   const list = visible(prefs, raw, now);
   return (
     <HudPanel

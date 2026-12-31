@@ -30,6 +30,7 @@ const config: NextConfig = {
   // The app version names the offline worker's caches (public/sw.js is a plain file and cannot read package.json): a new version installs a new worker. See docs/offline.md.
   env: { NEXT_PUBLIC_DOSHY_VERSION: pkg.version },
   // Next buffers at most this much of a request body when a proxy file exists (src/proxy.ts) and silently CUTS the rest: with the 10 MB default a backup bigger than that arrived damaged ("not a Doshy backup") and a 15 MB upload stored only 10 MiB. It must cover the biggest upload: a backup bundle (src/app/api/backup/import/route.ts, MAX_BUNDLE_BYTES, 1.5 GB; the database backup of src/app/api/db/backup/route.ts is 756 MiB). The routes enforce their own, smaller limits.
-  experimental: { proxyClientMaxBodySize: '1536mb' },
+  // `next dev` keeps its compiled routes in memory unless the file system cache is on: Turbopack's garbage collection and memory eviction only work with it. It is the default of Next 16.4 and is written out so a copied workaround or an upgrade cannot turn it off (docs/lifecycle-memory.md: 27 minutes of routes and HMR edits, physical footprint 0.9 GB with it on, 1.7 GB with it off).
+  experimental: { proxyClientMaxBodySize: '1536mb', turbopackFileSystemCacheForDev: true },
 };
 export default config;

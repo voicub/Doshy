@@ -182,4 +182,49 @@ describe('the scene ready gate, end to end on the templates', () => {
 
     expect(templates.held.get('m_a')).toBe(0);
   });
+
+  it('opens only after the finale (the whole scene compiled) which runs once every model is warmed', async () => {
+    const { jobs, warm } = setup();
+    const order: string[] = [];
+    warm.mockImplementation(async () => void order.push('warm'));
+    let finish = () => {};
+    const finale = vi.fn(async () => {
+      order.push('finale');
+      await new Promise<void>((resolve) => (finish = resolve));
+    });
+
+    startSceneGate(jobs, 12_000, finale);
+    await flush();
+
+    expect(order).toEqual(['warm', 'warm', 'warm', 'warm', 'warm', 'finale']);
+    expect(gate().phase).toBe('waiting'); // every model is in, the scene is still compiling
+
+    finish();
+    await flush();
+    expect(gate().end).toBe('all');
+    expect(finale).toHaveBeenCalledTimes(1);
+  });
+
+  it('still opens when the finale fails', async () => {
+    const { jobs } = setup();
+
+    startSceneGate(jobs, 12_000, () => Promise.reject(new Error('context lost')));
+    await flush();
+
+    expect(gate().end).toBe('all');
+  });
+
+  it('never starts the finale after the splash gave up', async () => {
+    const { jobs, templates } = setup();
+    const releases = jobs.map(() => templates.holdNext('acquire'));
+    const finale = vi.fn(async () => undefined);
+
+    const stop = startSceneGate(jobs, 12_000, finale);
+    await flush();
+    stop();
+    for (const release of releases) release();
+    await flush();
+
+    expect(finale).not.toHaveBeenCalled();
+  });
 });

@@ -15,7 +15,7 @@ import {
   type EntityInfo,
   type TwinEvent,
 } from '@/features/time-machine/domain/events.utils';
-import { loadEvents } from './events.service';
+import { loadEvents, retainEventsCache } from './events.service';
 
 const HOUR = 3_600_000;
 
@@ -77,6 +77,7 @@ export function useEventFeed(scope: EventScope, hours: EventHours, enabled: bool
   const key = `${entities.join(',')}|${hours}|${tries}`; // a retry is a new key: the answer is asked again
   const retry = () => setTries((n) => n + 1);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  useEffect(() => retainEventsCache(), []);
   useEffect(() => {
     if (!enabled || !entities.length) return;
     const ctl = new AbortController();

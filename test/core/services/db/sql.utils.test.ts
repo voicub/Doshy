@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { all, run, tx } from '@/core/services/db/sql.utils';
+import { all, one, run, tx } from '@/core/services/db/sql.utils';
 import { tempDb } from './test-db.harness';
 
 /** A throwaway database with one table, removed afterwards. */
@@ -51,4 +51,21 @@ describe('tx', () => {
       expect(rows()).toEqual([1, 3]);
       expect(db.isTransaction).toBe(false);
     }));
+});
+
+describe('the statement cache', () => {
+  it('prepares a text once, and never keeps more than a few hundred', () => {
+    const prepared: string[] = [];
+    const db = {
+      prepare: (sql: string) => (prepared.push(sql), { get: () => undefined }),
+    } as unknown as DatabaseSync;
+    one(db, 'SELECT 1');
+    one(db, 'SELECT 1');
+    expect(prepared).toEqual(['SELECT 1']);
+    for (let i = 0; i < 300; i++) one(db, `SELECT ${i + 2}`);
+    prepared.length = 0;
+    one(db, 'SELECT 1'); // the oldest was let go: it is prepared again
+    one(db, 'SELECT 300'); // a recent one is still kept
+    expect(prepared).toEqual(['SELECT 1']);
+  });
 });

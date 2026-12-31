@@ -6,7 +6,10 @@ import { MOBILE_CARDS } from '@/features/mobile/domain/mobile-cards.utils';
 import { cardTitle } from '@/features/mobile/domain/mobile-dashboard.model';
 import { widthsOf } from '@/features/mobile/domain/mobile-edit.utils';
 import { canAddCard } from '@/features/mobile/domain/mobile-tabs.utils';
-import { useMobile } from '@/features/mobile/application/mobile-dashboards.store';
+import {
+  retainMobileDashboards,
+  useMobile,
+} from '@/features/mobile/application/mobile-dashboards.store';
 import { useMobileConfigUi } from '@/features/mobile/application/mobile-config-ui.store';
 import { useEditActions, widthOf } from '@/features/mobile/application/use-edit-actions';
 import { useEditCards, type EditCard } from '@/features/mobile/application/use-edit-cards';
@@ -68,13 +71,15 @@ export default function MobileEditMode({ id, onClose }: { id: number; onClose: (
   const openSettings = useCallback((c: EditCard) => setSheet({ v: 'settings', id: c.card.id }), []);
   const drag = useEditDrag(level, (c, _from, to) => actions.move(c.card.id, to), openSettings);
 
+  useEffect(() => retainMobileDashboards(), []);
   useEffect(() => {
     const { current, actions: store } = useMobile.getState();
-    void store.init();
-    if (current?.id !== id) void store.open(id).then((ok) => setFailed(!ok));
+    let live = true; // the answer of an earlier effect (React StrictMode, a quick id change) must not decide `failed`
+    if (current?.id !== id) void store.open(id).then((ok) => live && setFailed(!ok));
     const app = document.querySelector('.mv-app');
     app?.setAttribute('data-editing', '1');
     return () => {
+      live = false;
       app?.removeAttribute('data-editing');
       stopResize.current?.();
       void useMobile.getState().actions.flush(true); // what is pending is sent; the draft stays in the store for the viewer behind

@@ -245,6 +245,21 @@ async function load(base, ids) {
   };
 }
 
+/**
+ * MB per hour a memory column grows by, the least squares line through the windows after the first fifth (warm-up). A leak is a steady positive slope over a 30 minute soak;
+ * the heap's saw tooth between two garbage collections and the first and last sample alone say nothing. Null with fewer than 12 windows (a minute).
+ */
+function trendPerHour(w, key) {
+  const s = w.slice(Math.floor(w.length / 5));
+  if (s.length < 12) return null;
+  const n = s.length;
+  const mx = s.reduce((a, x) => a + x.t, 0) / n;
+  const my = s.reduce((a, x) => a + x[key], 0) / n;
+  const num = s.reduce((a, x) => a + (x.t - mx) * (x[key] - my), 0);
+  const den = s.reduce((a, x) => a + (x.t - mx) ** 2, 0);
+  return den ? round((num / den) * 3600, 1) : null;
+}
+
 /** What the probe saw: loop delay, CPU and memory per window, per-route server time. Spawned runs only. */
 async function probeSummary(sinceSec = 0) {
   await sleep(6000);
@@ -266,8 +281,21 @@ async function probeSummary(sinceSec = 0) {
     cpuPctMax: Math.max(0, ...w.map((x) => x.cpuPct)),
     loopP99Max: Math.max(0, ...w.map((x) => x.loopP99)),
     loopMaxMs: Math.max(0, ...w.map((x) => x.loopMax)),
-    rssMB: { first: rss[0], last: rss.at(-1), max: Math.max(0, ...rss) },
-    heapMB: { first: w[0]?.heapMB, last: w.at(-1)?.heapMB },
+    rssMB: {
+      first: rss[0],
+      last: rss.at(-1),
+      max: Math.max(0, ...rss),
+      trendPerHour: trendPerHour(w, 'rssMB'),
+    },
+    heapMB: {
+      first: w[0]?.heapMB,
+      last: w.at(-1)?.heapMB,
+      trendPerHour: trendPerHour(w, 'heapMB'),
+    },
+    externalMB: { trendPerHour: trendPerHour(w, 'externalMB') },
+    memoryEveryMinute: w
+      .filter((_, i) => i % 12 === 0)
+      .map((x) => [x.t, x.rssMB, x.heapMB, x.externalMB]), // [seconds, rss, heapUsed, external + arrayBuffers]
     routes: Object.fromEntries(
       Object.entries(p.routes).map(([k, v]) => [
         k,
@@ -345,7 +373,11 @@ try {
         {
           ...report.load,
           client: undefined,
-          server: report.load.server && { ...report.load.server, routes: undefined },
+          server: report.load.server && {
+            ...report.load.server,
+            routes: undefined,
+            memoryEveryMinute: undefined,
+          }, // the series stays in the --out report
         },
         null,
         1,

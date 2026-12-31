@@ -9,7 +9,11 @@
 //   --viewport   WxH (default 800x480, the Pi kiosk)
 //   --throttle   4x CPU slowdown and "Slow 4G" (1.6 Mbit/s down, 150 ms RTT), the low end device preset of docs/performance-load.md
 //   --offline    after the warm visit, go offline and reload: the service worker must still boot the app
+//   --gl metal   launch Chrome with --use-angle=metal (a real GPU; the default is software GL and stalls on 3D). Also reports splashOffMs, the time until the loading splash is gone with the canvas drawn
 //   --tier       eco | low | medium | high | ultra: pin the graphics tier (default: what Auto picks for this Chrome, software GL usually lands on Eco)
+//   --profile    file.cpuprofile: V8 CPU profile of the main thread of the WARM visit (until the splash is gone), summarise with scripts/perf/cpu-profile-summary.mjs
+//   --ready      JS expression that is true when the page is "ready" (default: a canvas with a size; use it for pages without 3D, e.g. /m/2); the splash wait is skipped then
+//   --probe      JS expression evaluated in the page at the end of every visit, its JSON value is kept as `probe` in the raw output
 //   --shot       path.png: save a screenshot of the first cold visit of the first run (eyeball a change)
 //   --query      extra query string, e.g. "kiosk=1" (default none)
 //   --chrome     path of the Chrome binary (default: the omp puppeteer Chrome for Testing)
@@ -34,6 +38,7 @@ let port = 0; // chosen by Chrome (--remote-debugging-port=0), read from the pro
 const query = opt('query', '');
 const throttle = flag('throttle');
 const tier = opt('tier', '');
+const gl = opt('gl', '');
 
 function findChrome() {
   const root = join(homedir(), '.omp/puppeteer/chrome');
@@ -88,12 +93,23 @@ const INIT = `(() => {
   obs('layout-shift', (e) => { if (!e.hadRecentInput) m.cls += e.value; });
   obs('paint', (e) => { if (e.name === 'first-contentful-paint') m.fcp = Math.round(e.startTime); });
   obs('largest-contentful-paint', (e) => { m.lcp = Math.round(e.startTime); });
+  // the loading splash (.boot) is gone for good with a canvas on screen: the home looks finished
+  const check = () => {
+    const off = !document.querySelector('.boot') && !!document.querySelector('canvas');
+    if (off && m.splashOff == null) m.splashOff = Math.round(performance.now());
+    if (!off) m.splashOff = null;
+  };
+  m.splashOff = null;
+  new MutationObserver(check).observe(document, { childList: true, subtree: true });
+  addEventListener('DOMContentLoaded', check);
 })();`;
 
-const READY = `(() => { const c = document.querySelector('canvas'); return !!c && c.width > 0 && c.height > 0; })()`;
+const READY =
+  opt('ready', '') ||
+  `(() => { const c = document.querySelector('canvas'); return !!c && c.width > 0 && c.height > 0; })()`;
 
 /** One navigation; resolves with the numbers. */
-async function visit(c, label, navigate) {
+async function visit(c, label, navigate, afterSplash) {
   const reqs = new Map();
   const t0 = { v: 0 };
   c.on(
@@ -150,7 +166,18 @@ async function visit(c, label, navigate) {
     await sleep(100);
   }
   const beforeReady = new Set(reqs.keys());
-  // let the lazy chunks that load right after the first frame arrive: 4 s of settle time
+  // wait (at most 40 s) for the splash to be gone for good, then let the lazy chunks that load right after the first frame arrive: 4 s of settle time
+  for (let i = 0; i < (opt('ready', '') ? 0 : 400); i++) {
+    const off = (
+      await c.send('Runtime.evaluate', {
+        expression: 'window.__pm.splashOff',
+        returnByValue: true,
+      })
+    ).result.value;
+    if (off != null) break;
+    await sleep(100);
+  }
+  await afterSplash?.();
   await sleep(4000);
   const m = JSON.parse(
     (
@@ -160,6 +187,25 @@ async function visit(c, label, navigate) {
       })
     ).result.value ?? '{}',
   );
+  const probe = opt('probe', '')
+    ? (
+        await c.send('Runtime.evaluate', {
+          expression: `JSON.stringify(${opt('probe', '')})`,
+          returnByValue: true,
+        })
+      ).result.value
+    : undefined;
+  const marks = JSON.parse(
+    (
+      await c.send('Runtime.evaluate', {
+        expression:
+          'JSON.stringify(performance.getEntriesByType("mark").filter((e) => e.name.startsWith("gate:")).map((e) => [e.name, Math.round(e.startTime)]))',
+        returnByValue: true,
+      })
+    ).result.value ?? '[]',
+  );
+  const markAt = (re) => marks.find(([n]) => re.test(n))?.[1] ?? null;
+  const settles = marks.filter(([n]) => n.startsWith('gate:settle')).map(([, t]) => t);
   const perf = Object.fromEntries(
     (await c.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]),
   );
@@ -173,6 +219,18 @@ async function visit(c, label, navigate) {
     readyMs,
     fcp: m.fcp,
     lcp: m.lcp,
+    splashOffMs: m.splashOff,
+    probe: probe === undefined ? undefined : JSON.parse(probe ?? 'null'),
+    gateMarks: process.env.LP_ALLMARKS
+      ? marks
+      : marks.length > 12
+        ? [...marks.slice(0, 3), '...', ...marks.slice(-3)]
+        : marks,
+    gateBeginMs: markAt(/^gate:begin/),
+    gateFirstSettleMs: settles.length ? Math.min(...settles) : null,
+    gateLastSettleMs: settles.length ? Math.max(...settles) : null,
+    gateOpenMs: markAt(/^gate:open/),
+    gateOpenedBy: marks.find(([n]) => n.startsWith('gate:open'))?.[0]?.slice(10) ?? null,
     cls: Number(m.cls.toFixed(4)),
     longTasks: m.longTasks.length,
     totalBlockingMs: Math.round(blocking),
@@ -188,6 +246,16 @@ async function visit(c, label, navigate) {
     jsDecodedBeforeCanvas: sum((r, id) => js(r) && beforeReady.has(id), 'decoded'),
     cssWire: sum((r) => r.type === 'Stylesheet', 'wire'),
     fontWire: sum((r) => r.type === 'Font', 'wire'),
+    modelRequests: count((r) => /^\/api\/db\/resources\/[^/]+$/.test(new URL(r.url).pathname)),
+    modelWire: sum((r) => /^\/api\/db\/resources\/[^/]+$/.test(new URL(r.url).pathname), 'wire'),
+    modelLastDoneMs: Math.round(
+      Math.max(
+        0,
+        ...[...reqs.values()]
+          .filter((r) => r.done && /^\/api\/db\/resources\/[^/]+$/.test(new URL(r.url).pathname))
+          .map((r) => (r.done - t0.v) * 1000),
+      ),
+    ),
     apiRequests: count((r) => new URL(r.url).pathname.startsWith('/api/')),
     totalWire: sum(() => true, 'wire'),
     jsHeapMB: Number((perf.JSHeapUsedSize / 1048576).toFixed(1)),
@@ -245,6 +313,7 @@ async function oneRun(n) {
       '--no-first-run',
       '--no-default-browser-check',
       `--window-size=${vw},${vh}`,
+      ...(gl === 'metal' ? ['--use-angle=metal'] : []),
     ],
     { stdio: 'ignore' },
   );
@@ -290,7 +359,25 @@ async function oneRun(n) {
         Buffer.from((await c.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
       );
     await sleep(3000); // the worker installs and precaches
-    out.push(await visit(c, 'warm', () => c.send('Page.reload')));
+    const profileFile = opt('profile', '');
+    if (profileFile) {
+      await c.send('Profiler.enable');
+      await c.send('Profiler.setSamplingInterval', { interval: 500 });
+    }
+    out.push(
+      await visit(
+        c,
+        'warm',
+        async () => {
+          await c.send('Page.reload');
+          if (profileFile) await c.send('Profiler.start');
+        },
+        profileFile
+          ? async () =>
+              writeFileSync(profileFile, JSON.stringify((await c.send('Profiler.stop')).profile))
+          : undefined,
+      ),
+    );
     if (flag('offline')) {
       await c.send('Network.emulateNetworkConditions', {
         offline: true,

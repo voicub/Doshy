@@ -36,6 +36,23 @@ export function geometryOf(d: MeshData): BufferGeometry {
   return g;
 }
 
+const holders = new WeakMap<BufferGeometry, number>();
+
+/**
+ * A car on screen holds its geometries: the last holder to let go frees the GPU buffers (a car built for an old slider value is not drawn again).
+ * A geometry that is asked for again after that uploads itself at its next draw. Call from an effect and return the result.
+ */
+export function retainGeometries(geos: readonly BufferGeometry[]): () => void {
+  for (const g of geos) holders.set(g, (holders.get(g) ?? 0) + 1);
+  return () => {
+    for (const g of geos) {
+      const n = (holders.get(g) ?? 1) - 1;
+      holders.set(g, n);
+      if (n <= 0) g.dispose();
+    }
+  };
+}
+
 export function makeMaterials(
   color: string,
   finish: Finish,

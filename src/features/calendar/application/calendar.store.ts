@@ -108,6 +108,8 @@ type Calendar = {
   setOpen: (open: boolean) => void;
   toggle: () => void;
   close: () => void;
+  /** The panel went away: a read in flight is dropped and the shown range is released. The upcoming list and the calendar names stay for the chip and the card. */
+  release: () => void;
   setView: (v: CalView) => void;
   setAnchor: (d: Date) => void;
   setDay: (d: Date) => void;
@@ -134,7 +136,8 @@ const createCalendarStore = (
   const store = create<Calendar>()((set, get) => {
     const today = () => startOfDay(new Date()).getTime();
     const reload = async () => {
-      await Promise.all([get().refresh(true), get().loadUpcoming(true)]);
+      // a panel closed meanwhile (release) is not filled again by a late add or remove
+      await Promise.all([get().open ? get().refresh(true) : undefined, get().loadUpcoming(true)]);
     };
     return {
       open: false,
@@ -164,6 +167,10 @@ const createCalendarStore = (
       },
       toggle: () => get().setOpen(!get().open),
       close: () => set({ open: false }),
+      release: () => {
+        seq++;
+        set({ events: [], failed: [], localFailed: false, loaded: false, loading: false });
+      },
       setView: (view) => {
         prefs.writeView(view);
         set({ view });

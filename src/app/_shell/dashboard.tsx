@@ -38,33 +38,21 @@ import ThermalHost from '@/features/thermal/presentation/thermal-host';
 import LayersPill from './layers-pill';
 import './overlay-layers.registry';
 import RainOverlay from '@/features/weather/presentation/rain-overlay';
-import OpeningToolbar from '@/features/plan-editor/presentation/opening-toolbar';
-import PillarToolbar from '@/features/plan-editor/presentation/pillar-toolbar';
-import WallToolbar from '@/features/plan-editor/presentation/wall-toolbar';
-import MeasureBar from '@/features/measure/presentation/measure-bar';
-import AnnotateBar from '@/features/plan-editor/presentation/annotate-bar';
-import UtilityBar from '@/features/utilities/presentation/utility-bar';
-import CircuitBar from '@/features/utilities-layers/presentation/circuit-bar';
-import WifiSurveyBar from '@/features/utilities-layers/presentation/wifi-survey-bar';
 import RoomRail from '@/features/plans/presentation/room-rail';
 import RoomDevices from '@/features/devices/presentation/room-devices';
 import RoomIsolate from '@/features/plans/presentation/room-isolate';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import Scene3D from './scene-3d';
-import ExplodedBar from '@/features/scene3d/presentation/exploded-bar';
-import ShortcutsOverlay from '@/core/components/ui/shortcuts-overlay';
+import { useExploded } from '@/core/lib/exploded.store';
 import NoticesTray from './notices-tray';
 import ToolRail from './tool-rail';
-import EnergyPanel from '@/features/energy/presentation/energy-panel';
 import { useEnergyUi } from '@/features/energy/application/energy-ui.store';
-import InboxPanel from '@/features/alerts/presentation/inbox-panel';
 import { useInbox } from '@/features/alerts/application/inbox.store';
 import CalendarCard from '@/features/calendar/presentation/calendar-card';
 import { useCalendar } from '@/features/calendar/application/calendar.store';
 import { usePeopleUi } from '@/features/presence/application/people-ui.store';
 import { useOccupancyUi } from '@/features/occupancy/application/occupancy-ui.store';
 import { useHealthUi } from '@/features/health/application/health-ui.store';
-import MediaPanel from '@/features/devices/presentation/media-panel';
 import MiniPlayer from '@/features/devices/presentation/mini-player';
 import { useMediaUi } from '@/features/devices/application/media-ui.store';
 import GlanceStrip from './glance-strip';
@@ -77,7 +65,12 @@ import {
   CatalogDrawer,
   CommandPalette,
   Editor2D,
+  EnergyPanel,
+  InboxPanel,
   Inspector,
+  MediaPanel,
+  PlanToolBars,
+  ShortcutsOverlay,
   PeopleSheet,
   OccupancySheet,
   HealthPanel,
@@ -85,7 +78,7 @@ import {
   ScenePopover,
   ToolsSheet,
 } from './lazy-panels';
-import { LayersSheet, RackDeleteDialog, RackPanel, Timeline } from './lazy-panels';
+import { ExplodedBar, LayersSheet, RackDeleteDialog, RackPanel, Timeline } from './lazy-panels';
 import { useRackDelete } from '@/features/racks/application/rack-delete.store';
 import { useRackUi } from '@/features/racks/application/rack-ui.store';
 import { AskAssist } from './ask-assist';
@@ -159,6 +152,7 @@ export default function Dashboard() {
   const layersOpen = useLayersUi((s) => s.open); // the Layers sheet: overlay, time, events (lazy: only mounted while open)
   const rackOpen = useRackUi((s) => s.open !== null); // the Rack panel (lazy: nothing of it loads until a rack is opened)
   const rackDeleting = useRackDelete((s) => s.id !== null); // the question asked before a rack that holds equipment is deleted
+  const exploded = useExploded((s) => s.amount > 0); // the exploded view's bar (lazy: nothing of it loads until the house is lifted apart)
   const people = usePeopleUi((s) => s.open); // the People sheet is a modal: it does not take a panel slot
   const whoIsWhere = useOccupancyUi((s) => s.open); // so is the Who is where sheet
   const healthOpen = useHealthUi((s) => s.open); // and the Health sheet (lazy: nothing runs while it is closed)
@@ -344,12 +338,12 @@ export default function Dashboard() {
           {energy && live && <EnergyPanel onClose={() => useEnergyUi.getState().set(false)} />}
           {inbox && <InboxPanel />}
           {cal && <CalendarPanel />}
-          {live && <MediaPanel />}
+          {live && media && <MediaPanel />}
           <div className="hud-slot hud-top">
             <NoticesTray onGraphics={() => openSettings('graphics')} />
             <SyncStatus />
             {live && <RoomIsolate />}
-            {view !== 'plan' && <ExplodedBar />}
+            {view !== 'plan' && exploded && <ExplodedBar />}
           </div>
           {people && <PeopleSheet />}
           {whoIsWhere && <OccupancySheet />}
@@ -359,14 +353,7 @@ export default function Dashboard() {
           )}
           <WashWatch />
           <DeviceCardPanels cards={cards} isWasher={washDevice} openClimate={openClimate} />
-          {view === 'plan' && (tool === 'door' || tool === 'window') && <OpeningToolbar />}
-          {view === 'plan' && tool === 'pillar' && <PillarToolbar />}
-          {view === 'plan' && tool === 'wall' && <WallToolbar />}
-          {view === 'plan' && tool === 'ruler' && <MeasureBar />}
-          {view === 'plan' && tool === 'annotate' && <AnnotateBar />}
-          {view === 'plan' && tool === 'pipes' && <UtilityBar />}
-          {view === 'plan' && tool === 'circuits' && <CircuitBar />}
-          {view === 'plan' && tool === 'wifi' && <WifiSurveyBar />}
+          {view === 'plan' && <PlanToolBars tool={tool} />}
           {!live &&
             (hasSel || tool === 'paint' || tool === 'garden' || tool === 'lines') &&
             !(compact && (left || catalog)) && <Inspector />}

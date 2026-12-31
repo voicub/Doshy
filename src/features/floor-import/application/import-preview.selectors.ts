@@ -18,15 +18,25 @@ import { useFloorImport, type PlaceUi } from './floor-import.store';
 
 export type Preview = { tidy: Tidy; placed: Measured; result: ImportResult };
 
-type Key = [ParsedFloor, TidySettings, PlaceUi, Xform | null, ImportOptions, Plan];
+export type Key = [ParsedFloor, TidySettings, PlaceUi, Xform | null, ImportOptions, Plan];
 let last: { key: Key; value: Preview } | null = null;
 let lastTidy: { parsed: ParsedFloor; tidy: TidySettings; value: Tidy } | null = null;
+
+// The last answer holds the whole plan and the tidied drawing: it goes with the file (`clear`, which closing the panel calls), not at the next import.
+useFloorImport.subscribe((s) => {
+  if (s.parsed) return;
+  last = null;
+  lastTidy = null;
+});
+
+/** How many answers are held (0 after the file is cleared): the lifecycle test reads it. */
+export const previewsHeld = (): number => (last ? 1 : 0) + (lastTidy ? 1 : 0);
 
 /**
  * The drawing as it would land (tidied, turned, placed) and the plan it would make, with what changes. The panel and the plan's overlay both ask on every render, so the
  * last answer is kept by identity of its inputs; tidying (the slow part) is kept apart because it only depends on the file and a few settings, not on the sliders.
  */
-function previewFor(key: Key): Preview {
+export function previewFor(key: Key): Preview {
   if (last && last.key.every((k, i) => k === key[i])) return last.value;
   const [parsed, tidy, place, match, options, plan] = key;
   const tidied =

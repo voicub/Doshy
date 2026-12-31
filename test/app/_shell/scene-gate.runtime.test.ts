@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { releaseGate, startPlanGate } from '@/app/_shell/scene-gate.runtime';
+import { SCENE_KEY } from '@/features/models/application/scene-ready.runtime';
 import { useSceneReady } from '@/features/models/application/scene-ready.store';
 import { FakeModelStore } from '@test/features/models/domain/model-store.fake';
 import { FakeModelTemplates } from '@test/features/models/domain/model-templates.fake';
@@ -42,7 +43,10 @@ vi.mock('@/features/scene3d/application/skin-textures.runtime', () => ({
     return () => {};
   },
 }));
-vi.mock('@/app/_shell/scene-warm.runtime', () => ({ warmTemplate: async () => undefined }));
+vi.mock('@/app/_shell/scene-warm.runtime', () => ({
+  warmTemplate: async () => undefined,
+  warmScene: async () => undefined,
+}));
 
 const SKIN = { materials: { Fabric: { tex: 'look:wood' } } };
 const gate = () => useSceneReady.getState();
@@ -91,7 +95,7 @@ describe('starting the gate for the loaded plan', () => {
 
     startPlanGate(false);
 
-    expect(gate().needed).toEqual(['m_a', 'm_b', 'carmodel-1']);
+    expect(gate().needed).toEqual(['m_a', 'm_b', 'carmodel-1', SCENE_KEY]);
   });
 
   it('adds the skin pictures of those pieces and settles them once the registry has them', async () => {
@@ -104,7 +108,7 @@ describe('starting the gate for the loaded plan', () => {
     startPlanGate(false);
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(gate().needed).toEqual(['m_a', 'skin:look:wood']);
+    expect(gate().needed).toEqual(['m_a', 'skin:look:wood', SCENE_KEY]);
     expect(world.skinCalls).toEqual(['look:wood']); // one hold for two pieces
     expect(gate().end).toBe('all');
   });

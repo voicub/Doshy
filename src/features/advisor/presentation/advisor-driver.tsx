@@ -1,7 +1,7 @@
 'use client';
 import { startPolling } from '@/core/utils/poll.utils';
 import { useEffect } from 'react';
-import { useAdvisor } from '@/features/advisor/application/advisor.store';
+import { destroyAdvisor, useAdvisor } from '@/features/advisor/application/advisor.store';
 import { dueReminders } from '@/features/advisor/domain/advisor-reminders.utils';
 import { currentHome } from '@/core/services/home-assistant/ha-home.utils';
 import { useQuality } from '@/core/lib/quality.store';
@@ -16,6 +16,7 @@ export default function AdvisorDriver() {
   const reminders = useAdvisorReminders((s) => s.reminders);
   useEffect(() => {
     void useAdvisor.getState().loadSettings();
+    return destroyAdvisor; // leaving the Live view cancels a refresh in flight and drops its advice
   }, []);
   useEffect(() => {
     if (!loaded || !todayCard || eco) return;

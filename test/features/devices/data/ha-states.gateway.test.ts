@@ -9,7 +9,7 @@ vi.mock('@/core/services/home-assistant/ha-state-mirror.utils', () => ({ liveSta
 const req = new Request('http://doshy.test/api/ha/states');
 const light = (state: string) => ({ entity_id: 'light.a', state, attributes: {} });
 const clearCache = () => {
-  delete (globalThis as { __doshyStatesGuarded?: unknown }).__doshyStatesGuarded;
+  delete (globalThis as { __doshyStatesShared?: unknown }).__doshyStatesShared;
 };
 
 describe('snapshotOf', () => {
@@ -185,6 +185,17 @@ describe('HaStatesGateway with the live copy', () => {
     expect(fetched).toBe(0);
     expect(snap).toEqual(snapshotOf([light('on')]));
     expect(ha.callsTo('note')[0].args).toEqual([req.url, MAIN_HA_HOME, null]);
+  });
+
+  it('lets go of the shaped copy of a home nobody has asked about for five minutes', async () => {
+    const shared = globalThis as { __doshyStatesShared?: { shaped: { size: number } } }; // the gateway's state lives on globalThis
+    const kept = () => shared.__doshyStatesShared?.shaped.size;
+    await gateway.snapshot(MAIN_HA_HOME, req);
+    expect(kept()).toBe(1);
+    vi.advanceTimersByTime(5 * 60_000 - 1);
+    expect(kept()).toBe(1);
+    vi.advanceTimersByTime(60_000);
+    expect(kept()).toBe(0);
   });
 
   it('hands out the very same snapshot while nothing changed, and shapes a change at most once a second', async () => {

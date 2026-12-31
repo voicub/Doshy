@@ -14,6 +14,7 @@ import type {
   StatesSnapshot,
 } from '@/features/devices/domain/ha-states.gateway.interface';
 import { shapeStates } from '@/features/devices/domain/ha-states.utils';
+import { expiringMap, type ExpiringMap } from '@/core/utils/expiring-map.utils';
 
 const STATES_TTL_MS = 1000;
 const STATES_STALE_MAX_MS = 5 * 60_000;
@@ -31,20 +32,23 @@ export function snapshotOf(all: unknown, homeId: string = MAIN_HOME): StatesSnap
   };
 }
 
-/** The last shaped live copy of a home: `live` is the mirror's own snapshot object (a restarted mirror counts versions from the start again, so only identity says it is the same data), `at` when it was shaped, `seenAt` when the mirror last confirmed it. */
-type Shaped = { live: MirrorSnapshot; at: number; seenAt: number; snap: StatesSnapshot };
+/**
+ * The last shaped live copy of a home: `live` is the mirror's own snapshot object (a restarted mirror counts versions from the start again, so only identity says it is the same data),
+ * `at` when it was shaped, `seenAt` when the mirror last confirmed it. `live` is a weak reference: the mirror drops its list when nobody asks for 5 minutes, and this copy must not keep it alive.
+ */
+type Shaped = { live: WeakRef<MirrorSnapshot>; at: number; seenAt: number; snap: StatesSnapshot };
 type Shared = {
   rest: GuardedCache<StatesSnapshot>;
-  shaped: Map<string, Shaped>;
+  shaped: ExpiringMap<Shaped>;
   changedAt: number;
 };
-// Not `__doshyStates`: version 0.10.2 kept a different object under that name, and a hot reload must not meet it.
-const g = globalThis as typeof globalThis & { __doshyStatesGuarded?: Shared };
+// Not `__doshyStatesGuarded`: its `shaped` was a plain Map of strong references, and a hot reload must not meet that object.
+const g = globalThis as typeof globalThis & { __doshyStatesShared?: Shared };
 
 @injectable()
 export class HaStatesGateway implements IHaStatesGateway {
   // On globalThis so the routes that change things (service, toggle) and the one that reads share it, also across Next dev's hot reloads. One entry per home.
-  private readonly state = (g.__doshyStatesGuarded ??= {
+  private readonly state = (g.__doshyStatesShared ??= {
     rest: guardedCache<StatesSnapshot>({
       name: 'states',
       ttlMs: STATES_TTL_MS,
@@ -52,7 +56,7 @@ export class HaStatesGateway implements IHaStatesGateway {
       maxEntries: MAX_HOMES + 1,
       breaker: { maxMs: 15_000 }, // a dashboard polls every 3 s: probe again soon after Home Assistant is back
     }),
-    shaped: new Map(),
+    shaped: expiringMap(MAX_HOMES + 1, STATES_STALE_MAX_MS), // a copy no read confirmed for 5 minutes is never served (lastLive) and is dropped here
     changedAt: 0,
   });
 
@@ -64,12 +68,13 @@ export class HaStatesGateway implements IHaStatesGateway {
       this.ha.note(req, home, null); // the mirror is connected: this home answers
       const now = Date.now();
       const hit = this.state.shaped.get(home.id);
-      if (hit && (hit.live === live || now - hit.at < SHAPE_EVERY_MS)) {
+      if (hit && (hit.live.deref() === live || now - hit.at < SHAPE_EVERY_MS)) {
         hit.seenAt = now;
+        this.state.shaped.set(home.id, hit); // a read that confirms the copy keeps it
         return Promise.resolve(hit.snap);
       }
       const snap = snapshotOf(live.list, home.id);
-      this.state.shaped.set(home.id, { live, at: now, seenAt: now, snap });
+      this.state.shaped.set(home.id, { live: new WeakRef(live), at: now, seenAt: now, snap });
       return Promise.resolve(snap);
     }
     const fetchHa = this.ha.fetchOf(home);

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { MAIN_HOME, homeSecret, isHomeId, noteHomeResult } from './ha-connections.utils';
+import { MAIN_HOME, MAX_HOMES, homeSecret, isHomeId, noteHomeResult } from './ha-connections.utils';
 import { HttpError } from '@/core/services/http/http.errors';
 import { dbFor } from '@/core/services/http/http.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
@@ -68,7 +68,9 @@ export function haFor(home: HaHome): HaFetch {
       ...(extra ? { redirect: 'manual' as const } : {}), // never follow a redirect with the token
     });
   };
+  fetchers.delete(home.id); // a changed address or token replaces the old function; a home deleted and made again under a new id leaves the oldest one behind: at most one per possible home is kept
   fetchers.set(home.id, { sig, fetch: call });
+  if (fetchers.size > MAX_HOMES + 1) fetchers.delete(fetchers.keys().next().value as string);
   return call;
 }
 

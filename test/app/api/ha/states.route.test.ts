@@ -10,7 +10,7 @@ const LIST = [
 /** A fresh route (and container, so a fresh cache and log state) per test. */
 async function route() {
   vi.resetModules();
-  delete (globalThis as { __doshyStatesGuarded?: unknown }).__doshyStatesGuarded;
+  delete (globalThis as { __doshyStatesShared?: unknown }).__doshyStatesShared;
   return import('@/app/api/ha/states/route');
 }
 const ask = (mod: { GET(req: Request): Promise<Response> }, headers: Record<string, string> = {}) =>
@@ -39,7 +39,7 @@ describe('GET /api/ha/states', () => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
-    delete (globalThis as { __doshyStatesGuarded?: unknown }).__doshyStatesGuarded;
+    delete (globalThis as { __doshyStatesShared?: unknown }).__doshyStatesShared;
   });
 
   it('is a node route that is never cached', async () => {

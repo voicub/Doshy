@@ -211,6 +211,7 @@ export const useReplay = create<ReplayState>()((set, get) => {
     close: () => {
       loading?.abort();
       loading = null;
+      eventsOf = null; // the stops of the closed timeline are released with it
       leaveReplay();
       set({
         open: false,

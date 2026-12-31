@@ -11,7 +11,7 @@ import {
 import { turnOf } from '@/features/trace/domain/trace.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Room } from '@/features/plans/domain/plan.model';
-import FloorPhotoMaker from './floor-photo-maker';
+import { FloorPhotoMaker } from './floor-photo-lazy';
 
 /** "Use a photo of my floor...": the picker dialog, and for a room that already wears a photo its size in real life, a quarter turn and Remove photo (each one undo step). */
 export default function FloorPhotoLook({ room }: { room: Room }) {

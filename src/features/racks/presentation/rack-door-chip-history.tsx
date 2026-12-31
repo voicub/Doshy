@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useReplay } from '@/features/replay/application/replay.store';
 import { useHistorySeries } from '@/features/time-machine/application/history-series.service';
 import { useStore } from '@/features/plans/application/plans.store';
+import { subscribeClock } from '@/core/utils/shared-clock.utils';
 import { doorHistoryStrip, type DoorSample } from '@/features/racks/domain/rack-door.utils';
 
 const HOURS = 24;
@@ -15,11 +16,7 @@ const CELL_H = 14;
 function useRoundedNow(): number {
   const [now, setNow] = useState(() => Math.ceil(Date.now() / ROUND_MS) * ROUND_MS);
   useEffect(() => {
-    const id = window.setInterval(
-      () => setNow(Math.ceil(Date.now() / ROUND_MS) * ROUND_MS),
-      ROUND_MS,
-    );
-    return () => window.clearInterval(id);
+    return subscribeClock(ROUND_MS, () => setNow(Math.ceil(Date.now() / ROUND_MS) * ROUND_MS));
   }, []);
   return now;
 }

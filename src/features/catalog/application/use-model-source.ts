@@ -89,12 +89,14 @@ export function useModelSource(piece: CustomPiece | undefined): ModelSource {
     };
   }, [piece]);
 
-  useEffect(
-    () => () => {
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (own.current) disposeTemplate(own.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   // the picture follows the size (a stretched model looks stretched), a moment after the last change
   useEffect(() => {
@@ -124,6 +126,7 @@ export function useModelSource(piece: CustomPiece | undefined): ModelSource {
     try {
       const buf = await f.arrayBuffer();
       const tpl = await parseModel(buf, ext);
+      if (!mounted.current) return disposeTemplate(tpl); // the dialog closed while the file was being parsed
       if (own.current) disposeTemplate(own.current);
       own.current = tpl;
       setSrc({ tpl, ext, buf, bytes: f.size });

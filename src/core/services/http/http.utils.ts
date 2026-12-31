@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { openScope, scopeOfRequest, type DbScope } from '@/core/services/db/connection.utils';
 import { HttpError } from './http.errors';
 import { readCapped } from '@/core/utils/read-capped.utils';
+import { serverProblem } from '@/core/services/logger/server-problem.utils';
 
 /**
  * Shared rules for every /api/db route. These endpoints are NOT authenticated, like the rest of this local dashboard: they are meant for a
@@ -125,7 +126,7 @@ export async function handle(
     return await fn(scopeOfRequest(req));
   } catch (e) {
     if (e instanceof HttpError) return reply({ error: e.message, code: e.code }, e.status);
-    console.error('housey db:', e);
+    serverProblem('housey db', e);
     return reply(
       {
         error: 'Something went wrong on the server. Your changes are still safe on this device.',

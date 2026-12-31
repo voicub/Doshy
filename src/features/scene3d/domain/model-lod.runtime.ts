@@ -1,5 +1,7 @@
 import { Sphere, Vector3, type Frustum, type Object3D } from 'three';
+import { hasGlass, settleGlass } from '@/features/models/domain/model-glass.utils';
 import {
+  glassRefracts,
   lodLevel,
   pixelsPerMetre,
   sphereDiameterPx,
@@ -26,6 +28,12 @@ export type LodCopy = {
   shown: boolean;
   /** Not decided yet: its world matrix may still be the identity, so the first decision reads the whole chain. */
   fresh: boolean;
+  /** The model has refracting glass, which draws its refraction only while it is big on the screen (`LodPolicy.glassPx`). */
+  glass: boolean;
+  /** What the glass of this copy was last set to (null: not decided yet). */
+  refracts: boolean | null;
+  /** The copy's size on the screen at the last decision, in pixels across. */
+  px: number;
 };
 
 export type LodView = {
@@ -38,8 +46,18 @@ const copies = new Set<LodCopy>();
 let version = 0;
 
 /** Registers a copy; the returned function takes it out again. */
-export function registerLod(copy: Omit<LodCopy, 'level' | 'shown' | 'fresh'>): () => void {
-  const entry: LodCopy = { ...copy, level: 'near', shown: true, fresh: true };
+export function registerLod(
+  copy: Omit<LodCopy, 'level' | 'shown' | 'fresh' | 'glass' | 'refracts' | 'px'>,
+): () => void {
+  const entry: LodCopy = {
+    ...copy,
+    level: 'near',
+    shown: true,
+    fresh: true,
+    glass: hasGlass(copy.root),
+    refracts: null,
+    px: 0,
+  };
   apply(entry, 'near'); // a scene without the driver (a guest page) draws the full level only
   copies.add(entry);
   version++;
@@ -65,6 +83,7 @@ function shownIn(o: Object3D): boolean {
 
 const sphere = new Sphere();
 const scale = new Vector3();
+const wanted = new Map<string, boolean>();
 
 /**
  * Shows the group of the level (the one group a file without levels has is its "near"); a speck hides both. Eco and Low keep only the far group (`instanceOf`
@@ -99,7 +118,31 @@ export function updateLod(view: LodView, policy: LodPolicy): boolean {
     if (level !== c.level || onScreen !== c.shown) changed = true;
     c.level = level;
     c.shown = onScreen;
+    c.px = px;
     apply(c, level);
+  }
+  return settleRefraction(policy) || changed;
+}
+
+/**
+ * Glass that refracts costs a second pass over the whole scene (src/features/models/domain/model-glass.utils.ts), so a model's glass refracts only while some copy of it
+ * is on the screen and big (`LodPolicy.glassPx`); every other time it is plain see-through glass. The copies of a model share their materials, so the decision is the
+ * model's: the biggest copy wins. Returns true when any copy's glass changed.
+ */
+function settleRefraction(policy: LodPolicy): boolean {
+  wanted.clear();
+  for (const c of copies) {
+    if (!c.glass) continue;
+    const yes = c.shown && glassRefracts(c.px, c.refracts === true, policy);
+    wanted.set(c.modelId, wanted.get(c.modelId) === true || yes);
+  }
+  let changed = false;
+  for (const c of copies) {
+    if (!c.glass) continue;
+    const want = wanted.get(c.modelId) === true;
+    if (c.refracts === want) continue;
+    c.refracts = want;
+    if (settleGlass(c.root, want) > 0) changed = true; // false for the copies that share a material another copy has just settled
   }
   return changed;
 }

@@ -277,3 +277,31 @@ describe('guardedCache', () => {
     });
   });
 });
+
+describe('guardedCache sweep', () => {
+  it('forgets a key nobody asked about for staleMaxMs and then holds no timer', async () => {
+    vi.useFakeTimers();
+    try {
+      let t = 1000;
+      const cache = guardedCache<string>({
+        name: 'scope',
+        ttlMs: 1000,
+        staleMaxMs: 60_000,
+        maxEntries: 4,
+        now: () => t,
+        report: vi.fn(),
+        recovered: vi.fn(),
+      });
+      await cache.get('k', async () => 'v');
+      expect(vi.getTimerCount()).toBe(1);
+      t += 30_000;
+      vi.advanceTimersByTime(60_000); // the sweep runs: the key was asked about 30 s ago only, so it stays
+      expect(vi.getTimerCount()).toBe(1);
+      t += 40_000;
+      vi.advanceTimersByTime(60_000); // now it is 70 s old: dropped
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

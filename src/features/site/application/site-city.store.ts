@@ -71,11 +71,15 @@ function init() {
   void run();
 }
 
+/** The parsed city model (geometry of a whole district) goes with its owner; the next init loads it again. */
 function destroy() {
   unsubscribe?.();
   unsubscribe = undefined;
   job?.ctrl.abort();
   job = undefined;
+  loadedKey = failedKey = undefined;
+  if (useCityState.getState().status !== 'off')
+    patch({ status: 'off', loaded: undefined, stats: undefined, error: undefined });
 }
 
 /** Look at the site's settings and load whatever is missing. A failed load is not repeated by itself: changing a setting or Refresh does. */

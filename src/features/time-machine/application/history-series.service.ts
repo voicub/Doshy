@@ -5,6 +5,7 @@ import { getInjection } from '@/core/di/container';
 import '@/features/time-machine/domain/time-machine.module';
 import { abortable } from '@/features/time-machine/application/abortable.utils';
 import { errorMessage } from '@/core/utils/guards.utils';
+import { createRetainer } from '@/core/utils/retainer.utils';
 import { timedOut } from '@/core/utils/request-timeout.utils';
 import {
   DEFAULT_SERIES_POINTS,
@@ -71,6 +72,9 @@ export async function loadSeries(req: SeriesRequest, signal?: AbortSignal): Prom
 /** Forget every cached answer (tests, a home switch). */
 export const clearSeriesCache = (): void => cache.clear();
 
+/** The cache lives while a hook that reads it is mounted (a panel is open): the last one to unmount forgets every answer. */
+export const retainSeriesCache = createRetainer(() => undefined, clearSeriesCache);
+
 const IDLE = { status: 'idle', bundle: null, error: null } as const;
 
 export type SeriesLoad =
@@ -89,6 +93,7 @@ export function useHistorySeries(
   opts: { points?: number; enabled?: boolean } = {},
 ): SeriesLoad & { retry: () => void } {
   const { points, enabled = true } = opts;
+  useEffect(() => retainSeriesCache(), []);
   const [nonce, setNonce] = useState(0);
   const retry = useCallback(() => setNonce((n) => n + 1), []);
   const key = useMemo(

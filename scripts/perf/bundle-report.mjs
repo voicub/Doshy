@@ -2,7 +2,8 @@
 // Attributes the production client JS of a build to packages and features, byte for byte, using the browser source maps.
 //
 //   DOSHY_SOURCEMAPS=1 npx next build                       # in the checkout to measure (next.config.ts then writes .map files)
-//   node scripts/perf/bundle-report.mjs [--dir <checkout>] [--top 25] [--json out.json] [--loaded load-bench.json]
+//   node scripts/perf/bundle-report.mjs [--dir <checkout>] [--chunks [--sources]] [--dups 40] [--top 25] [--json out.json] [--loaded load-bench.json] [--files 40 [--match feature:catalog]]
+// `--files N` also lists the N biggest source files of the cold first visit (needs --loaded) and of the up-front scripts; `--match` keeps the files whose path contains the text.
 //
 // Output bytes are attributed by decoding each map's `mappings` (the bytes between one mapped segment and the next belong to the first one).
 // gzip is the chunk's gzip size shared out in proportion to the raw bytes. "Up front" = the chunks the page's HTML names (route-bundle-stats.json of the
@@ -84,6 +85,7 @@ const bump = (g, name, raw, gz) => {
   totals[g].raw += raw;
   totals[g].gz += gz;
 };
+const chunkRows = []; // [file, raw bytes, up front?, [[owner, bytes], ..]], for --chunks
 const sourceBytes = new Map(); // source path -> Map(chunk -> bytes), to find source files shipped in several chunks
 let unmapped = 0;
 let noMap = 0;
@@ -119,6 +121,13 @@ for (const file of readdirSync(chunkDir).filter((f) => f.endsWith('.js'))) {
   }
   unmapped += Math.max(0, text.length - mapped);
   chunks++;
+  chunkRows.push([
+    file,
+    text.length,
+    initial.has(file),
+    loaded?.has(file) ?? false,
+    [...perOwner].sort((a, b) => b[1] - a[1]).slice(0, 4),
+  ]);
   const kind = initial.has(file) ? 'initial' : 'demand';
   for (const [o, raw] of perOwner) {
     const share = (raw / text.length) * gz;
@@ -192,6 +201,63 @@ console.log(
     ...(loaded ? [table('Downloaded by the cold first visit, by owner', groups.first)] : []),
   ].join('\n'),
 );
+if (argv.includes('--chunks')) {
+  console.log(
+    '\n### Chunks of the cold first visit and of the HTML (file, raw bytes, U = up front, L = loaded by the first visit, top owners)\n',
+  );
+  for (const [file, raw, up, load, owners] of chunkRows
+    .filter((r) => r[2] || r[3])
+    .sort((a, b) => b[1] - a[1])) {
+    console.log(
+      `${String(raw).padStart(8)} ${up ? 'U' : ' '}${load ? 'L' : ' '} ${file}  ${owners.map(([o, n]) => `${o} ${Math.round(n / 1024)}K`).join(', ')}`,
+    );
+    if (argv.includes('--sources'))
+      for (const [path, b] of [...sourceBytes]
+        .map(([p, per]) => [p, per.get(file) ?? 0])
+        .filter(([, b]) => b > 2048)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8))
+        console.log(
+          `           ${String(b).padStart(7)}  ${path.replace(/^.*?(node_modules|src)\//, '$1/')}`,
+        );
+  }
+}
+if (argv.includes('--dups')) {
+  const rows = [...sourceBytes]
+    .filter(([, per]) => per.size > 1)
+    .map(([path, per]) => [path, per.size, [...per.values()].reduce((a, b) => a + b, 0) - Math.max(...per.values())])
+    .sort((a, b) => b[2] - a[2])
+    .slice(0, Number(opt('dups', '40')));
+  console.log('\n### Most repeated source files (copies, extra bytes beyond the biggest copy)\n');
+  if (argv.includes('--json-dups')) writeFileSync(opt('json-dups', 'dups.json'), JSON.stringify([...sourceBytes].filter(([, per]) => per.size > 1).map(([p, per]) => [p, per.size, Math.max(...per.values())])));
+  for (const [p, n, extra] of rows) console.log(`${String(extra).padStart(8)}  x${n}  ${p.replace(/^.*?(node_modules|src)\//, '$1/')}`);
+}
+if (opt('files')) {
+  const n = Number(opt('files', '40'));
+  const match = opt('match', '');
+  const biggest = (inSet) =>
+    [...sourceBytes]
+      .map(([path, per]) => [
+        path,
+        [...per].filter(([c]) => inSet(c)).reduce((a, [, b]) => a + b, 0),
+      ])
+      .filter(([path, b]) => b > 0 && path.includes(match))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, n);
+  const list = (title, rows) =>
+    console.log(
+      `\n### ${title}\n\n${rows.map(([p, b]) => `${String(b).padStart(8)}  ${p.replace(/^.*?(node_modules|src)\//, '$1/')}`).join('\n')}`,
+    );
+  if (loaded)
+    list(
+      'Biggest source files, cold first visit (raw bytes)',
+      biggest((c) => loaded.has(c)),
+    );
+  list(
+    'Biggest source files, up front (raw bytes)',
+    biggest((c) => initial.has(c)),
+  );
+}
 if (opt('json')) {
   const obj = (m) =>
     Object.fromEntries(

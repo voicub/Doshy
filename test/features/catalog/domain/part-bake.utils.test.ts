@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { BoxGeometry, CylinderGeometry, SphereGeometry, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  Float32BufferAttribute,
+  SphereGeometry,
+  Vector3,
+} from 'three';
 import {
   bakeParts,
+  isTurned,
   placementMatrix,
   placementOf,
   sharedGroups,
@@ -98,4 +105,59 @@ test("baked normals follow the part's rotation", () => {
   const n = baked.getAttribute('normal');
   const up = [...Array(n.count).keys()].filter((i) => n.getY(i) > 0.99).length;
   assert.equal(up, 4, 'a box turned a quarter about z still has one face looking up');
+});
+
+const textured = (g: BoxGeometry) => {
+  const n = g.getAttribute('position').count;
+  g.setAttribute('pbrP', new Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4));
+  return g;
+};
+
+test('a textured part keeps its own space for the shader: position and normal before it was placed, and its scale', () => {
+  const a = textured(new BoxGeometry(1, 2, 3));
+  const b = textured(new BoxGeometry(0.5, 0.5, 0.5));
+  const baked = bakeParts(
+    [
+      placementOf(box([4, 1, 0], [1, 2, 3])),
+      placementOf(box([0, 0, 5], [0.5, 1, 0.25], { shape: 'sph' })),
+    ],
+    [a, b],
+  );
+  assert.ok(baked);
+  const local = baked.getAttribute('pbrL');
+  const at = baked.getAttribute('position');
+  assert.equal(local.count, at.count);
+  // the first part's first vertex: placed at its centre plus the corner, kept at the corner
+  assert.deepEqual(
+    [local.getX(0), local.getY(0), local.getZ(0)],
+    [
+      a.getAttribute('position').getX(0),
+      a.getAttribute('position').getY(0),
+      a.getAttribute('position').getZ(0),
+    ],
+  );
+  assert.ok(Math.abs(at.getX(0) - (local.getX(0) + 4)) < 1e-6);
+  assert.deepEqual(
+    [...baked.getAttribute('pbrNL').array.slice(0, 3)],
+    [...a.getAttribute('normal').array.slice(0, 3)],
+  );
+  const second = a.getAttribute('position').count;
+  assert.deepEqual(
+    [0, 1, 2].map((k) => baked.getAttribute('pbrS').getComponent(second, k)),
+    [1, 2, 0.5],
+  ); // the second part's scale (a squashed sphere)
+  assert.deepEqual(baked.getAttribute('pbrS').getComponent(0, 0), 1);
+  assert.equal(a.getAttribute('pbrL'), undefined, 'the part geometries stay as they were');
+});
+
+test('a part without a texture mapping gets no part space attributes', () => {
+  const baked = bakeParts([placementOf(box([0, 0, 0], [1, 1, 1]))], [new BoxGeometry(1, 1, 1)]);
+  assert.ok(baked);
+  assert.equal(baked.getAttribute('pbrL'), undefined);
+});
+
+test('only a part that is not turned bakes with a texture', () => {
+  assert.equal(isTurned({}), false);
+  assert.equal(isTurned({ r: [0, 0, 0] }), false);
+  assert.equal(isTurned({ r: [0, 0.1, 0] }), true);
 });

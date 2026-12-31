@@ -10,6 +10,7 @@ import {
   type Icon,
 } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { subscribeClock } from '@/core/utils/shared-clock.utils';
 import { useHouseLive } from '@/features/live/application/live.store';
 import { useSky } from '@/features/sky/application/use-sky';
 import type { WeatherKind } from '@/features/sky/domain/sky.utils';
@@ -28,8 +29,7 @@ export function useClockText(): string {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 5000);
-    return () => clearInterval(t);
+    return subscribeClock(5000, () => setNow(new Date()));
   }, []);
   return now ? now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--';
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { keepAlive } from '@/core/lib/frame-pacer.utils';
+import { SLOW_MOTION_MS, keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { useEffect, useMemo } from 'react';
 import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial } from 'three';
@@ -89,7 +89,7 @@ export default function SiteFlat({
   useFrame(({ clock }) => {
     if (still || !ambient || !geo.water) return;
     mats.pond.emissiveIntensity = 0.06 + 0.04 * Math.sin(clock.elapsedTime * 0.7);
-    keepAlive(false);
+    keepAlive(false, SLOW_MOTION_MS);
   });
 
   return (

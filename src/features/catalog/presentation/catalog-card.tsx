@@ -8,6 +8,7 @@ import {
   TrashIcon,
 } from '@phosphor-icons/react';
 import { memo, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { createRetainer } from '@/core/utils/retainer.utils';
 import { CATALOG } from '@/features/catalog/domain/catalog.utils';
 import type { CustomPiece } from '@/features/catalog/domain/custom-catalog.utils';
 import { optimisedText } from '@/features/models/domain/piece-optimise.utils';
@@ -19,19 +20,29 @@ import TopDown from './top-down';
 const PAD = 0.1;
 const MARGIN = '240px'; // thumbnails are drawn this far before they scroll into view and dropped again once they are this far away
 
-// One shared observer for every card: a catalog of hundreds of pieces draws only the thumbnails you can see.
+// One shared observer for every card: a catalog of hundreds of pieces draws only the thumbnails you can see. It exists while a card is mounted (the retainer).
 const watchers = new WeakMap<Element, (seen: boolean) => void>();
 let observer: IntersectionObserver | null = null;
+const retainObserver = createRetainer(
+  () => {
+    observer = new IntersectionObserver(
+      (es) => es.forEach((e) => watchers.get(e.target)?.(e.isIntersecting)),
+      { rootMargin: MARGIN },
+    );
+  },
+  () => {
+    observer?.disconnect();
+    observer = null;
+  },
+);
 function watch(el: Element, cb: (seen: boolean) => void) {
-  observer ??= new IntersectionObserver(
-    (es) => es.forEach((e) => watchers.get(e.target)?.(e.isIntersecting)),
-    { rootMargin: MARGIN },
-  );
+  const release = retainObserver();
   watchers.set(el, cb);
-  observer.observe(el);
+  observer?.observe(el);
   return () => {
     observer?.unobserve(el);
     watchers.delete(el);
+    release();
   };
 }
 

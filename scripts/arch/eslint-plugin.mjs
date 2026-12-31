@@ -136,8 +136,8 @@ const SHARED_KERNEL = new Set([
   'src/features/trace/application/trace-snap.selectors',
   // floor-import: the preview of an imported drawing and the clicks of its two-point match and north, drawn over the plan
   'src/features/floor-import/presentation/floor-import-layer',
-  // floor-photo: the maker dialog and the room's photo controls (the paint panel and the inspector embed them), the photo look and uv turn of a floor in the 3D scene
-  'src/features/floor-photo/presentation/floor-photo-maker',
+  // floor-photo: the maker dialog (its lazy wrapper) and the room's photo controls (the paint panel and the inspector embed them), the photo look and uv turn of a floor in the 3D scene
+  'src/features/floor-photo/presentation/floor-photo-lazy',
   'src/features/floor-photo/presentation/floor-photo-look',
   'src/features/floor-photo/application/use-floor-photo',
   'src/features/floor-photo/application/use-photo-uv',

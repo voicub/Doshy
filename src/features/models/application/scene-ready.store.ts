@@ -50,7 +50,10 @@ export const useSceneReady = create<SceneReadyState>((set, get) => {
   const open = (end: GateEnd) => {
     clearTimeout(timer);
     timer = undefined;
-    if (get().phase !== 'ready') set({ phase: 'ready', end });
+    if (get().phase !== 'ready') {
+      set({ phase: 'ready', end });
+      performance.mark(`gate:open:${end}`);
+    }
   };
   return {
     ...INITIAL,
@@ -58,6 +61,7 @@ export const useSceneReady = create<SceneReadyState>((set, get) => {
       if (get().phase !== 'idle') return;
       const needed = [...new Set(keys)];
       set({ phase: 'waiting', needed, settled: {} });
+      performance.mark('gate:begin', { detail: needed.length }); // read by scripts/perf/load-bench.mjs
       if (!needed.length) return open('none');
       startedAt = Date.now();
       limit = maxMs;
@@ -74,12 +78,16 @@ export const useSceneReady = create<SceneReadyState>((set, get) => {
       if (s.phase !== 'waiting' || !s.needed.includes(key) || s.settled[key]) return;
       const settled = { ...s.settled, [key]: outcome };
       set({ settled });
+      performance.mark(`gate:settle:${outcome}`, { detail: key });
       if (s.needed.every((k) => settled[k])) open('all');
     },
     skipIfIdle: () => {
       if (get().phase === 'idle') open('skipped');
     },
-    noteFrame: () => set((s) => ({ frames: s.frames + 1 })),
+    noteFrame: () => {
+      performance.mark('gate:frame');
+      set((s) => ({ frames: s.frames + 1 }));
+    },
     reset: () => {
       clearTimeout(timer);
       timer = undefined;

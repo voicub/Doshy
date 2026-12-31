@@ -1,6 +1,7 @@
 // The event feed, the browser client: logbook lines (Home Assistant's own record, read only) as events, cached 60 s per entity list and window.
 // Used by the event timeline panel, and by any layer that wants "what happened" (the cold-room explanation reads door, window and heating events here).
 import { getInjection } from '@/core/di/container';
+import { createRetainer } from '@/core/utils/retainer.utils';
 import { abortable } from '@/features/time-machine/application/abortable.utils';
 import '@/features/time-machine/domain/time-machine.module';
 import {
@@ -52,3 +53,6 @@ export async function loadEvents(req: EventsRequest, signal?: AbortSignal): Prom
 }
 
 export const clearEventsCache = (): void => cache.clear();
+
+/** The cache lives while the feed of a panel is mounted: the last one to unmount forgets every answer. */
+export const retainEventsCache = createRetainer(() => undefined, clearEventsCache);

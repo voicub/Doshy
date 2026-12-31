@@ -69,6 +69,7 @@ export function useSceneHold(embed: boolean): Hold {
 
   useEffect(() => {
     if (hold !== 'leaving') return;
+    performance.mark('gate:leaving');
     releaseGate();
     const timer = setTimeout(() => setHold('gone'), LEAVE_MS);
     return () => clearTimeout(timer);

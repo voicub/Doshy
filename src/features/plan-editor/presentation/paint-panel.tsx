@@ -9,7 +9,7 @@ import { useVp } from '@/core/hooks/use-vp';
 import HudPanel from '@/core/components/ui/hud-panel';
 import MonoLabel from '@/core/components/ui/mono-label';
 import { ColourField, MaterialGrid } from './material-fields';
-import FloorPhotoMaker from '@/features/floor-photo/presentation/floor-photo-maker';
+import { FloorPhotoMaker } from '@/features/floor-photo/presentation/floor-photo-lazy';
 import { MaterialBrowse } from '@/features/polyhaven/presentation/polyhaven-lazy';
 import { createPortal } from 'react-dom';
 import './paint-panel.css';

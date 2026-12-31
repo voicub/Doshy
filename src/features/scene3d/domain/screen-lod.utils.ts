@@ -12,6 +12,12 @@ export type LodPolicy = {
   cullPx: number;
   /** Under this many pixels across the far level is drawn (when the file has one); Infinity: always the far level (Eco and Light). */
   farPx: number;
+  /**
+   * A model with refracting glass (a washing machine porthole, a fridge door) draws the refraction only while the model is at least this many pixels across: the refraction
+   * costs a whole second pass over the scene (src/features/models/domain/model-glass.utils.ts) and cannot be seen on a few dozen pixels. Infinity: plain see-through glass
+   * always (the tiers that cannot pay for it at all).
+   */
+  glassPx: number;
 };
 
 /** How much bigger than its switch size a piece must get before it changes back: stops a piece on the border from flickering between two levels as the view eases. */
@@ -22,11 +28,11 @@ export const LOD_HYSTERESIS = 0.2;
  * against the pictures at 1366 x 768 (docs/performance-runtime.md, "Many models").
  */
 export const TIER_LOD: Record<Tier, LodPolicy> = {
-  eco: { cullPx: 4, farPx: Infinity },
-  low: { cullPx: 3, farPx: Infinity },
-  medium: { cullPx: 3, farPx: 90 },
-  high: { cullPx: 3, farPx: 60 },
-  ultra: { cullPx: 2, farPx: 40 },
+  eco: { cullPx: 4, farPx: Infinity, glassPx: Infinity },
+  low: { cullPx: 3, farPx: Infinity, glassPx: Infinity },
+  medium: { cullPx: 3, farPx: 90, glassPx: Infinity },
+  high: { cullPx: 3, farPx: 60, glassPx: 240 },
+  ultra: { cullPx: 2, farPx: 40, glassPx: 160 },
 };
 
 /** Pixels per metre of an orthographic camera (its zoom) or of a perspective one at `distance` metres from the camera. */
@@ -59,6 +65,14 @@ export function lodLevel(
   if (policy.farPx === Infinity) return 'far';
   return px < policy.farPx * (prev === 'near' ? 1 : grow) ? 'far' : 'near';
 }
+
+/** Does a model of `px` pixels across draw its glass refracting? Coming back from plain glass needs the size plus `LOD_HYSTERESIS`, like the levels. */
+export const glassRefracts = (
+  px: number,
+  was: boolean,
+  policy: LodPolicy,
+  hysteresis = LOD_HYSTERESIS,
+): boolean => px >= policy.glassPx * (was ? 1 : 1 + hysteresis);
 
 /** What a piece costs in triangles at a level: its near count, its far count (the near one when the file has no far level) or nothing. */
 export const trianglesAt = (

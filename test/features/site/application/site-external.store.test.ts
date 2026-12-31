@@ -144,4 +144,16 @@ describe('site external store', () => {
     expect(done).not.toHaveBeenCalled();
     expect(externalOutcomes(WANTS_BOTH, HOME).terrain).toEqual({ state: 'loading' });
   });
+
+  it('forgets the finished answers when its owner goes away', async () => {
+    const { externalOutcomes, resetExternal, startExternal } = await load();
+    startExternal(WANTS_BOTH, HOME, false, vi.fn());
+    await flush();
+    expect(externalOutcomes(WANTS_BOTH, HOME).terrain.state).toBe('ok');
+    resetExternal();
+    expect(externalOutcomes(WANTS_BOTH, HOME)).toMatchObject({
+      terrain: { state: 'loading' },
+      overture: { state: 'loading' },
+    });
+  });
 });

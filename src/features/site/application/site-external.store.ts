@@ -101,6 +101,12 @@ export function startExternal(site: Site, target: Target, force: boolean, done: 
   else timer = setTimeout(() => jobs.forEach((j) => j()), DEBOUNCE_MS);
 }
 
+/** The owner went away (site.store destroy): stop what runs and forget the finished answers too (a terrain grid is the big one). */
+export function resetExternal(): void {
+  cancelExternal();
+  terrain = overture = undefined;
+}
+
 /** The surroundings were switched off or lost their position: stop what is running. Finished answers are kept (switching on again is then instant). */
 export function cancelExternal(): void {
   clearTimeout(timer);

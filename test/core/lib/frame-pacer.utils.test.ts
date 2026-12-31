@@ -12,19 +12,22 @@ import {
 test('every tier is paced: the heavy tiers draw at the screen rate while something moves; Detailed and Ultra follow the owner with a shadow on every frame', () => {
   assert.deepEqual(framePolicy('high', 'regular', false), {
     capMs: 0,
-    ambientMs: 0,
+    ambientMs: FPS30_MS,
+    unattendedMs: 66,
     shadowMs: 50,
     ownerShadowMs: 0,
   });
   assert.deepEqual(framePolicy('ultra', 'regular', false), {
     capMs: 0,
-    ambientMs: 0,
+    ambientMs: FPS30_MS,
+    unattendedMs: 66,
     shadowMs: 33,
     ownerShadowMs: 0,
   });
   assert.deepEqual(framePolicy('medium', 'regular', false), {
     capMs: 0,
-    ambientMs: 0,
+    ambientMs: FPS30_MS,
+    unattendedMs: 66,
     shadowMs: PACE.shadowMs,
     ownerShadowMs: 33,
   });
@@ -160,20 +163,32 @@ test('shadow maps need redrawing after a scene change, while something animates 
 });
 
 test('keepAlive is a flag read and cleared once per frame', () => {
-  assert.deepEqual({ ...takeKept() }, { alive: false, shadows: false });
+  assert.deepEqual({ ...takeKept() }, { alive: false, shadows: false, everyMs: 0 });
   keepAlive();
   keepAlive();
-  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: true });
-  assert.deepEqual({ ...takeKept() }, { alive: false, shadows: false });
+  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: true, everyMs: 0 });
+  assert.deepEqual({ ...takeKept() }, { alive: false, shadows: false, everyMs: 0 });
+});
+
+test('the fastest rate asked for in a frame wins, and nothing asked is the fastest', () => {
+  keepAlive(true, 50);
+  keepAlive(true, 200);
+  assert.equal(takeKept().everyMs, 50);
+  keepAlive(true, 50);
+  keepAlive(); // a fan that asks for nothing
+  assert.equal(takeKept().everyMs, 0);
+  keepAlive(true, 200);
+  assert.equal(takeKept().everyMs, 200);
+  assert.equal(takeKept().everyMs, 0, 'cleared with the frame');
 });
 
 test('an animation that moves no shadow keeps frames coming but not the shadow pass', () => {
   keepAlive(false);
   keepAlive(false);
-  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: false });
+  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: false, everyMs: 0 });
   keepAlive(false);
   keepAlive(); // one mover among glowing things: the shadows are due
-  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: true });
+  assert.deepEqual({ ...takeKept() }, { alive: true, shadows: true, everyMs: 0 });
 
   const p = createPacer(FPS30_MS);
   p.begin(0, true, false);
@@ -219,15 +234,16 @@ test('the last move of an animation reaches the shadow map even when nothing els
   assert.ok(drawn.filter((t) => t > last).length === 0, 'and then none while the scene is still');
 });
 
-test("Eco and Light draw ambient motion slower than the owner's own touch; the heavy tiers do not", () => {
+test("every tier draws ambient motion slower than the owner's own touch: Eco and Light slower than 30 a second, Balanced and up at 30", () => {
   assert.ok(framePolicy('eco', 'tiny', true).ambientMs > FPS30_MS);
   assert.ok(framePolicy('low', 'small', false).ambientMs > FPS30_MS);
-  assert.equal(
-    framePolicy('low', 'regular', false).ambientMs,
-    0,
-    'Light on a big screen has no cap, so no ambient rate either',
-  );
-  assert.equal(framePolicy('medium', 'tiny', true).ambientMs, 0);
+  assert.ok(framePolicy('low', 'regular', false).ambientMs > FPS30_MS);
+  for (const t of ['medium', 'high', 'ultra'] as const)
+    assert.equal(framePolicy(t, 'regular', false).ambientMs, FPS30_MS, t);
+  for (const t of ['eco', 'low', 'medium', 'high', 'ultra'] as const) {
+    const p = framePolicy(t, 'regular', false);
+    assert.ok(p.unattendedMs >= p.ambientMs, `${t}: unattended is never faster than ambient`);
+  }
   assert.ok(
     framePolicy('eco', 'regular', false).shadowMs > PACE.shadowMs,
     "Eco redraws a moving caster's shadow rarely",
@@ -296,4 +312,105 @@ test('the owner touching the view brings the shadow back to every frame; ambient
     if (p.begin(at, true, false)) owned++;
   }
   assert.equal(owned, frames, 'while the owner touches, every frame carries a shadow pass');
+});
+
+const near = (actual: number, expected: number, message: string) =>
+  assert.ok(Math.abs(actual - expected) < 1e-6, `${message}: ${actual} is not ${expected}`);
+
+test('ambient motion of the film tiers draws at 30 a second, not at the screen rate', () => {
+  const p = createPacer(0, { ambientMs: FPS30_MS });
+  p.begin(10_000, true, false);
+  near(p.end(10_004, true, false), FPS30_MS - 4, 'ambient');
+  p.touch(10_100);
+  p.begin(10_100, true, false);
+  assert.equal(p.end(10_104, true, false), 0, 'a touch brings the screen rate back');
+});
+
+test('a mover that asks for a slower rate gets it while nobody touches, and never slows the owner down', () => {
+  const p = createPacer(0, { ambientMs: FPS30_MS });
+  p.begin(10_000, true, false);
+  assert.equal(p.end(10_004, true, false, 50), 46, 'a light breeze at 20 a second');
+  p.begin(10_050, true, false);
+  near(
+    p.end(10_054, true, false, 10),
+    FPS30_MS - 4,
+    'a faster wish cannot beat the tier ambient rate',
+  );
+  p.touch(10_200);
+  p.begin(10_200, true, false);
+  assert.equal(p.end(10_204, true, false, 50), 0, 'the owner touches: every frame');
+});
+
+test('nobody touching for five minutes slows ambient motion to the unattended rate, a touch undoes it', () => {
+  const p = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66 });
+  p.touch(0);
+  const late = PACE.unattendedAfterMs + PACE.activeMs + 1000;
+  p.begin(late, true, false);
+  assert.equal(p.end(late + 4, true, false), 66 - 4, 'attended long ago');
+  p.begin(late + 100, true, false);
+  assert.equal(p.end(late + 104, true, false, 200), 200 - 4, 'a slower wish is still honoured');
+  p.touch(late + 200);
+  const soon = late + 200 + PACE.activeMs + 100;
+  p.begin(soon, true, false);
+  near(p.end(soon + 4, true, false), FPS30_MS - 4, 'attended again');
+  assert.ok(PACE.unattendedAfterMs >= 60_000);
+});
+
+test('a fast shadow rate cannot pull ambient frames closer than the unattended rate', () => {
+  const p = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66, shadowMs: 33 });
+  p.touch(0);
+  let at = PACE.unattendedAfterMs + PACE.activeMs + 1000;
+  const frames: number[] = [];
+  for (let i = 0; i < 20; i++) {
+    p.begin(at, true, false);
+    frames.push(at);
+    at += 4 + p.end(at + 4, true, true);
+  }
+  for (let i = 1; i < frames.length; i++)
+    assert.ok(frames[i] - frames[i - 1] >= 66 - 1e-6, `gap ${frames[i] - frames[i - 1]}`);
+});
+
+test('unattended, a heavy scene backs off to a share of a core, never below 5 a second', () => {
+  const late = PACE.unattendedAfterMs + PACE.activeMs + 1000;
+  const run = (frame: number) => {
+    const p = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66 });
+    p.touch(0);
+    let wait = 0;
+    for (let i = 0; i < 20; i++) {
+      p.begin(late + i * 1000, true, false);
+      wait = p.end(late + i * 1000 + frame, true, false);
+    }
+    return wait + frame;
+  };
+  near(run(10), 66, 'a light frame keeps the tier unattended rate');
+  near(run(30), 30 / PACE.unattendedDuty, 'a 30 ms frame idles at its duty share');
+  near(run(70), PACE.unattendedMaxMs, 'the slowest idle is 5 a second');
+});
+
+test('a finger on a panel counts as somebody being there', () => {
+  const p = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66 });
+  p.touch(0);
+  const late = PACE.unattendedAfterMs + PACE.activeMs + 1000;
+  p.begin(late, true, false);
+  near(p.end(late + 4, true, false), 66 - 4, 'unattended');
+  p.hold(late + 10);
+  const later = late + PACE.holdMs + 100;
+  p.begin(later, true, false);
+  near(p.end(later + 4, true, false), FPS30_MS - 4, 'attended again after the finger');
+});
+
+test('unattended, the settle bursts of scene changes do not keep a heavy tier at full rate; attended they still do', () => {
+  const late = PACE.unattendedAfterMs + PACE.activeMs + 1000;
+  const p = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66 });
+  p.touch(0);
+  p.begin(late, false, false); // a sensor changed: a frame nobody here asked for
+  near(
+    p.end(late + 4, true, false),
+    66 - 4,
+    'unattended: the unattended rate even inside a settle burst',
+  );
+  const q = createPacer(0, { ambientMs: FPS30_MS, unattendedMs: 66 });
+  q.touch(1000);
+  q.begin(2000, false, false);
+  assert.equal(q.end(2004, true, false), 0, 'attended: the settle burst draws at the screen rate');
 });

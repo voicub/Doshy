@@ -11,13 +11,12 @@ import {
 } from '@/features/devices/domain/media.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { Art, Volume } from './media-bits';
-import {
-  PROGRESS_TICK_MS,
-  mediaCall,
-  useMediaUi,
-} from '@/features/devices/application/media-ui.store';
+import { mediaCall, useMediaUi } from '@/features/devices/application/media-ui.store';
 import { useNow } from '@/core/hooks/use-now';
 import './media.css';
+
+/** The thin progress bar glides (CSS transition) to where the track will be at the next tick, so it renders once per tick, not twice a second (it was 2 of the 4 commits a second of an idle page). */
+const MINI_TICK_MS = 2000;
 
 /** Slim now-playing bar above the mode bar. Shown only while something is playing or paused and the panel is closed. */
 export default function MiniPlayer() {
@@ -25,18 +24,14 @@ export default function MiniPlayer() {
   const error = useMediaUi((s) => s.error);
   const states = useStore((s) => s.states);
   const p = useMemo(() => leadPlayer(listPlayers(states)), [states]);
-  const now = useNow(PROGRESS_TICK_MS, !!p && isPlaying(p));
+  const now = useNow(MINI_TICK_MS, !!p && isPlaying(p));
   const [vol, setVol] = useState(false);
   useEffect(() => setVol(false), [p?.id, open]);
   if (!p || open) return null;
   const playing = isPlaying(p);
   const f = p.features;
   const canToggle = playing ? f.pause : f.play;
-  const pos = {
-    media_position: positionAt(p, now),
-    media_position_updated_at: new Date().toISOString(),
-  };
-  const frac = p.duration > 0 ? Math.min(1, positionAt(p, now) / p.duration) : 0;
+  const frac = p.duration > 0 ? Math.min(1, positionAt(p, now + MINI_TICK_MS) / p.duration) : 0;
   return (
     <div className="mini hud" role="region" aria-label="Now playing">
       <button
@@ -58,7 +53,10 @@ export default function MiniPlayer() {
           onClick={() =>
             void mediaCall(p.id, playing ? 'media_pause' : 'media_play', undefined, {
               state: playing ? 'paused' : 'playing',
-              attrs: pos,
+              attrs: {
+                media_position: positionAt(p, Date.now()),
+                media_position_updated_at: new Date().toISOString(),
+              },
             })
           }
         >

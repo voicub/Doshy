@@ -42,7 +42,7 @@ node scripts/perf/ha-patterns.mjs derive /tmp/after-browser.json > /tmp/after-pa
 node scripts/perf/ha-traffic-bench.mjs --app /tmp/wt --db /tmp/copy.db --scenario pages|latency|stall|restart|soak --patterns before|/tmp/after-patterns.json --out /tmp/r.json
 ```
 
-For a soak test run `--scenarios load --seconds 1800` and read `server.rssMB` and `heapMB` first and last. Compare BEFORE and AFTER on the same fixture back to back; on a quiet machine the latency columns become meaningful too.
+For a soak test run `node scripts/perf/server-bench.mjs --app /tmp/wt --db /tmp/copy.db --scenarios load --browsers 8 --seconds 1800 --drift --out /tmp/soak.json`: N virtual tabs poll `/api/ha/states` (and the other steady polls) against the fake HA while `server-probe.cjs` (preloaded into the server, nothing is added to the app and no route exposes process internals) samples the server's RSS, `heapUsed` and external memory every 5 s. Read `load.server.rssMB.trendPerHour`, `heapMB.trendPerHour` and `externalMB.trendPerHour` (the least squares slope after the first fifth, MB per hour: a leak is a steady positive number, a warm-up or a garbage collection saw is not) and `memoryEveryMinute` (`[seconds, rss, heapUsed, external]` per minute, in the `--out` report). Compare BEFORE and AFTER on the same fixture back to back; on a quiet machine the latency columns become meaningful too.
 
 ## Traffic of one tab (real Chrome, production build, 120 s)
 
@@ -69,6 +69,24 @@ For a soak test run `--scenarios load --seconds 1800` and read `server.rssMB` an
 
 Tests: the daily backup test (once a day, newest 7 kept), a complete and openable async copy, the event loop turning at least 10 times during a 24 MB copy, and a write made between two steps being in the copy. A real copy now waits for the disk to confirm it (fsync), so under heavy disk load each takes seconds: the tests make as few real copies as they can.
 
+## Memory of the long running process (src/core/services, src/app/api, the features' `data/`)
+
+The server lives for weeks in the add-on. Every module level or singleton holder is bounded by a count, a TTL sweep or the number of homes (at most `MAX_HOMES` + 1), and the ones that hold big answers also let go when nobody asks any more. The sweeps are `unref`'d `setTimeout`s that exist only while something is stored (`src/core/utils/sweep-timer.utils.ts`).
+
+| Holder | Bound | Release when idle |
+|---|---|---|
+| `ttlCache` (`src/core/utils/ttl-cache.utils.ts`: calendar, history, series, replay, routines, anomaly, advisor, polyhaven lists, guest plan snapshots, ...) | `maxEntries` per cache, oldest first | an answer older than its ttl is dropped by the sweep |
+| `guardedCache` (states, areas, notifications, registry) | `maxEntries` | a key nobody asked about for `staleMaxMs` is dropped |
+| shaped states copy (`ha-states.gateway.ts`) and parsed guest states (`guest-states.gateway.ts`), `expiringMap` | one per home, least recently used out | 5 minutes after the last read; the shaped copy holds the mirror's list only through a `WeakRef` |
+| the state mirror and the WebSocket sessions (`ha-state-mirror.utils.ts`, `ha-ws-pool.utils.ts`) | one per home plus one spare | the mirror drops its list and unsubscribes after 5 minutes unused, a session closes when idle |
+| prepared statements (`sql.utils.ts`) | 256 per connection | the texts are fixed in the code |
+| PMTiles leaf directories (`pmtiles.utils.ts`) | 32 per archive, 3 archives | with the archive |
+| fetch functions per home, home status notes (`ha-server.utils.ts`, `ha-connections.utils.ts`), address verdicts (`ha-url.utils.ts`), test databases (`connection.utils.ts`) | homes + 1, 64, 4 | none needed (a few bytes each) |
+| guest rate limits and PIN lockouts (`guest-limits.utils.ts`) | `maxKeys`, expired first | bounded |
+| decoded terrain tiles (`site-terrain.usecase.ts`), the NASA list (`nasa.source.ts`), the Overture release | 16 tiles (about 4 MB), one list, one release | by their own ttl on the next use |
+
+Logging: `LoggerService.warn` and `.error` and `serverProblem` (`src/core/services/logger/`) write an identical message once, count the repeats and write one summary per 10 minutes (`repeat-gate.utils.ts`, at most 64 keys). Home Assistant outages go through `ha-log-throttle.utils.ts` the same way. `next dev` copies every server `console.*` call and every console message the browser forwards into `.next/dev/logs/next-development.log`, which it empties only at start and never caps (it reached 11 GB after an HMR error loop): nothing in our code writes per request any more, but a failing build that Next itself reports on every hot reload still grows that file. `experimental: { mcpServer: false }` in `next.config.ts` turns the file off (Next's MCP `get_logs` tool reads it); delete the file when it is big.
+
 ## Recommended, not done
 
 | item | why | effort |
@@ -83,4 +101,4 @@ Tests: the daily backup test (once a day, newest 7 kept), a complete and openabl
 
 ## Not verified
 
-A real Pi or phone, a real HA with its recorder (history sizes are the fake's), the Supervisor ingress path under load, a 30 minute soak (the harness runs it, this machine was too loaded to make it meaningful in the time available; the code review found no unbounded server structure), and absolute latencies (see "How it was measured").
+A real Pi or phone, a real HA with its recorder (history sizes are the fake's), the Supervisor ingress path under load, a 30 minute soak (the harness above runs it; the numbers belong in the release notes of the run that did it), and absolute latencies (see "How it was measured").

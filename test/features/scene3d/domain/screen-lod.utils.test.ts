@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   LOD_HYSTERESIS,
+  glassRefracts,
   TIER_LOD,
   lodLevel,
   pixelsPerMetre,
@@ -9,7 +10,7 @@ import {
   type LodPolicy,
 } from '@/features/scene3d/domain/screen-lod.utils';
 
-const policy: LodPolicy = { cullPx: 3, farPx: 90 };
+const policy: LodPolicy = { cullPx: 3, farPx: 90, glassPx: 240 };
 
 describe('pixelsPerMetre', () => {
   it('is the zoom of an orthographic camera at any distance', () => {
@@ -79,6 +80,22 @@ describe('lodLevel', () => {
   it('gets stricter about detail as the tier rises', () => {
     expect(TIER_LOD.medium.farPx).toBeGreaterThan(TIER_LOD.high.farPx);
     expect(TIER_LOD.high.farPx).toBeGreaterThan(TIER_LOD.ultra.farPx);
+  });
+});
+
+describe('glassRefracts', () => {
+  it('refracts only when the model is big, with a margin to come back', () => {
+    expect(glassRefracts(100, false, policy)).toBe(false);
+    expect(glassRefracts(250, false, policy)).toBe(false); // plain glass needs the size plus the margin
+    expect(glassRefracts(240 * (1 + LOD_HYSTERESIS), false, policy)).toBe(true);
+    expect(glassRefracts(240, true, policy)).toBe(true);
+    expect(glassRefracts(239, true, policy)).toBe(false);
+  });
+
+  it('never refracts on the tiers that cannot pay for it', () => {
+    expect(glassRefracts(5000, false, TIER_LOD.medium)).toBe(false);
+    expect(glassRefracts(5000, true, TIER_LOD.eco)).toBe(false);
+    expect(TIER_LOD.high.glassPx).toBeGreaterThan(TIER_LOD.ultra.glassPx);
   });
 });
 

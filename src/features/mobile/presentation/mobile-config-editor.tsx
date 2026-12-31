@@ -97,9 +97,12 @@ export default function MobileConfigEditor({
 
   useEffect(() => {
     const { current, actions } = useMobile.getState();
-    void actions.init();
-    if (current?.id !== id) void actions.open(id).then((ok) => setLoadFailed(!ok));
-    return () => void useMobile.getState().actions.flush(true); // what is pending is sent; the draft stays in the store for the viewer behind
+    let live = true; // the answer of an earlier effect (React StrictMode, a quick id change) must not decide `loadFailed`
+    if (current?.id !== id) void actions.open(id).then((ok) => live && setLoadFailed(!ok));
+    return () => {
+      live = false;
+      void useMobile.getState().actions.flush(true); // what is pending is sent; the draft stays in the store while the configurator is open
+    };
   }, [id]);
 
   const tabs = useMemo(() => d?.tabs ?? [], [d]);

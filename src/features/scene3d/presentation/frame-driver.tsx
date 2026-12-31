@@ -31,7 +31,13 @@ const HUD = ".chrome, .scrim, [role='dialog']";
  * switches to frameloop "never"). Frames somebody else asked for (a React change, the camera controls, a resize) start a short settle burst so easings finish.
  * Renders nothing; mounted for every tier (a still scene idles at the heartbeat, a moving one draws at the tier's rate).
  */
-export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs }: FramePolicy) {
+export default function FrameDriver({
+  capMs,
+  ambientMs,
+  unattendedMs,
+  shadowMs,
+  ownerShadowMs,
+}: FramePolicy) {
   const getState = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
   const frameloop = useThree((s) => s.frameloop);
@@ -44,6 +50,7 @@ export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs 
       ambientMs: slack(ambientMs),
       shadowMs,
       ownerShadowMs,
+      unattendedMs: slack(unattendedMs),
     });
     let timer: number | undefined;
     let due = Infinity; // when the pending timer fires (performance.now() ms)
@@ -64,7 +71,7 @@ export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs 
     /** The owner did something, or the view came back: a frame is due within one cap interval, and the scene stays busy for a while. */
     const wake = () => {
       const now = performance.now();
-      pacer.poke(now);
+      pacer.touch(now);
       const soon = Math.max(0, lastStart + capMs - now);
       if (due - now > soon) schedule(soon);
     };
@@ -98,7 +105,7 @@ export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs 
       drew = false;
       getState().internal.frames = 0; // a frame asked for from inside a frame callback (the camera controls do) would chain at the screen's rate: this driver sets the pace
       const kept = takeKept();
-      schedule(pacer.end(performance.now(), kept.alive, kept.shadows));
+      schedule(pacer.end(performance.now(), kept.alive, kept.shadows, slack(kept.everyMs)));
       probe({ frames: ++frames });
     });
     const onVisible = () => !document.hidden && wake();
@@ -118,7 +125,7 @@ export default function FrameDriver({ capMs, ambientMs, shadowMs, ownerShadowMs 
       window.removeEventListener(WAKE_EVENT, wake);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [capMs, ambientMs, shadowMs, ownerShadowMs, getState, invalidate]);
+  }, [capMs, ambientMs, unattendedMs, shadowMs, ownerShadowMs, getState, invalidate]);
 
   // back from a pause (screensaver, hidden tab): draw at once
   useEffect(() => {

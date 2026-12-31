@@ -12,6 +12,7 @@ import '@/features/polyhaven/domain/polyhaven.module';
 import { POLYHAVEN_TYPES } from './polyhaven.types';
 import type { IPolyHavenClient } from './polyhaven.repository.interface';
 import { readMaterial } from './polyhaven-material.utils';
+import { lruCache } from '@/core/utils/lru-cache.utils';
 
 /** The colour picture is shrunk to this many pixels a side before it is averaged: a 1k JPEG averaged pixel by pixel costs a megapixel loop for the same colour. */
 const SAMPLE = 16;
@@ -38,12 +39,12 @@ async function averageOf(jpeg: Uint8Array): Promise<string> {
   }
 }
 
-const names = new Map<string, string>();
+const names = lruCache<string, string>(2000); // names of the owner's stored textures: strings only, newest 2000
 let loading: Promise<void> | null = null;
 
 /** The name a stored texture was kept under (for the inspector), or null when the server has no such texture. One list is fetched and remembered. */
 export async function materialNameOf(resourceId: string): Promise<string | null> {
-  if (!names.has(resourceId)) {
+  if (names.get(resourceId) === undefined) {
     loading ??= fetchResources('material')
       .then((r) => r.resources.forEach((x) => names.set(x.id, x.name)))
       .catch(() => undefined)

@@ -168,6 +168,9 @@ export function applyWorldUV(
 
 const DECL = /* glsl */ `
 attribute vec4 pbrP; // extents (part units), w = mode + 4 * seed: 1 box (also the default), 2 turned, 3 cylinder
+attribute vec3 pbrL; // a baked mesh (several parts in one geometry, part-bake.utils.ts): the part's own position, normal and scale; pbrS is 0 (the default) for a mesh that is one part
+attribute vec3 pbrNL;
+attribute vec3 pbrS;
 uniform float pbrTile;
 uniform float pbrWorld;
 `;
@@ -191,10 +194,14 @@ const MAPPING = /* glsl */ `
     else if (wn.y >= wn.z) q = wp.xz;
     else q = wp.xy;
   } else {
+    bool baked = pbrS.x > 0.0;
+    vec3 lp = baked ? pbrL : position;
+    vec3 ln = baked ? pbrNL : normal;
     vec3 sc = vec3(length(pbrModel[0].xyz), length(pbrModel[1].xyz), length(pbrModel[2].xyz));
+    if (baked) sc *= pbrS;
     if (mode < 1.5) {
-      vec3 an = abs(normal);
-      vec3 pm = position * sc;
+      vec3 an = abs(ln);
+      vec3 pm = lp * sc;
       vec3 ex = pbrP.xyz * sc;
       if (an.x >= an.y && an.x >= an.z) { q = pm.zy; if (ex.y > ex.z) q = q.yx; }
       else if (an.y >= an.z) { q = pm.xz; if (ex.z > ex.x) q = q.yx; }
@@ -202,8 +209,8 @@ const MAPPING = /* glsl */ `
     } else {
       float rad = 0.5 * (sc.x + sc.z);
       float turns = max(1.0, floor(3.14159265 * pbrP.x * rad / pbrTile + 0.5));
-      if (mode > 2.5 && abs(normal.y) > 0.9) q = position.xz * sc.xz;
-      else q = vec2(position.y * sc.y, uv.x * turns * pbrTile);
+      if (mode > 2.5 && abs(ln.y) > 0.9) q = lp.xz * sc.xz;
+      else q = vec2(lp.y * sc.y, uv.x * turns * pbrTile);
     }
   }
   vec2 pbrUv = q / pbrTile + vec2(seed * 0.37, seed * 0.61);

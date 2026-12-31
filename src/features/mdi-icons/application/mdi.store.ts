@@ -76,6 +76,7 @@ const createStore = (client: IMdiClient, saved: IMdiCacheRepository) =>
     const inFlight = new Set<string>();
     let queue: string[] = [];
     let timer: NodeJS.Timeout | undefined;
+    let generation = 0; // destroy moves it on: a batch that answers after it writes nothing and saves nothing
 
     function keep(got: Record<string, MdiIcon>) {
       const next = cacheWith(cache, got);
@@ -92,9 +93,11 @@ const createStore = (client: IMdiClient, saved: IMdiCacheRepository) =>
         return;
       }
       const names = queue.splice(0, BATCH);
+      const mine = generation;
       for (const name of names) inFlight.add(name);
       try {
         const { icons: got, off } = await client.fetchBatch(names, onGuestPage());
+        if (mine !== generation) return;
         if (off) {
           queue = [];
           set({ problem: 'off' });
@@ -103,6 +106,7 @@ const createStore = (client: IMdiClient, saved: IMdiCacheRepository) =>
         for (const name of names) if (!got[name]) retryAt.set(name, Date.now() + RETRY_MISSING_MS);
         keep(got);
       } catch {
+        if (mine !== generation) return;
         for (const name of names) retryAt.set(name, Date.now() + RETRY_FAILED_MS);
         set({ problem: 'offline' });
       } finally {
@@ -121,6 +125,7 @@ const createStore = (client: IMdiClient, saved: IMdiCacheRepository) =>
       },
 
       destroy: () => {
+        generation++;
         clearTimeout(timer);
         timer = undefined;
         queue = [];

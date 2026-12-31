@@ -295,7 +295,9 @@ export function noteHomeResult(
 ): void {
   const prev = notes.get(id);
   if (prev && prev.error === error && now - prev.at < NOTE_EVERY_MS) return;
+  notes.delete(id);
   notes.set(id, { at: now, error });
+  if (notes.size > MAX_HOMES + 1) notes.delete(notes.keys().next().value as string); // homes come and go: at most one per possible home is remembered
   try {
     if (error === null)
       run(db, 'UPDATE ha_connections SET last_ok_at = ?, last_error = NULL WHERE id = ?', now, id);

@@ -7,6 +7,7 @@ import { routinePlan } from '@/features/routines/domain/routines-plan.utils';
 import { scanKeyOf, useRoutines } from '@/features/routines/application/routines.store';
 import { agoWords } from '@/features/routines/domain/routines-words.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useNow } from '@/core/hooks/use-now';
 import HudPanel from '@/core/components/ui/hud-panel';
 import PanelState from '@/core/components/ui/panel-state';
 import { RoutineCard } from './routine-card';
@@ -17,14 +18,7 @@ import './routines.css';
 const STALE_MS = 10 * 60_000;
 
 /** A clock that ticks once a minute, for "Last scanned 2 h ago". */
-function useMinute(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
+const useMinute = (): number => useNow(60_000);
 
 /**
  * Routines slide-over: habits Doshy found in the last weeks of the home's own history (turned off at about the same time every night, curtains opened on weekdays, a light left on

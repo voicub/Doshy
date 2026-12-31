@@ -12,12 +12,22 @@ const cache = new Map<object, Map<string, BufferGeometry | null>>();
 type Baked = { geometry: BufferGeometry; material: Material };
 export type BakePlan = { baked: Baked[]; covered: readonly boolean[] };
 
-/** Can this part join a baked mesh? It stands still and its material does not read the mesh's own axes: textured materials map in the shader from the part's own box (pbr.ts), so a baked mesh would unwrap them wrongly, and see-through ones sort per mesh. */
+/**
+ * Can this part join a baked mesh? It stands still and its material does not read the mesh's own axes. A textured material maps in the shader from the part's own box
+ * (src/features/scene3d/domain/pbr.utils.ts): a baked mesh keeps each part's own space in attributes for that (`bakeParts`), which is exact for a part that is not turned
+ * (`turned` false; a caller that does not say counts as turned); a picture some other way (`map` without that mapping) and see-through materials (they sort per mesh) stay their own meshes.
+ */
 export const canBake = (
   material: Material | null | undefined,
   still: boolean,
-): material is Material =>
-  !!material && still && !material.transparent && !('map' in material && material.map);
+  turned = true,
+): material is Material => {
+  if (!material || !still || material.transparent) return false;
+  if (!('map' in material && material.map)) return true;
+  return (
+    !turned && typeof material.userData.pbrTile === 'number' && material.userData.pbrWorld === 0
+  );
+};
 
 function bakedOf(
   owner: object,

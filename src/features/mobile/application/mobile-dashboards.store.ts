@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getInjection } from '@/core/di/container';
+import { createRetainer } from '@/core/utils/retainer.utils';
 import '@/features/mobile/domain/mobile.module';
 import { ApiError, NetError } from '@/core/services/db/db-http.utils';
 import {
@@ -100,11 +101,19 @@ const createStore = (client: IMobileDashboardsClient) =>
     let history: History = emptyHistory();
     let timer: number | undefined;
     let inFlight = false;
+    // Bumped by destroy: an answer that comes back for an older owner writes nothing (docs/lifecycle-memory.md).
+    let generation = 0;
 
     const publish = () =>
       set({ canUndo: history.past.length > 0, canRedo: history.future.length > 0 });
     const failed = (e: unknown) => set({ error: words(e) });
-    const refreshList = () => client.list().then((list) => set({ list }), failed);
+    const refreshList = () => {
+      const mine = generation;
+      return client.list().then(
+        (list) => mine === generation && set({ list }),
+        (e) => mine === generation && failed(e),
+      );
+    };
 
     const schedule = (ms = SAVE_DELAY_MS) => {
       clearTimeout(timer);
@@ -135,6 +144,7 @@ const createStore = (client: IMobileDashboardsClient) =>
       },
 
       destroy: () => {
+        generation++;
         clearTimeout(timer);
         unlisten();
         server = null;
@@ -146,14 +156,17 @@ const createStore = (client: IMobileDashboardsClient) =>
       open: async (id) => {
         listen();
         clearTimeout(timer);
+        const mine = generation;
         try {
           const d = await client.get(id);
+          if (mine !== generation) return false;
           server = d;
           history = emptyHistory();
           set({ current: d, status: 'idle', error: null, conflict: null });
           publish();
           return true;
         } catch (e) {
+          if (mine !== generation) return false;
           set({
             current: null,
             error:
@@ -253,9 +266,11 @@ const createStore = (client: IMobileDashboardsClient) =>
           return;
         }
         inFlight = true;
+        const mine = generation;
         set({ status: 'saving' });
         try {
           const saved = await client.save(cur.id, server.rev, patch, keepalive);
+          if (mine !== generation) return;
           server = saved;
           const now = get().current;
           // keep the draft (edits made while this save was on the way stay), only the revision and stamps move on
@@ -270,6 +285,7 @@ const createStore = (client: IMobileDashboardsClient) =>
           else set({ status: 'saved' });
           void refreshList();
         } catch (e) {
+          if (mine !== generation) return;
           inFlight = false;
           if (e instanceof MobileConflict)
             set({
@@ -351,4 +367,33 @@ const createStore = (client: IMobileDashboardsClient) =>
 
 export const useMobile = createStore(
   getInjection<IMobileDashboardsClient>(MOBILE_TYPES.DashboardsClient),
+);
+
+let owned = false;
+
+/**
+ * The owner of the store: the configurator, the in-place edit mode and the command palette each retain it while they are on screen,
+ * the first one starts it (`init`), the last one to go ends it (the pending edit is sent and its save settles, then `destroy` releases the list and the draft).
+ */
+export const retainMobileDashboards = createRetainer(
+  () => {
+    owned = true;
+    void useMobile.getState().actions.init();
+  },
+  () => {
+    owned = false;
+    const { actions } = useMobile.getState();
+    void actions.flush(true); // an edit that waits for its save is sent before the draft goes
+    // A save on its way (and edits made meanwhile) must settle first: `destroy` would drop its answer and those edits. A failed or conflicting save
+    // keeps the draft and its retry timer, as before, so the owner's edit is never lost; the store is released once the save went through.
+    const settled = (status: SaveStatus) =>
+      status !== 'saving' && status !== 'error' && status !== 'conflict';
+    const ended = () => !owned && actions.destroy();
+    if (settled(useMobile.getState().status)) return void ended();
+    const off = useMobile.subscribe((s) => {
+      if (!settled(s.status)) return;
+      off();
+      ended();
+    });
+  },
 );
