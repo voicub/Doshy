@@ -6,6 +6,7 @@ import { isRecord } from '@/core/utils/guards.utils';
 import { lightLook } from '@/features/racks/domain/rack-light.utils';
 import { cleanTint } from '@/features/models/domain/model-tint.utils';
 import { cleanSkin } from '@/features/models/domain/model-skin.utils';
+import { cleanSurface } from '@/features/models/domain/model-surface.utils';
 import { withMaterials } from '@/features/plans/domain/plan-materials.utils';
 import { withItemTilts } from '@/features/plans/domain/item-tilt.utils';
 import { mdiName } from '@/features/mdi-icons/domain/mdi.utils';
@@ -118,12 +119,14 @@ function guestItem(it: Item, alias: Alias): Item {
     rack,
     tint,
     skin,
+    surface,
     locked: _locked,
     ...rest
   } = it; // `locked` is an editing lock: meaningless to a viewer
   const p = plainParams(params);
   const colours = cleanTint(tint); // a recoloured model keeps its colours for the guest: they are only looks
   const look = cleanSkin(skin); // so does a retextured one (the pictures it names are served by guest-access.usecase.ts)
+  const finish = cleanSurface(surface); // and the glossiness and metal: only looks
   const label = typeof gear?.label === 'string' ? plainText(gear.label) : '';
   // rack equipment: the front label only. Notes, serial and asset tag, the extra entities (readings), the services and the door contacts never reach a guest, live links or not.
   // The LED strip keeps its style and colour (drawn in its fallback colour), never its light entity.
@@ -134,6 +137,7 @@ function guestItem(it: Item, alias: Alias): Item {
     ...(p ? { params: p } : {}),
     ...(colours ? { tint: colours } : {}),
     ...(look ? { skin: look } : {}),
+    ...(finish ? { surface: finish } : {}),
     ...(label ? { gear: { label } } : {}),
   };
 }

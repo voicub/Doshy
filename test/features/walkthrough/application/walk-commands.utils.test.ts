@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useExploded } from '@/core/lib/exploded.store';
 import { makePlan, makeRoom } from '@test/features/plans/domain/plan.fixture';
 import { makePaletteContext } from '@test/features/commands/domain/palette-context.fixture';
 import { COMMAND_SLOT } from '@/features/commands/domain/command-slots.constants';
@@ -60,6 +61,22 @@ describe('the walk commands of the palette', () => {
     );
 
     expect(living.hay).toContain('walk in Living room');
+  });
+});
+
+describe('the walk commands while the house is exploded', () => {
+  afterEach(() => useExploded.getState().setAmount(0));
+
+  it('offers one hint row that puts the house back together instead of a walk per room', () => {
+    const plan = makePlan({ rooms: [makeRoom({ id: 'liv', name: 'Living room' })] });
+    useExploded.getState().setAmount(0.5);
+
+    const rows = walkCommands(plan);
+
+    expect(rows.map((r) => r.id)).toEqual(['walk:exploded']);
+    rows[0].run();
+    expect(useExploded.getState().amount).toBe(0);
+    expect(walkCommands(plan).map((r) => r.id)).toEqual(['walk:liv']);
   });
 });
 

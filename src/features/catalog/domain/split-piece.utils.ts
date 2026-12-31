@@ -3,6 +3,7 @@ import { Mesh, SkinnedMesh, type Object3D } from 'three';
 import type { Item } from '@/features/plans/domain/plan.model';
 import type { ItemTint } from '@/features/models/domain/model-tint.utils';
 import type { ItemSkin } from '@/features/models/domain/model-skin.utils';
+import type { ItemSurface } from '@/features/models/domain/model-surface.utils';
 import type { PartsDetection } from '@/features/models/domain/model-parts.model';
 
 type Vec = { x: number; y: number; z: number };
@@ -84,6 +85,7 @@ export type KeptKeys = { tint: ReadonlySet<string>; skin: ReadonlySet<string> };
 export type ReplacePatch = Pick<Item, 'kind' | 'w' | 'd' | 'h'> & {
   tint?: ItemTint;
   skin?: ItemSkin;
+  surface?: ItemSurface;
 };
 
 const only = <T>(
@@ -101,7 +103,7 @@ const only = <T>(
  * `patch` call is one undo step. `tint` / `skin` are only written when the item had them (then `undefined` removes what no longer fits).
  */
 export function replacePatch(
-  item: Pick<Item, 'tint' | 'skin'>,
+  item: Pick<Item, 'tint' | 'skin' | 'surface'>,
   piece: Pick<CustomPiece, 'kind' | 'w' | 'd' | 'h'>,
   kept: KeptKeys,
 ): ReplacePatch {
@@ -117,6 +119,13 @@ export function replacePatch(
   if (item.skin) {
     const materials = only(item.skin.materials, kept.skin);
     patch.skin = materials ? { materials } : undefined;
+  }
+  if (item.surface) {
+    const { materials: own, ...all } = item.surface;
+    const materials = only(own, kept.tint);
+    const surface: ItemSurface = { ...all, ...(materials ? { materials } : {}) };
+    patch.surface =
+      surface.rough !== undefined || surface.metal !== undefined || materials ? surface : undefined;
   }
   return patch;
 }

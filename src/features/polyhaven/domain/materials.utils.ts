@@ -21,13 +21,14 @@ import type {
 // ---- what things are made of ----------------------------------------------------------------------------------------
 
 type FloorGroup = 'Wood' | 'Tile and stone' | 'Concrete' | 'Soft' | 'Outdoor';
-/** `color` is the natural tint a fresh floor of this kind gets; `rough`/`metal` the PBR values; `tileM` the metres one texture tile covers. */
+/** `color` is the natural tint a fresh floor of this kind gets; `rough`/`metal` the PBR values; `coat` the clearcoat of a glazed, polished or lacquered floor (drawn at the tiers with `pbr: 'full'`); `tileM` the metres one texture tile covers. */
 type FloorDef = {
   label: string;
   group: FloorGroup;
   color: string;
   rough: number;
   metal: number;
+  coat: number;
   tileM: number;
   outdoor: boolean;
 };
@@ -40,28 +41,29 @@ const f = (
   rough: number,
   outdoor = false,
   metal = 0,
-): FloorDef => ({ label, group, color, rough, metal, tileM, outdoor });
+  coat = 0,
+): FloorDef => ({ label, group, color, rough, metal, coat, tileM, outdoor });
 
 // The first five are the original floors: their roughness stays the one RoomFloor always used (indoor 0.45, outdoor 0.85) so saved homes look the same.
 export const FLOORS: Record<FloorKind, FloorDef> = {
-  wood: f('Wood', 'Wood', '#d8bf94', 1.2, 0.45),
-  tile: f('Tile', 'Tile and stone', '#c9ced4', 0.6, 0.45),
+  wood: f('Wood', 'Wood', '#d8bf94', 1.2, 0.45, false, 0, 0.15),
+  tile: f('Tile', 'Tile and stone', '#c9ced4', 0.6, 0.45, false, 0, 0.3),
   carpet: f('Carpet', 'Soft', '#9aa3b2', 1, 0.45),
   brick: f('Brick', 'Outdoor', '#a98879', 0.6, 0.85, true),
   grass: f('Grass', 'Outdoor', '#7fae60', 1.5, 0.85, true),
-  oak: f('Oak planks', 'Wood', '#c8a273', 1.2, 0.5),
-  darkwood: f('Dark wood', 'Wood', '#4f3a2a', 1.2, 0.4),
-  herringbone: f('Herringbone', 'Wood', '#c8a273', 0.8, 0.4),
-  laminate: f('Laminate', 'Wood', '#cdbba0', 1.6, 0.35),
-  tilelarge: f('Large tile', 'Tile and stone', '#d5d8db', 1.2, 0.3),
-  mosaic: f('Mosaic', 'Tile and stone', '#b9c7d1', 0.4, 0.3),
-  marble: f('Marble', 'Tile and stone', '#ece9e4', 1.6, 0.15),
-  terrazzo: f('Terrazzo', 'Tile and stone', '#e2ddd5', 1.2, 0.3),
+  oak: f('Oak planks', 'Wood', '#c8a273', 1.2, 0.5, false, 0, 0.15),
+  darkwood: f('Dark wood', 'Wood', '#4f3a2a', 1.2, 0.4, false, 0, 0.2),
+  herringbone: f('Herringbone', 'Wood', '#c8a273', 0.8, 0.4, false, 0, 0.2),
+  laminate: f('Laminate', 'Wood', '#cdbba0', 1.6, 0.35, false, 0, 0.2),
+  tilelarge: f('Large tile', 'Tile and stone', '#d5d8db', 1.2, 0.3, false, 0, 0.45),
+  mosaic: f('Mosaic', 'Tile and stone', '#b9c7d1', 0.4, 0.3, false, 0, 0.4),
+  marble: f('Marble', 'Tile and stone', '#ece9e4', 1.6, 0.15, false, 0, 0.7),
+  terrazzo: f('Terrazzo', 'Tile and stone', '#e2ddd5', 1.2, 0.3, false, 0, 0.35),
   concrete: f('Concrete', 'Concrete', '#a9a9a9', 2, 0.9),
-  polished: f('Polished concrete', 'Concrete', '#9a9c9f', 2, 0.25, false, 0.1),
+  polished: f('Polished concrete', 'Concrete', '#9a9c9f', 2, 0.25, false, 0.1, 0.5),
   slabs: f('Stone slabs', 'Tile and stone', '#b7b0a4', 1.6, 0.7),
-  slate: f('Slate', 'Tile and stone', '#5c6168', 1.2, 0.6),
-  vinyl: f('Vinyl', 'Soft', '#c9c3b8', 1.2, 0.4),
+  slate: f('Slate', 'Tile and stone', '#5c6168', 1.2, 0.6, false, 0, 0.15),
+  vinyl: f('Vinyl', 'Soft', '#c9c3b8', 1.2, 0.4, false, 0, 0.1),
   paving: f('Brick paving', 'Outdoor', '#b1796a', 0.8, 0.85, true),
   gravel: f('Gravel', 'Outdoor', '#b8b2a6', 1, 1, true),
   sand: f('Sand', 'Outdoor', '#dcc896', 1.2, 1, true),
@@ -97,6 +99,8 @@ type WallDef = {
   label: string;
   color: string;
   rough: number;
+  /** Clearcoat of a glazed wall (tile): drawn at the tiers with `pbr: 'full'`. */
+  coat: number;
   tileM: number;
   /** Drawn without a texture (flat colour or glass). */ plain?: true;
   glass?: true;
@@ -108,7 +112,7 @@ const w = (
   tileM: number,
   rough = 0.9,
   o: Partial<WallDef> = {},
-): WallDef => ({ label, color, rough, tileM, ...o });
+): WallDef => ({ label, color, rough, coat: 0, tileM, ...o });
 
 export const WALLS: Record<WallStyle, WallDef> = {
   plaster: w('Plaster', '#f1efea', 2),
@@ -119,7 +123,7 @@ export const WALLS: Record<WallStyle, WallDef> = {
   woodv: w('Wood, vertical', '#c8a273', 1.2, 0.75),
   woodh: w('Wood, horizontal', '#c8a273', 1.2, 0.75),
   stone: w('Stone', '#bdb4a6', 1.2, 0.95),
-  metro: w('Wall tile', '#e8ecee', 0.6, 0.3),
+  metro: w('Wall tile', '#e8ecee', 0.6, 0.3, { coat: 0.6 }),
   stripes: w('Striped wallpaper', '#d9dfe6', 1),
   batten: w('Board and batten', '#e6e3dc', 1.2, 0.8),
   glass: w('Glass', '#bfe2f0', 1, 0.05, { plain: true, glass: true }),

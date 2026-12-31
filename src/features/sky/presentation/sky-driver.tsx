@@ -24,6 +24,7 @@ import { hdriLive } from '@/features/polyhaven/domain/hdri-live.utils';
 import { hdriGain } from '@/features/polyhaven/domain/polyhaven-env.utils';
 import { gustAt, gustiness } from '@/features/weather/domain/wind.utils';
 import { moonGain } from '@/features/sky/domain/moon.utils';
+import { envTurnFor } from '@/features/sky/domain/sky-env.utils';
 import { useKnobs } from '@/core/lib/quality.store';
 import { walkRig } from '@/features/walkthrough/domain/walk-light.runtime';
 import { applyWalkLook } from '@/features/walkthrough/domain/walk-light.utils';
@@ -298,6 +299,7 @@ export default function SkyDriver({
   const reduced = useReducedMotion();
   const knobs = useKnobs();
   const lightning = knobs.ambient; // flashes (and the frames they need) only from Balanced up: the light tiers keep the dim, grey storm without them
+  const ibl = knobs.ibl; // the tiers that paint the sky environment (Eco and Light have the fixed studio one)
   const direct = knobs.fx === 'none'; // drawn straight to the screen: the fog colour is not tone mapped there, in the post stack it is
   const bolt = useRef<Bolt>({ wait: rand(LIGHTNING_WAIT), pulses: 0, gap: 0 });
   const first = useRef(true);
@@ -330,6 +332,13 @@ export default function SkyDriver({
     scene.environmentIntensity = hdriLive.on
       ? hdriGain(hdriLive.intensity, hdriLive.studio, live.daylight)
       : L.env; // a chosen real sky (HdriEnv) sets its own strength
+    // the painted sky (SkyEnv, the tiers with image based light) turns with the sun, so its soft sun box mirrors in glossy surfaces from where the sun is; a real sky keeps its own sun
+    if (!hdriLive.on && ibl)
+      scene.environmentRotation.y = envTurnFor(
+        live.sunDir.x,
+        live.sunDir.z,
+        scene.environmentRotation.y,
+      );
   });
 
   return null;

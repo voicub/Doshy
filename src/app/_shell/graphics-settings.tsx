@@ -11,6 +11,11 @@ import {
   type QualityChoice,
 } from '@/core/lib/quality.store';
 import { GODRAYS_CHOICES, GODRAYS_LABEL, type GodraysChoice } from '@/core/lib/godrays.utils';
+import {
+  VOLUMETRIC_CHOICES,
+  VOLUMETRIC_LABEL,
+  type VolumetricChoice,
+} from '@/core/lib/volumetric.utils';
 import { useGraphicsNotice } from '@/core/lib/graphics-notice.store';
 import HdriPicker from '@/features/polyhaven/presentation/hdri-picker';
 import './graphics-settings.css';
@@ -30,13 +35,13 @@ const TEXT: Record<
   high: {
     name: TIER_LABEL.high,
     about:
-      'Fine textures with relief (wood grain, fabric), soft darkening in corners and under furniture, extra trim and small details, much fuller plants.',
+      'Fine textures with relief (wood grain, fabric), varnished and lacquered finishes, glazed tile, soft darkening in corners and under furniture, extra trim and small details, much fuller plants.',
     cost: 'Wants a decent graphics chip',
   },
   medium: {
     name: TIER_LABEL.medium,
     about:
-      'Rounded edges, simple material textures, soft reflections and fuller plants. Corners still darken a little.',
+      'Rounded edges, simple material textures, metal and glass that mirror the sky, soft reflections and fuller plants. Corners still darken a little.',
     cost: 'Fine on most laptops',
   },
   low: {
@@ -54,10 +59,18 @@ const TEXT: Record<
 };
 
 const RAYS_ABOUT: Record<GodraysChoice, string> = {
-  auto: 'Follows the quality: Soft at Detailed, Rich at Ultra, off below. Off on a computer that draws in software.',
+  auto: 'Follows the quality: Soft at Detailed, Rich at Ultra, off below.',
   off: 'No visible sunbeams.',
   soft: 'Sunbeams in the air where light comes through windows, doors and low walls, drawn at lower detail.',
   rich: 'The same beams with finer, fuller detail. Costs the most.',
+};
+
+const VOLUME_ABOUT: Record<VolumetricChoice, string> = {
+  auto: 'Follows the quality: Simple at Light and Balanced, Full at Detailed and Ultra, off at Eco.',
+  off: 'No cones or halos around lamps and no sun shafts through windows. The God rays have their own row above.',
+  cheap:
+    'Soft cones and halos around lit lamps, and from Balanced up sun shafts through windows and doors. Cheap.',
+  full: 'Simple plus slowly drifting dust in the beams, more lamps and, on Automatic, the God rays. Fog and rain make it all thicker.',
 };
 
 /** The Graphics section of Settings: Automatic or one of the five tiers. A tier picked here is the owner's own choice and the automatic governor never changes it. */
@@ -68,12 +81,17 @@ export default function GraphicsSettings() {
   const choose = useQuality((s) => s.choose);
   const rays = useQuality((s) => s.godrays);
   const setRays = useQuality((s) => s.setGodrays);
+  const vol = useQuality((s) => s.volumetric);
+  const setVol = useQuality((s) => s.setVolumetric);
   const smoke = useAmbient((s) => s.smoke);
   const setSmoke = useAmbient((s) => s.setSmoke);
   const smokeAvailable = knobsOf(tier).ambient; // moving life (plants, dust, smoke) is drawn from Balanced up
-  const now = useKnobs().godrays;
+  const knobsNow = useKnobs();
+  const now = knobsNow.godrays;
+  const volNow = knobsNow.volumetric;
   const raysAvailable = knobsOf(tier).fx === 'film'; // the beams are drawn in the film post stack: Balanced and up
-  const raysAuto = knobsFor({ tier, device, godrays: 'auto' }).godrays;
+  const raysAuto = knobsFor({ tier, device, godrays: 'auto', volumetric: vol }).godrays;
+  const volAuto = knobsFor({ tier, device, volumetric: 'auto' }).volumetric;
   const current: QualityChoice = manual ? tier : 'auto';
 
   const pick = (c: QualityChoice) => {
@@ -169,6 +187,31 @@ export default function GraphicsSettings() {
         ))}
         <p id="gp-rays-about" className="hint gp-rays-about">
           {RAYS_ABOUT[rays]}
+        </p>
+      </fieldset>
+      <fieldset className="gp-list gp-row">
+        <legend className="gp-legend gp-legend-vis">
+          Volumetric light<small>now {VOLUMETRIC_LABEL[volNow]}</small>
+        </legend>
+        {VOLUMETRIC_CHOICES.map((c) => (
+          <label key={c} className="gp-opt">
+            <input
+              type="radio"
+              name="graphics-volumetric"
+              checked={vol === c}
+              onChange={() => setVol(c)}
+              aria-describedby="gp-vol-about"
+            />
+            <span className="gp-box">
+              <span className="gp-name">
+                {VOLUMETRIC_LABEL[c]}
+                {c === 'auto' && <small>{VOLUMETRIC_LABEL[volAuto]}</small>}
+              </span>
+            </span>
+          </label>
+        ))}
+        <p id="gp-vol-about" className="hint gp-rays-about">
+          {VOLUME_ABOUT[vol]}
         </p>
       </fieldset>
       <fieldset className="gp-list gp-row" disabled={!smokeAvailable}>

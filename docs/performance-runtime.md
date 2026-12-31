@@ -254,3 +254,35 @@ Bundle (`npm run check:bundle`, production build): static JS 10,536,730 to 10,53
 ### Not verified
 
 The owner's real add-on and a real busy HA core (everything above is a fake HA with injected faults); the Supervisor's WebSocket proxy under a chatty home (a home that changes hundreds of entities a second sends more events than REST reads at 1 a second would have carried: the typical home is far below that, the switch is `DOSHY_HA_SHARED_WS=off`); the wall display in real wall mode (the `.wall` element was absent in the audit run, so that row is a plain main page); a rack view on a plan that has a real rack; the offline worker's own requests; anything longer than 30 minutes; the per hour log figures (extrapolated).
+
+## Exploded view
+
+Cost of the exploded view (src/features/scene3d/presentation/exploded-driver.tsx, docs/plan-editor.md "Exploded view"). Assembled it is a position write per layer group on each drawn frame and nothing else; the driver returns at once when the amount has settled and asks for no frames. Lifted it adds the roof (and, for a house without one, one instanced ceiling slab) to the draw: no other draw call, and the layer groups are transforms only. Measured in a dev server (Chrome 150 headless, ANGLE Metal, 1366x768, a copy of the owner's one storey plan, a loaded machine, so compare the rows of one table): Eco 1056 draw calls and 9.7 ms JS per frame assembled, 1073 and 10.4 ms lifted (Layers, 0.6), and exactly the same 1056 calls again after folding back; Balanced about 4580 calls and 46 ms assembled against 4650 and 46 ms lifted (dev build, every pass counted). Every static mesh matrix (859 of 869 meshes do not move on their own) is identical after a lift and fold. Not run: a production build bench, a real GPU or a Pi.
+
+## Volumetric light
+
+Cost of the volumetric layer (`knobs().volumetric`, docs/visual-direction.md "Light"). Method: the owner's plan copy in a /tmp worktree, production build, Chrome 150 headless on an Apple M1 Max through ANGLE Metal, 1366x768, Live view, six lamps lit by a fake Home Assistant, sun 25 degrees on the south windows, volumetric light switched Off and Automatic in the same page (`quality.setVolumetric`) three times each, medians. The machine was shared with other heavy work, so GPU milliseconds are wide (Detailed and Ultra spread by 50 ms or more between identical runs) and only draw calls are exact.
+
+- **Draw calls added** (counted in the scene graph, visible renderables of the layer, Off against Automatic): Light 2 (one lamp cone, one halo), Balanced 7 (five sun prisms, one cone, one halo; the floor patches are extra, at most one per prism), Detailed 15 with six lamps lit (4 with none lit; God rays add their own 3 fullscreen draws). An unlit lamp or an opening the sun does not shine through draws nothing at all: the old shafts drew two meshes per glazed opening all the time, even at night.
+- **Frame cost**: Light 1298 to 1300 draw calls and 3.3 to 4.7 ms GPU in both modes; Balanced day 38.2 ms Off, 39.7 ms Automatic (3027 to 3071 calls, the difference inside the run to run spread); Detailed and Ultra: no difference resolvable from the spread (about 250 ms GPU and 6,900 calls in both on this loaded machine: that plan at Detailed is dominated by the model and shadow passes, not by this layer).
+- **Shader programs**: Light +1 to +8 and Balanced +7 to +10 against Off in the per page census (cones share one program per variant, the prisms one program, the halos the sprite program; the spread comes from other pieces compiling during the run).
+- **Nothing is asked of the frame loop**: no `keepAlive`; the drift and motes show while other motion draws frames.
+- **Not measured**: a real GPU other than the M1 Max, software GL, a Raspberry Pi, a phone. Eco has none of it by default (Eco draw calls were 1194 Off, 1193 Automatic).
+
+## PBR materials by tier (0.12.0)
+
+`knobs().pbr` (`basic` Eco and Light, `standard` Balanced, `full` Detailed and Ultra; `src/core/lib/quality.store.ts`) decides how much of a physically based material is drawn: roughness only, + metalness and the specular gain, + clearcoat and sheen (docs/visual-direction.md "Materials", docs/catalog.md). Materials are cached by look rounded to 0.05 steps and colour, so the cache stays bounded whatever the owner's Surface sliders do (`uniqueMaterials` in the bench: 747 / 747 Eco and Light, 605 to 605 Balanced, 664 to 667 Detailed and Ultra).
+
+Method: the harness of this work (`/tmp/pbr-shots`, not in the repo), production builds of git HEAD `d9ac661` and of a copy carrying only this work, a copy of the owner's plan "Home" (190 items), Chrome 150 headless on ANGLE Metal (Apple M1 Max), 1366x768, fake Home Assistant, fixed cameras (overview, desk, overview at night with lamps on, first person), 8 s windows. The machine was shared with two other agents' builds and browsers, so frame JS and GPU milliseconds below are NOT comparable between the two runs (they run 20 to 50 percent lower in the second run, which came at a quieter time); draw calls, triangles and programs do not depend on load.
+
+| tier | draw calls overview day, before to after | programs overview day | textures |
+|---|---|---|---|
+| Eco | 1059 to 1059 | 47 to 45 | 102 to 103 |
+| Light | 1060 to 1060 | 76 to 77 | 107 to 107 |
+| Balanced | 2618 to 2381 | 134 to 156 | 179 to 178 |
+| Detailed | 5844 to 5280 | 122 to 177 | 199 to 200 |
+| Ultra | 6176 to 6181 | 130 to 180 | 197 to 198 |
+
+The draw call differences are the model level of detail switching with the frame (they move by the same amount in repeat runs of one build), not the materials: no mesh and no pass was added. Programs grow where the tier draws layers: coated finishes are physical materials and a gain define is part of the program. That bench ran with three gain values; one value (2.2) was chosen afterwards and measured with a separate program census of the Detailed overview (three repeat loads each, programs after the scene settled): HEAD 137, 146, 141; three gain values 175, 183, 194; one value 162, 168, 172. About 25 more programs at Detailed and Ultra, 20 at Balanced, none at Eco and Light. Program counts move by 10 to 20 between loads of the same build (models finishing at different moments), so treat them as a range. Eco and Light pictures are unchanged: mean difference to the baseline 0.13 and 0.30 (sum over three channels of 0 to 765, the noise of drifting dust and plants), against about 6 at Balanced, Detailed and Ultra.
+
+Not measured: a Raspberry Pi, a real GPU other than this Mac, frame time under a quiet machine for both builds back to back.

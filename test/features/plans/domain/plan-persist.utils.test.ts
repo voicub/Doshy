@@ -96,6 +96,25 @@ describe('migratePlanState', () => {
       expect('skin' in next.plan.items[2]).toBe(false);
     });
 
+    it('keeps the surface of a piece, repairs a damaged one and loads a plan without one', () => {
+      const surface = { rough: 0.35, metal: 0.8, materials: { Fabric: { rough: 0.1 } } };
+      const mine = makePlan({
+        items: [
+          makeItem({ id: 'a', surface }),
+          makeItem({ id: 'b', surface: { rough: 7, metal: Number.NaN } }),
+          makeItem({ id: 'c', surface: { materials: { x: { rough: 'bad' } } } as never }),
+          makeItem({ id: 'd' }),
+        ],
+      });
+
+      const next = migrate({ plan: JSON.parse(JSON.stringify(mine)) }, STARTER_VERSION);
+
+      expect(next.plan.items[0].surface).toEqual(surface);
+      expect(next.plan.items[1].surface).toEqual({ rough: 1 });
+      expect('surface' in next.plan.items[2]).toBe(false);
+      expect('surface' in next.plan.items[3]).toBe(false);
+    });
+
     it('is kept for a version newer than this build knows', () => {
       const mine = makePlan({ walls: [makeWall({ id: 'mine' })] });
 

@@ -1,4 +1,5 @@
 import { Vector3, type Camera, type Object3D } from 'three';
+import { explodedNow } from '@/core/lib/exploded.store';
 import { roomIdAt } from '@/features/plans/domain/rooms.utils';
 import { markerInZone, type Zone } from '@/features/plans/domain/room-isolate.utils';
 import type { Plan } from '@/features/plans/domain/plan.model';
@@ -50,8 +51,8 @@ export function projectIfShown(e: Entry, o: Object3D, g: Gather): boolean {
     e.occV = -1;
   }
   if (zone && !markerInZone(zone, P.x, P.y, P.z)) return false; // Room mode: only the isolated room's labels
-  if (declutter && !zone && !e.alert && e.kind !== 'chip') {
-    // behind a wall as seen from the camera: not drawn (alerts and room names always are)
+  if (declutter && !zone && !explodedNow() && !e.alert && e.kind !== 'chip') {
+    // behind a wall as seen from the camera: not drawn (alerts and room names always are). The exploded view lifts the walls away from the slabs this tests against: it skips the test
     if (e.occV !== ov.v)
       ((e.occ = occluded(P.x, P.y, P.z, ov.tx, ov.ty, ov.tz, slabs)), (e.occV = ov.v));
     if (e.occ) return false;

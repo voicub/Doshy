@@ -23,14 +23,17 @@ export default function QualityGovernor() {
   useFrame((_, dt) => {
     if (document.hidden) return;
     const state = useQuality.getState();
+    const knobs = knobsFor(state);
     const next = governor.frame(
       dt * 1000,
       state.tier,
       state.manual,
-      knobsFor(state).godrays !== 'off',
+      knobs.godrays !== 'off',
+      knobs.volumetric !== 'off',
     );
     if (!next) return;
     if (next === 'godrays') state.setGodrays('off');
+    else if (next === 'volumetric') state.setVolumetric('off');
     else state.setTier(next, false);
     useGraphicsNotice.getState().show(next);
   });

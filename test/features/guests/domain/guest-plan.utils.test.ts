@@ -156,6 +156,18 @@ test('a retextured model keeps its skin for a guest, cleaned: bad references are
   assert.ok(!('skin' in second));
 });
 
+test('a piece keeps its surface for a guest, cleaned: they are only looks', () => {
+  const h = home();
+  h.items[0] = {
+    ...h.items[0],
+    surface: { rough: 0.33, metal: 2, materials: { Wood: { rough: 0.5 }, Bad: { metal: 'x' } } },
+  } as never;
+  h.items[1] = { ...h.items[1], surface: { rough: 'x' } } as never;
+  const [first, second] = guestPlan(h, withoutLive).plan.items;
+  assert.deepEqual(first.surface, { rough: 0.35, metal: 1, materials: { Wood: { rough: 0.5 } } });
+  assert.ok(!('surface' in second));
+});
+
 test("'show the real home location' brings the coordinates, direction and surroundings back, and only that", () => {
   const { plan } = guestPlan(home(), { location: true, live: false });
   assert.equal(plan.site?.lat, 52.1234);

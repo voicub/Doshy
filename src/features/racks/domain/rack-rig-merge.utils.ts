@@ -2,7 +2,7 @@
 // joins ONE mesh for the whole rack, so thirty pieces cost a handful of draw calls, not thirty times their parts. Pure data: the geometry is built from it by
 // src/features/racks/presentation/rack-gear-bake.utils.ts. Parts that turn (fans) stay separate small meshes, up to MAX_SPINNERS, so they can be driven.
 import type { Part } from '@/features/catalog/domain/catalog.utils';
-import { resolveMat } from '@/features/polyhaven/domain/materials-pbr.utils';
+import { resolveLook, type PbrLevel } from '@/features/polyhaven/domain/material-presets.utils';
 import { gearDefOf, localPose, type LocalPose } from './rack-geometry.utils';
 import type { RigGear } from './rack-rig-gear.utils';
 import type { RackSpec } from './rack.model';
@@ -32,8 +32,10 @@ export type MergePlan = {
 export type MergeOpts = {
   /** The tier's `detail` knob: parts flagged with a higher level are left out. */
   detail: 0 | 1 | 2;
-  /** The tier's `textures` knob: 0 = flat colours (the plain roughness, no metal). */
+  /** The tier's `textures` knob. */
   textures: 0 | 1 | 2;
+  /** The tier's `pbr` knob: basic = the flat look (the plain roughness, no metal). Default: from `textures`. A rack never draws clearcoat or sheen: its merged meshes share one plain material per look. */
+  pbr?: PbrLevel;
   /** Fans are meshes of their own that can turn (Balanced and up); false = they are drawn still, merged. */
   spin: boolean;
 };
@@ -44,8 +46,10 @@ const r2 = (n: number): number => Math.round(n * 100) / 100;
 export function lookOf(
   p: Pick<Part, 'c' | 'tex' | 'rough' | 'metal' | 'glass'>,
   textures: 0 | 1 | 2,
+  pbr?: PbrLevel,
 ): PartLook {
-  const m = resolveMat(p, textures > 0 ? 1 : 0);
+  const level = pbr ?? (textures > 0 ? 'standard' : 'basic');
+  const m = resolveLook(p, { pbr: level === 'basic' ? 'basic' : 'standard', textures });
   return { color: p.c.toLowerCase(), rough: r2(m.rough), metal: r2(m.metal), glass: !!p.glass };
 }
 
@@ -73,7 +77,7 @@ export function planRigMerge(spec: RackSpec, gear: readonly RigGear[], o: MergeO
     def.parts.forEach((p, part) => {
       if (p.veg) return;
       if (p.detail && p.detail > o.detail) return; // trims and small details only at the tiers that ask for them
-      const look = lookOf(p, o.textures);
+      const look = lookOf(p, o.textures, o.pbr);
       const key = lookKey(look);
       if (o.spin && p.spin && isSpinner(p)) {
         // the pivot is a point on the spin axis: how far along the axis a blade sits does not matter (the two blades of a fan sit a fraction of a millimetre apart in depth)

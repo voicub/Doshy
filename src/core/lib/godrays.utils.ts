@@ -96,14 +96,14 @@ export const STRENGTH_STEPS = 16;
 export const quantizeStrength = (s: number): number =>
   Math.round(Math.min(1, Math.max(0, s)) * STRENGTH_STEPS) / STRENGTH_STEPS;
 
-/** The pass's own numbers for a mode at a given (quantized) strength. */
-export function godraysParams(mode: Exclude<GodraysMode, 'off'>, strength: number) {
+/** The pass's own numbers for a mode at a given (quantized) strength. `haze` is the multiplier thick air puts on the density (`raysHaze` in volumetric.utils.ts): fog and rain make the beams denser. */
+export function godraysParams(mode: Exclude<GodraysMode, 'off'>, strength: number, haze = 1) {
   const c = GODRAYS_COST[mode];
   return {
     adaptiveSteps: { stepSize: c.stepSize, minSteps: c.minSteps, maxSteps: c.maxSteps },
     resolutionScale: c.resolutionScale,
     sharpUpsample: c.sharpUpsample,
-    density: BASE_DENSITY * strength,
-    maxDensity: MAX_DENSITY * strength,
+    density: BASE_DENSITY * strength * haze,
+    maxDensity: MAX_DENSITY * strength * haze,
   };
 }

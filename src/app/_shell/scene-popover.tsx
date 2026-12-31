@@ -12,6 +12,8 @@ import { useDeclutter } from '@/features/scene3d/application/declutter-state.sto
 import type { Environment } from '@/features/plans/domain/plan-view-state.model';
 import { levelsOf } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
+import { useExploded } from '@/core/lib/exploded.store';
+import { useWalkActive } from '@/features/walkthrough/application/walk.store';
 import { Group, SkyControls } from '@/features/sky/presentation/compact-sky';
 import SeasonPreview from '@/features/vegetation/presentation/season-preview';
 import CompassHud from './compass-hud';
@@ -68,6 +70,7 @@ function ViewOptions({ onCinema }: { onCinema: () => void }) {
             <small>{cutaway ? 'All walls low' : 'Auto: walls facing you are cut'}</small>
           </span>
         </button>
+        <ExplodedRow />
         <TidyLabels on={declutter} set={setDeclutter} />
         <button type="button" className="more-row" onClick={onCinema}>
           <FilmSlateIcon size={18} />
@@ -75,6 +78,25 @@ function ViewOptions({ onCinema }: { onCinema: () => void }) {
         </button>
       </div>
     </>
+  );
+}
+
+function ExplodedRow() {
+  const on = useExploded((s) => s.amount > 0);
+  const walking = useWalkActive(); // first person is not available while the house is apart
+  return (
+    <button
+      type="button"
+      className={`more-row ${on ? 'active' : ''}`}
+      aria-pressed={on}
+      disabled={walking}
+      onClick={() => useExploded.getState().toggle()}
+    >
+      <span className="more-text">
+        Exploded view
+        <small>{on ? 'Put the house back together' : 'Lift the levels or layers apart (O)'}</small>
+      </span>
+    </button>
   );
 }
 

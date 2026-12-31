@@ -144,37 +144,6 @@ export function guessClass(color: string): MatClass {
   return l > 0.82 ? 'paint' : 'plastic';
 }
 
-type PartMat = {
-  cls: MatClass;
-  rough: number;
-  metal: number;
-  sheen: number;
-  clearcoat: number;
-  textured: boolean;
-};
-
-/**
- * What a part's material is at a texture level (knobs.textures): 0 = today's flat look (rough 0.8 unless the part says so, never metal), 1 and 2 = its class.
- * `rough`/`metal` on the part always win over the class.
- */
-export function resolveMat(
-  p: Pick<Part, 'c' | 'tex' | 'rough' | 'metal'>,
-  level: 0 | 1 | 2,
-): PartMat {
-  const cls = p.tex ?? guessClass(p.c);
-  if (level === 0)
-    return { cls, rough: p.rough ?? FLAT_ROUGH, metal: 0, sheen: 0, clearcoat: 0, textured: false };
-  const k = MAT_CLASSES[cls];
-  return {
-    cls,
-    rough: p.rough ?? k.rough,
-    metal: p.metal ?? k.metal,
-    sheen: k.sheen,
-    clearcoat: k.clearcoat,
-    textured: true,
-  };
-}
-
 // ---- edges ------------------------------------------------------------------------------------------------------------
 
 const AUTO_BEVEL_MAX = 0.04; // metres

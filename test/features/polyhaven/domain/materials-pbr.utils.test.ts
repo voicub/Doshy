@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
-  FLAT_ROUGH,
   MAT_CLASSES,
   PBR_KINDS,
   PBR_TILE_M,
@@ -10,7 +9,6 @@ import {
   geometryKey,
   guessClass,
   lathePoints,
-  resolveMat,
 } from '@/features/polyhaven/domain/materials-pbr.utils';
 
 describe('material classes', () => {
@@ -22,18 +20,11 @@ describe('material classes', () => {
     assert.equal(guessClass('nonsense'), 'plastic');
   });
 
-  it("keeps today's flat look at texture level 0 and the class values above it", () => {
-    assert.deepEqual(resolveMat({ c: '#b8bcc2', tex: 'metal', metal: 0.9 }, 0), {
-      cls: 'metal',
-      rough: FLAT_ROUGH,
-      metal: 0,
-      sheen: 0,
-      clearcoat: 0,
-      textured: false,
-    });
-    assert.equal(resolveMat({ c: '#fff', tex: 'metal' }, 1).metal, MAT_CLASSES.metal.metal);
-    assert.equal(resolveMat({ c: '#fff', tex: 'wood', rough: 0.2 }, 2).rough, 0.2);
-    assert.equal(resolveMat({ c: '#fff', tex: 'fabric' }, 2).sheen, MAT_CLASSES.fabric.sheen);
+  it('keeps every class inside physical bounds', () => {
+    for (const [name, k] of Object.entries(MAT_CLASSES)) {
+      for (const v of [k.rough, k.metal, k.sheen, k.clearcoat]) assert.ok(v >= 0 && v <= 1, name);
+      assert.ok(k.rough >= 0.05, `${name} is never a perfect mirror`);
+    }
   });
 
   it('has a tile size for every kind, and the ground, water and slab kinds are among them', () => {

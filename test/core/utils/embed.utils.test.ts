@@ -40,6 +40,16 @@ test('view: rack is the first rack, rack:<name> one by name; panel is for racks 
   assert.equal(parseEmbed('?embed=1&view=3d&panel=1').panel, false);
 });
 
+test('exploded: on, off or an amount from 0 to 1', () => {
+  assert.equal(parseEmbed('?embed=1').exploded, 0);
+  assert.equal(parseEmbed('?embed=1&exploded=0').exploded, 0);
+  assert.equal(parseEmbed('?embed=1&exploded=1').exploded, 0.6);
+  assert.equal(parseEmbed('?embed=1&exploded=0.80').exploded, 0.8);
+  assert.equal(parseEmbed('?embed=1&exploded=1.00').exploded, 1);
+  assert.equal(parseEmbed('?embed=1&exploded=wide').exploded, 0);
+  assert.equal(parseEmbed('?embed=1&exploded=9').exploded, 1);
+});
+
 test('rooms are found by name, ignoring case and outer spaces', () => {
   const rooms = [
     { id: 'a', name: 'Kitchen' },

@@ -1,6 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 import { useEffect } from 'react';
+import { useExploded } from '@/core/lib/exploded.store';
 import { useActivePlan } from '@/features/plans/application/active-plan.store';
 import { parseEmbed, roomIdByName } from '@/core/utils/embed.utils';
 import { gateInView } from '@/core/utils/in-view.utils';
@@ -26,7 +27,7 @@ const RackEmbedPanel = dynamic(() => import('@/features/racks/presentation/rack-
  */
 export default function EmbedDashboard() {
   const ready = useActivePlan((s) => s.status === 'ready'); // before that the store still holds the starter plan: showing it would flash a wrong house
-  const { room, rack, panel } = parseEmbed(location.search);
+  const { room, rack, panel, exploded } = parseEmbed(location.search);
   const rackId = useStore((s) => (ready && rack !== null ? rackIdByName(s.plan, rack) : null));
   const refreshStates = useStore((s) => s.refreshStates);
   useEffect(() => {
@@ -47,6 +48,10 @@ export default function EmbedDashboard() {
     const id = room ? roomIdByName(s.plan.rooms, room) : null;
     if (id) s.setIsolatedRoom(id);
   }, [ready, room]);
+
+  useEffect(() => {
+    if (ready && exploded > 0) useExploded.getState().setAmount(exploded); // `exploded=` of the address: the house starts lifted apart (view only, nothing is saved)
+  }, [ready, exploded]);
 
   useEffect(() => {
     const item = rackId ? useStore.getState().plan.items.find((i) => i.id === rackId) : null;

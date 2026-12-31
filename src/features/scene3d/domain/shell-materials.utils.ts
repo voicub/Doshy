@@ -1,8 +1,18 @@
-import { LinearFilter, MeshStandardMaterial, Vector2, type Texture } from 'three';
+import {
+  LinearFilter,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  Vector2,
+  type Texture,
+} from 'three';
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
 import type { Knobs } from '@/core/lib/quality.store';
 import type { Surface } from '@/features/plans/domain/shell-look.utils';
 import { pbrTexture } from './pbr.utils';
+import { SPEC_GAIN, withSpecGain } from './spec-env.utils';
+import { installSpecEnvGain } from './spec-env-install.utils';
+
+installSpecEnvGain(); // the clearcoat gain of glazed and polished surfaces is only read by a patched chunk
 
 /** The roughness map holds a multiplier whose mean is about this, so the material's own roughness is the wanted value divided by it. */
 const ROUGH_MEAN = 0.85;
@@ -72,23 +82,40 @@ export function dropSharedMaterial(key: string): void {
   cache.delete(key);
 }
 
+/** The clearcoat roughness of a glazed or polished shell surface: a sharp, thin layer over the base. */
+export const SHELL_COAT_ROUGH = 0.08;
+
+/**
+ * `coat`: the surface's clearcoat (a glazed tile, a polished floor): only drawn at the tiers with `pbr: 'full'`, as a physical material; the others draw the plain one,
+ * so Eco and Light cost what they always did.
+ */
 export function surfaceMaterial(
   surf: Surface,
   tint: string,
   rough: number,
   k: Knobs,
   end = false,
+  coat = 0,
 ): MeshStandardMaterial {
-  const key = `${surf.kind}|${JSON.stringify(surf.opts ?? 0)}|${surf.bump ?? 1}|${surf.stripes ?? 0}|${tint}|${rough}|${k.textureSize}|${k.textures}|${end}`;
-  return sharedMaterial(
-    key,
-    () =>
-      new MeshStandardMaterial({
-        color: tint,
-        ...surfaceProps(surf, k, rough),
-        ...(end ? { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } : {}),
-      }),
-  );
+  const layer = k.pbr === 'full' ? Math.round(coat * 20) / 20 : 0;
+  const key = `${surf.kind}|${JSON.stringify(surf.opts ?? 0)}|${surf.bump ?? 1}|${surf.stripes ?? 0}|${tint}|${rough}|${k.textureSize}|${k.textures}|${end}|${layer}`;
+  return sharedMaterial(key, () => {
+    const opts = {
+      color: tint,
+      ...surfaceProps(surf, k, rough),
+      ...(end ? { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } : {}),
+    };
+    return layer > 0
+      ? withSpecGain(
+          new MeshPhysicalMaterial({
+            ...opts,
+            clearcoat: layer,
+            clearcoatRoughness: SHELL_COAT_ROUGH,
+          }),
+          SPEC_GAIN.coat,
+        )
+      : new MeshStandardMaterial(opts);
+  });
 }
 
 const PUSH_BACK = { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 } as const;

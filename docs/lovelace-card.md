@@ -52,8 +52,9 @@ If the card does not appear in the picker, the integration is not loaded (Settin
 | `title` | none | A heading above the scene. |
 | `lazy` | `false` | `false`: the frame loads at once. `true`: the card first shows its name and a **Show 3D** button, and asks for nothing and loads nothing until it is tapped. `phone`: that button only on a narrow screen (under 600 pixels wide), the frame at once on a tablet or a desktop. A 3D scene is heavy, and an interactive one keeps the page from scrolling under your finger, so a phone should not load one that nobody asked for. Written in YAML (the visual editor keeps it but does not show it). The [room dashboard](lovelace-dashboard.md) sets `phone` on every 3D card. |
 | `panel` | `false` | Rack views only (`view: rack`): `true` lays the rack's **front view** (every device with its name, status LED and readings, free rows dashed, read only) over the left of the 3D rack. Shown when the card is 600 pixels wide or more; on a narrower card the 3D view has the whole width. In the visual editor the switch appears when the view is a rack. |
+| `exploded` | `false` | `true`: the house is lifted apart in the card (the exploded view of Doshy: storeys apart, or floor, furniture, walls and ceiling apart on a one storey home). A number from 0 to 1 sets how far (`0.8`). Does not apply to a mobile dashboard. The visual editor has a switch for `true`; an amount is written in YAML. |
 
-A wrong value (a plan with spaces, a view that is not `3d`, `overview`, `room:...`, `rack` or `rack:...`, a `panel` that is not true or false) shows a message in the card that says which setting to fix.
+A wrong value (a plan with spaces, a view that is not `3d`, `overview`, `room:...`, `rack` or `rack:...`, a `panel` or `exploded` that is not true or false (an amount from 0 to 1 for `exploded`)) shows a message in the card that says which setting to fix.
 
 ## What the card shows while it works
 
@@ -92,6 +93,7 @@ Any page that can show a web page (an `iframe`, Home Assistant's Webpage card, a
 | `view=overview`, `view=room:<name>`, `view=rack` or `view=rack:<name>` | The whole plan (default), one room, or one rack (the first rack of the plan, or the one with that name), matched by name without regard to case. A rack view opens that rack (door open, camera on its front) and keeps it open: a tap beside it does not close it. |
 | `interactive=1` | Taps switch devices. Without it the 3D view takes no pointer or touch input at all, so the page behind it keeps scrolling. |
 | `panel=1` | Rack views only: the rack's front view (names, status LEDs, readings; read only) over the left of the 3D view, on a frame 600 pixels wide or more. |
+| `exploded=1` or `exploded=<0 to 1>` | The house starts lifted apart ([the exploded view](plan-editor.md#exploded-view)): `1` is the usual amount, a number is that amount (`0.80`; write `1.00` for the full explosion, a plain `1` means "on"). One storey shows its floor, furniture, walls and ceiling apart; several show the storeys apart. Nothing is saved. A card without `interactive` shows no labels over the layers, one with it lets a tap on a label show that part alone. |
 | `theme=dark` or `light` | Accepted and ignored for now. |
 
 What embed mode does and does not do:

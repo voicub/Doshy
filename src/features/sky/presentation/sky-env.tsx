@@ -2,6 +2,7 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useMemo } from 'react';
 import { BackSide, BufferAttribute, Color, SphereGeometry } from 'three';
+import { SUN_BOX } from '@/features/sky/domain/sky-env.utils';
 
 // A painted sky for image-based lighting: bright zenith, pale warm horizon, mossy ground bounce, one big soft "sun" box and a cool opposite fill.
 // Rendered once into a cube map (no network, no HDR file); its strength follows the sky through `scene.environmentIntensity` (SkyDriver).
@@ -57,7 +58,7 @@ export default function SkyEnv({ garden }: { garden: boolean }) {
         form="rect"
         intensity={(garden ? 5 : 3) * GAIN}
         color="#fff0dc"
-        position={[-10, 14, 6]}
+        position={[...SUN_BOX]}
         scale={[16, 10, 1]}
       />
       <Lightformer

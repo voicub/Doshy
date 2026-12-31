@@ -5,6 +5,7 @@ import type { Template, ThumbSize } from '@/features/models/domain/model-templat
 import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { TIER_MODEL_BUDGET } from '@/features/models/domain/model-budget.utils';
 import { settleGlass } from '@/features/models/domain/model-glass.utils';
+import { settleMetal } from '@/features/models/domain/model-metal.utils';
 
 const FREE_AFTER_MS = 1500; // a model nobody shows is freed this long after its last piece leaves the scene
 const DEFAULT_THUMB: ThumbSize = { w: 192, h: 144 };
@@ -43,6 +44,8 @@ export class ModelTemplatesService implements IModelTemplates {
           await load.shrinkTemplateTextures(tpl, TIER_MODEL_BUDGET[tier].texturePx);
           load.setTemplateAnisotropy(tpl, knobsOf(tier).anisotropy);
           settleGlass(tpl.root, knobsOf(tier).glassTransmission); // a refracting pane doubles every frame's draw calls: only the tiers that can pay keep it
+          const k = knobsOf(tier);
+          settleMetal(tpl.root, k.pbr !== 'basic' ? 'gain' : k.studioEnv ? 'plain' : 'cap'); // Eco has no environment for a metal to reflect (capped so it does not draw black); the painted sky tiers give metal and glass their specular gain
           return tpl;
         })
         .catch((err) => {

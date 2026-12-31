@@ -1,6 +1,8 @@
+import { parseExplodedParam } from '@/core/lib/exploded.utils';
+
 /**
  * `?embed=1`: Doshy inside another page (the Lovelace card `doshy-card`, or any iframe). Only the 3D scene is shown, nothing is saved.
- * Address parameters (see docs/lovelace-card.md): `embed=1`, `interactive=1` (taps toggle devices), `view=overview | room:<name> | rack | rack:<name>`, `panel=1` (the rack's front elevation beside the 3D view).
+ * Address parameters (see docs/lovelace-card.md): `embed=1`, `interactive=1` (taps toggle devices), `view=overview | room:<name> | rack | rack:<name>`, `panel=1` (the rack's front elevation beside the 3D view), `exploded=1 | <0..1>` (the house lifted apart, src/core/lib/exploded.utils.ts).
  * `theme=dark|light` is accepted and ignored: the scene is dark either way.
  */
 
@@ -14,6 +16,8 @@ export type EmbedParams = {
   rack: string | null;
   /** the rack's front elevation overlaid next to the 3D view (`panel=1`, rack views only) */
   panel: boolean;
+  /** how far the house is lifted apart (`exploded=1` is the remembered amount, `exploded=0.8` that amount): 0..1, 0 = assembled */
+  exploded: number;
 };
 
 const MAX_ROOM_NAME = 80;
@@ -35,6 +39,7 @@ export function parseEmbed(search: string): EmbedParams {
     room: name || null,
     rack: isRack ? view.slice(RACK_PREFIX.length).trim().slice(0, MAX_ROOM_NAME) : null,
     panel: isRack && q.get('panel') === '1',
+    exploded: parseExplodedParam(q.get('exploded')),
   };
 }
 

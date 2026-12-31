@@ -1,0 +1,38 @@
+/* The floating labels of the exploded view (src/features/scene3d/presentation/exploded-tag.tsx): small pills beside the building; a tap focuses that storey or layer. */
+.exploded-tag {
+  pointer-events: auto;
+  transform: translateX(calc(50% + var(--sp-2)));
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--scene-text-bg);
+  color: var(--scene-text);
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: slide-in var(--dur-2) var(--ease);
+}
+.exploded-tag:hover,
+.exploded-tag.on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.exploded-tag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .exploded-tag {
+    min-height: var(--touch);
+    padding: 0 var(--sp-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exploded-tag {
+    animation: none;
+  }
+}

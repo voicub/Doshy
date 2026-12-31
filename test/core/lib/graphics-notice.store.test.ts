@@ -10,6 +10,8 @@ describe('graphics notice', () => {
     expect(useGraphicsNotice.getState().lowered).toBe('low');
     useGraphicsNotice.getState().show('godrays');
     expect(useGraphicsNotice.getState().lowered).toBe('godrays');
+    useGraphicsNotice.getState().show('volumetric');
+    expect(useGraphicsNotice.getState().lowered).toBe('volumetric');
     useGraphicsNotice.getState().clear();
     expect(useGraphicsNotice.getState().lowered).toBeNull();
   });

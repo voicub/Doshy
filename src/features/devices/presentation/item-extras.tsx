@@ -1,6 +1,6 @@
 import type { Icon } from '@phosphor-icons/react';
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { lazy, Suspense, useMemo, useRef } from 'react';
 import { AdditiveBlending, Plane, Vector3, type SpriteMaterial } from 'three';
 import { roomAtLevel } from '@/features/plans/domain/geometry.utils';
 import type { HAState } from '@/features/devices/domain/ha-state.model';
@@ -110,7 +110,11 @@ type LampProps = {
   x?: number;
   z?: number;
   drop?: number;
+  /** The first lamps in line also put light in the air: a cone under a ceiling fixture and a halo (`span` the item's larger footprint side, `k` its intensity share). Absent: none. */
+  volume?: { span: number; k: number };
 };
+
+const LampVolume = lazy(() => import('./lamp-volume')); // downloaded with the first lit lamp that asks for it (volumetric light is off on Eco)
 
 /** A light fixture's point light (the first few lamps only) and its soft pool on the floor, one per open space it reaches. */
 export function LampLight({
@@ -122,6 +126,7 @@ export function LampLight({
   x = 0,
   z = 0,
   drop = 0.15,
+  volume,
 }: LampProps) {
   const ceiling = lightY > 1.8;
   const poolSize = ceiling ? 5.2 : 3.4;
@@ -158,6 +163,19 @@ export function LampLight({
           />
         </mesh>
       ))}
+      {volume && (
+        <Suspense fallback={null}>
+          <LampVolume
+            frame={frame}
+            lightY={lightY}
+            drop={drop}
+            x={x}
+            z={z}
+            span={volume.span}
+            k={volume.k}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

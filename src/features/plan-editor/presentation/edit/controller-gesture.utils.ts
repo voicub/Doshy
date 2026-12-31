@@ -154,6 +154,7 @@ function dragACopy(c: Ctx, it: Item) {
     color: it.color,
     tint: it.tint,
     skin: it.skin,
+    surface: it.surface,
     elev: it.elev,
   });
   c.active.id = nid;

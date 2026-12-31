@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo } from 'react';
+import { useExplodedActive } from '@/core/lib/exploded.store';
 import { useStore } from '@/features/plans/application/plans.store';
 import {
   levelVisibility,
@@ -29,8 +30,9 @@ export function useLevelVisibility(): LevelVisibility {
   const active = useStore((s) => s.activeLevel);
   const levelView = useStore((s) => s.levelView);
   const walking = useWalking(); // a walker sees every storey: the ceiling over their head is the floor above
+  const lifted = useExplodedActive(); // so does the exploded view: the whole stack is the point
   return useMemo(
-    () => levelVisibility(levelsRaw, view, active, levelView, walking),
-    [levelsRaw, view, active, levelView, walking],
+    () => levelVisibility(levelsRaw, view, active, levelView, walking || lifted),
+    [levelsRaw, view, active, levelView, walking, lifted],
   );
 }

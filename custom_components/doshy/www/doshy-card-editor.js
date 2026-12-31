@@ -11,6 +11,7 @@ const LABELS = {
   kiosk: "Show only the 3D scene (no menus)",
   interactive: "Taps switch devices (the page no longer scrolls by touch over the card)",
   panel: "Show the rack's front view beside the 3D rack (wide cards)",
+  exploded: "Show the house lifted apart (exploded view)",
 };
 
 /** What the picker offers for `dashboard`: the 3D home, plus the mobile dashboards Doshy has (asked through the integration; none when it cannot be asked). */
@@ -19,7 +20,7 @@ const dashboardField = (mobile) => ({
   selector: { select: { mode: "dropdown", custom_value: true, options: [{ value: "3d", label: "The 3D home" }, ...mobile.map((m) => ({ value: m.value, label: `Mobile dashboard: ${m.label}` }))] } },
 });
 
-const MOBILE_HIDES = ["plan", "view"]; // settings of the 3D home that a mobile dashboard does not use
+const MOBILE_HIDES = ["plan", "view", "exploded"]; // settings of the 3D home that a mobile dashboard does not use
 const isRackView = (config) => typeof config?.view === "string" && /^rack(:|$)/i.test(config.view.trim());
 
 const SCHEMA = [
@@ -48,9 +49,10 @@ const SCHEMA = [
   { name: "kiosk", selector: { boolean: {} } },
   { name: "interactive", selector: { boolean: {} } },
   { name: "panel", selector: { boolean: {} } },
+  { name: "exploded", selector: { boolean: {} } },
 ];
 
-const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto", dashboard: "3d", panel: false };
+const DEFAULTS = { kiosk: true, interactive: false, view: "3d", theme: "auto", dashboard: "3d", panel: false, exploded: false };
 
 const isMobile = (config) => typeof config?.dashboard === "string" && config.dashboard.startsWith("mobile:");
 

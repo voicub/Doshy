@@ -27,6 +27,12 @@ import RoomFloor from './room-floor';
 import Roof from './roof';
 import WallMesh from './wall-mesh';
 import { LevelCtx, useLevelVisibility } from '@/features/scene3d/application/use-level';
+import { useExploded } from '@/core/lib/exploded.store';
+import { explodedLive } from '@/features/scene3d/domain/exploded.runtime';
+import { focusShows, levelLift, modeFor } from '@/features/scene3d/domain/exploded.utils';
+import CeilingSlab from './ceiling-slab';
+import ExplodedDriver from './exploded-driver';
+import ExplodedLayer, { LevelTag } from './exploded-layer';
 
 /** What draws one piece of the plan: the shell passes its item mesh (the scene never imports the shell). */
 export type ItemRenderer = ComponentType<{ item: Item }>;
@@ -143,23 +149,35 @@ function LevelContent({
   const floor = useMemo(() => floorItems(c.items), [c.items]); // rack equipment is drawn by its rack's rig
   return (
     <>
-      {(level.elevation > 0.01 || levelBelow(plan, level.id)) && <Slab level={level} />}
-      {c.rooms.map((r) => (
-        <RoomFloor key={r.id} room={r} />
-      ))}
-      {c.walls.map((w) => (
-        <WallMesh key={w.id} wall={w} />
-      ))}
-      {floor.map((i) => (
-        <ItemMesh key={i.id} item={i} />
-      ))}
-      <ContactShadows levelId={level.id} items={floor} />
-      {sortedLevels(plan)[0].id === level.id && <BuildingHallway />}
-      <Dust rooms={c.rooms} />
-      <LiveLayers levelId={level.id} gauge={gauge} />
-      <HeatMap levelId={level.id} />
-      <OverlayLayerHost levelId={level.id} />
-      {highest && <Roof />}
+      <ExplodedLayer levelId={level.id} layer="floor">
+        {(level.elevation > 0.01 || levelBelow(plan, level.id)) && <Slab level={level} />}
+        {c.rooms.map((r) => (
+          <RoomFloor key={r.id} room={r} />
+        ))}
+        {sortedLevels(plan)[0].id === level.id && <BuildingHallway />}
+        <Dust rooms={c.rooms} />
+        <LiveLayers levelId={level.id} gauge={gauge} />
+        <HeatMap levelId={level.id} />
+        <OverlayLayerHost levelId={level.id} />
+      </ExplodedLayer>
+      <ExplodedLayer levelId={level.id} layer="walls">
+        {c.walls.map((w) => (
+          <WallMesh key={w.id} wall={w} />
+        ))}
+      </ExplodedLayer>
+      <ExplodedLayer levelId={level.id} layer="furniture">
+        {floor.map((i) => (
+          <ItemMesh key={i.id} item={i} />
+        ))}
+        <ContactShadows levelId={level.id} items={floor} />
+      </ExplodedLayer>
+      {highest && (
+        <ExplodedLayer levelId={level.id} layer="roof">
+          <Roof />
+          <CeilingSlab levelId={level.id} />
+        </ExplodedLayer>
+      )}
+      <LevelTag levelId={level.id} />
     </>
   );
 }
@@ -171,6 +189,8 @@ function LevelGroup({
   shown,
   top,
   highest,
+  index,
+  count,
   ItemMesh,
 }: {
   level: Level;
@@ -178,6 +198,8 @@ function LevelGroup({
   shown: boolean;
   top: boolean;
   highest: boolean;
+  index: number;
+  count: number;
   ItemMesh: ItemRenderer;
 }) {
   const g = useRef<Group>(null);
@@ -185,6 +207,8 @@ function LevelGroup({
   useFrame((_, dt) => {
     const grp = g.current;
     if (!grp) return;
+    grp.position.y =
+      level.elevation + explodedLive.k * levelLift(modeFor(explodedLive.mode, count), index); // the exploded view lifts the storey (0 assembled)
     const t = shown ? 1 : 0;
     k.current =
       Math.abs(k.current - t) < 0.002
@@ -209,6 +233,8 @@ function LevelGroup({
 /** The whole building: foundation, then every storey at its elevation. */
 export default function Levels({ ItemMesh }: { ItemMesh: ItemRenderer }) {
   const { levels, activeId, visible } = useLevelVisibility();
+  const focus = useExploded((s) => s.focus); // a tap on a storey's label shows that storey alone (Levels mode)
+  const mode = useExploded((s) => s.mode);
   const topVisible = useMemo(
     () => [...levels].reverse().find((l) => visible[l.id])?.id,
     [levels, visible],
@@ -216,14 +242,20 @@ export default function Levels({ ItemMesh }: { ItemMesh: ItemRenderer }) {
   return (
     <>
       <Foundation />
-      {levels.map((l) => (
+      <ExplodedDriver />
+      {levels.map((l, i) => (
         <LevelGroup
           key={l.id}
           level={l}
           active={l.id === activeId}
-          shown={visible[l.id]}
+          shown={
+            visible[l.id] &&
+            (modeFor(mode, levels.length) !== 'levels' || focusShows('levels', focus, l.id, null))
+          }
           top={l.id === topVisible}
           highest={l === levels[levels.length - 1]}
+          index={i}
+          count={levels.length}
           ItemMesh={ItemMesh}
         />
       ))}

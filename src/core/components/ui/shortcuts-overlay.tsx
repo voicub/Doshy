@@ -31,6 +31,7 @@ const GROUPS: { title: string; rows: [string, string[]][] }[] = [
       ['Cycle weather, then back to real weather', ['W']],
       ['Toggle environment', ['G']],
       ['Toggle cut-away', ['X']],
+      ['Exploded view: lift the house apart (Live, Furniture, Link)', ['O']],
       ['Cinema mode', ['C']],
       ['Release room focus or close', ['ESC']],
     ],

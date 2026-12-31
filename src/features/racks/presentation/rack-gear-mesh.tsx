@@ -35,8 +35,13 @@ export default function RackGearMesh({
   const invalidate = useThree((s) => s.invalidate);
   const plan = useMemo(
     () =>
-      planRigMerge(spec, gear, { detail: knobs.detail, textures: knobs.textures, spin: animate }),
-    [spec, gear, knobs.detail, knobs.textures, animate],
+      planRigMerge(spec, gear, {
+        detail: knobs.detail,
+        textures: knobs.textures,
+        pbr: knobs.pbr,
+        spin: animate,
+      }),
+    [spec, gear, knobs.detail, knobs.textures, knobs.pbr, animate],
   );
   const merged = useMemo(
     () =>
@@ -56,10 +61,10 @@ export default function RackGearMesh({
         const parts = gearDefOf(gear[s.dev].kind)?.parts;
         const geometry = pose && parts ? bakeSpinner(s, parts, knobs.bevelSegments) : null;
         if (!pose || !parts || !geometry) return [];
-        const look = lookOf(parts[s.parts[0]], knobs.textures);
+        const look = lookOf(parts[s.parts[0]], knobs.textures, knobs.pbr);
         return [{ ...s, ...partPlace(pose, s.at), geometry, material: rigMaterial(look) }];
       }),
-    [plan, gear, knobs.bevelSegments, knobs.textures],
+    [plan, gear, knobs.bevelSegments, knobs.textures, knobs.pbr],
   );
   useEffect(() => () => spinners.forEach((s) => s.geometry.dispose()), [spinners]);
 

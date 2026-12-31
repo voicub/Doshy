@@ -139,3 +139,12 @@ test("the rays' volume is the building's footprint with a margin, from the groun
   assert.ok(v.max[1] - 3.6 < 4, 'but not the sky');
   assert.ok(v.feather > 0 && v.feather < v.max[1], 'with a soft edge');
 });
+
+test('thick air makes the rays denser; clear air changes nothing', () => {
+  const clear = godraysParams('soft', 0.5);
+  assert.deepEqual(godraysParams('soft', 0.5, 1), clear);
+  const foggy = godraysParams('soft', 0.5, 1.8);
+  assert.ok(Math.abs(foggy.density - clear.density * 1.8) < 1e-12);
+  assert.ok(Math.abs(foggy.maxDensity - clear.maxDensity * 1.8) < 1e-12);
+  assert.equal(foggy.resolutionScale, clear.resolutionScale);
+});

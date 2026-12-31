@@ -93,6 +93,8 @@ export type Part = {
   /** Roughness 0..1 and metalness 0..1 overrides. */
   rough?: number;
   metal?: number;
+  /** Clearcoat 0..1 (lacquer, varnish, car paint): a thin glossy layer over the finish, drawn at the tiers that have `pbr: 'full'`. Default: from the finish (src/features/polyhaven/domain/material-presets.utils.ts). */
+  coat?: number;
   /** shape "lathe": a solid of revolution about the part's vertical axis (lamp shades, vases, bowls, bottles, pots, table legs): [radius, height] pairs in metres from the base (y = 0) upwards; `s` = [diameter of the widest point, height, same diameter] only sets the footprint, the profile is used as given and scaled to `s`. */
   lathe?: [number, number][];
   /** Detail level this part belongs to: 1 = trims and mouldings, 2 = small details (stitching, handles, buttons, knobs). Shown only when the quality tier's `detail` knob (src/core/lib/quality.store.ts) is at least this; absent = always shown. Keep every part that defines the silhouette and footprint WITHOUT this flag. */

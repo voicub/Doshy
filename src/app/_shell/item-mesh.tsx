@@ -14,6 +14,7 @@ import { plateOf } from '@/features/cars/domain/plate.utils';
 import { usePlateEdit } from '@/features/cars/application/plate-edit-state.store';
 import { itemPlateFits } from '@/features/cars/domain/plate-fit.utils';
 import { useKnobs } from '@/core/lib/quality.store';
+import { volumeLamps } from '@/core/lib/volumetric.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import type { Item } from '@/features/plans/domain/plan.model';
 import { isVacuumKind } from '@/features/ambient/domain/vacuum-grid.utils';
@@ -85,12 +86,22 @@ const WALL_CAP = '#23262e'; // same dark top as the cut-away walls
 const APPLIANCE_WHITE = '#dff0ff';
 const NO_LIVE: ItemLive = {}; // a height adjustable desk is no sensor: a number or sensor linked to it is its height (src/features/standing-desk)
 
-/** Whether this lamp gets a real point light (only the first few lamps do: every light costs every lit pixel) and whether that light casts a shadow. */
-function useLampLight(item: Item, emits: boolean, pointLights: number, pointShadows: boolean) {
+/** Whether this lamp gets a real point light (only the first few lamps do: every light costs every lit pixel), whether that light casts a shadow and whether the lamp puts light in the air (the first few lamps in line: a cone and a halo, one draw each). */
+function useLampLight(
+  item: Item,
+  emits: boolean,
+  pointLights: number,
+  pointShadows: boolean,
+  volumes: number,
+) {
   const rank = useStore((s) => lampRank(s.plan.items, item.id, s.states));
   const litPoint = emits && rank < pointLights; // a real light only for the first few lamps (the rest still glow and paint a pool on the floor)
   const shadowed = useStore((s) => pointShadowIds(s.plan.items, s.states).has(item.id));
-  return { litPoint, castsPoint: litPoint && pointShadows && shadowed };
+  return {
+    litPoint,
+    castsPoint: litPoint && pointShadows && shadowed,
+    volume: emits && rank < volumes,
+  };
 }
 
 /** A solid building part (column, riser) cut down like the walls in cut-away view: a dark cap on top. */
@@ -135,7 +146,13 @@ function ItemInner({
   const cls = useItemClass(item);
   const notLamp = !!def.light && (cls === 'fan' || cls === 'heater'); // a fan switch drawn as a ceiling light is no lamp: no pool, no point light, no glow
   const emits = !notLamp && emitsLight(item.entity, def, item.kind, st); // only real light fixtures cast a pool and a point light; other appliances just light their glow parts
-  const { litPoint, castsPoint } = useLampLight(item, emits, knobs.pointLights, knobs.pointShadows);
+  const { litPoint, castsPoint, volume } = useLampLight(
+    item,
+    emits,
+    knobs.pointLights,
+    knobs.pointShadows,
+    volumeLamps(knobs.volumetric),
+  );
   const elev = item.elev ?? 0;
   const isCamera = domain === 'camera' || /^sec_(cam|doorbell)/.test(item.kind);
   const presence =
@@ -151,7 +168,7 @@ function ItemInner({
   const cloth = clothOf(def.cloth, item.params); // a curtain made from a model: it opens, gathers and sways (docs/curtains.md)
   const interactive = !!item.entity || motion.curtainCard || !!cloth; // only an item that does something on a tap carries handlers (below): it is a raycast target, so it is no batch member
   const batch = canBatchItem({ edit, interactive, desk, rides: !!carrier, rack: !!def.rack });
-  const model = useModelNode(def, item.kind, item.tint, emits, item.skin, batch);
+  const model = useModelNode(def, item.kind, item.tint, emits, item.skin, batch, item.surface);
   const draw = usePartDraw(def, item, knobs, away, motion.fx, !!model.node);
   const clothEnv = useClothEnv(item, !!cloth && !!model.copy);
   const frame = useItemFrame({
@@ -311,6 +328,7 @@ function ItemInner({
           x={emitter.x}
           z={emitter.z}
           drop={emitter.drop}
+          volume={volume ? { span: Math.max(item.w, item.d), k: def.light?.k ?? 1 } : undefined}
         />
       )}
       {isModelLight(def) && hangsFromCeiling(item.kind, def) && <PendantCord top={elev + item.h} />}

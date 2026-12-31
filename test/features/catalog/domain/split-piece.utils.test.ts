@@ -190,6 +190,22 @@ describe('keysSurvive and replacePatch', () => {
     expect(patch).toHaveProperty('tint', undefined);
     expect(patch).toHaveProperty('skin', undefined);
   });
+
+  it('cuts the surface of single materials down to the tint keys and keeps the whole-model finish', () => {
+    const patch = replacePatch(
+      {
+        surface: { rough: 0.3, materials: { Wood: { metal: 1 }, Gone: { metal: 0.5 } } },
+      },
+      piece,
+      all,
+    );
+    expect(patch.surface).toEqual({ rough: 0.3, materials: { Wood: { metal: 1 } } });
+  });
+
+  it('removes a surface that nothing survives from', () => {
+    const patch = replacePatch({ surface: { materials: { Gone: { metal: 0.5 } } } }, piece, all);
+    expect(patch).toHaveProperty('surface', undefined);
+  });
 });
 
 describe('splitSummary', () => {

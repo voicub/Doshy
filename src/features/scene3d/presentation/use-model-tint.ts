@@ -5,6 +5,7 @@ import { Mesh, type Material, type Object3D } from 'three';
 import { useQuality } from '@/core/lib/quality.store';
 import type { SkinTextures } from '@/features/models/domain/model-skin-apply.utils';
 import type { ItemSkin } from '@/features/models/domain/model-skin.utils';
+import type { ItemSurface } from '@/features/models/domain/model-surface.utils';
 import { createTinter, type GlowMaterial } from '@/features/models/domain/model-tint-apply.utils';
 import type { ItemTint } from '@/features/models/domain/model-tint.utils';
 import { acquireSkin, skinPlan } from '@/features/scene3d/application/skin-textures.runtime';
@@ -37,6 +38,7 @@ export function useModelTint(
   glow?: readonly string[],
   lamp = false,
   skin?: ItemSkin,
+  surface?: ItemSurface,
 ): readonly GlowMaterial[] {
   const invalidate = useThree((s) => s.invalidate);
   const painted = !!tint && (!!tint.all || Object.keys(tint.materials ?? {}).length > 0);
@@ -63,9 +65,13 @@ export function useModelTint(
     };
   }, [refs, px, look, rough, normal]);
   const skinned = !!refs;
+  const tweaked = !!surface;
   const tinter = useMemo(
-    () => (copy && keys && (painted || lit || skinned) ? createTinter(copy, keys, glow) : null),
-    [copy, keys, painted, lit, skinned, glow],
+    () =>
+      copy && keys && (painted || lit || skinned || tweaked)
+        ? createTinter(copy, keys, glow)
+        : null,
+    [copy, keys, painted, lit, skinned, tweaked, glow],
   );
   const [glowMats, setGlowMats] = useState<readonly GlowMaterial[]>(NO_GLOW);
   useLayoutEffect(
@@ -76,10 +82,10 @@ export function useModelTint(
     [tinter, invalidate],
   );
   useLayoutEffect(() => {
-    tinter?.set(tint, skin, loaded);
+    tinter?.set(tint, skin, loaded, surface);
     setGlowMats(tinter?.glow ?? NO_GLOW); // the glow clones exist once `set` ran, so the lamp learns of them here
     invalidate();
-  }, [tinter, tint, skin, loaded, invalidate]);
+  }, [tinter, tint, skin, loaded, surface, invalidate]);
   useLayoutEffect(() => {
     if (!copy || !lamp) return;
     copy.traverse((o) => {

@@ -4,6 +4,8 @@ import { VIEWS } from '@/features/plans/domain/plan-view-state.model';
 import { useStore } from '@/features/plans/application/plans.store';
 import { findLevel, sortedLevels } from '@/features/plans/domain/levels.utils';
 import { PLAN_TOOLS } from '@/features/plan-editor/application/plan-tools.constants';
+import { useExploded } from '@/core/lib/exploded.store';
+import { useWalk } from '@/features/walkthrough/application/walk.store';
 import { isTypingTarget } from '@/core/utils/is-typing-target.utils';
 import {
   cycleTime,
@@ -71,6 +73,8 @@ export default function useHotkeys(h: Handlers) {
       else if (k === 'w') cycleWeather();
       else if (k === 'g') s.setEnvironment(s.environment === 'studio' ? 'garden' : 'studio');
       else if (k === 'x' && s.view === 'live') s.setCutaway(!s.cutaway);
+      else if (k === 'o' && s.view !== 'plan' && useWalk.getState().phase === 'off')
+        useExploded.getState().toggle();
       else if (k === 'f' && s.view === 'furniture') {
         e.preventDefault();
         catalog();

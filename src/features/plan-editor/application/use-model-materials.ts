@@ -11,20 +11,30 @@ import { MODELS_TYPES } from '@/features/models/domain/models.types';
 import { textureThumb } from './texture-thumb.utils';
 
 /**
- * A material as the colour and texture lists show it: its key, its own colour, a small picture of its texture when it has one, and whether the model's own UVs
- * can carry a new picture (`uv`: a material with no or degenerate UVs needs box mapping).
+ * A material as the colour, texture and surface lists show it: its key, its own colour, a small picture of its texture when it has one, whether the model's own UVs
+ * can carry a new picture (`uv`: a material with no or degenerate UVs needs box mapping), and its own roughness and metalness factors (`rough`, `metal`; absent on a
+ * material that has none, which the Surface sliders then skip).
  */
-export type MaterialRow = { key: string; hex: string; thumb: string | null; uv: UvHealth };
+export type MaterialRow = {
+  key: string;
+  hex: string;
+  thumb: string | null;
+  uv: UvHealth;
+  rough?: number;
+  metal?: number;
+};
 
 function rowsOf(root: Object3D): MaterialRow[] {
   const health = uvHealth(root);
   const uvByKey = new Map<string, UvHealth>();
   for (const [material, key] of materialKeys(root)) uvByKey.set(key, health.get(material) ?? 'ok');
-  return listMaterials(root).map(({ key, hex, map }) => ({
+  return listMaterials(root).map(({ key, hex, map, rough, metal }) => ({
     key,
     hex,
     thumb: map ? textureThumb(map) : null,
     uv: uvByKey.get(key) ?? 'ok',
+    rough,
+    metal,
   }));
 }
 

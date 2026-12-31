@@ -5,7 +5,7 @@ import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
-import type { MeshStandardMaterial } from 'three';
+import type { MeshPhysicalMaterial } from 'three';
 import { isOn } from '@/features/devices/domain/light.utils';
 import { roomItems, roomLightEntities } from '@/features/plans/domain/rooms.utils';
 import { useStore } from '@/features/plans/application/plans.store';
@@ -23,7 +23,8 @@ import type { Room } from '@/features/plans/domain/plan.model';
 import { useHoledSlab } from './use-holed-slab';
 import { shellBox } from '@/features/scene3d/domain/shell-geometry.utils';
 import { useMetricUv } from './use-metric-uv';
-import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
+import { SHELL_COAT_ROUGH, surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
+import { SPEC_GAIN } from '@/features/scene3d/domain/spec-env.utils';
 import { turnUv } from '@/features/floor-photo/domain/floor-photo-uv.utils';
 import { usePhotoUv } from '@/features/floor-photo/application/use-photo-uv';
 import { useFloorPhoto } from '@/features/floor-photo/application/use-floor-photo';
@@ -35,6 +36,8 @@ import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
 import { withinTapSlop } from '@/core/utils/tap-slop.utils';
 
 const FLOOR_T = 0.06;
+/** A glazed or polished floor mirrors the sky a little brighter than the dim environment gives (spec-env.utils.ts; the chunk is patched by shell-materials.utils.ts). */
+const COAT_DEFINES = { SPEC_ENV_GAIN: SPEC_GAIN.coat.toFixed(2) };
 
 export default function RoomFloor({ room }: { room: Room }) {
   const kind = floorOf(room);
@@ -112,7 +115,8 @@ export default function RoomFloor({ room }: { room: Room }) {
       unit: tempState.attributes.unit_of_measurement ?? '',
     });
   const outdoor = def.outdoor;
-  const mat = useRef<MeshStandardMaterial>(null);
+  const mat = useRef<MeshPhysicalMaterial>(null);
+  const coat = k.pbr === 'full' && !photo ? def.coat : 0; // glazed tile, marble, lacquered boards: a thin glossy layer, only where the tier draws layers (a photographed floor brings its own shine)
   const tint = photo
     ? photo.props
       ? '#ffffff'
@@ -166,14 +170,28 @@ export default function RoomFloor({ room }: { room: Room }) {
         ) : (
           <boxGeometry args={[room.w, FLOOR_T, room.h]} />
         )}
-        <meshStandardMaterial
-          key={`${maps ? 'pbr' : 'flat'}-${macro ? 'macro' : 'plain'}-${lookKey(photo)}`}
-          ref={mat}
-          {...(maps ?? { map: tex, roughness: def.rough })}
-          {...macro}
-          color={tint}
-          metalness={def.metal}
-        />
+        {coat > 0 ? (
+          <meshPhysicalMaterial
+            key={`${maps ? 'pbr' : 'flat'}-${macro ? 'macro' : 'plain'}-${lookKey(photo)}-coat`}
+            ref={mat}
+            {...(maps ?? { map: tex, roughness: def.rough })}
+            {...macro}
+            color={tint}
+            metalness={def.metal}
+            clearcoat={coat}
+            defines={COAT_DEFINES}
+            clearcoatRoughness={SHELL_COAT_ROUGH}
+          />
+        ) : (
+          <meshStandardMaterial
+            key={`${maps ? 'pbr' : 'flat'}-${macro ? 'macro' : 'plain'}-${lookKey(photo)}`}
+            ref={mat}
+            {...(maps ?? { map: tex, roughness: def.rough })}
+            {...macro}
+            color={tint}
+            metalness={def.metal}
+          />
+        )}
       </mesh>
       {!room.parent && isLive && (
         <Marker

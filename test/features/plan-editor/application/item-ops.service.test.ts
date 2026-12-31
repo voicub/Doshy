@@ -97,6 +97,16 @@ describe('item ops', () => {
       expect(get().plan.items[1].skin).toEqual(skin);
     });
 
+    it('brings the surface of a piece along', () => {
+      const surface = { rough: 0.2, metal: 0.9, materials: { Fabric: { metal: 0 } } };
+      const src = makeItem({ id: 'a', surface });
+      load(makePlan({ items: [src] }));
+
+      cloneItem(src, 3, 4);
+
+      expect(get().plan.items[1].surface).toEqual(surface);
+    });
+
     it('brings the looks of a car along and leaves the options that drive a device behind', () => {
       const src = makeItem({
         id: 'a',

@@ -390,3 +390,31 @@ test("what Home Assistant answers when it cannot serve an ingress page is explai
   ])
     assert.equal(ingressProblem(text), null, String(text));
 });
+
+test('exploded: true asks for the remembered amount, a number for that amount, only in embed mode', () => {
+  assert.equal(params(buildEmbedUrl({ exploded: true }, base).url).exploded, '1');
+  assert.equal(params(buildEmbedUrl({ exploded: 0.8 }, base).url).exploded, '0.80');
+  assert.equal(
+    params(buildEmbedUrl({ exploded: 1 }, base).url).exploded,
+    '1.00',
+    'a full explosion is not "on"',
+  );
+  assert.equal(params(buildEmbedUrl({ exploded: false }, base).url).exploded, undefined);
+  assert.equal(params(buildEmbedUrl({ exploded: 0 }, base).url).exploded, undefined);
+  assert.equal(
+    params(buildEmbedUrl({ exploded: true, kiosk: false }, base).url).exploded,
+    undefined,
+  );
+  assert.equal(
+    params(buildEmbedUrl({ exploded: true, view: 'room:Hall' }, base).url).exploded,
+    '1',
+  );
+});
+
+test('exploded: anything but true, false or a number from 0 to 1 names the setting to fix', () => {
+  for (const exploded of ['yes', 2, -0.1, {}]) {
+    const r = buildEmbedUrl({ exploded }, base);
+    assert.equal(r.ok, false, String(exploded));
+    assert.equal(r.field, 'exploded');
+  }
+});

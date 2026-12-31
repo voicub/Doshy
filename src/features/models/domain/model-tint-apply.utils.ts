@@ -9,6 +9,7 @@ import {
   type Worn,
 } from './model-skin-apply.utils';
 import { tintFor, MAX_TINT_KEY, type ItemTint } from './model-tint.utils';
+import { surfaceFor, type ItemSurface, type SurfaceTweak } from './model-surface.utils';
 
 /** A material the tint can paint: it has a base colour, and maybe a picture that colour multiplies. */
 type Paintable = Material & { color: Color; map?: Texture | null };
@@ -56,11 +57,23 @@ export type MaterialInfo = {
   hex: string;
   /** The picture the base colour multiplies, when the material has one. */
   map: Texture | null;
+  /** The material's own roughness and metalness factors (standard and physical materials): the start of the Surface sliders. */
+  rough?: number;
+  metal?: number;
 };
 
 export function listMaterials(root: Object3D): MaterialInfo[] {
   return [...materialKeys(root)].flatMap(([m, key]) =>
-    paintable(m) ? [{ key, hex: `#${m.color.getHexString()}`, map: m.map ?? null }] : [],
+    paintable(m)
+      ? [
+          {
+            key,
+            hex: `#${m.color.getHexString()}`,
+            map: m.map ?? null,
+            ...(finished(m) ? { rough: m.roughness, metal: m.metalness } : {}),
+          },
+        ]
+      : [],
   );
 }
 
@@ -102,6 +115,7 @@ export type Tinter = {
     tint: ItemTint | undefined,
     skin?: ItemSkin,
     loaded?: ReadonlyMap<string, SkinTextures>,
+    surface?: ItemSurface,
   ): void;
   /** Give every mesh its shared material back and free the clones (their pictures stay: those belong to the model and the texture registry). */
   dispose(): void;
@@ -118,6 +132,8 @@ type Slot = {
   lit: boolean;
   /** What the clone wears as a skin, when it does. */
   worn?: Worn;
+  /** What the clone was last tweaked to by the Surface sliders. */
+  tweaked?: SurfaceTweak;
 };
 
 const assign = (users: Slot['users'], m: Material) => {
@@ -126,6 +142,23 @@ const assign = (users: Slot['users'], m: Material) => {
     else mesh.material = m;
   }
 };
+
+/** A material with glTF's roughness and metalness factors (standard and physical). */
+type Finished = Material & { roughness: number; metalness: number };
+const finished = (m: Material): m is Finished =>
+  typeof (m as Finished).roughness === 'number' && typeof (m as Finished).metalness === 'number';
+
+/** Write the owner's roughness and metalness into the slot's clone (numbers only); a field tweaked before and not now goes back to the base material's factor (a skin's own roughness stays). */
+function setFinish(s: Slot, tweak: SurfaceTweak | undefined) {
+  const { clone, base } = s;
+  if (clone && finished(clone) && finished(base)) {
+    if (tweak?.rough !== undefined) clone.roughness = tweak.rough;
+    else if (s.tweaked?.rough !== undefined) clone.roughness = base.roughness;
+    if (tweak?.metal !== undefined) clone.metalness = tweak.metal;
+    else if (s.tweaked?.metal !== undefined) clone.metalness = base.metalness;
+  }
+  s.tweaked = tweak;
+}
 
 /**
  * Per-copy recolouring without extra draw calls or pictures: copies of one model share their materials, so the copy that is painted gets its own
@@ -154,6 +187,7 @@ export function createTinter(
   const own = (s: Slot): Material => {
     if (!s.clone) {
       s.clone = s.base.clone();
+      if (s.base.defines) s.clone.defines = { ...s.base.defines }; // three's copy() resets the defines: keep the specular gain of a metal or a pane (model-metal.utils.ts)
       assign(s.users, s.clone);
     }
     return s.clone;
@@ -167,35 +201,39 @@ export function createTinter(
     assign(s.users, s.base);
     if (s.worn) disposeWorn(s.worn);
     s.worn = undefined;
+    s.tweaked = undefined;
     s.clone.dispose();
     s.clone = undefined;
   };
   const release = (s: Slot) => {
     if (!s.lit) return free(s);
     unwear(s);
+    setFinish(s, undefined);
     if (s.clone && paintable(s.clone) && paintable(s.base)) s.clone.color.copy(s.base.color); // a glowing clone stays, in its own colour again
   };
   const glowMats: GlowMaterial[] = []; // filled by the first `set` (a clone made while rendering could be undone by the cleanup of the tinter it replaces)
   return {
     glow: glowMats,
-    set(tint, skin, loaded) {
+    set(tint, skin, loaded, surface) {
       for (const s of slots.values()) {
         if (s.lit && !s.clone) glowMats.push(own(s) as GlowMaterial);
         const hex = paintable(s.base) ? tintFor(tint, s.key) : undefined;
         const wanted = skinFor(skin, s.key);
         const textures = wanted && skinnable(s.base) ? loaded?.get(wanted.tex) : undefined;
-        if (!hex && !textures) {
+        const tweak = surfaceFor(surface, s.key);
+        if (!hex && !textures && !tweak) {
           release(s);
           continue;
         }
         const clone = own(s);
         if (wanted && textures) {
           s.worn = wearSkin(clone, s.base, wanted, textures, hex, s.worn);
-          continue;
+        } else {
+          unwear(s);
+          if (hex && paintable(clone) && paintable(s.base))
+            clone.color.copy(tintedColour(s.base.color, !!s.base.map, hex));
         }
-        unwear(s);
-        if (hex && paintable(clone) && paintable(s.base))
-          clone.color.copy(tintedColour(s.base.color, !!s.base.map, hex));
+        setFinish(s, tweak);
       }
     },
     dispose() {

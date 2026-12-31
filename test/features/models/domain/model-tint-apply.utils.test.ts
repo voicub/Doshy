@@ -139,6 +139,14 @@ describe('createTinter', () => {
     ]); // the shared materials, and so every other copy, are untouched
   });
 
+  it('keeps the specular gain of a metal on the private clone (three resets the defines on copy)', () => {
+    const { copy, keys, meshes, mats } = setup();
+    mats[1].defines = { ...mats[1].defines, SPEC_ENV_GAIN: '2.20' };
+    createTinter(copy, keys).set({ all: '#112233' });
+    expect(matOf(meshes[1])).not.toBe(mats[1]);
+    expect(matOf(meshes[1]).defines?.SPEC_ENV_GAIN).toBe('2.20');
+  });
+
   it('costs no extra meshes, shares the pictures and builds each clone once however often the colour changes', () => {
     const { copy, keys, meshes } = setup();
     const before = meshesOf(copy).length;
@@ -316,5 +324,63 @@ describe('glowing materials of a model light', () => {
     const tinter = createTinter(copyOf(root), materialKeys(root), []);
     tinter.set(undefined);
     expect(tinter.glow).toHaveLength(0);
+  });
+});
+
+describe('surface (glossiness and metal) of a copy', () => {
+  const std = (m: Material) => m as MeshStandardMaterial;
+  const setup = () => {
+    const { root, mats } = sofa(['Fabric', 'Legs']);
+    (mats[0] as MeshStandardMaterial).roughness = 0.9;
+    (mats[1] as MeshStandardMaterial).metalness = 0.2;
+    const copy = instanceOf({ root, size: new Vector3() }, 'near');
+    return { mats, copy, tinter: createTinter(copy, materialKeys(root)) };
+  };
+
+  it('makes a private clone, writes roughness and metalness there and leaves the shared material alone', () => {
+    const { mats, copy, tinter } = setup();
+    tinter.set(undefined, undefined, undefined, { rough: 0.3, materials: { Legs: { metal: 1 } } });
+    const [fabric, legs] = meshesOf(copy).map((m) => std(m.material as Material));
+    expect(fabric).not.toBe(mats[0]);
+    expect([fabric.roughness, fabric.metalness]).toEqual([0.3, 0]);
+    expect([legs.roughness, legs.metalness]).toEqual([0.3, 1]);
+    expect(std(mats[0]).roughness).toBe(0.9);
+    expect(std(mats[1]).metalness).toBe(0.2);
+  });
+
+  it('writes numbers into the same clone on a change and puts a cleared field back to the base value', () => {
+    const { copy, tinter } = setup();
+    tinter.set(undefined, undefined, undefined, { rough: 0.3, metal: 0.5 });
+    const first = meshesOf(copy)[0].material;
+    tinter.set(undefined, undefined, undefined, { metal: 0.6 });
+    const clone = std(meshesOf(copy)[0].material as Material);
+    expect(clone).toBe(first);
+    expect([clone.roughness, clone.metalness]).toEqual([0.9, 0.6]);
+  });
+
+  it('releases the clone when nothing tweaks, tints or skins the material any more', () => {
+    const { mats, copy, tinter } = setup();
+    tinter.set(undefined, undefined, undefined, { rough: 0.3 });
+    let freed = 0;
+    (meshesOf(copy)[0].material as Material).addEventListener('dispose', () => freed++);
+    tinter.set(undefined, undefined, undefined, undefined);
+    expect(meshesOf(copy)[0].material).toBe(mats[0]);
+    expect(freed).toBe(1);
+  });
+
+  it('keeps the clone of a tinted material and restores its finish when the tweak goes', () => {
+    const { copy, tinter } = setup();
+    tinter.set({ all: '#ff0000' }, undefined, undefined, { rough: 0.1 });
+    const clone = std(meshesOf(copy)[0].material as Material);
+    expect(clone.roughness).toBe(0.1);
+    tinter.set({ all: '#ff0000' }, undefined, undefined, undefined);
+    expect(std(meshesOf(copy)[0].material as Material)).toBe(clone);
+    expect(clone.roughness).toBe(0.9);
+  });
+
+  it('makes no clone at all when nothing is tweaked', () => {
+    const { mats, copy, tinter } = setup();
+    tinter.set(undefined);
+    expect(meshesOf(copy).map((m) => m.material)).toEqual([mats[0], mats[1]]);
   });
 });

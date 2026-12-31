@@ -51,6 +51,7 @@ import RoomDevices from '@/features/devices/presentation/room-devices';
 import RoomIsolate from '@/features/plans/presentation/room-isolate';
 import { useRoomSheet } from '@/core/components/ui/room-sheet.store';
 import Scene3D from './scene-3d';
+import ExplodedBar from '@/features/scene3d/presentation/exploded-bar';
 import ShortcutsOverlay from '@/core/components/ui/shortcuts-overlay';
 import NoticesTray from './notices-tray';
 import ToolRail from './tool-rail';
@@ -348,6 +349,7 @@ export default function Dashboard() {
             <NoticesTray onGraphics={() => openSettings('graphics')} />
             <SyncStatus />
             {live && <RoomIsolate />}
+            {view !== 'plan' && <ExplodedBar />}
           </div>
           {people && <PeopleSheet />}
           {whoIsWhere && <OccupancySheet />}

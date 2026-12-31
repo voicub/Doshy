@@ -124,3 +124,35 @@ test('slow frames shed the God rays first, then lower the tier', () => {
 test('God rays are shed only when the tier is automatic', () => {
   assert.equal(run(createGovernor(), 200, SETTLE + WINDOW * 20, 'ultra', true, true), null);
 });
+
+/** Like `run`, with the volumetric flag too. */
+function runVol(g: Governor, tier: Tier, godraysOn: boolean, volumetricOn: boolean) {
+  for (let t = 0; t < SETTLE + WINDOW * 3; t += 80) {
+    const r = g.frame(80, tier, false, godraysOn, volumetricOn);
+    if (r) return r;
+  }
+  return null;
+}
+
+test('slow frames shed in order: God rays, then volumetric light, then the tier', () => {
+  const g = createGovernor();
+  assert.equal(runVol(g, 'ultra', true, true), 'godrays');
+  assert.equal(
+    runVol(g, 'ultra', false, true),
+    'volumetric',
+    'the cones and shafts go before any detail',
+  );
+  assert.equal(runVol(g, 'ultra', false, false), 'high');
+});
+
+test('Light sheds its volumetric light before it drops to Eco; Eco with nothing left is the floor', () => {
+  assert.equal(runVol(createGovernor(), 'low', false, true), 'volumetric');
+  assert.equal(runVol(createGovernor(), 'low', false, false), 'eco');
+  assert.equal(runVol(createGovernor(), 'eco', false, true), null);
+});
+
+test('volumetric light is shed only when the tier is automatic', () => {
+  const g = createGovernor();
+  for (let t = 0; t < SETTLE + WINDOW * 20; t += 200)
+    assert.equal(g.frame(200, 'ultra', true, true, true), null);
+});

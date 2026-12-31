@@ -1,0 +1,55 @@
+/* The exploded view's bar: it reuses the Room mode bar's frame (room-isolate.css: position, tag, chips, Done) and adds the slider, the chips and the view-only note. */
+.exploded-bar {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.exploded-range {
+  width: 120px;
+  min-height: 30px;
+}
+.exploded-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+.exploded-note {
+  font-family: var(--font-label);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+@media (pointer: coarse) {
+  .exploded-range {
+    min-height: var(--touch);
+  }
+}
+@media (max-width: 900px) {
+  .exploded-range {
+    width: min(100%, 260px);
+  }
+}
+
+/* compact layouts: the slider and Done share the first row, the chips fill the second (the Room bar's chips are 44 px tall there; these are tighter so the bar stays low) */
+html:not([data-vp='regular']) .exploded-bar .exploded-range {
+  flex: 1 1 140px;
+}
+html:not([data-vp='regular']) .exploded-bar .room-bar-exit {
+  order: 1;
+}
+html:not([data-vp='regular']) .exploded-bar .exploded-parts {
+  order: 2;
+  flex-basis: 100%;
+  justify-content: center;
+}
+html:not([data-vp='regular']) .exploded-bar .room-bar-chip {
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+}
+html:not([data-vp='regular']) .app .chrome .exploded-bar {
+  left: 8px;
+  right: 8px;
+  transform: none;
+  max-width: none;
+}

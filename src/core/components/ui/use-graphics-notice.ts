@@ -6,6 +6,7 @@ import { TIER_LABEL } from '@/core/lib/quality.store';
 import type { TrayNotice } from './notice-tray.model';
 
 const NOTICE_MS = 14_000;
+const NOTICE_OFF = { godrays: 'God rays turned off', volumetric: 'Volumetric light turned off' };
 
 /** After the automatic governor lowered the graphics: says what happened and where to change it. `onOpen` opens the Graphics panel. Calm: it takes itself down after 14 s. */
 export function useGraphicsTrayNotice(onOpen: () => void): TrayNotice | null {
@@ -16,7 +17,7 @@ export function useGraphicsTrayNotice(onOpen: () => void): TrayNotice | null {
     return {
       id: `graphics:${lowered}`,
       severity: 'info',
-      title: `${lowered === 'godrays' ? 'God rays turned off' : `Graphics set to ${TIER_LABEL[lowered]}`} to keep things smooth.`,
+      title: `${lowered === 'godrays' || lowered === 'volumetric' ? NOTICE_OFF[lowered] : `Graphics set to ${TIER_LABEL[lowered]}`} to keep things smooth.`,
       actions: [
         {
           label: 'Graphics',

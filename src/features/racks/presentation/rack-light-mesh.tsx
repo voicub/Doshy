@@ -24,9 +24,9 @@ const BREATH_LOW = 0.78;
 const BREATH_SPEED = 0.9;
 
 /**
- * The LED strip inside a rack: the strip boxes as ONE mesh with ONE basic material, and (Balanced and up) a halo ribbon along them, additive and flat. No real light, no shadow.
+ * The LED strip inside a rack: the strip boxes as ONE mesh with ONE basic material, and (volumetric light on: Light and up) a halo ribbon along them, additive and flat. No real light, no shadow.
  * The colour is set when the light's state changes, never per frame. Only a light that reports an `effect` animates (a slow breathing, Balanced and up, never with reduced
- * motion), through one frame callback that does nothing otherwise. Eco and Light: the flat strip alone.
+ * motion), through one frame callback that does nothing otherwise. Eco: the flat strip alone.
  */
 export default function RackLightMesh({ spec, light }: { spec: RackSpec; light: RackLight }) {
   const knobs = useKnobs();
@@ -36,7 +36,10 @@ export default function RackLightMesh({ spec, light }: { spec: RackSpec; light: 
   const style = light.style ?? DEFAULT_STRIP_STYLE;
   const boxes = useMemo(() => stripSegments(spec, style), [spec, style]);
   const strip = useMemo(() => stripGeometry(boxes), [boxes]);
-  const halo = useMemo(() => (knobs.ambient ? haloGeometry(boxes) : null), [boxes, knobs.ambient]);
+  const halo = useMemo(
+    () => (knobs.volumetric !== 'off' ? haloGeometry(boxes) : null),
+    [boxes, knobs.volumetric],
+  );
   useEffect(() => () => strip?.dispose(), [strip]);
   useEffect(() => () => halo?.dispose(), [halo]);
 

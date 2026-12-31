@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { explodedNow } from '@/core/lib/exploded.store';
 import { dbStorage } from '@/core/services/db/db-storage.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { EYE_DEFAULT, clampEye } from '@/features/walkthrough/domain/walk-move.utils';
@@ -88,7 +89,7 @@ export const useWalk = create<WalkState>()(
       map: true,
       helpSeen: false,
       begin: (roomId = null) => {
-        if (get().phase !== 'off') return;
+        if (get().phase !== 'off' || explodedNow()) return; // not while the house is exploded
         const plan = useStore.getState();
         if (plan.view !== 'live') plan.setView('live');
         const s = useStore.getState();

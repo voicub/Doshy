@@ -5,12 +5,14 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { isRecord } from '@/core/utils/guards.utils';
 import { classifyDevice, readRenderer, readSignals, type DeviceClass } from './device-class.utils';
+import { isGodraysChoice, type GodraysChoice, type GodraysMode } from './godrays.utils';
 import {
-  isGodraysChoice,
-  resolveGodrays,
-  type GodraysChoice,
-  type GodraysMode,
-} from './godrays.utils';
+  godraysWithin,
+  resolveVolumetric,
+  restoredVolumetric,
+  type VolumetricChoice,
+  type VolumetricMode,
+} from './volumetric.utils';
 
 export type Tier = 'eco' | 'low' | 'medium' | 'high' | 'ultra';
 export const TIER_ORDER: readonly Tier[] = ['eco', 'low', 'medium', 'high', 'ultra'];
@@ -42,6 +44,8 @@ export type Knobs = {
   textures: 0 | 1 | 2;
   /** Side of a procedural texture tile in pixels (256, 512, 1024). */
   textureSize: 256 | 512 | 1024;
+  /** How much of a physically based material is drawn (src/features/polyhaven/domain/material-presets.utils.ts): basic = roughness only, no metal and no layers (Eco has no environment to reflect, Light only the dark studio one, in which steel draws navy); standard = roughness and metalness; full = also clearcoat (lacquer, varnish, polished stone) and sheen (fabric, fur). */
+  pbr: 'basic' | 'standard' | 'full';
   /** Leaf and needle density multiplier for trees, shrubs and houseplants (1 = the current look). */
   foliage: number;
   /** Every plant uses the cheap far-away geometry (flat leaf cards), near or not. */
@@ -78,6 +82,8 @@ export type Knobs = {
   antialias: boolean;
   /** Sunbeams made visible in the air (the godrays pass): the tier's own default. The film tiers only; Eco and Light have no post stack to run it in. See `resolveGodrays` for what the owner's choice and a software-drawn view do to it. */
   godrays: GodraysMode;
+  /** Volumetric light, the layer above the God rays (src/core/lib/volumetric.utils.ts, docs/visual-direction.md "Light"): off nothing; cheap lamp cones and halos, and sun shafts through openings from Balanced; full adds drifting noise, more lamps and the raymarched God rays. */
+  volumetric: VolumetricMode;
   /** Day-lighting preview: most cells along the long side of the room when the floor is sampled for sun hours (src/features/daylight/domain/daylight-run.utils.ts). Eco 24 .. Ultra 80 keeps the time-sliced run short on a Raspberry Pi. */
   sunGrid: number;
   /** The real night sky behind the building (src/features/sky/domain/stars.utils.ts, docs/night-sky.md): 0 none (Eco, Light: today's sky), 1 stars, planets and moon, 2 also constellation lines and the space station, 3 also a gentle twinkle (only drawn when the frame loop is awake anyway). */
@@ -116,6 +122,7 @@ export const TIERS: Record<Tier, Knobs> = {
     bevelSegments: 0,
     textures: 0,
     textureSize: 256,
+    pbr: 'basic',
     foliage: 0.3,
     cheapPlants: true,
     grass: 0.2,
@@ -134,6 +141,7 @@ export const TIERS: Record<Tier, Knobs> = {
     shadows: true,
     antialias: true,
     godrays: 'off',
+    volumetric: 'off',
     sunGrid: 24,
     nightSky: 0,
     skyBackdrop: 0,
@@ -152,6 +160,7 @@ export const TIERS: Record<Tier, Knobs> = {
     bevelSegments: 0,
     textures: 0,
     textureSize: 256,
+    pbr: 'basic',
     foliage: 0.6,
     cheapPlants: false,
     grass: 0.5,
@@ -170,6 +179,7 @@ export const TIERS: Record<Tier, Knobs> = {
     shadows: true,
     antialias: true,
     godrays: 'off',
+    volumetric: 'cheap',
     sunGrid: 32,
     nightSky: 0,
     skyBackdrop: 1,
@@ -188,6 +198,7 @@ export const TIERS: Record<Tier, Knobs> = {
     bevelSegments: 1,
     textures: 1,
     textureSize: 256,
+    pbr: 'standard',
     foliage: 1,
     cheapPlants: false,
     grass: 1,
@@ -206,6 +217,7 @@ export const TIERS: Record<Tier, Knobs> = {
     shadows: true,
     antialias: true,
     godrays: 'off',
+    volumetric: 'cheap',
     sunGrid: 48,
     nightSky: 1,
     skyBackdrop: 2,
@@ -224,6 +236,7 @@ export const TIERS: Record<Tier, Knobs> = {
     bevelSegments: 2,
     textures: 2,
     textureSize: 512,
+    pbr: 'full',
     foliage: 1.8,
     cheapPlants: false,
     grass: 1.6,
@@ -242,6 +255,7 @@ export const TIERS: Record<Tier, Knobs> = {
     shadows: true,
     antialias: true,
     godrays: 'soft',
+    volumetric: 'full',
     sunGrid: 64,
     nightSky: 2,
     skyBackdrop: 2,
@@ -260,6 +274,7 @@ export const TIERS: Record<Tier, Knobs> = {
     bevelSegments: 3,
     textures: 2,
     textureSize: 1024,
+    pbr: 'full',
     foliage: 2.6,
     cheapPlants: false,
     grass: 2.2,
@@ -278,6 +293,7 @@ export const TIERS: Record<Tier, Knobs> = {
     shadows: true,
     antialias: true,
     godrays: 'rich',
+    volumetric: 'full',
     sunGrid: 80,
     nightSky: 3,
     skyBackdrop: 2,
@@ -291,25 +307,26 @@ export const TIERS: Record<Tier, Knobs> = {
 /** Eco on a computer that draws the 3D view in software (llvmpipe, SwiftShader): a lower render size, no sun shadow pass and no multisampling. Measured in a software-GL Chromium at 800x480: multisampling off alone nearly doubled the frame rate. The tier name stays Eco. */
 const SOFTWARE_ECO: Knobs = { ...TIERS.eco, pixelRatio: 0.75, shadows: false, antialias: false };
 
-const withGodrays = new WeakMap<Knobs, Partial<Record<GodraysMode, Knobs>>>();
+const withChoices = new WeakMap<Knobs, Map<string, Knobs>>();
 
-/** The knobs in force: a tier's own, or Eco's software variant, with the owner's God rays choice applied. Returns one of a fixed set of objects (cached per mode), so it is a stable store selector. */
+/** The knobs in force: a tier's own, or Eco's software variant, with the owner's volumetric and God rays choices applied. Returns one of a fixed set of objects (cached per pair of modes), so it is a stable store selector. */
 export const knobsFor = (s: {
   tier: Tier;
   device: DeviceClass;
   godrays?: GodraysChoice;
+  volumetric?: VolumetricChoice;
 }): Knobs => {
   const base = s.tier === 'eco' && s.device.software ? SOFTWARE_ECO : TIERS[s.tier];
-  const mode = resolveGodrays(
-    base.godrays,
-    base.fx,
-    s.device.software === true,
-    s.godrays ?? 'auto',
-  );
-  if (mode === base.godrays) return base;
-  const cache = withGodrays.get(base) ?? {};
-  withGodrays.set(base, cache);
-  return (cache[mode] ??= { ...base, godrays: mode });
+  const software = s.device.software === true;
+  const volumetric = resolveVolumetric(base.volumetric, s.volumetric ?? 'auto');
+  const mode = godraysWithin(volumetric, base.godrays, base.fx, software, s.godrays ?? 'auto');
+  if (mode === base.godrays && volumetric === base.volumetric) return base;
+  const cache = withChoices.get(base) ?? new Map<string, Knobs>();
+  withChoices.set(base, cache);
+  const key = `${mode}|${volumetric}`;
+  const hit = cache.get(key) ?? { ...base, godrays: mode, volumetric };
+  cache.set(key, hit);
+  return hit;
 };
 
 export const knobsOf = (tier: Tier): Knobs => TIERS[tier];
@@ -367,6 +384,9 @@ type QualityState = {
   /** God rays: Automatic follows the tier; a mode is the owner's own choice (the governor also sets Off when frames are slow). */
   godrays: GodraysChoice;
   setGodrays: (choice: GodraysChoice) => void;
+  /** Volumetric light: Automatic follows the tier; a mode is the owner's own choice (the governor also sets Off when frames are slow, after the God rays). */
+  volumetric: VolumetricChoice;
+  setVolumetric: (choice: VolumetricChoice) => void;
   /** The graphics chip's name arrived (first GL context): classify again, and step an untouched automatic tier down if the chip is a small one. */
   learnRenderer: (renderer: string | undefined) => void;
 };
@@ -400,6 +420,8 @@ export const useQuality = create<QualityState>()(
         choose: (choice) => set(chosen(choice, get().device)),
         godrays: 'auto',
         setGodrays: (godrays) => set({ godrays }),
+        volumetric: 'auto',
+        setVolumetric: (volumetric) => set({ volumetric }),
         learnRenderer: (renderer) => {
           if (renderer) {
             try {
@@ -416,11 +438,17 @@ export const useQuality = create<QualityState>()(
       name: 'housey-quality',
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ tier: s.tier, manual: s.manual, godrays: s.godrays }),
+      partialize: (s) => ({
+        tier: s.tier,
+        manual: s.manual,
+        godrays: s.godrays,
+        volumetric: s.volumetric,
+      }),
       merge: (saved, current) => ({
         ...current,
         ...restored(isRecord(saved) ? saved : null, current.device),
         godrays: restoredGodrays(isRecord(saved) ? saved.godrays : undefined),
+        volumetric: restoredVolumetric(isRecord(saved) ? saved.volumetric : undefined),
       }),
     },
   ),

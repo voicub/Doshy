@@ -37,11 +37,14 @@ import type { GroundArea, GroundPath, Pt } from '@/features/plans/domain/plan.mo
 import { macroVariation } from '@/features/garden/domain/ground-macro.utils';
 import RoadDetails, { trisGeometry } from '@/features/site/presentation/road-details';
 import { useReducedMotion } from '@/core/hooks/use-reduced-motion';
-import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
+import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils'; // also patches three's shader chunk for the specular gain below
+import { SPEC_GAIN } from '@/features/scene3d/domain/spec-env.utils';
 import { turnUvs } from '@/features/polyhaven/domain/material-look.utils';
 import { lookKey, useMaterialLook } from '@/features/scene3d/application/use-material-look';
 import { useWetSurface } from '@/features/weather/presentation/use-wet';
 
+/** Pool water mirrors the sky like glass does (spec-env.utils.ts), at the tiers that have an environment. */
+const WATER_DEFINES = { SPEC_ENV_GAIN: SPEC_GAIN.glass.toFixed(2) };
 const BASIN = '#1c3a47'; // the dark floor of a pond, seen through its water
 const BASIN_LIFT = 0.006;
 const MAX_BIAS = 40; // stacked areas win by polygon offset, never by height: no gap for items to sink into
@@ -187,6 +190,7 @@ function GroundShape({
           metalness={def.metal}
           transparent={water}
           opacity={water ? 0.78 : 1}
+          defines={water && k.pbr !== 'basic' ? WATER_DEFINES : undefined}
           polygonOffset
           polygonOffsetFactor={bias}
           polygonOffsetUnits={bias}

@@ -1,5 +1,5 @@
 'use client';
-import { useRef } from 'react';
+import { lazy, Suspense, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import { WALL_CUT_H, openingSwing } from '@/features/plans/domain/geometry.utils';
@@ -11,7 +11,7 @@ import DoorStyles from './door-styles';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { BAR, type Ref } from './opening-parts';
 import { hallwayOf } from '@/features/plans/domain/hallway.utils';
-import Shafts from '@/features/daylight/presentation/shafts';
+import { useLevel } from '@/features/scene3d/application/use-level';
 import WindowStyles from './window-styles';
 import {
   OpenAir,
@@ -23,6 +23,8 @@ import {
 } from '@/features/scene3d/presentation/opening-cues';
 import { Window } from '@/features/scene3d/presentation/opening-window';
 import { Door } from '@/features/scene3d/presentation/opening-door';
+
+const Shafts = lazy(() => import('@/features/daylight/presentation/shafts')); // sun shafts through the glass: not on Eco, downloaded with the first glazed opening that draws them
 
 export default function OpeningMesh({
   opening,
@@ -47,6 +49,7 @@ export default function OpeningMesh({
   const sw = openingSwing(opening, isWindow ? (inward === 1 ? 'right' : 'left') : 'left');
   const top = opening.sill + opening.height;
   const known = useStore((s) => !!(opening.entity && s.states[opening.entity]));
+  const { id: levelId } = useLevel();
   const outside = useStore((s) => {
     // the flat's own front door, seen from the building hallway, wears its number plate and peephole
     const h = hallwayOf(s.plan);
@@ -107,13 +110,16 @@ export default function OpeningMesh({
       )}
       {isGlazed(opening) && (
         <group scale={[1, 1, inward]}>
-          <Shafts
-            w={opening.width - BAR * 2}
-            sill={isWindow ? opening.sill : opening.sill + 0.05}
-            top={top}
-            glow={glow}
-            cutaway={cutaway}
-          />
+          <Suspense fallback={null}>
+            <Shafts
+              w={opening.width - BAR * 2}
+              sill={isWindow ? opening.sill : opening.sill + 0.05}
+              top={top}
+              glow={glow}
+              cutaway={cutaway}
+              level={levelId}
+            />
+          </Suspense>
         </group>
       )}
       {opening.entity && known && (

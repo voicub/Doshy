@@ -147,6 +147,7 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
   const view = parseView(c.view);
   if (view === undefined) return fail("view", "The view must be 3d, overview, room:<room name>, rack or rack:<rack name>.");
   if (c.panel !== undefined && typeof c.panel !== "boolean") return fail("panel", "The panel setting must be true or false.");
+  if (c.exploded !== undefined && c.exploded !== null && typeof c.exploded !== "boolean" && !(typeof c.exploded === "number" && c.exploded >= 0 && c.exploded <= 1)) return fail("exploded", "The exploded setting must be true, false or an amount from 0 to 1.");
 
   if (ingress) address.pathname = `${address.pathname.replace(/\/+$/, "")}/`; // Home Assistant answers 404 for /api/hassio_ingress/<token>?embed=1 and 200 with the slash
   const embed = c.kiosk !== false; // no chrome is the point of the card
@@ -158,6 +159,9 @@ export function buildEmbedUrl(config, { defaultUrl, dark, pageProtocol, origin }
       address.searchParams.set("view", view.rack ? `rack:${view.rack}` : "rack");
       if (c.panel === true) address.searchParams.set("panel", "1");
     } else if (typeof c.view === "string" && c.view.trim() === "overview") address.searchParams.set("view", "overview");
+    // the house lifted apart: true is Doshy's own amount ("1"), a number the amount itself ("0.80", two decimals so that 1 is the full explosion and not "on")
+    if (c.exploded === true) address.searchParams.set("exploded", "1");
+    else if (typeof c.exploded === "number" && c.exploded > 0) address.searchParams.set("exploded", c.exploded.toFixed(2));
   }
   if (plan !== null) address.searchParams.set("plan", plan);
   if (wanted !== null) address.searchParams.set("theme", wanted);

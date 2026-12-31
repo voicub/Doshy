@@ -8,6 +8,7 @@ import { useStore } from '@/features/plans/application/plans.store';
 import { tiledTexture } from '@/features/garden/domain/textures.utils';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
 import { useKnobs } from '@/core/lib/quality.store';
+import { useExplodedActive } from '@/core/lib/exploded.store';
 import type { Surface } from '@/features/plans/domain/shell-look.utils';
 import { surfaceProps } from '@/features/scene3d/domain/shell-materials.utils';
 import { useLevel } from '@/features/scene3d/application/use-level';
@@ -58,7 +59,8 @@ export default function Roof() {
   useEffect(() => () => map?.dispose(), [map]);
 
   const walking = useWalking();
-  const shown = live && (walking || (!active && !iso)); // a walker has the roof overhead: it is their ceiling
+  const lifted = useExplodedActive(); // the exploded view shows the roof in every view: it is a layer of its own, lifted clear of the rooms
+  const shown = lifted || (live && (walking || (!active && !iso))); // a walker has the roof overhead: it is their ceiling
   const g = useRef<Group>(null);
   const k = useRef(shown ? 1 : 0);
   useFrame((_, dt) => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MeshStandardMaterial } from 'three';
+import { MeshPhysicalMaterial, MeshStandardMaterial } from 'three';
 import { TIERS } from '@/core/lib/quality.store';
 import {
   dropSharedMaterial,
@@ -20,6 +20,23 @@ afterEach(() => {
 describe('surfaceProps', () => {
   it('gives the roughness alone while the tier draws no textures', () => {
     expect(surfaceProps(PLASTER, flat, 0.7)).toEqual({ roughness: 0.7 });
+  });
+});
+
+describe('surfaceMaterial coat', () => {
+  const full = { ...TIERS.eco, pbr: 'full' as const };
+  it('is a physical material with a clearcoat only at the tiers that draw layers', () => {
+    const glazed = surfaceMaterial(PLASTER, '#e8ecee', 0.3, full, false, 0.6);
+    expect(glazed).toBeInstanceOf(MeshPhysicalMaterial);
+    expect((glazed as MeshPhysicalMaterial).clearcoat).toBe(0.6);
+    const eco = surfaceMaterial(PLASTER, '#e8ecee', 0.3, flat, false, 0.6);
+    expect(eco).not.toBeInstanceOf(MeshPhysicalMaterial);
+    expect(surfaceMaterial(PLASTER, '#e8ecee', 0.3, flat)).toBe(eco);
+  });
+  it('shares one material per coat step', () => {
+    const a = surfaceMaterial(PLASTER, '#e8ecee', 0.3, full, false, 0.6);
+    expect(surfaceMaterial(PLASTER, '#e8ecee', 0.3, full, false, 0.6)).toBe(a);
+    expect(surfaceMaterial(PLASTER, '#e8ecee', 0.3, full, false, 0)).not.toBe(a);
   });
 });
 

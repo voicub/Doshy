@@ -28,6 +28,7 @@ import LightModelSection from '@/features/catalog/presentation/light-model-secti
 import { ColourField } from './material-fields';
 import RotateGroup from './rotate-group';
 import ModelColours from './model-colours';
+import ModelSurface, { PieceSurface } from './model-surface';
 import ModelTextures from './model-textures';
 import RoomItems from './room-items';
 import { toggleLock } from '@/features/plan-editor/application/item-ops.service';
@@ -240,6 +241,9 @@ function LookGroup({
           />
         </Group>
       )}
+      {!isCarKind(it.kind) && !def.critter && def.parts.some((p) => p.m) && (
+        <PieceSurface item={it} />
+      )}
     </div>
   );
 }
@@ -299,6 +303,7 @@ export default function FurnitureInspector({ id }: { id: string }) {
       {!compact && presence}
       <LookGroup item={it} def={def} set={set} />
       <ModelColours item={it} />
+      <ModelSurface item={it} />
       <ModelTextures item={it} />
       <LightModelSection item={it} />
       <SwapPieceModel item={it} />

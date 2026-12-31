@@ -7,6 +7,7 @@ import { getInjection } from '@/core/di/container';
 import { materialKeys, type GlowMaterial } from '@/features/models/domain/model-tint-apply.utils';
 import type { ItemTint } from '@/features/models/domain/model-tint.utils';
 import type { ItemSkin } from '@/features/models/domain/model-skin.utils';
+import type { ItemSurface } from '@/features/models/domain/model-surface.utils';
 import { useModelTint } from './use-model-tint';
 import BatchedModel from './batched-model';
 import { useBatch } from './batch-scope';
@@ -35,6 +36,8 @@ export function useModelNode(
   skin?: ItemSkin,
   /** The copy may draw as members of the scene's batches: nobody picks it with the pointer, it is no curtain, light or desk's rider (it is batched only while it also has no tint, skin or glow of its own). */
   batch = false,
+  /** How glossy and metallic the owner made this copy's materials (`Item.surface`): written into the copy's private clones. */
+  surface?: ItemSurface,
 ): {
   node: ReactNode;
   missing: string | null;
@@ -72,7 +75,7 @@ export function useModelNode(
       radius: tpl.size.length() / 2,
     });
   }, [copy, tpl, id]);
-  const glow = useModelTint(copy, keys, tint, def.glow, lamp, skin); // the owner's colours and textures: private material clones for this copy only, none when it has neither; a model light's glowing materials (docs/models.md, Lights from models)
+  const glow = useModelTint(copy, keys, tint, def.glow, lamp, skin, surface); // the owner's colours, textures and surface: private material clones for this copy only, none when it has none of them; a model light's glowing materials (docs/models.md, Lights from models)
   const scale: [number, number, number] | null = tpl
     ? [
         def.w / Math.max(tpl.size.x, 1e-3),
@@ -81,7 +84,7 @@ export function useModelNode(
       ]
     : null;
   const scope = useBatch();
-  const shared = batch && !!scope && !lamp && !tint && !skin && !def.glow?.length; // a painted or glowing copy has materials of its own
+  const shared = batch && !!scope && !lamp && !tint && !skin && !surface && !def.glow?.length; // a painted or glowing copy has materials of its own
   const node =
     copy && scale ? (
       <group scale={scale}>

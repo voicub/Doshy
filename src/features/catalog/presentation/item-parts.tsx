@@ -12,6 +12,7 @@ import {
   GLASS_OPACITY,
   partMaterial,
 } from '@/features/catalog/domain/part-materials.utils';
+import { hintOf } from '@/features/polyhaven/domain/material-presets.utils';
 import { canBake, planBake, type BakePlan } from '@/features/catalog/domain/part-merge.utils';
 import { NO_SHADOW } from '@/features/scene3d/domain/point-shadow.utils';
 import { batchable, fitsInstanceColour } from '@/features/scene3d/domain/batch-eligible.utils';
@@ -47,12 +48,21 @@ export function usePartDraw(
       ),
     [def, knobs.bevelSegments, knobs.textures],
   );
+  const hint = useMemo(() => hintOf(def.label, def.cat), [def]);
+  const { rough, metal } = item.surface ?? {}; // the owner's Surface sliders: the parts that take the piece's colour
   const mats = useMemo(
     () =>
       def.parts.map((p) =>
-        p.veg || p.glow ? null : partMaterial(p, p.m && item.color ? item.color : p.c, away, knobs),
+        p.veg || p.glow
+          ? null
+          : partMaterial(p, p.m && item.color ? item.color : p.c, away, knobs, {
+              hint,
+              ...(p.m && (rough !== undefined || metal !== undefined)
+                ? { surface: { rough, metal } }
+                : {}),
+            }),
       ),
-    [def, item.color, away, knobs],
+    [def, item.color, away, knobs, hint, rough, metal],
   );
   // still parts that share a material are drawn as one mesh (src/features/catalog/domain/part-bake.utils.ts): a piece costs a draw call per material, not one per part
   const drawsParts = !hasModel && !def.car && !def.critter;

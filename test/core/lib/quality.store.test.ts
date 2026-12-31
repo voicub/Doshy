@@ -46,6 +46,16 @@ test('each knob only ever grows with the tier (Eco is the cheapest on every axis
   }
 });
 
+const PBR_RANK = { basic: 0, standard: 1, full: 2 } as const;
+
+test('the pbr knob only grows with the tier: Eco roughness only, clearcoat and sheen from Detailed', () => {
+  assert.equal(TIERS.eco.pbr, 'basic');
+  assert.equal(TIERS.high.pbr, 'full');
+  assert.equal(TIERS.ultra.pbr, 'full');
+  for (let i = 1; i < TIER_ORDER.length; i++)
+    assert.ok(PBR_RANK[knobsOf(TIER_ORDER[i - 1]).pbr] <= PBR_RANK[knobsOf(TIER_ORDER[i]).pbr]);
+});
+
 test('lowerTier / lighterTier', () => {
   assert.equal(lowerTier('ultra'), 'high');
   assert.equal(lowerTier('low'), 'eco');

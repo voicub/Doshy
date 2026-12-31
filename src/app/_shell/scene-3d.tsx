@@ -3,6 +3,7 @@ import { Canvas, useFrame, type RootState } from '@react-three/fiber';
 import { Suspense, lazy, memo, useCallback, useMemo, useRef, useState } from 'react';
 import { clamp } from '@/core/utils/math-util.utils';
 import { Object3D, Vector3, type DirectionalLight, type HemisphereLight } from 'three';
+import { useExplodedActive } from '@/core/lib/exploded.store';
 import { useKnobs, useQuality, reportRenderer, isLite, knobsFor } from '@/core/lib/quality.store';
 import { framePolicy, frameFlags, type FramePolicy } from '@/core/lib/frame-pacer.utils';
 import { useVp } from '@/core/hooks/use-vp';
@@ -238,6 +239,7 @@ function SceneContents({
   const surroundings = useSurroundings() !== null;
   const walking = useWalkActive(); // first person: the isometric view's floating labels are off and the walker's camera is mounted
   const inside = useWalking(); // in first person (the flight in too) there is no rain, snow or fog haze drawn over the picture: the weather's particles are not mounted at all
+  const lifted = useExplodedActive(); // the exploded view lifts the storeys and layers: what is drawn in world coordinates beside them (power flows, pipes, pins, the editors) would hang in the air, so it waits
   const themed = useThemeColors(); // the Studio's clear colour follows the HUD theme (read once per theme change); the garden's sky logic is untouched
   const backdrop = garden ? BACKDROP.garden : themed.sceneBackdrop;
   return (
@@ -283,23 +285,25 @@ function SceneContents({
         <Levels ItemMesh={ItemMesh} />
       </BatchScope>
       <SceneWarm />
-      <AnnotationPins />
-      {!walking && <MaintenanceMarkers />}
+      {!lifted && <AnnotationPins />}
+      {!walking && !lifted && <MaintenanceMarkers />}
       <group position-y={baseElevation(plan)}>
         <HolidayDecor />
       </group>
       {!inside && <Weather cx={frame.cx} cz={frame.cz} half={frame.half} />}
-      {view === 'live' && <AmbientLife />}
-      {view === 'furniture' && <FurnitureEditor3D />}
-      {view === 'ha' && <SelectionPicker />}
-      {(view === 'ha' || (view === 'live' && powerLayer)) && <Flows interactive={view === 'ha'} />}
-      <EnergyFlow />
-      <PipesLayer />
-      <ItemPulse />
-      {view === 'live' && <OccupancyFigures />}
-      {view === 'live' && <LiveInset />}
-      <AlertFx />
-      <SunHeat />
+      {view === 'live' && !lifted && <AmbientLife />}
+      {view === 'furniture' && !lifted && <FurnitureEditor3D />}
+      {view === 'ha' && !lifted && <SelectionPicker />}
+      {!lifted && (view === 'ha' || (view === 'live' && powerLayer)) && (
+        <Flows interactive={view === 'ha'} />
+      )}
+      {!lifted && <EnergyFlow />}
+      {!lifted && <PipesLayer />}
+      {!lifted && <ItemPulse />}
+      {view === 'live' && !lifted && <OccupancyFigures />}
+      {view === 'live' && !lifted && <LiveInset />}
+      {!lifted && <AlertFx />}
+      {!lifted && <SunHeat />}
       {!direct && (
         <Suspense fallback={null}>
           <PostFx sun={sun} />
@@ -324,6 +328,7 @@ const Scene3D = memo(function Scene3D() {
   const view = useStore((s) => s.view);
   const garden = environment === 'garden';
   const walking = useWalkActive();
+  const lifted = useExplodedActive();
   const direct = k.fx === 'none'; // drawn straight to the screen: no post stack, so the browser's own multisampling and the materials' tone mapping do the work
   const { epoch, lost, rebuild, onCreated } = useGlRecovery(direct);
   useFrameWatchdog(!paused, rebuild); // a view that stops drawing, could not start, or lost its graphics for good is built again by itself
@@ -372,7 +377,7 @@ const Scene3D = memo(function Scene3D() {
           onAction={rebuild}
         />
       )}
-      {(view === 'furniture' || view === 'ha') && <EditOverlay view={view} />}
+      {(view === 'furniture' || view === 'ha') && !lifted && <EditOverlay view={view} />}
     </>
   );
 });

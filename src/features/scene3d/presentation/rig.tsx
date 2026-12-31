@@ -13,6 +13,8 @@ import { MathUtils, Vector3, type OrthographicCamera as OrthoCam } from 'three';
 import { planBounds, roomBounds, type Bounds } from '@/features/plans/domain/geometry.utils';
 import { setCameraYaw } from '@/features/scene3d/domain/camera-yaw.utils';
 import { useDisplay } from '@/core/lib/display.store';
+import { useExploded } from '@/core/lib/exploded.store';
+import { focusRange, totalLift } from '@/features/scene3d/domain/exploded.utils';
 import { findLevel } from '@/features/plans/domain/levels.utils';
 import { useStore } from '@/features/plans/application/plans.store';
 import { keepAlive } from '@/core/lib/frame-pacer.utils';
@@ -39,6 +41,7 @@ const FIT_H = 2.2; // metres of height included when fitting a footprint
 const FRAME_ZOOM = 90; // px per metre: close enough to read a room's devices
 const LETTERBOX = 2.39; // cinema-mode bar aspect (matches the HUD's letterbox)
 const PAD_PLAN = 1.3;
+const PAD_EXPLODED = 1.55; // the lifted stack is tall: more air, so its top stays clear of the exploded bar
 const PAD_ROOM = 1.5; // a focused room in the whole-plan view
 const PAD_ISO = 1.2; // Room mode fits the free area: the room fills it with a little air round the walls
 const EASE = 3.4; // damp rate: ~1.1 s to settle
@@ -112,8 +115,13 @@ function useFraming(ctl: RefObject<Controls | null>, goal: MutableRefObject<Goal
   const { levels, visible } = useLevelVisibility();
   const topElev = Math.max(0, ...levels.filter((l) => visible[l.id]).map((l) => l.elevation));
   const roomElev = room ? findLevel(plan, room.level).elevation : 0;
-  const yLow = room ? roomElev : 0;
-  const yHigh = (room ? roomElev : topElev) + FIT_H;
+  const exAmount = useExploded((s) => s.amount);
+  const exMode = useExploded((s) => s.mode);
+  const exFocus = useExploded((s) => s.focus);
+  const lift = room ? 0 : totalLift(exMode, levels.length, exAmount); // the exploded view is taller by what the roof is lifted: frame the whole stack
+  const part = room ? null : focusRange(exMode, levels, exFocus, exAmount, FIT_H); // a tapped storey or layer: frame that alone
+  const yHigh = part ? part.high : (room ? roomElev : topElev) + FIT_H + lift;
+  const yLow = part ? part.low : room ? roomElev : 0;
   const first = useRef(true);
   const entry = useRef<Entry | null>(null);
 
@@ -160,7 +168,14 @@ function useFraming(ctl: RefObject<Controls | null>, goal: MutableRefObject<Goal
     const visibleH = cinema ? Math.min(size.height, size.width / LETTERBOX) : size.height;
     const b = room ? roomBounds(room) : bounds;
     if (!b) return;
-    const f = fit(b, size.width, visibleH, room ? PAD_ROOM : PAD_PLAN, yLow, yHigh);
+    const f = fit(
+      b,
+      size.width,
+      visibleH,
+      room ? PAD_ROOM : lift > 0 ? PAD_EXPLODED : PAD_PLAN,
+      yLow,
+      yHigh,
+    );
     // leaving Room mode: look from where the camera was before it turned (unless the owner has turned it since)
     const left = entry.current;
     entry.current = null;

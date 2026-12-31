@@ -52,6 +52,7 @@ export function cloneItem(src: Item, x: number, y: number, rot = src.rot) {
         color: src.color,
         tint: src.tint,
         skin: src.skin,
+        surface: src.surface,
         elev: isMounted(src) ? undefined : src.elev,
         ...(params ? { params } : {}),
       });

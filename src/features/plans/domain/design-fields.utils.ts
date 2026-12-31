@@ -13,6 +13,7 @@ import { withTwin } from '@/features/twin-sync/domain/twin-prefs.utils';
 import { withRacks } from '@/features/racks/domain/rack-sanitize.utils';
 import { withItemTints } from '@/features/models/domain/model-tint.utils';
 import { withItemSkins } from '@/features/models/domain/model-skin.utils';
+import { withItemSurfaces } from '@/features/models/domain/model-surface.utils';
 import { withItemTilts } from './item-tilt.utils';
 import { dissolveSmallGroups } from './item-groups.utils';
 
@@ -29,7 +30,9 @@ export function withDesign(plan: Plan): Plan {
                 withUtilities(
                   withMaintenance(
                     withMaterials(
-                      withFloorPhotos(withNotesAndTrace(withItemSkins(withItemTints(plan)))),
+                      withFloorPhotos(
+                        withNotesAndTrace(withItemSurfaces(withItemSkins(withItemTints(plan)))),
+                      ),
                     ),
                   ),
                 ),

@@ -237,7 +237,14 @@ function ShellWallBox({
   const fence = isFence(wall.style);
   const side = (f: Face, surf: Surface | undefined, end = false) =>
     surf
-      ? surfaceMaterial(surf, faceTint(f), WALLS[f.style].rough, k, end)
+      ? surfaceMaterial(
+          surf,
+          faceTint(f),
+          WALLS[f.style].rough,
+          k,
+          end,
+          end ? 0 : WALLS[f.style].coat,
+        )
       : flatMaterial(faceTint(f), WALLS[f.style].rough, end);
   const mats = useMemo(
     () => [
